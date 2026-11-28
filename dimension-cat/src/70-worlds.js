@@ -5868,6 +5868,53 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Horseshoes(game, throwerA, throwerB, bag, { cx: ccx, cz: ccz, gap: cgap, cries: cornholeLines, cryIcon: '🫘', sound: 'thunk', landColor: 0xd9c9a0, tumble: 5, holdT0: 0.9, cryT0: 7 }));
     greetable(game, { rig: throwerA }); greetable(game, { rig: throwerB }); }
 
+  // Round 1439 gave Victorian an egg-and-spoon race and added the two knobs that make it possible —
+  // `gait: 'walk'` and `holdArm` on `SackRace` (55-npcs.js) — but only ever used them in that one town.
+  // This street already runs the straight hop (round 508) plus hopscotch, marbles and jacks on top of
+  // it, so a slower, careful walk reads as a genuinely different race rather than another hop. **Two
+  // kids now pace a short lane on the quiet lawn just south of the cat's own house**, each holding a
+  // spoon out at arm's length with a painted egg on it, walking it back and forth instead of racing flat
+  // out. No new code anywhere: both knobs already default to the old hop, so this is a pure reuse.
+  // *"Steady wins it — nobody's walking back inside for a replacement egg."* *"Mind your tail, puss —
+  // one trip and that's an omelette on the sidewalk."* *"Fourth lap without a drop. Could do this one
+  // blindfolded by now."* Saying hello to either of them makes them the usual kind of friend too.
+  //
+  // Checked first that nothing else on this street already runs this race: "egg" only turns up here and
+  // in Victorian's own version, "spoon" nowhere at all in this file before now.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, then
+  // 3600 simulated frames so every neighbour, both crossing-guard watchers, the cornhole pair and every
+  // other soul on this street had settled, then 600 more sampling every NPC's own position every 10th
+  // frame) swept a 1 m grid of the open lawn against all 340 of this street's own physics boxes
+  // (knee-to-head band only), all 69 `game.zones` rectangles and every sampled NPC position, preferring a
+  // central spot over a clearer but far-flung one near the world's own 95 m limit: (1, -16) came back the
+  // best central fit — 16 m from the world's own origin, just south of the cat's own home zone (which
+  // ends at z=-4.4) and well short of the lake (-34, -48) — 9.1 m clear of the nearest box, zone rectangle
+  // and wandering soul alike at the lane's own worst point. Ground is flat (y=0) the whole length of the
+  // lane, so no terrain grading was needed.
+  //
+  // Built dead last of everything this street adds, right after the cornhole boards above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh pair of rigs built any earlier would
+  // have shifted every random pick already placed above them.
+  { const ex = 1, ez = -16, ery = 0;
+    const eggWard = makeWardrobe(r, { shirts: [0xff8a3f, 0x4fc3a8, 0xc8509a] });
+    const eggA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const eggB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(eggA.group); W.add(eggB.group);
+    const handleM = mat(0x8a6a44, { roughness: 0.75 }), bowlM = mat(0xcfc9bd, { roughness: 0.35, metalness: 0.4 }), eggM = mat(0xf5ecd9, { roughness: 0.55 });
+    for (const kid of [eggA, eggB]) {
+      const spoon = group(0, 0.02, 0.1, kid.hands[1]); spoon.rotation.x = -0.3;
+      mesh(G.cyl(0.01, 0.012, 0.16, 6), handleM, { y: -0.08, rx: PI / 2, parent: spoon });
+      mesh(G.sphere(0.045, 10, 8), bowlM, { y: 0.01, sy: 0.35, parent: spoon });
+      mesh(G.sphere(0.026, 10, 8), eggM, { y: 0.035, sy: 1.3, parent: spoon });
+    }
+    const eggLines = ["Steady wins it — nobody's walking back inside for a replacement egg.", "Mind your tail, puss — one trip and that's an omelette on the sidewalk.", 'Fourth lap without a drop. Could do this one blindfolded by now.'];
+    game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
+      cries: eggLines, cryIcon: '🥚' })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
