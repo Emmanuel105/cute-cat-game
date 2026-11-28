@@ -34140,6 +34140,57 @@ function buildBeach(game, entry) {
     game.npcs.push(new Chopper(game, thrower, { x: tx, z: tz, ry: tRy,
       colors: [0x5a3a22, 0xf7f3ec], cryIcon: '🥥', cries: shyLines })); }
 
+  // rounds 1439 and 1440 gave Victorian and the Neighborhood a schoolyard egg-and-spoon race —
+  // `SackRace`'s own `gait: 'walk'`/`holdArm` knobs (55-npcs.js), reused rather than reskinned — but
+  // spent neither round on any of the other five worlds. This coast already runs the straight hop
+  // (above, round-ish, same lane shape) alongside tetherball, tug-of-war and a pogo stick, so a
+  // slower, careful walk reads as a genuinely different race here too, same as it did landing on top
+  // of the Neighborhood's own hop. **Two kids now pace a short lane on the dry dune sand well south of
+  // the sack race's own lane, each holding a spoon out at arm's length with a painted egg balanced on
+  // it, walking it back and forth instead of racing flat out.**
+  //
+  // No new code anywhere: both knobs already default to the old hop behaviour, so this is a pure
+  // reuse — the same spoon prop (a wooden handle, a shallow metal bowl, a small painted egg) parented
+  // onto `hands[1]` exactly as Victorian's and the Neighborhood's own pairs already build it, and the
+  // same "tool parented to a hand" idiom the tongs, the chalk and the comb already use elsewhere.
+  //
+  // Checked first that nothing on this coast already ran this race: "egg" only turned up in this
+  // file's own fry-an-egg joke on the striped pole, "spoon" nowhere at all before now.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // beachgoer, dog, kite and ball game had settled, then 900 more sampling every NPC's own position
+  // every 10th frame) swept a 1 m grid of the dry dune sand (x ≤ 10, radius 4-50, short of the radius
+  // (58) where `beachRegion()`'s own procedural fill takes over) against all of this coast's own
+  // physics boxes (knee-to-head band only), every `game.zones` rectangle and every sampled NPC
+  // position, checking both lane orientations: (-32, -32), lane along world Z, came back clearest —
+  // 3.91 m clear of the nearest box, zone rectangle or wandering soul at the lane's own worst point
+  // (the centre itself clears by 5.3 m), well south of the sack race's own lane at (-37, -13) and the
+  // tetherball pole at (-26, 2). Ground slopes gently across the lane (0.819-0.845 m, under 3 cm of
+  // rise end to end) but needs no grading: `SackRace` already asks `game.physics.ground0()` for each
+  // racer's own footing every frame, same as every other game this coast runs on its own dune sand.
+  //
+  // Built dead last of everything this coast adds, right after the coconut shy above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh pair of rigs built any earlier would have shifted every random pick
+  // already placed above them.
+  { const eggWard = makeWardrobe(r, { shirts: [0x4fd1c5, 0xffb6b9, 0xffe066] });
+    const eggA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const eggB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(eggA.group); W.add(eggB.group);
+    const handleM = mat(0x8a6a44, { roughness: 0.75 }), bowlM = mat(0xcfc9bd, { roughness: 0.35, metalness: 0.4 }), eggM = mat(0xf5ecd9, { roughness: 0.55 });
+    for (const kid of [eggA, eggB]) {
+      const spoon = group(0, 0.02, 0.1, kid.hands[1]); spoon.rotation.x = -0.3;
+      mesh(G.cyl(0.01, 0.012, 0.16, 6), handleM, { y: -0.08, rx: PI / 2, parent: spoon });
+      mesh(G.sphere(0.045, 10, 8), bowlM, { y: 0.01, sy: 0.35, parent: spoon });
+      mesh(G.sphere(0.026, 10, 8), eggM, { y: 0.035, sy: 1.3, parent: spoon });
+    }
+    const eggLines = ['Slow and steady — the tide takes the losers, apparently.', 'Mind your tail, puss — one trip in this sand and it\'s an omelette.', "Fifth lap without a wobble. Must be the sea air."];
+    game.npcs.push(new SackRace(game, eggA, eggB, { x: -32, z: -32, ry: 0, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
+      cries: eggLines, cryIcon: '🥚' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
