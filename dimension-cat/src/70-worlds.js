@@ -10687,6 +10687,60 @@ function buildCandyLand(game, entry) {
       colors: [0xffdf6b, 0xff6fb5, 0xfff8ef], cryIcon: '🔨',
       cries: ['Quickest reflexes on this block — not that the mole stands a chance.', "Mind your tail, puss — this mallet doesn't miss, even when the mole does.", "Same mole, same hole, every single day. I don't think it's learned a thing."] })); }
 
+  // Rounds 1439-1441 gave Victorian, the Neighborhood and Sunny Shore a schoolyard egg-and-spoon
+  // race off `SackRace`'s own `gait: 'walk'`/`holdArm` knobs (`55-npcs.js`), leaving Candy Land,
+  // Robot City, Frosty Peak and Whisper Woods still without one. This land already runs the
+  // straight hop (round 524) alongside tetherball, tug-of-war, ring toss and now the whack-a-mole
+  // stall above, so a slower, careful walk reads as a genuinely different race here too, same as it
+  // landed on top of three other worlds' own hop before it. **Two gingerbread-sweet kids now pace a
+  // short lane on the open candy-cane ground well east of the whack-a-mole stall, each holding a
+  // spoon out at arm's length with a painted egg balanced on it, walking it back and forth instead
+  // of racing flat out.** *"Careful now — crack one and it's sticky toffee all down the lane."*
+  // *"Mind your tail, puss — one wobble and that's a very expensive omelette."* *"Sixth lap steady.
+  // The gumdrops lining this lane haven't seen a single drop yet."* Saying hello to either of them
+  // makes them the usual kind of friend too, Candy Land's own count rising by two.
+  //
+  // No new code anywhere: both knobs already default to the old hop behaviour, so this is a pure
+  // reuse — the same spoon prop (a wooden handle, a shallow metal bowl, a small painted egg)
+  // parented onto `hands[1]` exactly as the other three worlds' own pairs already build it, the same
+  // "tool parented to a hand" idiom the tongs, the chalk and the comb already use elsewhere in this
+  // file. Checked first that nothing on this land already ran this race: "egg" only turned up in the
+  // whack-a-mole's own belly-colour comment above, "spoon" nowhere at all before now.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly rather than `game.travel()` — the
+  // travel fade sits behind a real `setTimeout` that never fires under simulated frames alone — then
+  // 3600 simulated frames so every gingerbread man, the whack-a-mole kid and every other soul had
+  // settled, then 900 more sampling every NPC's own position every 10th frame) swept a 2 m grid of
+  // the open sweet-lands (radius 20-86, short of the radius (92) where `candyRegion`'s own fill
+  // takes over) against all 1804 of this land's own physics boxes (knee-to-head band only), all 452
+  // `game.zones` rectangles and every sampled NPC position, then refined on a half-metre grid:
+  // (68.5, 24) came back clearest — 10.9 m clear of the nearest box, 16.0 m clear of the nearest
+  // zone rectangle and 11.0 m clear of the nearest wandering soul, 76.0 m from the world's own
+  // origin, well clear of the whack-a-mole stall at (66, -58) and the ring toss. Ground is flat
+  // (y=0) across the whole lane, so no terrain grading was needed.
+  //
+  // Built dead last of everything this land adds, right after the whack-a-mole stall above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh pair of rigs built any earlier would have shifted every random pick
+  // already placed above them.
+  { const eggWard = makeWardrobe(r, { shirts: [0xffb3de, 0xa8e8ff, 0xfff0a8] });
+    const eggA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const eggB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(eggA.group); W.add(eggB.group);
+    const handleM = mat(0x8a6a44, { roughness: 0.75 }), bowlM = mat(0xcfc9bd, { roughness: 0.35, metalness: 0.4 }), eggM = mat(0xf5ecd9, { roughness: 0.55 });
+    for (const kid of [eggA, eggB]) {
+      const spoon = group(0, 0.02, 0.1, kid.hands[1]); spoon.rotation.x = -0.3;
+      mesh(G.cyl(0.01, 0.012, 0.16, 6), handleM, { y: -0.08, rx: PI / 2, parent: spoon });
+      mesh(G.sphere(0.045, 10, 8), bowlM, { y: 0.01, sy: 0.35, parent: spoon });
+      mesh(G.sphere(0.026, 10, 8), eggM, { y: 0.035, sy: 1.3, parent: spoon });
+    }
+    const eggLines = ["Careful now — crack one and it's sticky toffee all down the lane.", "Mind your tail, puss — one wobble and that's a very expensive omelette.", "Sixth lap steady. The gumdrops lining this lane haven't seen a single drop yet."];
+    game.npcs.push(new SackRace(game, eggA, eggB, { x: 68.5, z: 24, ry: 0, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
+      cries: eggLines, cryIcon: '🥚' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
