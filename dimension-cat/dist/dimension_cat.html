@@ -30256,6 +30256,43 @@ function buildVictorian(game, entry) {
       cries: ['Tuppence a twist — dog, giraffe, or a dragon if you insist.', "Mind your tail, puss — rubber doesn't care for whiskers.", "Not a balloon seller, mind — a proper twister. There's a difference."] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // Rounds 1453-1455 gave Candy Land, the Neighborhood and Robot City a cat's-cradle kid off the
+  // `CatsCradle` controller (55-npcs.js), leaving Victorian, Sunny Shore, Frosty Peak and Whisper
+  // Woods without one. A loop of string stretched between two raised hands is as old as this town's
+  // own cobblestones, so it belongs here as much as anywhere. **A kid now stands on the open green
+  // in the town's quiet far corner, holding a loop of string stretched taut between both raised
+  // hands, the shape slowly bulging from a narrow figure into a wide diamond and back.**
+  // *"Cat's cradle — my gran's gran likely knew this one too."* *"Diamonds, then candles, then back
+  // again — watch close."* *"Keep still, puss — you'll have the string off me paws."* Saying hello
+  // to her makes her the usual kind of friend too, Victorian's own count rising by one.
+  //
+  // New code in one place only: `buildVictorian()`, reusing `CatsCradle` and the shared "push, then
+  // build" pattern Candy Land's, the Neighborhood's and Robot City's own versions already use —
+  // `CatsCradle` needs no `greetable()` call of its own; its constructor calls it already.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so every urchin, both race pairs, the croquet player, the balloon twister and
+  // every other soul in this town had settled, then 900 more sampling every NPC's own position every
+  // 10th frame) swept a 1 m grid of the open green (radius <= 84, short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over) against all of this town's own physics
+  // boxes (knee-to-head band only), every `game.zones` rectangle (checked directly with
+  // `game.zones.blocked()`) and every sampled NPC position: (-55, 63) came back clearest — 12.7 m
+  // clear of the nearest box or wandering soul alike, 83.7 m from the world's own origin, 19.1 m from
+  // the balloon twister at (-36, 61.5) and well clear of the croquet lawn (centred (-21, 53)) and the
+  // egg-and-spoon lane (-4, 52). Ground is flat (y=0) there, so no terrain grading was needed.
+  //
+  // Built dead last of everything this town adds, right after the balloon twister above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0x6a8a3a] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: -55, z: 63, ry: atan2(55, -63),
+      cries: ["Cat's cradle — my gran's gran likely knew this one too.", 'Diamonds, then candles, then back again — watch close.', "Keep still, puss — you'll have the string off me paws."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
