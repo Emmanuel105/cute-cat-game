@@ -5915,6 +5915,37 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // This street has a balloon seller (round 1) who's only ever sold plain round balloons, a fortune
+  // teller, a painter, jugglers, a photographer, buskers and a dozen other performers — but nobody in
+  // this whole game has ever twisted a balloon into anything. Checked `60-props.js`, `70-worlds.js` and
+  // every world file for "balloon" and "animal" together: never paired. **A street performer now stands
+  // on the open south field, holding up a freshly twisted balloon dog for anyone passing.** *"Dog,
+  // giraffe, dragon — depends which way the squeak goes."* *"Mind your tail, puss, this one bites if you
+  // squeeze it wrong."* *"Twist, twist, twist — there we go. Who's next?"* Saying hello makes her the
+  // usual kind of friend too, the Neighborhood's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, then
+  // 3600 simulated frames so every neighbour, both crossing-guard watchers, the egg-and-spoon pair and
+  // every other soul on this street had settled) swept a 1 m grid of the open south field (x -40..40,
+  // z -75..-10) against all of this street's own physics boxes (knee-to-head band only), every physics
+  // circle and every `game.zones` rectangle: (-8, -69) came back clearest — 10.6 m clear of the nearest
+  // box, 10.8 m of the nearest circle and 21.6 m of the nearest zone rectangle, 69.5 m from the world's
+  // own origin and comfortably inside `P.setLimit(95)`'s own walkable edge. Ground is flat (y=0), so no
+  // terrain grading was needed.
+  //
+  // Built dead last of everything this street adds, right after the egg-and-spoon race above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `Vendor` (55-npcs.js) needs no `greetable()` of
+  // its own — the same "push, then greetable()" two-step the fortune tellers' own customers use.
+  { const twistWard = makeWardrobe(r, { shirts: [0x16a085] });
+    const twister = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: twistWard, hairStyle: 'pony' }),
+      apron: 0xf5ece0, bag: null, jacket: null, scarf: null });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0xe0503c), { x: -8, z: -69, ry: 0, cryIcon: '🎈',
+      cries: ["Dog, giraffe, dragon — depends which way the squeak goes.", 'Mind your tail, puss, this one bites if you squeeze it wrong.', "Twist, twist, twist — there we go. Who's next?"] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

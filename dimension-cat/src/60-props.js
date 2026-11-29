@@ -657,6 +657,19 @@ function makeCrystalBall() {
   mesh(G.sphere(0.085, 16, 12), glowMat(0x9a5adf, 0.55, { transparent: true, opacity: 0.82 }), { y: 0.14, shadow: 'none', parent: g });
   return g;
 }
+/** A single twisted balloon animal (a dog): a long glossy body, a head and ear-twists up front, four leg-twists and a curled tail-twist, all one colour, with a dark knot where it was tied off. Held up in a hand by whoever's showing it off. */
+function makeBalloonAnimal(color) {
+  const g = new THREE.Group(), m = mat(color, { roughness: 0.2, metalness: 0.05 });
+  mesh(G.sphere(0.07, 12, 10), m, { y: 0.09, sx: 1.9, sz: 1.1, parent: g });                                            // the long twisted body
+  mesh(G.sphere(0.045, 10, 8), m, { y: 0.1, z: 0.14, parent: g });                                                      // the head, twisted off the front
+  mesh(G.sphere(0.018, 6, 5), m, { y: 0.14, z: 0.17, x: 0.03, parent: g });                                             // left ear-twist
+  mesh(G.sphere(0.018, 6, 5), m, { y: 0.14, z: 0.17, x: -0.03, parent: g });                                            // right ear-twist
+  for (const [lx, lz] of [[0.09, 0.08], [0.09, -0.08], [-0.09, 0.08], [-0.09, -0.08]])
+    mesh(G.cyl(0.015, 0.02, 0.09, 6), m, { x: lx, y: 0.045, z: lz, parent: g });                                        // four leg-twists
+  noInk(mesh(G.torus(0.035, 0.014, 5, 10), m, { y: 0.09, z: -0.14, rx: PI / 2, parent: g }));                           // the curled tail-twist
+  mesh(G.sphere(0.02, 6, 5), mat(0x2a2a2a, { roughness: 0.7 }), { y: 0.06, z: -0.17, shadow: 'none', parent: g });      // the knot where it was tied off
+  return g;
+}
 /** A free-standing coin-op gumball machine: a red cabinet, a glass globe packed with gumballs, a chrome collar and cap. */
 function makeGumballMachine(r) {
   const g = new THREE.Group();
