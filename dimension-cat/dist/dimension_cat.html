@@ -44396,6 +44396,48 @@ function buildForest(game, entry) {
       cries: ['Paper! Hot off the press — mind the dew, it smudges.', 'Fairy ring moves again overnight — third time this month, locals baffled.', "Mind your tail, puss — these pages aren't for shredding, however good they'd be for a nest."] });
     game.npcs.push(pb); greetable(game, pb); }
 
+  // The Neighborhood, Candy Land, Victorian and Frosty Peak (twice over, round 1182 and the gap its
+  // own log entry flagged) all have a `Lamplighter` working a row of lamps, but every lantern in this
+  // wood — the three strings round the glowing pond, every lit tree along the inner ring — has always
+  // glowed on its own, nobody minding it. **A lamplighter now makes his rounds along a row of lantern
+  // posts on open woodland floor south of the fairy ring, pole in hand, giving each lamp a flare as he
+  // reaches it.** *"One more lit, one more to go."* *"Careful, puss — mind the pole."* *"Dark early in
+  // these trees, even in summer."*
+  //
+  // No new class or prop: the same `Lamplighter` controller (55-npcs.js) and `makeLanternPath()` prop
+  // (62-props-nature.js) the Neighborhood's, Candy Land's, Victorian's and Frosty Peak's own
+  // lamplighters already use — `makeLanternPath` hands back its lamp meshes already carrying their own
+  // `userData.light` on every other post, and `Lamplighter` already knows how to patrol a row of them,
+  // so no new ground to clear beyond the lamps' own physics boxes. `Patroller`, which `Lamplighter`
+  // extends, calls `greetable()` in its own constructor, so no separate push-then-greetable step was
+  // needed here, unlike the Vendor-based paperboy above.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer, fox, hare, frog, the
+  // tug-of-war haulers, the axe target's thrower, the egg-and-spoon pair, the balloon twister, the
+  // cat's-cradle kid and the paperboy above had all settled, then 1200 more sampling every NPC's own
+  // position every 10th frame) scored candidate 9 m lines by the worst of six lamp-post offsets
+  // (`makeLanternPath` sets each post 1.6 m to alternating sides of the line) against every one of
+  // this wood's own physics boxes (knee-to-head band only), every physics circle and every sampled NPC
+  // position, while rejecting any line `game.zones.blocked()` caught — including the fairy ring's own
+  // 18 m keep-out circle, which `Zones` stores as its bounding square ([-18, 18] in both x and z, not
+  // just a radial distance, so a line can clear the circle itself and still read as blocked) and the
+  // hollow oak's own approach corridor: the line from (-22, -36) to (-18, -28) came back clearest,
+  // every post at least 3.3 m clear of the nearest box, circle or wandering soul, roughly 17 m from the
+  // paperboy above and well clear of every other hand-placed landmark in this wood.
+  //
+  // Built dead last of everything this wood adds, right after the paperboy above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const lamps = makeLanternPath(game, -22, -36, -18, -28, 6);
+    const lampWard = makeWardrobe(r, { shirts: [0x4a5a5a, 0x5a4a44, 0x3a3a4a] });
+    const lamplighter = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: true, wardrobe: lampWard }),
+      hat: 'flatcap', hatColor: 0x3a3327, coat: true, scarf: null, backpack: null, glasses: false, pole: true });
+    W.add(lamplighter.group);
+    game.npcs.push(new Lamplighter(game, lamplighter, lamps, { speed: 0.75,
+      cries: ['One more lit, one more to go.', 'Careful, puss — mind the pole.', 'Dark early in these trees, even in summer.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
