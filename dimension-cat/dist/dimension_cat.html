@@ -15317,6 +15317,39 @@ function buildNeighborhood(game, entry) {
       cries: ["Dog, giraffe, dragon — depends which way the squeak goes.", 'Mind your tail, puss, this one bites if you squeeze it wrong.', "Twist, twist, twist — there we go. Who's next?"] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // Round 1453 gave Candy Land a cat's-cradle kid off the new `CatsCradle` controller
+  // (55-npcs.js), the first world to get one; this street — the one the whole game starts
+  // in, with a balloon seller, jugglers, a fiddler and a dozen other performers already on
+  // it — had never had one of its own. **A kid now stands on the open north field holding a
+  // loop of string stretched taut between both raised hands, the shape slowly bulging from a
+  // narrow figure into a wide diamond and back.** *"Cat's cradle — Mom taught me, and now
+  // you're stuck watching too."* *"Diamonds, then candles, then back again — watch close."*
+  // *"Bet you couldn't do this with paws."* Saying hello makes her the usual kind of friend
+  // too, the Neighborhood's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // then 3600 simulated frames so every neighbour, both crossing-guard watchers, the balloon
+  // twister and every other soul on this street had settled) swept a 2 m grid of the whole
+  // village (|x|, |z| <= 88, inside `P.setLimit(95)`'s own walkable edge) against all of this
+  // street's own physics boxes (knee-to-head band only), every physics circle, every `game.zones`
+  // rectangle and every settled NPC's own position: (24, 84) came back clearest — 15.1 m clear of
+  // the nearest box, circle, zone rectangle or wandering soul alike, 87.4 m from the world's own
+  // origin and still 10.5 m inside the walkable edge, with no other soul within 25 m. Ground is
+  // flat (y=0) there, so no terrain grading was needed. Shirt colour 0xc47ad9 (an orchid not
+  // spoken for anywhere among this street's own 147 `shirt:`/`shirts:` literals, checked with a
+  // scratch script) keeps the dupe-shirt check happy.
+  //
+  // Built dead last of everything this street adds, right after the balloon twister above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0xc47ad9] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: 24, z: 84, ry: atan2(-24, -84),
+      cries: ["Cat's cradle — Mom taught me, and now you're stuck watching too.", 'Diamonds, then candles, then back again — watch close.', "Bet you couldn't do this with paws."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
