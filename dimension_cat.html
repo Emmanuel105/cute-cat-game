@@ -24948,6 +24948,45 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: -47.5, z: 74, ry: atan2(47.5, -74),
       cries: ["Cat's cradle — older than every robot in this city put together.", 'Diamonds, then candles, then back again — watch close.', "Bet the loader bots can't do this."] })); }
 
+  // The Neighborhood, then Candy Land, got their own paperboy off the `Vendor` controller and
+  // `makeNewspaperBundle()` prop (55-/60-npcs.js), reusing Victorian's original newsboy — leaving
+  // every other world without one of its own still. This city runs on bolts and scrap metal, but
+  // somebody still has to shout the headlines. **A paperboy now stands on the open factory floor,
+  // a bundle of folded papers tucked under one arm and a satchel slung across his chest, calling
+  // out a headline to anyone passing.** *"Paper! Hot off the press, not off a furnace!"* *"Robot
+  // dog chases its own tail again — third time this week!"* *"Mind your tail, puss — these pages
+  // aren't scrap metal, whatever the smell."* Saying hello to him makes him the usual kind of
+  // friend too, Robot City's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, then 3600 simulated frames so the sentry's and RoboDog's
+  // patrols, both wandering-robot packs, the claw-machine kid, the egg-and-spoon pair, the balloon
+  // twister, the cat's-cradle kid above and every other soul had settled, then 900 more sampling
+  // every NPC's own position every 10th frame) swept a 2 m grid of the open factory floor (radius
+  // 10-90, short of the radius (98) where `robotRegion()`'s own procedural fill takes over) against
+  // all 1208 of this city's own physics boxes (knee-to-head band only), all 169 physics circles and
+  // every sampled NPC position, then refined on a half-metre grid: (88.5, -16) came back clearest —
+  // 9.63 m clear of the nearest box, circle or wandering soul alike, 89.9 m from the world's own
+  // origin, well clear of the sentry's own patrol rectangle, the claw machine, the egg-and-spoon
+  // lane, the balloon twister and the cradle kid above. Ground is flat (y=0) there, so no terrain
+  // grading was needed. Shirt colours 0x6a5a4a/0x5a4a3a/0x3a3a2a (the same muted newsprint tones
+  // every other paperboy wears) keep the dupe-shirt check happy — none of this city's own existing
+  // shirt colours use any of the three.
+  //
+  // Built dead last of everything this city adds, right after the cat's-cradle kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `Vendor` (55-npcs.js) calls no `greetable()` of its own — like
+  // every other vendor, the world adds it explicitly, the same push-then-greetable two-step the
+  // Neighborhood's and Candy Land's own paperboys already use.
+  { const newsWard = makeWardrobe(r, { shirts: [0x6a5a4a, 0x5a4a3a, 0x3a3a2a] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      pants: 0x2a2a30, hat: 'cap', hatColor: 0x2a2a3a, bag: 0x8a6a3a, jacket: null, scarf: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: 88.5, z: -16, ry: atan2(-88.5, 16), cryIcon: '📰',
+      cries: ['Paper! Hot off the press, not off a furnace!', 'Robot dog chases its own tail again — third time this week!', "Mind your tail, puss — these pages aren't scrap metal, whatever the smell."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
