@@ -4378,6 +4378,51 @@ function buildBeach(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: -22.5, z: -27, ry: atan2(22.5, 27),
       cries: ["Cat's cradle — Gran taught me on a rainy day, and it never once rained since.", 'Diamonds, then candles, then back again — watch close.', "Mind your paws, puss — you'll have the string off me before the tide does."] })); }
 
+  // The Neighborhood, Candy Land, Robot City and Frosty Peak got their own paperboy off the
+  // `Vendor` controller and `makeNewspaperBundle()` prop (55-/60-npcs.js), reusing Victorian's
+  // original newsboy — leaving Sunny Shore and Whisper Woods without one of its own still. Sand
+  // between the toes doesn't stop a headline needing shouting. **A paperboy now stands on the
+  // open dry sand north of the sack race lane, a bundle of folded newspapers tucked under one
+  // arm and a satchel slung across his chest, calling out whatever today's headline is.**
+  // *"Paper! Fresh off the press, dry as it gets round here!"* *"Dog steals another beach ball —
+  // third time this week!"* *"Mind your tail, puss — these pages aren't for burying in the sand."*
+  // Saying hello to him makes him the usual kind of friend too, Sunny Shore's own count rising
+  // by one.
+  //
+  // No new class or prop: the same `Vendor` controller and `makeNewspaperBundle()` prop every
+  // other paperboy already uses, just a fresh rig and wardrobe. `Vendor` calls no `greetable()`
+  // of its own, so the usual push-then-greetable two-step was needed, the same one the balloon
+  // twister and the cat's-cradle kid's neighbours already use on this coast.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // beachgoer, dog, kite, both race pairs, the balloon twister and the cat's-cradle kid above had
+  // settled, then 900 more sampling every NPC's own position every 10th frame) swept a 2 m grid of
+  // the hand-built sand (radius 8-55, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over) against every one of this coast's own physics boxes (knee-to-head
+  // band only), every physics circle, every `game.zones` rectangle (checked directly with
+  // `game.zones.blocked()`) and every sampled NPC position, then refined on a half-metre grid:
+  // (-31, -9) came back clearest — 5.48 m clear of the nearest box, circle, zone rectangle or
+  // wandering soul alike, well north of the sack race's own lane at (-37, -13) and clear of the
+  // tetherball pole at (-26, 2). Ground is close to flat there (under 3 cm of rise across a 1 m
+  // step either way), so no terrain grading was needed: `Vendor`'s own constructor already asks
+  // `game.physics.ground0()` for his footing, the same convention every other vendor on this
+  // coast already relies on. Shirt colours 0x5a4f3f/0x4a4035/0x332f28 (muted newsprint tones,
+  // distinct from every shirt colour this coast's own cast already wears) keep this coast's own
+  // cast free of a repeated shirt.
+  //
+  // Built dead last of everything this coast adds, right after the cat's-cradle kid above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it.
+  { const newsWard = makeWardrobe(r, { shirts: [0x5a4f3f, 0x4a4035, 0x332f28] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      shorts: true, hat: 'cap', hatColor: 0x332f28, bag: 0x8a6a3a, jacket: null, scarf: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: -31, z: -9, ry: atan2(31, 9), cryIcon: '📰',
+      cries: ['Paper! Fresh off the press, dry as it gets round here!', 'Dog steals another beach ball — third time this week!', "Mind your tail, puss — these pages aren't for burying in the sand."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
