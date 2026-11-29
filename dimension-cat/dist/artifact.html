@@ -20107,6 +20107,26 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: 68.5, z: 24, ry: 0, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // The Neighborhood got a balloon-animal twister last round (`makeBalloonAnimal()`, 60-props.js); this
+  // land never had one of its own, and a sugar-rush dog twisted out of a candy-striped balloon is as
+  // fairground as the whack-a-mole stall and the ring toss already standing nearby. A headless probe
+  // (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(1,
+  // 'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both race pairs and
+  // every other soul had settled, then 900 more sampling every NPC's own position every 10th frame)
+  // swept a 2 m grid of the open sweet-lands (radius 20-85) against all of this land's own physics
+  // boxes, every `game.zones` rectangle, every physics circle and every sampled NPC position, then
+  // refined on a half-metre grid: (-15, 70.5) came back clearest — 10.65 m clear of the nearest box,
+  // zone rectangle, circle or wandering soul alike, 72.6 m from the world's own origin (short of the
+  // radius (92) where `candyRegion()`'s own fill takes over), well clear of the cotton candy cart at
+  // (4, -70) and the egg-and-spoon lane above. Ground is flat (y=0), so no terrain grading was needed.
+  { const twistWard = makeWardrobe(r, { shirts: [0xff4d6d] });
+    const twister = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: twistWard, hairStyle: 'pony' }),
+      apron: 0xfff3b0, bag: null, jacket: null, scarf: null });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0x4ade80), { x: -15, z: 70.5, ry: PI, cryIcon: '🎈',
+      cries: ["Striped or solid, still comes out a dog every time.", 'Mind your tail, puss — this one squeaks louder than the gingerbread men.', "Twist here, tie there, and don't look so suspicious — it's rubber, not sugar."] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
