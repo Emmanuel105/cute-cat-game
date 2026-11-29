@@ -4900,6 +4900,63 @@ function buildForest(game, entry) {
     game.npcs.push(new Chopper(game, thrower, { x: wmx, z: wmz, ry: wmRy,
       colors: [0xc9a06a, 0x9aa3ad], cryIcon: '🪓', cries: axeLines })); }
 
+  // `SackRace`'s own `gait: 'walk'`/`holdArm` knobs (`55-npcs.js`) have reached six of the seven
+  // worlds since round 1439 — Victorian, the Neighborhood, Sunny Shore, Candy Land, Robot City and
+  // Frosty Peak all have their own egg-and-spoon race now. Whisper Woods still only runs the straight
+  // hop (the `SackRace` just above, round ~561) plus the tug-of-war, tetherball, archery range,
+  // badminton net and the lumberjack's axe target, so the careful walk closes the series out here,
+  // the last world left owing one. **Two more forest kids now pace a short lane on a quiet stretch of
+  // woodland floor north of the tug-of-war's own clearing**, each holding a spoon out at arm's length
+  // with a painted egg balanced on it, walking it back and forth instead of racing flat out. *"Slow
+  // and steady — drop it out here and the squirrels get breakfast."* *"Mind your tail, puss, one trip
+  // and that's an omelette on the moss."* *"Seventh lap without a wobble. Even the owls look
+  // impressed."* Saying hello to either of them makes them the usual kind of friend too, Whisper
+  // Woods' own count rising from 202 to 204.
+  //
+  // No new code anywhere: both knobs already default to the old hop behaviour, so this is a pure
+  // reuse — the same spoon prop (a wooden handle, a shallow metal bowl, a small painted egg) parented
+  // onto `hands[1]` exactly as the other six worlds' own pairs already build it, the same "tool
+  // parented to a hand" idiom the tongs, the chalk and the comb already use elsewhere in this file.
+  // Checked first that neither "egg" nor "spoon" turned up anywhere in `buildForest` before now.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly rather than `game.travel()` — the travel
+  // fade sits behind a real `setTimeout` that never fires under simulated frames alone — then 3600
+  // simulated frames so every deer, fox, hare, frog, the tug-of-war haulers and every other wandering
+  // soul had settled, then 900 more sampling every NPC's own position every 10th frame) swept a 0.5 m
+  // grid of the open woodland floor (radius 12-55, short of the radius (58) where `forestRegion()`'s
+  // own fill takes over, both lane orientations) against all 479 of this wood's own physics boxes
+  // (knee-to-head band only), all 216 `game.zones` rectangles and every sampled NPC position:
+  // (-2, -28.5), lane along world X (`ry = PI/2`), came back clearest — 4.9 m clear of the nearest
+  // box, zone rectangle or wandering soul at the lane's own worst point, 28.6 m from the world's own
+  // origin, well north of the tug-of-war haulers at (-10, -40) and clear of the fairy ring's own
+  // 18 m keep-out circle at the origin. Ground rises about 0.12 m across the whole footprint — a
+  // gentle slope, not a grade — but needed no terrain work: `SackRace` already asks
+  // `game.physics.ground0()` for each racer's own footing every frame, same as every other game this
+  // wood already runs on its own uneven floor.
+  //
+  // Built dead last of everything this wood adds, right after the axe-throwing target above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own local `r()` sequence
+  // unconditionally, and a fresh pair of rigs built any earlier would have shifted every random pick
+  // already placed above them.
+  { const ex = -2, ez = -28.5, ery = Math.PI / 2;
+    const eggWard = makeWardrobe(r, { shirts: [0xc97a3a, 0x4a6a8a, 0x7a9a4a], pants: [0x3a3327, 0x2a2a24], shoes: [0x3a2a1e, 0x2a2018] });
+    const eggA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const eggB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(eggA.group); W.add(eggB.group);
+    const handleM = mat(0x8a6a44, { roughness: 0.75 }), bowlM = mat(0xcfc9bd, { roughness: 0.35, metalness: 0.4 }), eggM = mat(0xf5ecd9, { roughness: 0.55 });
+    for (const kid of [eggA, eggB]) {
+      const spoon = group(0, 0.02, 0.1, kid.hands[1]); spoon.rotation.x = -0.3;
+      mesh(G.cyl(0.01, 0.012, 0.16, 6), handleM, { y: -0.08, rx: PI / 2, parent: spoon });
+      mesh(G.sphere(0.045, 10, 8), bowlM, { y: 0.01, sy: 0.35, parent: spoon });
+      mesh(G.sphere(0.026, 10, 8), eggM, { y: 0.035, sy: 1.3, parent: spoon });
+    }
+    const eggLines = ['Slow and steady — drop it out here and the squirrels get breakfast.', "Mind your tail, puss, one trip and that's an omelette on the moss.", 'Seventh lap without a wobble. Even the owls look impressed.'];
+    game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
+      cries: eggLines, cryIcon: '🥚' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
