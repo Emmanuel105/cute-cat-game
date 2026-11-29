@@ -4264,6 +4264,59 @@ function buildSnowVillage(game, entry) {
     const strikerLines = ["Rings it most days — the bell just doesn't always feel like answering.", "Mind your tail, puss — that mallet comes down whether you're clear or not.", "Same swing, same puck, every single day the mountain's open. Hasn't cracked the bell yet."];
     game.npcs.push(new Chopper(game, strongman, { x: scx, z: scz, ry: sry,
       colors: [0xf2efe6, 0xd4af37, 0xb02e2e], cryIcon: '🔨', cries: strikerLines })); }
+  // The egg-and-spoon race (`SackRace`'s own `gait: 'walk'`/`holdArm` knobs, 55-npcs.js) has reached
+  // five of the seven worlds by now — the Neighborhood, Sunny Shore, Candy Land, Robot City and
+  // Victorian — but never this mountain, for all its sledder, snowball fight, tug-of-war, tetherball,
+  // archery range, badminton net, sack race and now the strongman's high striker too. **Two more
+  // bundled-up kids now pace a short lane on a quiet, flat stretch of open snowfield well east of the
+  // sack race itself**, each holding a spoon out at arm's length with a painted egg balanced on it,
+  // walking it back and forth rather than racing flat out. *"Steady — drop it out here and it's buried
+  // till spring."* *"Mind your tail, puss — one slip and that's a snowball with a yolk in it."* *"Third
+  // lap and still balanced. The wind's the only thing that's beaten me so far."* Saying hello to either
+  // of them makes them the usual kind of friend too.
+  //
+  // No new code anywhere: both knobs already default to the old hop behaviour, so this is a pure
+  // reuse — the same spoon prop (a wooden handle, a shallow metal bowl, a small painted egg) parented
+  // onto `hands[1]` exactly as the other five worlds' own pairs already build it, the same "tool
+  // parented to a hand" idiom the tongs, the chalk and the comb already use elsewhere. Checked first
+  // that neither "egg" nor "spoon" turned up anywhere else in this file before now.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so the sledder, every reindeer, hare, arctic fox, penguin, yeti, the magician, the
+  // basketball game and the strongman had all settled, then 900 more sampling every NPC's own position
+  // every 10th frame) swept a 1 m grid of the open snowfield (radius 10-52, short of the radius (58)
+  // where `snowRegion()`'s own procedural fill takes over) against all of this mountain's own physics
+  // boxes (knee-to-head band only), all 152 `game.zones` rectangles and every sampled NPC position,
+  // both lane orientations, then ranked the candidates by ground slope across the 3.2 m lane: (43, 23),
+  // lane along world Z, came back as the flattest of the clear spots — 7.86 m clear of the nearest box,
+  // zone rectangle or wandering soul at the lane's own worst point, with the ground rising only 4 cm
+  // end to end, 48.8 m from the world's own origin, well clear of the sack race at (41.4, -34.7), the
+  // archery range at (55, 3) and the high striker tower at (32, 34-35.1). No terrain grading was
+  // needed: `SackRace` already asks `game.physics.ground0()` for each racer's own footing every frame,
+  // the same way this mountain's other games already handle the real slope underfoot.
+  //
+  // Built dead last of everything this mountain adds, right after the strongman's high striker above
+  // and right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh pair of rigs built
+  // any earlier would have shifted every random pick already placed above them.
+  { const ex = 43, ez = 23, ery = 0;
+    const eggWard = makeWardrobe(r, { shirts: [0x6a7a5a, 0x5a6a7a, 0x7a6a4a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018, 0x1e1a16] });
+    const eggA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: 'beanie', hatColor: 0x3a6a5a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    const eggB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: eggWard }),
+      hat: 'beanie', hatColor: 0x6a3a5a, coat: true, scarf: 0xf2ead8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    W.add(eggA.group); W.add(eggB.group);
+    const handleM = mat(0x8a6a44, { roughness: 0.75 }), bowlM = mat(0xcfc9bd, { roughness: 0.35, metalness: 0.4 }), eggM = mat(0xf5ecd9, { roughness: 0.55 });
+    for (const kid of [eggA, eggB]) {
+      const spoon = group(0, 0.02, 0.1, kid.hands[1]); spoon.rotation.x = -0.3;
+      mesh(G.cyl(0.01, 0.012, 0.16, 6), handleM, { y: -0.08, rx: PI / 2, parent: spoon });
+      mesh(G.sphere(0.045, 10, 8), bowlM, { y: 0.01, sy: 0.35, parent: spoon });
+      mesh(G.sphere(0.026, 10, 8), eggM, { y: 0.035, sy: 1.3, parent: spoon });
+    }
+    const eggLines = ["Steady — drop it out here and it's buried till spring.", "Mind your tail, puss — one slip and that's a snowball with a yolk in it.", "Third lap and still balanced. The wind's the only thing that's beaten me so far."];
+    game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
+      cries: eggLines, cryIcon: '🥚' })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
