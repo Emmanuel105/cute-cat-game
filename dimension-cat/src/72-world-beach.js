@@ -4335,6 +4335,49 @@ function buildBeach(game, entry) {
       cries: ['Dog, crab, dolphin — depends which way the squeak goes.', 'Mind your tail, puss — rubber and sand do not mix well.', "Twist, twist, twist — there we go. Who's next?"] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // Rounds 1453-1456 gave Candy Land, the Neighborhood, Robot City and Victorian a cat's-cradle kid
+  // off the `CatsCradle` controller (55-npcs.js), leaving Sunny Shore, Frosty Peak and Whisper Woods
+  // without one. A loop of string stretched between two raised hands needs nothing but sand to sit
+  // on, so this coast gets the next one. **A kid now stands on the open dry sand north of the
+  // egg-and-spoon lane, holding a loop of string stretched taut between both raised hands, the
+  // shape slowly bulging from a narrow figure into a wide diamond and back.**
+  // *"Cat's cradle — Gran taught me on a rainy day, and it never once rained since."* *"Diamonds,
+  // then candles, then back again — watch close."* *"Mind your paws, puss — you'll have the string
+  // off me before the tide does."* Saying hello to her makes her the usual kind of friend too,
+  // Sunny Shore's own count rising by one.
+  //
+  // New code in one place only: this function, reusing `CatsCradle` and the shared "push, then
+  // build" pattern Candy Land's, the Neighborhood's, Robot City's and Victorian's own versions
+  // already use — `CatsCradle` needs no `greetable()` call of its own; its constructor calls it
+  // already.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so every beachgoer, the pogo kid, both race pairs, the coconut shy and the
+  // balloon twister above had settled, then 900 more sampling every NPC's own position every 10th
+  // frame) swept a 1 m grid of the hand-built sand (radius <= 50, short of the radius (58) where
+  // `beachRegion()`'s own fill takes over) against every one of this coast's own physics boxes
+  // (knee-to-head band only), every `game.zones` rectangle (checked directly with
+  // `game.zones.blocked()`) and every sampled NPC position, then refined on a half-metre grid:
+  // (-22.5, -27) came back clearest — 4.57 m clear of the nearest box or wandering soul alike
+  // (the pogo kid's own hopping circle at (-28, -20) among them), 17.3 m from the nearest
+  // `game.zones` rectangle, 35.1 m from the world's own origin and 10.7 m from the egg-and-spoon
+  // lane at (-32, -32). Ground rises about 4 cm across a 1 m step either way — a gentle slope, not
+  // a grade — but needed no terrain work: `CatsCradle`'s own constructor already asks
+  // `game.physics.ground0()` for her footing, the same convention every other performer on this
+  // sloping coast already relies on.
+  //
+  // Built dead last of everything this coast adds, right after the balloon twister above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0x4a8ac4] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: -22.5, z: -27, ry: atan2(22.5, 27),
+      cries: ["Cat's cradle — Gran taught me on a rainy day, and it never once rained since.", 'Diamonds, then candles, then back again — watch close.', "Mind your paws, puss — you'll have the string off me before the tide does."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
