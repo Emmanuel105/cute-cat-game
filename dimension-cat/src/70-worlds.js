@@ -5979,6 +5979,43 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: 24, z: 84, ry: atan2(-24, -84),
       cries: ["Cat's cradle — Mom taught me, and now you're stuck watching too.", 'Diamonds, then candles, then back again — watch close.', "Bet you couldn't do this with paws."] })); }
 
+  // Victorian's own market square has had a newsboy calling headlines on its corner for a
+  // while now ("paper! read all about it!"), reused unmodified in several other worlds since —
+  // but checking "newsboy" and "newspaper" together street by street turned up nothing here,
+  // the one world a paperboy on his morning round fits best of all. **A paperboy now stands on
+  // the open grass north of the houses, a bundle of folded papers tucked under one arm and a
+  // satchel slung across his chest, calling out a headline to anyone passing.** *"Paper! Get
+  // your paper!"* *"Local cat spotted on the street again — you heard it here first."* *"Mind
+  // your tail, puss — these aren't for lining a litter box."* Saying hello to him makes him the
+  // usual kind of friend too, the Neighborhood's own count rising by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, then 3600 simulated frames so every neighbour, both
+  // crossing-guard watchers, the balloon twister, the cat's-cradle kid and every other soul on
+  // this street had settled, then 300 more sampling every NPC's own position every 10th frame)
+  // swept the open yard north of the houses (x -65..65, z 18..35) against all of this street's
+  // own physics boxes (knee-to-head band only), every physics circle, every `game.zones`
+  // rectangle and every sampled NPC position: (38.5, 32) came back clearest — 7.74 m clear of
+  // the nearest box, circle, zone rectangle or wandering soul alike, sitting between the two
+  // decorative grass patches already planted at (27, 34) and (45, 34). Ground is flat (y=0)
+  // there, so no terrain grading was needed. Shirt colours 0x6a5a4a / 0x5a4a3a / 0x3a3a2a keep
+  // the dupe-shirt check happy — none of this street's existing 124 `shirt:`/`shirts:` literals
+  // use any of the three (checked with the same scratch script).
+  //
+  // Built dead last of everything this street adds, right after the cat's-cradle kid above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this street's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `Vendor` (55-npcs.js)
+  // calls no `greetable()` of its own — like the balloon twister above, the world adds it
+  // explicitly, the same push-then-greetable two-step the fortune tellers' own customers use.
+  { const newsWard = makeWardrobe(r, { shirts: [0x6a5a4a, 0x5a4a3a, 0x3a3a2a] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      pants: 0x2a2a30, hat: 'cap', hatColor: 0x2a2a3a, bag: 0x8a6a3a, jacket: null, scarf: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: 38.5, z: 32, ry: PI, cryIcon: '📰',
+      cries: ['Paper! Get your paper!', 'Local cat spotted on the street again — you heard it here first.', "Mind your tail, puss — these aren't for lining a litter box."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
