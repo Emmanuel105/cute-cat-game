@@ -4318,6 +4318,44 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // The Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore have all picked up a
+  // balloon-animal twister off the shared `makeBalloonAnimal()` prop (`60-props.js`, rounds 1446-1450),
+  // leaving only Frosty Peak and Whisper Woods without one. A fairground trick reads just as naturally
+  // bundled up against the cold as it does anywhere warmer, so this mountain gets the next one. A
+  // twister now stands on a quiet, flat stretch of open snowfield well west of the egg-and-spoon lane,
+  // holding up a freshly twisted ice-blue balloon dog for anyone passing.
+  //
+  // New code in one place only: this function, reusing `makeBalloonAnimal()` and the same `Vendor`
+  // controller (55-npcs.js) a dozen other stallholders and performers already use elsewhere — `Vendor`
+  // needs no `greetable()` of its own, so this follows the same "push, then `greetable()`" two-step the
+  // fortune teller's own customer uses. `Vendor`'s own constructor already asks `game.physics.ground0()`
+  // for her footing, the same terrain-aware placement every other vendor on this mountain relies on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so the sledder, every reindeer, hare, arctic fox, penguin, yeti, the magician, the
+  // basketball game, the strongman and the egg-and-spoon pair had all settled, then 900 more sampling
+  // every NPC's own position every 10th frame) swept a 1 m grid of the open snowfield (radius 10-52,
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over) against all of this
+  // mountain's own physics boxes (knee-to-head band only) and every sampled NPC position, then refined
+  // on a half-metre grid: (-10, 40.5) came back clearest — 6.95 m clear of the nearest box or wandering
+  // soul at that point, 41.6 m from the world's own origin, well west of the egg-and-spoon lane at
+  // (43, 23) and the high striker tower at (32, 34-35.1). Ground rises about 9 cm across a 1 m step
+  // either way — a gentle slope, not a grade — but needed no terrain work: `Vendor` already asks
+  // `game.physics.ground0()` for her own footing every frame.
+  //
+  // Built dead last of everything this mountain adds, right after the egg-and-spoon lane and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const twistWard = makeWardrobe(r, { shirts: [0x5ac8fa] });
+    const twister = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: twistWard }),
+      pants: 0x2a2a30, apron: null, hat: 'beanie', hatColor: 0x2a4a6a, coat: true, scarf: 0xf2ead8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0x5ac8fa), { x: -10, z: 40.5, ry: PI, cryIcon: '🎈',
+      cries: ["Dog, penguin, yeti — depends which way the squeak goes.", "Mind your tail, puss — rubber and frostbite don't mix.", "Twist, twist, twist — there we go. Who's next?"] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
