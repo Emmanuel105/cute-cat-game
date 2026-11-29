@@ -4356,6 +4356,45 @@ function buildSnowVillage(game, entry) {
       cries: ["Dog, penguin, yeti — depends which way the squeak goes.", "Mind your tail, puss — rubber and frostbite don't mix.", "Twist, twist, twist — there we go. Who's next?"] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // Rounds 1453-1457 gave Candy Land, the Neighborhood, Robot City, Victorian and Sunny Shore a
+  // cat's-cradle kid off the `CatsCradle` controller (55-npcs.js), leaving Frosty Peak and Whisper
+  // Woods without one. A loop of string stretched between two raised hands works fine through
+  // mittens, so this mountain gets the next one. A kid now stands on a quiet, flat stretch of open
+  // snowfield north of the balloon twister, holding a loop of string stretched taut between both
+  // raised hands, the shape slowly bulging from a narrow figure into a wide diamond and back.
+  //
+  // New code in one place only: this function, reusing `CatsCradle` and the shared "push, then
+  // build" pattern Candy Land's, the Neighborhood's, Robot City's, Victorian's and Sunny Shore's own
+  // versions already use — `CatsCradle` needs no `greetable()` call of its own; its constructor
+  // calls it already.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so the sledder, every reindeer, hare, arctic fox, penguin, yeti, the magician,
+  // the basketball game, the strongman, the egg-and-spoon pair and the balloon twister above had all
+  // settled, then 900 more sampling every NPC's own position every 10th frame) swept a 1 m grid of
+  // the open snowfield (radius 10-52, short of the radius (58) where `snowRegion()`'s own procedural
+  // fill takes over) against all of this mountain's own physics boxes (knee-to-head band only),
+  // every `game.zones` rectangle (checked directly with `game.zones.blocked()`), every physics
+  // circle and every sampled NPC position, then refined on a half-metre grid: (0, 47.5) came back
+  // clearest — 6.05 m clear of the nearest box, circle, zone rectangle or wandering soul alike,
+  // 47.5 m from the world's own origin, 12.2 m north of the balloon twister at (-10, 40.5) and well
+  // clear of the egg-and-spoon lane at (43, 23) and the high striker tower at (32, 34-35.1). Ground
+  // dips about 3 cm across a 1 m step either way — flat enough to need no terrain work: `CatsCradle`'s
+  // own constructor already asks `game.physics.ground0()` for her footing, the same convention every
+  // other performer on this mountain already relies on.
+  //
+  // Built dead last of everything this mountain adds, right after the balloon twister above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0x1fb6a3] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: 0, z: 47.5, ry: PI,
+      cries: ["Cat's cradle — tricky enough without mittens, but I manage.", 'Diamonds, then candles, then back again — watch close.', "Mind your paws, puss — you'll have the string off me and halfway down the slope."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
