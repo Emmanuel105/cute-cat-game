@@ -4297,6 +4297,44 @@ function buildBeach(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: -32, z: -32, ry: 0, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // the Neighborhood, Candy Land, Robot City and Victorian have all picked up a balloon-animal
+  // twister off the shared `makeBalloonAnimal()` prop (`60-props.js`, rounds 1446-1449), leaving
+  // Sunny Shore, Frosty Peak and Whisper Woods without one. A deckchair-and-sand-bucket seafront is
+  // exactly the kind of place a fairground trick turns up, so this coast gets the next one. **A
+  // twister now stands on the open dry sand well south of the egg-and-spoon lane, holding up a
+  // freshly twisted hot-pink balloon dog for anyone passing.**
+  //
+  // New code in one place only: this function, reusing `makeBalloonAnimal()` and the same `Vendor`
+  // controller (55-npcs.js) every other stallholder on this coast already uses — `Vendor` needs no
+  // `greetable()` of its own, so this follows the same "push, then `greetable()`" two-step the
+  // fortune teller's own customer uses. `Vendor`'s own constructor asks `game.physics.ground0(x, z)`
+  // for her footing, the same terrain-aware placement every other vendor on this sloping coast
+  // already relies on, so no `placeT` was needed for the rig itself.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so every beachgoer, dog, kite and ball game had settled, then 900 more sampling
+  // every NPC's own position every 10th frame) swept a 1 m grid of the hand-built sand (radius ≤ 55,
+  // short of the radius (58) where `beachRegion()`'s own procedural fill takes over) against every one
+  // of this coast's own physics boxes, every `game.zones` rectangle and every sampled NPC position,
+  // then refined on a half-metre grid: (-1, -53) came back clearest — 4.81 m clear of the nearest box
+  // or wandering soul at that point, 53.0 m from the world's own origin, well south of the egg-and-spoon
+  // lane at (-32, -32) and clear of the driftwood rock cluster centred (12, -46). Ground is close to
+  // flat there (0.34-0.36 m across a 1 m step either way), so no terrain grading was needed beyond the
+  // `ground0()` call `Vendor` already makes.
+  //
+  // Built dead last of everything this coast adds, right after the egg-and-spoon lane, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const twistWard = makeWardrobe(r, { shirts: [0xff2d78, 0xf7f3ec], pants: [0x2a2a2a, 0x3a3a3a] });
+    const twister = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: twistWard }),
+      shorts: true, hat: 'sunhat', hatColor: 0xfff3d6, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0xff2d78), { x: -1, z: -53, ry: 0, cryIcon: '🎈',
+      cries: ['Dog, crab, dolphin — depends which way the squeak goes.', 'Mind your tail, puss — rubber and sand do not mix well.', "Twist, twist, twist — there we go. Who's next?"] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
