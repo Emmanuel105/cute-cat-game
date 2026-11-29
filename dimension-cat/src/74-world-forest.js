@@ -5045,6 +5045,52 @@ function buildForest(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: -10, z: 53, ry: atan2(10, -53),
       cries: ["Cat's cradle — the fairies taught me this one, or so I like to say.", 'Diamonds, then candles, then back again — watch close.', "Mind your paws, puss — you'll have the string off me and into the brambles."] })); }
 
+  // The Neighborhood, Candy Land, Robot City, Frosty Peak and Sunny Shore got their own paperboy
+  // off the `Vendor` controller and `makeNewspaperBundle()` prop (55-/60-npcs.js), reusing
+  // Victorian's original newsboy unmodified — leaving this wood as the only one still without one,
+  // the last stop the night log itself flagged for this series. **A paperboy now stands on open
+  // woodland floor in a quiet southern corner, a bundle of folded newspapers tucked under one arm
+  // and a satchel slung across his chest, calling out whatever today's headline is.** *"Paper! Hot
+  // off the press — mind the dew, it smudges."* *"Fairy ring moves again overnight — third time
+  // this month, locals baffled."* *"Mind your tail, puss — these pages aren't for shredding, however
+  // good they'd be for a nest."* Saying hello to him makes him the usual kind of friend too, closing
+  // the paperboy series out across all seven worlds.
+  //
+  // No new class or prop: the same `Vendor` controller and `makeNewspaperBundle()` prop every other
+  // paperboy already uses, just a fresh rig and wardrobe. `Vendor` calls no `greetable()` of its
+  // own, so the usual push-then-greetable two-step was needed, the same one the balloon twister and
+  // the cat's-cradle kid above already use in this wood.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, the tug-of-war haulers, the axe target's thrower, the egg-and-spoon pair,
+  // the balloon twister and the cat's-cradle kid above had all settled, then 900 more sampling every
+  // NPC's own position every 10th frame) swept a 1 m grid of the open woodland floor (radius 10-54,
+  // short of the radius (58) where `forestRegion`'s own fill takes over) against all 704 of this
+  // wood's own physics boxes (knee-to-head band only), all 165 physics circles, every sampled NPC
+  // position and every `game.zones` rectangle (checked directly with `game.zones.blocked()`):
+  // (-35, -41) came back clearest — 6.40 m clear of the nearest box, circle or wandering soul alike,
+  // 53.9 m from the world's own origin and well clear of every other hand-placed landmark in this
+  // wood (the cradle kid at (-10, 53), the balloon twister at (6.5, 38) and the fairy ring's own
+  // keep-out circle at the origin all sit well to the north). Ground needed no terrain grading:
+  // `Vendor`'s own constructor already asks `game.physics.ground0()` for his footing, the same
+  // convention every other vendor in this wood already relies on. Shirt colours 0x5a4a3f/0x4a3f33/
+  // 0x332a22 (muted newsprint tones) keep this wood's own cast free of a repeated shirt — distinct
+  // from every one of the 90-odd shirt colours this wood's existing cast already wears (checked with
+  // the same scratch script).
+  //
+  // Built dead last of everything this wood adds, right after the cat's-cradle kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const newsWard = makeWardrobe(r, { shirts: [0x5a4a3f, 0x4a3f33, 0x332a22] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      shorts: true, hat: 'cap', hatColor: 0x332a22, bag: 0x8a6a3a, jacket: null, scarf: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: -35, z: -41, ry: atan2(35, 41), cryIcon: '📰',
+      cries: ['Paper! Hot off the press — mind the dew, it smudges.', 'Fairy ring moves again overnight — third time this month, locals baffled.', "Mind your tail, puss — these pages aren't for shredding, however good they'd be for a nest."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
