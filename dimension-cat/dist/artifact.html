@@ -24698,6 +24698,38 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // The Neighborhood and Candy Land both got a balloon-animal twister off `makeBalloonAnimal()`
+  // (60-props.js) in rounds 1446-1447 — a generic, colour-only prop built once and reused since. Robot
+  // City never had one of its own: neither "balloon" nor "twist" turns up anywhere in this function
+  // before now. A neon-green balloon dog reads just as well against loader bots and skyscrapers as it
+  // does on a fairground, same reuse as Candy Land's own round made of it.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly rather than `game.travel()` — the travel
+  // fade sits behind a real `setTimeout` that never fires under simulated frames alone — then 3600
+  // simulated frames so the sentry's and RoboDog's patrols, both wandering-robot packs, the claw-machine
+  // kid, the egg-and-spoon pair and every other soul had settled) swept a 2 m grid of the open factory
+  // floor (radius 10-90, short of the radius (98) where `robotRegion()`'s own procedural fill takes
+  // over) against all 1212 of this city's own physics boxes (knee-to-head band only), all 296
+  // `game.zones` rectangles, every physics circle and every settled NPC's own position, then refined on
+  // a half-metre grid: (8.5, -28) came back clearest among the candidates still well inside the
+  // hand-built floor — 8.8 m clear of the nearest box, zone rectangle, circle or wandering soul alike,
+  // 29.7 m from the world's own origin, a full 7 m north of the sentry's own patrol rectangle
+  // ([-15,-35]..[15,-45]) and well clear of the claw machine at (-26, 44) and the egg-and-spoon lane at
+  // (15.5, 28.5). Ground is flat (y=0) there, so no terrain grading was needed.
+  //
+  // Built dead last of everything this city adds, right after the egg-and-spoon lane above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const twistWard = makeWardrobe(r, { shirts: [0x9a4aff, 0x3a4a5a], pants: [0x232c34, 0x2a2a30] });
+    const twister = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: twistWard, hairStyle: 'pony' }),
+      apron: 0x1a1a22, bag: null, jacket: null, scarf: null });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0x39ff14), { x: 8.5, z: -28, ry: PI / 2, cryIcon: '🎈',
+      cries: ['Dog, drone, giraffe — depends which way the squeak goes.', "Mind your tail, puss — this one's got more squeak in it than the loader bots.", "Forty-three sold today, and not one's made it past the recycler yet."] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
