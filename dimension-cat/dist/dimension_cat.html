@@ -20272,6 +20272,45 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: -33, z: -61, ry: atan2(-(-33), -(-61)),
       cries: ["Cat's cradle, and not a kitten in sight — well, one now.", 'Diamonds, then candles, then back again — watch close.', 'Steadier hands than mine taught me this one.'] })); }
 
+  // The Neighborhood got its own paperboy two rounds back off the `Vendor` controller and
+  // `makeNewspaperBundle()` prop (55-/60-npcs.js), reusing Victorian's original newsboy —
+  // leaving every other world without one of its own. Candy Land's sweet-grass is as good a
+  // paper round as any. **A paperboy now stands on the open sweet-grass, a bundle of folded
+  // papers tucked under one arm and a satchel slung across his chest, calling out a headline
+  // to anyone passing.** *"Paper! Fresh off the press — still warm from the oven!"* *"Gingerbread
+  // man wins the race again — some say he cheats with extra frosting."* *"Mind your tail, puss —
+  // these pages aren't for nibbling, however they smell."* Saying hello to him makes him the
+  // usual kind of friend too, Candy Land's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-prev')` directly, then 3600 simulated frames so every gingerbread man,
+  // both race pairs, the balloon twister, the cat's-cradle kid and every other soul had settled,
+  // then 900 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the
+  // open sweet-grass (radius 10-70, short of the radius (92) where `candyRegion()`'s own fill
+  // takes over) against all of this land's own physics boxes (knee-to-head band only), every
+  // physics circle, every `game.zones` rectangle and every sampled NPC position, then refined on
+  // a half-metre grid: (28, -49.5) came back clearest — 9.3 m clear of the nearest box, circle or
+  // wandering soul alike, well away from the whack-a-mole stall at (66, -58), the egg-and-spoon
+  // lane at (68.5, 24), the cotton candy cart at (4, -70) and the cradle kid above at (-33, -61).
+  // Ground is flat (y=0) there, so no terrain grading was needed. Shirt colours
+  // 0x6a5a4a/0x5a4a3a/0x3a3a2a (the same muted newsprint tones the Neighborhood's paperboy
+  // wears) keep the dupe-shirt check happy — none of this land's existing 62 shirt colours use
+  // any of the three.
+  //
+  // Built dead last of everything this land adds, right after the cat's-cradle kid above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `Vendor` (55-npcs.js) calls no `greetable()` of its own — like
+  // the balloon twister above, the world adds it explicitly, the same push-then-greetable
+  // two-step the Neighborhood's own paperboy already uses.
+  { const newsWard = makeWardrobe(r, { shirts: [0x6a5a4a, 0x5a4a3a, 0x3a3a2a] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      pants: 0x2a2a30, hat: 'cap', hatColor: 0x2a2a3a, bag: 0x8a6a3a, jacket: null, scarf: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: 28, z: -49.5, ry: atan2(-28, 49.5), cryIcon: '📰',
+      cries: ['Paper! Fresh off the press — still warm from the oven!', 'Gingerbread man wins the race again — some say he cheats with extra frosting.', "Mind your tail, puss — these pages aren't for nibbling, however they smell."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
