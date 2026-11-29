@@ -20744,6 +20744,41 @@ function buildVictorian(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // the Neighborhood, Candy Land and Robot City have all picked up a balloon-animal twister off the
+  // shared `makeBalloonAnimal()` prop (`60-props.js`, rounds 1446-1448), leaving Victorian, Sunny Shore,
+  // Frosty Peak and Whisper Woods without one. A fairground trick reads just as naturally on a Victorian
+  // street corner as it does at a fair, so this town gets the next one. A twister now stands on the
+  // quiet green north of town, west of the croquet lawn, holding up a freshly twisted burgundy balloon
+  // dog for anyone passing.
+  //
+  // New code in one place only: `buildVictorian()`, reusing `makeBalloonAnimal()` and the same `Vendor`
+  // controller (55-npcs.js) every other stallholder and performer in this town already uses — `Vendor`
+  // needs no `greetable()` of its own, so this follows the same "push, then `greetable()`" two-step the
+  // fortune teller's own customer uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so every urchin, both race pairs, the croquet player and every other soul in this
+  // town had settled, then 900 more sampling every NPC's own position every 10th frame) swept a 1 m grid
+  // of the open green (z 10-86, short of the radius (88) where `victorianRegion()`'s own fill takes over)
+  // against all 589 of this town's own physics boxes (knee-to-head band only), all 230 `game.zones`
+  // rectangles and every sampled NPC position, then refined on a half-metre grid: (-36, 61.5) came back
+  // clearest — 13.1 m clear of the nearest box, zone rectangle or wandering soul alike, 71.3 m from the
+  // world's own origin, well west of the croquet lawn (centred (-21, 53)) and the egg-and-spoon lane
+  // (-4, 52). Ground is flat (y=0), so no terrain grading was needed.
+  //
+  // Built dead last of everything this town adds, right after the egg-and-spoon lane and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const twistWard = makeWardrobe(r, { shirts: [0x8a2a46] });
+    const twister = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: twistWard }),
+      pants: 0x2a2420, apron: null, hat: 'bonnet', hatColor: 0x3a2b2b, jacket: null, scarf: 0xd4af37, bag: null, backpack: null, glasses: false });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0x8a2a46), { x: -36, z: 61.5, ry: 0, cryIcon: '🎈',
+      cries: ['Tuppence a twist — dog, giraffe, or a dragon if you insist.', "Mind your tail, puss — rubber doesn't care for whiskers.", "Not a balloon seller, mind — a proper twister. There's a difference."] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
