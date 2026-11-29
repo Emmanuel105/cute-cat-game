@@ -43809,6 +43809,51 @@ function buildForest(game, entry) {
     game.npcs.push(new SackRace(game, eggA, eggB, { x: ex, z: ez, ry: ery, length: 3.2, gap: 1.3, gait: 'walk', holdArm: 1,
       cries: eggLines, cryIcon: '🥚' })); }
 
+  // The Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak have all picked
+  // up a balloon-animal twister off the shared `makeBalloonAnimal()` prop (`60-props.js`, rounds
+  // 1446-1451), leaving Whisper Woods as the only world still without one. A fairground trick reads
+  // just as naturally tucked into a quiet clearing as it does anywhere else, so this wood gets the
+  // last one, closing the series out. **A twister now stands on open woodland floor north-east of the
+  // glade, holding up a freshly twisted amber balloon dog for anyone passing.** *"Dog, owl, dragon —
+  // depends which way the squeak goes."* *"Mind your tail, puss — rubber and bark don't mix."*
+  // *"Twist, twist, twist — there we go. Who's next?"* Saying hello to her makes her the usual kind of
+  // friend too.
+  //
+  // New code in one place only: this function, reusing `makeBalloonAnimal()` and the same `Vendor`
+  // controller (`55-npcs.js`) a dozen other stallholders and performers elsewhere already use —
+  // `Vendor` needs no `greetable()` of its own, so this follows the same "push, then `greetable()`"
+  // two-step the fortune teller's own customer uses. `Vendor`'s own constructor already asks
+  // `game.physics.ground0()` for her footing, the same terrain-aware placement every other prop on
+  // this wood's uneven floor relies on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly rather than `game.travel()`, then 3600
+  // simulated frames so every deer, fox, hare, frog, the tug-of-war haulers, the axe target's thrower
+  // and the egg-and-spoon pair had all settled, then 900 more sampling every NPC's own position every
+  // 10th frame) swept a 1 m grid of the open woodland floor (radius 10-54, short of the radius (58)
+  // where `forestRegion()`'s own procedural fill takes over) against all of this wood's own physics
+  // boxes (knee-to-head band only), every `game.zones` rectangle and every sampled NPC position, then
+  // refined on a half-metre grid: (6.5, 38) came back clearest among the candidates still well clear of
+  // the fairy ring's own 18 m keep-out circle at the origin — 6.69 m clear of the nearest box, zone
+  // rectangle or wandering soul at that point, 38.6 m from the world's own origin, 14.5 m from the
+  // glade's own mushroom cluster and well clear of the gnome garden, the birder and the tug-of-war.
+  // Ground rises about 10 cm across a 1 m step either way — a gentle slope, not a grade — but needed no
+  // terrain work: `Vendor` already asks `game.physics.ground0()` for her own footing every frame, same
+  // as every other prop this wood already runs on its own uneven floor.
+  //
+  // Built dead last of everything this wood adds, right after the egg-and-spoon pair above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own local `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const twx = 6.5, twz = 38, twry = atan2(-twx, -twz);
+    const twistWard = makeWardrobe(r, { shirts: [0xd9a23c] });
+    const twister = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: twistWard }),
+      pants: 0x3a3327, apron: null, hat: null, scarf: 0x5a4a34, bag: null, backpack: null, glasses: false });
+    W.add(twister.group);
+    const tw = new Vendor(game, twister, makeBalloonAnimal(0xd9a23c), { x: twx, z: twz, ry: twry, cryIcon: '🎈',
+      cries: ["Dog, owl, dragon — depends which way the squeak goes.", "Mind your tail, puss — rubber and bark don't mix.", "Twist, twist, twist — there we go. Who's next?"] });
+    game.npcs.push(tw); greetable(game, tw); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
