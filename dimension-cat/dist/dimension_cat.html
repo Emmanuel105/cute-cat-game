@@ -24838,6 +24838,40 @@ function buildRobotCity(game, entry) {
       cries: ['Dog, drone, giraffe — depends which way the squeak goes.', "Mind your tail, puss — this one's got more squeak in it than the loader bots.", "Forty-three sold today, and not one's made it past the recycler yet."] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // The Neighborhood and Candy Land both got a cat's-cradle kid off the new `CatsCradle`
+  // controller (55-npcs.js, round 1453) — this city never had one of its own. A loop of string
+  // stretched between two raised hands reads the same whether it's strung up on a sweet-grass
+  // field or a factory floor between loader bots. **A kid now stands on the open factory floor
+  // holding a loop of string stretched taut between both raised hands, the shape slowly bulging
+  // from a narrow figure into a wide diamond and back.** *"Cat's cradle — older than every robot
+  // in this city put together."* *"Diamonds, then candles, then back again — watch close."*
+  // *"Bet the loader bots can't do this."* Saying hello to her makes her the usual kind of
+  // friend too, Robot City's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly rather than `game.travel()`, then 3600 simulated frames so
+  // the sentry's and RoboDog's patrols, both wandering-robot packs, the claw-machine kid, the
+  // egg-and-spoon pair, the balloon twister and every other soul had settled, then 900 more
+  // sampling every NPC's own position every 10th frame) swept a 2 m grid of the open factory floor
+  // (radius 10-88, short of the radius (98) where `robotRegion()`'s own procedural fill takes over)
+  // against all 1208 of this city's own physics boxes (knee-to-head band only), every physics
+  // circle and every sampled NPC position, then refined on a half-metre grid: (-47.5, 74) came back
+  // clearest — 9.7 m clear of the nearest box, circle or wandering soul alike, 20.0 m from the
+  // nearest `game.zones` rectangle (none blocked), 87.9 m from the world's own origin, well clear
+  // of the balloon twister at (8.5, -28), the claw machine at (-26, 44) and the sentry's own patrol
+  // rectangle ([-15,-35]..[15,-45]). Ground is flat (y=0) there, so no terrain grading was needed.
+  //
+  // Built dead last of everything this city adds, right after the balloon twister above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0x7affd4] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: -47.5, z: 74, ry: atan2(47.5, -74),
+      cries: ["Cat's cradle — older than every robot in this city put together.", 'Diamonds, then candles, then back again — watch close.', "Bet the loader bots can't do this."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
