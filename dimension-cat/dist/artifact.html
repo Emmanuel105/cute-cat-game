@@ -39207,6 +39207,45 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new CatsCradle(game, cradleKid, { x: 0, z: 47.5, ry: PI,
       cries: ["Cat's cradle — tricky enough without mittens, but I manage.", 'Diamonds, then candles, then back again — watch close.', "Mind your paws, puss — you'll have the string off me and halfway down the slope."] })); }
 
+  // The Neighborhood, Candy Land and Robot City got their own paperboy off the `Vendor` controller
+  // and `makeNewspaperBundle()` prop (55-/60-npcs.js), reusing Victorian's original newsboy — leaving
+  // Frosty Peak and Whisper Woods without one of its own still. Headlines still need shouting even
+  // with snow on the ground. **A paperboy now stands on the open snowfield, a bundle of folded
+  // newspapers tucked under one arm, calling out whatever today's headline is.** *"Paper! Hot off
+  // the press, not off the woodstove!"* *"Yeti spotted near the lift again — fourth time this
+  // week!"* *"Mind your tail, puss — these pages aren't fresh powder, whatever they look like."*
+  // Saying hello to him makes him the usual kind of friend too, Frosty Peak's own count rising by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every reindeer, hare, arctic
+  // fox, penguin, yeti, the sledder, the magician, the strongman, the egg-and-spoon pair, the
+  // balloon twister and the cat's-cradle kid above had all settled, then 900 more sampling every
+  // NPC's own position every 10th frame) swept a 2 m grid of the open snowfield (radius 8-52, short
+  // of the radius (58) where `snowRegion()`'s own procedural fill takes over) against all of this
+  // mountain's own physics boxes (knee-to-head band only), every physics circle and every sampled
+  // NPC position, then refined on a half-metre grid: (-48, -1) came back clearest — 6.18 m clear of
+  // the nearest box, circle or wandering soul alike, 48.0 m from the world's own origin, well clear
+  // of the igloo kneeler near (-25.8, 17) and every other hand-placed soul. Ground dips about 5-9 cm
+  // across a 1 m step either way — a gentle slope, not a grade — but needed no terrain work:
+  // `Vendor`'s own constructor already asks `game.physics.ground0()` for his footing, the same
+  // convention every other performer on this mountain already relies on. Shirt colours
+  // 0x6a5a4a/0x5a4a3a/0x3a3a2a (the same muted newsprint tones every other paperboy wears) keep the
+  // dupe-shirt check happy.
+  //
+  // Built dead last of everything this mountain adds, right after the cat's-cradle kid above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `Vendor` calls no `greetable()` of its own — like every other vendor,
+  // the world adds it explicitly, the same push-then-greetable two-step every other paperboy already
+  // uses.
+  { const newsWard = makeWardrobe(r, { shirts: [0x6a5a4a, 0x5a4a3a, 0x3a3a2a] });
+    const paperboy = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: true, elder: false, wardrobe: newsWard }),
+      pants: 0x2a2a30, hat: 'beanie', hatColor: 0x2a2a3a, scarf: 0xf2ead8, coat: true, bag: 0x8a6a3a, jacket: null, backpack: null, glasses: false });
+    W.add(paperboy.group);
+    const pb = new Vendor(game, paperboy, makeNewspaperBundle(), { x: -48, z: -1, ry: atan2(48, 1), cryIcon: '📰',
+      cries: ['Paper! Hot off the press, not off the woodstove!', 'Yeti spotted near the lift again — fourth time this week!', "Mind your tail, puss — these pages aren't fresh powder, whatever they look like."] });
+    game.npcs.push(pb); greetable(game, pb); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
