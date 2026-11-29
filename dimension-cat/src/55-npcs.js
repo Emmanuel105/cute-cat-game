@@ -1316,6 +1316,35 @@ class Harmonica {
   }
 }
 
+// ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
+class CatsCradle {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const stringM = mat(0xece4d0, { roughness: 0.75 });
+    this.strands = [0, 1, 2, 3].map(() => { const g = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.0035, 0.0035, 1, 4), stringM, { rx: PI / 2, shadow: 'none', parent: g })); return g; });
+    this.hL = V3(); this.hR = V3(); this.mid = V3(); this.top = V3(); this.bot = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, t = this.t;
+    rig.animate(0, false, dt, t);
+    if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.3, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.25, 8, dt); A.sh.rotation.z = (A === rig.arms[0] ? 1 : -1) * 0.32; }   // both hands held up and apart, the loop stretched taut between them
+    rig.hands[0].getWorldPosition(this.hL); rig.hands[1].getWorldPosition(this.hR);
+    this.mid.copy(this.hL).lerp(this.hR, 0.5);
+    const spread = sin(t * 0.35) * 0.5 + 0.5;   // 0..1, a slow reshape from a narrow "candles" figure into a wide diamond and back
+    this.top.set(this.mid.x, this.mid.y + 0.04 + spread * 0.11, this.mid.z);
+    this.bot.set(this.mid.x, this.mid.y - 0.04 - spread * 0.11, this.mid.z);
+    const seg = (g, a, b) => { g.position.copy(a).lerp(b, 0.5); g.lookAt(b); g.scale.set(1, 1, max(0.01, a.distanceTo(b))); };
+    seg(this.strands[0], this.hL, this.top); seg(this.strands[1], this.top, this.hR);
+    seg(this.strands[2], this.hR, this.bot); seg(this.strands[3], this.bot, this.hL);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- jump-roper: a thin rod pivots through the hips like a propeller, hands loosely gripping its ends, and the whole body hops clear each time it sweeps underfoot
 class JumpRoper {
   constructor(game, rig, color, { x, z, ry = 0, speed = 3.2, cries = null, cryIcon = '➰' }) {

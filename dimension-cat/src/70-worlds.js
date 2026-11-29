@@ -10792,6 +10792,45 @@ function buildCandyLand(game, entry) {
       cries: ["Striped or solid, still comes out a dog every time.", 'Mind your tail, puss — this one squeaks louder than the gingerbread men.', "Twist here, tie there, and don't look so suspicious — it's rubber, not sugar."] });
     game.npcs.push(tw); greetable(game, tw); }
 
+  // This land has a balloon twister, a fiddler, a juggler and a jester, but nobody anywhere in the
+  // whole game has ever played cat's cradle — checked every world file for "cradle" and "string
+  // figure" together: never used. **A gumdrop-striped kid now stands on the open sweet-grass holding a
+  // loop of string stretched taut between both raised hands, the shape slowly bulging from a narrow
+  // figure into a wide diamond and back.** *"Cat's cradle, and not a kitten in sight — well, one now."*
+  // *"Diamonds, then candles, then back again — watch close."* *"Steadier hands than mine taught me
+  // this one."* Saying hello to her makes her the usual kind of friend too, Candy Land's own count
+  // rising by one.
+  //
+  // New controller `CatsCradle` (55-npcs.js), the same single-figure `rig.animate` + fixed-arm-pose
+  // pattern `Harmonica` and `Fiddler` already use, holding both hands up and apart rather than one prop
+  // in one resting hand: the loop itself is four `noInk` cylinders stretched and re-aimed every frame
+  // between the two hands' own live world positions (`getWorldPosition`) and two virtual mid-points
+  // above and below them, the same position/lookAt/scale trick `KiteFlyer`'s own line and `Sledder`'s
+  // own tow-rope already use for a taut cord between two moving points, so the loop tracks the hands
+  // exactly however the rig itself sways, never drawn from this land's own seeded `r()`.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both race
+  // pairs, the balloon twister and every other soul had settled) swept a 2 m grid of the open
+  // sweet-grass (radius 10-70, short of the radius (92) where `candyRegion()`'s own fill takes over)
+  // against all of this land's own physics boxes (knee-to-head band only), every `game.zones`
+  // rectangle, every physics circle and every settled NPC's own position, then refined on a half-metre
+  // grid: (-33, -61) came back clearest — 10.4 m clear of the nearest box, zone rectangle, circle or
+  // wandering soul alike, 69.4 m from the world's own origin, well clear of the whack-a-mole stall at
+  // (66, -58), the egg-and-spoon lane at (68.5, 24) and the cotton candy cart at (4, -70). Ground is
+  // flat (y=0) there, so no terrain grading was needed.
+  //
+  // Built dead last of everything this land adds, right after the balloon twister above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const cradleWard = makeWardrobe(r, { shirts: [0xffb3de, 0x9fe8ff, 0xfff0a8] });
+    const cradleKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cradleWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cradleKid.group);
+    game.npcs.push(new CatsCradle(game, cradleKid, { x: -33, z: -61, ry: atan2(-(-33), -(-61)),
+      cries: ["Cat's cradle, and not a kitten in sight — well, one now.", 'Diamonds, then candles, then back again — watch close.', 'Steadier hands than mine taught me this one.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
