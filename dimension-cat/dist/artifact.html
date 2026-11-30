@@ -3667,6 +3667,48 @@ class Stirrer {
   }
 }
 
+// ---------------------------------------------------------------- knitter: seated, two needles tucked in one hand click back and forth, and the knitted strip between them actually grows row by row — until it's long enough, when it's cast off (a little puff of fluff, a fresh colour) and the next one starts from nothing
+class Knitter {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, stripes = [0xff6fb5, 0x7fd7ff, 0xffd54a], cries = null, cryIcon = '🧶' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.stripes = stripes; this.rowT = rnd() * 6; this.period = rnd.range(14, 19); this.maxLen = 0.42;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const needleM = mat(0xd9a066, { roughness: 0.75 });
+    const work = group(0, 0.03, 0.12, rig.hands[side > 0 ? 1 : 0]); work.rotation.x = -0.8;   // the needle pair rides the working hand, same trick Stirrer's spoon already uses
+    for (const sx of [-0.045, 0.045]) mesh(G.cyl(0.009, 0.009, 0.3, 6), needleM, { x: sx, y: 0.15, parent: work });
+    this.scarfMat = mat(stripes[0], { roughness: 0.92 });
+    this.scarf = mesh(G.box(0.14, 1, 0.014), this.scarfMat, { y: 0.1, parent: work });   // unit-height box, scaled/repositioned every frame so the top edge stays pinned under the needles while the bottom grows down
+    this.scarf.scale.y = 0.05;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, click = this.t * 6.5;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.5 + sin(click) * 0.08, 10, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.15 + cos(click) * 0.12, 10, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.22;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.5 + sin(click + PI) * 0.08, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.15 + cos(click + PI) * 0.12, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
+    this.rowT += dt;
+    if (this.rowT >= this.period) {   // cast off: a fresh colour, a puff of fluff, and the strip starts again from nothing
+      this.rowT -= this.period; this.scarfMat.color.setHex(rnd.pick(this.stripes));
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.75, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, 0xe8d9c0], speed: 0.5, up: 0.4, life: 0.6, gravity: 2 });
+    }
+    const len = max(0.05, (this.rowT / this.period) * this.maxLen);
+    this.scarf.scale.y = len; this.scarf.position.y = 0.1 - len / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {
@@ -40438,10 +40480,16 @@ function buildForest(game, entry) {
     const pondWatcher = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false }), shirt: 0x6a4a7a, pants: 0x3a3a4a, shoes: 0x2a2018, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(pondWatcher.group);
     game.npcs.push(new Wanderer(game, pondWatcher, { x: pwx, z: pwz, angle: atan2(apx - pwx, apz - pwz), leash: 0.5, speed: 0.4, idle: [3, 6], walk: [1, 1.6] })); }
-  // an old woman knits on the western stump, a ball of wool in her lap - the "eastern stump" whittler's quiet counterpart
+  // an old woman knits on the western stump - the "eastern stump" whittler's quiet counterpart. She used to
+  // just sit there (a plain `Sitter`, no wool or needles ever actually modelled despite the old comment
+  // claiming a ball of it in her lap) - the new `Knitter` controller (55-npcs.js) gives her a real pair of
+  // needles clicking in one hand and an actual strip of knit that grows row by row between them, cast off
+  // for a fresh colour every so often with a little puff of fluff. Same x/z/ry/seat and the same 0.3 m
+  // physics circle `Sitter` already had here, so the spot this stump was placed at (verified clear long
+  // ago) needed no re-checking.
   { const knitter = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, hairStyle: 'bun' }), shirt: 0x8a4a5a, apron: 0xd9c9a8, skirt: 0x4a3a5a, shoes: 0x3a2a1e, hat: 'bonnet', hatColor: 0x6b4f8a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(knitter.group);
-    game.npcs.push(new Sitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
+    game.npcs.push(new Knitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
       cries: ['Knit one, purl one - mind your claws.', 'This scarf is nearly done, if the light holds.', 'Sit a spell, if you like; the wool keeps me busy.'] })); }
   // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it
   { const weaver = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false }), shirt: 0x5a8a6a, pants: 0x3a4a3a, shoes: 0x3a2a1e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });

@@ -911,10 +911,16 @@ function buildForest(game, entry) {
     const pondWatcher = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false }), shirt: 0x6a4a7a, pants: 0x3a3a4a, shoes: 0x2a2018, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(pondWatcher.group);
     game.npcs.push(new Wanderer(game, pondWatcher, { x: pwx, z: pwz, angle: atan2(apx - pwx, apz - pwz), leash: 0.5, speed: 0.4, idle: [3, 6], walk: [1, 1.6] })); }
-  // an old woman knits on the western stump, a ball of wool in her lap - the "eastern stump" whittler's quiet counterpart
+  // an old woman knits on the western stump - the "eastern stump" whittler's quiet counterpart. She used to
+  // just sit there (a plain `Sitter`, no wool or needles ever actually modelled despite the old comment
+  // claiming a ball of it in her lap) - the new `Knitter` controller (55-npcs.js) gives her a real pair of
+  // needles clicking in one hand and an actual strip of knit that grows row by row between them, cast off
+  // for a fresh colour every so often with a little puff of fluff. Same x/z/ry/seat and the same 0.3 m
+  // physics circle `Sitter` already had here, so the spot this stump was placed at (verified clear long
+  // ago) needed no re-checking.
   { const knitter = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, hairStyle: 'bun' }), shirt: 0x8a4a5a, apron: 0xd9c9a8, skirt: 0x4a3a5a, shoes: 0x3a2a1e, hat: 'bonnet', hatColor: 0x6b4f8a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(knitter.group);
-    game.npcs.push(new Sitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
+    game.npcs.push(new Knitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
       cries: ['Knit one, purl one - mind your claws.', 'This scarf is nearly done, if the light holds.', 'Sit a spell, if you like; the wool keeps me busy.'] })); }
   // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it
   { const weaver = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false }), shirt: 0x5a8a6a, pants: 0x3a4a3a, shoes: 0x3a2a1e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
