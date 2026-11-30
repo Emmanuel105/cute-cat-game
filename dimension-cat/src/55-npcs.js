@@ -1894,6 +1894,48 @@ class Knitter {
   }
 }
 
+// ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
+class Whittler {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.woods = woods; this.cutT = rnd() * 6; this.period = rnd.range(16, 22); this.fullLen = 0.22; this.stub = 0.05;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const knife = group(0, 0.05, 0.1, rig.hands[side > 0 ? 1 : 0]); knife.rotation.x = -0.7;   // the knife rides the working hand, same trick Stirrer's spoon and Knitter's needles already use
+    mesh(G.cyl(0.015, 0.015, 0.1, 6), mat(0x5a3c28, { roughness: 0.8 }), { y: 0.05, parent: knife });
+    mesh(G.box(0.03, 0.01, 0.1), mat(0xc8ccd0, { roughness: 0.3, metalness: 0.6 }), { y: 0.15, parent: knife });
+    this.blockMat = mat(woods[0], { roughness: 0.9 });
+    const hold = group(0, 0.03, 0.12, rig.hands[side > 0 ? 0 : 1]); hold.rotation.x = -0.7;
+    this.block = mesh(G.box(0.09, 1, 0.09), this.blockMat, { y: 0.1, parent: hold });   // unit-height block, scaled/positioned exactly like Knitter's scarf so the hand-end stays put while the far end shrinks away
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, pare = this.t * 5;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.55 + sin(pare) * 0.16, 10, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.2 + cos(pare) * 0.2, 10, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.5, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.15, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
+    this.cutT += dt;
+    if (this.cutT >= this.period) {   // the stub is finished: a puff of shavings, a fresh wood tone, and the block starts again at full length
+      this.cutT -= this.period; this.blockMat.color.setHex(rnd.pick(this.woods));
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.75, p.z + cos(a) * 0.3, { count: 5, colors: [0xd9b27a, 0xc8a165], speed: 0.5, up: 0.4, life: 0.6, gravity: 3 });
+    }
+    const len = max(this.stub, this.fullLen - (this.cutT / this.period) * (this.fullLen - this.stub));
+    this.block.scale.y = len; this.block.position.y = 0.1 - len / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {

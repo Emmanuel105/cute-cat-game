@@ -872,10 +872,17 @@ function buildForest(game, entry) {
     mesh(G.torus(0.045, 0.006, 5, 12), wireM, { y: 0.03, rx: PI / 2, shadow: 'none', parent: jar });
     game.npcs.push(new Wanderer(game, chaser, { x: -10, z: -8, speed: 1.1, leash: 7, height: 1.3, r: 0.3, idle: [1, 3], walk: [1.5, 4],
       cries: ['Nearly caught one!', 'They twinkle if you creep up slow.', "Don't tell my mum I'm still out."], cryIcon: '✨' })); }
-  // an old whittler sits on the eastern stump, carving away at a block of wood
+  // an old whittler sits on the eastern stump, carving away at a block of wood - like the western stump's
+  // knitter before her own upgrade, he used to just sit there (a plain `Sitter`, no knife or wood ever
+  // actually modelled despite his own comment claiming a block of it in hand). The new `Whittler`
+  // controller (55-npcs.js) gives him a real knife paring in one hand and an actual block of wood in the
+  // other that shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts
+  // again - the same shrink-in-place trick `Knitter`'s growing scarf already uses, just running backward.
+  // Same x/z/ry/seat and the same 0.3 m physics circle `Sitter` already had here, so the spot (verified
+  // clear long ago) needed no re-checking.
   { const whittler = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true }), shirt: 0x8a6a4a, pants: 0x4a4030, shoes: 0x3a2a1e, apron: 0xc9a86a, hat: 'flatcap', hatColor: 0x4a4030, scarf: null, jacket: null, bag: null, glasses: false, beard: true });
     W.add(whittler.group);
-    game.npcs.push(new Sitter(game, whittler, { x: 18, z: 24, ry: -2.5, seat: 0.72,
+    game.npcs.push(new Whittler(game, whittler, { x: 18, z: 24, ry: -2.5, seat: 0.72,
       cries: ['Carving a mouse, for luck.', "Sit a while - the stump's plenty wide.", 'Whittled worse things than a cat, in my time.'] })); }
   // an angler sits at the glowing pond's edge, rod dipped in, the odd bite
   { const anglerWard = makeWardrobe(r, { shirts: [0x4a6a5a, 0x5a5a4a, 0x3a5a6a], pants: [0x3a3a3a, 0x2a2a2a], shoes: [0x2a2018, 0x1e2020] });
