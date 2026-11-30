@@ -20304,6 +20304,42 @@ function buildCandyLand(game, entry) {
       cries: ['Paper! Fresh off the press — still warm from the oven!', 'Gingerbread man wins the race again — some say he cheats with extra frosting.', "Mind your tail, puss — these pages aren't for nibbling, however they smell."] });
     game.npcs.push(pb); greetable(game, pb); }
 
+  // The Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods all have their own
+  // `Lamplighter` (55-npcs.js) working a row of lamps — Robot City got a spotlight-resetting
+  // maintenance bot instead, since sodium spotlights don't suit a pole-and-flare round, but this
+  // land's own lollipops, candy canes and gumdrop hills have never had anyone minding a lamp either.
+  // A fresh row from `makeLanternPath()` (62-props-nature.js), the same prop Sunny Shore's and
+  // Whisper Woods' own lamplighters use when there's no existing lamp row to patrol, fits a sweet
+  // land with no gas lamps of its own just as well.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the whack-a-mole kid, the balloon twister, the cat's-cradle
+  // kid and the paperboy had all settled, then 900 more sampling every NPC's own position every
+  // 10th frame) scored candidate 9 m lines by the worst of six lamp-post offsets
+  // (`makeLanternPath` sets each post 1.6 m to alternating sides of the line) against every one of
+  // this land's own physics boxes (knee-to-head band only), every physics circle, every sampled
+  // NPC position and the centre of every hand-placed landmark in this file (vendors, race lanes,
+  // the wishing well, every `makeGumdrops()` patch), rejecting any line `game.zones.blocked()`
+  // caught. The line from (-5, 54) to (-13.8, 52.4) came back clearest — every post at least
+  // 4.7 m clear of the nearest box, circle, wandering soul or landmark, 54 m from the world's own
+  // origin and well short of the radius (92) where `candyRegion()`'s own fill takes over. Ground
+  // needed no grading: `makeLanternPath` already asks `game.physics.ground0()` for each post's own
+  // footing.
+  //
+  // Built dead last of everything this land adds, right after the paperboy above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `Patroller`, which `Lamplighter` extends, calls `greetable()` in its
+  // own constructor, so no separate push-then-greetable step is needed here.
+  { const candyLanterns = makeLanternPath(game, -5, 54, -13.8, 52.4, 6);
+    const lampWard = makeWardrobe(r, { shirts: [0x5a6a4a, 0x6a4a5a, 0x4a6a7a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const lamplighter = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: lampWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: true, scarf: null, pole: true });
+    W.add(lamplighter.group);
+    game.npcs.push(new Lamplighter(game, lamplighter, candyLanterns, { speed: 0.75,
+      cries: ['One more lit, one more to go.', 'Careful, puss — mind the pole, not the peppermint.', "Nobody minded these before I did — seemed a shame."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
