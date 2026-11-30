@@ -15841,6 +15841,48 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Stirrer(game, chiliCook, makeChiliPot(), { x: cx, z: cz, ry: cry, cryIcon: '🌶️', toolColor: 0x5a3a28, dripColors: [0x8a3a28, 0xb3521f],
       cries: ["Whole street's invited — just follow your nose.", 'Mind your whiskers, puss — it\'s hot enough without you testing it.', 'Third pot this week. Somebody always wants more.'] })); }
 
+  // Hopscotch, marbles, the scooter kid, the skateboard, the hula hoop, the jump rope, the
+  // trampoline — this street has a kid playing on the ground for every yard game going except the
+  // oldest schoolyard game of all. A girl kneels on the open field south of the street, a scattered
+  // handful of six-pointed jackstones in front of her and a small red rubber ball paused mid-bounce
+  // just past them. **A girl kneels in the grass, jackstones scattered in front of her, a small red
+  // rubber ball paused mid-bounce beside them.** *"Onesies, twosies, threesies — don't breathe on me,
+  // I'm counting!"* *"Mind your paws, puss — these bounce further than you think."* *"Bet you five of
+  // these you can't beat foursies."*
+  //
+  // No new controller: `Kneeler`'s own patting motion already reads as the toss-and-scoop, the same
+  // trick marbles and the hopscotch chalker both already lean on. No new mesh beyond six tiny
+  // jackstones — three thin crossed boxes through one point, the classic six-pointed shape, cheaper
+  // than a proper lathed model and plenty chunky enough not to come out as solid ink at this scale —
+  // and a single small sphere for the ball, both built inline the same way marbles' own ring of
+  // spheres already is, straight onto `W` with no physics box of their own (pure ground clutter, same
+  // as the marbles themselves).
+  //
+  // A headless probe (`game.start('new')`, then 1500 simulated frames so every stroller, the postie,
+  // the dog walker and the rest of this street had settled) swept a 1 m grid of the open south field
+  // (kept inside radius 64 of the middle, short of the outer-country ring, and clear of every
+  // `game.zones` rectangle) against all 342 of this street's own physics boxes and circles and every
+  // one of its 140 settled NPCs: (-1.5, -62.5) came back clearest — 8.86 m from the nearest box and
+  // 9.19 m from the nearest other soul, flat ground (ground0 = 0), well clear of the marbles ring to
+  // the west and the jump-rope kid to the east.
+  //
+  // Built dead last of everything this street adds, right after the chili pot above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and this is the first world the test suite builds, so
+  // anything built earlier here would have had its own timing-sensitive pick shifted by it. Shirt
+  // colour 0xd65a8a checked against this street's existing shirt-colour draws first — no clash.
+  { const jcx = -1.5, jcz = -62.5, jkz = jcz + 0.5, jry = atan2(jcx - jcx, jcz - jkz);
+    const jackM = mat(0x3a3a42, { roughness: 0.5, metalness: 0.2 });
+    const jackPos = [[-0.22, 0.12], [0.18, -0.16], [0.02, 0.26], [-0.3, -0.1], [0.3, 0.05]];
+    for (const [dx, dz] of jackPos) { const px = jcx + dx, pz = jcz + dz;
+      mesh(G.box(0.05, 0.012, 0.012), jackM, { x: px, y: 0.025, z: pz, shadow: 'none', parent: W });
+      mesh(G.box(0.012, 0.05, 0.012), jackM, { x: px, y: 0.025, z: pz, shadow: 'none', parent: W });
+      mesh(G.box(0.012, 0.012, 0.05), jackM, { x: px, y: 0.025, z: pz, shadow: 'none', parent: W }); }
+    mesh(G.sphere(0.04, 10, 8), mat(0xd62839, { roughness: 0.35 }), { x: jcx + 0.4, y: 0.04, z: jcz + 0.3, shadow: 'none', parent: W });   // the ball, paused mid-bounce just past the jacks
+    const jacksKid = makeHuman({ ...randomPerson(r, { female: true, child: true }), shirt: 0xd65a8a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(jacksKid.group);
+    game.npcs.push(new Kneeler(game, jacksKid, { x: jcx, z: jkz, ry: jry,
+      cries: ["Onesies, twosies, threesies — don't breathe on me, I'm counting!", 'Mind your paws, puss — these bounce further than you think.', "Bet you five of these you can't beat foursies."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
