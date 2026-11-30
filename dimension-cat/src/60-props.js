@@ -664,6 +664,24 @@ function makeLaundryBoiler() {
   for (let i = 0; i < 6; i++) mesh(G.box(0.032, 0.03, 0.24), rib, { y: 0.05 + i * 0.065, parent: board });   // washboard ribs
   return g;
 }
+/** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
+    of fudge, a scatter of shell chips and a parsley fleck dotted across the top in place of handle
+    rings, and a basket of crackers leaning against the rim. Free-standing, fully static, same
+    reasoning as the cauldron above. */
+function makeChowderPot() {
+  const g = new THREE.Group();
+  const steel = mat(0x8a8f95, { roughness: 0.45, metalness: 0.55 }), chowder = mat(0xe9dcb8, { roughness: 0.3, metalness: 0.05 }), shell = mat(0xd8cab0, { roughness: 0.75 }), herb = mat(0x4a6a34, { roughness: 0.9 }), basket = mat(0x8a6a3a, { roughness: 0.85 }), cracker = mat(0xe8c88a, { roughness: 0.7 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), steel, { y: 0.22, parent: g });                                 // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), steel, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });     // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), chowder, { y: 0.405, shadow: 'none', parent: g });              // the chowder itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), steel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [sx, sz, sa] of [[0.11, 0.07, 0.3], [-0.13, 0.03, 1.1]]) mesh(G.sphere(0.045, 8, 5), shell, { x: sx, y: 0.415, z: sz, ry: sa, sy: 0.4, parent: g });   // a shell chip or two bobbing on the surface
+  for (const [fx2, fz2] of [[0.02, -0.14], [-0.04, -0.09]]) mesh(G.sphere(0.012, 6, 5), herb, { x: fx2, y: 0.415, z: fz2, parent: g });   // a parsley fleck
+  const bk = group(0.34, 0, -0.08, g);                                                             // a basket of crackers leaning against the rim
+  mesh(G.cyl(0.07, 0.06, 0.1, 10), basket, { y: 0.05, parent: bk });
+  for (const [cx3, cz3] of [[0, 0], [0.025, 0.02], [-0.02, -0.015]]) mesh(G.box(0.06, 0.012, 0.06), cracker, { x: cx3, y: 0.1, z: cz3, ry: cx3 * 3, parent: bk });
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

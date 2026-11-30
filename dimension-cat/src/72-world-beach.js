@@ -4500,6 +4500,52 @@ function buildBeach(game, entry) {
       stripes: [0xef7d2f, 0xffd54a, 0x2f6fd6],
       cries: ['Too hot for wool most days, but it travels well in a bag.', "Mind the needles, puss — sand gets in everything else, might as well not this.", 'Keeps the hands busy while the eyes watch the water.'] })); }
 
+  // `Stirrer` (55-npcs.js) has stood over a cauldron, a vat, a potion, a cocoa kettle and a laundry
+  // boiler by now (Candy Land, Robot City, Whisper Woods, Frosty Peak, Victorian) — nothing about
+  // the class ever assumed any of those, just a pot and a spoon, and a chowder stand is the obvious
+  // next home for it on the one world with a beach to sell it on. **A cook now stands over a steel
+  // pot of chowder on the open dune sand north of the swim zone, one arm working a ladle through the
+  // surface in a steady circle while the other steadies the rim, a basket of crackers leaning against
+  // the pot.** *"Clam, corn, a splash of cream — same pot every day, never the same bowl twice."*
+  // *"Mind your whiskers, puss — it's hot enough without you testing it."* *"Furthest stand from the
+  // water. Nobody wants sand in their chowder."* Saying hello to her makes her the usual kind of
+  // friend too, Sunny Shore's own count rising by one.
+  //
+  // No new controller: `Stirrer`'s own `dripColors` and `toolColor` options, added back when the
+  // coolant vat first reused the class, cover this reuse too. One new prop, `makeChowderPot()`
+  // (60-props.js) — the fudge cauldron's own shape rebuilt in steel with a creamy pale surface in
+  // place of fudge, a shell chip or two and a parsley fleck dotted across the top where the
+  // cauldron's own handle rings sit, and a basket of crackers leaning against the rim — fully
+  // static, same reasoning the cauldron's own comment already gives for needing no `userData.update`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // beachgoer, dog, kite, both race pairs, the balloon twister, the cat's-cradle kid, the paperboy,
+  // the lamplighter and the knitter above had all settled, then 6000 more sampling every NPC's own
+  // position every 10th frame) swept a 1 m grid of the dry dune sand (x <= 10, clear of the wet sand
+  // past x=12, radius 10-52, short of the radius (58) where `beachRegion()`'s own procedural fill
+  // takes over) against every one of this coast's own physics boxes (knee-to-head band only), every
+  // `game.zones` rectangle (checked directly with `game.zones.blocked()`) and every sampled NPC
+  // position: (-6, 51) came back clearest — 6.37 m clear of the nearest box, 4.93 m clear of the
+  // nearest wandering soul and 9.88 m clear of the nearest zone rectangle, well north of the swim
+  // zone and every other hand-placed landmark on this coast. Ground rises under 2 cm across a 0.6 m
+  // step in any direction there — flat dune sand, not a grade — so no terrain work was needed:
+  // `Stirrer`'s own constructor already asks `game.physics.ground0()` for her footing, the same
+  // convention every other stirrer already relies on.
+  //
+  // Built dead last of everything this coast adds, right after the knitter above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Shirt/apron colours 0xb33951/0xeae2d6 keep this coast's own cast free of a
+  // repeated shirt.
+  { const cx = -6, cz = 51, cry = PI;
+    const chowderWard = makeWardrobe(r, { shirts: [0xb33951, 0xeae2d6], pants: [0x2f5d62, 0x3a3a3a] });
+    const chowderCook = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: chowderWard }),
+      hat: 'cap', hatColor: 0xeae2d6, shorts: false, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(chowderCook.group);
+    game.npcs.push(new Stirrer(game, chowderCook, makeChowderPot(), { x: cx, z: cz, ry: cry, cryIcon: '🥣', toolColor: 0x6a4a30, dripColors: [0xe9dcb8, 0xf2e8cc],
+      cries: ['Clam, corn, a splash of cream — same pot every day, never the same bowl twice.', "Mind your whiskers, puss — it's hot enough without you testing it.", 'Furthest stand from the water. Nobody wants sand in their chowder.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
