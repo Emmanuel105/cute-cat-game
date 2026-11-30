@@ -632,6 +632,21 @@ function makeWitchCauldron() {
   }
   return g;
 }
+/** A copper kettle of hot cocoa, built on the fudge cauldron's own shape, with a matte dark-brown
+    surface in place of fudge, a trio of small marshmallows bobbing on top in place of handle rings,
+    and a little ring of glowing embers tucked under the foot for warmth. Free-standing, fully static,
+    same reasoning as the cauldron above. */
+function makeCocoaCauldron() {
+  const g = new THREE.Group();
+  const copper = mat(0xb8793f, { roughness: 0.4, metalness: 0.7 }), cocoa = mat(0x3b2415, { roughness: 0.35 }), mallow = mat(0xfff8ea, { roughness: 0.85 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), copper, { y: 0.22, parent: g });                                 // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), copper, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });     // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), cocoa, { y: 0.405, shadow: 'none', parent: g });                 // the cocoa itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), copper, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [mx, mz] of [[0.1, 0.08], [-0.12, 0.02], [0.02, -0.14]]) mesh(G.sphere(0.035, 8, 6), mallow, { x: mx, y: 0.41, z: mz, parent: g });   // marshmallows bobbing on the surface
+  mesh(G.torus(0.2, 0.02, 6, 16), glowMat(0xff8a3a, 1.3), { y: 0.015, rx: PI / 2, shadow: 'none', parent: g });   // a ring of embers glowing under the foot
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });
