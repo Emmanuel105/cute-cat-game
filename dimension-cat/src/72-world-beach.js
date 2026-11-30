@@ -989,10 +989,8 @@ function buildBeach(game, entry) {
     const mender = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.35), wardrobe: mendWard }),
       hat: r.chance(0.4) ? 'cap' : null, hatColor: 0x4a5a4a, jacket: null, scarf: null, bag: null, glasses: false });
     W.add(mender.group);
-    const rope = mat(0xc9a96a, { roughness: 0.95 });
-    for (let i = 0; i < 3; i++) mesh(G.torus(0.09 - i * 0.015, 0.018, 6, 12), rope, { y: 0.02 + i * 0.01, rx: PI / 2, parent: mender.hands[1] });
     placeT(game, U, makeIceStool(), nx, nz, ry);
-    game.npcs.push(new Sitter(game, mender, { x: nx, z: nz, ry, seat: 0.3,
+    game.npcs.push(new RopeCoiler(game, mender, { x: nx, z: nz, ry, seat: 0.3, side: -1,
       cries: ["Salt gets in every knot, out here.", 'Careful, puss — this line still has hooks on it.', "Boats won't mend themselves, will they."] })); }
   // nobody at Sunny Shore had ever come to actually surf; one waxes their board on the quiet sand near the net-mender, board planted nose-down beside them
   { const sx = 2, sz = 45, ry = PI / 2, bx = 2, bz = 44;

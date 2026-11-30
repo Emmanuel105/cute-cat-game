@@ -3852,6 +3852,55 @@ class MarshmallowToaster {
   }
 }
 
+// ---------------------------------------------------------------- rope coiler: seated, one hand reaches out every couple of seconds and feeds a fresh loop onto the coil held in the other — until the coil's full, when it drops away in a puff of frayed fibre and starts again from a single loop
+class RopeCoiler {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🪢' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.count = 0; this.max = 5; this.loopT = rnd.range(1.8, 2.8); this.reach = 0; this.looped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const coil = group(0, 0.02, 0.1, rig.hands[side > 0 ? 0 : 1]); coil.rotation.x = -0.8;   // the coil rides the steady hand, same trick DaisyChainer's chain already uses
+    const ropeM = mat(0xc9a96a, { roughness: 0.95 });
+    this.rings = [];
+    for (let i = 0; i < this.max; i++) {
+      const ring = mesh(G.torus(0.09 - i * 0.004, 0.018, 6, 12), ropeM, { y: 0.02 + i * 0.012, rx: PI / 2, parent: coil });
+      ring.visible = i === 0; this.rings.push(ring);
+    }
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const feedArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      const out = this.loopT < 0.5;
+      this.reach = damp(this.reach, out ? 1 : 0, 10, dt);   // reaches out to gather the slack before looping it onto the coil
+      feedArm.sh.rotation.x = damp(feedArm.sh.rotation.x, -0.3 - this.reach * 0.7, 12, dt); feedArm.el.rotation.x = damp(feedArm.el.rotation.x, -0.6 - this.reach * 0.6, 12, dt);
+      feedArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.25;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.5, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.1, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.2;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.1, 6, dt);
+    this.loopT -= dt;
+    if (this.loopT < 0.18 && !this.looped) {   // the reach bottoms out: either the coil gains a loop, or it's full and drops away
+      this.looped = true;
+      if (this.count < this.max - 1) { this.count++; this.rings[this.count].visible = true; }
+      else {
+        const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.6, p.z + cos(a) * 0.3, { count: 5, colors: [0xc9a96a, 0xe8d9b0], speed: 0.6, up: 0.4, life: 0.6, gravity: 3 });
+        for (let i = 1; i < this.rings.length; i++) this.rings[i].visible = false;
+        this.count = 0;
+      }
+    }
+    if (this.loopT <= 0) { this.loopT = rnd.range(1.8, 2.8); this.looped = false; }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {
@@ -31768,10 +31817,8 @@ function buildBeach(game, entry) {
     const mender = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.35), wardrobe: mendWard }),
       hat: r.chance(0.4) ? 'cap' : null, hatColor: 0x4a5a4a, jacket: null, scarf: null, bag: null, glasses: false });
     W.add(mender.group);
-    const rope = mat(0xc9a96a, { roughness: 0.95 });
-    for (let i = 0; i < 3; i++) mesh(G.torus(0.09 - i * 0.015, 0.018, 6, 12), rope, { y: 0.02 + i * 0.01, rx: PI / 2, parent: mender.hands[1] });
     placeT(game, U, makeIceStool(), nx, nz, ry);
-    game.npcs.push(new Sitter(game, mender, { x: nx, z: nz, ry, seat: 0.3,
+    game.npcs.push(new RopeCoiler(game, mender, { x: nx, z: nz, ry, seat: 0.3, side: -1,
       cries: ["Salt gets in every knot, out here.", 'Careful, puss — this line still has hooks on it.', "Boats won't mend themselves, will they."] })); }
   // nobody at Sunny Shore had ever come to actually surf; one waxes their board on the quiet sand near the net-mender, board planted nose-down beside them
   { const sx = 2, sz = 45, ry = PI / 2, bx = 2, bz = 44;
