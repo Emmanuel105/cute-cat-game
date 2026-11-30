@@ -589,6 +589,20 @@ function makeBarrelOrgan() {
   g.userData.update = (dt, t) => { crank.rotation.x = t * 3.4; };
   return g;
 }
+/** A cast-iron cauldron of fudge on three squat legs, filled almost to the rim with a glossy brown
+    surface, for a candy-maker to stand beside and stir. Free-standing — not held — and fully static
+    (the spoon doing the stirring lives on the stirrer's own hand, not here), so it needs no
+    `userData.update` of its own. */
+function makeCauldron() {
+  const g = new THREE.Group();
+  const iron = mat(0x2a2a2a, { roughness: 0.55, metalness: 0.4 }), fudge = mat(0x5a3015, { roughness: 0.3, metalness: 0.05 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), iron, { y: 0.22, parent: g });                                  // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), iron, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });      // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), fudge, { y: 0.405, shadow: 'none', parent: g });                // the fudge itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), iron, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const s of [-1, 1]) mesh(G.torus(0.04, 0.012, 6, 10), iron, { x: s * 0.33, y: 0.3, ry: PI / 2, shadow: 'none', parent: g });   // a handle ring each side
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

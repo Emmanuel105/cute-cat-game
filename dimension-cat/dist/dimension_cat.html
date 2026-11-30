@@ -3637,6 +3637,43 @@ class OrganGrinder {
   }
 }
 
+// ---------------------------------------------------------------- stirrer: a cauldron of fudge stands beside the player, one arm turning a long spoon through it in a steady circle while the other steadies the rim
+class Stirrer {
+  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫' }) {
+    this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.dripT = rnd.range(1.6, 2.6);
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const cx = x + cos(ry) * 0.55 * side, cz = z - sin(ry) * 0.55 * side;
+    this.cx = cx; this.cz = cz; this.cy = game.physics.ground0(cx, cz);
+    cauldron.position.set(cx, this.cy, cz); cauldron.rotation.y = ry; game.world.add(cauldron);
+    game.physics.addBox(cx, this.cy + 0.35, cz, 0.7, 0.7, 0.7, { cam: false });
+    const spoon = group(0, 0.08, 0.1, rig.hands[side > 0 ? 1 : 0]); spoon.rotation.x = -0.6;
+    mesh(G.cyl(0.012, 0.012, 0.42, 6), mat(0x6a4426, { roughness: 0.85 }), { y: 0.21, parent: spoon });
+    mesh(G.cyl(0.05, 0.03, 0.03, 10), mat(0x6a4426, { roughness: 0.85 }), { y: 0.42, parent: spoon });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, stir = this.t * 2.0;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const stirArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      stirArm.sh.rotation.x = damp(stirArm.sh.rotation.x, -1.0 + sin(stir) * 0.25, 8, dt);
+      stirArm.el.rotation.x = damp(stirArm.el.rotation.x, -1.1 + cos(stir) * 0.3, 8, dt);
+      stirArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * (0.35 + sin(stir * 0.5) * 0.1);
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.25, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -0.3, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.2;
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    }
+    this.dripT -= dt;
+    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: [0x6b3a1f, 0x8a5a32], speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {
@@ -6128,6 +6165,20 @@ function makeBarrelOrgan() {
   mesh(G.cyl(0.013, 0.013, 0.09, 8), trim, { z: 0.045, rx: PI / 2, shadow: 'none', parent: crank });      // the crank arm, out from the axle
   mesh(G.cyl(0.022, 0.022, 0.05, 8), dark, { z: 0.09, rz: PI / 2, shadow: 'none', parent: crank });       // the handle grip, parallel to the axle
   g.userData.update = (dt, t) => { crank.rotation.x = t * 3.4; };
+  return g;
+}
+/** A cast-iron cauldron of fudge on three squat legs, filled almost to the rim with a glossy brown
+    surface, for a candy-maker to stand beside and stir. Free-standing — not held — and fully static
+    (the spoon doing the stirring lives on the stirrer's own hand, not here), so it needs no
+    `userData.update` of its own. */
+function makeCauldron() {
+  const g = new THREE.Group();
+  const iron = mat(0x2a2a2a, { roughness: 0.55, metalness: 0.4 }), fudge = mat(0x5a3015, { roughness: 0.3, metalness: 0.05 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), iron, { y: 0.22, parent: g });                                  // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), iron, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });      // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), fudge, { y: 0.405, shadow: 'none', parent: g });                // the fudge itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), iron, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const s of [-1, 1]) mesh(G.torus(0.04, 0.012, 6, 10), iron, { x: s * 0.33, y: 0.3, ry: PI / 2, shadow: 'none', parent: g });   // a handle ring each side
   return g;
 }
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
@@ -20346,6 +20397,45 @@ function buildCandyLand(game, entry) {
     W.add(lamplighter.group);
     game.npcs.push(new Lamplighter(game, lamplighter, candyLanterns, { speed: 0.75,
       cries: ['One more lit, one more to go.', 'Careful, puss — mind the pole, not the peppermint.', "Nobody minded these before I did — seemed a shame."] })); }
+
+  // Every candy house on the lane and every stall in the sweet-lands has someone minding it, but the
+  // open meadow between the chocolate river and the lane up to the castle has sat empty since the
+  // world was built — no one has ever actually been seen making the candy. A fudge-maker now stands
+  // over her own cauldron out there, one arm turning a long wooden spoon through it in a slow,
+  // steady circle while the other steadies the rim.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both
+  // race pairs, the whack-a-mole kid, the balloon twister, the cat's-cradle kid, the paperboy and the
+  // lamplighter had all settled, then 900 more sampling every NPC's own position every 10th frame)
+  // swept a 1 m grid of the open meadow (radius 20-54, inside the chocolate river at z -14..-22 to
+  // the south and well short of the candy house lane around z 95+ to the north, and short of the
+  // radius (92) where `candyRegion()`'s own procedural fill takes over) against every one of this
+  // land's own physics boxes (knee-to-head band only), every physics circle and every sampled NPC
+  // position, then refined on a half-metre grid: (-7.5, 37) came back clearest — 8.55 m clear of the
+  // nearest box, circle or wandering soul alike, 20.4 m from the wishing well at (0, 56) and 48.3 m
+  // from the carousel at (35, 60). Ground is flat (y=0) there, so no terrain grading was needed.
+  // Shirt/trim colours 0x8a5a3a/0x3a2a1a/0x9a6a2a (caramel and fudge tones) checked clear of every
+  // one of this land's existing shirt-colour draws.
+  //
+  // No new controller beyond this round's own `Stirrer` (55-npcs.js), modelled directly on
+  // `OrganGrinder` right above it in that file: a rig and a free-standing prop (`makeCauldron()`,
+  // new in 60-props.js) placed side by side, one arm doing the repeating motion while the other
+  // steadies the prop. The cauldron is fully static — no `userData.update` of its own — since the
+  // stirring itself is just the rig's own arm motion, the same trick the spoon on `Painter`'s brush
+  // hand already uses. `Stirrer` calls `greetable()` in its own constructor, the same as
+  // `OrganGrinder` does, so no separate push-then-greetable step is needed here.
+  //
+  // Built dead last of everything this land adds, right after the lamplighter above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const fudgeWard = makeWardrobe(r, { shirts: [0x8a5a3a, 0x3a2a1a, 0x9a6a2a] });
+    const fudgeMaker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: fudgeWard }),
+      apron: 0xf7e4c1, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(fudgeMaker.group);
+    game.npcs.push(new Stirrer(game, fudgeMaker, makeCauldron(), { x: -7.5, z: 37, ry: 0.4,
+      cries: ["Low and slow — rush the fudge and it turns grainy.", 'Careful, puss — paws and caramel never mix.', "Smell that? Another batch nearly there."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

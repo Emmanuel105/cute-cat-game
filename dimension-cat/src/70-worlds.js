@@ -10976,6 +10976,45 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Lamplighter(game, lamplighter, candyLanterns, { speed: 0.75,
       cries: ['One more lit, one more to go.', 'Careful, puss — mind the pole, not the peppermint.', "Nobody minded these before I did — seemed a shame."] })); }
 
+  // Every candy house on the lane and every stall in the sweet-lands has someone minding it, but the
+  // open meadow between the chocolate river and the lane up to the castle has sat empty since the
+  // world was built — no one has ever actually been seen making the candy. A fudge-maker now stands
+  // over her own cauldron out there, one arm turning a long wooden spoon through it in a slow,
+  // steady circle while the other steadies the rim.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both
+  // race pairs, the whack-a-mole kid, the balloon twister, the cat's-cradle kid, the paperboy and the
+  // lamplighter had all settled, then 900 more sampling every NPC's own position every 10th frame)
+  // swept a 1 m grid of the open meadow (radius 20-54, inside the chocolate river at z -14..-22 to
+  // the south and well short of the candy house lane around z 95+ to the north, and short of the
+  // radius (92) where `candyRegion()`'s own procedural fill takes over) against every one of this
+  // land's own physics boxes (knee-to-head band only), every physics circle and every sampled NPC
+  // position, then refined on a half-metre grid: (-7.5, 37) came back clearest — 8.55 m clear of the
+  // nearest box, circle or wandering soul alike, 20.4 m from the wishing well at (0, 56) and 48.3 m
+  // from the carousel at (35, 60). Ground is flat (y=0) there, so no terrain grading was needed.
+  // Shirt/trim colours 0x8a5a3a/0x3a2a1a/0x9a6a2a (caramel and fudge tones) checked clear of every
+  // one of this land's existing shirt-colour draws.
+  //
+  // No new controller beyond this round's own `Stirrer` (55-npcs.js), modelled directly on
+  // `OrganGrinder` right above it in that file: a rig and a free-standing prop (`makeCauldron()`,
+  // new in 60-props.js) placed side by side, one arm doing the repeating motion while the other
+  // steadies the prop. The cauldron is fully static — no `userData.update` of its own — since the
+  // stirring itself is just the rig's own arm motion, the same trick the spoon on `Painter`'s brush
+  // hand already uses. `Stirrer` calls `greetable()` in its own constructor, the same as
+  // `OrganGrinder` does, so no separate push-then-greetable step is needed here.
+  //
+  // Built dead last of everything this land adds, right after the lamplighter above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const fudgeWard = makeWardrobe(r, { shirts: [0x8a5a3a, 0x3a2a1a, 0x9a6a2a] });
+    const fudgeMaker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: fudgeWard }),
+      apron: 0xf7e4c1, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(fudgeMaker.group);
+    game.npcs.push(new Stirrer(game, fudgeMaker, makeCauldron(), { x: -7.5, z: 37, ry: 0.4,
+      cries: ["Low and slow — rush the fudge and it turns grainy.", 'Careful, puss — paws and caramel never mix.', "Smell that? Another batch nearly there."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
