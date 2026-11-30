@@ -27028,6 +27028,42 @@ function buildVictorian(game, entry) {
   // `randomPerson()` and `makeSpiderweb()`'s own dew-phase roll all draw off this town's shared `r()`
   // sequence unconditionally.
   { const web = place(game, U, makeSpiderweb(r), -35, -55, atan2(0 - -35, 0 - -55)); }
+  // Whisper Woods' western stump and Candy Land's fourth doorstep both have a knitter whose needles
+  // actually click and whose scarf actually grows row by row (`Knitter`, 55-npcs.js, rounds 1471 and
+  // 1476) — the only two worlds that mechanism has ever reached. Victorian, for all its benches,
+  // terraces and gossiping ladies, never had one of its own. **An old woman now sits on a bench on the
+  // quiet green south of the canal, needles clicking, a scarf growing between them, cast off for a
+  // fresh colour once it's long enough.** *"Furthest bench from the square. Fewest passers-by to drop a
+  // stitch over."* *"Mind the needles, puss — wool, not a toy."* *"Started this one before the first
+  // frost. No hurry to finish it either."*
+  //
+  // No new controller, no new prop: `Knitter` builds its own needles and growing scarf exactly as it
+  // already does for the other two, and `makeBench()` (60-props.js) is the identical bench the sleeping
+  // watchman already sits on in this same town, just a second seat for it, with the same `P.addBox` size
+  // every bench here already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(3, 'from-prev')` waited out for real against its own portal-fade timer, then 3600
+  // simulated frames so every stroller, the lamplighter, the bobby, the carriage and the cyclist had all
+  // settled) swept a 2 m grid of the open grass south of the canal (radius 40-80, short of the radius
+  // (88) where `victorianRegion`'s own procedural fill takes over) against all 603 of the town's own
+  // physics boxes and every sampled NPC position: (12, 59) came back 14.4 m clear of the nearest box and
+  // 8.2 m clear of the nearest wandering soul, at radius 60 from the origin, well past the quoits pitch
+  // at (22, 78), with `game.zones.blocked()` false there and the ground flat at y=0 the whole way, so no
+  // grading was needed.
+  //
+  // Built dead last, right after the spiderweb above, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it.
+  { const kx = 12, kz = 59, kry = 0;
+    const vicKnitWard = makeWardrobe(r, { shirts: [0x6a4a5a, 0x4a5a6a, 0x5a6a4a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const vicKnitter = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: vicKnitWard, hairStyle: 'bun' }),
+      pants: 0x2a2420, hat: 'bonnet', hatColor: 0x5a4a5a, scarf: 0x8a7a6a, sleeves: true, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(vicKnitter.group);
+    place(game, U, makeBench(), kx, kz, kry); P.addBox(kx, 0.4, kz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new Knitter(game, vicKnitter, { x: kx, z: kz, ry: kry, seat: 0.48,
+      stripes: [0x6a4a5a, 0x4a5a6a, 0x8a6a4a],
+      cries: ['Furthest bench from the square. Fewest passers-by to drop a stitch over.', 'Mind the needles, puss — wool, not a toy.', 'Started this one before the first frost. No hurry to finish it either.'] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
