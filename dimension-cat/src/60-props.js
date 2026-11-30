@@ -647,6 +647,23 @@ function makeCocoaCauldron() {
   mesh(G.torus(0.2, 0.02, 6, 16), glowMat(0xff8a3a, 1.3), { y: 0.015, rx: PI / 2, shadow: 'none', parent: g });   // a ring of embers glowing under the foot
   return g;
 }
+/** A galvanised tin washtub of hot soapy water, built on the fudge cauldron's own shape, with a pale
+    grey-blue suds surface in place of fudge, a scatter of foam bubbles dotted across the top in place
+    of handle rings, and a ribbed scrub-board leaning against the rim. Free-standing, fully static,
+    same reasoning as the cauldron above. */
+function makeLaundryBoiler() {
+  const g = new THREE.Group();
+  const tin = mat(0x9aa4ac, { roughness: 0.5, metalness: 0.5 }), suds = mat(0xc8d2d8, { roughness: 0.3, metalness: 0.05 }), wood = mat(0x6a4a30, { roughness: 0.85 }), rib = mat(0x4a3220, { roughness: 0.8 }), foam = mat(0xf0f4f6, { roughness: 0.9 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), tin, { y: 0.22, parent: g });                                  // the tub, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), tin, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });      // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), suds, { y: 0.405, shadow: 'none', parent: g });                // the soapy water itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), tin, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [fx2, fz2, fs] of [[0.1, 0.1, 0.03], [-0.14, 0.04, 0.025], [0.02, -0.16, 0.028], [-0.06, -0.08, 0.022]]) mesh(G.sphere(fs, 7, 5), foam, { x: fx2, y: 0.41, z: fz2, parent: g });   // a scatter of suds bubbles on the surface
+  const board = group(0.36, 0.1, 0, g); board.rotation.z = 0.55;                                  // a ribbed scrub-board leaning against the rim
+  mesh(G.box(0.03, 0.42, 0.26), wood, { y: 0.21, parent: board });
+  for (let i = 0; i < 6; i++) mesh(G.box(0.032, 0.03, 0.24), rib, { y: 0.05 + i * 0.065, parent: board });   // washboard ribs
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

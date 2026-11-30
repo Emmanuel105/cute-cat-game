@@ -17435,6 +17435,34 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Knitter(game, vicKnitter, { x: kx, z: kz, ry: kry, seat: 0.48,
       stripes: [0x6a4a5a, 0x4a5a6a, 0x8a6a4a],
       cries: ['Furthest bench from the square. Fewest passers-by to drop a stitch over.', 'Mind the needles, puss — wool, not a toy.', 'Started this one before the first frost. No hurry to finish it either.'] })); }
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge, Robot City's own coolant, Whisper
+  // Woods' own potion and Frosty Peak's own cocoa by now — nothing about the class ever assumed any of
+  // those, just a cauldron and a spoon, and a washday copper is the obvious next home for it in the one
+  // town with the terraces and the gossip to go with laundry day. A washerwoman now stands over a tin
+  // tub of soapy water in the open meadow far south of the canal, one arm working a dolly through the
+  // suds in a steady circle while the other steadies the rim.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+  // timer, then 3600 simulated frames so every stroller, the lamplighter, the bobby, the carriage and
+  // the cyclist had all settled) swept a 2 m grid of the open meadow south of the canal (radius 40-86,
+  // short of the radius (88) where `victorianRegion`'s own procedural fill takes over) against all 655
+  // of the town's own physics boxes and every one of its 189 NPCs' own settled positions: (-22, 80) came
+  // back clearest of the lot tried, 26.8 m clear of the nearest box and 10.7 m clear of the nearest
+  // other soul, on flat ground (`ground0` = 0 there), well clear of both the knitter's bench above and
+  // the canal itself.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the knitter and right
+  // before `victorianRegion`'s own procedural fill, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it.
+  { const wx = -22, wz = 80, wry = atan2(0 - wx, 0 - wz);
+    const washerWard = makeWardrobe(r, { shirts: [0x7a6a4a, 0x5a6a5a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const washerwoman = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: washerWard, hairStyle: 'bun' }),
+      pants: 0x2a2420, hat: null, scarf: 0x8a7a6a, sleeves: true, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(washerwoman.group);
+    game.npcs.push(new Stirrer(game, washerwoman, makeLaundryBoiler(), { x: wx, z: wz, ry: wry, cryIcon: '🧼', toolColor: 0x6a4a30, dripColors: [0xc8d2d8, 0xf0f4f6],
+      cries: ['Scrub, rinse, wring, repeat — same as every washday.', 'Mind the suds, puss — soap in the eyes is no fun for either of us.', 'Furthest tub from the canal. Carrying the water is the only hard part.'] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
