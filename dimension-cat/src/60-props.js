@@ -603,6 +603,20 @@ function makeCauldron() {
   for (const s of [-1, 1]) mesh(G.torus(0.04, 0.012, 6, 10), iron, { x: s * 0.33, y: 0.3, ry: PI / 2, shadow: 'none', parent: g });   // a handle ring each side
   return g;
 }
+/** A squat steel coolant vat, built on the fudge cauldron's own shape, with a glowing cyan-green
+    surface near the rim and a hazard-yellow ring painted around the belly in place of handles. Free-
+    standing, fully static, same reasoning as the cauldron above. */
+function makeCoolantVat() {
+  const g = new THREE.Group();
+  const steel = mat(0x5a6470, { metalness: 0.75, roughness: 0.35 }), dark = mat(0x2a2f38, { roughness: 0.6, metalness: 0.5 });
+  mesh(G.cyl(0.32, 0.26, 0.4, 20), steel, { y: 0.22, parent: g });                                  // the tank, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), dark, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });       // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), glowMat(0x4ade80, 1.1), { y: 0.405, shadow: 'none', parent: g }); // the coolant itself, glowing just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), steel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  mesh(G.torus(0.27, 0.025, 6, 20), mat(0xffb020, { roughness: 0.6 }), { y: 0.3, rx: PI / 2, shadow: 'none', parent: g });   // hazard-yellow band around the belly
+  mesh(G.cyl(0.03, 0.035, 0.1, 8), dark, { x: 0.3, y: 0.14, rz: PI / 2, parent: g });                 // a stubby drain valve low on one side
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

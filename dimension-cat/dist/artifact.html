@@ -3634,9 +3634,10 @@ class OrganGrinder {
 
 // ---------------------------------------------------------------- stirrer: a cauldron of fudge stands beside the player, one arm turning a long spoon through it in a steady circle while the other steadies the rim
 class Stirrer {
-  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫' }) {
+  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426 }) {
     this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.dripColors = dripColors;
     this.look = 0; this.lookW = 0; this.dripT = rnd.range(1.6, 2.6);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const cx = x + cos(ry) * 0.55 * side, cz = z - sin(ry) * 0.55 * side;
@@ -3644,8 +3645,8 @@ class Stirrer {
     cauldron.position.set(cx, this.cy, cz); cauldron.rotation.y = ry; game.world.add(cauldron);
     game.physics.addBox(cx, this.cy + 0.35, cz, 0.7, 0.7, 0.7, { cam: false });
     const spoon = group(0, 0.08, 0.1, rig.hands[side > 0 ? 1 : 0]); spoon.rotation.x = -0.6;
-    mesh(G.cyl(0.012, 0.012, 0.42, 6), mat(0x6a4426, { roughness: 0.85 }), { y: 0.21, parent: spoon });
-    mesh(G.cyl(0.05, 0.03, 0.03, 10), mat(0x6a4426, { roughness: 0.85 }), { y: 0.42, parent: spoon });
+    mesh(G.cyl(0.012, 0.012, 0.42, 6), mat(toolColor, { roughness: 0.85 }), { y: 0.21, parent: spoon });
+    mesh(G.cyl(0.05, 0.03, 0.03, 10), mat(toolColor, { roughness: 0.85 }), { y: 0.42, parent: spoon });
     this.circle = game.physics.addCircle(this, x, z, 0.4);
     greetable(game, this);
   }
@@ -3663,7 +3664,7 @@ class Stirrer {
       rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
     }
     this.dripT -= dt;
-    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: [0x6b3a1f, 0x8a5a32], speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
+    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: this.dripColors, speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
     Wanderer.prototype.lookAtCat.call(this, dt);
     if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }
@@ -6403,6 +6404,20 @@ function makeCauldron() {
   mesh(G.cyl(0.29, 0.29, 0.02, 20), fudge, { y: 0.405, shadow: 'none', parent: g });                // the fudge itself, just below the rim
   for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), iron, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
   for (const s of [-1, 1]) mesh(G.torus(0.04, 0.012, 6, 10), iron, { x: s * 0.33, y: 0.3, ry: PI / 2, shadow: 'none', parent: g });   // a handle ring each side
+  return g;
+}
+/** A squat steel coolant vat, built on the fudge cauldron's own shape, with a glowing cyan-green
+    surface near the rim and a hazard-yellow ring painted around the belly in place of handles. Free-
+    standing, fully static, same reasoning as the cauldron above. */
+function makeCoolantVat() {
+  const g = new THREE.Group();
+  const steel = mat(0x5a6470, { metalness: 0.75, roughness: 0.35 }), dark = mat(0x2a2f38, { roughness: 0.6, metalness: 0.5 });
+  mesh(G.cyl(0.32, 0.26, 0.4, 20), steel, { y: 0.22, parent: g });                                  // the tank, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), dark, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });       // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), glowMat(0x4ade80, 1.1), { y: 0.405, shadow: 'none', parent: g }); // the coolant itself, glowing just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), steel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  mesh(G.torus(0.27, 0.025, 6, 20), mat(0xffb020, { roughness: 0.6 }), { y: 0.3, rx: PI / 2, shadow: 'none', parent: g });   // hazard-yellow band around the belly
+  mesh(G.cyl(0.03, 0.035, 0.1, 8), dark, { x: 0.3, y: 0.14, rz: PI / 2, parent: g });                 // a stubby drain valve low on one side
   return g;
 }
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
@@ -25394,6 +25409,44 @@ function buildRobotCity(game, entry) {
         lamp.glow.material.emissiveIntensity = 2; lamp.light.intensity = 70;
       }
     }); }
+
+  // every `Stirrer` so far has stood over Candy Land's own cauldron of fudge — the class itself never
+  // assumed candy, just a cauldron and a spoon, so Robot City's own coolant system becomes the second
+  // thing anyone's been caught stirring. A technician now stands over a squat steel vat on the open
+  // factory floor, one arm working a rod through the glowing coolant, a drop or two spattering free of
+  // the rim every couple of seconds same as the fudge-maker's own spatter, just cyan-green instead of
+  // chocolate-brown. *"Keep it moving or the whole floor overheats."* *"Careful, puss — not for
+  // drinking, whatever it looks like."* *"Thirty years at this and it still smells like nothing at
+  // all."*
+  //
+  // `Stirrer` (55-npcs.js) picked up two new, defaulted options to make this reuse possible without a
+  // second class: `dripColors` (falls back to the fudge-maker's own browns if omitted) and `toolColor`
+  // (the spoon/rod's own material, defaulted the same way) — the candy-maker's own call passes
+  // neither, so nothing about her changed. `makeCoolantVat()` (60-props.js) is the fudge cauldron's
+  // own shape with steel in place of iron, a glowing cyan-green surface in place of fudge, and a
+  // hazard-yellow ring painted around the belly where the cauldron's own handle rings sit — fully
+  // static, same reasoning the cauldron's own comment already gives.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')` waited out against its own portal-fade timer,
+  // then 150 simulated seconds so every wandering, patrolling and ball-tossing robot pack, the sentry
+  // and the ring-dancers had all settled) swept a 1 m grid of the open floor against all 1212 of this
+  // city's physics boxes and every one of its 160 NPCs' own settled positions: (-20, 30) came back
+  // clear by 9.5 m of the nearest box and 9.43 m of the nearest other soul, well short of the radius
+  // (98) where `robotRegion()`'s own procedural fill takes over. Facing the plaza (`ry = atan2(0 - x,
+  // 0 - z)`) needs no re-checking: the vat sits only 0.55 m off the technician's own stand, well
+  // inside that same clearance.
+  //
+  // Built dead last of everything this city adds, right after the spotlight-reset bot above, so the
+  // one new `r()` draw it costs (`randomPerson`'s own gender/elder pick) shifts nothing already placed.
+  { const vx = -20, vz = 30, vry = atan2(0 - vx, 0 - vz);
+    const coolantWard = makeWardrobe(r, { shirts: [0x3a4a6a, 0x4a5a6a, 0x2a3a52], pants: [0x232c34, 0x2a2a30] });
+    const coolantTech = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: coolantWard }),
+      hat: 'cap', hatColor: 0x2a3a52, jacket: null, scarf: null, bag: null, glasses: r.chance(0.3) });
+    W.add(coolantTech.group);
+    game.npcs.push(new Stirrer(game, coolantTech, makeCoolantVat(), { x: vx, z: vz, ry: vry, cryIcon: '🧪',
+      dripColors: [0x00e5ff, 0x4ade80], toolColor: 0x5a6470,
+      cries: ['Keep it moving or the whole floor overheats.', 'Careful, puss — not for drinking, whatever it looks like.', "Thirty years at this and it still smells like nothing at all."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

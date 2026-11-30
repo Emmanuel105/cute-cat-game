@@ -1817,9 +1817,10 @@ class OrganGrinder {
 
 // ---------------------------------------------------------------- stirrer: a cauldron of fudge stands beside the player, one arm turning a long spoon through it in a steady circle while the other steadies the rim
 class Stirrer {
-  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫' }) {
+  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426 }) {
     this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.dripColors = dripColors;
     this.look = 0; this.lookW = 0; this.dripT = rnd.range(1.6, 2.6);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const cx = x + cos(ry) * 0.55 * side, cz = z - sin(ry) * 0.55 * side;
@@ -1827,8 +1828,8 @@ class Stirrer {
     cauldron.position.set(cx, this.cy, cz); cauldron.rotation.y = ry; game.world.add(cauldron);
     game.physics.addBox(cx, this.cy + 0.35, cz, 0.7, 0.7, 0.7, { cam: false });
     const spoon = group(0, 0.08, 0.1, rig.hands[side > 0 ? 1 : 0]); spoon.rotation.x = -0.6;
-    mesh(G.cyl(0.012, 0.012, 0.42, 6), mat(0x6a4426, { roughness: 0.85 }), { y: 0.21, parent: spoon });
-    mesh(G.cyl(0.05, 0.03, 0.03, 10), mat(0x6a4426, { roughness: 0.85 }), { y: 0.42, parent: spoon });
+    mesh(G.cyl(0.012, 0.012, 0.42, 6), mat(toolColor, { roughness: 0.85 }), { y: 0.21, parent: spoon });
+    mesh(G.cyl(0.05, 0.03, 0.03, 10), mat(toolColor, { roughness: 0.85 }), { y: 0.42, parent: spoon });
     this.circle = game.physics.addCircle(this, x, z, 0.4);
     greetable(game, this);
   }
@@ -1846,7 +1847,7 @@ class Stirrer {
       rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
     }
     this.dripT -= dt;
-    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: [0x6b3a1f, 0x8a5a32], speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
+    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: this.dripColors, speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
     Wanderer.prototype.lookAtCat.call(this, dt);
     if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }

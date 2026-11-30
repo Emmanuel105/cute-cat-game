@@ -15749,6 +15749,44 @@ function buildRobotCity(game, entry) {
       }
     }); }
 
+  // every `Stirrer` so far has stood over Candy Land's own cauldron of fudge — the class itself never
+  // assumed candy, just a cauldron and a spoon, so Robot City's own coolant system becomes the second
+  // thing anyone's been caught stirring. A technician now stands over a squat steel vat on the open
+  // factory floor, one arm working a rod through the glowing coolant, a drop or two spattering free of
+  // the rim every couple of seconds same as the fudge-maker's own spatter, just cyan-green instead of
+  // chocolate-brown. *"Keep it moving or the whole floor overheats."* *"Careful, puss — not for
+  // drinking, whatever it looks like."* *"Thirty years at this and it still smells like nothing at
+  // all."*
+  //
+  // `Stirrer` (55-npcs.js) picked up two new, defaulted options to make this reuse possible without a
+  // second class: `dripColors` (falls back to the fudge-maker's own browns if omitted) and `toolColor`
+  // (the spoon/rod's own material, defaulted the same way) — the candy-maker's own call passes
+  // neither, so nothing about her changed. `makeCoolantVat()` (60-props.js) is the fudge cauldron's
+  // own shape with steel in place of iron, a glowing cyan-green surface in place of fudge, and a
+  // hazard-yellow ring painted around the belly where the cauldron's own handle rings sit — fully
+  // static, same reasoning the cauldron's own comment already gives.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')` waited out against its own portal-fade timer,
+  // then 150 simulated seconds so every wandering, patrolling and ball-tossing robot pack, the sentry
+  // and the ring-dancers had all settled) swept a 1 m grid of the open floor against all 1212 of this
+  // city's physics boxes and every one of its 160 NPCs' own settled positions: (-20, 30) came back
+  // clear by 9.5 m of the nearest box and 9.43 m of the nearest other soul, well short of the radius
+  // (98) where `robotRegion()`'s own procedural fill takes over. Facing the plaza (`ry = atan2(0 - x,
+  // 0 - z)`) needs no re-checking: the vat sits only 0.55 m off the technician's own stand, well
+  // inside that same clearance.
+  //
+  // Built dead last of everything this city adds, right after the spotlight-reset bot above, so the
+  // one new `r()` draw it costs (`randomPerson`'s own gender/elder pick) shifts nothing already placed.
+  { const vx = -20, vz = 30, vry = atan2(0 - vx, 0 - vz);
+    const coolantWard = makeWardrobe(r, { shirts: [0x3a4a6a, 0x4a5a6a, 0x2a3a52], pants: [0x232c34, 0x2a2a30] });
+    const coolantTech = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: coolantWard }),
+      hat: 'cap', hatColor: 0x2a3a52, jacket: null, scarf: null, bag: null, glasses: r.chance(0.3) });
+    W.add(coolantTech.group);
+    game.npcs.push(new Stirrer(game, coolantTech, makeCoolantVat(), { x: vx, z: vz, ry: vry, cryIcon: '🧪',
+      dripColors: [0x00e5ff, 0x4ade80], toolColor: 0x5a6470,
+      cries: ['Keep it moving or the whole floor overheats.', 'Careful, puss — not for drinking, whatever it looks like.', "Thirty years at this and it still smells like nothing at all."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
