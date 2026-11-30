@@ -6485,6 +6485,23 @@ function makeChowderPot() {
   for (const [cx3, cz3] of [[0, 0], [0.025, 0.02], [-0.02, -0.015]]) mesh(G.box(0.06, 0.012, 0.06), cracker, { x: cx3, y: 0.1, z: cz3, ry: cx3 * 3, parent: bk });
   return g;
 }
+/** An enamel pot of chili, built on the fudge cauldron's own shape, with a deep red-brown surface in
+    place of fudge, a scatter of corn kernels and kidney beans dotted across the top in place of
+    handle rings, and a stack of three bowls leaning against the rim. Free-standing, fully static,
+    same reasoning as the cauldron above. */
+function makeChiliPot() {
+  const g = new THREE.Group();
+  const enamel = mat(0xb33a3a, { roughness: 0.35, metalness: 0.15 }), chili = mat(0x5a2416, { roughness: 0.35 }), corn = mat(0xe8c84a, { roughness: 0.6 }), bean = mat(0x3a2418, { roughness: 0.7 }), bowl = mat(0xf2ece0, { roughness: 0.4 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), enamel, { y: 0.22, parent: g });                                 // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), enamel, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });     // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), chili, { y: 0.405, shadow: 'none', parent: g });                // the chili itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), enamel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [kx, kz] of [[0.1, 0.06], [-0.08, 0.1], [0.04, -0.12], [-0.1, -0.05]]) mesh(G.box(0.02, 0.012, 0.012), corn, { x: kx, y: 0.415, z: kz, ry: kx * 3, parent: g });   // corn kernels
+  for (const [bx2, bz2] of [[-0.12, 0.08], [0.08, -0.08], [0.0, 0.12]]) mesh(G.sphere(0.018, 7, 5), bean, { x: bx2, y: 0.415, z: bz2, sy: 0.75, parent: g });   // kidney beans
+  const stack = group(0.34, 0, -0.06, g);                                                          // a stack of three bowls leaning against the rim
+  for (let i = 0; i < 3; i++) mesh(G.cyl(0.1 - i * 0.004, 0.06, 0.05, 14), bowl, { y: 0.03 + i * 0.045, parent: stack });
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });
@@ -15780,6 +15797,49 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Knitter(game, neighKnitter, { x: bx, z: bz, ry: bry, seat: 0.48,
       stripes: [0x8a3a4a, 0xc9a85a, 0x6a7a3a],
       cries: ['Quietest corner of the whole street. Four houses and not one of them ever wanders back here.', 'Mind the needles, puss — wool, not a toy.', "Every knitter I've ever met says the same thing: no hurry to finish it. Must be true by now."] })); }
+
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge, Robot City's own coolant,
+  // Whisper Woods' own potion, Frosty Peak's own cocoa, Victorian's own laundry and Sunny Shore's
+  // own chowder by now — nothing about the class ever assumed any of those, just a pot and a
+  // spoon, and a block-party chili pot is the obvious next home for it on the one street with
+  // front yards to host one in. **A neighbour now stands over an enamel pot of chili in a quiet
+  // side yard across the street from the knitter's bench, one arm working a ladle through it in a
+  // steady circle while the other steadies the rim, a stack of bowls leaning against it.**
+  // *"Whole street's invited — just follow your nose."* *"Mind your whiskers, puss — it's hot
+  // enough without you testing it."* *"Third pot this week. Somebody always wants more."*
+  //
+  // No new controller: `Stirrer`'s own `dripColors` and `toolColor` options, added back when the
+  // coolant vat first reused the class, cover this reuse too. One new prop, `makeChiliPot()`
+  // (60-props.js) — the fudge cauldron's own shape rebuilt in enamel with a deep red-brown chili
+  // surface in place of fudge, a scatter of corn kernels and kidney beans dotted across the top
+  // where the cauldron's own handle rings sit, and a stack of three bowls leaning against the rim
+  // — fully static, same reasoning the cauldron's own comment already gives for needing no
+  // `userData.update`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, since the Neighborhood is the one world already built on module load,
+  // then 600 simulated frames so every stroller, the cyclist, the woodcutter, the paperboy and the
+  // knitter had all settled) swept a 2 m grid of the open ground on this side of the street
+  // (radius 15-66, short of the radius where the procedural outer country takes over, and outside
+  // every `game.zones` rectangle) against all 341 of this street's own physics boxes, every
+  // physics circle and every one of its 139 NPCs' own settled positions, then refined on a half-
+  // metre grid: (40, -32.5) came back clearest — just over 10 m clear of the nearest box, circle
+  // or wandering soul alike, well clear of the knitter's own bench on the opposite side of the
+  // street, on flat ground (ground0 = 0, under 1 mm of variation across a 0.6 m square there).
+  // Shirt colours 0x8a2e2e/0xd4731e checked against this street's existing shirt-colour draws
+  // first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the knitter above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted.
+  { const cx = 40, cz = -32.5, cry = -0.8884797719201486;
+    const chiliWard = makeWardrobe(r, { shirts: [0x8a2e2e, 0xd4731e] });
+    const chiliCook = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: chiliWard }),
+      apron: 0xe8dcc0, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(chiliCook.group);
+    game.npcs.push(new Stirrer(game, chiliCook, makeChiliPot(), { x: cx, z: cz, ry: cry, cryIcon: '🌶️', toolColor: 0x5a3a28, dripColors: [0x8a3a28, 0xb3521f],
+      cries: ["Whole street's invited — just follow your nose.", 'Mind your whiskers, puss — it\'s hot enough without you testing it.', 'Third pot this week. Somebody always wants more.'] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

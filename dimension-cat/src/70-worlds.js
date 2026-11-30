@@ -6055,6 +6055,49 @@ function buildNeighborhood(game, entry) {
       stripes: [0x8a3a4a, 0xc9a85a, 0x6a7a3a],
       cries: ['Quietest corner of the whole street. Four houses and not one of them ever wanders back here.', 'Mind the needles, puss — wool, not a toy.', "Every knitter I've ever met says the same thing: no hurry to finish it. Must be true by now."] })); }
 
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge, Robot City's own coolant,
+  // Whisper Woods' own potion, Frosty Peak's own cocoa, Victorian's own laundry and Sunny Shore's
+  // own chowder by now — nothing about the class ever assumed any of those, just a pot and a
+  // spoon, and a block-party chili pot is the obvious next home for it on the one street with
+  // front yards to host one in. **A neighbour now stands over an enamel pot of chili in a quiet
+  // side yard across the street from the knitter's bench, one arm working a ladle through it in a
+  // steady circle while the other steadies the rim, a stack of bowls leaning against it.**
+  // *"Whole street's invited — just follow your nose."* *"Mind your whiskers, puss — it's hot
+  // enough without you testing it."* *"Third pot this week. Somebody always wants more."*
+  //
+  // No new controller: `Stirrer`'s own `dripColors` and `toolColor` options, added back when the
+  // coolant vat first reused the class, cover this reuse too. One new prop, `makeChiliPot()`
+  // (60-props.js) — the fudge cauldron's own shape rebuilt in enamel with a deep red-brown chili
+  // surface in place of fudge, a scatter of corn kernels and kidney beans dotted across the top
+  // where the cauldron's own handle rings sit, and a stack of three bowls leaning against the rim
+  // — fully static, same reasoning the cauldron's own comment already gives for needing no
+  // `userData.update`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, since the Neighborhood is the one world already built on module load,
+  // then 600 simulated frames so every stroller, the cyclist, the woodcutter, the paperboy and the
+  // knitter had all settled) swept a 2 m grid of the open ground on this side of the street
+  // (radius 15-66, short of the radius where the procedural outer country takes over, and outside
+  // every `game.zones` rectangle) against all 341 of this street's own physics boxes, every
+  // physics circle and every one of its 139 NPCs' own settled positions, then refined on a half-
+  // metre grid: (40, -32.5) came back clearest — just over 10 m clear of the nearest box, circle
+  // or wandering soul alike, well clear of the knitter's own bench on the opposite side of the
+  // street, on flat ground (ground0 = 0, under 1 mm of variation across a 0.6 m square there).
+  // Shirt colours 0x8a2e2e/0xd4731e checked against this street's existing shirt-colour draws
+  // first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the knitter above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted.
+  { const cx = 40, cz = -32.5, cry = -0.8884797719201486;
+    const chiliWard = makeWardrobe(r, { shirts: [0x8a2e2e, 0xd4731e] });
+    const chiliCook = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: chiliWard }),
+      apron: 0xe8dcc0, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(chiliCook.group);
+    game.npcs.push(new Stirrer(game, chiliCook, makeChiliPot(), { x: cx, z: cz, ry: cry, cryIcon: '🌶️', toolColor: 0x5a3a28, dripColors: [0x8a3a28, 0xb3521f],
+      cries: ["Whole street's invited — just follow your nose.", 'Mind your whiskers, puss — it\'s hot enough without you testing it.', 'Third pot this week. Somebody always wants more.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
