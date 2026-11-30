@@ -26583,13 +26583,25 @@ function buildVictorian(game, entry) {
   game.addInteractable({ obj: tower, radius: 5.8, label: () => 'Look up at the clock tower', onUse: () => { SFX.click(); game.toast(rnd.pick(towerLines), 3000); } });
   flatPlane(game, 16, 16, pave, 42, 0, 0, 0.015);
   const carriage = makeCarriage(game, 16, 3.4, PI / 2);
-  // the parked carriage had no one minding it; a coachman now waits up on the driver's bench, watch in hand
+  // the parked carriage had no one minding it, so a coachman went in on the driver's bench rounds ago —
+  // this very comment already promised him "watch in hand", and his own first line ("Right on time, or
+  // so the clock says.") has been checking a watch that was never actually built the whole time; just a
+  // plain `Sitter` with empty hands. He now actually holds one: a small open pocket watch raised to
+  // chest height in one hand, its thin hand sweeping round with the world clock exactly the way the
+  // watchmaker's own desk clock across the plaza already does.
   { const cx = 16, cz = 3.4, ry = PI / 2, sx = cx + 1.9 * sin(ry), sz = cz + 1.9 * cos(ry);
     const coachman = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.4) }),
       pants: 0x1e1e24, coat: true, hat: 'top', hatColor: 0x1e2436, buttons: 0xc8b878, beard: false, moustache: true, glasses: false });
     W.add(coachman.group);
+    const cwBrass = mat(0xc9a227, { metalness: 0.65, roughness: 0.35 }), cwGlass = mat(0xdff3ff, { roughness: 0.1, transparent: true, opacity: 0.4 }), cwDark = mat(0x2a2420, { roughness: 0.6 });
+    const cwWatch = group(0, 0.08, 0.08, coachman.hands[1]); cwWatch.rotation.x = -0.5;
+    mesh(G.cyl(0.05, 0.05, 0.015, 14), cwBrass, { parent: cwWatch });
+    mesh(G.cyl(0.044, 0.044, 0.002, 14), cwGlass, { y: 0.009, parent: cwWatch });
+    const cwHand = noInk(mesh(G.box(0.0035, 0.032, 0.0035), cwDark, { y: 0.017, parent: cwWatch }));
+    U.push((dt, t) => { cwHand.rotation.y = t * 1.2; });
     game.npcs.push(new Sitter(game, coachman, { x: sx, z: sz, ry, seat: 2.0,
-      cries: ["Right on time, or so the clock says.", "The fare's been in that shop twenty minutes. Some things never change.", 'Careful of the wheels, puss.'] })); }
+      cries: ["Right on time, or so the clock says.", "The fare's been in that shop twenty minutes. Some things never change.", 'Careful of the wheels, puss.'] }));
+    U.push(() => { if (!coachman.gesture) { const A = coachman.arms[1]; A.sh.rotation.x = -1.25; A.sh.rotation.z = -0.1; A.el.rotation.x = -1.5; } }); }
   // the clock tower and the fountain both got a "walk up and look" toast rounds ago, but the carriage
   // parked beside the first — the thing the coachman's own bench is actually bolted to — never got one
   // of its own. `makeCarriage`'s own return value — previously discarded — is handed straight to
