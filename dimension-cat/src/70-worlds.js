@@ -6016,6 +6016,45 @@ function buildNeighborhood(game, entry) {
       cries: ['Paper! Get your paper!', 'Local cat spotted on the street again — you heard it here first.', "Mind your tail, puss — these aren't for lining a litter box."] });
     game.npcs.push(pb); greetable(game, pb); }
 
+  // `Knitter` (55-npcs.js, round 1471) has needles that actually click and a scarf that actually
+  // grows row by row in five worlds now — Candy Land, Victorian, Frosty Peak, Sunny Shore and
+  // Whisper Woods — but never here, the very first world anyone sees. Robot City is the only other
+  // world left out, and a robot knitting makes no sense, so this closes the pattern for every human
+  // street in the game. **An old woman now sits on a bench in the quiet back field south-west of the
+  // street, needles clicking, a scarf growing in her lap, cast off for a fresh colour once it's long
+  // enough.** *"Quietest corner of the whole street. Four houses and not one of them ever wanders
+  // back here."* *"Mind the needles, puss — wool, not a toy."* *"Every knitter I've ever met says
+  // the same thing: no hurry to finish it. Must be true by now."*
+  //
+  // No new controller or mesh: `Knitter` is the same class the other five worlds already use, and
+  // `makeBench()` (60-props.js) is the identical bench the park's own sitting pair already use, just
+  // a second one out here, with the same `P.addBox` size every bench in the game already uses. Own
+  // small wardrobe (shirts 0x8a3a4a/0x6a7a3a/0x3a5a4a, checked against all of this street's existing
+  // shirt colours first — the "no two neighbours wear the same shirt" test catches a clash), not the
+  // street's shared `ward` bag.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, since the Neighborhood is the one world already built on module load, then
+  // 600 simulated frames so every stroller, the cyclist, the woodcutter and the rest had settled)
+  // swept a 2 m grid of the open back field against all 340 of this street's own physics boxes,
+  // `game.zones` and every one of its 138 NPCs' own settled positions: (-48, -32) came back clearest,
+  // 10.2 m clear of the nearest NPC and 11.1 m clear of the nearest box, on flat ground (y=0), well
+  // short of radius 70 and clear of every zone rectangle on the street.
+  //
+  // Built dead last of everything this street adds, right after the paperboy above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()` and `randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const bx = -48, bz = -32, bry = atan2(-bx, -bz);
+    const knitWard = makeWardrobe(r, { shirts: [0x8a3a4a, 0x6a7a3a, 0x3a5a4a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const neighKnitter = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: knitWard, hairStyle: 'bun' }),
+      hat: null, scarf: 0x7a4a3a, sleeves: true, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(neighKnitter.group);
+    place(game, U, makeBench(), bx, bz, bry); P.addBox(bx, 0.4, bz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new Knitter(game, neighKnitter, { x: bx, z: bz, ry: bry, seat: 0.48,
+      stripes: [0x8a3a4a, 0xc9a85a, 0x6a7a3a],
+      cries: ['Quietest corner of the whole street. Four houses and not one of them ever wanders back here.', 'Mind the needles, puss — wool, not a toy.', "Every knitter I've ever met says the same thing: no hurry to finish it. Must be true by now."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
