@@ -3758,6 +3758,57 @@ class Whittler {
   }
 }
 
+// ---------------------------------------------------------------- daisy chainer: seated, one hand reaches down for a fresh daisy every couple of seconds and threads it onto the chain held in the other — until she loses count, when it scatters in a puff of petals and starts again from nothing
+class DaisyChainer {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, hues = [0.0, 0.58, 0.9, 0.95], cries = null, cryIcon = '🌼' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.hues = hues; this.count = 0; this.max = 5; this.pickT = rnd.range(1.6, 2.6); this.reach = 0; this.picked = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const chain = group(0, 0.03, 0.12, rig.hands[side > 0 ? 0 : 1]); chain.rotation.x = -0.9;   // the chain drapes from the steady hand, same trick Knitter's needles ride the working one
+    this.flowers = [];
+    for (let i = 0; i < this.max; i++) {
+      const petalM = mat(0xffffff, { roughness: 0.75, side: THREE.DoubleSide });
+      const head = mesh(G.rosette(5, 0.035, 0.014), petalM, { x: i * 0.045, parent: chain }); head.visible = false;
+      const centre = mesh(G.sphere(0.011, 6, 5), mat(0xffd54a, { roughness: 0.6, emissive: 0xffb300, emissiveIntensity: 0.2 }), { x: i * 0.045, y: 0.006, parent: chain }); centre.visible = false;
+      this.flowers.push({ head, centre, petalM });
+    }
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const pickArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      const down = this.pickT < 0.5;
+      this.reach = damp(this.reach, down ? 1 : 0, 10, dt);   // reaches down to the lap for the next daisy, same beat Forager's own pick uses
+      pickArm.sh.rotation.x = damp(pickArm.sh.rotation.x, -0.3 - this.reach * 0.9, 12, dt); pickArm.el.rotation.x = damp(pickArm.el.rotation.x, -0.5 - this.reach * 0.8, 12, dt);
+      pickArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.55, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.1, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.2;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.12, 6, dt);
+    this.pickT -= dt;
+    if (this.pickT < 0.18 && !this.picked) {   // the reach bottoms out: either the chain gains a flower, or she loses count and it scatters
+      this.picked = true;
+      if (this.count < this.max) {
+        const f = this.flowers[this.count]; f.petalM.color.setHSL(rnd.pick(this.hues), 0.75, 0.68); f.head.visible = f.centre.visible = true; this.count++;
+      } else {
+        const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.6, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, 0xffd54a], speed: 0.7, up: 0.5, life: 0.6, gravity: 3 });
+        for (const f of this.flowers) f.head.visible = f.centre.visible = false;
+        this.count = 0;
+      }
+    }
+    if (this.pickT <= 0) { this.pickT = rnd.range(1.6, 2.6); this.picked = false; }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {
@@ -40547,10 +40598,18 @@ function buildForest(game, entry) {
     W.add(knitter.group);
     game.npcs.push(new Knitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
       cries: ['Knit one, purl one - mind your claws.', 'This scarf is nearly done, if the light holds.', 'Sit a spell, if you like; the wool keeps me busy.'] })); }
-  // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it
+  // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it — she
+  // used to just sit there (a plain `Sitter`, no daisies or chain ever actually modelled, despite her own
+  // "one for luck, one for love" implying she was counting something), the same unfulfilled-promise gap
+  // the knitter and the whittler above both had before `Knitter` and `Whittler` gave them real wool and
+  // real wood. The new `DaisyChainer` controller (55-npcs.js) gives her the same: one hand reaches down
+  // for a fresh daisy every couple of seconds, threading it onto the chain held in the other, until the
+  // fifth one — "lost count again" — sends the whole chain scattering in a puff of petals to start over.
+  // Same x/z/ry/seat and the same 0.3 m physics circle `Sitter` already held here, so the spot (verified
+  // clear long ago, when this stump was first placed) needed no re-checking.
   { const weaver = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false }), shirt: 0x5a8a6a, pants: 0x3a4a3a, shoes: 0x3a2a1e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(weaver.group);
-    game.npcs.push(new Sitter(game, weaver, { x: 4, z: -16, ry: 2.6, seat: 0.72,
+    game.npcs.push(new DaisyChainer(game, weaver, { x: 4, z: -16, ry: 2.6, seat: 0.72,
       cries: ['One for luck, one for love.', "Sit if you like - there's room enough.", 'Lost count again. No matter.'] })); }
   // two campers rest at the foot of the treehouse's rope ladder, swapping theories about who lives up there
   { const wardA = makeWardrobe(r, { shirts: [0x3a6a8a, 0x4a7a5a], pants: [0x2e3a4a, 0x3a4a3a], shoes: [0x2a2018, 0x1e2020] });

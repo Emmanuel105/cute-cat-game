@@ -929,10 +929,18 @@ function buildForest(game, entry) {
     W.add(knitter.group);
     game.npcs.push(new Knitter(game, knitter, { x: -26, z: -22, ry: 0.8, seat: 0.72,
       cries: ['Knit one, purl one - mind your claws.', 'This scarf is nearly done, if the light holds.', 'Sit a spell, if you like; the wool keeps me busy.'] })); }
-  // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it
+  // a girl rests on the last of the four stumps, threading a daisy chain, in no hurry to finish it — she
+  // used to just sit there (a plain `Sitter`, no daisies or chain ever actually modelled, despite her own
+  // "one for luck, one for love" implying she was counting something), the same unfulfilled-promise gap
+  // the knitter and the whittler above both had before `Knitter` and `Whittler` gave them real wool and
+  // real wood. The new `DaisyChainer` controller (55-npcs.js) gives her the same: one hand reaches down
+  // for a fresh daisy every couple of seconds, threading it onto the chain held in the other, until the
+  // fifth one — "lost count again" — sends the whole chain scattering in a puff of petals to start over.
+  // Same x/z/ry/seat and the same 0.3 m physics circle `Sitter` already held here, so the spot (verified
+  // clear long ago, when this stump was first placed) needed no re-checking.
   { const weaver = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false }), shirt: 0x5a8a6a, pants: 0x3a4a3a, shoes: 0x3a2a1e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(weaver.group);
-    game.npcs.push(new Sitter(game, weaver, { x: 4, z: -16, ry: 2.6, seat: 0.72,
+    game.npcs.push(new DaisyChainer(game, weaver, { x: 4, z: -16, ry: 2.6, seat: 0.72,
       cries: ['One for luck, one for love.', "Sit if you like - there's room enough.", 'Lost count again. No matter.'] })); }
   // two campers rest at the foot of the treehouse's rope ladder, swapping theories about who lives up there
   { const wardA = makeWardrobe(r, { shirts: [0x3a6a8a, 0x4a7a5a], pants: [0x2e3a4a, 0x3a4a3a], shoes: [0x2a2018, 0x1e2020] });
