@@ -1987,6 +1987,49 @@ class DaisyChainer {
   }
 }
 
+// ---------------------------------------------------------------- marshmallow toaster: seated, a stick held out toward the fire slowly browns the marshmallow on its end — cream to gold to char, glowing hotter the closer it gets — until it catches, a puff of grey smoke, and a fresh white one starts again
+class MarshmallowToaster {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🔥' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.toastT = rnd() * 6; this.period = rnd.range(10, 15);
+    this.col0 = new THREE.Color(0xfff6ea); this.col1 = new THREE.Color(0xd9a558); this.col2 = new THREE.Color(0x2a1810);
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const stick = group(0, 0.1, 0.08, rig.hands[side > 0 ? 1 : 0]); stick.rotation.x = -1.15;   // held out toward the fire, same trick Stirrer's spoon already uses
+    mesh(G.cyl(0.011, 0.011, 0.5, 6), mat(0x6a4426, { roughness: 0.85 }), { y: 0.25, parent: stick });
+    this.mallowMat = mat(this.col0.getHex(), { roughness: 0.85, emissive: 0x3a0f00, emissiveIntensity: 0 });
+    this.mallow = mesh(G.sphere(0.045, 10, 8), this.mallowMat, { y: 0.52, parent: stick });
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, turn = this.t * 0.8;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -1.0, 10, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -0.55 + sin(turn) * 0.08, 10, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.12;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.3, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -0.5, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.1, 6, dt);
+    this.toastT += dt;
+    const k = clamp(this.toastT / this.period, 0, 1);
+    if (k < 0.65) this.mallowMat.color.copy(this.col0).lerp(this.col1, k / 0.65);
+    else this.mallowMat.color.copy(this.col1).lerp(this.col2, (k - 0.65) / 0.35);
+    this.mallowMat.emissiveIntensity = max(0, k - 0.75) / 0.25 * 0.8;   // a faint glow as it gets close to catching, backing up "about to catch"
+    if (this.toastT >= this.period) {   // it catches: a puff of smoke, and a fresh white marshmallow starts again
+      this.toastT -= this.period; this.mallowMat.color.copy(this.col0); this.mallowMat.emissiveIntensity = 0;
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.9, p.z + cos(a) * 0.3, { count: 5, colors: [0x8a8a8a, 0xb8b8b8], speed: 0.4, up: 0.9, life: 0.8, gravity: -0.3 });
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍄' }) {
