@@ -617,6 +617,21 @@ function makeCoolantVat() {
   mesh(G.cyl(0.03, 0.035, 0.1, 8), dark, { x: 0.3, y: 0.14, rz: PI / 2, parent: g });                 // a stubby drain valve low on one side
   return g;
 }
+/** A black iron cauldron of simmering potion, built on the fudge cauldron's own shape, with a glowing
+    violet-green surface in place of fudge and a pair of dried herb bundles tied to the rim in place of
+    handle rings. Free-standing, fully static, same reasoning as the cauldron above. */
+function makeWitchCauldron() {
+  const g = new THREE.Group();
+  const iron = mat(0x1f1f24, { roughness: 0.6, metalness: 0.35 }), herb = mat(0x5a6a3a, { roughness: 0.9 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), iron, { y: 0.22, parent: g });                                  // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), iron, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });      // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), glowMat(0x9a5fd6, 0.9), { y: 0.405, shadow: 'none', parent: g }); // the potion itself, glowing just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), iron, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const s of [-1, 1]) {
+    mesh(G.cone(0.035, 0.16, 6), herb, { x: s * 0.33, y: 0.32, z: 0.05, rx: 0.3, ry: s * 0.4, parent: g });   // a dried herb bundle each side, tucked under the rim
+  }
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

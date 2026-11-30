@@ -6420,6 +6420,21 @@ function makeCoolantVat() {
   mesh(G.cyl(0.03, 0.035, 0.1, 8), dark, { x: 0.3, y: 0.14, rz: PI / 2, parent: g });                 // a stubby drain valve low on one side
   return g;
 }
+/** A black iron cauldron of simmering potion, built on the fudge cauldron's own shape, with a glowing
+    violet-green surface in place of fudge and a pair of dried herb bundles tied to the rim in place of
+    handle rings. Free-standing, fully static, same reasoning as the cauldron above. */
+function makeWitchCauldron() {
+  const g = new THREE.Group();
+  const iron = mat(0x1f1f24, { roughness: 0.6, metalness: 0.35 }), herb = mat(0x5a6a3a, { roughness: 0.9 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), iron, { y: 0.22, parent: g });                                  // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), iron, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });      // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), glowMat(0x9a5fd6, 0.9), { y: 0.405, shadow: 'none', parent: g }); // the potion itself, glowing just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), iron, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const s of [-1, 1]) {
+    mesh(G.cone(0.035, 0.16, 6), herb, { x: s * 0.33, y: 0.32, z: 0.05, rx: 0.3, ry: s * 0.4, parent: g });   // a dried herb bundle each side, tucked under the rim
+  }
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });
@@ -45116,6 +45131,43 @@ function buildForest(game, entry) {
     W.add(lamplighter.group);
     game.npcs.push(new Lamplighter(game, lamplighter, lamps, { speed: 0.75,
       cries: ['One more lit, one more to go.', 'Careful, puss — mind the pole.', 'Dark early in these trees, even in summer.'] })); }
+
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge and, since round 1480, Robot City's
+  // own coolant — nothing about the class ever assumed either, just a cauldron and a spoon, and a
+  // simmering potion in a quiet patch of this wood is the obvious third home for it. **An old woman now
+  // stands over a black iron cauldron on open woodland floor, far east of the fairy ring, one arm
+  // working a ladle through a glowing violet-green brew, a drop or two spattering free of the rim every
+  // couple of seconds.** *"Nettle, pine needle, and patience — same as it's always been."* *"Mind your
+  // whiskers, puss — it bites back if you get too close."* *"Bubbles slow is good bubbles. Fast means
+  // I've let the fire get away from me."*
+  //
+  // New prop `makeWitchCauldron()` (60-props.js), the fudge cauldron's own shape rebuilt in black iron
+  // with a glowing violet surface in place of fudge and a dried herb bundle tied to the rim on each
+  // side where the cauldron's own handle rings sit — fully static, same reasoning the cauldron's own
+  // comment gives for needing no `userData.update`. No new controller: `Stirrer`'s own `dripColors` and
+  // `toolColor` options (added for the coolant vat) cover the reuse without touching the class again.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(6, 'from-hub')` waited out against its own portal-fade timer,
+  // then 5400 simulated frames so every deer, fox, hare, frog and dragonfly had settled, then 20 more
+  // seconds sampling every NPC's own position every frame) swept a 1 m grid east of the fairy ring
+  // (radius 20-56, short of the radius (58) where `forestRegion()`'s own procedural fill takes over,
+  // and clear of `game.zones.blocked()` everywhere) against all 341 of this wood's own physics boxes
+  // and every sampled NPC position: (40, -32) came back clearest, 10.0 m clear of the nearest box and
+  // 11.2 m clear of the nearest other soul.
+  //
+  // Built dead last of everything this wood adds, right after the lamplighter above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Shirt/apron colours (0x3a2a4a / 0x4a5a3a) checked against every one of this
+  // wood's existing shirt colours first — no clash.
+  { const hx = 40, hz = -32, hry = atan2(0 - hx, 0 - hz);
+    const herbalist = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, hairStyle: 'bun' }),
+      shirt: 0x3a2a4a, apron: 0x4a5a3a, skirt: 0x2a2434, shoes: 0x2a2018, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(herbalist.group);
+    game.npcs.push(new Stirrer(game, herbalist, makeWitchCauldron(), { x: hx, z: hz, ry: hry, cryIcon: '🌿',
+      dripColors: [0x9a5fd6, 0x4ade80], toolColor: 0x5a4a32,
+      cries: ['Nettle, pine needle, and patience — same as it\'s always been.', 'Mind your whiskers, puss — it bites back if you get too close.', "Bubbles slow is good bubbles. Fast means I've let the fire get away from me."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
