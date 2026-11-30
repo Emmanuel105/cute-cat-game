@@ -4423,6 +4423,54 @@ function buildBeach(game, entry) {
       cries: ['Paper! Fresh off the press, dry as it gets round here!', 'Dog steals another beach ball — third time this week!', "Mind your tail, puss — these pages aren't for burying in the sand."] });
     game.npcs.push(pb); greetable(game, pb); }
 
+  // The Neighborhood, Candy Land, Victorian and Frosty Peak (twice over) all have a `Lamplighter`
+  // working a row of lamps, and Whisper Woods picked up its own last round — leaving this coast as
+  // the only world with no one minding a lamp at all. Robot City's own lighting (sodium lamps,
+  // spotlights) was flagged as a poor fit for a pole-and-flare lamplighter, so this coast, the only
+  // other one left, closes the series out. **A lamplighter now makes his rounds along a row of
+  // lantern posts planted on the open dune sand, pole in hand, giving each lamp a flare as dusk
+  // comes on.** *"One more lit before the tide turns."* *"Careful, puss — mind the pole."* *"Nobody
+  // minded these before I did — seemed a shame."* Saying hello to him makes him the usual kind of
+  // friend too, Sunny Shore's own count rising by one.
+  //
+  // No new class or prop: the same `Lamplighter` controller (55-npcs.js) and `makeLanternPath()`
+  // prop (62-props-nature.js) every other lamplighter already uses. `makeLanternPath` builds a
+  // fresh row of posts (this coast has no ready-made lamp row of its own to reuse, unlike the
+  // street lamps the Neighborhood's and Victorian's own lamplighters patrol) and hands back the
+  // lamp meshes, every other one carrying its own point light; `Patroller`, which `Lamplighter`
+  // extends, calls `greetable()` in its own constructor, so no separate push-then-greetable step
+  // was needed here, unlike the Vendor-based paperboy above.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every beachgoer, dog, kite,
+  // both race pairs, the balloon twister, the cat's-cradle kid and the paperboy above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) scored candidate
+  // 9 m lines by the worst of six lamp-post offsets (`makeLanternPath` sets each post 1.6 m to
+  // alternating sides of the line) against every one of this coast's own physics boxes (knee-to-
+  // head band only), every physics circle and every sampled NPC position, while rejecting any line
+  // within 1.5 m of a `game.zones` rectangle — including the portal approach span
+  // (`game.zones.addSpan(-52, -14, -44, 14)`) guarding the time door at (-48, 0), which a first,
+  // tighter sweep came close enough to that it was worth padding against on purpose. Clear of that
+  // and every hand-placed landmark (the tree stump at (-44, -34) among them), the line from
+  // (-46.8, -29.7) to (-50.2, -21.3) came back clearest — every post at least 3.7 m clear of the
+  // nearest box, circle or wandering soul, roughly 55 m from the world's own origin and well inside
+  // the radius (58) where `beachRegion()`'s own procedural fill takes over. Ground rises under 3 cm
+  // across a 0.5 m step at every post — dune sand, not a grade — so no terrain work was needed:
+  // `makeLanternPath` already asks `game.physics.ground0()` for each post's own footing. Shirt
+  // colours 0x5a6a7a/0x6a5a7a/0x4a6a5a keep this coast's own cast free of a repeated shirt.
+  //
+  // Built dead last of everything this coast adds, right after the paperboy above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const lamps = makeLanternPath(game, -46.8, -29.7, -50.2, -21.3, 6);
+    const lampWard = makeWardrobe(r, { shirts: [0x5a6a7a, 0x6a5a7a, 0x4a6a5a] });
+    const lamplighter = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: true, wardrobe: lampWard }),
+      hat: 'cap', hatColor: 0x3a3327, shorts: false, coat: null, scarf: null, backpack: null, glasses: false, pole: true });
+    W.add(lamplighter.group);
+    game.npcs.push(new Lamplighter(game, lamplighter, lamps, { speed: 0.75,
+      cries: ['One more lit before the tide turns.', 'Careful, puss — mind the pole.', 'Nobody minded these before I did — seemed a shame.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
