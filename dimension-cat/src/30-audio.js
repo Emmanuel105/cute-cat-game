@@ -114,5 +114,7 @@ class SoundKit {
   bleat() { this.tone({ freq: 380, slide: 320, type: 'sawtooth', dur: 0.18, vol: 0.09, filter: 1100, q: 3, vib: 22 }); this.tone({ freq: 340, slide: 300, type: 'sawtooth', dur: 0.14, vol: 0.07, delay: 0.17, filter: 1100, q: 3, vib: 22 }); }
   /** A swan's hiss: one long sibilant noise swell, filter sliding down as it fades. */
   hiss() { this.noise({ dur: 0.45, vol: 0.07, filter: 3400, type: 'bandpass', slide: 1200 }); }
+  /** A soft puff of fluff, shavings or smoke: a short, muffled noise swell under one low rounded thump. */
+  poof() { this.noise({ dur: 0.16, vol: 0.09, filter: 900, type: 'lowpass', slide: 300 }); this.tone({ freq: 180, slide: 90, type: 'sine', dur: 0.14, vol: 0.05, attack: 0.02 }); }
 }
 const SFX = new SoundKit();

@@ -1883,7 +1883,7 @@ class Knitter {
     rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
     this.rowT += dt;
     if (this.rowT >= this.period) {   // cast off: a fresh colour, a puff of fluff, and the strip starts again from nothing
-      this.rowT -= this.period; this.scarfMat.color.setHex(rnd.pick(this.stripes));
+      this.rowT -= this.period; this.scarfMat.color.setHex(rnd.pick(this.stripes)); SFX.poof();
       const a = rig.group.rotation.y, p = rig.group.position;
       this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.75, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, 0xe8d9c0], speed: 0.5, up: 0.4, life: 0.6, gravity: 2 });
     }
@@ -1925,7 +1925,7 @@ class Whittler {
     rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
     this.cutT += dt;
     if (this.cutT >= this.period) {   // the stub is finished: a puff of shavings, a fresh wood tone, and the block starts again at full length
-      this.cutT -= this.period; this.blockMat.color.setHex(rnd.pick(this.woods));
+      this.cutT -= this.period; this.blockMat.color.setHex(rnd.pick(this.woods)); SFX.poof();
       const a = rig.group.rotation.y, p = rig.group.position;
       this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.75, p.z + cos(a) * 0.3, { count: 5, colors: [0xd9b27a, 0xc8a165], speed: 0.5, up: 0.4, life: 0.6, gravity: 3 });
     }
@@ -1975,6 +1975,7 @@ class DaisyChainer {
       if (this.count < this.max) {
         const f = this.flowers[this.count]; f.petalM.color.setHSL(rnd.pick(this.hues), 0.75, 0.68); f.head.visible = f.centre.visible = true; this.count++;
       } else {
+        SFX.poof();
         const a = rig.group.rotation.y, p = rig.group.position;
         this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.6, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, 0xffd54a], speed: 0.7, up: 0.5, life: 0.6, gravity: 3 });
         for (const f of this.flowers) f.head.visible = f.centre.visible = false;
@@ -2021,7 +2022,7 @@ class MarshmallowToaster {
     else this.mallowMat.color.copy(this.col1).lerp(this.col2, (k - 0.65) / 0.35);
     this.mallowMat.emissiveIntensity = max(0, k - 0.75) / 0.25 * 0.8;   // a faint glow as it gets close to catching, backing up "about to catch"
     if (this.toastT >= this.period) {   // it catches: a puff of smoke, and a fresh white marshmallow starts again
-      this.toastT -= this.period; this.mallowMat.color.copy(this.col0); this.mallowMat.emissiveIntensity = 0;
+      this.toastT -= this.period; this.mallowMat.color.copy(this.col0); this.mallowMat.emissiveIntensity = 0; SFX.poof();
       const a = rig.group.rotation.y, p = rig.group.position;
       this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.9, p.z + cos(a) * 0.3, { count: 5, colors: [0x8a8a8a, 0xb8b8b8], speed: 0.4, up: 0.9, life: 0.8, gravity: -0.3 });
     }
@@ -2067,6 +2068,7 @@ class RopeCoiler {
       this.looped = true;
       if (this.count < this.max - 1) { this.count++; this.rings[this.count].visible = true; }
       else {
+        SFX.poof();
         const a = rig.group.rotation.y, p = rig.group.position;
         this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.6, p.z + cos(a) * 0.3, { count: 5, colors: [0xc9a96a, 0xe8d9b0], speed: 0.6, up: 0.4, life: 0.6, gravity: 3 });
         for (let i = 1; i < this.rings.length; i++) this.rings[i].visible = false;
