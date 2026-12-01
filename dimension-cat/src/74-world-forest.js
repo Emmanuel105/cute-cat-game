@@ -5239,6 +5239,50 @@ function buildForest(game, entry) {
     game.npcs.push(new Accordion(game, squeezer, { x: ax, z: az, ry: ary,
       cries: ["Six bellows-folds, and not one of them's ever torn — small miracles, out here.", "Mind your claws, puss — metal reeds inside, same as the harmonica player's, and just as easy to dent.", 'Learned it off a tinker who came through once and never came back for the thing.'] })); }
 
+  // Frosty Peak's own village fire (round 29) is the only hand-placed campfire in the whole game —
+  // `makeCampfire()` (62-props-nature.js) never assumed snow, but nothing in this wood ever lit one
+  // of its own, even with a herbalist's cauldron, a potion-stirrer and a fiddler already scattered
+  // across its floor. **A small campfire now crackles on a quiet stretch of woodland floor west of
+  // the fairy ring, and a girl takes one of its three log seats, turning a marshmallow slowly browner
+  // on a stick held out toward the flames.** *"Careful, this one's about to catch."* *"Best seat in
+  // the wood, right here."* *"Golden brown, not black — that's the trick."* Saying hello to her makes
+  // her the usual kind of friend too.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three log-seat
+  // physics boxes end to end, exactly as it already does for Frosty Peak's own village fire, and
+  // `MarshmallowToaster` (55-npcs.js) already does the stick-and-melting-marshmallow animation end to
+  // end, exactly as it already does for the mountain's own kid on its fire's third log. She sits on
+  // that same third log's own angle (a = 4.4, radius 1.7 from the fire's own centre) with `seat: 0.3`,
+  // reusing that log's own physics box rather than needing a new one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, dragonfly and every busker and vendor already built above had settled,
+  // then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open
+  // forest floor (radius 8-54, short of the radius (58) where `forestRegion()`'s own procedural fill
+  // takes over, clear everywhere of `game.zones.blocked()`) against all 465 of this wood's own
+  // physics boxes (knee-to-head band only), all 169 physics circles and every sampled NPC position,
+  // then refined on a half-metre grid: (-28.5, 5) came back clearest — 6.4 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 28.9 from the world's own origin, well clear of the
+  // herbalist's cauldron (40, -32), the squeezebox player (-31, 42) above and every other hand-placed
+  // landmark in this wood. Ground varies under 2.2 cm across a 0.6 m square there — flat enough to
+  // need no terrain work beyond the fire's own `ground0()` call.
+  //
+  // Built dead last of everything this wood adds, right after the squeezebox player above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. Shirt colour 0xb5733a checked against
+  // every shirt colour already drawn in this wood first — no clash.
+  { const fx = -28.5, fz = 5;
+    const campfire = makeCampfire(game, fx, fz); U.push(campfire.userData.update);
+    const a = 4.4, lx = fx + cos(a) * 1.7, lz = fz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x3a3a3a, 0x2a2a2a], shoes: [0x3a2a1e, 0x2a2018] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: toastWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: lx, z: lz, ry: atan2(fx - lx, fz - lz), seat: 0.3,
+      cries: ["Careful, this one's about to catch.", 'Best seat in the wood, right here.', "Golden brown, not black — that's the trick."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
