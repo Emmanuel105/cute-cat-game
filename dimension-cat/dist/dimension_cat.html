@@ -41360,6 +41360,54 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Accordion(game, peakSqueezer, { x: pqx, z: pqz, ry: pqry, color: 0x7a2a4a, keyColor: 0xe8e2d0,
       cries: ["Six folds, frost-stiff by midmorning — I breathe on it before I start.", 'Mind your paws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same tune every afternoon. Nobody's complained from inside a snowbank yet."] })); }
 
+  // `RopeCoiler` (55-npcs.js, round 385-ish) spread from Sunny Shore's own net-mender to Robot City's
+  // own cable winder and Candy Land's own liquorice-rope winder these past two rounds, with the class
+  // already taking an optional `color`/`flecks` pair since round 1511 — nothing about the reach-and-
+  // loop cycle is rope- or cable-specific once those are parameters. Frosty Peak has never had one of
+  // its own, and a mountain climbing guide coiling spare rope after a day on the ropes fits the open
+  // snowfield as naturally as it fit the beach, the factory floor and the candy field. **A climbing
+  // guide now sits on a stump out on the snowfield, winding a coil of frost-whitened climbing rope in
+  // her lap, a puff of powder snow scattering once it's full before a fresh twist starts.** *"Checked
+  // every metre of it this morning. Still checking it now."* *"Mind your tail, puss — a kinked line's
+  // worse than none at all, up here."* *"Same rope, every climb. I've never once trusted a new one on
+  // the first trip up."* Saying hello to her makes her the usual kind of friend too, Frosty Peak's own
+  // count rising by one.
+  //
+  // No new controller or prop file: `RopeCoiler` already does the whole figure end to end — the
+  // reach-and-loop animation, the coil that gains a ring every couple of seconds and the puff of
+  // flecks when it drops away full, plus its own 0.3 m physics circle — exactly as it already does
+  // for the beach's net-mender, the factory's cable winder and the candy field's liquorice winder. She
+  // sits on the identical `makeStump()` (62-props-nature.js) the carver above already uses on this
+  // mountain, a second reuse, with the same 1.0x0.75x1.0 `boxT` collider that stump already needs.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver and the squeezebox player above had
+  // all settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid
+  // of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 762 of this
+  // mountain's own physics boxes (knee-to-head band only), all 177 physics circles and every sampled
+  // NPC position, then refined on a half-metre grid: (-48, 7.5) came back clearest — 5.6 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 48.6 from the world's own origin, well
+  // west of the carver and the squeezebox player (both east of the village) and clear of every other
+  // hand-placed landmark on this mountain. Ground varies under 0.08 m across a 0.6 m square there —
+  // flat enough to need no terrain work beyond `placeT`'s own `ground0()` call. Shirt colour 0x2a6a4a
+  // checked against every shirt colour already drawn on this mountain first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the squeezebox player above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const rgx = -48, rgz = 7.5, rgry = atan2(0 - rgx, 0 - rgz);
+    placeT(game, U, makeStump(r), rgx, rgz, r() * TAU); boxT(game, rgx, rgz, 1.0, 0.75, 1.0, { cam: false });
+    const climbWard = makeWardrobe(r, { shirts: [0x2a6a4a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const climber = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: climbWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(climber.group);
+    game.npcs.push(new RopeCoiler(game, climber, { x: rgx, z: rgz, ry: rgry, seat: 0.72, side: -1,
+      color: 0xd9d4c0, flecks: [0xffffff, 0xd9d4c0], cryIcon: '🧗',
+      cries: ['Checked every metre of it this morning. Still checking it now.', "Mind your tail, puss — a kinked line's worse than none at all, up here.", "Same rope, every climb. I've never once trusted a new one on the first trip up."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
