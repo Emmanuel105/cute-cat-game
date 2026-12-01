@@ -27549,6 +27549,67 @@ function buildVictorian(game, entry) {
     W.add(washerwoman.group);
     game.npcs.push(new Stirrer(game, washerwoman, makeLaundryBoiler(), { x: wx, z: wz, ry: wry, cryIcon: '🧼', toolColor: 0x6a4a30, dripColors: [0xc8d2d8, 0xf0f4f6],
       cries: ['Scrub, rinse, wring, repeat — same as every washday.', 'Mind the suds, puss — soap in the eyes is no fun for either of us.', 'Furthest tub from the canal. Carrying the water is the only hard part.'] })); }
+  // Robot City, Candy Land, Frosty Peak, Sunny Shore and the Neighborhood have each had somebody just
+  // sitting still with a book for a good while now — Victorian, for all its benches and its own
+  // fortune teller reading a crystal ball, never had anyone reading an ordinary one. **An old
+  // gentleman now sits on a bench on the open green far south-east of the canal, a maroon leather
+  // novel open in both hands, turning the same two pages back and forth.** *"Chapter eleven. Every
+  // single afternoon, same as the last."* *"Mind the binding, puss — that gilt doesn't grow back."*
+  // *"Finished this one twice already. Started it a third time rather than choose another."* Saying
+  // hello to him makes him the usual kind of friend too.
+  //
+  // No new controller, no new prop: `Sitter` (55-npcs.js) does the seated half exactly as it already
+  // does for the knitter above, and `makeBench()` (60-props.js) is the identical bench the watchman
+  // and the knitter above already sit on, a third reuse in this one town, same `P.addBox` size every
+  // bench here already uses. The book itself reuses the other five readers' own four-tiny-boxes trick
+  // (two covers, a spine strip, a loose "leaf" that swings from lying flat on one side of the book to
+  // the other and back, on a slow stateless cycle keyed off the world clock `t` alone), restyled in
+  // maroon leather with a gilt spine — a colour no other world's own reader has worn yet (candy-cane
+  // red-and-white, worn brown leather, sun-bleached tan, off-white with a brown spine, and bright
+  // comic red account for the other five) — parented straight onto one hand after `makeHuman()`'s own
+  // one-time `bakeRig()` so it needs no `userData.keep` of its own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(3, 'from-prev')` waited out for real against its own portal-fade timer, then 3600
+  // simulated frames so every stroller, the lamplighter, the bobby, the carriage, the cyclist, the
+  // knitter and the washerwoman above had all settled, then 1200 more sampling every NPC's own
+  // position every 10th frame) swept a 2 m grid of the open green (both axes -84..84, short of the
+  // radius (88) where `victorianRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 673 of the town's own physics boxes (knee-to-head band only)
+  // and every one of its 191 NPCs' own sampled positions: (34, -66) came back among the clearest —
+  // 13.4 m clear of the nearest box and 12.0 m clear of the nearest wandering soul, at radius 74.2
+  // from the origin, well past the watchman's own bench at (36, -30) and the knitter's own bench at
+  // (12, 59). Ground is flat (y=0) there, so no terrain work was needed. Shirt colours 0x3a4a5a and
+  // 0x4a3a4a checked against every shirt colour already drawn in this town first — no clash.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the washerwoman above
+  // and right before `victorianRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it.
+  { const rx = 34, rz = -66, rry = atan2(-rx, -rz);
+    place(game, U, makeBench(), rx, rz, rry); P.addBox(rx, 0.4, rz, 1.9, 0.8, 0.6, { cam: false });
+    const readWard = makeWardrobe(r, { shirts: [0x3a4a5a, 0x4a3a4a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const reader = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: readWard }),
+      pants: 0x2a2420, coat: true, hat: 'top', hatColor: 0x0c0c0c, scarf: null, sleeves: false, bag: null, backpack: null,
+      glasses: true, beard: false, moustache: true, cane: false });
+    W.add(reader.group);
+    game.npcs.push(new Sitter(game, reader, { x: rx, z: rz, ry: rry, seat: 0.48,
+      cries: ['Chapter eleven. Every single afternoon, same as the last.', "Mind the binding, puss — that gilt doesn't grow back.", 'Finished this one twice already. Started it a third time rather than choose another.'] }));
+    const coverM = mat(0x5a1e24, { roughness: 0.6 }), spineM = mat(0xc9a227, { metalness: 0.3, roughness: 0.4 });
+    const book = group(0, 0.05, 0.08, reader.hands[0]); book.rotation.x = -1.0; book.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), coverM, { x: -0.051, parent: book });
+    mesh(G.box(0.1, 0.14, 0.004), coverM, { x: 0.051, parent: book });
+    mesh(G.box(0.01, 0.15, 0.01), spineM, { parent: book });
+    const leaf = group(0, 0, 0.003, book);
+    mesh(G.box(0.098, 0.138, 0.003), coverM, { x: 0.05, parent: leaf });
+    U.push((dt, t) => {
+      const cyc = 6.2, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      leaf.rotation.y = -k * PI;
+      if (!reader.gesture) { const A0 = reader.arms[0], A1 = reader.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      reader.head.rotation.x = 0.5;
+    }); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
