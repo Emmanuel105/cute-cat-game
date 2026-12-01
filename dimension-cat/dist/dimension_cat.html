@@ -40457,6 +40457,76 @@ function buildSnowVillage(game, entry) {
       cries: ['Paper! Hot off the press, not off the woodstove!', 'Yeti spotted near the lift again — fourth time this week!', "Mind your tail, puss — these pages aren't fresh powder, whatever they look like."] });
     game.npcs.push(pb); greetable(game, pb); }
 
+  // Robot City's own maintenance worker and Candy Land's own storybook kid have both been caught
+  // reading something for its own sake by now, but this mountain, for all its benches and log seats,
+  // never had anyone just sitting still with a book. **A guide now sits on a snow-dusted stump out on
+  // the open slope, a dog-eared trail log open in her lap, flipping between the same two pages like
+  // she's checking a route she already knows by heart.** *"Same six routes, checked every morning. The
+  // mountain never changes — I just like to be sure."* *"Mind your paws, puss — half these pages are
+  // stuck together from somebody's wet mittens."* *"Marked where the ice bridge used to be. Never
+  // crossed it back out — still comes up in conversation."* Saying hello to her makes her the usual
+  // kind of friend too.
+  //
+  // No new controller: `Sitter` (55-npcs.js) already does the seated half, the same head-tilt-plus-
+  // arm-override two-step Robot City's own reader and Candy Land's own storybook kid already use, and
+  // `makeStump()` (62-props-nature.js) is the identical stump this mountain's own knitter above already
+  // seats someone on, the same 1.0×0.75×1.0 physics box and the same `seat: 0.72` top-surface height.
+  // The book itself reuses the exact four-tiny-boxes trick those other two readers already use (two
+  // covers, a spine strip, a loose "leaf" that swings from lying flat on one side of the book to the
+  // other and back, on a slow stateless cycle keyed off the world clock `t` alone) just restyled in
+  // worn brown leather, parented straight onto one hand after `makeHuman()`'s own one-time `bakeRig()`
+  // so it needs no `userData.keep` of its own.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every reindeer, hare, arctic
+  // fox, penguin, the sledder, the magician, the strongman, the egg-and-spoon pair, the balloon
+  // twister, the cat's-cradle kid and the paperboy above had all settled, then 1200 more sampling every
+  // NPC's own position every 10th frame) swept a 2 m grid of the open snowfield (radius 10-50, short of
+  // the radius (58) where `snowRegion()`'s own procedural fill takes over, and clear everywhere of
+  // `game.zones.blocked()`) against all 760 of this mountain's own physics boxes (knee-to-head band
+  // only), every physics circle and every sampled NPC position, then refined on a half-metre grid:
+  // (15.5, 37.5) came back clearest — 6.17 m clear of the nearest box, circle or wandering soul alike,
+  // 40.6 m from the world's own origin, well clear of the knitter's own stump at (31, 43) and every
+  // other hand-placed landmark. Ground varies under 0.14 m across a 0.6 m square there — flat enough to
+  // need no terrain work beyond `placeT`'s own `ground0()` call. Shirt colour 0x2a6a7a checked against
+  // every shirt colour already drawn on this mountain first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the paperboy above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // One thing this round's own search turned up and did NOT act on: every one of the seven worlds
+  // already has its own jacks game (Candy Land and the forest's own copies predate this sandbox's own
+  // shallow git history), including the Neighborhood and Victorian — which means rounds 1489 and 1490,
+  // working from a `NIGHT-LOG.md` read and a shallow clone that both stopped short of the original
+  // jacks rounds, each added a *second*, redundant jacks kid to a world that already had one. Nothing
+  // broken, nothing removed here — just flagging it so no future round reads "Robot City, Sunny Shore,
+  // Frosty Peak and Whisper Woods still have no jacks kid" (round 1490's own words) and adds a third.
+  { const rx = 15.5, rz = 37.5, rry = atan2(-rx, -rz);
+    placeT(game, U, makeStump(r), rx, rz, r() * TAU); boxT(game, rx, rz, 1.0, 0.75, 1.0, { cam: false });
+    const readWard = makeWardrobe(r, { shirts: [0x2a6a7a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const guide = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: readWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(guide.group);
+    game.npcs.push(new Sitter(game, guide, { x: rx, z: rz, ry: rry, seat: 0.72,
+      cries: ['Same six routes, checked every morning. The mountain never changes — I just like to be sure.', "Mind your paws, puss — half these pages are stuck together from somebody's wet mittens.", 'Marked where the ice bridge used to be. Never crossed it back out — still comes up in conversation.'] }));
+    const pageM = mat(0xece4d0, { roughness: 0.8 }), spineM = mat(0x4a2e1c, { roughness: 0.7 });
+    const book = group(0, 0.05, 0.08, guide.hands[0]); book.rotation.x = -1.0; book.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: -0.051, parent: book });
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: 0.051, parent: book });
+    mesh(G.box(0.01, 0.15, 0.01), spineM, { parent: book });
+    const leaf = group(0, 0, 0.003, book);
+    mesh(G.box(0.098, 0.138, 0.003), pageM, { x: 0.05, parent: leaf });
+    U.push((dt, t) => {
+      const cyc = 5.5, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      leaf.rotation.y = -k * PI;
+      if (!guide.gesture) { const A0 = guide.arms[0], A1 = guide.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      guide.head.rotation.x = 0.5;
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
