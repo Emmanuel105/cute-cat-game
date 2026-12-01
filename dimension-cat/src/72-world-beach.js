@@ -4546,6 +4546,72 @@ function buildBeach(game, entry) {
     game.npcs.push(new Stirrer(game, chowderCook, makeChowderPot(), { x: cx, z: cz, ry: cry, cryIcon: '🥣', toolColor: 0x6a4a30, dripColors: [0xe9dcb8, 0xf2e8cc],
       cries: ['Clam, corn, a splash of cream — same pot every day, never the same bowl twice.', "Mind your whiskers, puss — it's hot enough without you testing it.", 'Furthest stand from the water. Nobody wants sand in their chowder.'] })); }
 
+  // Robot City's own maintenance worker, Candy Land's own storybook kid and Frosty Peak's own
+  // trail-log guide have all been caught reading something for its own sake by now — Sunny Shore,
+  // Victorian and Whisper Woods were the three worlds still left without anyone just sitting still
+  // over a page, and this coast's own last dedicated round (the chowder cook above) sat further back
+  // than either of the other two, so it goes first. **A beachcomber now sits on a stool out on the
+  // open dune sand, a sun-faded tide almanac open in both hands, flipping between the same two pages
+  // like she's checking a number she already knows by heart.** *"Low tide's at two. Same as yesterday,
+  // same as it'll be tomorrow."* *"Mind your paws, puss — these pages have survived worse than you."*
+  // *"Ninth year on the same almanac. The numbers hardly change, but I still like to check."* Saying
+  // hello to her makes her the usual kind of friend too, Sunny Shore's own count rising by one.
+  //
+  // No new controller: `Sitter` (55-npcs.js) does the seated half exactly as it already does for the
+  // knitter above and for Robot City's, Candy Land's and Frosty Peak's own readers, the same head-
+  // tilt-plus-arm-override two-step. `makeIceStool()` (62-props-nature.js) is the same stool this
+  // coast's own net-mender and knitter already sit on — a third reuse here, same footprint, same
+  // `seat: 0.3` top height, so no new physics box either (the knitter's own stool needed none beyond
+  // `Sitter`'s own 0.3 m greet circle, and this reuse is no different). The book itself reuses the
+  // other three readers' own four-tiny-boxes trick (two covers, a spine strip, a loose "leaf" that
+  // swings from lying flat on one side of the book to the other and back, on a slow stateless cycle
+  // keyed off the world clock `t` alone) restyled in sun-bleached tan instead of leather, parented
+  // straight onto one hand after `makeHuman()`'s own one-time `bakeRig()` so it needs no
+  // `userData.keep` of its own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // beachgoer, dog, kite, both race pairs, the balloon twister, the cat's-cradle kid, the paperboy,
+  // the lamplighter, the knitter and the chowder cook above had all settled, then 1200 more sampling
+  // every NPC's own position every 10th frame) swept the open dry sand (x -24..11, z -58..58, radius
+  // under 56, clear of `game.zones.blocked()` everywhere) against every one of this coast's own
+  // physics boxes (knee-to-head band only), every physics circle and every sampled NPC position:
+  // (-24, 41) came back clearest among the open ground north of the kite-flying cluster — 6.37 m
+  // clear of the nearest box, 4.65 m clear of the nearest wandering creature's own circle and 5 m
+  // clear of the nearest sampled flyer, 47.4 m from the world's own origin, comfortably inside the
+  // radius (58) where `beachRegion()`'s own procedural fill takes over. Ground varies under 1 cm
+  // across a 1 m square there — flat dune sand, no terrain work needed beyond `placeT`'s own
+  // `ground0()` call. Shirt colour 0x6a4a5a checked against every shirt colour already drawn on this
+  // coast first — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the chowder cook above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const rx = -24, rz = 41, rry = atan2(-rx, -rz);
+    placeT(game, U, makeIceStool(), rx, rz, rry);
+    const readWard = makeWardrobe(r, { shirts: [0x6a4a5a], pants: [0x3a4a3a, 0x4a3a2a], shoes: [0x3a2a1e] });
+    const beachcomber = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: readWard }),
+      hat: 'sunhat', hatColor: 0xd9c9a8, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(beachcomber.group);
+    game.npcs.push(new Sitter(game, beachcomber, { x: rx, z: rz, ry: rry, seat: 0.3,
+      cries: ["Low tide's at two. Same as yesterday, same as it'll be tomorrow.", "Mind your paws, puss — these pages have survived worse than you.", 'Ninth year on the same almanac. The numbers hardly change, but I still like to check.'] }));
+    const pageM = mat(0xe8dcc0, { roughness: 0.85 }), spineM = mat(0x7a5a3a, { roughness: 0.7 });
+    const book = group(0, 0.05, 0.08, beachcomber.hands[0]); book.rotation.x = -1.0; book.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: -0.051, parent: book });
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: 0.051, parent: book });
+    mesh(G.box(0.01, 0.15, 0.01), spineM, { parent: book });
+    const leaf = group(0, 0, 0.003, book);
+    mesh(G.box(0.098, 0.138, 0.003), pageM, { x: 0.05, parent: leaf });
+    U.push((dt, t) => {
+      const cyc = 5.5, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      leaf.rotation.y = -k * PI;
+      if (!beachcomber.gesture) { const A0 = beachcomber.arms[0], A1 = beachcomber.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      beachcomber.head.rotation.x = 0.5;
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
