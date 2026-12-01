@@ -16013,6 +16013,53 @@ function buildNeighborhood(game, entry) {
       comicKid.head.rotation.x = 0.5;
     }); }
 
+  // `Whittler` has carved its way through Whisper Woods (its own original home), Frosty Peak
+  // (round 1498) and Sunny Shore (round 1504) by now, leaving Candy Land, Robot City, Victorian
+  // and the Neighborhood as the four worlds still without one — and of those four, this street's
+  // own last dedicated round (the comic-book reader above) sits further back in `git log` than any
+  // of the other three's own most recent additions, so it goes first. **An old man now sits on a
+  // bench out past the gondola path, on the quiet far side of the street from the knitter's own
+  // bench, paring away at a block of wood with a little knife.** *"Birdhouses, mostly. Street's
+  // short on birdhouses."* *"Mind your paws, puss — shavings get everywhere out here too."*
+  // *"Sixty-some years at it. Still can't whittle a decent cat."*
+  //
+  // No new controller or prop file: `Whittler` (55-npcs.js) already does the whole figure end to
+  // end — the knife, the shrinking block, the puff of shavings and its own 0.3 m physics circle —
+  // exactly as it does for the forest's, the mountain's and the shore's own carvers. `makeBench()`
+  // (60-props.js) is the identical bench the knitter's own corner and the park's sitting pair
+  // already use, just a third one out here, with the same `P.addBox` size every bench in the game
+  // already uses. Own small wardrobe (shirts 0x6a5a3a/0x5a4a3a/0x4a3a2a, checked against every
+  // shirt colour already drawn on this street first — no clash), not the street's shared `ward`
+  // bag.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, since the Neighborhood is already the world the
+  // real start screen opens straight into, then 1800 simulated frames so every stroller, the
+  // cyclist, the woodcutter, the organ grinder, the magician, the fiddler, the baller, the fortune
+  // teller's customers, the paperboy, the knitter, the chili cook, the jacks kid and the comic-book
+  // kid had all settled, then 1200 more sampling every NPC's own position every 10th frame) swept a
+  // 2 m grid of the open ground (radius 10-85, inside `P.setLimit(95)`'s own walkable edge, clear
+  // everywhere of `game.zones.blocked()`) against all 342 of this street's own physics boxes
+  // (knee-to-head band only), all 160 physics circles and every one of its 142 NPCs' own sampled
+  // positions, then refined on a half-metre grid: (-82, -22) came back clearest — 12.0 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 84.9 from the middle (well inside
+  // the 95 m walkable limit), flat ground (ground0 = 0, no variation across a 0.6 m square there),
+  // 35.4 m from the knitter's own bench and 20.6 m clear of the gondola arch's own 5 m circle, the
+  // two nearest hand-placed landmarks.
+  //
+  // Built dead last of everything this street adds, right after the comic-book kid above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by
+  // it.
+  { const wcx = -82, wcz = -22, wcry = atan2(-wcx, -wcz);
+    const carveWard = makeWardrobe(r, { shirts: [0x6a5a3a, 0x5a4a3a, 0x4a3a2a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const neighCarver = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: carveWard }),
+      hat: 'flatcap', hatColor: 0x3a3a3a, jacket: null, scarf: 0x7a6a5a, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(neighCarver.group);
+    place(game, U, makeBench(), wcx, wcz, wcry); P.addBox(wcx, 0.4, wcz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new Whittler(game, neighCarver, { x: wcx, z: wcz, ry: wcry, seat: 0.48 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
