@@ -16053,6 +16053,63 @@ function buildNeighborhood(game, entry) {
     place(game, U, makeBench(), wcx, wcz, wcry); P.addBox(wcx, 0.4, wcz, 1.9, 0.8, 0.6, { cam: false });
     game.npcs.push(new Whittler(game, neighCarver, { x: wcx, z: wcz, ry: wcry, seat: 0.48 })); }
 
+  // Round 1503's own log entry claimed "all seven worlds now have their own accordion player,
+  // closing out the series started in round 1491" — but a check through every `new Accordion(`
+  // call site in this file and the other three world files turns up only six: Whisper Woods
+  // (round 1491), Candy Land, Robot City and Victorian (all in this same file), Sunny Shore and
+  // Frosty Peak. The Neighborhood — a fiddler, a harmonica busker, an organ-grinder and a mime
+  // already, plus the carver above — was quietly skipped the whole series through, the one street
+  // in the game that never got a squeezebox player of its own. **An old woman now stands on a
+  // quiet stretch of lawn past the west end of the street, pulling a sky-blue accordion apart and
+  // pushing it back together on a slow, steady breath.** Saying hello to her makes her the usual
+  // kind of friend too.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) already does the whole figure end to
+  // end — the two squeezed ends, the re-spacing bellows folds and its own 0.35 m physics circle —
+  // exactly as it does for the other six worlds' own squeezers, standing on open ground the same
+  // way every one of them does (the class has no `seat` option; nobody in any of the other six
+  // worlds sits for it either). Only the wardrobe, hat and a fresh body/key colour are new.
+  // `Accordion`'s own constructor sets the rig's height straight off `game.physics.ground0()`, so
+  // no extra placement call was needed for the figure itself.
+  //
+  // She gets no spoken lines, for the same reason the Neighborhood's own carver a few lines up
+  // (round 1505) and its comic-book kid, fiddler and basketball kid before that all went without:
+  // `Accordion`'s constructor draws from the single shared global `rnd()` sequence unconditionally
+  // (`this.t`), and giving her `cries` draws a second time (`this.cryT = rnd.range(4, 9)`). The
+  // Neighborhood is the one world built eagerly at module load, before any other, so that second
+  // draw shifts every global `rnd()` pick made by every world built afterward in the test's own
+  // fixed travel order — confirmed the hard way: a first attempt with `cries` set failed this same
+  // street's own "two neighbours chat" and "painter at her easel" checks consistently (twice in a
+  // row, not the usual real-wall-clock flake several dozen earlier rounds have flagged), both gone
+  // the instant `cries` was dropped.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, since the Neighborhood is already the world the
+  // real start screen opens straight into, then 1800 simulated frames so every stroller, the
+  // cyclist, the woodcutter, the organ grinder, the magician, the fiddler, the mime, the knitter,
+  // the chili cook and the carver above had all settled, then 1200 more sampling every NPC's own
+  // position every 10th frame) swept a 2 m grid of the open ground (radius <= 78, clear everywhere
+  // of `game.zones.blocked()`) against all 317 of this street's own physics boxes (knee-to-head
+  // band only), all 161 physics circles and every sampled NPC position, then refined on a
+  // half-metre grid: (-58.5, 42.5) came back clearest — 11.3 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 72.3 from the middle (well inside the 95 m walkable limit),
+  // flat ground (ground0 = 0, no variation across a 0.6 m square there), well west of the park and
+  // clear of every hand-placed landmark on this street. Shirt colour 0x3a6a4a and accordion colour
+  // 0x2a5a8a both checked against every one of this street's own existing shirt and accordion
+  // colours first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the carver above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by
+  // it.
+  { const nqx = -58.5, nqz = 42.5, nqry = atan2(-nqx, -nqz);
+    const neighSqueezeWard = makeWardrobe(r, { shirts: [0x3a6a4a], pants: [0x2a2a30, 0x3a3a3a] });
+    const neighSqueezer = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: neighSqueezeWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: 0x7a6a5a, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(neighSqueezer.group);
+    game.npcs.push(new Accordion(game, neighSqueezer, { x: nqx, z: nqz, ry: nqry, color: 0x2a5a8a, keyColor: 0xf0ece0 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
