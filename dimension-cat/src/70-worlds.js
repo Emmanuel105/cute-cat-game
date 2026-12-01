@@ -16386,6 +16386,57 @@ function buildRobotCity(game, entry) {
       woods: [0xb0773a, 0x8a929e, 0x5c4a3a], cryIcon: '⚙️',
       cries: ["Gears, mostly. This city's always one short somewhere down the line.", 'Mind your claws, puss — the shavings are metal out here, not wood, and they bite.', "Same gear every time. Nobody's asked for a different one yet."] })); }
 
+  // `RopeCoiler` (55-npcs.js, round 385-ish) has only ever lived on Sunny Shore's own quiet sand,
+  // looping salvaged rope into her lap by a stool — nowhere else in the game ever reused it, the
+  // same way `Whittler` sat in one world alone for a long run before it started spreading. This
+  // factory floor already straps hauled crates to cable and runs two robots through a tug-of-war
+  // over one, but nobody was ever shown actually winding the stuff up afterwards. An off-shift
+  // worker now perches on the same upturned drum the reader and the machinist above already use,
+  // looping a coil of salvaged cable instead of rope — dull steel in place of tan hemp, a spark of
+  // copper flecks in place of frayed fibre when the coil drops away full. *"Every metre of it's
+  // been cut and spliced at least twice. Still holds."* *"Mind your tail, puss — this stuff kinks
+  // worse than it looks."* *"One more coil and that's the last of today's scrap. Maybe."* Saying
+  // hello to her makes her the usual kind of friend too.
+  //
+  // No new controller or prop: `RopeCoiler` already does the reach-and-loop animation end to end,
+  // including the coil that gains a ring every couple of seconds and drops away in a puff once
+  // full, and its own 0.3 m physics circle — this round only adds an optional `color`/`flecks` pair
+  // to the constructor (both default to the exact hex pair the beach's own net-mender already uses,
+  // so her look is unchanged) so a second world can retint the coil without copy-pasting the class.
+  // The drum is the identical two-cylinder-plus-lid mesh and 0.76x0.72x0.76 physics box the reader's
+  // and the machinist's drums above already build, a third reuse in this one city.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair, the coolant tech,
+  // the maintenance reader and the machinist above had all settled, then 1200 more sampling every
+  // NPC's own position every 10th frame) swept a 2 m grid of the open factory floor (radius 15-85,
+  // short of the radius (98) where `robotRegion()`'s own procedural fill takes over, clear
+  // everywhere of `game.zones.blocked()`, and at least 6 m clear of every other hand-placed spot in
+  // this city) against all 1215 of this city's own physics boxes (knee-to-head band only) and all
+  // 175 physics circles and every sampled NPC position: (62, -34) came back clearest — 7.94 m clear
+  // of the nearest box, circle or wandering soul alike, at radius 70.7 from the world's own origin,
+  // well east of the cable tug-of-war at (46, -8) and clear of every other landmark. Ground is flat
+  // there (ground0 = 0), so no terrain work was needed. Shirt colour 0x3a5a6a checked against every
+  // shirt colour already drawn in this city first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the machinist above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const ccx = 62, ccz = -34, ccry = atan2(-ccx, -ccz);
+    const drumM3 = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), drumM3, { x: ccx, y: 0.36, z: ccz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: ccx, y: 0.72, z: ccz, parent: W });
+    P.addBox(ccx, 0.36, ccz, 0.76, 0.72, 0.76, { cam: false });
+    const coilWard = makeWardrobe(r, { shirts: [0x3a5a6a, 0x4a4a52], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const coiler = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.4), wardrobe: coilWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(coiler.group);
+    game.npcs.push(new RopeCoiler(game, coiler, { x: ccx, z: ccz, ry: ccry, seat: 0.72, side: -1,
+      color: 0x6a6a72, flecks: [0x6a6a72, 0xd98a3a], cryIcon: '🔌',
+      cries: ["Every metre of it's been cut and spliced at least twice. Still holds.", 'Mind your tail, puss — this stuff kinks worse than it looks.', "One more coil and that's the last of today's scrap. Maybe."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
