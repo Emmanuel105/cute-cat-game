@@ -5191,6 +5191,54 @@ function buildForest(game, entry) {
       dripColors: [0x9a5fd6, 0x4ade80], toolColor: 0x5a4a32,
       cries: ['Nettle, pine needle, and patience — same as it\'s always been.', 'Mind your whiskers, puss — it bites back if you get too close.', "Bubbles slow is good bubbles. Fast means I've let the fire get away from me."] })); }
 
+  // Every other busker in this wood plays something that leaves one hand free — the fiddler's bow
+  // hand, the harmonica cupped in both but swept side to side as one unit — but no instrument
+  // anywhere in the game has ever needed both hands pulling apart and pushing back together. **An
+  // accordion player now stands on a quiet stretch of woodland floor north of the fairy ring, a
+  // squeezebox held between both hands, breathing wider and narrower on a slow, steady cycle.**
+  // *"Six bellows-folds, and not one of them's ever torn — small miracles, out here."* *"Mind your
+  // claws, puss — metal reeds inside, same as the harmonica player's, and just as easy to dent."*
+  // *"Learned it off a tinker who came through once and never came back for the thing."* Saying
+  // hello makes him the usual kind of friend.
+  //
+  // New controller `Accordion` (55-npcs.js, right after `Harmonica`): a treble end and a bass end,
+  // each a small box held in one hand's own local space off `rig.spine`, pulled apart and pushed
+  // together every cycle while four loose "fold" boxes between them are re-spaced every frame to
+  // fill whatever gap that leaves — rebuilding the gap rather than stretching one mesh across it, the
+  // same reasoning the cat's-cradle string above already leans on for its own four strands. No new
+  // prop file: the keyboard and button rows reuse `Harmonica`'s own reed-plate striping (a row of
+  // thin boxes across one face), just with a different count and spacing on each end. `Accordion`'s
+  // own constructor calls `greetable()` itself, same as every other busker class in this file, and
+  // sets its rig's height straight off `game.physics.ground0()`, so no extra placement call was
+  // needed for the figure itself.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly — bypassing the real portal fade, the
+  // same shortcut other rounds in this file already took — then 3600 simulated frames so every deer,
+  // fox, hare, frog, dragonfly and every busker and vendor already built above had settled, then 1200
+  // more sampling every NPC's own position every 10th frame) swept a 1 m grid of the open forest
+  // floor (radius 10-55, short of the radius (58) where `forestRegion()`'s own procedural fill takes
+  // over, and clear of `game.zones.blocked()` everywhere) against all 496 of this wood's own physics
+  // boxes (knee-to-head band only) and all 21,840 sampled NPC positions: (-31, 42) came back
+  // clearest, 6.52 m clear of the nearest box and 6.71 m clear of the nearest wandering soul, at
+  // radius 52.2 from the middle — well north of the herbalist's cauldron (40, -32), the lamplighter's
+  // row (-22,-36)..(-18,-28) and every other hand-placed landmark in this wood, all of which sit
+  // south of the fairy ring. Ground height varies under 4 cm across a 0.6 m square there — gentle
+  // enough to need no terrain work beyond the constructor's own `ground0()` call.
+  //
+  // Built dead last of everything this wood adds, right after the herbalist above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. Shirt colour 0x3a2a4a checked against every
+  // one of this wood's existing shirt colours first — no clash.
+  { const ax = -31, az = 42, ary = atan2(0 - ax, 0 - az);
+    const squeezeWard = makeWardrobe(r, { shirts: [0x3a2a4a], pants: [0x2a2420, 0x3a3327], shoes: [0x2a2018] });
+    const squeezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.35), wardrobe: squeezeWard }),
+      hat: 'flatcap', hatColor: 0x3a3327, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(squeezer.group);
+    game.npcs.push(new Accordion(game, squeezer, { x: ax, z: az, ry: ary,
+      cries: ["Six bellows-folds, and not one of them's ever torn — small miracles, out here.", "Mind your claws, puss — metal reeds inside, same as the harmonica player's, and just as easy to dent.", 'Learned it off a tinker who came through once and never came back for the thing.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

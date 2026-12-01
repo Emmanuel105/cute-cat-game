@@ -1316,6 +1316,45 @@ class Harmonica {
   }
 }
 
+// ---------------------------------------------------------------- accordion: a bellows box squeezed between both hands, a treble end strapped to one and a bass end to the other, breathing wider and narrower on a slow cycle
+class Accordion {
+  constructor(game, rig, { x, z, ry = 0, color = 0x6a2a2a, keyColor = 0xe8e2d0, cries = null, cryIcon = '🪗' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bodyM = mat(color, { roughness: 0.5 }), keyM = mat(keyColor, { roughness: 0.6 }), foldM = mat(0x2a2420, { roughness: 0.8 });
+    this.squeeze = group(0, 0.6, 0.14, rig.spine);
+    this.squeeze.rotation.x = -0.1;
+    this.left = group(-0.16, 0, 0, this.squeeze);
+    mesh(G.box(0.07, 0.24, 0.15), bodyM, { parent: this.left });                                        // treble end, against the chest
+    for (let i = -2; i <= 2; i++) noInk(mesh(G.box(0.012, 0.15, 0.01), keyM, { x: i * 0.013, z: 0.08, parent: this.left }));   // keyboard, striped across its own face
+    this.right = group(0.16, 0, 0, this.squeeze);
+    mesh(G.box(0.07, 0.24, 0.15), bodyM, { parent: this.right });                                       // bass end, against the other hand
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) noInk(mesh(G.cyl(0.008, 0.008, 0.008, 8), keyM, { x: i * 0.022, y: j * 0.05, z: 0.08, rx: PI / 2, parent: this.right }));   // button rows
+    this.folds = [0, 1, 2, 3].map(() => mesh(G.box(0.024, 0.2, 0.14), foldM, { parent: this.squeeze }));   // the bellows, re-spaced every frame to fill the gap between the two ends
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, breath = sin(this.t * 2.1), open = 0.5 + breath * 0.5;
+    rig.animate(0, false, dt, this.t);
+    const spread = 0.16 + open * 0.07;
+    this.left.position.x = -spread; this.right.position.x = spread;
+    const gapHalf = spread - 0.035, n = this.folds.length;
+    for (let i = 0; i < n; i++) { const k = (i + 0.5) / n * 2 - 1; this.folds[i].position.x = k * gapHalf; }
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -1.25 - open * 0.1, 9, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.05, 9, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.45 + open * 0.08, 9, dt);
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.25 - open * 0.1, 9, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.05, 9, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.45 - open * 0.08, 9, dt);
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.1, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.08, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {
