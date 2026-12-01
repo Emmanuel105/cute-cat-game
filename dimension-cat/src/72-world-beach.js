@@ -4612,6 +4612,49 @@ function buildBeach(game, entry) {
       beachcomber.head.rotation.x = 0.5;
     }); }
 
+  // Whisper Woods, Robot City, Candy Land and Victorian all have their own `Accordion` player by now
+  // (rounds 1491, 1499, 1500 and 1501) — a squeezebox pulled apart and pushed back together on a
+  // slow, stateless breath — leaving only Sunny Shore and Frosty Peak without one. This coast already
+  // has a ukulele player in the dune grass west of the towels, so a second musician fits the beach as
+  // naturally as the fourth busker fit Victorian's own streets. **A squeezebox player now stands on
+  // the quiet dry sand south-west of the mancala table, pulling a teal accordion apart and pushing it
+  // back together on the same slow, steady breath.** *"Six folds, salt-stiffened besides the first —
+  // nothing stays supple for long out here."* *"Mind your claws, puss — the reeds inside hum sweeter
+  // than they look, but they still pinch."* *"Same tune every afternoon. The gulls never complain, so
+  // neither does anyone else."* Saying hello to him makes him the usual kind of friend too, Sunny
+  // Shore's own count rising by one.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) already does the whole figure end to
+  // end — the two squeezed ends, the re-spacing bellows folds and its own 0.35 m physics circle,
+  // exactly as it does for the forest's own squeezer, Robot City's, Candy Land's and Victorian's.
+  // Only the wardrobe, hat and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, turtle, sunbather, dolphin, dog, both mancala players and the frisbee pair had all settled,
+  // then 1200 more sampling every NPC's own position every 10th frame) swept a 1 m grid of the dry
+  // sand (x -50..11, z -56..56, radius <= 56, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 122 of this
+  // coast's own physics boxes (knee-to-head band only), all 172 physics circles and every sampled NPC
+  // position: (-32, -45) came back clearest — 6.99 m clear of the nearest box, 6.07 m clear of the
+  // nearest circle and 6.42 m clear of the nearest wandering soul, at radius 55.2 from the world's own
+  // origin, well south-west of the mancala table (-32, -21) and the frisbee pair ((-19, -14) and
+  // (-20.25, -17.25)). Ground varies under 3 cm across a 0.6 m square there — flat dune sand, no
+  // terrain work needed beyond `Accordion`'s own `ground0()` call. Shirt colour 0x4a6a9a checked
+  // against every shirt colour already drawn on this coast first — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the beachcomber above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const sqx = -32, sqz = -45, sqry = atan2(-sqx, -sqz);
+    const sSqueezeWard = makeWardrobe(r, { shirts: [0x4a6a9a], pants: [0x2a2420, 0x3a3327], shoes: [0xefe7d8, 0x8d6e63] });
+    const sSqueezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: sSqueezeWard }),
+      hat: r.chance(0.4) ? 'sunhat' : null, hatColor: 0xd9c9a8, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(sSqueezer.group);
+    game.npcs.push(new Accordion(game, sSqueezer, { x: sqx, z: sqz, ry: sqry, color: 0x1f8a74, keyColor: 0xf0e8d0,
+      cries: ["Six folds, salt-stiffened besides the first — nothing stays supple for long out here.", 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', 'Same tune every afternoon. The gulls never complain, so neither does anyone else.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
