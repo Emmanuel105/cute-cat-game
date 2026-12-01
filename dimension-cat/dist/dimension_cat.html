@@ -21080,6 +21080,49 @@ function buildCandyLand(game, entry) {
       candyReader.head.rotation.x = 0.5;
     }); }
 
+  // Candy Land's own reader closed out the "someone just sitting still with a book" series across
+  // all seven worlds a few rounds back, but a separate gap turned up afterwards while checking every
+  // instrument-shaped controller in `55-npcs.js`: `Accordion` has only ever reached Whisper Woods and
+  // Robot City, and Candy Land — a fudge-maker, a lamplighter, a knitter and a storybook reader
+  // already — still had nobody pulling a squeezebox apart and back together. **A squeezebox player
+  // now stands out on the open meadow, pulling a raspberry-pink accordion apart and pushing it back
+  // together on a slow, steady breath.** *"Six folds of licorice-black bellows, patched with
+  // marshmallow glue whenever sugar gets in the works."* *"Mind your claws, puss — the reeds inside
+  // hum sweeter than they look, but they still pinch."* *"Same waltz every afternoon. Haven't found
+  // anyone in this land who minds hearing it twice."* Saying hello to him makes him the usual kind of
+  // friend too.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) already does the whole figure end to
+  // end — the two squeezed ends, the re-spacing bellows folds and its own 0.35 m physics circle,
+  // exactly as it does for the forest's own squeezer and Robot City's. Only the wardrobe, hat and
+  // lines are new.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both
+  // race pairs, the whack-a-mole kid, the balloon twister, the cat's-cradle kid, the paperboy, the
+  // lamplighter, the fudge-maker and the storybook reader above had all settled, then 1200 more
+  // sampling every NPC's own position every 10th frame) swept a 2 m grid of the open meadow (radius
+  // 20-88, clear of the chocolate river band and short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over) against all 1821 of this land's own physics boxes (knee-to-head band
+  // only), every physics circle and every sampled NPC position, then refined on a half-metre grid:
+  // (84, 19.5) came back clearest — 14.3 m clear of the nearest box, circle or wandering soul alike,
+  // 86.2 m from the world's own origin, well east of the cane-forest ring (radius 56-76) and far from
+  // every other hand-placed landmark in this land. Ground is flat (y=0) there, so no terrain work
+  // was needed. Shirt colour 0x3a7a8a checked against every shirt colour already drawn in this land
+  // first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the storybook reader above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const qx = 84, qz = 19.5, qry = atan2(-qx, -qz);
+    const squeezeWard = makeWardrobe(r, { shirts: [0x3a7a8a], pants: [0x2a2a30, 0x3a3a3a] });
+    const squeezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.25), wardrobe: squeezeWard }),
+      hat: 'cap', hatColor: 0x2a4a5a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(squeezer.group);
+    game.npcs.push(new Accordion(game, squeezer, { x: qx, z: qz, ry: qry, color: 0xc43d6b, keyColor: 0xfff3e0,
+      cries: ['Six folds of licorice-black bellows, patched with marshmallow glue whenever sugar gets in the works.', 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same waltz every afternoon. Haven't found anyone in this land who minds hearing it twice."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
