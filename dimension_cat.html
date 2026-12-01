@@ -21271,6 +21271,52 @@ function buildCandyLand(game, entry) {
       woods: [0xffffff, 0xe0453f, 0xffd54a],
       cries: ['Candy canes, mostly. Whittled a thousand of them by now, give or take.', "Mind your claws, puss — the shavings taste like peppermint, but they're not for eating.", "Same shape every time. Nobody's ever asked for anything else."] })); }
 
+  // `RopeCoiler` (55-npcs.js, round 385-ish) has now spread from Sunny Shore's own net-mender to
+  // Robot City's own cable coiler (round 1511), but a licorice-rope coil is the one shape of it this
+  // land was obviously missing — the class's own "fresh coil, gain a loop, drop away in a puff once
+  // full" cycle reads just as naturally as a candy maker twisting licorice as it does rope fraying or
+  // cable sparking. **A candy maker now sits on a stool past the gingerbread cottage, winding a coil
+  // of liquorice rope in her lap, a puff of sugar dust scattering once it's full before a fresh twist
+  // starts.** *"Liquorice, this batch — black as midnight, twice as sticky."* *"Mind your claws, puss
+  // — sugar dust gets in everything out here."* *"Same coil every time. This land always wants more
+  // rope candy."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller or prop file: `RopeCoiler` already does the reach-and-loop animation and its
+  // own 0.3 m physics circle end to end, exactly as it does for the beach's net-mender and the
+  // factory's cable winder, taking only the `color`/`flecks` pair this round's own predecessor
+  // already made optional. She sits on the identical `makeIceStool()` (62-props-nature.js) the toy
+  // carver above already uses, a second reuse in this land, with no extra physics box — the same way
+  // the toy carver's own stool needs none, the seated rig's own circle being the only collider.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the croquet player, the balloon twister, the cat's-cradle girl,
+  // the ducks, the baller, the squeezebox player and the toy carver above had all settled, then 1200
+  // more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open ground
+  // (radius 20-85, well short of the radius (92) where `candyRegion()`'s own procedural fill takes
+  // over, clear everywhere of `game.zones.blocked()`) against all 1818 of this land's own physics
+  // boxes (knee-to-head band only), all 162 physics circles and every sampled NPC position, then
+  // refined on a half-metre grid: (-23, -60) came back clearest — 9.55 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 64.3 from the world's own origin, 23.1 m clear of the
+  // gingerbread cottage at (0, -62) and 34.2 m clear of the toy carver above, the two nearest
+  // hand-placed landmarks. Ground is flat (y=0, no variation across a 0.6 m square there), so no
+  // terrain work was needed. Shirt colour 0x7a3a5a checked against every shirt colour already drawn
+  // in this land first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the toy carver above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const lcx = -23, lcz = -60, lcry = atan2(-lcx, -lcz);
+    const liqWard = makeWardrobe(r, { shirts: [0x7a3a5a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const liqMaker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.4), wardrobe: liqWard }),
+      hat: 'cap', hatColor: 0x3a2a30, apron: 0xfff3e0, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(liqMaker.group);
+    place(game, U, makeIceStool(), lcx, lcz, lcry);
+    game.npcs.push(new RopeCoiler(game, liqMaker, { x: lcx, z: lcz, ry: lcry, seat: 0.3, side: -1,
+      color: 0x241a2e, flecks: [0xffffff, 0xffd54a], cryIcon: '🍬',
+      cries: ['Liquorice, this batch — black as midnight, twice as sticky.', 'Mind your claws, puss — sugar dust gets in everything out here.', 'Same coil every time. This land always wants more rope candy.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
