@@ -26071,6 +26071,53 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Accordion(game, squeezer, { x: qx, z: qz, ry: qry, color: 0x3a5a5a, keyColor: 0xd8d2c0,
       cries: ["Six folds, patched with robot-grade tape — factory glue never holds half as long.", 'Mind your claws, puss — brass reeds inside, not bolts, but they bite just the same.', "Foreman says music's not on the schedule. Foreman's not down here to stop it."] })); }
 
+  // Round 1506's own log entry named Robot City and Victorian as the two worlds still missing a
+  // `Whittler` carver of their own, with Whisper Woods (the class's original home), Frosty Peak
+  // (round 1498), Sunny Shore (round 1504), the Neighborhood (round 1505) and Candy Land (round
+  // 1506) already covered. A toy-maker paired candy-cane colours with plain timber for Candy Land;
+  // this floor gets a scrap-metal palette instead — an old machinist filing a block of scrap down
+  // into parts, perched on the same upturned drum the maintenance worker above already sits on.
+  //
+  // No new controller or prop file: `Whittler` (55-npcs.js) already does the knife-and-shrinking-
+  // block animation end to end, including its own 0.3 m physics circle, exactly as it does for the
+  // forest's, the mountain's, the shore's, the Neighborhood's and Candy Land's own carvers — only the
+  // wardrobe, a scrap-metal `woods` palette (rust, brushed steel, grimed bronze in place of plain
+  // wood tones, so each fresh block reads as scrap rather than timber) and the dialogue are new. The
+  // drum itself is the exact two-cylinder-plus-lid mesh and 0.76x0.72x0.76 physics box the reader's
+  // own drum above already builds, just at a fresh spot — no new prop function needed.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair, the coolant tech and
+  // the maintenance reader above had all settled, then 1200 more sampling every NPC's own position
+  // every 10th frame) swept a 2 m grid of the open factory floor (radius 10-85, short of the radius
+  // (98) where `robotRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 1210 of this city's own physics boxes (knee-to-head band
+  // only), all 174 physics circles and every sampled NPC position, then refined on a half-metre grid:
+  // (-12.5, -76) came back clearest among the spots that sit inside the hand-built heart rather than
+  // hugging its own edge — 8.29 m clear of the nearest box, circle or wandering soul alike, at radius
+  // 77.0 from the world's own origin, well south of the fiddler/painter/organ-grinder cluster and
+  // clear of the coolant tech and the maintenance reader. Ground is flat there (y=0, no variation
+  // across a 0.6 m square), so no terrain work was needed. Shirt colour 0x7a4a2a checked against
+  // every shirt colour already drawn in this city first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the maintenance reader above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const mcx = -12.5, mcz = -76, mcry = atan2(-mcx, -mcz);
+    const drumM2 = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), drumM2, { x: mcx, y: 0.36, z: mcz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: mcx, y: 0.72, z: mcz, parent: W });
+    P.addBox(mcx, 0.36, mcz, 0.76, 0.72, 0.76, { cam: false });
+    const machWard = makeWardrobe(r, { shirts: [0x7a4a2a, 0x6a4030], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const machinist = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: machWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, apron: 0x4a4a4a, jacket: null, scarf: null, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(machinist.group);
+    game.npcs.push(new Whittler(game, machinist, { x: mcx, z: mcz, ry: mcry, seat: 0.72,
+      woods: [0xb0773a, 0x8a929e, 0x5c4a3a], cryIcon: '⚙️',
+      cries: ["Gears, mostly. This city's always one short somewhere down the line.", 'Mind your claws, puss — the shavings are metal out here, not wood, and they bite.', "Same gear every time. Nobody's asked for a different one yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
