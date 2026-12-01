@@ -25700,6 +25700,69 @@ function buildRobotCity(game, entry) {
       dripColors: [0x00e5ff, 0x4ade80], toolColor: 0x5a6470,
       cries: ['Keep it moving or the whole floor overheats.', 'Careful, puss — not for drinking, whatever it looks like.', "Thirty years at this and it still smells like nothing at all."] })); }
 
+  // the crate-sitter above takes a break and does nothing more than that, and the chess and dominoes
+  // pairs elsewhere on this floor play games, but nobody in this whole city has ever just been caught
+  // reading something. A maintenance worker now perches on an upturned oil drum in a quiet corner of
+  // the factory floor, a dog-eared service manual open in both hands, flipping between the same two
+  // pages like she's checking a diagram twice. **A worker sits on an overturned oil drum, a battered
+  // service manual open in her lap.** *"Page forty-one again. Whatever's wrong with unit six, it isn't
+  // in this chapter."* *"Mind your paws, puss — half these pages are held together with tape as it
+  // is."* *"Manual says one thing, the machine does another. Every single time."* Saying hello makes
+  // her the usual kind of friend too.
+  //
+  // No new controller: `Sitter` (55-npcs.js) already does the seated half of the job, the same
+  // Sitter-plus-`U.push`-arm-override two-step the watchmaker, cobbler and coachman above already use
+  // for a held prop; a head-tilt and a page-flipping leaf are the only new pieces. The manual itself is
+  // four tiny boxes (two covers, a spine strip, and one loose "leaf" that swings from lying flat on the
+  // right side of the book to lying flat on the left and back, on a slow stateless cycle keyed off the
+  // world clock `t` alone, the same trick the accordion's own bellows use) parented straight onto one
+  // hand, after `makeHuman()` has already run its own one-time `bakeRig()` — the same reason the
+  // watchmaker's watch and loupe above need no `userData.keep` of their own. The drum is a single
+  // scaled cylinder with a physics box of its own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair and the coolant tech
+  // above had all settled, then 1200 more sampling every NPC's own position every 10th frame) swept a
+  // 2 m grid of the open factory floor (radius 10-90, short of the radius (98) where `robotRegion()`'s
+  // own procedural fill takes over) against all 1213 of this city's own physics boxes (knee-to-head
+  // band only), every physics circle and every sampled NPC position: (-54, 30) came back clearest among
+  // the spots that sit inside the hand-built heart rather than hugging its own edge — 8.07 m clear of
+  // the nearest box, 10.4 m clear of the nearest circle or wandering soul, at radius 61.8 from the
+  // origin, flat ground (ground0 = 0 there). Shirt colour 0x6a8a5a checked against every shirt colour
+  // already drawn in this city first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the coolant tech above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const rx = -54, rz = 30, rry = atan2(-rx, -rz);
+    const drumM = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), drumM, { x: rx, y: 0.36, z: rz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: rx, y: 0.72, z: rz, parent: W });
+    P.addBox(rx, 0.36, rz, 0.76, 0.72, 0.76, { cam: false });
+    const readWard = makeWardrobe(r, { shirts: [0x6a8a5a], pants: [0x2a2a30, 0x3a3a3a] });
+    const reader = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: readWard }),
+      hat: 'cap', hatColor: 0x3a4a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.35) });
+    W.add(reader.group);
+    game.npcs.push(new Sitter(game, reader, { x: rx, z: rz, ry: rry, seat: 0.72,
+      cries: ["Page forty-one again. Whatever's wrong with unit six, it isn't in this chapter.", 'Mind your paws, puss — half these pages are held together with tape as it is.', 'Manual says one thing, the machine does another. Every single time.'] }));
+    const pageM = mat(0xece4d0, { roughness: 0.8 }), spineM = mat(0x3a2418, { roughness: 0.7 });
+    const book = group(0, 0.05, 0.08, reader.hands[0]); book.rotation.x = -1.0; book.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: -0.051, parent: book });
+    mesh(G.box(0.1, 0.14, 0.004), pageM, { x: 0.051, parent: book });
+    mesh(G.box(0.01, 0.15, 0.01), spineM, { parent: book });
+    const leaf = group(0, 0, 0.003, book);
+    mesh(G.box(0.098, 0.138, 0.003), pageM, { x: 0.05, parent: leaf });
+    U.push((dt, t) => {
+      const cyc = 5.5, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      leaf.rotation.y = -k * PI;
+      if (!reader.gesture) { const A0 = reader.arms[0], A1 = reader.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      reader.head.rotation.x = 0.5;
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
