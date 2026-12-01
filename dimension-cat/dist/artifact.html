@@ -31960,6 +31960,55 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Accordion(game, vSqueezer, { x: vqx, z: vqz, ry: vqry, color: 0x4a2a30, keyColor: 0xe0d8c0,
       cries: ["Six bellows-folds, inherited off a fellow who played this same corner before me — mind the stitching, it's older than the cobbles.", 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same tune every afternoon. Nobody's complained yet, and I've been counting."] })); }
 
+  // Sunny Shore's net-mender, Robot City's cable winder, Candy Land's liquorice winder and Frosty
+  // Peak's climbing guide have all picked up a `RopeCoiler` (55-npcs.js, round 385-ish, spreading via
+  // rounds 1511-1513) by now, leaving Victorian, Whisper Woods and the Neighborhood as the three
+  // worlds still without one. This town's own canal has had moored boats bobbing along it since
+  // round 677, but nobody minding their lines has ever turned up on the bank. **A bargeman now sits
+  // on a stool on the quiet south towpath, winding a coil of tarred mooring rope in his lap, a
+  // scatter of grey hemp fibres puffing away once it's full before a fresh twist starts.** *"Every
+  // line on this barge gets checked before it's coiled — slack rope sinks more cargo than rough water
+  // ever has."* *"Mind your tail, puss — tarred rope leaves a mark that doesn't wash out."* *"Same
+  // mooring, every evening. The canal's never once let a barge drift off on me."* Saying hello to him
+  // makes him the usual kind of friend too, Victorian's own count rising by one.
+  //
+  // No new controller or prop file: `RopeCoiler` already does the whole figure end to end — the
+  // reach-and-loop animation, the coil that gains a ring every couple of seconds and the puff of
+  // flecks when it drops away full, plus its own 0.3 m physics circle — exactly as it already does
+  // for the beach's net-mender, the factory's cable winder, the candy field's liquorice winder and
+  // the mountain's climbing guide. He sits on the same `makeIceStool()` (62-props-nature.js) Candy
+  // Land's liquorice winder and Sunny Shore's net-mender already use, needing no physics box of its
+  // own — the seated rig's own circle is the only collider either of them needs.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // urchin, both race pairs, the croquet player, the balloon twister, the cat's-cradle girl, the
+  // jacks boy and the squeezebox busker above had all settled, then 1200 more sampling every NPC's
+  // own position every 10th frame) swept a 1 m grid of the open south canal towpath (x -85 to 85, z
+  // 19-25, clear everywhere of `game.zones.blocked()`) against all of this town's own physics boxes
+  // (knee-to-head band only), all its physics circles and every sampled NPC position: almost the
+  // whole stretch came back equally clear, the only thing bounding clearance anywhere along it being
+  // the canal's own long bank-edge box (z 25.4-26, running the full width of the town) — except right
+  // around the angler and his watcher at (15, 24.4)/(15, 22.4) and the five bridge piers dotted along
+  // the bank. (-70, 23) was picked over the many other equally-clear spots so he sits directly south
+  // of the moored boat at (-70, 30), 7 m off the water — 2.4 m clear of the bank edge, flat ground
+  // (`ground0` = 0), 85 m from the angler and clear of every bridge pier. Shirt colour 0x2a4a6a
+  // checked against every shirt colour already drawn in this town first — no clash.
+  //
+  // Built dead last of everything this town adds, right after the squeezebox busker above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const bgx = -70, bgz = 23, bgry = 0;
+    const bargeWard = makeWardrobe(r, { shirts: [0x2a4a6a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const bargeman = makeHuman({ ...randomPerson(r, { female: r.chance(0.25), child: false, elder: r.chance(0.3), wardrobe: bargeWard }),
+      hat: 'flatcap', hatColor: 0x2a2420, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(bargeman.group);
+    place(game, U, makeIceStool(), bgx, bgz, bgry);
+    game.npcs.push(new RopeCoiler(game, bargeman, { x: bgx, z: bgz, ry: bgry, seat: 0.3, side: -1,
+      color: 0x2a2a28, flecks: [0x2a2a28, 0x8a8a82], cryIcon: '⚓',
+      cries: ["Every line on this barge gets checked before it's coiled — slack rope sinks more cargo than rough water ever has.", "Mind your tail, puss — tarred rope leaves a mark that doesn't wash out.", "Same mooring, every evening. The canal's never once let a barge drift off on me."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
