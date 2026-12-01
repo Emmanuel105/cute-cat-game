@@ -31587,6 +31587,49 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Kneeler(game, jacksBoy, { x: kx, z: kz, ry: kry,
       cries: ["Onesies to tensies, and not one dropped yet — don't jinx it, puss.", 'Mind your paws — these roll clean into the gutter if you tip one.', 'Found the lot of these down a drain. Lucky, every one.'] })); }
 
+  // Whisper Woods, Robot City and Candy Land all have their own `Accordion` player by now (rounds
+  // 1491, 1499 and 1500) — a squeezebox pulled apart and pushed back together on a slow, stateless
+  // breath — leaving Victorian, Sunny Shore and Frosty Peak without one. This town already has a
+  // fiddler, a harmonica busker and an organ-grinder, so a fourth street musician fits the place as
+  // well as it fit the other three. **A busker now stands on a quiet stretch of cobbles in the
+  // town's south-west corner, pulling an oxblood-leather accordion apart and pushing it back
+  // together on the same slow breath.** *"Six bellows-folds, inherited off a fellow who played this
+  // same corner before me — mind the stitching, it's older than the cobbles."* *"Mind your claws,
+  // puss — the reeds inside hum sweeter than they look, but they still pinch."* *"Same tune every
+  // afternoon. Nobody's complained yet, and I've been counting."* Saying hello to him makes him the
+  // usual kind of friend too, Victorian's own count rising by one.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) already does the whole figure end to
+  // end — the two squeezed ends, the re-spacing bellows folds and its own 0.35 m physics circle,
+  // exactly as it does for the forest's own squeezer, Robot City's and Candy Land's. Only the
+  // wardrobe, hat and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, then 3600 simulated frames so every
+  // urchin, both race pairs, the croquet player, the balloon twister, the cat's-cradle girl and the
+  // jacks boy above had all settled, then 1200 more sampling every NPC's own position every 10th
+  // frame) swept a 2 m grid of the open cobbles (radius <= 83, short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over) against all 666 of this town's own physics
+  // boxes (knee-to-head band only), all 252 `game.zones` rectangles and every sampled NPC position,
+  // then refined on a half-metre grid: (-59.5, -57.5) came back clearest — 12.8 m clear of the
+  // nearest box, zone rectangle or wandering soul alike, 82.7 m from the world's own origin, well
+  // south of the jacks boy at (-80.5, -20) and far south of the croquet lawn, the balloon twister and
+  // the cat's-cradle girl, all three of which sit north-west instead. Ground is flat (y=0) there, so
+  // no terrain grading was needed. Shirt colour 0x2a5a7a checked against every shirt colour already
+  // drawn in this town first — no clash.
+  //
+  // Built dead last of everything this town adds, right after the jacks boy above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const vqx = -59.5, vqz = -57.5, vqry = atan2(-vqx, -vqz);
+    const vSqueezeWard = makeWardrobe(r, { shirts: [0x2a5a7a], pants: [0x2a2420, 0x3a3327] });
+    const vSqueezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: vSqueezeWard }),
+      hat: 'cap', hatColor: 0x3a2b2b, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(vSqueezer.group);
+    game.npcs.push(new Accordion(game, vSqueezer, { x: vqx, z: vqz, ry: vqry, color: 0x4a2a30, keyColor: 0xe0d8c0,
+      cries: ["Six bellows-folds, inherited off a fellow who played this same corner before me — mind the stitching, it's older than the cobbles.", 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same tune every afternoon. Nobody's complained yet, and I've been counting."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
