@@ -36290,6 +36290,52 @@ function buildBeach(game, entry) {
     game.npcs.push(new Accordion(game, sSqueezer, { x: sqx, z: sqz, ry: sqry, color: 0x1f8a74, keyColor: 0xf0e8d0,
       cries: ["Six folds, salt-stiffened besides the first — nothing stays supple for long out here.", 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', 'Same tune every afternoon. The gulls never complain, so neither does anyone else.'] })); }
 
+  // Round 1498 gave Frosty Peak the second-ever `Whittler` (the knife-paring, shrinking-block
+  // controller, built once before for Whisper Woods' own stump-carver), leaving Neighborhood, Candy
+  // Land, Robot City, Victorian and Sunny Shore without one. Driftwood whittling suits this coast as
+  // naturally as a block of fresh timber suited the mountain and the forest, so a beachcomber sits
+  // paring a weathered grey plank down on a low stool west of the treasure chest and coconut-shy
+  // stall. **An old beachcomber now sits on a low stool on the open dry sand, paring away at a
+  // weathered plank of driftwood with a little knife.** *"Half of this washed up already bent into
+  // shape — the sea does most of the work."* *"Mind your paws, puss — shavings get everywhere out
+  // here too."* *"Birds, mostly. Driftwood only wants to be a bird or a boat."* Saying hello to him
+  // makes him the usual kind of friend too, Sunny Shore's own count rising by one.
+  //
+  // No new controller or prop file: `Whittler` (55-npcs.js) already does the knife-and-shrinking-
+  // block animation end to end (including its own 0.3 m physics circle), and the seat is
+  // `makeIceStool()`, the same generic wooden stool the knitter and the net-mender already sit on
+  // elsewhere on this coast — no new `boxT()` needed, matching both of their own call sites. Only the
+  // wardrobe, hat, driftwood tones and dialogue are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, turtle, sunbather, dolphin, dog, both mancala players, the frisbee pair and the accordion
+  // player above had all settled, then 1200 more sampling every NPC's own position every 10th frame)
+  // swept a 1 m grid of the dry sand (x -50..10, radius <= 53, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 122 of this coast's own physics boxes (knee-to-head band only), all 173 physics
+  // circles and every sampled NPC position, then refined on a half-metre grid: (-29.5, 15.5) came
+  // back clearest — 5.25 m clear of the nearest box, circle or wandering soul alike (the buried
+  // treasure chest at (-30, 10) and the coconut-shy stall at (-24, 10) are the nearest hand-placed
+  // props, both still more than 5 m off), at radius 33.3 from the world's own origin. Ground varies
+  // under 0.01 m across a 0.6 m square there — flat dry sand, no terrain work needed beyond
+  // `Whittler`'s own `ground0()` call.
+  //
+  // Built dead last of everything this coast adds, right after the squeezebox player above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Shirt/pants colours checked against every colour already drawn on this coast
+  // first — no clash.
+  { const dcvx = -29.5, dcvz = 15.5, dcvry = atan2(-dcvx, -dcvz);
+    const driftWard = makeWardrobe(r, { shirts: [0x5a6a68, 0x6a5a48], pants: [0x3a3a3a, 0x4a4a3a], shoes: [0x2a2018, 0x1e2020] });
+    const driftCarver = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: driftWard }),
+      hat: r.chance(0.5) ? 'sunhat' : null, hatColor: 0xd9c9a8, shorts: false, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(driftCarver.group);
+    placeT(game, U, makeIceStool(), dcvx, dcvz, dcvry);
+    game.npcs.push(new Whittler(game, driftCarver, { x: dcvx, z: dcvz, ry: dcvry, seat: 0.3,
+      woods: [0x9a9488, 0x8a8478, 0x7a7468],
+      cries: ['Half of this washed up already bent into shape — the sea does most of the work.', 'Mind your paws, puss — shavings get everywhere out here too.', 'Birds, mostly. Driftwood only wants to be a bird or a boat.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
