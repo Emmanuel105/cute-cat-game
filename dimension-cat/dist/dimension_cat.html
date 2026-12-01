@@ -27816,6 +27816,51 @@ function buildVictorian(game, entry) {
       if (!reader.gesture) { const A0 = reader.arms[0], A1 = reader.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
       reader.head.rotation.x = 0.5;
     }); }
+  // Round 1507's own log entry named Victorian as the one world left without its own `Whittler`
+  // carver, with Whisper Woods (the class's original home), Frosty Peak, Sunny Shore, the
+  // Neighborhood, Candy Land and Robot City already covered. A toymaker paring little wooden
+  // soldiers out of dark walnut fits this town's own nursery-and-gaslight sensibility as naturally
+  // as it fit the other six worlds. **An old toymaker now sits on a bench out on the quiet far
+  // eastern green, paring away at a block of dark walnut with a little knife.** *"Soldiers, mostly.
+  // Every nursery on the street wants one eventually."* *"Mind your claws, puss — splinters out
+  // here, same as anywhere."* *"Same soldier every time. Simplest shape worth making."* Saying
+  // hello to him makes him the usual kind of friend too.
+  //
+  // No new controller or prop: `Whittler` (55-npcs.js) already does the knife-and-shrinking-block
+  // animation end to end, including its own 0.3 m physics circle, exactly as it does for the
+  // forest's, the mountain's, the shore's, the Neighborhood's, Candy Land's and Robot City's own
+  // carvers — only the wardrobe, a dark-walnut `woods` palette and the dialogue are new. He sits on
+  // `makeBench()` (60-props.js), the same bench the knitter, the watchman and the reader above
+  // already use elsewhere in this town, a fourth reuse, with the same `P.addBox` size every bench
+  // here already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the knitter, the washerwoman
+  // and the reader above had all settled, then 1200 more sampling every NPC's own position every
+  // 10th frame) swept a 2 m grid of the open green (radius 5-85, short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 666 of the town's own physics boxes (knee-to-head band only), all 187 physics
+  // circles and every sampled NPC position, then refined on a half-metre grid: (73, -43.5) came
+  // back clearest — 12.6 m clear of the nearest box, circle or wandering soul alike, at radius 85.0
+  // from the world's own origin, well past the watchman's own bench at (36, -30) and the reader's
+  // own bench at (34, -66). Ground is flat (y=0, no variation across a 0.6 m square there), so no
+  // terrain work was needed. Shirt colours 0x4a3a2a/0x3a3a2a checked against every shirt colour
+  // already drawn in this town first — no clash.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the reader above
+  // and right before `victorianRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const tcx = 73, tcz = -43.5, tcry = atan2(-tcx, -tcz);
+    const toyWard = makeWardrobe(r, { shirts: [0x4a3a2a, 0x3a3a2a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const vicToymaker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: toyWard }),
+      hat: 'flatcap', hatColor: 0x2a2a2a, apron: 0x8a7a6a, jacket: null, scarf: null, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(vicToymaker.group);
+    place(game, U, makeBench(), tcx, tcz, tcry); P.addBox(tcx, 0.4, tcz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new Whittler(game, vicToymaker, { x: tcx, z: tcz, ry: tcry, seat: 0.48,
+      woods: [0x3a2a1e, 0x5a3c28, 0x2a1c12],
+      cries: ['Soldiers, mostly. Every nursery on the street wants one eventually.', 'Mind your claws, puss — splinters out here, same as anywhere.', 'Same soldier every time. Simplest shape worth making.'] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
