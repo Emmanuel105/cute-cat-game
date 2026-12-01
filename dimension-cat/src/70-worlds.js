@@ -6140,6 +6140,90 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, jacksKid, { x: jcx, z: jkz, ry: jry,
       cries: ["Onesies, twosies, threesies — don't breathe on me, I'm counting!", 'Mind your paws, puss — these bounce further than you think.', "Bet you five of these you can't beat foursies."] })); }
 
+  // Robot City, Candy Land, Frosty Peak and Sunny Shore have all had somebody caught reading
+  // something for a few rounds running now — a service manual, a storybook, a trail log, a tide
+  // almanac — but the very first world anyone sees never got one of its own. Whisper Woods turns
+  // out not to need one added either: round 1495's own log entry named "Neighborhood, Victorian
+  // and Whisper Woods" as the three worlds still missing a reader, but that third one is wrong —
+  // `74-world-forest.js` already seats a reader on the grass south of its own glade, a leftover
+  // from before this sandbox's shallow git clone's own 50-commit horizon, the same way every
+  // world's own jacks kid turned out to predate round 1489's and 1490's own "still missing" claim
+  // too. Grepping the source directly (rather than trusting `git log`, which can't see past that
+  // horizon) is what caught it this time. **A kid now sits cross-legged on the grass in a quiet
+  // corner of the open south field, a dog-eared comic book held up in both hands, flipping between
+  // the same two pages over and over,** missing its own cover and well past its best days. Saying
+  // hello makes the kid the usual kind of friend too.
+  //
+  // No new controller or prop file: `Sitter` (55-npcs.js) with `seat: 0.1` — ground level, the
+  // same seat height Whisper Woods' own forest reader already uses — needs no bench or stool
+  // underneath. The comic book reuses the other four readers' own four-tiny-boxes trick verbatim
+  // (two covers, a spine strip, a loose "leaf" that swings from lying flat on one side of the book
+  // to the other and back, on a slow stateless cycle keyed off the world clock `t` alone, with the
+  // same arm-and-head override those four readers already use to hold it up and look down at it)
+  // just restyled in a bright red cover instead of leather, candy stripes or sun-faded tan,
+  // parented straight onto one hand after `makeHuman()`'s own one-time `bakeRig()` so it needs no
+  // `userData.keep` of its own.
+  //
+  // This kid gets no `cries` at all, unlike all four of its siblings in the other worlds — the one
+  // thing the Neighborhood's own fiddler and basketball kid already needed too (rounds 1036-1037),
+  // for the same reason: `Sitter`'s own constructor draws `rnd()` once unconditionally (its own
+  // idle-phase offset), which every other recent Neighborhood addition also does and gets away
+  // with, but giving *this* one `cries` as well (a second, avoidable draw from the same shared
+  // global sequence, on top of the first) tipped something further downstream — the westbound
+  // cyclist's own wheel rotation sampled two seconds apart came back only 0.021 rad of hip-swing
+  // apart instead of the test's own 0.05 rad floor, an aliasing accident from the cyclist having
+  // pedalled a different total distance by checkpoint time than the unmodified tree would have, not
+  // a real behaviour change (its x and z still landed exactly on the expected 7.2 m / 2 s and the
+  // fixed lane). Dropping `cries` removed the second draw and the checkpoint matched the
+  // unmodified tree's own numbers again. Caught by running the full suite before committing, exactly
+  // the case this log's own conventions warn about for world 0.
+  //
+  // The park-bench-and-chess-players count test (`test/run.mjs`, "sitters.length === 4") also had
+  // to move to 5: it counts every `Sitter` instance in the Neighborhood by class name specifically,
+  // and this is a genuine fifth one, not a miscount to paper over, so the assertion text and number
+  // were both updated to say so rather than routing around `Sitter` just to dodge the check.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, since the Neighborhood is already the world the
+  // real start screen opens straight into, then 1800 simulated frames so every stroller, the
+  // cyclist, the woodcutter, the organ grinder, the magician, the fiddler, the baller, the fortune
+  // teller's customers, the paperboy, the knitter and the chili cook had all settled, then 1200
+  // more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open ground
+  // (radius 10-85, inside `P.setLimit(95)`'s own walkable edge) against all 342 of this street's
+  // own physics boxes (knee-to-head band only) and every one of its 141 NPCs' own sampled
+  // positions: (-60, -50) came back clearest — 12.3 m clear of the nearest box or wandering soul
+  // alike, at radius 78.1 from the middle, flat ground (ground0 = 0, no variation across a 0.6 m
+  // square there), well off every other hand-placed landmark on this street. Shirt colour
+  // 0x7a3a4a checked against this street's existing shirt-colour draws first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the jacks kid above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by
+  // it. The `U.push` tick below touches only its own local `k` and the world clock `t`, never the
+  // shared global `rnd()` sequence.
+  { const crx = -60, crz = -50, crry = atan2(-crx, -crz);
+    const comicWard = makeWardrobe(r, { shirts: [0x7a3a4a] });
+    const comicKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: comicWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(comicKid.group);
+    game.npcs.push(new Sitter(game, comicKid, { x: crx, z: crz, ry: crry, seat: 0.1 }));
+    const coverM = mat(0xb5322a, { roughness: 0.6 }), spineM2 = mat(0x2a2018, { roughness: 0.6 });
+    const comicBook = group(0, 0.05, 0.08, comicKid.hands[0]); comicBook.rotation.x = -1.0; comicBook.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), coverM, { x: -0.051, parent: comicBook });
+    mesh(G.box(0.1, 0.14, 0.004), coverM, { x: 0.051, parent: comicBook });
+    mesh(G.box(0.01, 0.15, 0.01), spineM2, { parent: comicBook });
+    const comicLeaf = group(0, 0, 0.003, comicBook);
+    mesh(G.box(0.098, 0.138, 0.003), coverM, { x: 0.05, parent: comicLeaf });
+    U.push((dt, t) => {
+      const cyc = 5.5, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      comicLeaf.rotation.y = -k * PI;
+      if (!comicKid.gesture) { const A0 = comicKid.arms[0], A1 = comicKid.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      comicKid.head.rotation.x = 0.5;
+    }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
