@@ -11381,6 +11381,49 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Accordion(game, squeezer, { x: qx, z: qz, ry: qry, color: 0xc43d6b, keyColor: 0xfff3e0,
       cries: ['Six folds of licorice-black bellows, patched with marshmallow glue whenever sugar gets in the works.', 'Mind your claws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same waltz every afternoon. Haven't found anyone in this land who minds hearing it twice."] })); }
 
+  // Round 1504 gave Sunny Shore its own `Whittler`, round 1505 the Neighborhood its own, leaving Candy
+  // Land, Robot City and Victorian as the three worlds still without one. A toy-maker paring little
+  // candy-cane shapes out of a block of peppermint-striped wood fits this land's own sweet-shop
+  // sensibility as naturally as plain timber suited the mountain and the forest.
+  //
+  // No new controller or prop file: `Whittler` (55-npcs.js) already does the knife-and-shrinking-block
+  // animation end to end, including its own 0.3 m physics circle, exactly as it does for the forest's,
+  // the mountain's, the shore's and the Neighborhood's own carvers — only the wardrobe, a candy-coloured
+  // `woods` palette (white, red, gold in place of plain wood tones, so each fresh block reads as a new
+  // candy colour rather than a new timber one) and the dialogue are new. Seated on `makeIceStool()`, the
+  // same generic stool the river's own angler already sits on elsewhere in this land, at the stool's own
+  // `seat: 0.3` top height — no new `P.addBox()` needed, matching every other `makeIceStool()` call site
+  // in the game.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, `game.travel(1, 'from-prev')`, then 3600 simulated
+  // frames so every gingerbread man, both race pairs, the croquet player, the balloon twister, the
+  // cat's-cradle girl, the ducks, the baller and the squeezebox player above had all settled, then 1200
+  // more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open ground (radius
+  // <= 88, short of the radius (92) where `candyRegion()`'s own procedural fill takes over, clear
+  // everywhere of `game.zones.blocked()`) against all 1821 of this land's own physics boxes (knee-to-
+  // head band only), all 161 physics circles and every sampled NPC position, then refined on a half-metre
+  // grid: (-57, -67) came back clearest — 10.52 m clear of the nearest wandering soul, 10.81 m clear of
+  // the nearest physics circle and 20.54 m clear of the nearest physics box, at radius 88.0 from the
+  // world's own origin, in the quiet south-west corner past the cane-forest ring (56-76) and well clear
+  // of the gingerbread cottage at (0, -62) and every other hand-placed landmark. Ground is flat (y=0, no
+  // variation across a 0.6 m square there), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the squeezebox player above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. Shirt colours 0x6a5a3a/0x4a3a2a checked against
+  // every shirt colour already drawn in this land first — no clash.
+  { const cvx = -57, cvz = -67, cvry = atan2(-cvx, -cvz);
+    const carveWard = makeWardrobe(r, { shirts: [0x6a5a3a, 0x4a3a2a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const toyCarver = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: carveWard }),
+      hat: 'flatcap', hatColor: 0x3a3a3a, apron: 0xf2e4d0, jacket: null, scarf: null, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(toyCarver.group);
+    place(game, U, makeIceStool(), cvx, cvz, cvry);
+    game.npcs.push(new Whittler(game, toyCarver, { x: cvx, z: cvz, ry: cvry, seat: 0.3,
+      woods: [0xffffff, 0xe0453f, 0xffd54a],
+      cries: ['Candy canes, mostly. Whittled a thousand of them by now, give or take.', "Mind your claws, puss — the shavings taste like peppermint, but they're not for eating.", "Same shape every time. Nobody's ever asked for anything else."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
