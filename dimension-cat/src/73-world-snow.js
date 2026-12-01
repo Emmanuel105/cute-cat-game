@@ -4618,6 +4618,47 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Whittler(game, carver, { x: cx, z: cz, ry: cry, seat: 0.72,
       cries: ['Carving foxes this winter. Ran out of room for more bears.', 'Mind your paws, puss — shavings get everywhere up here.', "Leave one on every doorstep before the thaw. Nobody's ever caught me at it."] })); }
 
+  // Last round's own log entry named Frosty Peak as the one world left without its own `Accordion`
+  // player, with Whisper Woods, Robot City, Candy Land, Victorian and Sunny Shore already covered
+  // (rounds 1491, 1499, 1500, 1501 and 1502). This mountain already has a fiddler by the campfire, a
+  // birdwatcher and an ice fisherman, so a squeezebox busker fits the open snow as naturally as it fit
+  // the other five worlds. **A squeezebox player now stands out on the open snowfield east of the
+  // village, pulling a wine-dark accordion apart and pushing it back together on a slow, steady
+  // breath.** *"Six folds, frost-stiff by midmorning — I breathe on it before I start."* *"Mind your
+  // paws, puss — the reeds inside hum sweeter than they look, but they still pinch."* *"Same tune every
+  // afternoon. Nobody's complained from inside a snowbank yet."* Saying hello to him makes him the
+  // usual kind of friend too, Frosty Peak's own count rising by one.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) already does the whole figure end to
+  // end — the two squeezed ends, the re-spacing bellows folds and its own 0.35 m physics circle,
+  // exactly as it does for the forest's own squeezer, Robot City's, Candy Land's, Victorian's and
+  // Sunny Shore's. Only the wardrobe, hat and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker and the carver above had all settled, then 1200
+  // more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open snowfield
+  // (radius 10-48, clear everywhere of `game.zones.blocked()`) against all 403 of this mountain's own
+  // physics boxes (knee-to-head band only), all 176 physics circles and every sampled NPC position,
+  // then refined on a half-metre grid: (44, 8) came back clearest — 5.74 m clear of the nearest box,
+  // circle or wandering soul alike, 44.7 m from the world's own origin, well east of the village, the
+  // pond and every other hand-placed landmark on this mountain, all of which sit closer to the
+  // middle. Ground varies under 0.04 m across a 0.6 m square there — flat enough to need no terrain
+  // work beyond `Accordion`'s own `ground0()` call. Shirt colour 0x7a2a4a checked against every shirt
+  // colour already drawn on this mountain first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the carver above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const pqx = 44, pqz = 8, pqry = atan2(0 - pqx, 0 - pqz);
+    const peakSqueezeWard = makeWardrobe(r, { shirts: [0x7a2a4a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const peakSqueezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: peakSqueezeWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(peakSqueezer.group);
+    game.npcs.push(new Accordion(game, peakSqueezer, { x: pqx, z: pqz, ry: pqry, color: 0x7a2a4a, keyColor: 0xe8e2d0,
+      cries: ["Six folds, frost-stiff by midmorning — I breathe on it before I start.", 'Mind your paws, puss — the reeds inside hum sweeter than they look, but they still pinch.', "Same tune every afternoon. Nobody's complained from inside a snowbank yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
