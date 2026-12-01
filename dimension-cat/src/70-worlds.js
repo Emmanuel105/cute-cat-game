@@ -16123,6 +16123,32 @@ function buildRobotCity(game, entry) {
       reader.head.rotation.x = 0.5;
     }); }
 
+  // Whisper Woods got the only `Accordion` player of the seven worlds (round 1491) — every other
+  // world, Robot City included, already has a fiddler, a harmonica busker and an organ-grinder but
+  // nobody pulling a squeezebox apart and back together. A headless probe (the stub-three harness
+  // `test/run.mjs` itself uses: `game.load(2, 'from-prev')` directly, then 3600 simulated frames so
+  // every wandering robot, the sentry, every seated pair, the mechanic's patient and the reader above
+  // had all settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m
+  // grid of the open factory floor (radius 10-95, clear of `game.zones.blocked()` everywhere) against
+  // all 1214 of this city's own physics boxes (knee-to-head band only), every physics circle and every
+  // sampled NPC position, then refined on a half-metre grid: (-23, -40.5) came back clearest — 7.83 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 46.6 from the origin, flat
+  // factory floor (ground0 = 0 there), well south-west of the mechanic's patient and clear of the
+  // fiddler's own spot further north. Shirt colour 0x2a6a6a checked against every shirt colour already
+  // drawn in this city first — no clash.
+  //
+  // No new controller or prop file: `Accordion` (55-npcs.js) does the whole figure end to end,
+  // including its own 0.35 m physics circle — only the wardrobe, hat and lines are new. Built dead
+  // last of everything this city adds, right after the reader above, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence unconditionally.
+  { const qx = -23, qz = -40.5, qry = atan2(-qx, -qz);
+    const squeezeWard = makeWardrobe(r, { shirts: [0x2a6a6a], pants: [0x2a2a30, 0x3a3a3a] });
+    const squeezer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: squeezeWard }),
+      hat: 'cap', hatColor: 0x2a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(squeezer.group);
+    game.npcs.push(new Accordion(game, squeezer, { x: qx, z: qz, ry: qry, color: 0x3a5a5a, keyColor: 0xd8d2c0,
+      cries: ["Six folds, patched with robot-grade tape — factory glue never holds half as long.", 'Mind your claws, puss — brass reeds inside, not bolts, but they bite just the same.', "Foreman says music's not on the schedule. Foreman's not down here to stop it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
