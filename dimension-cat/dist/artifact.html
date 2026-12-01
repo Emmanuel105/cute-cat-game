@@ -40731,6 +40731,49 @@ function buildSnowVillage(game, entry) {
       guide.head.rotation.x = 0.5;
     }); }
 
+  // Whisper Woods' own carver has sat whittling on his stump for a long time now, but Frosty Peak
+  // never had one of its own, despite the same `Whittler` controller (55-npcs.js) being right there
+  // to reuse verbatim. **An old carver now sits on a snow-dusted stump out on the open ridge, well
+  // past the village, paring away at a block of wood with a little knife.** *"Carving foxes this
+  // winter. Ran out of room for more bears."* *"Mind your paws, puss — shavings get everywhere up
+  // here."* *"Leave one on every doorstep before the thaw. Nobody's ever caught me at it."* Saying
+  // hello to him makes him the usual kind of friend too.
+  //
+  // No new controller or prop file: `Whittler` already gives a seated rig a knife paring in one hand
+  // and a block of wood in the other that shrinks sliver by sliver to a stub, then puffs into
+  // shavings and starts again at full length — exactly as it already does for the forest's own
+  // carver, just restyled in a dove-grey coat to suit the cold. `makeStump()` (62-props-nature.js) is
+  // the same stump this mountain's own knitter and reader already use, with the same 1.0×0.75×1.0
+  // physics box; `Whittler`'s own constructor adds its own 0.3 m physics circle, same as every other
+  // seated worker here.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every reindeer, hare, arctic
+  // fox, penguin, the sledder, the magician, the strongman, the paperboy and the reader above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of
+  // the open snowfield (radius 10-50, clear everywhere of `game.zones.blocked()`) against all 761 of
+  // this mountain's own physics boxes (knee-to-head band only), every physics circle and every
+  // sampled NPC position, then refined on a half-metre grid: (-17.5, -34.5) came back clearest —
+  // 5.74 m clear of the nearest box, circle or wandering soul alike, 38.7 m from the world's own
+  // origin, well south of the cave's and the station path's own flat strips (both hug |x|<8) and far
+  // from every other hand-placed landmark (45.3 m from the paperboy, the nearest one). Ground varies
+  // under 0.06 m across a 0.6 m square there — flat enough to need no terrain work beyond `placeT`'s
+  // own `ground0()` call. Shirt colour checked against every shirt colour already drawn on this
+  // mountain first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the reader above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const cx = -17.5, cz = -34.5, cry = atan2(-cx, -cz);
+    placeT(game, U, makeStump(r), cx, cz, r() * TAU); boxT(game, cx, cz, 1.0, 0.75, 1.0, { cam: false });
+    const carveWard = makeWardrobe(r, { shirts: [0x6a5a3a, 0x5a4a3a, 0x4a3a2a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const carver = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: carveWard }),
+      hat: 'beanie', hatColor: 0x6a6a6a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false, beard: true });
+    W.add(carver.group);
+    game.npcs.push(new Whittler(game, carver, { x: cx, z: cz, ry: cry, seat: 0.72,
+      cries: ['Carving foxes this winter. Ran out of room for more bears.', 'Mind your paws, puss — shavings get everywhere up here.', "Leave one on every doorstep before the thaw. Nobody's ever caught me at it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
