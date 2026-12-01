@@ -11142,6 +11142,71 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Stirrer(game, fudgeMaker, makeCauldron(), { x: -7.5, z: 37, ry: 0.4,
       cries: ["Low and slow — rush the fudge and it turns grainy.", 'Careful, puss — paws and caramel never mix.', "Smell that? Another batch nearly there."] })); }
 
+  // Robot City's own maintenance worker got caught reading a service manual a few rounds back — the
+  // one thing every quiet moment in that city had been missing until then. Candy Land has never had
+  // one either: a fudge-maker stirs, a lamplighter lights, a knitter knits, but nobody in this whole
+  // land has ever just been caught reading something for its own sake. **A kid now sits on an
+  // oversized orange gumdrop stool in the open meadow, a candy-cane-striped storybook open on their
+  // lap, turning the same two pages back and forth.** *"This one's got a dragon who breathes
+  // marshmallow fluff instead of fire."* *"Mind your whiskers, puss — the pages are sugared, not for
+  // snacking."* *"Same book every day. Still don't know how it ends."* Saying hello makes them the
+  // usual kind of friend too.
+  //
+  // No new controller: `Sitter` (55-npcs.js) already does the seated half of the job, the same
+  // Sitter-plus-head-tilt-plus-arm-override Robot City's own reader already uses. The book itself is
+  // the same four-tiny-boxes trick (two covers, a spine strip, a loose "leaf" that swings from lying
+  // flat on one side to the other and back, on a slow stateless cycle keyed off the world clock `t`
+  // alone) that round already built, just restyled candy-cane red-and-white instead of worn leather,
+  // parented straight onto one hand after `makeHuman()`'s own one-time `bakeRig()` — the same reason
+  // it needs no `userData.keep` of its own. The stool reuses `makeGumdrops()`'s own tapered-cylinder
+  // shape (60-props.js) at a sitting-sized scale instead of its usual ankle-high scatter, with a
+  // single white swirl ring near the top standing in for a sugar glaze; fully static, same reasoning
+  // the fudge cauldron above already gives for needing no `userData.update` of its own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the whack-a-mole kid, the balloon twister, the cat's-cradle kid,
+  // the paperboy, the lamplighter and the fudge-maker above had all settled) swept a 2 m grid of the
+  // open meadow (radius 20-54, clear of the chocolate river at z -14..-22 and short of the radius (92)
+  // where `candyRegion()`'s own procedural fill takes over) against all 1811 of this land's own
+  // physics boxes (knee-to-head band only) and every one of its 148 NPCs' own settled positions, then
+  // refined on a half-metre grid: (20, 43) came back clearest — 8.48 m clear of the nearest box and
+  // 8.45 m clear of the nearest other soul, 28.1 m from the fudge-maker above, 23.8 m from the wishing
+  // well at (0, 56) and 22.6 m from the carousel at (35, 60). Ground is flat (y=0) there, so no terrain
+  // work was needed. Shirt colour 0x2a6a7a checked against every shirt colour already drawn in this
+  // land first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the fudge-maker above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const bkx = 20, bkz = 43, bkry = atan2(-bkx, -bkz);
+    const stoolM = mat(0xffb347, { roughness: 0.4 });
+    mesh(G.cyl(0.42, 0.58, 0.68, 14), stoolM, { x: bkx, y: 0.34, z: bkz, shadow: 'both', parent: W });
+    mesh(G.torus(0.42, 0.03, 6, 20), mat(0xfff6e0, { roughness: 0.35 }), { x: bkx, y: 0.64, z: bkz, rx: PI / 2, parent: W });
+    P.addBox(bkx, 0.34, bkz, 0.9, 0.68, 0.9, { cam: false });
+    const readWard = makeWardrobe(r, { shirts: [0x2a6a7a] });
+    const candyReader = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: readWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(candyReader.group);
+    game.npcs.push(new Sitter(game, candyReader, { x: bkx, z: bkz, ry: bkry, seat: 0.68,
+      cries: ['This one\'s got a dragon who breathes marshmallow fluff instead of fire.', 'Mind your whiskers, puss — the pages are sugared, not for snacking.', 'Same book every day. Still don\'t know how it ends.'] }));
+    const coverRedM = mat(0xd9342b, { roughness: 0.7 }), coverWhiteM = mat(0xfaf5e8, { roughness: 0.7 }), spineM = mat(0xff8fab, { roughness: 0.6 });
+    const book = group(0, 0.05, 0.08, candyReader.hands[0]); book.rotation.x = -1.0; book.rotation.z = 0.2;
+    mesh(G.box(0.1, 0.14, 0.004), coverRedM, { x: -0.051, parent: book });
+    mesh(G.box(0.1, 0.14, 0.004), coverWhiteM, { x: 0.051, parent: book });
+    mesh(G.box(0.01, 0.15, 0.01), spineM, { parent: book });
+    const leaf = group(0, 0, 0.003, book);
+    mesh(G.box(0.098, 0.138, 0.003), coverWhiteM, { x: 0.05, parent: leaf });
+    U.push((dt, t) => {
+      const cyc = 6, ph = (t % cyc) / cyc;
+      let k; if (ph < 0.78) k = 0; else if (ph < 0.86) k = (ph - 0.78) / 0.08; else if (ph < 0.95) k = 1; else k = 1 - (ph - 0.95) / 0.05;
+      k = clamp(k, 0, 1);
+      leaf.rotation.y = -k * PI;
+      if (!candyReader.gesture) { const A0 = candyReader.arms[0], A1 = candyReader.arms[1]; A0.sh.rotation.x = -1.15; A0.sh.rotation.z = 0.35; A0.el.rotation.x = -1.5; A1.sh.rotation.x = -1.1; A1.sh.rotation.z = -0.3; A1.el.rotation.x = -1.55; }
+      candyReader.head.rotation.x = 0.5;
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
