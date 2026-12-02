@@ -32219,6 +32219,58 @@ function buildVictorian(game, entry) {
       hues: [0.95, 0.75, 0.08, 0.13],
       cries: ["Every one from the border past the fence — Mother will notice, but not till teatime.", "Mind your claws, puss — pick your own if you like, there's plenty left.", "Five, every time, and the chain always slips loose on the last one. Must be bad luck."] })); }
 
+  // every street performer this town has (the fiddler, the squeezebox busker, the organ-grinder) works
+  // in sound; nobody ever worked in chalk, the one pavement art every town like this actually had. A
+  // girl now kneels on a quiet corner of cobbles south-west of the market square, drawing a chalk cat's
+  // face stroke by stroke — the circle head first, then the two round ears, the eyes, the nose and
+  // finally a fan of whiskers either side, five strokes same as any daisy chain — before a gust of wind
+  // sweeps it clean and she starts the whole thing over. `Kneeler` (55-npcs.js) already reads as patting
+  // chalk onto stone, exactly as it already does for the hopscotch girl's own squares, so no new
+  // controller — only the drawing itself, a dozen flat `G.cyl` discs and thin `G.box` whisker-strokes
+  // lying on the cobbles, is new, their own visibility toggled on a fixed five-stage schedule timed off
+  // this world's shared clock `t` alone (the weathervane's and the lawn flamingos' own trick, 70-worlds.js
+  // above) rather than any `r()` or `rnd()` draw, so nothing about the cycle can ever shift a later pick.
+  // Own fixed shirt colour, not the daisy-chain girl's own wardrobe pool nor any other fixed shirt this
+  // build already hands out; placed last of every person this build adds, after the daisy-chain girl, so
+  // it draws from the very tail of this world's own local `r()` sequence and disturbs the fewest later
+  // ticks of it.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-hub')` waited out for real against `game.worldIndex`,
+  // then 9000 simulated frames so every stroller, the lamplighter, the photographer, the bobby, the
+  // horse and carriage and every other soul in this town had all settled, sampling every NPC's own
+  // position every 10th frame) swept a 2 m grid of the cobbled hand-built core (radius <= 85, clear
+  // everywhere of `game.zones.blocked()` — the market square's own circle and the main street's own
+  // span among them) against every one of this town's own physics boxes (knee-to-head band only) and
+  // every sampled NPC position, then refined on a half-metre grid: (39.5, -41) came back clearest —
+  // 11.0 m clear of the nearest box or wandering soul alike, 39.6 m south-west of the market square's
+  // own 17 m circle (comfortably outside it) and well clear of the croquet lawn and the egg-and-spoon
+  // lane above. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain
+  // work was needed.
+  { const ax = 39.5, az = -41, kx = ax - 1.0, kz = az + 0.1, ry = atan2(ax - kx, az - kz);
+    const chalkWard = makeWardrobe(r, { shirts: [0x4aa85a, 0xd97a9a], pants: [0x3a3327, 0x3a3a3e] });
+    const chalkArtist = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: chalkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chalkArtist.group);
+    const chalk = group(0, 0.02, 0.09, chalkArtist.hands[0]); chalk.rotation.x = -0.5;
+    mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
+    const faceM = mat(0xe8a33d, { roughness: 0.95 }), darkM = mat(0x2a2420, { roughness: 0.95 }),
+      noseM = mat(0xe8798a, { roughness: 0.9 }), whiskerM = mat(0xf7f3ec, { roughness: 0.9 });
+    const face = group(ax, 0, az, W); face.rotation.y = 0.35;
+    const head = mesh(G.cyl(0.3, 0.3, 0.015, 24), faceM, { y: 0.015, shadow: 'none', parent: face });
+    const earL = mesh(G.cyl(0.12, 0.12, 0.016, 16), faceM, { x: -0.2, y: 0.017, z: 0.22, shadow: 'none', parent: face });
+    const earR = mesh(G.cyl(0.12, 0.12, 0.016, 16), faceM, { x: 0.2, y: 0.017, z: 0.22, shadow: 'none', parent: face });
+    const eyeL = mesh(G.cyl(0.035, 0.035, 0.018, 10), darkM, { x: -0.11, y: 0.019, z: 0.05, shadow: 'none', parent: face });
+    const eyeR = mesh(G.cyl(0.035, 0.035, 0.018, 10), darkM, { x: 0.11, y: 0.019, z: 0.05, shadow: 'none', parent: face });
+    const nose = mesh(G.cyl(0.045, 0.045, 0.018, 10), noseM, { y: 0.019, z: -0.08, shadow: 'none', parent: face });
+    const whiskers = [-1, 1].flatMap((side) => [-0.22, 0, 0.22].map((wa) => mesh(G.box(0.22, 0.004, 0.02), whiskerM,
+      { x: side * 0.17, y: 0.019, z: -0.12, ry: side * (0.5 + wa), shadow: 'none', parent: face })));
+    const stages = [[head], [earL, earR], [eyeL, eyeR], [nose], whiskers];
+    const cyc = 14, starts = [0, 2, 4, 6, 8], wipeAt = 12.5;
+    U.push((dt, t) => { const phase = t % cyc; for (let i = 0; i < stages.length; i++) { const vis = phase >= starts[i] && phase < wipeAt; for (const m of stages[i]) m.visible = vis; } });
+    game.npcs.push(new Kneeler(game, chalkArtist, { x: kx, z: kz, ry,
+      cries: ['Five strokes and he\'s finished — same as every time.', "Careful, puss — you'll smudge him before the wind even gets the chance.", "He never lasts past teatime, but I like him better each time I draw him."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
