@@ -11653,6 +11653,56 @@ function buildCandyLand(game, entry) {
       hues: [0.98, 0.8, 0.14, 0.45], cryIcon: '🍬',
       cries: ["Dipped in syrup first, then left to dry hard as glass — Mother's own trick, not mine.", "Mind your claws, puss — crunch one and you'll taste it for a week.", "Five, every time, and the chain always snaps on the last one. Too stiff to bend twice."] })); }
 
+  // Every generic controller in `55-npcs.js` had already reached all seven worlds (confirmed by a
+  // sweep of every `new X(` call across `70-worlds.js`/`72`/`73`/`74`), so this round reached for a
+  // brand new one instead: `TopSpinner`, a wind-up-and-fling idiom copied from `StoneSkipper` and
+  // `PaperPlaneKid` (same overhand windup, same `wait`/`windup` timer) but thrown straight down rather
+  // than forward, so nothing travels — the top spins on the spot, wobbling wider as it slows, until it
+  // keels over and lies still for a beat before the boy winds it again. **A boy now stands on the open
+  // grass north of the sugar-flower girl above, flinging a striped wooden top down to spin at his feet
+  // — fast and steady at first, leaning into a wider wobble as it loses speed, until it keels over and
+  // he starts the whole thing over.** *"Four seconds spinning, same as her sister before her, then she
+  // keels every time."* *"Mind your claws, puss — she spins faster than she looks."* *"Carved her round
+  // the back, striped her like a peppermint after — seemed only right, in a land like this."* Saying
+  // hello to him is the usual kind of friend.
+  //
+  // No new prop file: the top itself is three stacked `G.cyl` meshes (a tapered body, a pale crown
+  // band, a steel peg) built straight into the controller, the same way `StoneSkipper`'s stone and
+  // `PaperPlaneKid`'s paper dart are both built inline rather than farmed out to `62-props-nature.js`.
+  // Striped candy-pink and cream (`hues`), so it reads as this land's own toy rather than a borrowed
+  // one. Its `spinDur` and `wait` both redraw off the shared `rnd()` sequence every few seconds, same as
+  // `StoneSkipper`'s own `wait = rnd.range(2, 3.4)` and `PaperPlaneKid`'s own `wait = rnd.range(2.2,
+  // 3.6)` already do in every world including the Neighborhood — round 1523's own `RopeCoiler` failure
+  // was a much faster redraw (every ~2 s, forever) landing on a Neighborhood-only timing check, not a
+  // blanket rule against periodic `rnd()` draws, so this carries no more risk than the two controllers
+  // it was copied from.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the liquorice winder and
+  // the sugar-flower girl above had all settled, then 1200 more sampling every NPC's own position every
+  // 10th frame) swept a 2 m grid of the open ground (radius <= 80, short of the radius (92) where
+  // `candyRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all of this land's own physics boxes (knee-to-head band only), every physics circle and
+  // every sampled NPC position, then refined on a half-metre grid: (15.5, 57.5) came back clearest —
+  // 9.3 m clear of the nearest box, circle or wandering soul alike, at radius 59.6 from the world's own
+  // origin, 26 m clear of the sugar-flower girl above, the nearest hand-placed landmark. Ground is flat
+  // there (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed. Shirt
+  // colour 0x3a7acc checked against every shirt colour already drawn in this land first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the sugar-flower girl above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const tsx = 15.5, tsz = 57.5, tsry = atan2(-tsx, -tsz);
+    const topWard = makeWardrobe(r, { shirts: [0x3a7acc], pants: [0x2a2a30, 0x3a3a3a] });
+    const topBoy = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: topWard }),
+      hat: 'cap', hatColor: 0xf7f3ec, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(topBoy.group);
+    game.npcs.push(new TopSpinner(game, topBoy, { x: tsx, z: tsz, ry: tsry,
+      hues: [0xd62839, 0xf7f3ec], cryIcon: '🌀',
+      cries: ['Four seconds spinning, same as her sister before her, then she keels every time.', "Mind your claws, puss — she spins faster than she looks.", 'Carved her round the back, striped her like a peppermint after — seemed only right, in a land like this.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

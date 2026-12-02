@@ -1558,6 +1558,48 @@ class PaperPlaneKid {
   }
 }
 
+// ---------------------------------------------------------------- top spinner: winds up with the same overhand pull `StoneSkipper` and `PaperPlaneKid` already use, then flings a wooden top straight down instead of forward — it spins fast underfoot, the wobble widening as it loses speed, until it keels over and lies still for a beat before the whole cycle starts again
+class TopSpinner {
+  constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.top = group(x + this.fx * 0.55, 0, z + this.fz * 0.55, game.world);
+    mesh(G.cyl(0.095, 0.004, 0.16, 12), mat(hues[0], { roughness: 0.4 }), { y: 0.08, parent: this.top });   // the body, wide shoulder tapering to the point on the ground
+    mesh(G.cyl(0.097, 0.097, 0.025, 12), mat(hues[1], { roughness: 0.5 }), { y: 0.148, parent: this.top });   // a pale band round the crown
+    mesh(G.cyl(0.012, 0.012, 0.03, 6), mat(0x3a3a3a, { roughness: 0.6, metalness: 0.3 }), { y: 0.175, parent: this.top });   // the steel peg on top
+    this.top.visible = false;
+    this.spinning = false; this.spinT = 0; this.spinDur = rnd.range(3.4, 4.2); this.toppled = 0; this.wait = rnd.range(1.2, 2.2);
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!this.spinning && this.toppled <= 0) {
+      this.wait -= dt; const windup = this.wait < 0.7;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.5 : -0.3, windup ? 7 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, windup ? 0.15 : 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, windup ? -1.5 : -0.2, 8, dt); }
+      if (this.wait <= 0) { SFX.click(); this.spinning = true; this.spinT = 0; this.top.visible = true; this.top.rotation.set(0, 0, 0); this.top.position.y = 0; }
+    } else if (this.spinning) {
+      this.spinT += dt; const u = min(1, this.spinT / this.spinDur);
+      const speed = (1 - u) * (1 - u) * 46 + 1.2;   // fast at first, trailing off to a lazy wobble
+      this.top.rotation.y += dt * speed;
+      const lean = u * u * 0.5;   // the wobble widens as the spin loses speed
+      this.top.rotation.x = sin(this.t * 9) * lean; this.top.rotation.z = cos(this.t * 9) * lean;
+      this.top.position.y = sin(this.t * 18) * lean * 0.03;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      if (u >= 1) { SFX.thunk(); this.top.rotation.set(0, 0, PI / 2); this.top.position.y = 0.09; this.spinning = false; this.toppled = 1.3; }
+    } else {
+      this.toppled -= dt;
+      if (this.toppled <= 0) { this.top.visible = false; this.wait = rnd.range(1.6, 2.6); this.spinDur = rnd.range(3.4, 4.2); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- pogo hopper: stands put over a spring-loaded stick, the whole rig arcing up and down with a brief crouch at the bottom of each bounce, same shape as `Bouncer`'s own trampoline arc but grounded — no separate prop to share, the pole is parented straight to the body and hops with it
 class PogoHopper {
   constructor(game, rig, color, { x, z, ry = 0, height = 0.42, cycle = 0.72, cries = null, cryIcon = '🤸' }) {
