@@ -21310,6 +21310,56 @@ function buildCandyLand(game, entry) {
       color: 0x241a2e, flecks: [0xffffff, 0xffd54a], cryIcon: '🍬',
       cries: ['Liquorice, this batch — black as midnight, twice as sticky.', 'Mind your claws, puss — sugar dust gets in everything out here.', 'Same coil every time. This land always wants more rope candy.'] })); }
 
+  // `DaisyChainer` (55-npcs.js) has spread from Whisper Woods' own stump-sitter to Victorian's own
+  // bench and Sunny Shore's own dune grass over the past two rounds, leaving Candy Land, Robot City and
+  // Frosty Peak as the three worlds still without one — the Neighborhood stays the one left alone, for
+  // the reason several rounds back already flagged. Nothing about the class assumes real garden flowers
+  // either, just a lap, a chain and a set of petal colours, and a "candied flower" — a real sugar-coated
+  // cake decoration — fits this land's own sweet-shop sensibility at least as naturally as the real thing
+  // fits a dune or a green. **A girl now sits on a stool in the quiet north meadow, threading a chain of
+  // candied sugar-flowers in her lap, rose, violet, lemon and mint heads blooming one by one until the
+  // fifth sends the whole thing scattering in a puff of sugar dust.** *"Dipped in syrup first, then left
+  // to dry hard as glass — Mother's own trick, not mine."* *"Mind your claws, puss — crunch one and
+  // you'll taste it for a week."* *"Five, every time, and the chain always snaps on the last one. Too
+  // stiff to bend twice."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller or prop file: `DaisyChainer` already does the whole figure end to end — the
+  // reach-and-thread animation, the chain that gains a flower every couple of seconds and the puff of
+  // petals once it scatters, plus its own 0.3 m physics circle — exactly as it already does for the
+  // wood's stump-sitter, Victorian's bench-sitter and the shore's dune-sitter, taking only the `hues`
+  // array each of those already treats as a parameter. She sits on the same `makeIceStool()`
+  // (62-props-nature.js) the toy carver and the liquorice winder above both already use, needing no
+  // extra physics box of its own — the seated rig's own circle is the only collider either of them needs.
+  //
+  // A headless probe (a scratch script modelled on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the croquet player, the balloon twister, the cat's-cradle girl,
+  // the ducks, the baller, the squeezebox player, the toy carver and the liquorice winder above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the
+  // open ground (radius <= 88, short of the radius (92) where `candyRegion()`'s own procedural fill
+  // takes over, clear everywhere of `game.zones.blocked()`) against all 1812 of this land's own physics
+  // boxes (knee-to-head band only), all 163 physics circles and every sampled NPC position, then refined
+  // on a half-metre grid: (13.5, 83.5) came back clearest — 10.35 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 84.6 from the world's own origin, well over 140 m clear of the
+  // gingerbread cottage, the toy carver and the liquorice winder, the three nearest hand-placed
+  // landmarks. Ground is flat (y=0, no variation across a 0.6 m square there), so no terrain work was
+  // needed. Shirt colour 0x9a3a5a checked against every shirt colour already drawn in this land first —
+  // no clash.
+  //
+  // Built dead last of everything this land adds, right after the liquorice winder above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const dcx = 13.5, dcz = 83.5, dcry = atan2(-dcx, -dcz);
+    const sugarWard = makeWardrobe(r, { shirts: [0x9a3a5a], pants: [0x3a2a30, 0x2a2a2a], shoes: [0x2a2018] });
+    const sugarGirl = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: sugarWard }),
+      hat: null, apron: 0xfff3e0, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(sugarGirl.group);
+    place(game, U, makeIceStool(), dcx, dcz, dcry);
+    game.npcs.push(new DaisyChainer(game, sugarGirl, { x: dcx, z: dcz, ry: dcry, seat: 0.3,
+      hues: [0.98, 0.8, 0.14, 0.45], cryIcon: '🍬',
+      cries: ["Dipped in syrup first, then left to dry hard as glass — Mother's own trick, not mine.", "Mind your claws, puss — crunch one and you'll taste it for a week.", "Five, every time, and the chain always snaps on the last one. Too stiff to bend twice."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
