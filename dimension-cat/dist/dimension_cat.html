@@ -26893,6 +26893,71 @@ function buildRobotCity(game, entry) {
       hues: [0x8a8f94, 0x6e7278, 0x9aa0a6, 0x5a5e62], cryIcon: '🔩',
       cries: ["Four's the limit — any more and she won't even stand for a count of one.", 'Mind your claws, puss — they\'re greased, they\'ll roll clean under the nearest rig if you knock them.', "Rolls different every time it drops. Half the shift's entertainment, this is."] })); }
 
+  // Every other standing figure in this city holds something that drops, rolls or spins once and
+  // starts over (the top kid, the bearing stacker above) — nobody actually runs a calibration check,
+  // the one thing a quality-control floor would genuinely be doing between shifts. **A technician now
+  // stands on the open factory floor, holding up a steel disc balanced on a rod — spinning level and
+  // true at first, wobbling wider as it loses speed, until she reaches up and flicks it back level and
+  // fast again, and the check starts over.** *"Calibration spin. Wobbles past a count of six and the
+  // whole batch gets flagged."* *"Mind your claws, puss — static throws the reading right off."*
+  // *"Levels out the second I flick it. That's a pass, far as I'm concerned."* Saying hello to her is
+  // the usual kind of friend too.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle breathing,
+  // head-tracking, the greet circle, the occasional line — exactly as it does for the dandelion-blower
+  // and every other bubble-series stander in this file, taking only the rod and disc as a held prop in
+  // `hands[1]`, the resting hand `Charger` never swings itself, so its world position only needs
+  // reading once right after `Charger` fixes the rig. The disc's own spin, wobble and re-level flick run
+  // purely off this world's shared clock `t` in a plain `U.push`, never off `rnd()`, on a fixed 6-second
+  // cycle: five seconds of decaying spin and widening wobble, one second snapping back level and fast —
+  // the same clock-driven shape the dandelion's drifting seeds and the bubble loops in this file already
+  // use, so it costs no global draw at all. Steel grey with a red warning-light hub (`0xcfd4d8`/
+  // `0xd6332a`) reads as test equipment rather than any of this city's own stacked tops or bearings.
+  // Shirt colour 0xb03a5a checked against every shirt colour already drawn in this city above first —
+  // no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair and every vignette
+  // above had all settled) swept a 2 m grid of the open factory floor (radius 15-90, short of the
+  // radius (98) where `robotRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 1214 of this city's own physics boxes (knee-to-head band only),
+  // all 180 physics circles and every one of the 169 NPC rigs already in the scene, then refined on a
+  // half-metre grid: (85, -29.5) came back clearest — 8.87 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 90.0 from the world's own origin (the same east-yard range the
+  // bearing-stacker above already sits in at radius 89.8), 13.95 m from the nearest other NPC. Ground
+  // is flat there (ground0 = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the bearing-stacker above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const gsx = 85, gsz = -29.5, gsry = atan2(-gsx, -gsz);
+    const gsWard = makeWardrobe(r, { shirts: [0xb03a5a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const gsTech = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: gsWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(gsTech.group);
+    const gsRod = group(0.02, 0, 0.1, gsTech.hands[1]); gsRod.rotation.set(-0.25, 0, 0);
+    const gsRodM = mat(0x5a5e62, { pbr: true, metalness: 0.5, roughness: 0.4 });
+    mesh(G.cyl(0.012, 0.012, 0.45, 8), gsRodM, { y: 0.225, parent: gsRod });
+    const gsDisc = group(0, 0.46, 0, gsRod);
+    const gsDiscM = mat(0xcfd4d8, { pbr: true, metalness: 0.6, roughness: 0.25 });
+    mesh(G.cyl(0.11, 0.11, 0.016, 20), gsDiscM, { parent: gsDisc });
+    mesh(G.sphere(0.02, 8, 6), mat(0xd6332a, { roughness: 0.4, emissive: 0xd6332a, emissiveIntensity: 0.4 }), { y: 0.015, parent: gsDisc });
+    game.npcs.push(new Charger(game, gsTech, { x: gsx, z: gsz, ry: gsry, cryIcon: '📀',
+      cries: ['Calibration spin. Wobbles past a count of six and the whole batch gets flagged.', 'Mind your claws, puss — static throws the reading right off.', "Levels out the second I flick it. That's a pass, far as I'm concerned."] }));
+    const gsCyc = 6;
+    U.push((dt, t) => {
+      const k = (t % gsCyc) / gsCyc;
+      let tilt, spin;
+      if (k < 5 / gsCyc) { const p = k / (5 / gsCyc); tilt = p * 0.32; spin = 16 - p * 11; }
+      else { const p = (k - 5 / gsCyc) / (1 / gsCyc); tilt = 0.32 * (1 - p); spin = 16; }
+      gsDisc.rotation.x = sin(t * 2.3) * tilt;
+      gsDisc.rotation.z = cos(t * 1.9) * tilt;
+      gsDisc.rotation.y += spin * dt;
+      gsRod.rotation.x = -0.25 - tilt * 0.12;
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
