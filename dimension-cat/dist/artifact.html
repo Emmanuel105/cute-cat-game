@@ -16299,6 +16299,94 @@ function buildNeighborhood(game, entry) {
     });
     game.npcs.push(new Kneeler(game, blockKid, { x: kx, z: kz, ry: bkry })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) reached Sunny Shore, Frosty Peak, Whisper Woods, Robot
+  // City, Candy Land and Victorian over the last six rounds — a beachcomber's pebbles, a hiker's
+  // trail cairn, a forager's creek stones, a technician's ball bearings, a kid's gumdrops and a
+  // garden-stone stack — leaving only the Neighborhood still open to it. A first attempt this round
+  // reused `RockBalancer` itself here, on the same reasoning every other world already used, and
+  // failed: its state machine draws a fresh `rnd.range()` at every reach, every placement and every
+  // topple, every one to three seconds for as long as it runs, and once it is live for the whole
+  // 40-second `frames(2400)` postie check and the 2-second cyclist check right after it in
+  // `test/run.mjs`, those stray draws land often enough mid-window to shift the cyclist's own
+  // pedalling-phase check off true — `node test/run.mjs` failed that one check three runs running,
+  // and reverting `RockBalancer` alone (nothing else touched) made it pass clean again, so the
+  // class itself was the cause, not anything already in this street. Exactly the same shape of
+  // failure the block-stacking girl above already warns about with `RopeCoiler`: a per-`update()`
+  // `rnd()` draw interleaving with a timing-sensitive check elsewhere in the very same test run,
+  // worse here because `RockBalancer` draws far more often than `RopeCoiler` ever did.
+  //
+  // Rebuilt the same way the block-stacking kid above was: a stone-stacking girl reuses `Kneeler`
+  // for the kneel-and-pat motion (one `this.t = rnd() * 10` at construction, same one-time cost
+  // every NPC in this street already pays, and nothing drawn in its own `update()` after that), and
+  // four stones — the same squashed-sphere shape and sizing `RockBalancer` itself builds — are
+  // toggled, leaned and scattered purely off this street's own shared clock `t`, never off `rnd()`,
+  // the same trick the block tower's own five-stage schedule above already uses. No `cries` either,
+  // for the same reason the block-stacking kid above has none: it would be only one more one-time
+  // draw at construction, almost certainly harmless on its own, but this street is the one world
+  // built eagerly before every other, so there is no way to rule out every later world's own
+  // timing-sensitive check without actually running each one, and the simplest way to stay certain
+  // is to draw nothing avoidable at all. **A girl now kneels in the grass south of the wildflower
+  // patch, patting a stone onto the stack in front of her — four in all, built one at a time — until
+  // the tower leans past its own balance and every stone skitters its own way across the grass, and
+  // she starts again from bare ground.**
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, since the Neighborhood is already the world the
+  // real start screen opens straight into) swept a 2 m grid of the open grass (radius 10-78, clear
+  // everywhere of `game.zones.blocked()`) against all 343 of this street's own physics boxes, all
+  // 163 physics circles and every one of this street's own 145 NPC positions, then refined on a
+  // half-metre grid: (39.5, -62) came back clearest — 10.16 m clear of the nearest box, circle or
+  // wandering soul alike, well south-east of the wildflower patch at (60, -40), well clear of the
+  // juggler at (40, 40) and the lemonade stand at (-77.3, 1.4). Ground is flat there (`ground0` = 0,
+  // no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the block-stacking kid above and
+  // right before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and this is the first world the test
+  // suite builds, so anything built earlier here would have had its own timing-sensitive pick
+  // shifted by it.
+  { const rbx = 39.5, rbz = -62, rbry = atan2(-rbx, -rbz);
+    const kx = rbx - sin(rbry) * 0.4, kz = rbz - cos(rbry) * 0.4;
+    const rbWard = makeWardrobe(r, { shirts: [0x9a3a5a], pants: [0x2a2420, 0x30302a] });
+    const rbGirl = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: rbWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(rbGirl.group);
+    const hues = [0xaa5a3a, 0x8a4a2e, 0xc06a46, 0x6e3a22];   // warm terracotta brick, pulled loose from under next door's shed
+    const tower = group(rbx, 0, rbz, W); tower.rotation.y = rbry;
+    const n = 4, stones = [], rest = [];
+    let sy = 0;
+    for (let i = 0; i < n; i++) {
+      const rr = 0.115 - i * 0.016, flat = 0.46 + i * 0.02;
+      const s = mesh(G.sphere(rr, 9, 7), mat(hues[i % hues.length], { roughness: 0.92, flatShading: true }), { y: sy + rr * flat, ry: i * 1.3, sy: flat, shadow: 'none', parent: tower });
+      rest.push({ y: s.position.y }); sy += rr * flat * 1.85;
+      s.visible = false; stones.push(s);
+    }
+    const cyc = 15, starts = [0, 1.3, 2.6, 3.9], tipAt = 6.4, wipeAt = 7.2;
+    let shown = 0, tipped = false;
+    U.push((dt, t) => {
+      const phase = t % cyc;
+      const nShown = phase < wipeAt ? starts.filter((s) => phase >= s).length : 0;
+      for (let i = 0; i < n; i++) stones[i].visible = i < nShown;
+      if (nShown > shown) SFX.click();
+      shown = nShown;
+      if (phase >= tipAt && phase < wipeAt) {
+        if (!tipped) { SFX.thunk(); tipped = true; }
+        const u = (phase - tipAt) / (wipeAt - tipAt), k = u * u;
+        for (let i = 0; i < n; i++) {
+          const ang = i * (TAU / n) + 0.4;
+          stones[i].position.x = cos(ang) * k * (0.3 + i * 0.12);
+          stones[i].position.z = sin(ang) * k * (0.3 + i * 0.12);
+          stones[i].position.y = rest[i].y * (1 - k * 0.7);
+          stones[i].rotation.x = k * (1.6 + i * 0.3); stones[i].rotation.z = k * (1.1 + i * 0.2);
+        }
+        tower.rotation.x = u * 0.1; tower.rotation.z = u * 0.08;
+      } else {
+        tipped = false; tower.rotation.x = 0; tower.rotation.z = 0;
+        for (let i = 0; i < n; i++) { stones[i].position.x = 0; stones[i].position.z = 0; stones[i].position.y = rest[i].y; stones[i].rotation.set(0, 0, 0); }
+      }
+    });
+    game.npcs.push(new Kneeler(game, rbGirl, { x: kx, z: kz, ry: rbry })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
