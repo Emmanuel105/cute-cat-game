@@ -47725,6 +47725,50 @@ function buildForest(game, entry) {
       hues: [0x5a3a28, 0xd8cfa0], cryIcon: '🌀',
       cries: ["Carved it from a scrap of walnut — the band's a strip of birch bark, peeled thin and dried flat.", 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over into the moss.'] })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) has so far reached Sunny Shore, where it reads as a
+  // beachcomber stacking smooth pebbles, and Frosty Peak, where the same build-wobble-topple-restart
+  // shape became a hiker's trail cairn. This wood already has its potter digging clay straight out of
+  // the streambank, so the same bank gives this wood's own version of the controller its stones too —
+  // a forager stacking smooth, moss-streaked creek rocks rather than beach pebbles or mountain granite.
+  // **A forager now stands on the open forest floor, reaching down for a stone and setting it on the
+  // stack at their feet — four in all — then stands back as it leans further off true the longer it
+  // holds, until it overbalances and every stone scatters into the leaf litter, and they start again
+  // from bare ground.** *"Smooth and round, every one — the creek does all the work, I just have to
+  // find them."* *"Mind your claws, puss — four stones is already pushing my luck."* *"Knock it or
+  // don't, it's coming down again inside the hour regardless."* Saying hello to them is the usual kind
+  // of friend too.
+  //
+  // No new controller: `RockBalancer` already does the whole figure end to end, taking only the
+  // `hues` array (mossy creek-stone greens and browns here, rather than the beach's sandy greys or the
+  // mountain's bluer granite) that build already treats as a parameter. Shirt colour 0x3a8a9a checked
+  // against every shirt colour already drawn in this wood first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+  // fox, hare, frog, dragonfly and every busker, vendor, the potter, the vine-rope twister and the
+  // walnut-top kid above had all settled, then 1200 more sampling every physics circle's own world
+  // position every 10th frame) swept a 2 m grid of the open forest floor (radius 8-54, short of the
+  // radius (58) where `forestRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 491 of this wood's own physics boxes (knee-to-head band only),
+  // all 172 physics circles and every sampled circle position: (36, -6) came back clearest — 5.58 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 36.5 from the world's own
+  // origin, 6.32 m from the yo-yoer and 8.25 m from the juggler, the nearest hand-placed landmarks on
+  // this side of the wood. Ground varies 3.63 cm across a 0.6 m square there — flat enough, no terrain
+  // work needed beyond `RockBalancer`'s own `ground0()` call.
+  //
+  // Built dead last of everything this wood adds, right after the walnut-top kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const rbx = 36, rbz = -6, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0x3a8a9a], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const rbPerson = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: r.chance(0.2), wardrobe: rbWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(rbPerson.group);
+    game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry,
+      hues: [0x6a7a5a, 0x5a6a48, 0x7c8a68, 0x4a5a3e], cryIcon: '🪨',
+      cries: ["Smooth and round, every one — the creek does all the work, I just have to find them.", 'Mind your claws, puss — four stones is already pushing my luck.', "Knock it or don't, it's coming down again inside the hour regardless."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
