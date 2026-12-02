@@ -21598,6 +21598,53 @@ function buildCandyLand(game, entry) {
       hues: [0xd62839, 0xf7f3ec], cryIcon: '🌀',
       cries: ['Four seconds spinning, same as her sister before her, then she keels every time.', "Mind your claws, puss — she spins faster than she looks.", 'Carved her round the back, striped her like a peppermint after — seemed only right, in a land like this.'] })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) has reached Sunny Shore (a beachcomber's pebbles),
+  // Frosty Peak (a hiker's trail cairn), Whisper Woods (a forager's creek stones) and Robot City (an
+  // off-shift technician's ball bearings) by now, leaving only the Neighborhood, Candy Land and
+  // Victorian still open to it. This land's own sugar supply gives the build-wobble-topple-restart
+  // shape its sweetest reason yet: a kid stacking gumdrops on the open ground, same as the bearings
+  // were stacked bolts and the top above is a candy-striped toy rather than a carved one. **A kid now
+  // stands on the open ground north-west of the candy-top boy above, reaching down for a gumdrop and
+  // setting it on the stack at their feet — four in all — then stands back as it leans further off
+  // true the longer it holds, until it overbalances and every gumdrop rolls its own way across the
+  // grass, and they start again from bare ground.** *"Four's my record — any taller and they squash
+  // each other flat before I even let go."* *"Mind your claws, puss — lick one and you're stuck
+  // finishing the whole stack yourself."* *"Rolls different every time it drops. Half the fun is
+  // chasing them down again."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller or prop: `RockBalancer` already does the whole figure end to end — the
+  // reach-place-sway-scatter cycle, the four-piece stack built as squashed spheres and its own 0.3 m
+  // physics circle — exactly as it already does for the beach's beachcomber, the mountain's hiker, the
+  // wood's forager and the city's technician, taking only the `hues` array each of those already
+  // treats as a parameter. A bright gumdrop assortment (`0xe03a4a`/`0xff9a3a`/`0xffe14a`/`0x4ac96a`)
+  // reads as candy rather than any of the other four worlds' own stones or bearings. Shirt colour
+  // 0x5a9a3a checked against every shirt colour already drawn in this land above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the liquorice winder, the
+  // sugar-flower girl and the candy-top boy above had all settled, then 1200 more sampling every
+  // physics circle's own world position every 10th frame) swept a 2 m grid of the open ground (radius
+  // 10-80, short of the radius (92) where `candyRegion()`'s own procedural fill takes over, clear
+  // everywhere of `game.zones.blocked()`) against all 1812 of this land's own physics boxes (knee-to-
+  // head band only), all 165 physics circles and every sampled circle or NPC position, then refined on
+  // a half-metre grid: (-43, -64.5) came back clearest — 9.93 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 77.5 from the world's own origin. Ground is flat there (`ground0` =
+  // 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the candy-top boy above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const gdx = -43, gdz = -64.5, gdry = atan2(-gdx, -gdz);
+    const gdWard = makeWardrobe(r, { shirts: [0x5a9a3a], pants: [0x2a2a30, 0x3a3a3a] });
+    const gdKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: gdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(gdKid.group);
+    game.npcs.push(new RockBalancer(game, gdKid, { x: gdx, z: gdz, ry: gdry,
+      hues: [0xe03a4a, 0xff9a3a, 0xffe14a, 0x4ac96a], cryIcon: '🍬',
+      cries: ["Four's my record — any taller and they squash each other flat before I even let go.", 'Mind your claws, puss — lick one and you\'re stuck finishing the whole stack yourself.', 'Rolls different every time it drops. Half the fun is chasing them down again.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
