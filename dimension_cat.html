@@ -36825,6 +36825,54 @@ function buildBeach(game, entry) {
       woods: [0x9a9488, 0x8a8478, 0x7a7468],
       cries: ['Half of this washed up already bent into shape — the sea does most of the work.', 'Mind your paws, puss — shavings get everywhere out here too.', 'Birds, mostly. Driftwood only wants to be a bird or a boat.'] })); }
 
+  // `DaisyChainer` (55-npcs.js) had only ever sat in Whisper Woods, and, as of last round, on
+  // Victorian's own green — the chain of coloured flower heads it threads is tied to no particular
+  // setting, just a lap, a chain and a set of petal colours, and a dune has real flowers growing in its
+  // own grass too: sea pinks, sea lavender and beach primrose all thread onto a chain the same way any
+  // woodland or garden flower does. **A girl now sits on a low stool in the dune grass south-west of the
+  // ice-cream vendor, threading a fresh chain of sea-pink, sea-lavender and beach-primrose heads in her
+  // lap, scattering in a puff of petals once the fifth one goes on and starting fresh.** *"Every colour
+  // grows wild right here — Mother only ever let me pick them for a chain."* *"Mind your claws, puss —
+  // there's plenty more in the grass behind you."* *"Five, every time, and it always slips loose on the
+  // last one. The wind off the dunes, probably."* Saying hello to her makes her the usual kind of
+  // friend too.
+  //
+  // No new controller or prop file: `DaisyChainer` already does the whole figure end to end — the
+  // reach-and-thread animation, the chain that gains a flower every couple of seconds and the puff of
+  // petals once it scatters, plus its own 0.3 m physics circle — exactly as it already does in the
+  // other two worlds, taking only the `hues` array it already exposed as a parameter. She sits on the
+  // same `makeIceStool()` (62-props-nature.js) the angler and the driftwood carver above already use on
+  // this same beach, needing no physics box of its own — the seated rig's own circle is the only
+  // collider it needs.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 2400 simulated frames so every crab,
+  // gull, turtle, sunbather and busker had all settled, then 600 more sampling every NPC's and the
+  // squirrel's own position every 6th frame) swept a 2 m grid of the dune grass (radius <= 50, short of
+  // the radius (58) where `beachRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all of this coast's own physics boxes (knee-to-head band only), all
+  // its physics circles and every sampled position, then refined on a half-metre grid: (-41, -5) came
+  // back clearest — 6.8 m clear of the nearest box, circle or wandering soul alike, sitting inside the
+  // same dune grass patch (`makeGrass()`, centred (-26, 0), radius 22) the coconut vendor already works
+  // in, well clear of her, the hot dog cart and every dune palm. Ground varies under 2 cm across a
+  // 0.6 m square there — flat enough to need no terrain work beyond `placeT`'s own `ground0()` call.
+  // Shirt colour 0xd87a9e checked against every shirt colour already drawn on this coast first — no
+  // clash.
+  //
+  // Built dead last of everything this coast adds, right after the driftwood carver above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const dfx = -41, dfz = -5, dfry = atan2(-dfx, -dfz); game.zones.addCircle(dfx, dfz, 1.4);
+    const seaPinkWard = makeWardrobe(r, { shirts: [0xd87a9e], pants: [0x6a8a6a], shoes: [0xefe7d8] });
+    const flowerGirl = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seaPinkWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(flowerGirl.group);
+    placeT(game, U, makeIceStool(), dfx, dfz, dfry);
+    game.npcs.push(new DaisyChainer(game, flowerGirl, { x: dfx, z: dfz, ry: dfry, seat: 0.3,
+      hues: [0.92, 0.78, 0.13, 0.97],
+      cries: ['Every colour grows wild right here — Mother only ever let me pick them for a chain.', "Mind your claws, puss — there's plenty more in the grass behind you.", 'Five, every time, and it always slips loose on the last one. The wind off the dunes, probably.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
