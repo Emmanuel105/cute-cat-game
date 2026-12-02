@@ -1131,3 +1131,30 @@ function makeAcornStash() {
   }
   return g;
 }
+/** A chrysalis hanging by a silk thread from a planted twig: a ribbed, tapered casing swaying gently
+ *  on the world clock, with an occasional sharper twitch thrown in. `g.userData.update` (driven by
+ *  `place`/`placeT`) only ever rotates `hang`, the pivot sitting at the thread's own attachment point
+ *  on the twig's tip — the twig itself (`twigPivot`, planted and leaning once at construction) never
+ *  moves, same as `makeLampBasket()`'s swinging flower basket keeps its iron bracket fixed and only
+ *  swings the basket below it. Costs no `rnd()` or seeded `r()` draw at all: the twitch timing comes
+ *  from the world clock `t` alone (`t % 6.2`), so it can go in any build order without nudging a later
+ *  random pick. */
+function makeChrysalis(hue = 0x7a8f4a) {
+  const g = new THREE.Group();
+  const bark = mat(0x4a3a28, { roughness: 0.95 });
+  const twigPivot = group(0, 0, 0, g); twigPivot.rotation.x = -0.35; twigPivot.rotation.z = 0.18;
+  mesh(G.cyl(0.009, 0.017, 0.4, 6), bark, { y: 0.2, parent: twigPivot });
+  const hang = group(0, 0.4, 0, twigPivot);
+  noInk(mesh(G.cyl(0.003, 0.003, 0.07, 4), mat(0xe8e2c8, { roughness: 0.6 }), { y: -0.035, shadow: 'none', parent: hang }));
+  const shell = mat(hue, { roughness: 0.55 });
+  const casing = group(0, -0.07, 0, hang);
+  mesh(G.sphere(0.045, 10, 8), shell, { y: -0.02, sy: 1.5, shadow: 'cast', parent: casing });
+  for (let i = 0; i < 4; i++) mesh(G.torus(0.028 + i * 0.004, 0.006, 4, 10), shell, { y: -0.01 - i * 0.022, rx: PI / 2, shadow: 'none', parent: casing });
+  noInk(mesh(G.cyl(0.006, 0.006, 0.02, 4), mat(0xe8e2c8, { roughness: 0.6 }), { y: 0.02, shadow: 'none', parent: casing }));
+  g.userData.update = (dt, t) => {
+    const cyc = t % 6.2, twitch = cyc < 0.3 ? sin(cyc / 0.3 * PI) * 0.1 : 0;
+    hang.rotation.z = sin(t * 0.8 + g.position.x) * 0.03 + twitch;
+    hang.rotation.x = sin(t * 0.55 + g.position.z) * 0.02;
+  };
+  return g;
+}

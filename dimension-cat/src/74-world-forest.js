@@ -5425,6 +5425,51 @@ function buildForest(game, entry) {
       hues: [0x6a7a5a, 0x5a6a48, 0x7c8a68, 0x4a5a3e], cryIcon: '🪨',
       cries: ["Smooth and round, every one — the creek does all the work, I just have to find them.", 'Mind your claws, puss — four stones is already pushing my luck.', "Knock it or don't, it's coming down again inside the hour regardless."] })); }
 
+  // nothing in this whole wood — nothing in the whole game, in fact — had ever been a chrysalis, even
+  // with a caterpillar already perched on its own leaf well south across the floor and every other
+  // insect long since covered. **A boy now kneels in the leaf litter south-east of the creek-forager
+  // above, watching a chrysalis hang from a low planted twig** — swaying gently, giving an occasional
+  // sharper twitch, never actually changing. *"Three days now. Still just hangs there — well, not like
+  // that."* *"Mind your claws, puss — knock the twig and that's the whole wait wasted."* *"Any day now.
+  // That's what I keep telling myself."* Saying hello to him is the usual kind of friend too.
+  //
+  // New `makeChrysalis()` (62-props-nature.js, right after the acorn stash): a small leaning twig,
+  // planted once at construction and never touched again, with a silk-thread pivot — `hang` — sitting
+  // at the twig's own tip and carrying the ribbed casing below it. `g.userData.update` only ever
+  // rotates `hang`, the same "swing the hanging part, leave the fixed bracket alone" trick
+  // `makeLampBasket()`'s flower basket already uses; the sway and its occasional twitch both run off
+  // the world clock `t` alone (`t % 6.2` for the twitch), so nothing here draws from either the shared
+  // `rnd()` or this wood's own seeded `r()` — the exact caution round 1536's Neighborhood write-up
+  // raised about `RockBalancer`'s own per-frame draws, taken to heart from the start here rather than
+  // discovered the hard way a second time. The boy himself is a plain `Kneeler` (55-npcs.js), the same
+  // controller every other kneeling child in this file already uses; its own one-time `rnd()` draw at
+  // construction is the ordinary cost every NPC in this build already pays, nothing drawn in its own
+  // `update()` after that.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+  // fox, hare, frog, dragonfly and every busker, vendor, the potter, the vine-rope twister, the
+  // walnut-top kid and the creek-forager above had all settled) swept a 2 m grid of the open forest
+  // floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own procedural fill takes
+  // over, clear everywhere of `game.zones.blocked()`) against all 470 of this wood's own physics boxes
+  // (knee-to-head band only), all 173 physics circles and all 187 NPC rigs already in the scene, then
+  // refined on a half-metre grid: (35, -27) came back clearest — 5.91 m clear of the nearest box,
+  // circle or wandering soul alike, 21.0 m from the creek-forager and 32.6 m from the caterpillar, the
+  // two nearest things this wood already has that touch the same insect corner. Ground varies 2.2 cm
+  // across a 0.6 m square there — flat enough, no terrain work needed.
+  //
+  // Built dead last of everything this wood adds, right after the creek-forager above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const lx = 35, lz = -27, lry = 1.2, off = 1.3, kx = lx + off * sin(lry), kz = lz + off * cos(lry);
+    placeT(game, U, makeChrysalis(0x7a8f4a), lx, lz, 0);
+    const watcherWard = makeWardrobe(r, { shirts: [0x5a7a3a, 0x8a6a3a, 0x4a6a8a] });
+    const watcher = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: watcherWard }), backpack: null });
+    W.add(watcher.group);
+    game.npcs.push(new Kneeler(game, watcher, { x: kx, z: kz, ry: atan2(lx - kx, lz - kz),
+      cries: ['Three days now. Still just hangs there — well, not like that.', 'Mind your claws, puss — knock the twig and that\'s the whole wait wasted.', 'Any day now. That\'s what I keep telling myself.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
