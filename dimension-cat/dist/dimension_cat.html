@@ -41708,6 +41708,60 @@ function buildSnowVillage(game, entry) {
       color: 0xd9d4c0, flecks: [0xffffff, 0xd9d4c0], cryIcon: '🧗',
       cries: ['Checked every metre of it this morning. Still checking it now.', "Mind your tail, puss — a kinked line's worse than none at all, up here.", "Same rope, every climb. I've never once trusted a new one on the first trip up."] })); }
 
+  // `DaisyChainer` (55-npcs.js) has now spread to all six of the other worlds — Whisper Woods' own
+  // stump-sitter, Victorian's bench-sitter, Sunny Shore's dune-sitter, Candy Land's stool-sitter and
+  // Robot City's drum-sitter — leaving Frosty Peak as the one world still without one (the Neighborhood
+  // stays the one left alone, for the reason flagged in earlier rounds). Real flowers growing in open
+  // snow would ring false the way it never does on a beach or a factory floor, so rather than reskin
+  // fresh blooms this round reaches for the one version of the prop that actually fits a mountain in
+  // midwinter: flowers pressed flat last summer and carried up for the season, the way a dried flower
+  // really does keep its colour (if not its scent) long after the plant itself is gone. **A girl now
+  // sits on a stump out on the open snowfield, threading a chain of pressed alpine flowers in her lap —
+  // gentian blue, alpenrose pink, arnica yellow and aster violet — scattering in a puff of dried petals
+  // once the fifth one goes on, before a fresh twist starts.** *"Pressed flat in Gran's hymnal all
+  // winter — the colour still held, mostly."* *"Mind your claws, puss — picked every one myself, down in
+  // the valley, before the first snow."* *"Five, every time, and it always lets go on the last one.
+  // Should press a spare."* Saying hello to her makes her the usual kind of friend too, Frosty Peak's
+  // own count rising by one.
+  //
+  // No new controller or prop file: `DaisyChainer` already does the whole figure end to end — the
+  // reach-and-thread animation, the chain that gains a flower every couple of seconds and the puff of
+  // petals once it scatters, plus its own 0.3 m physics circle — exactly as it already does for the
+  // wood's stump-sitter, Victorian's bench-sitter, the shore's dune-sitter, Candy Land's stool-sitter
+  // and Robot City's drum-sitter, taking only the `hues` array each of those already treats as a
+  // parameter. She sits on the identical `makeStump()` (62-props-nature.js) the carver and the climbing
+  // guide above already use on this mountain, a third reuse, with the same 1.0x0.75x1.0 `boxT` collider
+  // those two stumps already need.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player and the
+  // climbing guide above had all settled, then 1200 more sampling every NPC's own position every 10th
+  // frame) swept a 2 m grid of the open snowfield (radius 10-54, short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`, and at
+  // least 8 m clear of the fire, the carver, the squeezebox player and the climbing guide by name)
+  // against all 763 of this mountain's own physics boxes (knee-to-head band only), all 178 physics
+  // circles and every sampled NPC position, then refined on a half-metre grid: (44, -12.5) came back
+  // clearest — 5.67 m clear of the nearest box, circle or wandering soul alike, at radius 45.7 from the
+  // world's own origin, well south of the squeezebox player (44, 8) and clear of every other hand-placed
+  // landmark on this mountain. Ground varies under 0.03 m across a 0.6 m square there — flat enough to
+  // need no terrain work beyond `placeT`'s own `ground0()` call. Shirt colour 0x7a5a8a checked against
+  // every shirt colour already drawn on this mountain first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the climbing guide above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const dcx = 44, dcz = -12.5, dcry = atan2(0 - dcx, 0 - dcz);
+    placeT(game, U, makeStump(r), dcx, dcz, r() * TAU); boxT(game, dcx, dcz, 1.0, 0.75, 1.0, { cam: false });
+    const pressedWard = makeWardrobe(r, { shirts: [0x7a5a8a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const pressedGirl = makeHuman({ ...randomPerson(r, { female: true, child: r.chance(0.5), elder: false, wardrobe: pressedWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(pressedGirl.group);
+    game.npcs.push(new DaisyChainer(game, pressedGirl, { x: dcx, z: dcz, ry: dcry, seat: 0.72, side: 1,
+      hues: [0.6, 0.95, 0.13, 0.75], cryIcon: '🌸',
+      cries: ['Pressed flat in Gran\'s hymnal all winter — the colour still held, mostly.', 'Mind your claws, puss — picked every one myself, down in the valley, before the first snow.', 'Five, every time, and it always lets go on the last one. Should press a spare.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
