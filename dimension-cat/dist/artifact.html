@@ -26360,6 +26360,63 @@ function buildRobotCity(game, entry) {
       stripes: [0x7a4a6a, 0x4a6a7a, 0x6a5a3a],
       cries: ["Shift's not over till the whistle. Nobody said my hands have to be idle till then.", 'Mind your claws, puss — wool, not a toy.', "Same scarf, every break. I'll finish it eventually."] })); }
 
+  // `DaisyChainer` (55-npcs.js) has now spread to five of the seven worlds — Whisper Woods (its own
+  // original home), Victorian's bench, Sunny Shore's dune grass and Candy Land's north meadow — leaving
+  // Robot City and Frosty Peak as the two still without one. The class makes no claim about where its
+  // chain comes from, just a lap, a chain and a set of petal colours, and this city already has a yard
+  // scrappy enough at its own edges — cracked concrete, weeds nobody's paid to pull — that a technician
+  // on break picking real wildflowers out of a gap in the paving is at least as believable as the
+  // wood's or the green's own version, maybe more so for being a small act of defiance against the
+  // machinery all around her. **An off-shift technician now sits on a fifth upturned drum, picking
+  // wildflowers out of a crack in the concrete and threading them into a chain across her lap — yellow,
+  // teal, pink and violet heads blooming one by one until the fifth sends the whole thing scattering in
+  // a puff of petals.** *"Grow right up through the crack, every spring. Nobody waters them, nobody
+  // mows them either."* *"Mind your claws, puss — picked these fair and square, and I'm not starting
+  // the chain over for you."* *"Five on the chain, same as always, and it always lets go on the last
+  // one. I should tie it off tighter one of these days."* Saying hello to her makes her the usual kind
+  // of friend too.
+  //
+  // No new controller or prop file: `DaisyChainer` already does the whole figure end to end — the
+  // reach-and-thread animation, the chain that gains a flower every couple of seconds and the puff of
+  // petals once it scatters, plus its own 0.3 m physics circle — exactly as it already does for the
+  // wood's stump-sitter, Victorian's bench-sitter, the shore's dune-sitter and Candy Land's stool-sitter,
+  // taking only the `hues` array each of those already treats as a parameter. She sits on the same
+  // upturned-drum seat (two cylinders plus a lid, 0.76x0.72x0.76 physics box) the reader's, the
+  // machinist's, the cable coiler's and the knitter's drums above already build — a fifth reuse in this
+  // one city.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair, the coolant tech, the
+  // reader, the squeezebox player, the machinist, the cable coiler and the knitter above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the
+  // open factory floor (radius 15-85, short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over, clear everywhere of `game.zones.blocked()`) against all 1213 of this city's own
+  // physics boxes (knee-to-head band only), all 177 physics circles and every sampled NPC position, then
+  // refined on a half-metre grid: (-49, -52.5) came back clearest — 8.57 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 71.8 from the world's own origin, well clear of the
+  // squeezebox player (-23, -40.5), the machinist (-12.5, -76), the coiler (62, -34) and the knitter
+  // (-63, -8.5), the four nearest hand-placed landmarks. Ground is flat there (ground0 = 0, no variation
+  // across a 0.6 m square), so no terrain work was needed. Shirt colour 0x5a3a6a checked against every
+  // shirt colour already drawn in this city first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the knitter above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const wfx = -49, wfz = -52.5, wfry = atan2(-wfx, -wfz);
+    const drumM5 = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), drumM5, { x: wfx, y: 0.36, z: wfz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: wfx, y: 0.72, z: wfz, parent: W });
+    P.addBox(wfx, 0.36, wfz, 0.76, 0.72, 0.76, { cam: false });
+    const wildWard = makeWardrobe(r, { shirts: [0x5a3a6a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const wildTech = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.4), wardrobe: wildWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(wildTech.group);
+    game.npcs.push(new DaisyChainer(game, wildTech, { x: wfx, z: wfz, ry: wfry, seat: 0.72,
+      hues: [0.08, 0.55, 0.9, 0.65], cryIcon: '🌼',
+      cries: ["Grow right up through the crack, every spring. Nobody waters them, nobody mows them either.", "Mind your claws, puss — picked these fair and square, and I'm not starting the chain over for you.", "Five on the chain, same as always, and it always lets go on the last one. I should tie it off tighter one of these days."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
