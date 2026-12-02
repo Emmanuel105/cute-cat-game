@@ -22796,6 +22796,56 @@ function buildVictorian(game, entry) {
       hues: [0x3a2418, 0xc9a227], cryIcon: '🌀',
       cries: ['Four seconds, same as always, then she topples.', "Mind your claws, puss — she spins faster than she looks.", 'Won her off a boy down Gatling Street, fair and square, in a game of marbles.'] })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) had reached Sunny Shore, Frosty Peak, Whisper Woods,
+  // Robot City and Candy Land by last round, leaving only the Neighborhood and Victorian still
+  // open to it. This town's own gravel garden paths are forever shedding a loose stone at the
+  // edging, and that is reason enough for a child to be stacking them rather than kicking them
+  // back into place. **A boy now stands on the far north-east corner of the open green, reaching
+  // down for a stone pulled loose from the path edging and setting it on the stack at his feet —
+  // four in all — then stands back as it leans further off true the longer it holds, until it
+  // overbalances and every stone scatters its own way across the grass, and he starts again from
+  // bare ground.** *"Four's my limit — Tommy swears he's done five, but I've never once seen him
+  // manage it."* *"Mind your claws, puss — knock it and I'm starting from scratch."* *"Pulled every
+  // one loose from the path edging. Don't go telling the gardener."* Saying hello to him makes him
+  // the usual kind of friend too.
+  //
+  // No new controller or prop: `RockBalancer` already does the whole figure end to end — the
+  // reach-place-sway-scatter cycle, the four-piece stack built as squashed spheres and its own
+  // 0.3 m physics circle — taking only the `hues` array every other reuse already treats as a
+  // parameter. Warm brick-dust and sandstone tones (`0x8a7a6a`/`0x766a5a`/`0x9a8a78`/`0x5e5448`)
+  // read as garden stone rather than any of the other five worlds' own beach pebbles, trail
+  // granite, creek stones, ball bearings or gumdrops. Shirt colour 0x8a4a6a checked against every
+  // shirt colour already drawn in this town first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-hub')` waited out for real against
+  // `game.worldIndex`, then 3600 simulated frames so every stroller, the lamplighter, the bobby,
+  // the carriage, the cyclist, the croquet player, the daisy-chain girl, the chalk artist and the
+  // top-spinning boy above had all settled, then 1200 more sampling every NPC's own position every
+  // 10th frame) swept a 2 m grid of the open green (radius 8-86, short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 564 of this town's own physics boxes (knee-to-head band only), all 192 physics
+  // circles and every sampled NPC position, then refined on a half-metre grid: (54.5, 66.5) came
+  // back clearest — 12.0 m clear of the nearest box, circle or wandering soul alike, at radius 86.0
+  // from the world's own origin, 12.3 m from the kite flyer, the nearest hand-placed landmark on
+  // this stretch of green, and well clear of the quoits pitch and the croquet lawn on the far side
+  // of town. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no
+  // terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the top-spinning
+  // boy above and right before `spawnBySquirrel()`'s own squirrel, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  { const rbx = 54.5, rbz = 66.5, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0x8a4a6a], pants: [0x3a3327, 0x2a2420] });
+    const rbBoy = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: rbWard }),
+      hat: 'flatcap', hatColor: 0x2a2a2a, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(rbBoy.group);
+    game.npcs.push(new RockBalancer(game, rbBoy, { x: rbx, z: rbz, ry: rbry,
+      hues: [0x8a7a6a, 0x766a5a, 0x9a8a78, 0x5e5448], cryIcon: '🪨',
+      cries: ["Four's my limit — Tommy swears he's done five, but I've never once seen him manage it.", "Mind your claws, puss — knock it and I'm starting from scratch.", "Pulled every one loose from the path edging. Don't go telling the gardener."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
