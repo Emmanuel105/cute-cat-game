@@ -42118,6 +42118,55 @@ function buildSnowVillage(game, entry) {
       hues: [0.6, 0.95, 0.13, 0.75], cryIcon: '🌸',
       cries: ['Pressed flat in Gran\'s hymnal all winter — the colour still held, mostly.', 'Mind your claws, puss — picked every one myself, down in the valley, before the first snow.', 'Five, every time, and it always lets go on the last one. Should press a spare.'] })); }
 
+  // `TopSpinner` (55-npcs.js, round 1524) has now reached Candy Land, Victorian, Robot City and Sunny
+  // Shore, leaving Frosty Peak and Whisper Woods the only two of the seven still open. This mountain
+  // already leans on pine for its own stump-sitters and the carver's offcuts, and a milk pail is as
+  // ordinary a thing to find hammered flat on a dairy mountain as a bolt is on a factory floor, so the
+  // top here gets whittled from a scrap of pine and banded in a strip of tin rather than reusing candy
+  // stripes, varnish, gunmetal or driftwood. **A kid now stands on the open snowfield, flinging a
+  // pine top down to spin at their feet — fast and steady at first, leaning into a wider wobble as it
+  // loses speed, until it keels over into the snow and they start the whole thing over.** *"Whittled
+  // it from a scrap of pine, banded it with a strip of tin off an old milk pail."* *"Mind your claws,
+  // puss — she spins faster than she looks."* *"Four seconds, same as every time, then she keels right
+  // over into the snow."* Saying hello to them is the usual kind of friend too, Frosty Peak's own
+  // count rising by one.
+  //
+  // No new controller or prop: `TopSpinner` already does the whole figure end to end — the overhand
+  // wind-up, the top itself (three stacked `G.cyl` meshes, the same tapered-body/crown-band/steel-peg
+  // build the other four worlds' tops already use) and its own 0.35 m physics circle — taking only the
+  // `hues` array that build already treats as a parameter. Honeyed pine with a dull tin band
+  // (0xb8864a/0xaab0b8) reads as a whittled mountain toy rather than any of the other four worlds' own
+  // tops, so no two worlds' tops look alike. Shirt colour 0xd9732a checked against every shirt colour
+  // already drawn on this mountain first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the climbing
+  // guide and the pressed-flower girl above had all settled, then 1200 more sampling every NPC's own
+  // position every 10th frame) swept a 2 m grid of the open snowfield (radius 10-54, short of the
+  // radius (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 764 of this mountain's own physics boxes (knee-to-head band
+  // only), all 179 physics circles and every sampled NPC position, then refined on a half-metre and a
+  // one-metre grid alike: (19, -29) came back clearest both times — 6.1 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 34.7 from the world's own origin, 6.5 m clear of the
+  // knitter at (16.5, -23), the nearest hand-placed landmark, and 9 m clear of the organ grinder at
+  // (28, -30). Tighter than most of this series' own spots, but still clear on every side. Ground
+  // varies under 0.15 m across a 0.6 m square there, flat enough to need no terrain work beyond
+  // `placeT`'s own `ground0()` call.
+  //
+  // Built dead last of everything this mountain adds, right after the pressed-flower girl above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const ftsx = 19, ftsz = -29, ftsry = atan2(-ftsx, -ftsz);
+    const ftopWard = makeWardrobe(r, { shirts: [0xd9732a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const ftopKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: ftopWard }),
+      hat: 'beanie', hatColor: 0x5a4a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(ftopKid.group);
+    game.npcs.push(new TopSpinner(game, ftopKid, { x: ftsx, z: ftsz, ry: ftsry,
+      hues: [0xb8864a, 0xaab0b8], cryIcon: '🌀',
+      cries: ['Whittled it from a scrap of pine, banded it with a strip of tin off an old milk pail.', 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over into the snow.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
