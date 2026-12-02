@@ -26709,6 +26709,55 @@ function buildRobotCity(game, entry) {
       hues: [0x4a4a52, 0xe8b23a], cryIcon: '🌀',
       cries: ["Dad turned it on the lathe out of an old bolt. Still got the thread marks on it.", 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over.'] })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) has so far reached Sunny Shore, where it reads as a
+  // beachcomber stacking smooth pebbles, Frosty Peak, where the same build-wobble-topple-restart
+  // shape became a hiker's trail cairn, and Whisper Woods, where it became a forager's creek-stone
+  // stack — leaving the Neighborhood, Candy Land, Robot City and Victorian all still open to it. This
+  // city's own scrapyard gives the stones a natural stand-in: ball bearings, pulled from the bin and
+  // stacked by hand on a break, same as the bolt-turned top above is a scrap-metal toy rather than a
+  // candy-striped one. **An off-shift technician now stands on the open factory floor, reaching down
+  // for a greased steel bearing and setting it on the stack at their feet — four in all — then stands
+  // back as it leans further off true the longer it holds, until it overbalances and every bearing
+  // rolls its own way across the concrete, and they start again from bare ground.** *"Four's the
+  // limit — any more and she won't even stand for a count of one."* *"Mind your claws, puss — they're
+  // greased, they'll roll clean under the nearest rig if you knock them."* *"Rolls different every
+  // time it drops. Half the shift's entertainment, this is."* Saying hello to them is the usual kind
+  // of friend too.
+  //
+  // No new controller or prop: `RockBalancer` already does the whole figure end to end — the
+  // reach-place-sway-scatter cycle, the four-piece stack built as squashed spheres and its own 0.3 m
+  // physics circle — exactly as it already does for the beach's beachcomber, the mountain's hiker and
+  // the wood's forager, taking only the `hues` array each of those already treats as a parameter.
+  // Gunmetal and steel greys (`0x8a8f94`/`0x6e7278`/`0x9aa0a6`/`0x5a5e62`) read as greased ball
+  // bearings rather than any of the other three worlds' own stones. Shirt colour 0x7a8a3a checked
+  // against every shirt colour already drawn in this city above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair and every vignette
+  // above had all settled, then 1200 more sampling every physics circle's own world position every
+  // 10th frame) swept a 2 m grid of the open factory floor (radius 15-90, short of the radius (98)
+  // where `robotRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1214 of this city's own physics boxes (knee-to-head band only), all 179 physics
+  // circles and every sampled circle position, then refined on a half-metre grid: (24, -86.5) came
+  // back clearest — 9.07 m clear of the nearest box, circle or wandering soul alike, at radius 89.8
+  // from the world's own origin, 18.06 m from the nearest hand-placed landmark on this side of the
+  // plaza. Ground is flat there (ground0 = 0, no variation across a 0.6 m square), so no terrain work
+  // was needed beyond `RockBalancer`'s own `ground0()` call.
+  //
+  // Built dead last of everything this city adds, right after the scrap-metal top kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const rbx = 24, rbz = -86.5, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0x7a8a3a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const rbPerson = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: r.chance(0.2), wardrobe: rbWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(rbPerson.group);
+    game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry,
+      hues: [0x8a8f94, 0x6e7278, 0x9aa0a6, 0x5a5e62], cryIcon: '🔩',
+      cries: ["Four's the limit — any more and she won't even stand for a count of one.", 'Mind your claws, puss — they\'re greased, they\'ll roll clean under the nearest rig if you knock them.', "Rolls different every time it drops. Half the shift's entertainment, this is."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
