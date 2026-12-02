@@ -4749,6 +4749,56 @@ function buildBeach(game, entry) {
       hues: [0.92, 0.78, 0.13, 0.97],
       cries: ['Every colour grows wild right here — Mother only ever let me pick them for a chain.', "Mind your claws, puss — there's plenty more in the grass behind you.", 'Five, every time, and it always slips loose on the last one. The wind off the dunes, probably.'] })); }
 
+  // `TopSpinner` (55-npcs.js, round 1524) has now reached Candy Land, Victorian and Robot City;
+  // round 1526's own closing note left Sunny Shore and Frosty Peak still open to it, Whisper Woods
+  // besides. A spinning top is as much a beach-holiday toy as a kite or a pail and spade, and this
+  // coast already leans on driftwood for the carver above, so the top itself gets whittled from the
+  // same washed-up wood banded in a scrap of sea glass rather than reused candy stripes, varnish or
+  // gunmetal. **A kid now stands on the open dune sand north of the ring portal, flinging a
+  // driftwood top down to spin at their feet — fast and steady at first, leaning into a wider wobble
+  // as it loses speed, until it keels over into the sand and they start the whole thing over.**
+  // *"Carved it from a scrap of driftwood — the band's an old bit of sea glass, sanded smooth."*
+  // *"Mind your claws, puss — she spins faster than she looks."* *"Four seconds, same as every
+  // time, then she keels right over into the sand."* Saying hello to them is the usual kind of
+  // friend too.
+  //
+  // No new controller or prop: `TopSpinner` already does the whole figure end to end — the overhand
+  // wind-up, the top itself (three stacked `G.cyl` meshes, the same tapered-body/crown-band/steel-peg
+  // build the other three worlds' tops already use) and its own 0.35 m physics circle — taking only
+  // the `hues` array that build already treats as a parameter. Bleached driftwood with a sea-glass
+  // band (0xcfc2a0/0x3aa89a) reads as a beachcombed toy rather than any of the other three worlds'
+  // own tops, so no two worlds' tops look alike. Shirt colour 0xffa726 checked against every shirt
+  // colour already drawn on this coast above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee
+  // pair, the accordion player, the driftwood carver and the flower-chain girl above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of
+  // the dry dune sand (radius <= 55, short of the radius (58) where `beachRegion()`'s own procedural
+  // fill takes over, clear everywhere of `game.zones.blocked()`) against all 226 of this coast's own
+  // physics boxes (knee-to-head band only), all 175 physics circles and every sampled NPC position,
+  // then refined on a half-metre grid: (-54.5, -2.5) came back clearest — 6.26 m clear of the
+  // nearest box, circle or wandering soul alike, at radius 54.6 from the world's own origin, well
+  // clear of the time-door portal (-48, 0), the hoop kid's own baller (-54, 11.5) and the chestnut
+  // vendor (-54, -9.3), the three nearest hand-placed landmarks on this stretch of dune, and outside
+  // every one of this coast's own `makeGrass()` patches (centred (-26, 0), (-14, 30) and (-40, -30)).
+  // Ground varies under 2 cm across a 0.6 m square there — flat dune sand, no terrain work needed
+  // beyond `TopSpinner`'s own `ground0()` call.
+  //
+  // Built dead last of everything this coast adds, right after the flower-chain girl above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const stsx = -54.5, stsz = -2.5, stsry = atan2(-stsx, -stsz);
+    const stopWard = makeWardrobe(r, { shirts: [0xffa726], pants: [0x2a2a30, 0x3a3a3a] });
+    const stopKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: stopWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(stopKid.group);
+    game.npcs.push(new TopSpinner(game, stopKid, { x: stsx, z: stsz, ry: stsry,
+      hues: [0xcfc2a0, 0x3aa89a], cryIcon: '🌀',
+      cries: ['Carved it from a scrap of driftwood — the band\'s an old bit of sea glass, sanded smooth.', 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over into the sand.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
