@@ -42286,6 +42286,50 @@ function buildSnowVillage(game, entry) {
       hues: [0xb8864a, 0xaab0b8], cryIcon: '🌀',
       cries: ['Whittled it from a scrap of pine, banded it with a strip of tin off an old milk pail.', 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over into the snow.'] })); }
 
+  // `RockBalancer` (55-npcs.js, round 1530) has so far only reached Sunny Shore, where it reads as a
+  // beachcomber stacking smooth pebbles for the pure fun of the thing. A mountain gives the same
+  // build-wobble-topple-restart shape an entirely different reason to exist: a trail cairn, stacked
+  // and knocked down and stacked again by someone who actually needs the mountain marked, not just
+  // mucking about on a dune. Reusing the controller as-is — only the stone hues (cooler, bluer
+  // granite greys rather than the beach's warmer sandy ones) and the dialogue change. **A hiker now
+  // stands on the open snowfield, reaching down for a stone and setting it on the cairn at their
+  // feet — four in all — then stands back as it leans further off true the longer it holds, until it
+  // overbalances and every stone scatters into the snow, and they start again from bare ground.**
+  // *"Every cairn's a promise to the next one coming down — lose the trail in a whiteout and you'll
+  // be glad of every stone."* *"Mind your claws, puss — four stones is enough to catch the eye
+  // without blocking the path."* *"Wind takes it apart by morning most days. I build it fresh every
+  // time I'm up this way."* Saying hello to them is the usual kind of friend too, Frosty Peak's own
+  // count rising by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the
+  // climbing guide, the pressed-flower girl and the pine-top kid above had all settled) swept a 2 m
+  // grid of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 764 of this
+  // mountain's own physics boxes (knee-to-head band only), all 180 physics circles and every NPC's
+  // own position, then refined on a half-metre grid: (52, -7.5) came back clearest — 6.28 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 52.5 from the world's own origin, 7 m
+  // from the nearest wandering hare, 9.43 m from the pressed-flower girl at (44, -12.5) and 13.65 m
+  // from the coffee stirrer at (54, 6), the nearest hand-placed landmarks on this side of the
+  // mountain. Ground varies 4 cm across a 0.6 m square there — flat enough for a stacked tower to
+  // read level, no terrain work needed beyond `RockBalancer`'s own `ground0()` call. Shirt colour
+  // 0xb06a3a checked against every shirt colour already drawn on this mountain above first — no
+  // clash.
+  //
+  // Built dead last of everything this mountain adds, right after the pine-top kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const rbx = 52, rbz = -7.5, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0xb06a3a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const rbPerson = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: r.chance(0.3), wardrobe: rbWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(rbPerson.group);
+    game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry,
+      hues: [0x8a8f96, 0x6e7680, 0x9aa4ac, 0x5a6670], cryIcon: '🪨',
+      cries: ["Every cairn's a promise to the next one coming down — lose the trail in a whiteout and you'll be glad of every stone.", "Mind your claws, puss — four stones is enough to catch the eye without blocking the path.", "Wind takes it apart by morning most days. I build it fresh every time I'm up this way."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
