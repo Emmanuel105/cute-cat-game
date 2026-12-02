@@ -46740,6 +46740,56 @@ function buildForest(game, entry) {
     game.npcs.push(new MarshmallowToaster(game, toaster, { x: lx, z: lz, ry: atan2(fx - lx, fz - lz), seat: 0.3,
       cries: ["Careful, this one's about to catch.", 'Best seat in the wood, right here.', "Golden brown, not black — that's the trick."] })); }
 
+  // `RopeCoiler` (55-npcs.js, round 385-ish) had spread from Sunny Shore's net-mender to Robot
+  // City's cable winder, Candy Land's liquorice winder, Frosty Peak's climbing guide and Victorian's
+  // bargeman over rounds 1511-1514, leaving only Whisper Woods and the Neighborhood without one —
+  // and this wood already has the obvious material for it: the vine ring toss (round ~1983-ish) and
+  // the tug-of-war (round ~2268-ish) both run on lengths of twisted vine, and nobody had ever been
+  // shown making more of it. **A vine-rope twister now sits on a stump in a quiet clearing east of
+  // the glade, coiling a fresh length of twisted vine in her lap — green bark-fibre in place of tan
+  // rope, steel cable or tarred mooring line, a scatter of leaf flecks in place of frayed fibre or
+  // sparking copper when the coil drops away full and starts again.** *"Same vine, twisted tighter —
+  // the tug-of-war's own line wears thin faster than you'd think."* *"Mind your claws, puss —
+  // fresh-cut vine bites harder than it looks."* *"Every ring those two toss, every rope those two
+  // haul — comes off my lap first."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller or prop file: `RopeCoiler` already does the whole figure end to end — the
+  // reach-and-loop animation, the coil that gains a ring every couple of seconds and the puff of
+  // flecks when it drops away full, plus its own 0.3 m physics circle — exactly as it already does
+  // for the beach's net-mender, the factory's cable winder, the candy field's liquorice winder, the
+  // mountain's climbing guide and the canal's bargeman. She sits on the same `makeStump()`
+  // (62-props-nature.js) this wood's own woodcutter, picnicker and whittler already use, with the
+  // same 1.0x0.75x1.0 `boxT` collider those stumps already need.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, dragonfly and every busker, vendor and the campfire's own toaster above
+  // had all settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m
+  // grid of the open forest floor (radius 8-54, short of the radius (58) where `forestRegion()`'s
+  // own procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 469 of
+  // this wood's own physics boxes (knee-to-head band only), all 170 physics circles and every
+  // sampled NPC position, then refined on a half-metre grid: (46.5, 22) came back clearest — 6.38 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 51.4 from the world's own
+  // origin, well east of the herbalist's cauldron (40, -32), the squeezebox player (-31, 42) and the
+  // campfire (-28.5, 5) above, and clear of every other hand-placed landmark in this wood. Ground
+  // varies under 1 cm across a 0.6 m square there — flat enough to need no terrain work beyond
+  // `placeT`'s own `ground0()` call. Shirt colour 0x6a4a2e and vine colour 0x5a7a3a both checked
+  // against every shirt and `RopeCoiler` colour already used in this game first — no clash.
+  //
+  // Built dead last of everything this wood adds, right after the campfire's own toaster above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const vrx = 46.5, vrz = 22, vrry = atan2(0 - vrx, 0 - vrz);
+    placeT(game, U, makeStump(r), vrx, vrz, r() * TAU); boxT(game, vrx, vrz, 1.0, 0.75, 1.0, { cam: false });
+    const vineRopeWard = makeWardrobe(r, { shirts: [0x6a4a2e], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const vineRoper = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.35), wardrobe: vineRopeWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(vineRoper.group);
+    game.npcs.push(new RopeCoiler(game, vineRoper, { x: vrx, z: vrz, ry: vrry, seat: 0.72, side: -1,
+      color: 0x5a7a3a, flecks: [0x8aae4a, 0xc9e088], cryIcon: '🌿',
+      cries: ["Same vine, twisted tighter — the tug-of-war's own line wears thin faster than you'd think.", "Mind your claws, puss — fresh-cut vine bites harder than it looks.", 'Every ring those two toss, every rope those two haul — comes off my lap first.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
