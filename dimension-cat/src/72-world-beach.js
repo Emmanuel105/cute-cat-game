@@ -4799,6 +4799,55 @@ function buildBeach(game, entry) {
       hues: [0xcfc2a0, 0x3aa89a], cryIcon: '🌀',
       cries: ['Carved it from a scrap of driftwood — the band\'s an old bit of sea glass, sanded smooth.', 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over into the sand.'] })); }
 
+  // A new controller, `RockBalancer` (55-npcs.js) — the same build-wobble-topple-restart shape
+  // `TopSpinner` already uses, but growing one discrete stone at a time rather than spinning
+  // continuously, and scattering outward on the topple rather than keeling over as one piece. Beach
+  // stone-stacking (smooth pebbles balanced into a precarious tower, left to fall and rebuilt) is
+  // the obvious thing this coast was missing: every other standing figure here throws, blows, skips
+  // or sells something, and nobody had ever just stacked rocks. **A beachcomber now stands on the
+  // open dune sand, reaching down for a stone and setting it on the tower at their feet — four in
+  // all, each placement a pause and a reach — then stands back as the tower leans further off true
+  // the longer it holds, until it finally overbalances and every stone drops its own way into the
+  // sand, and they start again from bare ground.** *"Four's my limit — any more and she won't even
+  // stand for a count of one."* *"Mind your claws, puss — she's balanced on nothing but patience."*
+  // *"Falls different every time. That's half the reason I keep at it."* Saying hello to them is
+  // the usual kind of friend too.
+  //
+  // Each stone is a flat-shaded, squashed sphere (`G.sphere` scaled on Y, a touch smaller and a
+  // touch flatter than the one below it) in one of four greys, stacked inside a single pivot group
+  // (`this.tower`) parented straight to `game.world` the same way `TopSpinner`'s own top is, so the
+  // sway during the "balanced" wait and the scatter during the topple can both just rotate or move
+  // that one group's children without touching the rig. Shirt colour 0x8a7a3a (a dull ochre) checked
+  // against every shirt colour already drawn on this coast above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee
+  // pair, the accordion player, the driftwood carver, the flower-chain girl and the driftwood-top
+  // kid above had all settled, then 1200 more sampling every NPC's own rig position every frame)
+  // swept a 2 m grid of the open dune sand (radius 3-55, clear everywhere of `game.zones.blocked()`)
+  // against all 122 of this coast's own knee-to-head physics boxes, all 176 physics circles and
+  // every sampled NPC position, then refined on a half-metre grid: (-52, -16.5) came back clearest —
+  // 5.88 m clear of the nearest box, circle or wandering soul alike, 16.98 m from the time-door
+  // portal (-48, 0), 28.07 m from the hoop kid's own baller (-54, 11.5), 7.47 m from the chestnut
+  // vendor (-54, -9.3) and 14.22 m from the driftwood-top kid (-54.5, -2.5) above, the four nearest
+  // hand-placed landmarks on this stretch of dune. Ground varies 4.6 cm across a 0.6 m square there
+  // — flat enough for a stacked tower to read as level, no terrain work needed beyond
+  // `RockBalancer`'s own `ground0()` call.
+  //
+  // Built dead last of everything this coast adds, right after the driftwood-top kid above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const rbx = -52, rbz = -16.5, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0x8a7a3a], pants: [0x4a4a3a, 0x3a3a3a], shoes: [0x5a4030, 0x3a2a1e] });
+    const rbPerson = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: r.chance(0.3), wardrobe: rbWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(rbPerson.group);
+    game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry,
+      hues: [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cryIcon: '🪨',
+      cries: ["Four's my limit — any more and she won't even stand for a count of one.", "Mind your claws, puss — she's balanced on nothing but patience.", 'Falls different every time. That\'s half the reason I keep at it.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

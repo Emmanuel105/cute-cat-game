@@ -1600,6 +1600,76 @@ class TopSpinner {
   }
 }
 
+// ---------------------------------------------------------------- rock balancer: reaches down and stacks a rounded stone on the tower one at a time, pausing between each; once every stone (fixed at four) is up it stands back, the tower leaning a little further off true with every second it holds, until it finally overbalances and every stone drops away its own way, then rebuilds from bare ground — same build-wobble-topple-restart shape as `TopSpinner`, but the growth happens one discrete placement at a time rather than a continuous spin, and the topple scatters rather than keeling over as one piece
+class RockBalancer {
+  constructor(game, rig, { x, z, ry = 0, hues = [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cries = null, cryIcon = '🪨' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    this.base = game.physics.ground0(x, z);
+    rig.group.position.set(x, this.base, z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.tx = x + this.fx * 0.5; this.tz = z + this.fz * 0.5;
+    this.tower = group(this.tx, this.base, this.tz, game.world);
+    this.n = 4; this.stones = []; this.rest = [];
+    let y = 0;
+    for (let i = 0; i < this.n; i++) {
+      const rr = 0.115 - i * 0.016, flat = 0.46 + i * 0.02;
+      const s = mesh(G.sphere(rr, 9, 7), mat(hues[i % hues.length], { roughness: 0.92, flatShading: true }), { y: y + rr * flat, ry: rnd() * TAU, sy: flat, parent: this.tower });
+      this.rest.push({ y: s.position.y }); y += rr * flat * 1.85;
+      s.visible = false; this.stones.push(s);
+    }
+    this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.3);
+    this.balancedDur = 0; this.topDirs = null; this.toppleT = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1];
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'waiting') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.25, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.08, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      if (this.stateT <= 0) { this.state = 'reaching'; this.stateT = 0.55; }
+    } else if (this.state === 'reaching') {
+      this.stateT -= dt; const u = 1 - max(0, this.stateT) / 0.55;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.5 + u * 0.4, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.2, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.7 + u * 0.6, 9, dt); }
+      if (this.stateT <= 0) {
+        SFX.click(); this.stones[this.built].visible = true; this.built++;
+        if (this.built >= this.n) { this.state = 'balanced'; this.balancedDur = rnd.range(1.8, 2.8); this.stateT = this.balancedDur; }
+        else { this.state = 'waiting'; this.stateT = rnd.range(0.45, 0.8); }
+      }
+    } else if (this.state === 'balanced') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      const lean = (1 - max(0, this.stateT) / this.balancedDur) * 0.15;   // the sway widens the longer the tower holds
+      this.tower.rotation.x = sin(this.t * 1.6) * lean; this.tower.rotation.z = cos(this.t * 1.3) * lean;
+      if (this.stateT <= 0) {
+        SFX.thunk();
+        this.topDirs = this.stones.map(() => ({ a: rnd() * TAU, spin: rnd.range(-6, 6) }));
+        this.toppleT = 0; this.state = 'toppling';
+      }
+    } else if (this.state === 'toppling') {
+      this.toppleT += dt; const dur = 0.7, u = min(1, this.toppleT / dur);
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, u < 0.3 ? -1.7 : -0.25, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.2, 9, dt); }
+      for (let i = 0; i < this.n; i++) {
+        const s = this.stones[i], d = this.topDirs[i], k = u * u;
+        s.position.x = sin(d.a) * k * (0.3 + i * 0.12);
+        s.position.z = cos(d.a) * k * (0.3 + i * 0.12);
+        s.position.y = this.rest[i].y * (1 - k * 0.7);
+        s.rotation.x = k * d.spin; s.rotation.z = k * d.spin * 0.7;
+      }
+      if (u >= 1) {
+        for (const s of this.stones) s.visible = false;
+        this.tower.rotation.set(0, 0, 0);
+        this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(1.3, 2.1);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- pogo hopper: stands put over a spring-loaded stick, the whole rig arcing up and down with a brief crouch at the bottom of each bounce, same shape as `Bouncer`'s own trampoline arc but grounded — no separate prop to share, the pole is parented straight to the body and hops with it
 class PogoHopper {
   constructor(game, rig, color, { x, z, ry = 0, height = 0.42, cycle = 0.72, cries = null, cryIcon = '🤸' }) {
