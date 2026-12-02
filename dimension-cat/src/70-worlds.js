@@ -16760,6 +16760,53 @@ function buildRobotCity(game, entry) {
       hues: [0.08, 0.55, 0.9, 0.65], cryIcon: '🌼',
       cries: ["Grow right up through the crack, every spring. Nobody waters them, nobody mows them either.", "Mind your claws, puss — picked these fair and square, and I'm not starting the chain over for you.", "Five on the chain, same as always, and it always lets go on the last one. I should tie it off tighter one of these days."] })); }
 
+  // `TopSpinner` (55-npcs.js, round 1524) has now reached Candy Land and Victorian; round 1525's own
+  // closing note left Sunny Shore, Frosty Peak, Whisper Woods and Robot City all still open to it.
+  // This city already has a kid flinging a yo-yo and another rolling a hoop above, so a third kid
+  // with a third wind-up toy fits right alongside them, and this city's own scrapyard gives a reason
+  // for the toy itself to look different from the candy-striped and varnished versions: a top turned
+  // from an oversized bolt somebody's dad brought home from the floor. **A kid now stands on the open
+  // factory floor, flinging a scrap-metal top down to spin at their feet — fast and steady at first,
+  // leaning into a wider wobble as it loses speed, until it keels over and they start the whole thing
+  // over.** *"Dad turned it on the lathe out of an old bolt. Still got the thread marks on it."*
+  // *"Mind your claws, puss — she spins faster than she looks."* *"Four seconds, same as every time,
+  // then she keels right over."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller or prop: `TopSpinner` already does the whole figure end to end — the overhand
+  // wind-up, the top itself (three stacked `G.cyl` meshes, the same tapered-body/crown-band/steel-peg
+  // build Candy Land's and Victorian's own tops above already use) and its own 0.35 m physics circle
+  // — exactly as it already does there, taking only the `hues` array that build already treats as a
+  // parameter. Gunmetal grey with a brass band (`0x4a4a52`/`0xe8b23a`) reads as a turned scrap bolt
+  // rather than either of the other two worlds' tops, so no two worlds' tops look alike. Shirt colour
+  // 0x2a8a6a checked against every shirt colour already drawn in this city above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair, the yo-yo kid, the
+  // hoop kid, the marble kid and every vignette above had all settled, then 1200 more sampling every
+  // NPC's own position every 10th frame) swept a 2 m grid of the open factory floor (radius 10-85,
+  // short of the radius (98) where `robotRegion()`'s own procedural fill takes over, clear everywhere
+  // of `game.zones.blocked()`) against all 1218 of this city's own physics boxes (knee-to-head band
+  // only), all 178 physics circles and every sampled NPC position, then refined on a half-metre grid:
+  // (30.5, 66.5) came back clearest — 8.21 m clear of the nearest box, circle or wandering soul alike,
+  // at radius 73.2 from the world's own origin, well clear of the wildflower girl (-49, -52.5), the
+  // knitter (-63, -8.5) and the cable coiler (62, -34), the three nearest hand-placed landmarks on this
+  // side of the plaza. Ground is flat there (ground0 = 0, no variation across a 0.6 m square), so no
+  // terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the wildflower girl above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const rtsx = 30.5, rtsz = 66.5, rtsry = atan2(-rtsx, -rtsz);
+    const rtopWard = makeWardrobe(r, { shirts: [0x2a8a6a], pants: [0x2a2a30, 0x3a3a3a] });
+    const rtopKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: rtopWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rtopKid.group);
+    game.npcs.push(new TopSpinner(game, rtopKid, { x: rtsx, z: rtsz, ry: rtsry,
+      hues: [0x4a4a52, 0xe8b23a], cryIcon: '🌀',
+      cries: ["Dad turned it on the lathe out of an old bolt. Still got the thread marks on it.", 'Mind your claws, puss — she spins faster than she looks.', 'Four seconds, same as every time, then she keels right over.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
