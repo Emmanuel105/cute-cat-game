@@ -16483,6 +16483,50 @@ function buildRobotCity(game, entry) {
       color: 0x6a6a72, flecks: [0x6a6a72, 0xd98a3a], cryIcon: '🔌',
       cries: ["Every metre of it's been cut and spliced at least twice. Still holds.", 'Mind your tail, puss — this stuff kinks worse than it looks.', "One more coil and that's the last of today's scrap. Maybe."] })); }
 
+  // `Knitter` (55-npcs.js, rounds 1471 and 1476) had already reached the Neighborhood, Candy Land
+  // and Victorian among the first four worlds, plus Sunny Shore, Frosty Peak and Whisper Woods —
+  // six of the seven. Robot City, with its reader, machinist and off-shift cable winder all seated
+  // on the same upturned drum, was the one place left without someone doing something quieter with
+  // her hands on a break. An off-shift worker now sits on a fourth of those drums, needles clicking,
+  // a scarf growing between them, cast off for a fresh colour once it's long enough.
+  //
+  // No new controller or prop: `Knitter` already builds its own needles and growing scarf exactly as
+  // it does in the other six worlds, and the drum is the same two-cylinder-plus-lid mesh and
+  // 0.76x0.72x0.76 physics box the reader's, the machinist's and the coiler's drums above already
+  // build — a fourth reuse in this one city.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, every seated pair, the coolant tech,
+  // the maintenance reader, the squeezebox player, the machinist and the cable coiler above had all
+  // settled, then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of
+  // the open factory floor (radius 15-85, short of the radius (98) where `robotRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 1212 of this
+  // city's own physics boxes (knee-to-head band only), all 176 physics circles and every sampled
+  // NPC position, then refined on a half-metre grid: (-63, -8.5) came back clearest — 8.31 m clear
+  // of the nearest box, circle or wandering soul alike, at radius 63.6 from the world's own origin,
+  // well clear of the reader (-54, 30), the squeezebox player (-23, -40.5), the machinist (-12.5,
+  // -76) and the coiler (62, -34). Ground is flat there (ground0 = 0, no variation across a 0.6 m
+  // square), so no terrain work was needed. Shirt colours 0x7a4a6a and 0x4a6a7a both checked against
+  // every shirt colour already drawn in this city first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the cable coiler above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const rkx = -63, rkz = -8.5, rkry = atan2(-rkx, -rkz);
+    const drumM4 = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), drumM4, { x: rkx, y: 0.36, z: rkz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: rkx, y: 0.72, z: rkz, parent: W });
+    P.addBox(rkx, 0.36, rkz, 0.76, 0.72, 0.76, { cam: false });
+    const robotKnitWard = makeWardrobe(r, { shirts: [0x7a4a6a, 0x4a6a7a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const robotKnitter = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.4), wardrobe: robotKnitWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(robotKnitter.group);
+    game.npcs.push(new Knitter(game, robotKnitter, { x: rkx, z: rkz, ry: rkry, seat: 0.72,
+      stripes: [0x7a4a6a, 0x4a6a7a, 0x6a5a3a],
+      cries: ["Shift's not over till the whistle. Nobody said my hands have to be idle till then.", 'Mind your claws, puss — wool, not a toy.', "Same scarf, every break. I'll finish it eventually."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
