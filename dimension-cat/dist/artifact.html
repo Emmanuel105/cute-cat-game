@@ -16111,6 +16111,82 @@ function buildNeighborhood(game, entry) {
     W.add(neighSqueezer.group);
     game.npcs.push(new Accordion(game, neighSqueezer, { x: nqx, z: nqz, ry: nqry, color: 0x2a5a8a, keyColor: 0xf0ece0 })); }
 
+  // Round 1522's own log entry reused `Kneeler`'s patting motion for a wholly new vignette in
+  // Victorian — chalk strokes toggled on a fixed schedule timed off the shared world clock `t` rather
+  // than any `rnd()`/`r()` draw, so the cycle can never shift a later pick — and found no obvious next
+  // world for chalk specifically, since the only other town with much pavement already had its own
+  // hopscotch girl. A stacking game needs no pavement at all, just a patch of lawn, and the
+  // wildflower-and-grass patch at (60, -40) — seeded by the very first `makeFlowers`/`makeGrass` calls
+  // this world ever made — has sat empty of anyone since round 70's own gardener planted a different
+  // patch entirely, in the south-west corner. **A boy now kneels in the grass there, stacking five
+  // wooden blocks one on top of the other — red, yellow, blue, green, then violet — until the tower
+  // leans past its own balance and topples, before he starts again from the bottom.**
+  //
+  // No new controller: `Kneeler` already reads as patting a block into place, exactly as it already
+  // does for the hopscotch girl's chalk. The five blocks (plain `G.box` cubes, one colour each) and
+  // the tower's own lean are toggled and tweened purely off this world's shared clock `t` — five build
+  // stages, a lean into the topple, then a longer gap before the next tower starts — the same trick
+  // the chalk artist's own five-stage schedule already uses, so nothing about the cycle can ever shift
+  // a later `rnd()` or `r()` pick. `SFX.click()` marks each block going on and `SFX.poof()` the
+  // topple; neither function draws from any PRNG, so calling them off the clock is exactly as safe as
+  // calling neither.
+  //
+  // He gets no spoken lines, for the same reason the carver and the squeezer above went without:
+  // `Kneeler`'s own constructor draws from the shared global `rnd()` sequence unconditionally
+  // (`this.t`), same as every NPC in this file, but giving him `cries` would draw a second time
+  // (`this.cryT = rnd.range(4, 9)`), and the Neighborhood is the one world built eagerly at module
+  // load, before any other, so that second draw shifts every global `rnd()` pick made by every world
+  // built afterward in the test's own fixed travel order — the same failure round 1509's own squeezer
+  // hit first. A first attempt at this round's own vignette reused `RopeCoiler` instead (a man coiling
+  // a garden hose at this same spot) and it failed the very same "two neighbours chat" check even with
+  // `cries` already left out: that class draws `rnd.range(1.8, 2.8)` fresh on every single loop of its
+  // own coil, roughly once every two seconds for the whole run, not once at construction like
+  // `Kneeler`'s single `this.t` — on its own, already enough to desync the chat. Reverted and rebuilt
+  // around `Kneeler` instead, which draws nothing at all once built.
+  //
+  // A headless probe (a scratch script modelled on the same stub-three harness `test/run.mjs` itself
+  // uses: `elements.get('enter').listeners.click[0]()`, since the Neighborhood is already the world
+  // the real start screen opens straight into, then 1800 simulated frames so every stroller, the
+  // cyclist, the woodcutter, the organ grinder, the magician, the fiddler, the mime, the knitter, the
+  // chili cook, the carver and the squeezer above had all settled, then 1200 more sampling every NPC's
+  // own position every 10th frame) swept a 2 m grid of the open ground (radius 10-78, well inside
+  // `P.setLimit(95)`'s own walkable edge, clear everywhere of `game.zones.blocked()`) against all 317
+  // of this street's own physics boxes (knee-to-head band only), all 162 physics circles, every one of
+  // this street's own `game.zones` rectangles and every sampled NPC position, then refined on a
+  // half-metre grid: (60, -38.5) came back clearest — 9.7 m clear of the nearest box, circle, zone
+  // rectangle or wandering soul alike, at radius 71.3 from the middle, sitting just inside the
+  // wildflower-and-grass patch centred (60, -40) at radius 14. Ground is flat there (`ground0` = 0, no
+  // variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the squeezer above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and this is the first world the test suite builds, so
+  // anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const bkx = 60, bkz = -38.5, bkry = atan2(-bkx, -bkz);
+    const kx = bkx - sin(bkry) * 0.4, kz = bkz - cos(bkry) * 0.4;
+    const blockWard = makeWardrobe(r, { shirts: [0x2e86de], pants: [0x8a5a3a, 0x6a4a2a], shoes: [0x2a2018] });
+    const blockKid = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: blockWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(blockKid.group);
+    const blockColors = [0xd64545, 0xe8c445, 0x4576d6, 0x45b06a, 0x8a52c8];
+    const blockGroup = group(bkx, 0, bkz, W); blockGroup.rotation.y = bkry;
+    const blocks = blockColors.map((c, i) => mesh(G.box(0.16, 0.16, 0.16), mat(c, { roughness: 0.85 }), { y: 0.08 + i * 0.165, shadow: 'none', parent: blockGroup }));
+    for (const b of blocks) b.visible = false;
+    const cyc = 16, starts = [0, 1.6, 3.2, 4.8, 6.4], tipAt = 8.5, wipeAt = 9.3;
+    let shown = 0, tipped = false;
+    U.push((dt, t) => {
+      const phase = t % cyc;
+      const n = phase < wipeAt ? starts.filter((s) => phase >= s).length : 0;
+      for (let i = 0; i < blocks.length; i++) blocks[i].visible = i < n;
+      if (n > shown) SFX.click();
+      shown = n;
+      const lean = (phase >= tipAt && phase < wipeAt) ? (phase - tipAt) / (wipeAt - tipAt) : 0;
+      blockGroup.rotation.z = lean * 1.2;
+      if (lean > 0.05 && !tipped) { SFX.poof(); tipped = true; }
+      if (phase < tipAt) tipped = false;
+    });
+    game.npcs.push(new Kneeler(game, blockKid, { x: kx, z: kz, ry: bkry })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
