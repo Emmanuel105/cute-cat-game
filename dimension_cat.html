@@ -32060,6 +32060,58 @@ function buildVictorian(game, entry) {
       color: 0x2a2a28, flecks: [0x2a2a28, 0x8a8a82], cryIcon: '⚓',
       cries: ["Every line on this barge gets checked before it's coiled — slack rope sinks more cargo than rough water ever has.", "Mind your tail, puss — tarred rope leaves a mark that doesn't wash out.", "Same mooring, every evening. The canal's never once let a barge drift off on me."] })); }
 
+  // Whisper Woods' own stump-sitter has threaded a daisy chain since well before this past week's
+  // `RopeCoiler` series even started (`DaisyChainer`, 55-npcs.js) — one hand reaching down for a fresh
+  // daisy every couple of seconds, threading it onto the chain held in the other, until the fifth one
+  // sends the whole thing scattering in a puff of petals to start over. Nothing about the class ever
+  // assumed woodland flowers in particular, just a lap, a chain and a set of petal colours, and
+  // Victorian daisy chains are, if anything, the more traditional image of the two. This town has a
+  // flower girl, eleven lamp baskets and a flower stall already, but nobody had ever been caught
+  // actually making one. **A girl now sits on a bench on the quiet green far south of the canal,
+  // threading a fresh daisy chain in her lap, pink, lavender, peach and pale-yellow heads blooming one
+  // by one until the fifth sends the whole thing scattering in a puff.** *"Every one from the border
+  // past the fence — Mother will notice, but not till teatime."* *"Mind your claws, puss — pick your
+  // own if you like, there's plenty left."* *"Five, every time, and the chain always slips loose on the
+  // last one. Must be bad luck."* Saying hello to her makes her the usual kind of friend too, Victorian's
+  // own count rising by one.
+  //
+  // No new controller or prop file: `DaisyChainer` already does the whole figure end to end — the
+  // reach-and-thread animation, the chain that gains a flower every couple of seconds and the puff of
+  // petals once it scatters, plus its own 0.3 m physics circle — exactly as it already does for the
+  // wood's own stump-sitter. `makeBench()` (60-props.js) is the identical bench the knitter, the
+  // watchman and the reader already sit on elsewhere on this same green, with the same `P.addBox` size
+  // every bench here already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // urchin, both race pairs, the croquet player, the balloon twister, the cat's-cradle girl, the jacks
+  // boy, the squeezebox busker and the bargeman above had all settled, then 1200 more sampling every
+  // NPC's own position every 10th frame) swept a 2 m grid of the quiet green south of the canal (z 30
+  // to 82, radius <= 83, short of the radius (88) where `victorianRegion()`'s own procedural fill takes
+  // over, clear everywhere of `game.zones.blocked()`, and at least 8 m clear of the knitter, the
+  // bargeman, the jacks boy, the squeezebox busker, the flower girl and the skater by name) against all
+  // 563 of this town's own physics boxes (knee-to-head band only), all 189 physics circles and every
+  // sampled NPC position, then refined on a half-metre grid: (-35, 75) came back clearest — 10.0 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 82.8 from the world's own
+  // origin, well past the quoits pitch at (22, 78) and clear of every other hand-placed landmark on
+  // this green. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain
+  // work was needed. Shirt colour 0x7a9a6a checked against every shirt colour already drawn in this
+  // town first — no clash.
+  //
+  // Built dead last of everything this town adds, right after the bargeman above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const dcx = -35, dcz = 75, dcry = 0;
+    const daisyWard = makeWardrobe(r, { shirts: [0x7a9a6a], pants: [0x3a3327], shoes: [0x2a2018] });
+    const daisyGirl = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: daisyWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(daisyGirl.group);
+    place(game, U, makeBench(), dcx, dcz, dcry); P.addBox(dcx, 0.4, dcz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new DaisyChainer(game, daisyGirl, { x: dcx, z: dcz, ry: dcry, seat: 0.48,
+      hues: [0.95, 0.75, 0.08, 0.13],
+      cries: ["Every one from the border past the fence — Mother will notice, but not till teatime.", "Mind your claws, puss — pick your own if you like, there's plenty left.", "Five, every time, and the chain always slips loose on the last one. Must be bad luck."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
