@@ -802,6 +802,48 @@ function makeGumballMachine(r) {
   return g;
 }
 /**
+ * A saltwater-taffy puller: a candy-pink cabinet, a fixed hook on its left post and a motor-driven
+ * crank arm on its right, a thick pastel strand looped between the two. The crank just spins in a full
+ * circle on the world clock `t` — no scripted back-and-forth — so the loop stretches taut once a
+ * revolution as the crank hook swings its farthest from the fixed one, then slackens into a fold as it
+ * swings back close, the real machine's own pull-and-fold for free. `g.userData.update` turns the crank
+ * and rebuilds the strand's own aim and length every frame from the two hook positions, both fixed in
+ * this group's own local space — never off the shared `rnd()` or a world's own seeded `r()`, the same
+ * caution every clock-driven prop in this file already takes.
+ */
+function makeTaffyMachine() {
+  const g = new THREE.Group();
+  const cab = mat(0xe879b0, { roughness: 0.55 });
+  const deck = mat(0x8a94a0, { metalness: 0.5, roughness: 0.4 });
+  const steel = mat(0x5a6470, { metalness: 0.6, roughness: 0.35 });
+  const hookM = mat(0xc9ced4, { metalness: 0.65, roughness: 0.3 });
+  const taffyM = mat(0xffd9ec, { roughness: 0.5 });
+  mesh(G.box(0.7, 0.82, 0.34), cab, { y: 0.41, shadow: 'both', parent: g });
+  mesh(G.box(0.76, 0.08, 0.4), deck, { y: 0.86, shadow: 'both', parent: g });
+
+  const hy = 0.98, hx0 = -0.26, hz0 = 0, cx = 0.26, cz = 0, r = 0.16;
+  mesh(G.cyl(0.03, 0.03, 0.2, 8), steel, { x: hx0, y: hy - 0.1, parent: g });                                  // fixed post, left
+  mesh(G.torus(0.05, 0.016, 6, 12), hookM, { x: hx0, y: hy, rx: PI / 2, shadow: 'none', parent: g });          // its hook
+  mesh(G.cyl(0.03, 0.03, 0.2, 8), steel, { x: cx, y: hy - 0.1, parent: g });                                   // motor post, right
+  mesh(G.cyl(0.08, 0.08, 0.08, 10), steel, { x: cx, y: hy, rz: PI / 2, shadow: 'none', parent: g });           // motor housing
+
+  const arm = group(cx, hy, cz, g);
+  mesh(G.box(r + 0.03, 0.03, 0.03), steel, { x: r / 2, parent: arm });
+  mesh(G.torus(0.045, 0.014, 6, 12), hookM, { x: r, rx: PI / 2, shadow: 'none', parent: arm });                // the crank's own hook
+
+  const strandG = group(0, 0, 0, g);
+  const strand = mesh(G.cyl(0.045, 0.045, 1, 10), taffyM, { rx: PI / 2, shadow: 'cast', parent: strandG });
+  g.userData.update = (dt, t) => {
+    const a = t * 2.1;
+    arm.rotation.y = a;
+    const tx = cx + cos(a) * r, tz = cz + sin(a) * r;
+    strandG.position.set((tx + hx0) / 2, hy, (tz + hz0) / 2);
+    strandG.lookAt(hx0, hy, hz0);
+    strand.scale.y = max(Math.hypot(tx - hx0, tz - hz0), 0.05);
+  };
+  return g;
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.

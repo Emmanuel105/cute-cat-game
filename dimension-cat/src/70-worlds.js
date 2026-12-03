@@ -11838,6 +11838,57 @@ function buildCandyLand(game, entry) {
       hues: [0xe03a4a, 0xff9a3a, 0xffe14a, 0x4ac96a], cryIcon: '🍬',
       cries: ["Four's my record — any taller and they squash each other flat before I even let go.", 'Mind your claws, puss — lick one and you\'re stuck finishing the whole stack yourself.', 'Rolls different every time it drops. Half the fun is chasing them down again.'] })); }
 
+  // Nothing in this land had ever actually been a taffy puller, for all its gumdrops, cupcakes and
+  // candy canes — the one machine every real sweet-shop keeps in the window. **A pink cabinet now
+  // stands alone on the open ground north-east of the gumdrop stack above, a fixed hook on its left
+  // post and a motor-driven crank on its right, a thick pastel strand looping between them — stretching
+  // taut as the crank swings its farthest out, then slackening into a fold as it swings back close,
+  // over and over, never finishing. An attendant stands beside it, watching it go.** *"Stretches clean
+  // out past the posts and folds right back, every turn, same as the one before it."* *"Mind your
+  // claws, puss — that hook swings wider than it looks."* *"Never finishes pulling. That's rather the
+  // whole point of the thing."* Saying hello to them is the usual kind of friend too.
+  //
+  // New prop, `makeTaffyMachine()` (60-props.js, right after `makeGumballMachine`): a candy-pink
+  // cabinet, two posts and a crank arm that just spins in a full circle on the world clock `t` — no
+  // scripted back-and-forth needed, since one plain revolution already swings the crank's own hook from
+  // its closest point to the fixed hook (the fold) out to its farthest (the stretch) and back. The
+  // strand connecting the two hooks is rebuilt every frame from their own local positions — aimed with
+  // `lookAt`, scaled to the live distance between them — the same "two points, a midpoint group and a
+  // `lookAt`" trick this file's cable and clothesline props already use, just recomputed every tick
+  // instead of once at construction. Draws nothing from the shared `rnd()` or this land's own seeded
+  // `r()` either, the same caution every clock-driven prop in this file already takes. The attendant
+  // himself is a plain `Charger` (55-npcs.js) — the same one every bubble-blower, the dandelion-blower
+  // and the robot city's calibration technician already use, standing put with its own idle breathing
+  // and head-tracking doing all the work, holding nothing.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the sugar-flower girl, the
+  // candy-top boy and the gumdrop-stacker above had all settled) swept a 2 m grid of the open ground
+  // (radius 10-80, short of the radius (92) where `candyRegion()`'s own procedural fill takes over,
+  // clear everywhere of `game.zones.blocked()`) against all 1821 of this land's own physics boxes, all
+  // 166 physics circles and every NPC already in the scene, then refined on a half-metre grid: (71,
+  // -31.5) came back clearest — 9.65 m clear of the nearest box, circle or wandering soul alike, at
+  // radius 77.7 from the world's own origin, 10.0 m from the nearest wanderer. Ground is flat there
+  // (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the gumdrop-stacker above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const tmx = 71, tmz = -31.5, tmry = atan2(-tmx, -tmz);
+    const taffy = makeTaffyMachine();
+    taffy.position.set(tmx, 0, tmz); taffy.rotation.y = tmry; W.add(taffy);
+    addRotBox(game, tmx, 0.5, tmz, 0.9, 1.05, 0.5, tmry, { cam: false });
+    U.push(taffy.userData.update);
+    const tax = 69.7, taz = -31.5, tary = atan2(tmx - tax, tmz - taz);
+    const taWard = makeWardrobe(r, { shirts: [0xd9682a], pants: [0x2a2a30, 0x3a3a3a] });
+    const taAtt = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: taWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(taAtt.group);
+    game.npcs.push(new Charger(game, taAtt, { x: tax, z: taz, ry: tary, cryIcon: '🍬',
+      cries: ["Stretches clean out past the posts and folds right back, every turn, same as the one before it.", 'Mind your claws, puss — that hook swings wider than it looks.', "Never finishes pulling. That's rather the whole point of the thing."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
