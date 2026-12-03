@@ -38902,6 +38902,55 @@ function buildBeach(game, entry) {
       }
     }); }
 
+  // `HackySacker` (55-npcs.js, round 1550) has only ever stood in one place in the whole game — the
+  // Neighborhood's own quiet back field — and a `grep` for `new HackySacker(` across every world file
+  // turned up nothing else. Nothing about the class assumes a yard: just open flat ground and a small
+  // footbag riding one foot, and a kid keeping one going on the open sand fits a beach as naturally as
+  // it fits a lawn. **A kid now stands on the open dune sand, keeping a little woven footbag aloft off
+  // one foot in a steady rhythm, never letting it touch the sand.** *"Four hundred and something
+  // today. Lost count somewhere around three hundred."* *"Mind your tail, puss — it never touches the
+  // sand, and I'd like to keep it that way."* *"Something to do with the hands when you're sick of
+  // digging for shells."* Saying hello to her makes her the usual kind of friend too, Sunny Shore's
+  // own count rising by one.
+  //
+  // No new controller: `HackySacker` already does the whole figure end to end — the single kicking
+  // leg, the footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the
+  // same four lines of mesh building the footbag itself that the Neighborhood's own kid already uses,
+  // restyled in sandy yellow with a teal seam in place of the yard's own orange-and-brown.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee
+  // pair, the accordion player, the driftwood carver, the flower-chain girl, the driftwood-top kid,
+  // the rock tower, the sand-timer kid and the squirt-gun kid above had all settled, then 1800 more
+  // sampling every NPC's own position every 10th frame) swept a 1 m grid of the dry dune sand (x
+  // -10..10, clear of the wet sand past x=12, radius 8-52, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against every one of this coast's own physics boxes (knee-to-head band only), all 179 physics
+  // circles and every sampled NPC position: (-2, 48) came back clearest — 4.97 m clear of the nearest
+  // box, 4.12 m clear of the nearest physics circle and 4.47 m clear of the nearest wandering soul, at
+  // radius 48.0, well short of the procedural fill. Ground rises a little there (`ground0` = 0.72, a
+  // dune crest) but varies under 2 cm across a 0.6 m step in any direction — a gentle dune, not a
+  // grade — so no terrain work was needed beyond `Wanderer`'s/`HackySacker`'s own `ground0()` call.
+  // Shirt colour 0x2a9a7a checked against every shirt colour already drawn on this coast above first
+  // — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the squirt-gun kid above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const hsx = -2, hsz = 48, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0xf2c66a, { roughness: 0.92, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x2a6a7a, { roughness: 0.9 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x2a6a7a, { roughness: 0.9 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x2a9a7a], pants: [0x2f5d62, 0x3a3a3a] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: true, wardrobe: hsWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.4,
+      cries: ['Four hundred and something today. Lost count somewhere around three hundred.', "Mind your tail, puss — it never touches the sand, and I'd like to keep it that way.", "Something to do with the hands when you're sick of digging for shells."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
