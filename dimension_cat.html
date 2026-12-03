@@ -42756,6 +42756,65 @@ function buildSnowVillage(game, entry) {
       hues: [0x8a8f96, 0x6e7680, 0x9aa4ac, 0x5a6670], cryIcon: '🪨',
       cries: ["Every cairn's a promise to the next one coming down — lose the trail in a whiteout and you'll be glad of every stone.", "Mind your claws, puss — four stones is enough to catch the eye without blocking the path.", "Wind takes it apart by morning most days. I build it fresh every time I'm up this way."] })); }
 
+  // This mountain has binoculars, a camera and a spyglass by now, every one of them brought up for a
+  // closer look at something already out there — nobody has ever brought anything up here that makes
+  // its own colour instead of just looking at the snow's. **A kid now stands on the open snowfield,
+  // holding a kaleidoscope up in one hand, slowly twisting the tube back and forth while the little
+  // jewelled wheel inside keeps on turning, on its own, regardless.** *"Every twist, a different
+  // pattern. Never twice the same, Mum says."* *"Mind your claws, puss — you'd only see grey through
+  // it anyway."* *"Snow's plain white. This isn't."* Saying hello to them is the usual kind of friend
+  // too.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end — idle
+  // breathing, head-tracking, the greet circle, the occasional line — exactly as it does for Robot
+  // City's own calibration technician and every bubble-blower in this file, taking only the
+  // kaleidoscope as a held prop built directly onto `hands[1]`, the resting hand `Charger` never swings
+  // itself, so its world position only needs reading once right after `Charger` fixes the rig. A
+  // candy-striped cardboard tube (`0xc23b3b`/`0xece6d8`) tilts up from the hand at a fixed angle set
+  // once at construction; the far end carries a small wheel of five faceted "gems" — `makeGem()`
+  // (60-props.js), the same glowing faceted-octahedron shape the hidden collectible gems elsewhere in
+  // this game already use, just five of them at a toy's scale instead of one at a treasure's — that
+  // spins on its own axis. The spin and the tube's own back-and-forth twist both run off this world's
+  // shared clock `t` in a plain `U.push`, never off the shared `rnd()` or this mountain's own seeded
+  // `r()` — the same caution every clock-driven prop in this file already takes, so it costs no global
+  // draw at all and nothing here could ever shift a later random pick. Shirt colour 0xe0528a checked
+  // against every shirt colour already drawn on this mountain above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the climbing
+  // guide, the pressed-flower girl, the pine-top kid and the hiker's cairn above had all settled) swept
+  // a 2 m grid of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 405 of this
+  // mountain's own physics boxes (knee-to-head band only), all 181 physics circles and every one of the
+  // 169 NPC rigs already in the scene, then refined on a half-metre grid: (-35.5, 16.5) came back
+  // clearest — 5.73 m clear of the nearest box, circle or wandering soul alike, at radius 39.1 from the
+  // world's own origin, 8.28 m from the nearest other NPC. Ground varies 3.8 cm across a 0.6 m square
+  // there — flat enough for a kid to stand still and twist a tube without the pose reading odd, no
+  // terrain work needed.
+  //
+  // Built dead last of everything this mountain adds, right after the hiker's cairn above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const ksx = -35.5, ksz = 16.5, ksry = atan2(-ksx, -ksz);
+    const kalWard = makeWardrobe(r, { shirts: [0xe0528a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const kalKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: kalWard }),
+      hat: 'beanie', hatColor: 0x3a3a4a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(kalKid.group);
+    game.npcs.push(new Charger(game, kalKid, { x: ksx, z: ksz, ry: ksry, cryIcon: '🔮',
+      cries: ['Every twist, a different pattern. Never twice the same, Mum says.', "Mind your claws, puss — you'd only see grey through it anyway.", "Snow's plain white. This isn't."] }));
+    const kalArm = group(0.02, 0, 0.08, kalKid.hands[1]); kalArm.rotation.set(-1.0, 0, 0.1);
+    const kalTubeM = mat(0xc23b3b, { roughness: 0.75 });
+    mesh(G.cyl(0.045, 0.05, 0.3, 10), kalTubeM, { y: 0.17, parent: kalArm });
+    mesh(G.cyl(0.051, 0.051, 0.03, 10), mat(0xece6d8, { roughness: 0.8 }), { y: 0.1, parent: kalArm });
+    mesh(G.cyl(0.04, 0.04, 0.02, 10), mat(0x2a2a2a, { roughness: 0.6 }), { y: 0.01, parent: kalArm });
+    const kalWheel = group(0, 0.33, 0, kalArm);
+    mesh(G.cyl(0.052, 0.052, 0.015, 14), mat(0xd9d2c0, { roughness: 0.7 }), { parent: kalWheel });
+    const kalGemColors = [0xd6332a, 0x3a6fd6, 0xe0c23a, 0x3aa85a, 0x9a3ad6];
+    for (let gi = 0; gi < kalGemColors.length; gi++) { const ga = gi / kalGemColors.length * TAU; const gm = makeGem(kalGemColors[gi], 0.035); gm.position.set(cos(ga) * 0.025, 0.012, sin(ga) * 0.025); kalWheel.add(gm); }
+    U.push((dt, t) => { kalArm.rotation.y = sin(t * 0.35) * 0.6; kalWheel.rotation.z += dt * 1.6; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
