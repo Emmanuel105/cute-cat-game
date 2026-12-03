@@ -975,6 +975,50 @@ function makeNewtonsCradle(game, o = {}) {
   return g;
 }
 /**
+ * A free-standing abacus on a single post, like a signpost: a dark wooden frame holds five rods, each
+ * strung with five beads in its own colour. Four of each rod's beads sit touching in a stationary
+ * cluster at the left; the fifth rides alone, sliding back and forth along the open stretch of the rod
+ * — every row on its own phase, so the rows never move in lockstep. Driven by the world clock `t`
+ * alone, never the shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven
+ * prop in this file already takes. `g.userData.update` is the caller's to push into `U` (or let
+ * `place()` do it).
+ */
+function makeAbacus() {
+  const g = new THREE.Group();
+  const post = mat(0x4a3324, { roughness: 0.82 });
+  const standH = 0.78;
+  mesh(G.box(0.16, 0.03, 0.16), post, { y: 0.015, shadow: 'receive', parent: g });                           // base plate
+  mesh(G.box(0.07, standH, 0.07), post, { y: standH / 2, shadow: 'both', parent: g });                       // the post
+
+  const W = 0.5, H = 0.4, rows = 5;
+  const dark = mat(0x3a2a1a, { roughness: 0.75 });
+  const frame = group(0, standH + 0.02, 0, g); frame.rotation.x = -0.15;                                     // tilts back slightly so the rows read from in front
+  mesh(G.box(W + 0.07, H + 0.07, 0.025), dark, { shadow: 'both', parent: frame });                           // backboard
+  mesh(G.box(W + 0.11, 0.035, 0.05), dark, { y: H / 2 + 0.03, shadow: 'both', parent: frame });               // top rail
+  mesh(G.box(W + 0.11, 0.035, 0.05), dark, { y: -H / 2 - 0.03, shadow: 'both', parent: frame });              // bottom rail
+
+  const rodM = mat(0x9aa0a8, { metalness: 0.4, roughness: 0.45 });
+  const beadHues = [0xd62839, 0xf2c744, 0x3f6fd6, 0x5d9a44, 0xc08bf5];
+  const R = 0.026, Whalf = W / 2 - 0.03, rowGap = (H - 0.1) / (rows - 1);
+  const rods = [];
+  for (let i = 0; i < rows; i++) {
+    const ry = (H / 2 - 0.05) - i * rowGap;
+    noInk(mesh(G.cyl(0.006, 0.006, W, 8), rodM, { y: ry, z: 0.02, rz: PI / 2, parent: frame }));
+    const beadM = mat(beadHues[i], { roughness: 0.55 });
+    for (let b = 0; b < 4; b++) mesh(G.sphere(R, 10, 8), beadM, { x: -Whalf + b * (R * 1.9), y: ry, z: 0.02, sy: 0.65, shadow: 'none', parent: frame });
+    const active = mesh(G.sphere(R, 10, 8), beadM, { y: ry, z: 0.02, sy: 0.65, shadow: 'none', parent: frame });
+    rods.push({ active, min: -Whalf + 4 * (R * 1.9) + R * 0.5, max: Whalf - R * 0.3, phase: i * 1.1 });
+  }
+
+  g.userData.update = (dt, t) => {
+    for (const row of rods) {
+      const k = (1 + sin(t * 0.8 + row.phase)) / 2;
+      row.active.position.x = row.min + (row.max - row.min) * k;
+    }
+  };
+  return g;
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.

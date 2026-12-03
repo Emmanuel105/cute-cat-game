@@ -23252,6 +23252,54 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Charger(game, dairymaid, { x: dmx, z: dmz, ry: dmry, cryIcon: '🧈',
       cries: ["Up, down, up, down — another quarter hour of this before it's anything like butter.", "Mind your claws, puss — that rod doesn't stop for anyone, least of all a cat.", 'Cream in, butter out. Only the churn minds how long it takes.'] })); }
 
+  // Every stall and trade in this town keeps its own figures somehow, but nothing had ever actually
+  // been seen doing the sums. **An abacus now stands on its own post on the open green well east of
+  // the butter churn, a clerk beside it, one bead in each of its five rows sliding back and forth on
+  // its own unhurried schedule while the other four in that row sit already tallied.** *"Carry the
+  // one, carry the one — the ledger never balances on the first pass."* *"Mind your claws, puss —
+  // that's the week's whole reckoning on those wires."* *"Five beads to a row, and somehow it's
+  // always the shillings that go missing."* Saying hello to him is the usual kind of friend too.
+  //
+  // New prop, `makeAbacus()` (`60-props.js`, right after `makeNewtonsCradle`): a dark wooden frame on
+  // a single post, five rods each carrying five beads in their own colour. On every rod, four beads
+  // sit touching in a stationary cluster at the left; the fifth rides alone across the open stretch of
+  // the rod, driven by a plain `sin(t * 0.8 + phase)` with a different phase per row, so the five rows
+  // never move together — never the shared `rnd()` or this town's own seeded `r()`. No new
+  // controller: the clerk is a plain `Charger` (`55-npcs.js`) — the same one the dairymaid above, the
+  // taffy machine's own attendant and Robot City's calibration technician already use — standing put
+  // with its own idle breathing and head-tracking doing all the work, holding nothing at all. Shirt
+  // colour 0x3a3a52 checked against every shirt colour already drawn in this town first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the chalk artist, the top-
+  // spinning boy, the rock-balancing boy and the butter churn's own dairymaid above had all settled,
+  // then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open
+  // green (radius 10-55, clear everywhere of `game.zones.blocked()`) against all 579 of this town's
+  // own physics boxes (knee-to-head band only), all 194 physics circles and every sampled NPC
+  // position, then refined on a half-metre grid: (47, -28.5) came back clearest — 10.1 m clear of the
+  // nearest box, circle or wandering soul alike, at radius 55.0 from the world's own origin, 23.5 m
+  // east of the butter churn at (23.5, -27) and clear of the market square's own circle (radius 17 at
+  // the origin) and the east gate's own circle (radius 11 at (42, 0)) alike. Ground is flat there
+  // (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the butter churn
+  // above and right before `spawnBySquirrel()`'s own squirrel, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const abx = 47, abz = -28.5;
+    const clx = abx, clz = abz + 1.3, clry = atan2(abx - clx, abz - clz);
+    const abacus = makeAbacus();
+    place(game, U, abacus, abx, abz, atan2(clx - abx, clz - abz));
+    P.addBox(abx, 0.39, abz, 0.18, 0.78, 0.18, { cam: false });
+    const clerkWard = makeWardrobe(r, { shirts: [0x3a3a52], pants: [0x3a3327, 0x2a2420] });
+    const clerk = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: clerkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(clerk.group);
+    game.npcs.push(new Charger(game, clerk, { x: clx, z: clz, ry: clry, cryIcon: '🧮',
+      cries: ["Carry the one, carry the one — the ledger never balances on the first pass.", "Mind your claws, puss — that's the week's whole reckoning on those wires.", "Five beads to a row, and somehow it's always the shillings that go missing."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

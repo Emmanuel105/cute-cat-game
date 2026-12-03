@@ -6930,6 +6930,50 @@ function makeNewtonsCradle(game, o = {}) {
   return g;
 }
 /**
+ * A free-standing abacus on a single post, like a signpost: a dark wooden frame holds five rods, each
+ * strung with five beads in its own colour. Four of each rod's beads sit touching in a stationary
+ * cluster at the left; the fifth rides alone, sliding back and forth along the open stretch of the rod
+ * — every row on its own phase, so the rows never move in lockstep. Driven by the world clock `t`
+ * alone, never the shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven
+ * prop in this file already takes. `g.userData.update` is the caller's to push into `U` (or let
+ * `place()` do it).
+ */
+function makeAbacus() {
+  const g = new THREE.Group();
+  const post = mat(0x4a3324, { roughness: 0.82 });
+  const standH = 0.78;
+  mesh(G.box(0.16, 0.03, 0.16), post, { y: 0.015, shadow: 'receive', parent: g });                           // base plate
+  mesh(G.box(0.07, standH, 0.07), post, { y: standH / 2, shadow: 'both', parent: g });                       // the post
+
+  const W = 0.5, H = 0.4, rows = 5;
+  const dark = mat(0x3a2a1a, { roughness: 0.75 });
+  const frame = group(0, standH + 0.02, 0, g); frame.rotation.x = -0.15;                                     // tilts back slightly so the rows read from in front
+  mesh(G.box(W + 0.07, H + 0.07, 0.025), dark, { shadow: 'both', parent: frame });                           // backboard
+  mesh(G.box(W + 0.11, 0.035, 0.05), dark, { y: H / 2 + 0.03, shadow: 'both', parent: frame });               // top rail
+  mesh(G.box(W + 0.11, 0.035, 0.05), dark, { y: -H / 2 - 0.03, shadow: 'both', parent: frame });              // bottom rail
+
+  const rodM = mat(0x9aa0a8, { metalness: 0.4, roughness: 0.45 });
+  const beadHues = [0xd62839, 0xf2c744, 0x3f6fd6, 0x5d9a44, 0xc08bf5];
+  const R = 0.026, Whalf = W / 2 - 0.03, rowGap = (H - 0.1) / (rows - 1);
+  const rods = [];
+  for (let i = 0; i < rows; i++) {
+    const ry = (H / 2 - 0.05) - i * rowGap;
+    noInk(mesh(G.cyl(0.006, 0.006, W, 8), rodM, { y: ry, z: 0.02, rz: PI / 2, parent: frame }));
+    const beadM = mat(beadHues[i], { roughness: 0.55 });
+    for (let b = 0; b < 4; b++) mesh(G.sphere(R, 10, 8), beadM, { x: -Whalf + b * (R * 1.9), y: ry, z: 0.02, sy: 0.65, shadow: 'none', parent: frame });
+    const active = mesh(G.sphere(R, 10, 8), beadM, { y: ry, z: 0.02, sy: 0.65, shadow: 'none', parent: frame });
+    rods.push({ active, min: -Whalf + 4 * (R * 1.9) + R * 0.5, max: Whalf - R * 0.3, phase: i * 1.1 });
+  }
+
+  g.userData.update = (dt, t) => {
+    for (const row of rods) {
+      const k = (1 + sin(t * 0.8 + row.phase)) / 2;
+      row.active.position.x = row.min + (row.max - row.min) * k;
+    }
+  };
+  return g;
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.
@@ -33377,6 +33421,54 @@ function buildVictorian(game, entry) {
     W.add(dairymaid.group);
     game.npcs.push(new Charger(game, dairymaid, { x: dmx, z: dmz, ry: dmry, cryIcon: '🧈',
       cries: ["Up, down, up, down — another quarter hour of this before it's anything like butter.", "Mind your claws, puss — that rod doesn't stop for anyone, least of all a cat.", 'Cream in, butter out. Only the churn minds how long it takes.'] })); }
+
+  // Every stall and trade in this town keeps its own figures somehow, but nothing had ever actually
+  // been seen doing the sums. **An abacus now stands on its own post on the open green well east of
+  // the butter churn, a clerk beside it, one bead in each of its five rows sliding back and forth on
+  // its own unhurried schedule while the other four in that row sit already tallied.** *"Carry the
+  // one, carry the one — the ledger never balances on the first pass."* *"Mind your claws, puss —
+  // that's the week's whole reckoning on those wires."* *"Five beads to a row, and somehow it's
+  // always the shillings that go missing."* Saying hello to him is the usual kind of friend too.
+  //
+  // New prop, `makeAbacus()` (`60-props.js`, right after `makeNewtonsCradle`): a dark wooden frame on
+  // a single post, five rods each carrying five beads in their own colour. On every rod, four beads
+  // sit touching in a stationary cluster at the left; the fifth rides alone across the open stretch of
+  // the rod, driven by a plain `sin(t * 0.8 + phase)` with a different phase per row, so the five rows
+  // never move together — never the shared `rnd()` or this town's own seeded `r()`. No new
+  // controller: the clerk is a plain `Charger` (`55-npcs.js`) — the same one the dairymaid above, the
+  // taffy machine's own attendant and Robot City's calibration technician already use — standing put
+  // with its own idle breathing and head-tracking doing all the work, holding nothing at all. Shirt
+  // colour 0x3a3a52 checked against every shirt colour already drawn in this town first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the chalk artist, the top-
+  // spinning boy, the rock-balancing boy and the butter churn's own dairymaid above had all settled,
+  // then 1200 more sampling every NPC's own position every 10th frame) swept a 2 m grid of the open
+  // green (radius 10-55, clear everywhere of `game.zones.blocked()`) against all 579 of this town's
+  // own physics boxes (knee-to-head band only), all 194 physics circles and every sampled NPC
+  // position, then refined on a half-metre grid: (47, -28.5) came back clearest — 10.1 m clear of the
+  // nearest box, circle or wandering soul alike, at radius 55.0 from the world's own origin, 23.5 m
+  // east of the butter churn at (23.5, -27) and clear of the market square's own circle (radius 17 at
+  // the origin) and the east gate's own circle (radius 11 at (42, 0)) alike. Ground is flat there
+  // (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the butter churn
+  // above and right before `spawnBySquirrel()`'s own squirrel, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const abx = 47, abz = -28.5;
+    const clx = abx, clz = abz + 1.3, clry = atan2(abx - clx, abz - clz);
+    const abacus = makeAbacus();
+    place(game, U, abacus, abx, abz, atan2(clx - abx, clz - abz));
+    P.addBox(abx, 0.39, abz, 0.18, 0.78, 0.18, { cam: false });
+    const clerkWard = makeWardrobe(r, { shirts: [0x3a3a52], pants: [0x3a3327, 0x2a2420] });
+    const clerk = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: clerkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(clerk.group);
+    game.npcs.push(new Charger(game, clerk, { x: clx, z: clz, ry: clry, cryIcon: '🧮',
+      cries: ["Carry the one, carry the one — the ledger never balances on the first pass.", "Mind your claws, puss — that's the week's whole reckoning on those wires.", "Five beads to a row, and somehow it's always the shillings that go missing."] })); }
 
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
