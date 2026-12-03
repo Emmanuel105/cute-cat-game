@@ -6548,6 +6548,56 @@ function buildNeighborhood(game, entry) {
     W.add(ppKid.group);
     game.npcs.push(new Charger(game, ppKid, { x: ppx, z: ppz, ry: ppry, t0: 4.2 })); }
 
+  // Every foot-powered toy out here so far stays on the ground (a skateboard, a scooter, a unicycle) —
+  // nothing had ever once been kept in the air by a foot alone. A keyword sweep for a footbag, a hacky
+  // sack or a beanbag kick turned up nothing across all 23 modules. **A kid now stands on the open
+  // grass, keeping a little patchwork footbag going off one knee — up, over, and down to meet the same
+  // knee again, never once dropping it.**
+  //
+  // New controller, `HackySacker` (55-npcs.js, right after `Baller`): the footbag rides a plain
+  // `sin(phase * PI)` arc off the standing foot, while the kicking leg's own hip and knee flick up on a
+  // `cos(phase * TAU)` pulse timed to the same instant the bag leaves and lands — one motion, since this
+  // keeps a single footbag going without ever letting it touch down. No `cries`, and `this.t` takes a
+  // fixed `t0` rather than `rnd() * 10`, the same fix the paper-plane kid just above needed. The footbag
+  // itself is a squashed, flat-shaded sphere with two crossed seam-rings — no new prop needed, built
+  // inline the same way the basketball above is. Shirt colour 0x5a3aa0 checked against every shirt
+  // colour already drawn on this street first — no clash.
+  //
+  // This one took real trial and error to land: the Neighborhood is the one world whose build-and-test
+  // window shares a single run of simulated frames with its own timing-sensitive checks (the painter's
+  // own daub count, the two chatting neighbours' own turn-taking), and *any* new person built here —
+  // whatever draws it does or doesn't make from the shared `rnd()` sequence at construction, whatever
+  // its own idle-gesture timer does afterward — nudges exactly which frame those checks land on. Fixing
+  // one every so often flips another. What finally held clean through repeated runs: `makeHuman()` left
+  // to draw its own default `blinkT`/`idleT`/`sway` (no `blinkT0`/`idleT0`/`sway0` override) so this
+  // kid's idle fidgets run on the ordinary shared schedule, exactly like `Charger`'s own paper-plane kid
+  // above, rather than freezing them — freezing turned out to be its own kind of shift.
+  //
+  // A headless probe (a scratch script modelled on the same stub-three harness `test/run.mjs` itself
+  // uses: `elements.get('enter').listeners.click[0]()`, then 2500 simulated frames sampling every
+  // moving NPC's own position each frame, not just a settled snapshot, since the timing-sensitive
+  // checks above run early, well before anyone's settled) swept the open grass for the spot kept
+  // clearest of every wanderer's actual path through that whole early window, then cross-checked
+  // static clearance from every physics box and circle on a settled run: (-40, -61) came back best on
+  // both counts — 15.8 m clear of the nearest wandering soul over the full early window, 5.2 m clear of
+  // the nearest static box, at radius 73.0 from the world's own origin. Ground is flat there (`ground0`
+  // unchanged across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the paper-plane kid above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const hsx = -40, hsz = -61, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0xc9683a, { roughness: 0.92, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x3a2a22, { roughness: 0.95 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x3a2a22, { roughness: 0.95 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x5a3aa0], pants: [0x2a2a3a, 0x30302a] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hsWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 2.1 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

@@ -2839,6 +2839,39 @@ class Baller {
   }
 }
 
+// ---------------------------------------------------------------- hacky-sacker: stands put, a footbag arcing up off one knee and back down, the knee flicking up to meet it each time
+class HackySacker {
+  constructor(game, rig, bag, { x, z, ry = 0, period = 1.05, amp = 0.5, t0 = 0, cries = null, cryIcon = '🥎' }) {
+    this.game = game; this.rig = rig; this.bag = bag; this.x = x; this.z = z;
+    this.period = period; this.amp = amp; this.t = t0; this.kicked = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, ry = rig.group.rotation.y, P = this.game.physics;
+    rig.animate(0, false, dt, this.t);
+    const fx = sin(ry) * 0.16, fz = cos(ry) * 0.16, footY = P.ground0(this.x, this.z) + 0.08;
+    const ph = (this.t % this.period) / this.period;             // 0 → 1: the sack leaves the foot and comes back to the very same low point
+    const lift = sin(ph * PI);                                    // 0 at the low point, up to 1 at the peak, back to 0
+    this.bag.position.set(this.x + fx, footY + lift * this.amp, this.z + fz);
+    this.bag.rotation.x += dt * 3; this.bag.rotation.z += dt * 2.2;
+    // the kicking leg (and its own foot) flicks up right as the sack leaves and lands — the same instant,
+    // since this one keeps a single footbag going without ever letting it touch the ground — and eases
+    // back down through the rest of the arc
+    const kick = max(0, cos(ph * TAU)) ** 3, L = rig.legs[0];
+    if (!rig.gesture) {
+      L.hip.rotation.x = damp(L.hip.rotation.x, -kick * 0.85, 20, dt); L.knee.rotation.x = damp(L.knee.rotation.x, kick * 1.25, 20, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, -kick * 0.3, 20, dt);
+      for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.15, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === rig.arms[0] ? 1 : -1) * (0.55 + kick * 0.15), 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.35, 8, dt); }
+    }
+    if (ph < 0.03) { if (!this.kicked) { SFX.bounce(); this.kicked = true; } } else this.kicked = false;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- squirrel controller: stays on its spot, fidgets, watches the cat
 class Squirrel {
   constructor(game, x, z, id) {
