@@ -1019,6 +1019,24 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A small two-tone toy water gun — a boxy body, a round tank on top, a short barrel and a trigger
+ * guard — sized to a child's fist, the same held-prop idiom `makeHourglass()` already set for a vendor
+ * standing dead still with a prop built onto `hands[1]`. Returns `{ group, nozzle }`: `nozzle` is an
+ * empty child group sitting right at the barrel's open end, local +x pointing the way the gun is
+ * aimed, so a caller can hang a squirt of water off it without ever touching a world-space coordinate.
+ */
+function makeSquirtGun(bodyColor = 0x3dd6c4, tankColor = 0xffe066) {
+  const g = new THREE.Group(), body = mat(bodyColor, { roughness: 0.35, metalness: 0.1 });
+  const tank = mat(tankColor, { roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.85 });
+  mesh(G.box(0.1, 0.07, 0.2), body, { parent: g });
+  mesh(G.box(0.03, 0.1, 0.055), body, { y: -0.08, z: -0.05, rz: 0.12, shadow: 'none', parent: g });       // grip
+  noInk(mesh(G.torus(0.028, 0.007, 5, 10), body, { y: -0.035, z: -0.01, shadow: 'none', parent: g }));    // trigger guard
+  mesh(G.sphere(0.055, 10, 8), tank, { y: 0.02, z: -0.02, sy: 0.85, parent: g });                          // little water tank on top
+  mesh(G.cyl(0.022, 0.025, 0.16, 8), body, { x: 0.14, rz: PI / 2, parent: g });                            // barrel
+  const nozzle = group(0.22, 0, 0, g);
+  return { group: g, nozzle };
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.

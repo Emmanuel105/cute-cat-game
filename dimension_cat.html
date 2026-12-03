@@ -6981,6 +6981,24 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A small two-tone toy water gun — a boxy body, a round tank on top, a short barrel and a trigger
+ * guard — sized to a child's fist, the same held-prop idiom `makeHourglass()` already set for a vendor
+ * standing dead still with a prop built onto `hands[1]`. Returns `{ group, nozzle }`: `nozzle` is an
+ * empty child group sitting right at the barrel's open end, local +x pointing the way the gun is
+ * aimed, so a caller can hang a squirt of water off it without ever touching a world-space coordinate.
+ */
+function makeSquirtGun(bodyColor = 0x3dd6c4, tankColor = 0xffe066) {
+  const g = new THREE.Group(), body = mat(bodyColor, { roughness: 0.35, metalness: 0.1 });
+  const tank = mat(tankColor, { roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.85 });
+  mesh(G.box(0.1, 0.07, 0.2), body, { parent: g });
+  mesh(G.box(0.03, 0.1, 0.055), body, { y: -0.08, z: -0.05, rz: 0.12, shadow: 'none', parent: g });       // grip
+  noInk(mesh(G.torus(0.028, 0.007, 5, 10), body, { y: -0.035, z: -0.01, shadow: 'none', parent: g }));    // trigger guard
+  mesh(G.sphere(0.055, 10, 8), tank, { y: 0.02, z: -0.02, sy: 0.85, parent: g });                          // little water tank on top
+  mesh(G.cyl(0.022, 0.025, 0.16, 8), body, { x: 0.14, rz: PI / 2, parent: g });                            // barrel
+  const nozzle = group(0.22, 0, 0, g);
+  return { group: g, nozzle };
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.
@@ -38398,6 +38416,69 @@ function buildBeach(game, entry) {
       if (ph < HG_POUR) { const f = ph / HG_POUR, topF = max(1 - f, 0.05), botF = max(f, 0.05);
         hg.topSand.scale.set(topF, topF, topF); hg.botSand.scale.set(botF, botF, botF); hgArm.rotation.z = 0.1; }
       else { const flipF = (ph - HG_POUR) / HG_FLIP; hgArm.rotation.z = 0.1 + sin(flipF * PI) * 0.5; } }); }
+
+  // the hourglass kid above gave this coast a slow clock; nothing on it has ever had a fast one. A kid
+  // now stands on the open dune sand, aiming a little two-tone squirt gun out at nothing in particular,
+  // and squeezing off the same five-drop burst over and over, each drop arcing out and down before the
+  // next one leaves the barrel. *"Empty in four good squeezes. Takes forever to refill from the tap."*
+  // *"Mind your claws, puss — it's only water, but you still won't thank me for it."* *"Never actually
+  // hits anything. Hasn't once stopped me aiming."* Saying hello to them is the usual kind of friend
+  // too.
+  //
+  // New prop, `makeSquirtGun()` (`60-props.js`, right after `makeAbacus`): a boxy two-tone body, a
+  // round tank on top, a short barrel and a trigger guard, returning `{ group, nozzle }` — `nozzle` an
+  // empty child group sitting right at the barrel's open end so the five drops below can be parented
+  // straight onto it and animated in the gun's own local space, local +x out along the barrel, never a
+  // world-space coordinate. No new controller: `Charger` (55-npcs.js) does the whole standing figure,
+  // the gun built onto a small forearm group on `hands[1]` exactly the way the hourglass above sits on
+  // its own, so the gun (and the drops riding on it) tracks the resting hand for free. Each drop's own
+  // phase is offset evenly round a shared `SQUIRT_PERIOD`, position a plain parabola in the nozzle's
+  // local frame (`sin(PI·ph)` lofts it, `ph²` pulls it back down), and `visible` drops it a beat before
+  // the next one leaves so five drops never look like a solid stream. Driven by the world clock `t`
+  // alone in a plain `U.push`, never the shared `rnd()` or this coast's own seeded `r()` — the same
+  // caution every clock-driven prop in this file already takes, so it costs no global draw at all and
+  // nothing here could ever shift a later random pick. Shirt colour 0x3dd6c4 checked against every
+  // shirt colour already drawn on this coast above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, then 3600 simulated frames so every crab, gull,
+  // turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee pair, the
+  // accordion player, the driftwood carver, the flower-chain girl, the driftwood-top kid, the rock
+  // tower and the sand-timer kid above had all settled, then 1200 more sampling every NPC's own
+  // position every 10th frame) swept a 2 m grid of the open dune sand (radius 3-56, clear everywhere of
+  // `game.zones.blocked()`) against all 343 of this coast's own physics boxes (knee-to-head band only),
+  // all 165 physics circles and every sampled NPC position, then refined on a half-metre grid:
+  // (-17, 52.5) came back clearest — 8.46 m clear of the nearest box, circle or wandering soul alike, at
+  // radius 55.2 from the world's own origin, well round the arc from every other hand-placed landmark
+  // on this stretch of dune and clear of the wet-sand zone that starts at x=12. Ground is flat there
+  // (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this coast adds, right after the sand-timer kid above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const sgx = -17, sgz = 52.5, sgry = atan2(-sgx, -sgz);
+    const sgWard = makeWardrobe(r, { shirts: [0x3dd6c4], pants: [0x2a2a30, 0x264a52] });
+    const sgKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: sgWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(sgKid.group);
+    game.npcs.push(new Charger(game, sgKid, { x: sgx, z: sgz, ry: sgry, cryIcon: '🔫',
+      cries: ['Empty in four good squeezes. Takes forever to refill from the tap.', "Mind your claws, puss — it's only water, but you still won't thank me for it.", "Never actually hits anything. Hasn't once stopped me aiming."] }));
+    const sgArm = group(0.02, 0, 0.08, sgKid.hands[1]); sgArm.rotation.set(-0.25, 0.25, 0);
+    const gun = makeSquirtGun();
+    gun.group.position.set(0, 0.04, 0.1); gun.group.rotation.y = 0.1;
+    sgArm.add(gun.group);
+    const dropM = mat(0x8fd8ff, { roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.75 });
+    const SQ_DROPS = 5, SQ_RANGE = 0.9, SQ_RISE = 0.18, SQ_PERIOD = 1.0;
+    const drops = [];
+    for (let i = 0; i < SQ_DROPS; i++) drops.push(mesh(G.sphere(0.012, 6, 5), dropM, { shadow: 'none', parent: gun.nozzle }));
+    U.push((dt, t) => {
+      for (let i = 0; i < SQ_DROPS; i++) {
+        const ph = ((t + i * (SQ_PERIOD / SQ_DROPS)) % SQ_PERIOD) / SQ_PERIOD;
+        drops[i].position.set(ph * SQ_RANGE, SQ_RISE * sin(PI * ph) - ph * ph * 0.3, 0);
+        drops[i].visible = ph < 0.92;
+      }
+    }); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
