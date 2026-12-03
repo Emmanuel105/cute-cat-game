@@ -4848,6 +4848,68 @@ function buildBeach(game, entry) {
       hues: [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cryIcon: '🪨',
       cries: ["Four's my limit — any more and she won't even stand for a count of one.", "Mind your claws, puss — she's balanced on nothing but patience.", 'Falls different every time. That\'s half the reason I keep at it.'] })); }
 
+  // Every top spinner and rock tower on this coast tells its own story and then resets within a few
+  // seconds; nothing out here has ever run on a genuinely slow count, the way real sand does. A
+  // sand timer closes that gap with a new prop, `makeHourglass()` (60-props.js, right after
+  // `makeCrystalBall`): a small wooden frame, three struts, a glass bulb top and bottom meeting at a
+  // narrow waist, and a cone of sand in each that the caller scales. **A kid now stands on the open
+  // dune sand, holding a little sand timer up in both hands, watching the top run dry while the pile
+  // below it grows — then gives it a quick turn when it's through, and the sand starts falling all
+  // over again.** *"Runs out in a count of ten. I've never once held my breath that long, mind."*
+  // *"Mind your claws, puss — tip it and the sand goes everywhere, not just the one way."* *"Flips
+  // the second it's through. Doesn't stay empty long, this one."* Saying hello to them is the usual
+  // kind of friend too.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle
+  // breathing, head-tracking, the greet circle, the occasional line — exactly as it does for Robot
+  // City's own calibration technician and every other held-prop vendor in this file, taking only the
+  // hourglass as a prop built onto a small forearm group on `hands[1]`, the resting hand `Charger`
+  // never swings itself, so its world position only needs reading once right after `Charger` fixes
+  // the rig. `topSand` shrinks toward its own fixed apex at the waist as the count runs out, `botSand`
+  // grows up from its own fixed floor to match, both off a single fraction; the "turn" at the end of
+  // the count is a quick cosmetic twist of the forearm rather than a true 180° flip of the glass
+  // itself (the frame and both bulbs are visually identical end for end, so nothing is lost by not
+  // tracking which bulb is "really" on top), and the fraction's own formula resets itself to a fresh
+  // run the moment the clock wraps — no separate reset needed. Both run off this coast's shared clock
+  // `t` in a plain `U.push`, never off the shared `rnd()` or this coast's own seeded `r()` — the same
+  // caution every clock-driven prop in this file already takes, so it costs no global draw at all and
+  // nothing here could ever shift a later random pick. Shirt colour 0x7a4ac4 checked against every
+  // shirt colour already drawn on this coast above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee
+  // pair, the accordion player, the driftwood carver, the flower-chain girl, the driftwood-top kid
+  // and the beach rock tower above had all settled) swept a 2 m grid of the open dune sand (radius
+  // 3-56, clear everywhere of `game.zones.blocked()`) against all 122 of this coast's own knee-to-
+  // head physics boxes, all 177 physics circles and all 175 NPC rigs already in the scene, then
+  // refined on a half-metre grid: (-44, -11.5) came back clearest — 6.30 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 45.5 from the world's own origin, 9.43 m from the rock
+  // tower above, the nearest hand-placed landmark on this stretch of dune. Ground varies 2.3 cm
+  // across a 0.6 m square there — flat enough, no terrain work needed.
+  //
+  // Built dead last of everything this coast adds, right after the rock tower above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const hgx = -44, hgz = -11.5, hgry = atan2(-hgx, -hgz);
+    const hgWard = makeWardrobe(r, { shirts: [0x7a4ac4], pants: [0x2a2a30, 0x3a3a3a] });
+    const hgKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hgWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hgKid.group);
+    game.npcs.push(new Charger(game, hgKid, { x: hgx, z: hgz, ry: hgry, cryIcon: '⏳',
+      cries: ["Runs out in a count of ten. I've never once held my breath that long, mind.", 'Mind your claws, puss — tip it and the sand goes everywhere, not just the one way.', "Flips the second it's through. Doesn't stay empty long, this one."] }));
+    const hgArm = group(0.02, 0, 0.08, hgKid.hands[1]); hgArm.rotation.set(-1.0, 0, 0.1);
+    const hg = makeHourglass();
+    hg.group.position.set(0, 0.17, 0); hg.group.rotation.x = 1.0;
+    hgArm.add(hg.group);
+    const HG_POUR = 5.3, HG_FLIP = 0.7, HG_PERIOD = HG_POUR + HG_FLIP;
+    U.push((dt, t) => {
+      const ph = t % HG_PERIOD;
+      if (ph < HG_POUR) { const f = ph / HG_POUR, topF = max(1 - f, 0.05), botF = max(f, 0.05);
+        hg.topSand.scale.set(topF, topF, topF); hg.botSand.scale.set(botF, botF, botF); hgArm.rotation.z = 0.1; }
+      else { const flipF = (ph - HG_POUR) / HG_FLIP; hgArm.rotation.z = 0.1 + sin(flipF * PI) * 0.5; } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -767,6 +767,31 @@ function makeCrystalBall() {
   mesh(G.sphere(0.085, 16, 12), glowMat(0x9a5adf, 0.55, { transparent: true, opacity: 0.82 }), { y: 0.14, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A small wooden sand timer: two turned caps joined by three struts, a glass bulb top and bottom
+ * meeting at a narrow waist, with a cone of sand in each that the caller scales to show the level —
+ * the top one shrinking toward its own fixed apex at the waist as it drains, the bottom one growing
+ * up from its own fixed floor as it fills. Returns `{ group, topSand, botSand }`; `group` never moves
+ * on its own, the caller scales `topSand`/`botSand` on the world clock.
+ */
+function makeHourglass() {
+  const g = new THREE.Group(), wood = mat(0x8a5a32, { roughness: 0.8 });
+  const glass = mat(0xeaf6ff, { roughness: 0.12, transparent: true, opacity: 0.32 });
+  const sandM = mat(0xd9b36a, { roughness: 0.9 });
+  const Hb = 0.105, Rb = 0.065;
+  mesh(G.cyl(Rb + 0.015, Rb + 0.015, 0.02, 14), wood, { y: Hb + 0.01, parent: g });                  // top cap
+  mesh(G.cyl(Rb + 0.015, Rb + 0.015, 0.02, 14), wood, { y: -Hb - 0.01, parent: g });                  // bottom cap
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU, sx = cos(a) * (Rb + 0.01), sz = sin(a) * (Rb + 0.01);
+    mesh(G.cyl(0.011, 0.011, Hb * 2 + 0.02, 6), wood, { x: sx, z: sz, parent: g }); }                 // three corner struts
+  noInk(mesh(G.torus(0.02, 0.008, 5, 10), wood, { rx: PI / 2, shadow: 'none', parent: g }));          // the waist collar
+  mesh(G.cone(Rb, Hb, 14), glass, { y: Hb / 2, rx: PI, shadow: 'none', parent: g });                  // top glass bulb (apex at the waist)
+  mesh(G.cone(Rb, Hb, 14), glass, { y: -Hb / 2, shadow: 'none', parent: g });                         // bottom glass bulb (apex at the waist)
+  const topSand = group(0, 0, 0, g);                                                                  // pivot at the waist: shrinks toward it
+  mesh(G.cone(Rb * 0.88, Hb, 10), sandM, { y: Hb / 2, rx: PI, shadow: 'none', parent: topSand });
+  const botSand = group(0, -Hb, 0, g);                                                                // pivot at the floor: grows up from it
+  mesh(G.cone(Rb * 0.88, Hb, 10), sandM, { y: Hb / 2, shadow: 'none', parent: botSand });
+  return { group: g, topSand, botSand };
+}
 /** A single twisted balloon animal (a dog): a long glossy body, a head and ear-twists up front, four leg-twists and a curled tail-twist, all one colour, with a dark knot where it was tied off. Held up in a hand by whoever's showing it off. */
 function makeBalloonAnimal(color) {
   const g = new THREE.Group(), m = mat(color, { roughness: 0.2, metalness: 0.05 });
