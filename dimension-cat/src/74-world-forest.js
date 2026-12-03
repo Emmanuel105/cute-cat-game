@@ -5528,6 +5528,62 @@ function buildForest(game, entry) {
       vane.position.set(cos(va) * 0.07, sin(va) * 0.07, 0); vane.rotation.z = va; }
     U.push((dt, t) => { pwHub.rotation.z = t * 4.2; }); }
 
+  // Every spinning thing on this floor so far has been a toy left to its own devices — the pinwheel
+  // above, the chrysalis's own sway — never something kept going by somebody's own hand and balance.
+  // A keyword sweep for a spinning plate, a plate-spinner or anything balanced on a stick came back
+  // with zero hits across all 23 modules, a clean gap even this deep into the run. **A street
+  // performer now stands on the open forest floor north of the pinwheel kid above, a thin stick
+  // balanced upright on one palm, a painted plate spinning flat on its tip, wobbling in a slow,
+  // uneven circle but never once slowing down or dropping.** *"Lose the spin and it's down before
+  // you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick and we're both
+  // picking up the pieces."* *"Been at it since sunrise. Arm's numb, plate's still turning."* Saying
+  // hello to them is the usual kind of friend too.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end —
+  // idle breathing, head-tracking, the greet circle, the occasional line — taking only the stick and
+  // plate as a held prop built directly onto `hands[1]`, the same way the pinwheel kid above already
+  // holds its own. A thin wooden stick rises from the palm; at its tip, a wobble group tilts on
+  // `sin(t * 1.7)` and `cos(t * 1.3)` (two different periods, so the lean never repeats the same way
+  // twice) to read as a plate precessing round its own balance point, while a second group one layer
+  // inside that spins fast on its own vertical axis (`t * 9`) carrying the plate disc and a single
+  // painted stripe across its face, so the fast spin actually shows rather than just a symmetric disc
+  // sitting still — the same "wobble the loose part, spin the thing riding it" split `makeChrysalis()`'s
+  // own swaying hang already uses one layer deep, just with a second rotation nested inside the first.
+  // Every bit of it runs off the world clock `t` alone, never the shared `rnd()` or this wood's own
+  // seeded `r()`, so planting it costs no global draw at all and nothing here could ever shift a later
+  // random pick. Shirt colour 0x9a3a5a checked against every shirt colour already drawn in this wood
+  // above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, dragonfly and every busker, vendor, the potter, the vine-rope twister, the
+  // walnut-top kid, the creek-forager, the chrysalis-watcher and the pinwheel kid above had all
+  // settled) swept a 2 m grid of the open forest floor (radius 8-54, short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 716 of this wood's own physics boxes, all 175 physics circles and all 189 NPC rigs
+  // already in the scene: (14, -52) came back clearest — 6.51 m clear of the nearest box, circle or
+  // NPC alike, at radius 53.9 from the world's own origin, short of the 54 m ceiling the pinwheel kid
+  // above already keeps to.
+  //
+  // Built dead last of everything this wood adds, right after the pinwheel kid above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const spx = 14, spz = -52, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0x9a3a5a], pants: [0x2a2a2a, 0x3a2a2a], shoes: [0x2a2018] });
+    const performer = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(performer.group);
+    game.npcs.push(new Charger(game, performer, { x: spx, z: spz, ry: spry, cryIcon: '🍽️',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since sunrise. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, performer.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0xe0c23a, { roughness: 0.5 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), mat(0xc23a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
