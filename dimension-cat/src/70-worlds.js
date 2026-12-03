@@ -23454,6 +23454,67 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Charger(game, clerk, { x: clx, z: clz, ry: clry, cryIcon: '🧮',
       cries: ["Carry the one, carry the one — the ledger never balances on the first pass.", "Mind your claws, puss — that's the week's whole reckoning on those wires.", "Five beads to a row, and somehow it's always the shillings that go missing."] })); }
 
+  // The abacus above keeps this town's own accounts; nothing in it had ever kept its own time. A
+  // keyword sweep for a metronome across all 23 modules, this deep into the run, came back with
+  // zero hits anywhere. **A small wind-up metronome now stands on its own plinth on the open green
+  // well south of the market square, a piano teacher beside it, its brass arm rocking steadily from
+  // side to side, ticking once on every turn.** *"Steady now — the tempo doesn't care how you
+  // feel about it."* *"Mind your claws, puss — that arm's got more spring in it than you'd think."*
+  // *"Set it once at the start of the lesson. Runs the whole hour without me touching it again."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // New prop, `makeMetronome(game)` (`60-props.js`, right after `makeAbacus`): a tapered wooden case
+  // built the same way `makeButterChurn()`'s own barrel already is (`G.cyl(rt, rb, h, seg)`, just
+  // with `seg=4` instead of 16, so it reads as a four-sided pyramid rather than a cone), a thin arm
+  // pivoting from its peak with a fixed weight part-way up. The arm rocks on a plain
+  // `maxA * cos(t * TAU / P)`, never the shared `rnd()` or this town's own seeded `r()`, and ticks
+  // once on every pass through either extreme — a cosine's peaks land exactly on whole multiples of
+  // half its own period, which is why this one uses cosine rather than copying the Newton's cradle's
+  // own sine-based swing (`60-props.js`, round 1545): that one ticks at the center of its swing, which
+  // is right for a knock passed to a stack of balls but wrong for a metronome's own turn-point tick.
+  // The click is gated by distance to the cat the same way the cradle's own already is. No new
+  // controller: the teacher is a plain `Charger` (`55-npcs.js`), the same one the clerk above and the
+  // dairymaid before her both already use, standing put with its own idle breathing and head-tracking
+  // doing all the work, holding nothing at all. Shirt colour 0x2a6a9a checked against every shirt
+  // colour already drawn in this town first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the chalk artist, the top-
+  // spinning boy, the rock-balancing boy, the dairymaid and the abacus's own clerk above had all
+  // settled) swept a 2 m grid of the open green (radius 10-55, clear everywhere of
+  // `game.zones.blocked()`) against all 566 of this town's own physics boxes (knee-to-head band
+  // only), all 195 physics circles and every one of the 201 NPC rigs already in the scene, then
+  // refined on a half-metre grid: (5.5, -54.5) came back clearest — 9.85 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 54.8 from the world's own origin, short of the 55 m
+  // ceiling the abacus above already keeps to, and clear of the canal span
+  // (`game.zones.addSpan(-4, -62, 2, -6)`) by 3.5 m. Ground is flat there (`ground0` = 0, no
+  // variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the abacus above
+  // and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0
+  // console warnings; a follow-up probe confirmed the scene gained exactly one physics box (the
+  // plinth's own footprint), one physics circle (the teacher's own) and one NPC, with Victorian's
+  // own friend total up by exactly one and every other world unchanged. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the rocking arm actually reads as a
+  // ticking metronome rather than a twig wobbling on a box is unverified — the usual caveat every
+  // round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+  // copy.
+  { const mex = 5.5, mez = -54.5;
+    const tex = mex, tez = mez + 1.3, tery = atan2(mex - tex, mez - tez);
+    const metronome = makeMetronome(game);
+    place(game, U, metronome, mex, mez, atan2(tex - mex, tez - mez));
+    P.addBox(mex, 0.2, mez, 0.14, 0.4, 0.14, { cam: false });
+    const teacherWard = makeWardrobe(r, { shirts: [0x2a6a9a], pants: [0x2a2a30, 0x3a3327] });
+    const teacher = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.35), wardrobe: teacherWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(teacher.group);
+    game.npcs.push(new Charger(game, teacher, { x: tex, z: tez, ry: tery, cryIcon: '🎼',
+      cries: ["Steady now — the tempo doesn't care how you feel about it.", "Mind your claws, puss — that arm's got more spring in it than you'd think.", "Set it once at the start of the lesson. Runs the whole hour without me touching it again."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

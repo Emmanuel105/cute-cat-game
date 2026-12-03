@@ -7014,6 +7014,44 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A wind-up metronome: a tapered wooden case (a four-sided frustum, the same `G.cyl(rt, rb, h, 4)`
+ * trick `makeButterChurn()`'s own round barrel already uses, just with 4 sides instead of 16 so it
+ * reads as a pyramid rather than a cone) with a thin pivoting arm sticking up out of its peak, a
+ * fixed weight part-way up the arm. The arm rocks side to side on a plain cosine off the world clock
+ * `t` alone — never the shared `rnd()` or a world's own seeded `r()`, the same caution every
+ * clock-driven prop in this file already takes — and ticks once on every pass through each extreme
+ * (a cosine's peaks land exactly on whole multiples of half its period, unlike `makeNewtonsCradle()`'s
+ * own sine-based swing, so the half-period arithmetic there would have landed the click at the
+ * *center* of the swing instead of the turn), gated by distance to the cat the same way
+ * `makeNewtonsCradle()`'s own occasional click already is. Takes `game` only to read
+ * `game.cat.group.position` for that gating. `g.userData.update` is the caller's to push into `U`
+ * (or let `place()` do it).
+ */
+function makeMetronome(game, o = {}) {
+  const g = new THREE.Group();
+  const wood = mat(o.wood ?? 0x5a3a22, { roughness: 0.78 });
+  const trim = mat(o.trim ?? 0xc9a24a, { metalness: 0.4, roughness: 0.4 });
+  const H = 0.26, Rtop = 0.055, Rbot = 0.12;
+  mesh(G.box(Rbot * 2 + 0.03, 0.02, Rbot * 2 + 0.03), wood, { y: 0.01, shadow: 'both', parent: g });          // plinth
+  mesh(G.cyl(Rtop, Rbot, H, 4), wood, { y: 0.02 + H / 2, ry: PI / 4, shadow: 'both', parent: g });             // tapered case, 4 sides = a pyramid, not a cone
+  noInk(mesh(G.torus(Rtop + 0.008, 0.006, 6, 4), trim, { y: 0.02 + H, ry: PI / 4, rx: PI / 2, parent: g }));   // brass trim ringing the slot the arm comes out of
+
+  const pivot = group(0, 0.02 + H, 0, g);
+  const armLen = 0.24;
+  mesh(G.cyl(0.006, 0.01, armLen, 6), trim, { y: armLen / 2, shadow: 'cast', parent: pivot });                // the arm
+  mesh(G.sphere(0.022, 10, 8), trim, { y: armLen * 0.6, shadow: 'none', parent: pivot });                     // the weight, fixed part-way up (real ones slide to change tempo; this one's set)
+  mesh(G.sphere(0.009, 8, 6), wood, { y: armLen, shadow: 'none', parent: pivot });                             // a small dark tip at the top
+
+  const P = o.period ?? 1.0, maxA = o.maxAngle ?? 0.32;
+  let lastHalf = -1;
+  g.userData.update = (dt, t) => {
+    pivot.rotation.z = maxA * cos(t * TAU / P);
+    const halfIdx = floor(t / (P / 2));
+    if (halfIdx !== lastHalf) { lastHalf = halfIdx; const c = game.cat.group.position; if (dist2(g.position.x, g.position.z, c.x, c.z) < 64) SFX.click(); }
+  };
+  return g;
+}
+/**
  * A toy xylophone: six rainbow bars laid crosswise over two rubber rails on a wooden board, longest
  * (lowest-pitched) bar at one end, shortest at the other, same graduated scheme a real glockenspiel
  * uses. `g.userData.update` steps a short eight-note tune on a fixed cycle — whichever bar is "struck"
@@ -33748,6 +33786,67 @@ function buildVictorian(game, entry) {
     W.add(clerk.group);
     game.npcs.push(new Charger(game, clerk, { x: clx, z: clz, ry: clry, cryIcon: '🧮',
       cries: ["Carry the one, carry the one — the ledger never balances on the first pass.", "Mind your claws, puss — that's the week's whole reckoning on those wires.", "Five beads to a row, and somehow it's always the shillings that go missing."] })); }
+
+  // The abacus above keeps this town's own accounts; nothing in it had ever kept its own time. A
+  // keyword sweep for a metronome across all 23 modules, this deep into the run, came back with
+  // zero hits anywhere. **A small wind-up metronome now stands on its own plinth on the open green
+  // well south of the market square, a piano teacher beside it, its brass arm rocking steadily from
+  // side to side, ticking once on every turn.** *"Steady now — the tempo doesn't care how you
+  // feel about it."* *"Mind your claws, puss — that arm's got more spring in it than you'd think."*
+  // *"Set it once at the start of the lesson. Runs the whole hour without me touching it again."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // New prop, `makeMetronome(game)` (`60-props.js`, right after `makeAbacus`): a tapered wooden case
+  // built the same way `makeButterChurn()`'s own barrel already is (`G.cyl(rt, rb, h, seg)`, just
+  // with `seg=4` instead of 16, so it reads as a four-sided pyramid rather than a cone), a thin arm
+  // pivoting from its peak with a fixed weight part-way up. The arm rocks on a plain
+  // `maxA * cos(t * TAU / P)`, never the shared `rnd()` or this town's own seeded `r()`, and ticks
+  // once on every pass through either extreme — a cosine's peaks land exactly on whole multiples of
+  // half its own period, which is why this one uses cosine rather than copying the Newton's cradle's
+  // own sine-based swing (`60-props.js`, round 1545): that one ticks at the center of its swing, which
+  // is right for a knock passed to a stack of balls but wrong for a metronome's own turn-point tick.
+  // The click is gated by distance to the cat the same way the cradle's own already is. No new
+  // controller: the teacher is a plain `Charger` (`55-npcs.js`), the same one the clerk above and the
+  // dairymaid before her both already use, standing put with its own idle breathing and head-tracking
+  // doing all the work, holding nothing at all. Shirt colour 0x2a6a9a checked against every shirt
+  // colour already drawn in this town first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the chalk artist, the top-
+  // spinning boy, the rock-balancing boy, the dairymaid and the abacus's own clerk above had all
+  // settled) swept a 2 m grid of the open green (radius 10-55, clear everywhere of
+  // `game.zones.blocked()`) against all 566 of this town's own physics boxes (knee-to-head band
+  // only), all 195 physics circles and every one of the 201 NPC rigs already in the scene, then
+  // refined on a half-metre grid: (5.5, -54.5) came back clearest — 9.85 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 54.8 from the world's own origin, short of the 55 m
+  // ceiling the abacus above already keeps to, and clear of the canal span
+  // (`game.zones.addSpan(-4, -62, 2, -6)`) by 3.5 m. Ground is flat there (`ground0` = 0, no
+  // variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the abacus above
+  // and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0
+  // console warnings; a follow-up probe confirmed the scene gained exactly one physics box (the
+  // plinth's own footprint), one physics circle (the teacher's own) and one NPC, with Victorian's
+  // own friend total up by exactly one and every other world unchanged. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the rocking arm actually reads as a
+  // ticking metronome rather than a twig wobbling on a box is unverified — the usual caveat every
+  // round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+  // copy.
+  { const mex = 5.5, mez = -54.5;
+    const tex = mex, tez = mez + 1.3, tery = atan2(mex - tex, mez - tez);
+    const metronome = makeMetronome(game);
+    place(game, U, metronome, mex, mez, atan2(tex - mex, tez - mez));
+    P.addBox(mex, 0.2, mez, 0.14, 0.4, 0.14, { cam: false });
+    const teacherWard = makeWardrobe(r, { shirts: [0x2a6a9a], pants: [0x2a2a30, 0x3a3327] });
+    const teacher = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.35), wardrobe: teacherWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(teacher.group);
+    game.npcs.push(new Charger(game, teacher, { x: tex, z: tez, ry: tery, cryIcon: '🎼',
+      cries: ["Steady now — the tempo doesn't care how you feel about it.", "Mind your claws, puss — that arm's got more spring in it than you'd think.", "Set it once at the start of the lesson. Runs the whole hour without me touching it again."] })); }
 
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;

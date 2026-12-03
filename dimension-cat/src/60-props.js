@@ -1019,6 +1019,44 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A wind-up metronome: a tapered wooden case (a four-sided frustum, the same `G.cyl(rt, rb, h, 4)`
+ * trick `makeButterChurn()`'s own round barrel already uses, just with 4 sides instead of 16 so it
+ * reads as a pyramid rather than a cone) with a thin pivoting arm sticking up out of its peak, a
+ * fixed weight part-way up the arm. The arm rocks side to side on a plain cosine off the world clock
+ * `t` alone — never the shared `rnd()` or a world's own seeded `r()`, the same caution every
+ * clock-driven prop in this file already takes — and ticks once on every pass through each extreme
+ * (a cosine's peaks land exactly on whole multiples of half its period, unlike `makeNewtonsCradle()`'s
+ * own sine-based swing, so the half-period arithmetic there would have landed the click at the
+ * *center* of the swing instead of the turn), gated by distance to the cat the same way
+ * `makeNewtonsCradle()`'s own occasional click already is. Takes `game` only to read
+ * `game.cat.group.position` for that gating. `g.userData.update` is the caller's to push into `U`
+ * (or let `place()` do it).
+ */
+function makeMetronome(game, o = {}) {
+  const g = new THREE.Group();
+  const wood = mat(o.wood ?? 0x5a3a22, { roughness: 0.78 });
+  const trim = mat(o.trim ?? 0xc9a24a, { metalness: 0.4, roughness: 0.4 });
+  const H = 0.26, Rtop = 0.055, Rbot = 0.12;
+  mesh(G.box(Rbot * 2 + 0.03, 0.02, Rbot * 2 + 0.03), wood, { y: 0.01, shadow: 'both', parent: g });          // plinth
+  mesh(G.cyl(Rtop, Rbot, H, 4), wood, { y: 0.02 + H / 2, ry: PI / 4, shadow: 'both', parent: g });             // tapered case, 4 sides = a pyramid, not a cone
+  noInk(mesh(G.torus(Rtop + 0.008, 0.006, 6, 4), trim, { y: 0.02 + H, ry: PI / 4, rx: PI / 2, parent: g }));   // brass trim ringing the slot the arm comes out of
+
+  const pivot = group(0, 0.02 + H, 0, g);
+  const armLen = 0.24;
+  mesh(G.cyl(0.006, 0.01, armLen, 6), trim, { y: armLen / 2, shadow: 'cast', parent: pivot });                // the arm
+  mesh(G.sphere(0.022, 10, 8), trim, { y: armLen * 0.6, shadow: 'none', parent: pivot });                     // the weight, fixed part-way up (real ones slide to change tempo; this one's set)
+  mesh(G.sphere(0.009, 8, 6), wood, { y: armLen, shadow: 'none', parent: pivot });                             // a small dark tip at the top
+
+  const P = o.period ?? 1.0, maxA = o.maxAngle ?? 0.32;
+  let lastHalf = -1;
+  g.userData.update = (dt, t) => {
+    pivot.rotation.z = maxA * cos(t * TAU / P);
+    const halfIdx = floor(t / (P / 2));
+    if (halfIdx !== lastHalf) { lastHalf = halfIdx; const c = game.cat.group.position; if (dist2(g.position.x, g.position.z, c.x, c.z) < 64) SFX.click(); }
+  };
+  return g;
+}
+/**
  * A toy xylophone: six rainbow bars laid crosswise over two rubber rails on a wooden board, longest
  * (lowest-pitched) bar at one end, shortest at the other, same graduated scheme a real glockenspiel
  * uses. `g.userData.update` steps a short eight-note tune on a fixed cycle — whichever bar is "struck"
