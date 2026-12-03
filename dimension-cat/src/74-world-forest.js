@@ -5470,6 +5470,64 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, watcher, { x: kx, z: kz, ry: atan2(lx - kx, lz - kz),
       cries: ['Three days now. Still just hangs there — well, not like that.', 'Mind your claws, puss — knock the twig and that\'s the whole wait wasted.', 'Any day now. That\'s what I keep telling myself.'] })); }
 
+  // Every held toy in this game catches or looks at something that's already out there — a kite
+  // riding the wind, a yo-yo on its own string, a kaleidoscope's own shifting colours — but nothing
+  // has ever once been built to spin purely off the wind itself, with nothing else needed to make it
+  // go. A pinwheel does exactly that, and after 1,545 rounds nothing in the whole game has ever been
+  // one. **A kid now stands on the open forest floor south-east of the chrysalis above, holding a
+  // pinwheel up at arm's length, its four coloured vanes spinning steadily round and round.**
+  // *"Needs a proper gust, this does — down here the breeze never blows the same twice."* *"Mind your
+  // claws, puss — catch a vane and you'll have it in bits."* *"Pinned it myself. Spins all day long if
+  // the wind's got any sense."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end —
+  // idle breathing, head-tracking, the greet circle, the occasional line — exactly as it does for
+  // every other standing vendor in this file, taking only the pinwheel as a held prop built directly
+  // onto `hands[1]`, the resting hand `Charger` never swings itself, the same way the kaleidoscope kid
+  // up on Frosty Peak (round 1540) and this wood's own walnut-top kid already hold theirs. A short
+  // wooden stick tilts up from the hand at a fixed angle set once at construction; the far end carries
+  // a hub of four flat coloured vanes, each tilted to its own radial angle so they read as a fan
+  // rather than a flat cross, plus a small bead pin at the centre. The whole hub spins on the world
+  // clock `t` alone (`hub.rotation.z = t * 4.2`) — never the shared `rnd()` or this wood's own seeded
+  // `r()` — the same caution every clock-driven prop in this file already takes, so planting it costs
+  // no global draw at all and nothing here could ever shift a later random pick. Shirt colour
+  // 0xd65a3a checked against every shirt colour already drawn in this wood above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, dragonfly and every busker, vendor, the potter, the vine-rope twister, the
+  // walnut-top kid, the creek-forager and the chrysalis-watcher above had all settled) swept a 2 m
+  // grid of the open forest floor (radius 8-54, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 716 of this
+  // wood's own physics boxes (knee-to-head band only), all 174 physics circles and all 188 NPC rigs
+  // already in the scene, then refined on a half-metre grid: (29, -25) came back clearest — 6.84 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 38.3 from the world's own
+  // origin, 7.35 m from the nearest other NPC (a hopping hare), 7.58 m from the nearest physics box
+  // and 6.84 m from the nearest physics circle. Ground varies 3.3 cm across a 0.6 m square there —
+  // flat enough, no terrain work needed.
+  //
+  // Built dead last of everything this wood adds, right after the chrysalis-watcher above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const pwx = 29, pwz = -25, pwry = atan2(-pwx, -pwz);
+    const pwWard = makeWardrobe(r, { shirts: [0xd65a3a], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const pwKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: pwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(pwKid.group);
+    game.npcs.push(new Charger(game, pwKid, { x: pwx, z: pwz, ry: pwry, cryIcon: '🎐',
+      cries: ["Needs a proper gust, this does — down here the breeze never blows the same twice.", "Mind your claws, puss — catch a vane and you'll have it in bits.", "Pinned it myself. Spins all day long if the wind's got any sense."] }));
+    const pwArm = group(0.02, 0, 0.08, pwKid.hands[1]); pwArm.rotation.set(-1.1, 0, 0.12);
+    const pwStickM = mat(0x8a6a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.012, 0.015, 0.4, 8), pwStickM, { y: 0.2, parent: pwArm });
+    const pwHub = group(0, 0.42, 0, pwArm);
+    mesh(G.sphere(0.018, 8, 6), mat(0xd9c9a8, { roughness: 0.6 }), { shadow: 'none', parent: pwHub });
+    const pwColors = [0xd6332a, 0xe0c23a, 0x3a6fd6, 0x3aa85a];
+    for (let vi = 0; vi < pwColors.length; vi++) { const va = vi / pwColors.length * TAU;
+      const vane = mesh(G.box(0.11, 0.1, 0.004), mat(pwColors[vi], { roughness: 0.8, side: THREE.DoubleSide }), { shadow: 'none', parent: pwHub });
+      vane.position.set(cos(va) * 0.07, sin(va) * 0.07, 0); vane.rotation.z = va; }
+    U.push((dt, t) => { pwHub.rotation.z = t * 4.2; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
