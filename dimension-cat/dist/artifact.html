@@ -38991,6 +38991,26 @@ function buildSnowVillage(game, entry) {
     const c = makeCabin({ wall, roof, w: r.range(4.5, 5.5), d: r.range(4, 5) }, r); placeT(game, U, c, x, z, ry); const [w, h, d] = c.userData.size; boxT(game, x, z, max(w, d) * 0.85, h, max(w, d) * 0.85);
     const ch = c.userData.chimney, y0 = P.ground0(x, z);
     U.push((dt) => { if (rnd.chance(dt * 3)) game.fx.emit(x + ch[0] * cos(ry) + ch[2] * sin(ry), y0 + ch[1], z - ch[0] * sin(ry) + ch[2] * cos(ry), { count: 1, color: 0xcfd6e0, speed: 0.15, up: 0.8, life: 3.5, gravity: -0.1, spread: 0.2 }); });
+    // every cabin up here has had a glowing window and a smoking chimney since round one, but nothing
+    // has ever actually hung off a roof — the one thing a mountain cabin picks up before anything
+    // else. A short row of icicles now hangs under each cabin's own front eave, one of them slowly
+    // dripping: a bead of melt stretches down from the tip before letting go and starting again from
+    // nothing. Added as children of `c` (never baked here — only the procedural outer country ever
+    // runs `bakeDeep()`, same reasoning the napping cat below already relies on), so each one inherits
+    // its own cabin's world position and rotation for free. Lengths and each cabin's own drip phase
+    // come from `ci`/`j`, never from `r`, so nothing here shifts a single random pick placed anywhere
+    // else in this build.
+    { const iceM = mat(0xcdeeff, { roughness: 0.15, transparent: true, opacity: 0.8 });
+      const eaveY = 2.2, eaveZ = d / 2 + 0.48, lens = [0.16, 0.3, 0.2, 0.34];
+      let dripX = 0, dripTop = 0;
+      for (let j = 0; j < 4; j++) { const ix = (-0.38 + j * 0.76 / 3) * w, len = lens[(j + ci) % 4];
+        mesh(G.cone(0.02, len, 6), iceM, { x: ix, y: eaveY - len / 2, z: eaveZ, rx: PI, shadow: 'none', parent: c });
+        if (j === 1) { dripX = ix; dripTop = eaveY - len; } }
+      const drip = mesh(G.sphere(0.018, 6, 5), iceM, { x: dripX, y: dripTop, z: eaveZ, shadow: 'none', parent: c });
+      const DRIP_PERIOD = 4.5, off = ci * 1.1;
+      U.push((dt, t) => { const ph = ((t + off) % DRIP_PERIOD) / DRIP_PERIOD;
+        drip.visible = ph < 0.7;
+        if (drip.visible) { const k = ph / 0.7; drip.position.y = dripTop - k * 0.2; drip.scale.set(1, 1 + k * 1.8, 1); } }); }
     if (ci === 3) {
       // the Neighborhood's porch, Victorian's terrace and Candy Land's gingerbread cottage all have a
       // napping stray cat tucked into a window by now — every cabin here still stood empty behind its
