@@ -33841,6 +33841,82 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Charger(game, teacher, { x: tex, z: tez, ry: tery, cryIcon: '🎼',
       cries: ["Steady now — the tempo doesn't care how you feel about it.", "Mind your claws, puss — that arm's got more spring in it than you'd think.", "Set it once at the start of the lesson. Runs the whole hour without me touching it again."] })); }
 
+  // This town already has croquet (round 1437), the lawn game the Victorians invented, but the real
+  // national lawn game of this era was bowls, not croquet — and a keyword sweep for "bowls" (the lawn-
+  // game sense, not a cat's food bowl), "bowling green" or "jack" (the small target ball) came back
+  // with nothing anywhere in the source: a genuinely clean gap, croquet's own presence in this same
+  // town notwithstanding, since unlike quoits and horseshoes — every one of the seven worlds' own
+  // version of those — no world had ever had bowls. **A small bowling green now lies on the quiet open
+  // grass south-west of the metronome's own plinth, a white jack sitting still at its centre while an
+  // old gentleman sends a dark, bias-weighted bowl curving down the green toward it, over and over,
+  // never quite touching.** *"Nearest the jack wins — and I've never once put one past it."* *"Mind
+  // your tail, puss — four pounds of lignum vitae doesn't stop for a whisker."* *"Watch it curve on the
+  // way down. That's the bias talking, not bad aim."* Saying hello to him makes him the usual kind of
+  // friend too, Victorian's own count rising from 226 to 227.
+  //
+  // No new controller: `Chopper` (`55-npcs.js`, already driving croquet's own mallet above) delivers
+  // the bowl bare-handed, one of the three swings it already supports with no tool at all. The one real
+  // difference from croquet's own ball, which rolls dead straight (a croquet ball never leaves the
+  // grass or curves, by the rules of that game): a lawn bowl is deliberately weighted off-centre — its
+  // own "bias" — so this one's `from`/`to` lerp along local z gets a `sin(u * PI) * bias` term added to
+  // its local x as it travels, curving out through the middle of the roll and coming back dead level
+  // only right at the very end (`sin` is zero at both u=0 and u=1), the same flat lerp-and-roll the
+  // croquet ball already uses with one new term, not a new animation system. A thin torus "seam" around
+  // the bowl (`ry` rather than croquet's own wicket arcs' default orientation, so it rides the ball's
+  // equator rather than standing up off it) is the only new geometry; the jack is a bare small sphere,
+  // the same scale the croquet peg's own cap already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // urchin, the carriage, the cyclist, the croquet player and the metronome's own teacher above had all
+  // settled) swept a 2 m grid of the open green (radius 15-55, well inside the metronome's own 55 m
+  // ceiling) against every one of this town's own physics boxes (knee-to-head band only), every
+  // `game.zones` rectangle and every physics circle (every greetable soul registers one): (-20.5, -32.5)
+  // came back clearest — 8.7 m clear of the nearest box, 9.3 m clear of the nearest circle and 8.7 m
+  // clear of the nearest zone rectangle, with both ends of the green's own short lane (3.3 m back for
+  // the bowler, 0.3 m past the jack) still 6+ m clear in every direction. Ground is flat there (`ground0`
+  // = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the metronome above
+  // and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it. Shirt colour
+  // 0x6a6a4a checked against every shirt colour already drawn in this town first — no clash.
+  { const bcx = -20.5, bcz = -32.5, bpx = -20.5, bpz = -35.8;
+    const bgy0 = P.ground0(bcx, bcz);
+    const green = group(bcx, bgy0, bcz, W);
+    const jackM = mat(0xf2ecd8, { roughness: 0.6 }), bowlM = mat(0x2a2320, { roughness: 0.5 }), seamM = mat(0xb8a24a, { metalness: 0.3, roughness: 0.5 });
+    const jack = mesh(G.sphere(0.035, 8, 6), jackM, { parent: green });
+    const bowl = group(0, 0, 0, green);
+    mesh(G.sphere(0.07, 10, 8), bowlM, { parent: bowl });
+    mesh(G.torus(0.07, 0.012, 6, 16), seamM, { ry: PI / 2, shadow: 'none', parent: bowl });   // the bias seam, riding the bowl's own equator
+    bowl.visible = false;
+    const hand = V3(0, 0.06, -3.3), target = V3(0.1, 0.06, 0.2), bias = 0.42, cyc = 3.4, rollDur = 1.1, rollStart = 0.5;
+    let hitCycle = -1;
+    U.push((dt, t) => {
+      const k = (t % cyc) / cyc;
+      if (k >= rollStart && k < rollStart + rollDur / cyc) {
+        const u = (k - rollStart) / (rollDur / cyc);
+        bowl.position.set(lerp(hand.x, target.x, u) + sin(u * PI) * bias, hand.y, lerp(hand.z, target.z, u));
+        bowl.rotation.x -= dt * 9;
+        bowl.visible = true;
+        const cycleNo = floor(t / cyc);
+        if (u >= 0.97 && cycleNo !== hitCycle) {
+          hitCycle = cycleNo;
+          const c = game.cat.group.position;
+          if (dist2(bcx, bcz, c.x, c.z) < 400) game.fx.emit(bcx + target.x, bgy0 + 0.1, bcz + target.z, { count: 4, colors: [0x2a2320, 0xf2ecd8], speed: 0.5, up: 0.4, life: 0.5, gravity: 3 });
+        }
+      } else bowl.visible = false;
+    });
+    P.addBox(bcx, bgy0 + 0.2, bcz - 1.6, 0.6, 0.5, 3.6, { cam: false });
+    const bowlerWard = makeWardrobe(r, { shirts: [0x6a6a4a], pants: [0x2a2a30] });
+    const bowler = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: bowlerWard }),
+      hat: 'flatcap', hatColor: 0x3a3a2a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(bowler.group);
+    const bowlsLines = ["Nearest the jack wins — and I've never once put one past it.", "Mind your tail, puss — four pounds of lignum vitae doesn't stop for a whisker.", "Watch it curve on the way down. That's the bias talking, not bad aim."];
+    game.npcs.push(new Chopper(game, bowler, { x: bpx, z: bpz, ry: 0,
+      colors: [0x2a2320, 0xf2ecd8], cryIcon: '⚪', cries: bowlsLines })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
