@@ -1019,6 +1019,40 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A toy xylophone: six rainbow bars laid crosswise over two rubber rails on a wooden board, longest
+ * (lowest-pitched) bar at one end, shortest at the other, same graduated scheme a real glockenspiel
+ * uses. `g.userData.update` steps a short eight-note tune on a fixed cycle — whichever bar is "struck"
+ * dips and tilts for an instant before springing back, and a soft chime plays each time the tune loops
+ * back to its first note, gated by distance to the cat the same way `makeWindChime`'s own occasional
+ * ring already is — driven by the world clock `t` alone, never the shared `rnd()` or a world's own
+ * seeded `r()`, the same caution every clock-driven prop in this file already takes. `g.userData.update`
+ * is the caller's to push into `U` (or let `place()` do it).
+ */
+function makeXylophone(game) {
+  const g = new THREE.Group();
+  const wood = mat(0x8a5a32, { roughness: 0.82 }), rail = mat(0xb9b2a6, { roughness: 0.9 });
+  mesh(G.box(0.5, 0.025, 0.2), wood, { y: 0.0125, shadow: 'both', parent: g });
+  for (const rz of [-0.07, 0.07]) noInk(mesh(G.cyl(0.012, 0.012, 0.48, 8), rail, { y: 0.025 + 0.012, z: rz, rz: PI / 2, parent: g }));
+  const hues = [0xe0503c, 0xf2914a, 0xf2c744, 0x5d9a44, 0x3f6fd6, 0xc08bf5], N = hues.length, spacing = 0.082, baseY = 0.025 + 0.024;
+  const bars = [];
+  for (let i = 0; i < N; i++) {
+    const bx = -(N - 1) / 2 * spacing + i * spacing, len = 0.23 - i * 0.02;
+    const barM = mesh(G.box(0.05, 0.016, len), mat(hues[i], { roughness: 0.4 }), { x: bx, y: baseY, shadow: 'both', parent: g });
+    bars.push(barM);
+  }
+  const PERIOD = 0.42, MELODY = [0, 2, 4, 5, 3, 1, 4, 2];
+  let lastLoop = -1;
+  g.userData.update = (dt, t) => {
+    const noteIdx = floor(t / PERIOD), ph = (t - noteIdx * PERIOD) / PERIOD;
+    const active = ((noteIdx % MELODY.length) + MELODY.length) % MELODY.length;
+    const hitBar = MELODY[active], k = max(0, 1 - ph / 0.3);
+    for (let i = 0; i < bars.length; i++) { const on = i === hitBar ? k : 0; bars[i].position.y = baseY - on * 0.012; bars[i].rotation.x = -on * 0.1; }
+    const loop = floor(noteIdx / MELODY.length);
+    if (loop !== lastLoop) { lastLoop = loop; const c = game.cat.group.position; if (dist2(g.position.x, g.position.z, c.x, c.z) < 100) SFX.musicbox(); }
+  };
+  return g;
+}
+/**
  * A small two-tone toy water gun — a boxy body, a round tank on top, a short barrel and a trigger
  * guard — sized to a child's fist, the same held-prop idiom `makeHourglass()` already set for a vendor
  * standing dead still with a prop built onto `hands[1]`. Returns `{ group, nozzle }`: `nozzle` is an

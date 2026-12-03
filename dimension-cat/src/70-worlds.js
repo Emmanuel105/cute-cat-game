@@ -12041,6 +12041,62 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Charger(game, jawKid, { x: jkx, z: jkz, ry: jkry, cryIcon: '🍬',
       cries: ["They say if you can finish it before it melts, it's free. Nobody's finished it.", "Mind your claws, puss — climb that and you're not climbing down again.", 'Biggest one in the land, they reckon. I believe it.'] })); }
 
+  // Every street musician in this game plays something held in their own two hands — a fiddle, a
+  // harmonica, a barrel organ's crank — but after 1,550 rounds nothing had ever been a toy that plays
+  // itself while a kid just listens, the same footing this city's own Newton's cradle and Victorian's
+  // abacus already settled on for their own ambient toys. **A small wooden xylophone now sits on the
+  // open ground south-west of the gumdrop-stacker, six rainbow bars dipping one at a time through a
+  // short, repeating tune, with a kid standing over it, head tipped, just listening.** *"Doesn't need
+  // me at all, this thing. Plays the same eight notes all on its own."* *"Mind your claws, puss — you'd
+  // only mess up the tune."* *"I know it by heart now. Could probably whistle it in my sleep."* Saying
+  // hello to the kid is the usual kind of friend too.
+  //
+  // New prop, `makeXylophone(game)` (60-props.js, right after `makeAbacus`): a wooden board, two rubber
+  // rails, and six graduated bars — longest (lowest note) to shortest (highest) — laid crosswise across
+  // them. Its own `update` steps a fixed eight-note tune on a fixed cycle; whichever bar the current
+  // note points at dips down and tilts for an instant before springing back, the same "shape in the
+  // factory, motion in the factory too" choice the Newton's cradle and the abacus already made. A soft
+  // `SFX.musicbox()` plays once each time the tune loops back to its first note, gated to within 10 m of
+  // the cat the same way `makeWindChime`'s own occasional ring already is. Driven by the world clock
+  // alone, never the shared `rnd()` or this land's own seeded `r`, so planting it costs no later draw
+  // anywhere else. No new controller: the kid is a plain `Charger` (55-npcs.js) — the same one every
+  // taffy attendant and jawbreaker-watcher above already uses — standing put with its own idle
+  // breathing and head-tracking doing all the work, holding nothing. Shirt colour 0x3a8a5a checked
+  // against every shirt colour already drawn in this land above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the sugar-flower girl, the
+  // candy-top boy, the gumdrop-stacker, the taffy puller and the jawbreaker-watcher above had all
+  // settled) swept a 2 m grid of the open ground (radius 10-80, short of the radius (92) where
+  // `candyRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1823 of this land's own physics boxes (knee-to-head band only), all 168 physics circles
+  // and every one of the 157 NPC rigs already in the scene, then refined on a half-metre grid: (-13, -70)
+  // came back clearest — 9.60 m clear of the nearest box, circle or wandering soul alike, at radius 71.0
+  // from the world's own origin. Ground is flat there (`ground0` = 0, no variation across a 0.6 m
+  // square), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the jawbreaker-watcher above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. (An earlier attempt planted this same vignette in
+  // the Neighborhood instead, since it was the lowest-friend-count world going into this round — but the
+  // Neighborhood shares a single run of simulated frames with its own timing-sensitive checks, the
+  // painter's own daub count among them, and the new kid's `makeHuman()` call nudged exactly which frame
+  // that check landed on, failing it two runs out of three regardless of `cries`/`t0`. Re-homed here
+  // instead, where no such check exists.)
+  { const xyx = -13, xyz = -70, xyry = atan2(-xyx, -xyz);
+    const xylo = makeXylophone(game);
+    place(game, U, xylo, xyx, xyz, 0);
+    P.addBox(xyx, 0.03, xyz, 0.56, 0.06, 0.22, { cam: false });
+    const xkx = xyx + 1.1, xkz = xyz, xkry = atan2(xyx - xkx, xyz - xkz);
+    const xyloWard = makeWardrobe(r, { shirts: [0x3a8a5a], pants: [0x2a2a30, 0x3a3a3a] });
+    const xyloKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: xyloWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(xyloKid.group);
+    game.npcs.push(new Charger(game, xyloKid, { x: xkx, z: xkz, ry: xkry, cryIcon: '🎶',
+      cries: ["Doesn't need me at all, this thing. Plays the same eight notes all on its own.", 'Mind your claws, puss — you’d only mess up the tune.', 'I know it by heart now. Could probably whistle it in my sleep.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
