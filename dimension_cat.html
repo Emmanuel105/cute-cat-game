@@ -34059,6 +34059,54 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Chopper(game, bowler, { x: bpx, z: bpz, ry: 0,
       colors: [0x2a2320, 0xf2ecd8], cryIcon: '⚪', cries: bowlsLines })); }
 
+  // `HackySacker` (55-npcs.js, round 1550) has rolled out to the Neighborhood's own back field, Sunny
+  // Shore's dune sand, Robot City's factory floor and Candy Land's candy-cane ground (rounds 1557,
+  // 1558, 1560) but a `grep` for `new HackySacker(` across every world file still turned up nothing
+  // for this town, Frosty Peak or Whisper Woods. The class needs nothing but open flat ground and a
+  // small footbag riding one foot, and this town's own open green has plenty of that left over once
+  // the metronome and bowling green above have their own corner. **A kid now stands on the open green,
+  // keeping a small woven footbag aloft off one foot in a steady rhythm, never letting it touch the
+  // grass.** *"Two hundred and ten. Governess says I should be doing my letters."* *"Mind your tail,
+  // puss — land on this one and we're both down in the grass."* *"Cobbler's boy taught me. Took me a
+  // fortnight to keep it up past ten."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller: `HackySacker` already does the whole figure end to end — the single kicking
+  // leg, the footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the
+  // same four lines of mesh the other four kids already build, restyled in a leather-brown body with a
+  // brass seam in place of the yard's orange-and-brown, the beach's sandy yellow-and-teal, the city's
+  // dark grey-and-cyan or the candy land's icing-white-and-cherry, to fit a Victorian cobbler's own
+  // off-cuts rather than any of those four.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the croquet player, the
+  // metronome's own teacher and the bowling green's own bowler above had all settled) swept a 2 m grid
+  // of the open green (radius 10-55, clear everywhere of `game.zones.blocked()`) against all 582 of
+  // this town's own physics boxes (knee-to-head band only), all 197 physics circles and every one of
+  // the 203 NPC rigs already in the scene, then refined on a half-metre grid: (-12, 48.5) came back
+  // clearest — 8.83 m clear of the nearest box, 8.57 m clear of the nearest circle and 8.73 m clear of
+  // the nearest wandering soul, at radius 50.0 from the world's own origin, short of the 55 m ceiling
+  // the metronome above already keeps to, and on the opposite side of the green from the canal span
+  // (`game.zones.addSpan(-4, -62, 2, -6)`). Ground is flat there (`ground0` = 0, no variation across a
+  // 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the bowling green
+  // above and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it. Shirt colour
+  // 0x8a4a3a checked against every shirt colour already drawn in this town first — no clash.
+  { const hsx = -12, hsz = 48.5, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0x5a3c28, { roughness: 0.85, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0xb08d4a, { roughness: 0.4, metalness: 0.5 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0xb08d4a, { roughness: 0.4, metalness: 0.5 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x8a4a3a], pants: [0x2a2420, 0x2a2a30] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: true, wardrobe: hsWard }),
+      hat: null, shorts: false, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.7,
+      cries: ["Two hundred and ten. Governess says I should be doing my letters.", "Mind your tail, puss — land on this one and we're both down in the grass.", "Cobbler's boy taught me. Took me a fortnight to keep it up past ten."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
