@@ -6598,6 +6598,48 @@ function buildNeighborhood(game, entry) {
     W.add(hsKid.group);
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 2.1 })); }
 
+  // `DaisyChainer` (55-npcs.js) has sat in six of the seven worlds for a while now — Candy Land, Robot
+  // City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods, rounds 1517-1521 — and round 1521's own
+  // log entry called that "closing out the series". A `grep` for `new DaisyChainer(` across every
+  // world file turns up exactly those six and nothing from this file: the Neighborhood, the one street
+  // every one of those other six worlds grew out of, never got its own flower-chain girl at all. The
+  // same mistake already happened once before, with the accordion series (round 1509's own entry fixed
+  // it after the fact) — this is that same gap, just never caught for this particular series. **A girl
+  // now sits on a garden bench on a quiet side street, threading daisies onto a chain one at a time.**
+  // *"Every one from the Hendersons' own lawn — they'll never miss seven daisies."* *"Mind your claws,
+  // puss — pick your own if there's any left when I'm through."* *"Five on the chain, then it slips and
+  // scatters, every single time. Must be bad luck."*
+  //
+  // No new controller or prop: `DaisyChainer` already does the whole figure end to end, the identical
+  // reach-and-thread animation and petal-scatter poof every other world's own flower girl already uses,
+  // plus its own 0.3 m physics circle. `makeBench()` (60-props.js) is the same bench used for every
+  // sitter already on this street, with the same `P.addBox` footprint every bench here already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, then 2500 simulated frames, since this is the one
+  // world whose build-and-test window shares a single run of simulated frames with its own
+  // timing-sensitive checks) swept a 1 m grid of the open ground (radius 20-80, clear everywhere of
+  // `game.zones.blocked()`) against all 343 of this street's own physics boxes (knee-to-head band
+  // only), all 166 physics circles and all 148 of this street's own NPC positions: (8, -22) came back
+  // clearest within easy reach of the middle of the village — 8.1 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 23.4 from the world's own origin. Ground is flat there (`ground0` =
+  // 0, unchanged across a 0.6 m square), so no terrain work was needed. Shirt colour 0xd9557a checked
+  // against every shirt colour already drawn on this street first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the hacky-sacker above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const dcx = 8, dcz = -22, dcry = atan2(-dcx, -dcz);
+    const daisyWard = makeWardrobe(r, { shirts: [0xd9557a], pants: [0x3a3327], shoes: [0x2a2018] });
+    const daisyGirl = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: daisyWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(daisyGirl.group);
+    place(game, U, makeBench(), dcx, dcz, dcry); P.addBox(dcx, 0.4, dcz, 1.9, 0.8, 0.6, { cam: false });
+    game.npcs.push(new DaisyChainer(game, daisyGirl, { x: dcx, z: dcz, ry: dcry, seat: 0.48,
+      hues: [0.0, 0.58, 0.9, 0.95],
+      cries: ["Every one from the Hendersons' own lawn — they'll never miss seven daisies.", "Mind your claws, puss — pick your own if there's any left when I'm through.", "Five on the chain, then it slips and scatters, every single time. Must be bad luck."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
