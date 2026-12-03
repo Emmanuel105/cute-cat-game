@@ -7530,6 +7530,18 @@ function makeLollipop(size, hue, stickH) {
   mesh(G.cyl(size, size, 0.16 * size, 32), [side, face, face], { y: stickH + size * 0.9, rx: PI / 2, rz: 0.15, parent: g });
   return g;
 }
+/**
+ * A giant jawbreaker on display: the same swirled lollipop-face texture (`TEX.lollipop(hue)`) every
+ * ordinary lollipop already wears, blown up onto a squat barrel-sized disc with no stick at all,
+ * standing upright on its own rim on a short wooden plinth. Static: nothing about it moves.
+ */
+function makeGiantJawbreaker(hue) {
+  const g = new THREE.Group(), wood = mat(0x8a5a32, { roughness: 0.85 });
+  mesh(G.cyl(0.46, 0.5, 0.26, 20), wood, { y: 0.13, shadow: 'both', parent: g });                                    // plinth
+  const side = mat(new THREE.Color().setHSL(hue / 360, 0.9, 0.5), { roughness: 0.3 }), face = mat(0xffffff, { roughness: 0.3, map: TEX.lollipop(hue) });
+  mesh(G.cyl(0.52, 0.52, 0.4, 36), [side, face, face], { y: 0.26 + 0.52, rx: PI / 2, shadow: 'both', parent: g });   // the jawbreaker itself, upright on the plinth
+  return g;
+}
 function makeGumdrops(game, spots, r) {
   const pts = scatterPoints(game, spots, r, 0.5), total = pts.length;
   if (!total) return;
@@ -21985,6 +21997,52 @@ function buildCandyLand(game, entry) {
     W.add(taAtt.group);
     game.npcs.push(new Charger(game, taAtt, { x: tax, z: taz, ry: tary, cryIcon: '🍬',
       cries: ["Stretches clean out past the posts and folds right back, every turn, same as the one before it.", 'Mind your claws, puss — that hook swings wider than it looks.', "Never finishes pulling. That's rather the whole point of the thing."] })); }
+
+  // Every sweet in this land comes bite-sized — gumdrops, lollipops, toffee apples, a whole river of
+  // chocolate — but no one had ever gone big with any of it. **A single jawbreaker the size of a
+  // barrel now stands on a plinth on the open ground north of the taffy machine above, swirled purple
+  // and cream, with a kid standing beside it staring straight up.** *"They say if you can finish it
+  // before it melts, it's free. Nobody's finished it."* *"Mind your claws, puss — climb that and you're
+  // not climbing down again."* *"Biggest one in the land, they reckon. I believe it."* Saying hello to
+  // the kid is the usual kind of friend too.
+  //
+  // New prop, `makeGiantJawbreaker()` (60-props.js, right after `makeLollipop`): the exact same
+  // swirled-face build every ordinary lollipop already uses — `TEX.lollipop(hue)` wrapped onto both
+  // flat caps of a cylinder standing on its rim (`rx: PI/2`) — just blown up to barrel size with no
+  // stick at all, sat on a short wooden plinth instead. Static: nothing about it moves, so it costs no
+  // `U.push` and no `userData.update`, and bakes down with every other static prop in this land. The kid
+  // is a plain `Charger` (55-npcs.js) — the same one every bubble-blower and stall-minder in this file
+  // already uses — standing put with its own idle breathing and head-tracking doing all the work,
+  // holding nothing. Shirt colour 0x4a7a9a checked against every shirt colour already drawn in this
+  // land above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the liquorice winder, the
+  // sugar-flower girl, the candy-top boy, the gumdrop-stacker and the taffy puller above had all
+  // settled) swept a 2 m grid of the open ground (radius 10-80, short of the radius (92) where
+  // `candyRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1813 of this land's own physics boxes (knee-to-head band only), all 167 physics circles
+  // and every one of the 156 NPC rigs already in the scene, then refined on a half-metre grid: (-79.5,
+  // -3.5) came back clearest — 11.09 m clear of the nearest box, circle or wandering soul alike. The kid
+  // at (-77.7, -3.5), 1.8 m off the plinth, still came back 9.55 m clear of everything else. Ground is
+  // flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the taffy puller above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const jx = -79.5, jz = -3.5, jry = atan2(-jx, -jz);
+    const jaw = makeGiantJawbreaker(265);
+    jaw.position.set(jx, 0, jz); jaw.rotation.y = jry; W.add(jaw);
+    P.addBox(jx, 0.65, jz, 1.1, 1.3, 1.1, { cam: false });
+    const jkx = -77.7, jkz = -3.5, jkry = atan2(jx - jkx, jz - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0x4a7a9a], pants: [0x2a2a30, 0x3a3a3a] });
+    const jawKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jawKid.group);
+    game.npcs.push(new Charger(game, jawKid, { x: jkx, z: jkz, ry: jkry, cryIcon: '🍬',
+      cries: ["They say if you can finish it before it melts, it's free. Nobody's finished it.", "Mind your claws, puss — climb that and you're not climbing down again.", 'Biggest one in the land, they reckon. I believe it.'] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

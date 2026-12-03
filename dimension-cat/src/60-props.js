@@ -1568,6 +1568,18 @@ function makeLollipop(size, hue, stickH) {
   mesh(G.cyl(size, size, 0.16 * size, 32), [side, face, face], { y: stickH + size * 0.9, rx: PI / 2, rz: 0.15, parent: g });
   return g;
 }
+/**
+ * A giant jawbreaker on display: the same swirled lollipop-face texture (`TEX.lollipop(hue)`) every
+ * ordinary lollipop already wears, blown up onto a squat barrel-sized disc with no stick at all,
+ * standing upright on its own rim on a short wooden plinth. Static: nothing about it moves.
+ */
+function makeGiantJawbreaker(hue) {
+  const g = new THREE.Group(), wood = mat(0x8a5a32, { roughness: 0.85 });
+  mesh(G.cyl(0.46, 0.5, 0.26, 20), wood, { y: 0.13, shadow: 'both', parent: g });                                    // plinth
+  const side = mat(new THREE.Color().setHSL(hue / 360, 0.9, 0.5), { roughness: 0.3 }), face = mat(0xffffff, { roughness: 0.3, map: TEX.lollipop(hue) });
+  mesh(G.cyl(0.52, 0.52, 0.4, 36), [side, face, face], { y: 0.26 + 0.52, rx: PI / 2, shadow: 'both', parent: g });   // the jawbreaker itself, upright on the plinth
+  return g;
+}
 function makeGumdrops(game, spots, r) {
   const pts = scatterPoints(game, spots, r, 0.5), total = pts.length;
   if (!total) return;
