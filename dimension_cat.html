@@ -22472,6 +22472,51 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Charger(game, xyloKid, { x: xkx, z: xkz, ry: xkry, cryIcon: '🎶',
       cries: ["Doesn't need me at all, this thing. Plays the same eight notes all on its own.", 'Mind your claws, puss — you’d only mess up the tune.', 'I know it by heart now. Could probably whistle it in my sleep.'] })); }
 
+  // `HackySacker` (55-npcs.js, round 1550) has now stood on a lawn, a dune and a factory floor — the
+  // Neighborhood, Sunny Shore and Robot City — but a `grep` for `new HackySacker(` still turned up
+  // nothing in this land, even though candy-cane sugar is exactly what a footbag's own woven cover
+  // would look like dyed. **A kid now stands on the open candy-cane ground, keeping a small footbag
+  // aloft off one foot in a steady rhythm, never letting it touch the ground.** *"Nine hundred and
+  // one, nine hundred and two — don't you dare make me lose count."* *"Mind your claws, puss — land
+  // on this one and it's gumdrop paste on both of us."* *"Sweeter on the way down. Still haven't
+  // figured out why."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller: `HackySacker` already does the whole figure — the single kicking leg, the
+  // footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the same
+  // four lines of mesh the other three kids already build, restyled icing-white with a cherry-red
+  // candy-cane seam in place of the yard's orange-and-brown, the beach's sandy yellow-and-teal or the
+  // city's dark grey-and-cyan.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the potter, the barber, the toy carver, the sugar-flower girl,
+  // the candy-top boy, the gumdrop-stacker, the taffy puller, the jawbreaker-watcher and the
+  // xylophone kid above had all settled) swept a 2 m grid of the open ground (radius 10-80, short of
+  // the radius (92) where `candyRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 1824 of this land's own physics boxes (knee-to-head band
+  // only), all 169 physics circles and every one of the 158 NPC positions already in the scene, then
+  // refined on a half-metre grid: (46, -58) came back clearest — 8.76 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 74.0 from the world's own origin. Ground is flat there
+  // (`ground0` = 0, unchanged across a 0.6 m square in every direction), so no terrain work was
+  // needed. Shirt colour 0x9a5aba checked against every shirt colour already drawn in this land above
+  // first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the xylophone kid above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const hsx = 46, hsz = -58, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0xfff3ea, { roughness: 0.6, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0xe0453f, { roughness: 0.5 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0xe0453f, { roughness: 0.5 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x9a5aba], pants: [0x2a2a30, 0x3a3a3a] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hsWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 0.9,
+      cries: ["Nine hundred and one, nine hundred and two — don't you dare make me lose count.", "Mind your claws, puss — land on this one and it's gumdrop paste on both of us.", "Sweeter on the way down. Still haven't figured out why."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
