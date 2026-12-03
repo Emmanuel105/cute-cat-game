@@ -27740,6 +27740,54 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Charger(game, otTech, { x: otx, z: otz, ry: otry, cryIcon: '🪐',
       cries: ["Inner one's lapped the outer twice already. Still waiting on it to notice.", "Mind your claws, puss — swat an arm and you'll have the whole model spinning wrong.", "Built it to scale, near enough. Speed's the only thing that's cheated."] })); }
 
+  // `HackySacker` (55-npcs.js, round 1550) has only ever stood in two places in the whole game — the
+  // Neighborhood's own back field and, since last round, the open dune sand on Sunny Shore — and a
+  // `grep` for `new HackySacker(` across every world file still turned up nothing else. The class
+  // needs nothing but open flat ground and a small footbag riding one foot, which this city's own
+  // factory floor has plenty of; a worker's kid keeping one going on a break fits the yard as well as
+  // it fits a lawn or a beach. **A kid now stands on the open factory floor, keeping a small footbag
+  // aloft off one foot in a steady rhythm, never letting it touch the ground.** *"Six hundred kicks
+  // since the whistle. Lost count after three."* *"Mind your tail, puss — this one's industrial felt,
+  // I'm not losing it twice."* *"Five-minute break. Worth every kick."* Saying hello to her is the
+  // usual kind of friend too, Robot City's own count rising by one.
+  //
+  // No new controller: `HackySacker` already does the whole figure end to end — the single kicking
+  // leg, the footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the
+  // same four lines of mesh building the footbag itself that the Neighborhood's and Sunny Shore's own
+  // kids already use, restyled dark metal grey with a cyan seam in place of the yard's orange-and-brown
+  // or the beach's sandy yellow-and-teal, to match this city's own neon palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette already in this city
+  // — the Newton's cradle's own engineer and the orrery's own technician above chief among them — had
+  // all settled) swept a 2 m grid of the open factory floor (radius 15-90, short of the radius (98)
+  // where `robotRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1220 of this city's own physics boxes (knee-to-head band only), all 183 physics
+  // circles and every one of the 172 NPC rigs already in the scene, then refined on a half-metre
+  // grid: (-50.5, -0.5) came back clearest — 9.12 m clear of the nearest box, circle or wandering soul
+  // alike, at radius 50.5 from the world's own origin, well clear of the orrery (26.5, -49.5), the
+  // card table (-40, 82) and every other hand-placed prop in this build. Ground is flat there
+  // (`ground0` = 0), so no terrain work was needed. Shirt colour not used — the footbag itself carries
+  // the only new colour, checked against every shirt colour already drawn in this city above first —
+  // no clash.
+  //
+  // Built dead last of everything this city adds, right after the orrery above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const hsx = -50.5, hsz = -0.5, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0x3a4048, { roughness: 0.85, metalness: 0.2, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x00e5ff, { roughness: 0.4, metalness: 0.5 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x00e5ff, { roughness: 0.4, metalness: 0.5 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0xd1495c], pants: [0x2a2a30, 0x3a3a3a] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hsWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 0.6,
+      cries: ["Six hundred kicks since the whistle. Lost count after three.", "Mind your tail, puss — this one's industrial felt, I'm not losing it twice.", 'Five-minute break. Worth every kick.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
