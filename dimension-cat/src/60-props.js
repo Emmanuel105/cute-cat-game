@@ -792,6 +792,45 @@ function makeHourglass() {
   mesh(G.cone(Rb * 0.88, Hb, 10), sandM, { y: Hb / 2, shadow: 'none', parent: botSand });
   return { group: g, topSand, botSand };
 }
+/**
+ * A snow globe: a turned wood base and collar, a glass dome over a tiny snow-dusted pine on a round
+ * floor, and a handful of loose snow flecks drifting inside. `g.userData.update` settles the flecks
+ * down onto the floor over `SETTLE` seconds, then lifts them back into a drifting swirl the instant
+ * the cycle wraps past `PERIOD` — the caller's own cue to give the globe a shake right as the flecks
+ * lift, same clock, same wrap, so the two never need to pass state to each other. Returns
+ * `{ group, PERIOD, SETTLE }`; the caller pushes nothing extra beyond `g.userData.update` itself (or
+ * lets `place()` do it), the flecks already animate off the world clock `t` alone. `r` is drawn once,
+ * for each fleck's own fixed resting spot — the same way `makeGumballMachine`'s own `r` scatters its
+ * gumballs — never the shared `rnd()`.
+ */
+function makeSnowGlobe(r) {
+  const g = new THREE.Group();
+  const wood = mat(0x5a3a28, { roughness: 0.85 }), Rb = 0.075, Hb = 0.035, Rg = 0.08;
+  mesh(G.cyl(Rb, Rb + 0.012, Hb, 16), wood, { y: Hb / 2, shadow: 'both', parent: g });                       // turned base
+  mesh(G.cyl(Rb * 0.68, Rb * 0.68, 0.012, 16), mat(0x3a2418, { roughness: 0.8 }), { y: Hb + 0.006, shadow: 'none', parent: g }); // dark collar the glass sits in
+  const scene = group(0, Hb, 0, g);                                                                          // the little scene inside — fixed to the base, never moves on its own
+  mesh(G.cyl(Rg * 0.9, Rg * 0.9, 0.01, 16), mat(0xf4f8fb, { roughness: 0.9 }), { y: 0.005, shadow: 'none', parent: scene }); // snowy floor
+  mesh(G.cyl(0.007, 0.009, 0.02, 8), mat(0x4a3323, { roughness: 1 }), { y: 0.02, shadow: 'none', parent: scene });           // tiny trunk
+  mesh(G.cone(0.03, 0.045, 10), mat(0x1f5a2a, { roughness: 0.95 }), { y: 0.0525, shadow: 'none', parent: scene });           // tiny pine
+  mesh(G.cone(0.017, 0.018, 10), mat(0xf4f7fb, { roughness: 0.9 }), { y: 0.069, shadow: 'none', parent: scene });            // its own dusting of snow
+  const flecks = [];
+  for (let i = 0; i < 9; i++) {
+    const a = r() * TAU, cr = r.range(0.012, 0.03);
+    const fl = mesh(G.sphere(0.006, 5, 4), mat(0xffffff, { roughness: 0.9 }), { x: cos(a) * cr, z: sin(a) * cr, shadow: 'none', parent: scene });
+    flecks.push({ mesh: fl, x0: cos(a) * cr, z0: sin(a) * cr, restY: r.range(0.012, 0.02), lift: r.range(0.025, 0.045), swirl: r.range(0.006, 0.012), phase: r() * TAU });
+  }
+  mesh(G.sphere(Rg, 18, 14), mat(0xbfe3f5, { roughness: 0.1, transparent: true, opacity: 0.26 }), { y: Hb + Rg, shadow: 'none', parent: g });
+  const PERIOD = 6, SETTLE = 4.2;
+  g.userData.update = (dt, t) => {
+    const ph = t % PERIOD, f = max(0, 1 - ph / SETTLE);
+    for (const fl of flecks) {
+      fl.mesh.position.y = fl.restY + fl.lift * f;
+      fl.mesh.position.x = fl.x0 + cos(t * 1.4 + fl.phase) * fl.swirl * f;
+      fl.mesh.position.z = fl.z0 + sin(t * 1.4 + fl.phase) * fl.swirl * f;
+    }
+  };
+  return { group: g, PERIOD, SETTLE };
+}
 /** A single twisted balloon animal (a dog): a long glossy body, a head and ear-twists up front, four leg-twists and a curled tail-twist, all one colour, with a dark knot where it was tied off. Held up in a hand by whoever's showing it off. */
 function makeBalloonAnimal(color) {
   const g = new THREE.Group(), m = mat(color, { roughness: 0.2, metalness: 0.05 });

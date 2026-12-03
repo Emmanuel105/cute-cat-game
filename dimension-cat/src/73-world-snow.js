@@ -4913,6 +4913,65 @@ function buildSnowVillage(game, entry) {
     for (let gi = 0; gi < kalGemColors.length; gi++) { const ga = gi / kalGemColors.length * TAU; const gm = makeGem(kalGemColors[gi], 0.035); gm.position.set(cos(ga) * 0.025, 0.012, sin(ga) * 0.025); kalWheel.add(gm); }
     U.push((dt, t) => { kalArm.rotation.y = sin(t * 0.35) * 0.6; kalWheel.rotation.z += dt * 1.6; }); }
 
+  // Snow is the one thing this whole mountain has never run short of, and yet nobody up here has
+  // ever once carried a smaller, tamer version of it around in a hand. A search through every held
+  // trinket already up here — binoculars, a camera, a spyglass, a kaleidoscope above — turned up
+  // nothing that shakes. **A kid now stands further out on the open snowfield, holding a snow globe
+  // up in one hand: a tiny snow-dusted pine behind glass, loose flecks of snow drifting down through
+  // it — then, every few seconds, a quick shake sends them swirling back up before they settle
+  // again.** *"Give it a shake and it's snowing in there too — same as out here, just smaller."*
+  // *"Mind your claws, puss — it's glass under all that cold, not ice."* *"Settles every time. Give
+  // it another shake and it's right back to snowing."* Saying hello to them is the usual kind of
+  // friend too.
+  //
+  // New prop, `makeSnowGlobe()` (`60-props.js`, right after `makeHourglass`): a turned wood base and
+  // collar under a glass dome, a tiny pine on a round snowy floor inside, and nine loose snow flecks
+  // scattered once at construction off this mountain's own seeded `r` (the same way
+  // `makeGumballMachine`'s own gumballs are scattered). `g.userData.update` settles every fleck down
+  // onto the floor over a fixed `SETTLE` window, then lifts them back into a drifting swirl the
+  // instant the clock wraps past `PERIOD` — purely off the world clock `t`, never the shared `rnd()`
+  // or this mountain's own `r()` again after construction, the same caution every clock-driven prop
+  // in this file already takes. No new controller: `Charger` (`55-npcs.js`) already does the whole
+  // standing figure end to end, taking the globe as a held prop on `hands[1]`, the resting hand
+  // `Charger` never swings itself. The kid's own wrist gives a quick, decaying twist right as each
+  // cycle wraps (`ph < SG_SHAKE`) — the "shake" that's really just cosmetic, since the flecks lift on
+  // the same wrap regardless of whether the wrist moves at all; the two are only ever synced by
+  // reading the same `sg.PERIOD` the globe itself returns, never by passing state between them.
+  // Shirt colour 0x6a8fd6 checked against every shirt colour already drawn on this mountain above
+  // first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the
+  // climbing guide, the pressed-flower girl, the pine-top kid, the hiker's cairn and the
+  // kaleidoscope kid above had all settled) swept a 2 m grid of the open snowfield (radius 10-54,
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere
+  // of `game.zones.blocked()`) against all 764 of this mountain's own physics boxes (knee-to-head
+  // band only), all 182 physics circles and all 170 NPC rigs already in the scene, then refined on a
+  // half-metre grid: (-3.7, 53.4) came back clearest — 6.04 m clear of the nearest box, 6.52 m of the
+  // nearest circle and 6.84 m of the nearest other NPC (the patroller on her rounds), at radius 53.5
+  // from the world's own origin, short of the 54 m ceiling the series above already keeps to. Ground
+  // varies 4.8 cm across a 0.6 m square there — flat enough, no terrain work needed.
+  //
+  // Built dead last of everything this mountain adds, right after the kaleidoscope kid above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const sgx = -3.7, sgz = 53.4, sgry = atan2(-sgx, -sgz);
+    const sgWard = makeWardrobe(r, { shirts: [0x6a8fd6], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const sgKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: sgWard }),
+      hat: 'beanie', hatColor: 0x3a3a4a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(sgKid.group);
+    game.npcs.push(new Charger(game, sgKid, { x: sgx, z: sgz, ry: sgry, cryIcon: '❄️',
+      cries: ["Give it a shake and it's snowing in there too — same as out here, just smaller.", "Mind your claws, puss — it's glass under all that cold, not ice.", "Settles every time. Give it another shake and it's right back to snowing."] }));
+    const sgArm = group(0.02, 0, 0.08, sgKid.hands[1]); sgArm.rotation.set(-0.6, 0, 0.1);
+    const sg = makeSnowGlobe(r);
+    sg.group.position.set(0, 0.12, 0);
+    sgArm.add(sg.group);
+    const SG_SHAKE = 0.6;
+    U.push(sg.group.userData.update);
+    U.push((dt, t) => { const ph = t % sg.PERIOD; sgArm.rotation.z = 0.1 + (ph < SG_SHAKE ? sin(ph * 30) * 0.22 * (1 - ph / SG_SHAKE) : 0); }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
