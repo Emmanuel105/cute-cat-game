@@ -869,6 +869,32 @@ function makeTaffyMachine() {
   return g;
 }
 /**
+ * A butter churn: a tapered oak barrel banded in three iron hoops, a lid, and a plunger rod with a
+ * T-handle that bobs up and down through the lid, over and over, on the world clock `t` alone — never
+ * the shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven prop in this
+ * file already takes. `g.userData.update` is the caller's to push into `U`.
+ */
+function makeButterChurn() {
+  const g = new THREE.Group();
+  const wood = mat(0x7a5230, { roughness: 0.82 });
+  const hoop = mat(0x3a3a3e, { metalness: 0.5, roughness: 0.4 });
+  const Rt = 0.15, Rb = 0.18, H = 0.52;
+  mesh(G.cyl(Rt, Rb, H, 16), wood, { y: H / 2, shadow: 'both', parent: g });                                 // the barrel, narrower at the lid than the base
+  mesh(G.cyl(Rt + 0.006, Rt + 0.006, 0.03, 16), wood, { y: H, shadow: 'both', parent: g });                  // the lid
+  for (const hy of [0.08, H * 0.52, H - 0.05]) {
+    const rr = Rb + (Rt - Rb) * (hy / H) + 0.008;
+    noInk(mesh(G.torus(rr, 0.012, 6, 16), hoop, { y: hy, rx: PI / 2, parent: g }));                          // an iron hoop, sized to the barrel's own taper at that height
+  }
+  const restY = H + 0.2;
+  const plunger = group(0, restY, 0, g);
+  mesh(G.cyl(0.018, 0.018, 0.55, 8), wood, { y: -0.275, shadow: 'cast', parent: plunger });                  // the rod, reaching down through the lid into the cream
+  mesh(G.box(0.26, 0.03, 0.03), wood, { shadow: 'cast', parent: plunger });                                  // the cross-handle
+  mesh(G.sphere(0.025, 8, 6), wood, { x: 0.13, shadow: 'none', parent: plunger });
+  mesh(G.sphere(0.025, 8, 6), wood, { x: -0.13, shadow: 'none', parent: plunger });
+  g.userData.update = (dt, t) => { plunger.position.y = restY + sin(t * 2.3) * 0.075; };
+  return g;
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.
