@@ -1102,6 +1102,25 @@ function makeKite(color = 0xd62839, color2 = 0xf2c744) {
   noInk(mesh(G.cyl(0.006, 0.006, 1.3, 4), spar, { y: -0.7, shadow: 'none', parent: tail }));
   return g;
 }
+/**
+ * A folded paper dart, planted at the origin and never still: `userData.update` swings its own child
+ * group `orbit` through a tight banked loop, high enough above the plant point to clear a standing
+ * child, so the whole thing can be dropped anywhere with `place()` and will just loop in place forever.
+ * Runs off the clock `t` alone — no `rnd()`/`r()` draw, ever, so planting it costs nothing later.
+ */
+function makePaperPlane(color = 0xf7f3ec) {
+  const g = new THREE.Group(), orbit = group(0, 1.6, 0, g); g.userData.orbit = orbit;
+  const paper = mat(color, { roughness: 0.85, side: THREE.DoubleSide });
+  mesh(G.box(0.012, 0.045, 0.24), paper, { y: 0.018, parent: orbit });                                                        // the centre fold, the only part standing up from flat
+  for (const s of [-1, 1]) mesh(G.box(0.17, 0.004, 0.2), paper, { x: s * 0.09, y: 0.012, z: -0.03, ry: s * -0.22, rz: s * 0.12, parent: orbit });   // the two wings, swept back and tipped up
+  orbit.rotation.order = 'YXZ';
+  g.userData.update = (dt, t) => {
+    const a = t * 0.8, R = 1.3, dx = -sin(a) * R, dz = cos(a) * R * 0.7;
+    orbit.position.set(cos(a) * R, 0.45 * sin(a * 2), sin(a) * R * 0.7);
+    orbit.rotation.y = atan2(dx, dz); orbit.rotation.z = -cos(a) * 0.55; orbit.rotation.x = -cos(a * 2) * 0.3;
+  };
+  return g;
+}
 /** A painter's easel with a canvas on it, facing +z. `userData.canvas` is the board, for daubing on. */
 function makeEasel() {
   const g = new THREE.Group(), wood = mat(0x8a6a3a, { roughness: 0.9 });

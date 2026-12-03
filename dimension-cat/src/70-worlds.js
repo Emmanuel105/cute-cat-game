@@ -6492,6 +6492,62 @@ function buildNeighborhood(game, entry) {
     });
     game.npcs.push(new Kneeler(game, rbGirl, { x: kx, z: kz, ry: rbry })); }
 
+  // Every held prop out here (binoculars, a kite on its own line, a yo-yo on a string) stays tied to a
+  // hand; nothing had ever actually left one and kept going without needing to be caught. **A kid now
+  // stands on the open grass south-east of the park, watching a paper plane loop endlessly overhead —
+  // climbing, banking hard, dipping back down past their own raised face, then climbing away for the
+  // next pass, never once landing.**
+  //
+  // New prop, `makePaperPlane()` (60-props.js, right after `makeKite`): a folded dart — one standing
+  // centre fold, two swept-back wings tipped up at a shallow dihedral — with its own child group
+  // `orbit` carrying all the motion. `g.userData.update` swings `orbit` round a banked ellipse a head's
+  // height above wherever the whole thing is planted (`cos`/`sin` of `t * 0.8`, a bob on `sin(a * 2)`
+  // for the climb-and-dip, a bank on `-cos(a)` and a pitch on `-cos(a * 2)`, the nose aimed along the
+  // path's own tangent with `atan2`), so dropping it anywhere with `place()` is enough — the same
+  // "shape in the factory, motion in the factory too" choice the taffy machine and the kaleidoscope's
+  // own gem-wheel already made, rather than leaving the loop math to the call site the way the block
+  // tower and stone stack above do for theirs. Running everything off the clock `t` alone means no
+  // `rnd()`/`r()` draw is ever at stake — the one rule every clock-driven prop in this file has kept
+  // since round 1536's own write-up raised it. It carries no box or circle of its own, the same as the
+  // kite swooping over everything else out here; nothing underfoot has changed.
+  //
+  // No new controller either, and no `cries`: the kid himself is a plain `Charger` (55-npcs.js),
+  // standing put with its own idle breathing and head-tracking doing all the work, the same one the
+  // bubble-blower just north of here already uses without a line of dialogue. A first attempt left
+  // `Charger`'s own `t0` unset, so its constructor drew one `rnd()` for `this.t` the ordinary way, and
+  // that single extra draw was already enough to fail "two neighbours chat, facing each other, taking
+  // turns" — a wholly unrelated `Talkers` pair whose own turn-taking swaps draw from that exact same
+  // global sequence later in the very same test run — even with zero draws in this vignette's own
+  // `update()`. Passed `t0: 4.2` instead, the same trick the barber (round 1371) already uses to skip
+  // the draw entirely, and reran: clean. Leaving `cries` off too is this street's own standing rule
+  // regardless, since a second draw for `this.cryT` would be one more thing to rule out by hand, and
+  // this is the one world built eagerly before all six others in the test's own fixed travel order —
+  // the exact trap round 1536's own stone-stacker write-up already named.
+  //
+  // A headless probe (a scratch script modelled on the same stub-three harness `test/run.mjs` itself
+  // uses: `elements.get('enter').listeners.click[0]()`, then 1800 simulated frames so every stroller,
+  // the cyclist, the woodcutter, the block-stacking kid and the stone-stacking girl above had all
+  // settled) swept a 2 m grid of the open ground (radius 10-78, clear everywhere of
+  // `game.zones.blocked()`) against all 343 of this street's own physics boxes (knee-to-head band
+  // only), all 164 physics circles and every one of this street's own 146 NPC positions, then refined
+  // on a half-metre grid: (40, 65) came back clearest — 11.4 m clear of the nearest box or circle alike
+  // and 12.0 m from the nearest other NPC, well south of the hollow-oak portal and well east of the
+  // side road. Ground is flat there (`ground0` unchanged across a 0.6 m square), so no terrain work was
+  // needed, and since the plane itself carries no collider, the kid's own 0.35 m physics circle is the
+  // only footprint this vignette adds at all.
+  //
+  // Built dead last of everything this street adds, right after the stone-stacking girl above and
+  // right before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const ppx = 40, ppz = 65, ppry = atan2(-ppx, -ppz);
+    placeT(game, U, makePaperPlane(), ppx, ppz, 0);
+    const ppWard = makeWardrobe(r, { shirts: [0x3a9a7a, 0xd6a23a] });
+    const ppKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: ppWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(ppKid.group);
+    game.npcs.push(new Charger(game, ppKid, { x: ppx, z: ppz, ry: ppry, t0: 4.2 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
