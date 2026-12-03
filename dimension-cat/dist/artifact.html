@@ -7041,6 +7041,39 @@ function makeXylophone(game) {
   return g;
 }
 /**
+ * A tabletop orrery: a short metal stand holding a glowing "sun" at the centre, with three arms of
+ * different lengths swinging round it, closest arm fastest, same as the real thing. Each arm is a
+ * fixed-length rod with one coloured planet on the end, and `g.userData.update` just adds that arm's
+ * own fixed angular speed to its own pivot's `rotation.y` every frame, off `dt` alone — never the
+ * shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven prop in this file
+ * already takes, and the starting stagger between the three arms is a fixed third-of-a-turn apart
+ * rather than a random draw for the same reason. `g.userData.update` is the caller's to push into `U`
+ * (or let `place()` do it).
+ */
+function makeOrrery() {
+  const g = new THREE.Group();
+  const standM = mat(0x5a5a62, { metalness: 0.6, roughness: 0.35 });
+  const armM = mat(0x8a929e, { metalness: 0.7, roughness: 0.3 });
+  const standH = 0.82, hubY = standH + 0.07;
+  mesh(G.cyl(0.16, 0.19, 0.03, 16), standM, { y: 0.015, shadow: 'both', parent: g });                       // base plate
+  mesh(G.cyl(0.03, 0.035, standH, 10), standM, { y: standH / 2, shadow: 'both', parent: g });                // post
+  mesh(G.sphere(0.07, 14, 10), glowMat(0xffcf4a, 0.9), { y: hubY, shadow: 'none', parent: g });              // the sun
+
+  const planets = [
+    { len: 0.22, hue: 0xc97a4a, r: 0.028, speed: 2.1 },
+    { len: 0.34, hue: 0x4aa8d6, r: 0.036, speed: 1.3 },
+    { len: 0.48, hue: 0xd8dde0, r: 0.044, speed: 0.8 },
+  ];
+  const arms = planets.map((p, i) => {
+    const pivot = group(0, hubY, 0, g); pivot.rotation.y = i * (TAU / 3);
+    mesh(G.cyl(0.01, 0.01, p.len, 8), armM, { x: p.len / 2, rz: PI / 2, shadow: 'none', parent: pivot });
+    mesh(G.sphere(p.r, 12, 8), mat(p.hue, { roughness: 0.45 }), { x: p.len, shadow: 'both', parent: pivot });
+    return { pivot, speed: p.speed };
+  });
+  g.userData.update = (dt) => { for (const a of arms) a.pivot.rotation.y += a.speed * dt; };
+  return g;
+}
+/**
  * A small two-tone toy water gun — a boxy body, a round tank on top, a short barrel and a trigger
  * guard — sized to a child's fist, the same held-prop idiom `makeHourglass()` already set for a vendor
  * standing dead still with a prop built onto `hands[1]`. Returns `{ group, nozzle }`: `nozzle` is an
@@ -27620,6 +27653,54 @@ function buildRobotCity(game, entry) {
     W.add(ncEng.group);
     game.npcs.push(new Charger(game, ncEng, { x: nex, z: nez, ry: ncery, cryIcon: '🎱',
       cries: ['Only the two end ones ever move. The physics do the rest.', "Mind your claws, puss — catch one and you'll throw the whole count off.", "Five minutes to shift change. This counts as thinking, far as I'm concerned."] })); }
+
+  // The Newton's cradle gave this city something to watch click back and forth; nothing in it had
+  // ever modelled anything bigger than the room it stands in. **A tabletop orrery now turns on its
+  // own stand on the open factory floor well south of the Newton's cradle — a glowing sun at the
+  // centre, three arms of different lengths swinging steadily round it, inner arm fastest, outer arm
+  // slowest, a coloured planet riding the end of each — with a technician standing by on her break.**
+  // *"Inner one's lapped the outer twice already. Still waiting on it to notice."* *"Mind your claws,
+  // puss — swat an arm and you'll have the whole model spinning wrong."* *"Built it to scale, near
+  // enough. Speed's the only thing that's cheated."* Saying hello to her is the usual kind of friend
+  // too, Robot City's own count rising from 186 to 187.
+  //
+  // New prop, `makeOrrery()` (`60-props.js`, right after `makeXylophone`): a metal post on a round
+  // base, a glowing sun sphere fixed at the top, and three pivot groups hung from that same point,
+  // each carrying one straight arm and one coloured planet. The three pivots start a fixed third of a
+  // turn apart (`i * TAU/3`) rather than any random draw, and each spins at its own fixed speed off
+  // `dt` alone in `g.userData.update` — never the shared `rnd()` or this city's own seeded `r()` — so
+  // planting it costs no global draw at all and nothing here could ever shift a later random pick.
+  // Shirt colour 0x5a7a9a checked against every shirt colour already drawn in this city first — no
+  // clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, the calibration technician and the
+  // Newton's cradle's own engineer above had all settled) swept a 2 m grid of the open factory floor
+  // (radius 14-85, short of the radius (98) where `robotRegion()`'s own procedural fill takes over,
+  // clear everywhere of `game.zones.blocked()`) against all 1219 of this city's own physics boxes
+  // (knee-to-head band only), all 182 physics circles and every one of the 171 NPC rigs already in
+  // the scene, then refined on a half-metre grid: (26.5, -49.5) came back clearest — 8.16 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 56.1 from the world's own origin.
+  // Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was
+  // needed.
+  //
+  // Built dead last of everything this city adds, right after the Newton's cradle above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const orx = 26.5, orz = -49.5, orry = atan2(-orx, -orz);
+    const orrery = makeOrrery();
+    orrery.position.set(orx, 0, orz); orrery.rotation.y = orry; W.add(orrery);
+    P.addBox(orx, 0.45, orz, 0.4, 0.9, 0.4, { cam: false });
+    U.push(orrery.userData.update);
+    const otx = orx, otz = orz - 1.3, otry = atan2(orx - otx, orz - otz);
+    const otWard = makeWardrobe(r, { shirts: [0x5a7a9a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const otTech = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: otWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(otTech.group);
+    game.npcs.push(new Charger(game, otTech, { x: otx, z: otz, ry: otry, cryIcon: '🪐',
+      cries: ["Inner one's lapped the outer twice already. Still waiting on it to notice.", "Mind your claws, puss — swat an arm and you'll have the whole model spinning wrong.", "Built it to scale, near enough. Speed's the only thing that's cheated."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

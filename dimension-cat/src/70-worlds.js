@@ -17366,6 +17366,54 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Charger(game, ncEng, { x: nex, z: nez, ry: ncery, cryIcon: '🎱',
       cries: ['Only the two end ones ever move. The physics do the rest.', "Mind your claws, puss — catch one and you'll throw the whole count off.", "Five minutes to shift change. This counts as thinking, far as I'm concerned."] })); }
 
+  // The Newton's cradle gave this city something to watch click back and forth; nothing in it had
+  // ever modelled anything bigger than the room it stands in. **A tabletop orrery now turns on its
+  // own stand on the open factory floor well south of the Newton's cradle — a glowing sun at the
+  // centre, three arms of different lengths swinging steadily round it, inner arm fastest, outer arm
+  // slowest, a coloured planet riding the end of each — with a technician standing by on her break.**
+  // *"Inner one's lapped the outer twice already. Still waiting on it to notice."* *"Mind your claws,
+  // puss — swat an arm and you'll have the whole model spinning wrong."* *"Built it to scale, near
+  // enough. Speed's the only thing that's cheated."* Saying hello to her is the usual kind of friend
+  // too, Robot City's own count rising from 186 to 187.
+  //
+  // New prop, `makeOrrery()` (`60-props.js`, right after `makeXylophone`): a metal post on a round
+  // base, a glowing sun sphere fixed at the top, and three pivot groups hung from that same point,
+  // each carrying one straight arm and one coloured planet. The three pivots start a fixed third of a
+  // turn apart (`i * TAU/3`) rather than any random draw, and each spins at its own fixed speed off
+  // `dt` alone in `g.userData.update` — never the shared `rnd()` or this city's own seeded `r()` — so
+  // planting it costs no global draw at all and nothing here could ever shift a later random pick.
+  // Shirt colour 0x5a7a9a checked against every shirt colour already drawn in this city first — no
+  // clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, the calibration technician and the
+  // Newton's cradle's own engineer above had all settled) swept a 2 m grid of the open factory floor
+  // (radius 14-85, short of the radius (98) where `robotRegion()`'s own procedural fill takes over,
+  // clear everywhere of `game.zones.blocked()`) against all 1219 of this city's own physics boxes
+  // (knee-to-head band only), all 182 physics circles and every one of the 171 NPC rigs already in
+  // the scene, then refined on a half-metre grid: (26.5, -49.5) came back clearest — 8.16 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 56.1 from the world's own origin.
+  // Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was
+  // needed.
+  //
+  // Built dead last of everything this city adds, right after the Newton's cradle above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const orx = 26.5, orz = -49.5, orry = atan2(-orx, -orz);
+    const orrery = makeOrrery();
+    orrery.position.set(orx, 0, orz); orrery.rotation.y = orry; W.add(orrery);
+    P.addBox(orx, 0.45, orz, 0.4, 0.9, 0.4, { cam: false });
+    U.push(orrery.userData.update);
+    const otx = orx, otz = orz - 1.3, otry = atan2(orx - otx, orz - otz);
+    const otWard = makeWardrobe(r, { shirts: [0x5a7a9a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const otTech = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: otWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(otTech.group);
+    game.npcs.push(new Charger(game, otTech, { x: otx, z: otz, ry: otry, cryIcon: '🪐',
+      cries: ["Inner one's lapped the outer twice already. Still waiting on it to notice.", "Mind your claws, puss — swat an arm and you'll have the whole model spinning wrong.", "Built it to scale, near enough. Speed's the only thing that's cheated."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

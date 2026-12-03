@@ -1053,6 +1053,39 @@ function makeXylophone(game) {
   return g;
 }
 /**
+ * A tabletop orrery: a short metal stand holding a glowing "sun" at the centre, with three arms of
+ * different lengths swinging round it, closest arm fastest, same as the real thing. Each arm is a
+ * fixed-length rod with one coloured planet on the end, and `g.userData.update` just adds that arm's
+ * own fixed angular speed to its own pivot's `rotation.y` every frame, off `dt` alone — never the
+ * shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven prop in this file
+ * already takes, and the starting stagger between the three arms is a fixed third-of-a-turn apart
+ * rather than a random draw for the same reason. `g.userData.update` is the caller's to push into `U`
+ * (or let `place()` do it).
+ */
+function makeOrrery() {
+  const g = new THREE.Group();
+  const standM = mat(0x5a5a62, { metalness: 0.6, roughness: 0.35 });
+  const armM = mat(0x8a929e, { metalness: 0.7, roughness: 0.3 });
+  const standH = 0.82, hubY = standH + 0.07;
+  mesh(G.cyl(0.16, 0.19, 0.03, 16), standM, { y: 0.015, shadow: 'both', parent: g });                       // base plate
+  mesh(G.cyl(0.03, 0.035, standH, 10), standM, { y: standH / 2, shadow: 'both', parent: g });                // post
+  mesh(G.sphere(0.07, 14, 10), glowMat(0xffcf4a, 0.9), { y: hubY, shadow: 'none', parent: g });              // the sun
+
+  const planets = [
+    { len: 0.22, hue: 0xc97a4a, r: 0.028, speed: 2.1 },
+    { len: 0.34, hue: 0x4aa8d6, r: 0.036, speed: 1.3 },
+    { len: 0.48, hue: 0xd8dde0, r: 0.044, speed: 0.8 },
+  ];
+  const arms = planets.map((p, i) => {
+    const pivot = group(0, hubY, 0, g); pivot.rotation.y = i * (TAU / 3);
+    mesh(G.cyl(0.01, 0.01, p.len, 8), armM, { x: p.len / 2, rz: PI / 2, shadow: 'none', parent: pivot });
+    mesh(G.sphere(p.r, 12, 8), mat(p.hue, { roughness: 0.45 }), { x: p.len, shadow: 'both', parent: pivot });
+    return { pivot, speed: p.speed };
+  });
+  g.userData.update = (dt) => { for (const a of arms) a.pivot.rotation.y += a.speed * dt; };
+  return g;
+}
+/**
  * A small two-tone toy water gun — a boxy body, a round tank on top, a short barrel and a trigger
  * guard — sized to a child's fist, the same held-prop idiom `makeHourglass()` already set for a vendor
  * standing dead still with a prop built onto `hands[1]`. Returns `{ group, nozzle }`: `nozzle` is an
