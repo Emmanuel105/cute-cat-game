@@ -895,6 +895,47 @@ function makeButterChurn() {
   return g;
 }
 /**
+ * A Newton's cradle: a steel-framed stand with five polished balls hanging in a row, touching at
+ * rest. Only the two end balls ever swing — the middle three stay put and simply pass the knock
+ * along, same as the real toy. The two support legs sit at x=±0.48 (`half`), well outside the swing
+ * arc (`maxA` never pushes a ball past roughly ±0.37 m), so nothing clips as they go. Takes `game`
+ * only to read `game.cat.group.position` for the occasional click; the click itself runs off the
+ * world clock `t` on a fixed cycle, never the shared `rnd()` or a world's own seeded `r()`, the same
+ * caution every clock-driven prop in this file already takes. `g.userData.update` is the caller's to
+ * push into `U`.
+ */
+function makeNewtonsCradle(game, o = {}) {
+  const g = new THREE.Group();
+  const frameM = mat(o.frame ?? 0x3a3a40, { metalness: 0.5, roughness: 0.35 });
+  const ballM = mat(o.ball ?? 0xd8dde0, { metalness: 0.88, roughness: 0.1 });
+  const R = 0.055, half = 0.48, topY = 0.92, strLen = 0.3;
+  mesh(G.box(half * 2 + 0.08, 0.03, 0.3), frameM, { y: 0.015, shadow: 'both', parent: g });                   // base plate
+  const tube = (x1, y1, z1, x2, y2, z2, r = 0.022) => { const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), t = group((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, g); t.lookAt(x2, y2, z2); mesh(G.cyl(r, r, L, 8), frameM, { rx: PI / 2, parent: t }); };
+  for (const s of [-1, 1]) tube(s * half, 0.03, 0, s * half, topY, 0);          // the two end legs, straight up outside the swing arc
+  tube(-half, topY, 0, half, topY, 0);                                         // the top bar the strings hang from
+
+  const pivots = [];
+  for (let i = 0; i < 5; i++) {
+    const bx = (i - 2) * (R * 2);
+    const pivot = group(bx, topY, 0, g);
+    mesh(G.cyl(0.006, 0.006, strLen, 4), frameM, { y: -strLen / 2, shadow: 'none', parent: pivot });
+    mesh(G.sphere(R, 14, 10), ballM, { y: -strLen - R, shadow: 'both', parent: pivot });
+    pivots.push(pivot);
+  }
+
+  const P = 0.85, maxA = 0.45;
+  let lastHalf = -1;
+  g.userData.update = (dt, t) => {
+    const cyc = t % (2 * P), onLeft = cyc < P, phase = onLeft ? cyc : cyc - P;
+    const swing = maxA * sin(PI * phase / P);
+    pivots[0].rotation.z = onLeft ? -swing : 0;
+    pivots[4].rotation.z = onLeft ? 0 : swing;
+    const halfIdx = floor(t / P);
+    if (halfIdx !== lastHalf) { lastHalf = halfIdx; const c = game.cat.group.position; if (dist2(g.position.x, g.position.z, c.x, c.z) < 64) SFX.click(); }
+  };
+  return g;
+}
+/**
  * A small candy-striped carousel: a round floor, a striped canopy on a centre pole, and six gumdrop
  * seats on candy-cane poles round the rim. Returns { group, pivot } — `group` never moves, `pivot`
  * (the floor, pole, canopy and every seat, all one piece) is the caller's to spin on the world clock.

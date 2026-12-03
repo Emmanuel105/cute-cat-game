@@ -17209,6 +17209,57 @@ function buildRobotCity(game, entry) {
       gsRod.rotation.x = -0.25 - tilt * 0.12;
     }); }
 
+  // Every lab bench, drafting table and reception desk in this city holds some piece of gear doing
+  // its own job — but nothing in it had ever been the one object every real office keeps purely to
+  // watch click back and forth. A wide search through every `make*` prop and NPC controller already
+  // in the game (an hourglass, a kaleidoscope, a taffy puller, a butter churn, a calibration spinner —
+  // the list runs long after 1,544 rounds) turned up nothing that swings on its own string. **A
+  // steel-framed stand now rests on the open factory floor, five polished balls hanging in a row —
+  // the leftmost lifts clear, falls back, and sends the rightmost swinging out in its place, over and
+  // over, with an engineer standing beside it on a break.** *"Only the two end ones ever move. The
+  // physics do the rest."* *"Mind your claws, puss — catch one and you'll throw the whole count off."*
+  // *"Five minutes to shift change. This counts as thinking, far as I'm concerned."* Saying hello to
+  // her is the usual kind of friend too, Robot City's own count rising from 185 to 186.
+  //
+  // New prop, `makeNewtonsCradle()` (`60-props.js`, right after `makeButterChurn`): a steel frame —
+  // two straight legs and a top bar, all built with the same lookAt-aimed `tube()` helper `makeBike()`
+  // already uses for its own frame — with five balls hung on fixed strings from the top bar. Only the
+  // two end balls ever rotate about their own pivot; the middle three stay put, exactly like the real
+  // toy, alternating sides every 0.85 s on a plain sine arc off the world clock `t`, never the shared
+  // `rnd()` or this city's own seeded `r()`. The legs sit at x=±0.48 from the stand's own centre, and
+  // the swing itself never pushes a ball past roughly ±0.37 m, so the balls clear the legs by a
+  // comfortable margin the whole way round. A soft click plays on each handoff, gated by distance to
+  // the cat the same way `makeWindChime`'s own occasional ring already is, so it can't be heard from
+  // clean across the factory floor.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette above had all settled)
+  // swept a 2 m grid of the open factory floor (radius 15-90, short of the radius (98) where
+  // `robotRegion()`'s own procedural fill takes over, clear everywhere of `game.physics.blocked()`)
+  // against all 1218 of this city's own physics boxes (knee-to-head band only), all 181 physics
+  // circles and every one of the 170 NPC rigs already in the scene, then refined on a half-metre grid:
+  // (68.5, -58) came back clearest — 8.66 m clear of the nearest box, circle or wandering soul alike,
+  // at radius 89.76 from the world's own origin, 19.47 m from the nearest other NPC. Ground is flat
+  // there (ground0 = 0, no variation across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the calibration technician above and
+  // right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const ncx = 68.5, ncz = -58, ncry = atan2(-ncx, -ncz);
+    const cradle = makeNewtonsCradle(game, { frame: 0x3a3a40, ball: 0xd8dde0 });
+    cradle.position.set(ncx, 0, ncz); cradle.rotation.y = ncry; W.add(cradle);
+    addRotBox(game, ncx, 0.46, ncz, 1.02, 0.92, 0.3, ncry, { cam: false });
+    U.push(cradle.userData.update);
+    const nex = ncx, nez = ncz - 1.3, ncery = atan2(ncx - nex, ncz - nez);
+    const ncWard = makeWardrobe(r, { shirts: [0x4a7a3a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const ncEng = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ncWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(ncEng.group);
+    game.npcs.push(new Charger(game, ncEng, { x: nex, z: nez, ry: ncery, cryIcon: '🎱',
+      cries: ['Only the two end ones ever move. The physics do the rest.', "Mind your claws, puss — catch one and you'll throw the whole count off.", "Five minutes to shift change. This counts as thinking, far as I'm concerned."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
