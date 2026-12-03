@@ -682,6 +682,26 @@ function makeChowderPot() {
   for (const [cx3, cz3] of [[0, 0], [0.025, 0.02], [-0.02, -0.015]]) mesh(G.box(0.06, 0.012, 0.06), cracker, { x: cx3, y: 0.1, z: cz3, ry: cx3 * 3, parent: bk });
   return g;
 }
+/** A steel chili pot, built on the fudge cauldron's own shape, with a dark red-brown surface in
+    place of fudge, a scatter of beans and corn kernels dotted across the top in place of shell
+    chips, a pair of dried chilies tied to the rim in place of handle rings, and a short stack of
+    tin bowls leaning against it. Free-standing, fully static, same reasoning as the cauldron
+    above. */
+function makeChiliPot() {
+  const g = new THREE.Group();
+  const steel = mat(0x51514e, { roughness: 0.5, metalness: 0.5 }), chili = mat(0x7a2f1a, { roughness: 0.3, metalness: 0.05 }), bean = mat(0x3a241a, { roughness: 0.6 }), corn = mat(0xe0b848, { roughness: 0.55 }), pepper = mat(0x8a2218, { roughness: 0.75 }), tin = mat(0xb0b4b8, { roughness: 0.5, metalness: 0.4 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), steel, { y: 0.22, parent: g });                                 // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), steel, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });     // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), chili, { y: 0.405, shadow: 'none', parent: g });                // the chili itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), steel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [bx2, bz2] of [[0.1, 0.08], [-0.11, 0.05], [0.03, -0.13], [-0.05, -0.08]]) mesh(G.sphere(0.018, 6, 5), bean, { x: bx2, y: 0.415, z: bz2, parent: g });   // kidney beans bobbing on the surface
+  for (const [cx4, cz4] of [[-0.02, 0.1], [0.08, -0.04]]) mesh(G.sphere(0.014, 6, 5), corn, { x: cx4, y: 0.415, z: cz4, parent: g });   // a kernel of corn or two
+  for (const s of [-1, 1]) mesh(G.cone(0.025, 0.16, 6), pepper, { x: s * 0.33, y: 0.33, z: 0.02, rx: 0.5, ry: s * 0.3, parent: g });   // a pair of dried chilies tied to the rim
+  const bowls = group(0.33, 0, -0.08, g);                                                          // a short stack of tin bowls leaning against the rim
+  mesh(G.cyl(0.07, 0.055, 0.04, 12), tin, { y: 0.02, parent: bowls });
+  mesh(G.cyl(0.065, 0.05, 0.04, 12), tin, { y: 0.065, parent: bowls });
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });

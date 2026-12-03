@@ -6055,6 +6055,45 @@ function buildNeighborhood(game, entry) {
       stripes: [0x8a3a4a, 0xc9a85a, 0x6a7a3a],
       cries: ['Quietest corner of the whole street. Four houses and not one of them ever wanders back here.', 'Mind the needles, puss — wool, not a toy.', "Every knitter I've ever met says the same thing: no hurry to finish it. Must be true by now."] })); }
 
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge, Robot City's own coolant, Whisper
+  // Woods' own potion, Frosty Peak's own cocoa, Victorian's own washday copper and Sunny Shore's own
+  // chowder by now — every world but this one, the very first anyone sees. A backyard chili pot for a
+  // block party is the obvious last stop: nothing about the class ever assumed anything more than a
+  // pot and a spoon. **A neighbour now stands over a steel pot of chili in the open back field, one
+  // arm working a ladle through it in a steady circle while the other steadies the rim, a short stack
+  // of tin bowls leaning against it.** *"Three hours on the back burner — nobody touches it till it's
+  // ready."* *"Watch your tail near the flame, puss — chili's the one thing on this street that bites
+  // back."* *"Furthest corner of the field. Nobody smells it burning till it's too late to fix."*
+  //
+  // No new controller: the same `Stirrer` every world in this series already uses, and
+  // `makeChiliPot()` (60-props.js) is the fudge cauldron's own shape rebuilt in steel with a dark red-
+  // brown surface in place of fudge, a scatter of beans and corn kernels dotted across the top, a pair
+  // of dried chilies tied to the rim in place of handle rings, and a short stack of tin bowls leaning
+  // against it — fully static, same reasoning the cauldron's own comment already gives for needing no
+  // `userData.update`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, since the Neighborhood is the one world already built on module load, then
+  // 600 simulated frames so every stroller, the cyclist, the paperboy and the knitter above had all
+  // settled) swept a 1 m grid of the open back field (x -40..35, z -65..-45, short of the side road's
+  // own zone at x 41.5..46.5) against all 341 of this street's own physics boxes, `game.zones` and
+  // every one of its 139 NPCs' own settled positions: (0, -63) came back clearest, 8.9 m clear of the
+  // nearest box and 8.6 m clear of the nearest wandering soul, 56 m from the knitter's own bench above,
+  // well inside the 95 m walkable limit and clear of every zone rectangle. Ground is flat (y=0) there,
+  // so no grading was needed.
+  //
+  // Built dead last of everything this street adds, right after the knitter above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()` and `randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const chx = 0, chz = -63, chry = atan2(0 - chx, 0 - chz);
+    const chiliWard = makeWardrobe(r, { shirts: [0x6a4a2a, 0x4a5a3a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const chiliCook = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: chiliWard }),
+      apron: 0x9a7a4a, hat: 'cap', hatColor: 0x3a3327, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chiliCook.group);
+    game.npcs.push(new Stirrer(game, chiliCook, makeChiliPot(), { x: chx, z: chz, ry: chry, cryIcon: '🌶️', toolColor: 0x6a4a30, dripColors: [0x7a2f1a, 0xa8481f],
+      cries: ["Three hours on the back burner — nobody touches it till it's ready.", "Watch your tail near the flame, puss — chili's the one thing on this street that bites back.", "Furthest corner of the field. Nobody smells it burning till it's too late to fix."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

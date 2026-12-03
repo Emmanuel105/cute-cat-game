@@ -6492,6 +6492,26 @@ function makeChowderPot() {
   for (const [cx3, cz3] of [[0, 0], [0.025, 0.02], [-0.02, -0.015]]) mesh(G.box(0.06, 0.012, 0.06), cracker, { x: cx3, y: 0.1, z: cz3, ry: cx3 * 3, parent: bk });
   return g;
 }
+/** A steel chili pot, built on the fudge cauldron's own shape, with a dark red-brown surface in
+    place of fudge, a scatter of beans and corn kernels dotted across the top in place of shell
+    chips, a pair of dried chilies tied to the rim in place of handle rings, and a short stack of
+    tin bowls leaning against it. Free-standing, fully static, same reasoning as the cauldron
+    above. */
+function makeChiliPot() {
+  const g = new THREE.Group();
+  const steel = mat(0x51514e, { roughness: 0.5, metalness: 0.5 }), chili = mat(0x7a2f1a, { roughness: 0.3, metalness: 0.05 }), bean = mat(0x3a241a, { roughness: 0.6 }), corn = mat(0xe0b848, { roughness: 0.55 }), pepper = mat(0x8a2218, { roughness: 0.75 }), tin = mat(0xb0b4b8, { roughness: 0.5, metalness: 0.4 });
+  mesh(G.cyl(0.32, 0.24, 0.4, 20), steel, { y: 0.22, parent: g });                                 // the pot, narrower at the foot than the rim
+  mesh(G.torus(0.32, 0.025, 6, 20), steel, { y: 0.41, rx: PI / 2, shadow: 'none', parent: g });     // lip around the rim
+  mesh(G.cyl(0.29, 0.29, 0.02, 20), chili, { y: 0.405, shadow: 'none', parent: g });                // the chili itself, just below the rim
+  for (const a of [0, 2.09, 4.19]) mesh(G.cyl(0.02, 0.025, 0.2, 8), steel, { x: cos(a) * 0.22, y: 0.1, z: sin(a) * 0.22, rz: 0.3, parent: g });   // three squat legs
+  for (const [bx2, bz2] of [[0.1, 0.08], [-0.11, 0.05], [0.03, -0.13], [-0.05, -0.08]]) mesh(G.sphere(0.018, 6, 5), bean, { x: bx2, y: 0.415, z: bz2, parent: g });   // kidney beans bobbing on the surface
+  for (const [cx4, cz4] of [[-0.02, 0.1], [0.08, -0.04]]) mesh(G.sphere(0.014, 6, 5), corn, { x: cx4, y: 0.415, z: cz4, parent: g });   // a kernel of corn or two
+  for (const s of [-1, 1]) mesh(G.cone(0.025, 0.16, 6), pepper, { x: s * 0.33, y: 0.33, z: 0.02, rx: 0.5, ry: s * 0.3, parent: g });   // a pair of dried chilies tied to the rim
+  const bowls = group(0.33, 0, -0.08, g);                                                          // a short stack of tin bowls leaning against the rim
+  mesh(G.cyl(0.07, 0.055, 0.04, 12), tin, { y: 0.02, parent: bowls });
+  mesh(G.cyl(0.065, 0.05, 0.04, 12), tin, { y: 0.065, parent: bowls });
+  return g;
+}
 /** A small brass table lamp, bell-shaded, for the yard sale table below. */
 function makeOldLamp() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.5, roughness: 0.4 }), shade = mat(0xe8dcc0, { roughness: 0.85 });
@@ -15787,6 +15807,45 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Knitter(game, neighKnitter, { x: bx, z: bz, ry: bry, seat: 0.48,
       stripes: [0x8a3a4a, 0xc9a85a, 0x6a7a3a],
       cries: ['Quietest corner of the whole street. Four houses and not one of them ever wanders back here.', 'Mind the needles, puss — wool, not a toy.', "Every knitter I've ever met says the same thing: no hurry to finish it. Must be true by now."] })); }
+
+  // `Stirrer` (55-npcs.js) has stood over Candy Land's own fudge, Robot City's own coolant, Whisper
+  // Woods' own potion, Frosty Peak's own cocoa, Victorian's own washday copper and Sunny Shore's own
+  // chowder by now — every world but this one, the very first anyone sees. A backyard chili pot for a
+  // block party is the obvious last stop: nothing about the class ever assumed anything more than a
+  // pot and a spoon. **A neighbour now stands over a steel pot of chili in the open back field, one
+  // arm working a ladle through it in a steady circle while the other steadies the rim, a short stack
+  // of tin bowls leaning against it.** *"Three hours on the back burner — nobody touches it till it's
+  // ready."* *"Watch your tail near the flame, puss — chili's the one thing on this street that bites
+  // back."* *"Furthest corner of the field. Nobody smells it burning till it's too late to fix."*
+  //
+  // No new controller: the same `Stirrer` every world in this series already uses, and
+  // `makeChiliPot()` (60-props.js) is the fudge cauldron's own shape rebuilt in steel with a dark red-
+  // brown surface in place of fudge, a scatter of beans and corn kernels dotted across the top, a pair
+  // of dried chilies tied to the rim in place of handle rings, and a short stack of tin bowls leaning
+  // against it — fully static, same reasoning the cauldron's own comment already gives for needing no
+  // `userData.update`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, since the Neighborhood is the one world already built on module load, then
+  // 600 simulated frames so every stroller, the cyclist, the paperboy and the knitter above had all
+  // settled) swept a 1 m grid of the open back field (x -40..35, z -65..-45, short of the side road's
+  // own zone at x 41.5..46.5) against all 341 of this street's own physics boxes, `game.zones` and
+  // every one of its 139 NPCs' own settled positions: (0, -63) came back clearest, 8.9 m clear of the
+  // nearest box and 8.6 m clear of the nearest wandering soul, 56 m from the knitter's own bench above,
+  // well inside the 95 m walkable limit and clear of every zone rectangle. Ground is flat (y=0) there,
+  // so no grading was needed.
+  //
+  // Built dead last of everything this street adds, right after the knitter above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()` and `randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const chx = 0, chz = -63, chry = atan2(0 - chx, 0 - chz);
+    const chiliWard = makeWardrobe(r, { shirts: [0x6a4a2a, 0x4a5a3a], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const chiliCook = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: chiliWard }),
+      apron: 0x9a7a4a, hat: 'cap', hatColor: 0x3a3327, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chiliCook.group);
+    game.npcs.push(new Stirrer(game, chiliCook, makeChiliPot(), { x: chx, z: chz, ry: chry, cryIcon: '🌶️', toolColor: 0x6a4a30, dripColors: [0x7a2f1a, 0xa8481f],
+      cries: ["Three hours on the back burner — nobody touches it till it's ready.", "Watch your tail near the flame, puss — chili's the one thing on this street that bites back.", "Furthest corner of the field. Nobody smells it burning till it's too late to fix."] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
