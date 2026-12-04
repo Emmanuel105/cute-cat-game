@@ -28342,6 +28342,45 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x00e5ff,
       cries: ['Almost had the blue one that time.', "Mind your tail, puss — the net's for drones, not cats.", 'Catch one and you get to keep the propeller. Probably.'] })); }
 
+  // `RockingHorseKid` (55-npcs.js, round 1575) has reached the Neighborhood and Candy Land so far —
+  // a toy any yard could have, never tied to one world's own trade the way a rod or a hose is. This
+  // city's own factory floor seemed the least likely home for a wooden horse at first, but it reads
+  // fine once it's just an old toy a worker brought in for their own kid on a break, the same as the
+  // hacky-sacker's footbag above. **A toddler now rocks back and forth on a little wooden horse out
+  // on the open factory floor, the rockers tipping under them on their own, over and over, never
+  // once falling still.** *"Giddyup, Clunker!"* *"Mind the gears, puss — old Clunker's rockers still
+  // got some kick in them."* Saying hello to the toddler is the usual kind of friend too.
+  //
+  // No new prop or controller: `makeRockingHorse()` (60-props.js) and `RockingHorseKid` (55-npcs.js)
+  // are reused exactly as the two worlds before it built them, just a brushed-chrome body, a cyan
+  // saddle to match this city's own neon accent, and dark gunmetal rockers in place of plain wood.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette already in this city
+  // — the hacky-sacker and the bug-catcher above chief among them — had all settled) swept a 2 m
+  // grid of the open factory floor (radius 15-80, well short of the radius (98) where
+  // `robotRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1220 of this city's own physics boxes (knee-to-head band only), all 185 physics
+  // circles and every one of the 174 NPC rigs already in the scene, then refined on a half-metre
+  // grid: (69.5, -30.5) came back clearest — 7.41 m clear of the nearest box, circle or wandering
+  // soul alike, at radius 75.9 from the world's own origin, well clear of the orrery (26.5, -49.5)
+  // and every other hand-placed prop in this build. Ground is flat there (`ground0` unchanged across
+  // a 0.6 m square), so no terrain work was needed. Shirt colour 0x8aff6a checked against every
+  // shirt colour already drawn in this city above first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the bug-catcher above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const rhx = 69.5, rhz = -30.5, rhry = atan2(-rhx, -rhz);
+    const horse = makeRockingHorse(0xb8c4d0, 0x00e5ff, 0x2a2e38);
+    const rhWard = makeWardrobe(r, { shirts: [0x8aff6a], pants: [0x2a2a30, 0x3a3a3a] });
+    const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: rhWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup, Clunker!', "Mind the gears, puss — old Clunker's rockers still got some kick in them."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
