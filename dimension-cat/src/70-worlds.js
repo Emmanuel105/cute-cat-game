@@ -6711,6 +6711,53 @@ function buildNeighborhood(game, entry) {
     W.add(topKid.group);
     game.npcs.push(new Kneeler(game, topKid, { x: kx, z: kz, ry: tsry })); }
 
+  // `RopeCoiler` (55-npcs.js, round 385-ish) reached the other six worlds over rounds 1511-1515 —
+  // Sunny Shore's own net-mender first, then Robot City, Candy Land, Frosty Peak, Victorian and
+  // Whisper Woods — and round 1515's own entry left the Neighborhood's gap open on purpose,
+  // worried the class's own `this.loopT = rnd.range(1.8, 2.8)` redraw in `update()`, live every
+  // couple of seconds for as long as it runs, would upset this street's own timing-sensitive
+  // checks the same way `RockBalancer` did (round 1536) and `TopSpinner` was assumed to (round
+  // 1565, reverted unbuilt rather than even test-run). But `DaisyChainer` (round 1559) carries the
+  // exact same shape of periodic redraw — its own `pickT` — and was tried for real here anyway,
+  // built dead last after everything else this street adds, and passed clean. Worth one more real
+  // try before reaching for another clock-driven `Kneeler` twin. **A neighbour now sits on a stool
+  // in a quiet backyard, coiling a garden hose in their lap, a spray of grass-green coil and pale
+  // water droplets scattering once it's full before a fresh twist starts.** *"Every inch of this
+  // hose gets coiled before dark — leave it out and the frost gets it."* *"Mind your tail, puss —
+  // step on a kink and you'll trip us both."* *"Same coil, every evening. The watering can still
+  // beats it for the flower beds, mind."*
+  //
+  // No new controller or prop: `RopeCoiler` already does the whole figure end to end — the
+  // reach-and-loop animation, the coil that gains a ring every couple of seconds and the puff of
+  // flecks when it drops away full, plus its own 0.3 m physics circle — exactly as it already does
+  // in every other world, just with hose-green in place of rope, cable, candy, climbing line or
+  // mooring tar. `makeIceStool()` (62-props-nature.js) is the same plain wooden stool every other
+  // world's own `RopeCoiler` already sits on, needing no physics box of its own — the seated rig's
+  // own circle is the only collider it has.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses)
+  // swept the open yards south-west of the street (radius 30-80, clear everywhere of
+  // `game.zones.blocked()`) against all 318 of this street's own physics boxes (knee-to-head band
+  // only), all 168 physics circles and all 150 of this street's own NPC positions: (-27, -9.5) came
+  // back clear by 8.2 m of the nearest box, circle or wandering soul alike — well past the
+  // woodcutter's backyard at x=-36 and the unicyclist further south, at radius 28.6 from the
+  // world's own origin. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square),
+  // so no terrain work was needed. Shirt colour 0x7a8a6a checked against every shirt colour already
+  // drawn on this street first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the top-spinner above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const hcx = -27, hcz = -9.5, hcry = atan2(-hcx, -hcz);
+    const hoseWard = makeWardrobe(r, { shirts: [0x7a8a6a], pants: [0x3a3a2a, 0x2a2a2a], shoes: [0x5a4530, 0x2a2018] });
+    const hoser = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: hoseWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) }); W.add(hoser.group);
+    place(game, U, makeIceStool(), hcx, hcz, hcry);
+    game.npcs.push(new RopeCoiler(game, hoser, { x: hcx, z: hcz, ry: hcry, seat: 0.3,
+      color: 0x3a8f4a, flecks: [0x3a8f4a, 0x9fd8ff],
+      cries: ["Every inch of this hose gets coiled before dark — leave it out and the frost gets it.", "Mind your tail, puss — step on a kink and you'll trip us both.", "Same coil, every evening. The watering can still beats it for the flower beds, mind."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
