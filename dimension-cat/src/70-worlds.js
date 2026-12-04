@@ -19544,6 +19544,49 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Whittler(game, vicToymaker, { x: tcx, z: tcz, ry: tcry, seat: 0.48,
       woods: [0x3a2a1e, 0x5a3c28, 0x2a1c12],
       cries: ['Soldiers, mostly. Every nursery on the street wants one eventually.', 'Mind your claws, puss — splinters out here, same as anywhere.', 'Same soldier every time. Simplest shape worth making.'] })); }
+  // By round 1574 every obvious vignette-series spread (hacky-sackers, bug-catchers, rock-balancers
+  // and the rest) had already reached all seven worlds, so this round went looking for something the
+  // game had never built at all rather than one more spread. Grepping every `make*()` prop and every
+  // NPC controller turned up carousels, trampolines, swings and seesaws, but no rocking horse anywhere
+  // — and the toymaker above, who whittles little soldiers out of walnut, is exactly the person who'd
+  // plausibly have one finished and standing by his own bench. **A rocking horse now stands a few
+  // strides from the toymaker's stool, with a toddler astride it, tipping back and forth on its own
+  // curved rockers.** *"Giddyup!"* *"Mind the rockers, puss — this one doesn't stop for cats."* *"Papa's
+  // own handiwork. Wobbles something fierce."* Saying hello to the toddler is the usual kind of friend.
+  //
+  // New prop, `makeRockingHorse()` (60-props.js, right after `makeTrampoline`): two curved rockers —
+  // the sled's own runner-tip curl (`G.torus(r, tube, 6, 10, PI/2)` with the same `rx:-PI/2` the sled
+  // already uses) reused at BOTH ends of a straight rail instead of just the front — under a short
+  // plank, two support posts, and a painted horse body (barrel, neck, head, ear cones, a mane of small
+  // `earCone`s, a tail, a saddle). New controller, `RockingHorseKid` (55-npcs.js, right after
+  // `Unicyclist`): neither `Sitter` (places its rig in world space, fine for a fixed bench) nor
+  // `Charger` fits a rider that has to tip along with the prop underneath it, so this follows
+  // `Cyclist`/`Unicyclist`'s own shape instead — the rig is parented straight onto the horse group and
+  // `update()` sets `horse.rotation.x = sin(t * speed) * amp` on the world clock alone, so rider and
+  // horse tip together for free. The one new trick: a leg's `hip.rotation.z` is set once at
+  // construction (splayed outward to straddle the barrel) and never touched again, since `animate()`
+  // only ever writes a leg's `rotation.x` — exactly the gap `RockingHorseKid` needed and the reason no
+  // extra per-frame `rnd()` draw was needed to keep the pose. `lookAtCat` is kept (the same small
+  // parent-rotation approximation `Unicyclist`'s own rider already carries, not the exact fix).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so the
+  // toymaker above and everyone else in this town had settled) swept a half-metre grid in a 3-10 m
+  // ring around the toymaker's own bench (73, -43.5), clear everywhere of `game.zones.blocked()` and
+  // short of the 88 m radius where `victorianRegion()`'s own procedural fill takes over: (68.25,
+  // -52.25) came back clearest — 9.27 m clear of the nearest physics box, circle or NPC position
+  // alike, 9.96 m from the toymaker's own stool, at radius 85.9 from the world's own origin. Ground is
+  // flat there (`ground0` = 0), so no terrain work was needed.
+  //
+  // Built dead last of this town's hand-built heart, right after the toymaker above and right before
+  // `victorianRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const rhx = 68.25, rhz = -52.25, rhry = atan2(73 - rhx, -43.5 - rhz);
+    const horse = makeRockingHorse();
+    const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5) }), glasses: false });
+    game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup!', "Mind the rockers, puss — this one doesn't stop for cats.", "Papa's own handiwork. Wobbles something fierce."] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people

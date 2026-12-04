@@ -466,6 +466,36 @@ function makeTrampoline(o = {}) {
   return g;
 }
 /**
+ * A wooden ride-on rocking horse: two curved rockers (the sled's own runner-tip curl, reused at both
+ * ends instead of just the front) under a short plank, a painted horse body and a saddle. Built with
+ * its local origin at the rockers' own resting point on the ground, so a controller can tip the whole
+ * returned group a few degrees on the world clock alone and have it read as rocking in place.
+ */
+function makeRockingHorse(bodyColor = 0xd9682a, saddleColor = 0xc81f3a, rockerColor = 0xa86a3a) {
+  const g = new THREE.Group();
+  const wood = mat(rockerColor, { roughness: 0.85 }), hide = mat(bodyColor, { roughness: 0.6 }),
+    saddleM = mat(saddleColor, { roughness: 0.55 }), mane = mat(0x3a2a1e, { roughness: 0.85 }), white = mat(0xf7f3ec, { roughness: 0.6 });
+  for (const s of [-1, 1]) {
+    mesh(G.box(0.045, 0.045, 0.5), wood, { x: s * 0.22, y: 0.08, parent: g });                                              // the straight middle of the rail
+    for (const dz of [-1, 1]) noInk(mesh(G.torus(0.2, 0.03, 6, 10, PI / 2), wood, { x: s * 0.22, y: 0.08 + 0.2, z: dz * 0.25, ry: dz > 0 ? 0 : PI, rx: -PI / 2, shadow: 'none', parent: g }));   // the curled ends
+  }
+  mesh(G.box(0.42, 0.035, 0.1), wood, { y: 0.08, z: -0.2, parent: g });
+  mesh(G.box(0.42, 0.035, 0.1), wood, { y: 0.08, z: 0.2, parent: g });
+  mesh(G.box(0.16, 0.04, 0.72), wood, { y: 0.28, parent: g });                                                              // the plank the horse stands on
+  for (const dz of [-1, 1]) mesh(G.cyl(0.028, 0.032, 0.16, 8), wood, { y: 0.38, z: dz * 0.14, parent: g });                 // two posts up to the belly
+  const horse = group(0, 0.52, 0, g);
+  mesh(G.cyl(0.15, 0.17, 0.44, 12), hide, { rx: PI / 2, parent: horse });                                                   // the barrel, lying along z
+  mesh(G.cyl(0.08, 0.1, 0.16, 8), hide, { y: 0.1, z: 0.26, rx: 0.9, parent: horse });                                       // the neck, tilted up and forward
+  mesh(G.box(0.13, 0.15, 0.2), hide, { y: 0.26, z: 0.4, parent: horse });                                                   // the head
+  mesh(G.box(0.06, 0.06, 0.1), hide, { y: 0.22, z: 0.52, parent: horse });                                                  // the snout
+  for (const s of [-1, 1]) mesh(G.earCone(0.045, 0.1), hide, { x: s * 0.05, y: 0.36, z: 0.36, rx: -0.3, parent: horse });   // ears
+  for (let i = 0; i < 4; i++) mesh(G.earCone(0.03, 0.07), mane, { y: 0.14 + i * 0.03, z: 0.3 - i * 0.07, rx: PI / 2 - 0.3, ry: PI, parent: horse });   // a mane down the neck
+  mesh(G.cone(0.05, 0.22, 8), mane, { y: 0.12, z: -0.24, rx: -PI / 2 - 0.3, parent: horse });                               // the tail
+  mesh(G.box(0.2, 0.03, 0.24), saddleM, { y: 0.17, parent: horse });                                                        // the saddle
+  for (const s of [-1, 1]) mesh(G.sphere(0.018, 6, 6), white, { x: s * 0.065, y: 0.3, z: 0.42, parent: horse });           // eyes
+  return g;
+}
+/**
  * One balloon on a string: the string is a unit cylinder along z from the group's origin, stretched
  * to the balloon each frame by `update`, and the balloon bobs. `keep` puts the materials in the
  * global bag, for a balloon that travels between worlds with the cat.
