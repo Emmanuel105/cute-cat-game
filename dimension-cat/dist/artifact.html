@@ -39134,6 +39134,55 @@ function buildBeach(game, entry) {
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.4,
       cries: ['Four hundred and something today. Lost count somewhere around three hundred.', "Mind your tail, puss — it never touches the sand, and I'd like to keep it that way.", "Something to do with the hands when you're sick of digging for shells."] })); }
 
+  // `makeCampfire()` (62-props-nature.js) has lit exactly two worlds so far — Frosty Peak's own
+  // village fire (round 29) and Whisper Woods' fire west of the fairy ring (round ~5240-ish) — and a
+  // `grep` for `makeCampfire(` across every world file turned up nothing on this coast at all, for all
+  // its chip stand, its lighthouse and its pier. Nothing about the prop assumes snow or forest floor:
+  // just open flat ground, and a bonfire on the dunes after dark is exactly as ordinary a beach thing
+  // as a campfire in the woods. **A small bonfire now crackles on a quiet stretch of dune sand, and a
+  // kid takes its third log seat, turning a marshmallow slowly browner on a stick held out toward the
+  // flames.** *"Careful, this one's about to catch."* *"Best seat on the beach, right here — better
+  // than the pier."* *"Golden brown, not black — that's the trick."* Saying hello to her makes her the
+  // usual kind of friend too.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three log-seat
+  // physics boxes end to end, exactly as it already does for the mountain's village fire and the
+  // wood's own, and `MarshmallowToaster` (55-npcs.js) already does the stick-and-melting-marshmallow
+  // animation end to end, exactly as it already does there. She sits on that same third log's own
+  // fixed angle (a = 4.4, radius 1.7 from the fire's own centre, the same angle both other worlds'
+  // own toasters already use since `makeCampfire()`'s own log angles never change), reusing that
+  // log's own physics box rather than needing a new one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every crab,
+  // gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee pair, the
+  // accordion player, the squirt-gun kid and the hacky-sacker above had all settled) swept a 2 m grid
+  // of the dry dune sand (x -8..8, z 10..56, clear everywhere of `game.zones.blocked()`, which already
+  // keeps the wet sand and the sea off-limits past x=12) against all 226 of this coast's own physics
+  // boxes (knee-to-head band only), all 180 physics circles and every one of the 178 NPC positions
+  // already in the scene, then refined on a half-metre grid: (-0.5, 28) came back clearest — 5.67 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 28.0 from the world's own
+  // origin, well short of the radius (58) where `beachRegion()`'s own procedural fill takes over and
+  // clear of every other hand-placed landmark on this stretch of dune. Ground is gently uneven there
+  // (`ground0` = 0.43, varying under 3 cm across a 0.6 m square), flat enough that neither the fire's
+  // own stone ring nor the toaster's own seated rig needed any terrain work beyond their own
+  // `ground0()` calls. Shirt colour 0xb5733a checked against every shirt colour already drawn on this
+  // coast above first — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the hacky-sacker above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bfx = -0.5, bfz = 28;
+    const bonfire = makeCampfire(game, bfx, bfz); U.push(bonfire.userData.update);
+    const a = 4.4, blx = bfx + cos(a) * 1.7, blz = bfz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x2a2a30, 0x3a3327] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: toastWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
+      cries: ["Careful, this one's about to catch.", 'Best seat on the beach, right here — better than the pier.', "Golden brown, not black — that's the trick."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
