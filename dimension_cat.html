@@ -22900,6 +22900,41 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0xff9ecf,
       cries: ["Almost! One more and I'll have a jar full.", "Mind your tail, puss — I'm not aiming for you, promise.", "They taste like nothing, probably. Nobody's ever actually caught one to find out."] })); }
 
+  // `RockingHorseKid` (55-npcs.js, round 1575) had only reached Victorian and the Neighborhood so
+  // far — a toy any yard could have, and this land's own candy-cane ground, clear across from the
+  // bug-catcher above, has never had one either. **A toddler rocks back and forth on a little
+  // wooden horse out on the open ground, the rockers tipping under them on their own.** *"Giddyup,
+  // lollipop!"* *"This one's faster than the real ones at the fair, probably."* Saying hello to the
+  // toddler is the usual kind of friend too.
+  //
+  // No new prop or controller: `makeRockingHorse()` (60-props.js) and `RockingHorseKid` (55-npcs.js)
+  // are reused exactly as the two worlds before it built them, just a lollipop-purple body, a mint
+  // saddle and the same brown rockers every horse so far has used.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs and the bug-catcher above had all settled) swept a 2 m grid of
+  // the open ground (x -36..36, z -14..44, clear everywhere of `game.zones.blocked()`) against all
+  // 1824 of this land's own physics boxes (knee-to-head band only), all 171 physics circles and
+  // every one of the 160 NPC positions already in the scene, then refined on a half-metre grid:
+  // (-36.5, 7.5) came back clearest — 7.9 m clear of the nearest box, 8.4 m clear of the nearest
+  // circle and 8.6 m clear of the nearest wandering soul, at radius 37.3 from the world's own
+  // origin, well short of the radius (92) where `candyRegion()`'s own procedural fill takes over.
+  // Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was
+  // needed.
+  //
+  // Built dead last of everything this land adds, right after the bug-catcher above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const rhx = -36.5, rhz = 7.5, rhry = atan2(-rhx, -rhz);
+    const horse = makeRockingHorse(0x9a5ad9, 0x5ad9b0, 0x7a5234);
+    const rhWard = makeWardrobe(r, { shirts: [0xe8a23a], pants: [0x3a3a4a, 0x2a2a30] });
+    const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: rhWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup, lollipop!', "This one's faster than the real ones at the fair, probably."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
