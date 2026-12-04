@@ -4696,6 +4696,31 @@ class HackySacker {
   }
 }
 
+// ---------------------------------------------------------------- bug-catcher: a kid with a long-handled net, taking a hopeful overhand swipe at the air every few seconds and never once catching anything — the net itself is built right here (handle, hoop, gauzy bag), nothing held needs its own makeX()
+class BugCatcher {
+  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z;
+    this.t = rnd() * 10; this.swingT = rnd.range(2, 4);
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.net = group(0, 0, 0, hand);
+    mesh(G.cyl(0.018, 0.022, 0.6, 6), mat(0x6a4a2e, { roughness: 0.85 }), { y: 0.3, parent: this.net });        // handle
+    noInk(mesh(G.torus(0.15, 0.012, 6, 16), mat(0x9a9aa0, { roughness: 0.5, metalness: 0.4 }), { y: 0.6, rx: PI / 2, parent: this.net }));   // hoop
+    noInk(mesh(G.cone(0.14, 0.2, 10), mat(color, { roughness: 0.8, transparent: true, opacity: 0.55 }), { y: 0.5, rx: PI, parent: this.net }));   // the net bag itself, open rim up at the hoop, tapering to a point below
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) { this.swingT -= dt; if (this.swingT <= 0) { rig.gesture = 'throw'; rig.gT = 0; this.swingT = rnd.range(2.5, 4.5); SFX.bounce(); } }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- squirrel controller: stays on its spot, fidgets, watches the cat
 class Squirrel {
   constructor(game, x, z, id) {
@@ -50013,6 +50038,49 @@ function buildForest(game, entry) {
     W.add(hsKid.group);
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.1,
       cries: ['Two hundred and six. Shh — don\'t spook anything listening.', 'Mind your tail, puss — land on this one and the owls will hear about it.', 'Quietest game there is. Nobody notices a kid bouncing a bag.'] })); }
+
+  // Every flutter in this wood so far just happens on its own — the ambient butterflies drifting the
+  // glade, the fireflies that come out at dusk — nobody in the whole game has ever actually tried to
+  // catch one. New controller `BugCatcher` (55-npcs.js, right after `HackySacker`): a kid holds a
+  // long-handled net (built in its own constructor — a bark-brown handle, a thin wire hoop kept out
+  // of the ink pass with `noInk()`, a pale-green gauzy bag tapering to a point below it, also
+  // `noInk()`'d since a single-layer cone shell reads the same way a wind chime's tubes do) and takes
+  // a hopeful overhand swipe at the air every two-and-a-half to four-and-a-half seconds, using the
+  // rig's own built-in `throw` gesture rather than any hand-rolled arm animation — the same one-shot
+  // swing `Archer` and `Badminton` already trigger with `rig.gesture = 'throw'; rig.gT = 0`, so
+  // nothing new was needed for the motion itself. Every draw happens either once at construction
+  // (`this.swingT`, `this.cryT`, both off the shared `rnd()` the same way every other toy-vignette's
+  // kid already does) or a few seconds apart at a state change, never inside a tight per-frame loop,
+  // the exact shape every round since 1530's own `RopeCoiler`/`RockBalancer` write-ups has warned
+  // against — and this wood already runs dozens of NPCs on that identical `cryT`-every-9-to-16s
+  // pattern without trouble, so one more is nothing new. He never actually catches anything; the net
+  // just closes on empty air every time. **A boy now stands out past the hacky-sacker above, giving
+  // his net a hopeful swipe at nothing in particular, over and over.** *"Nearly had that one."*
+  // *"My sister says they're faster at dusk. She's not wrong."* *"Four summers at this. Not even a
+  // moth yet."*
+  //
+  // A headless probe (`game.travel(6, 'from-hub')`, then 3000 simulated frames sampling every NPC
+  // rig's own position every 15th frame so the deer, the fox, the hare, every busker and the
+  // hacky-sacker above had all settled into their own loops) swept a 1 m grid of the open forest
+  // floor (radius <= 50, short of the 54-58 m band where `forestRegion()`'s own procedural fill
+  // takes over) against all 318 of this wood's own physics boxes (knee-to-head band only), all 69
+  // `game.zones` rectangles and every sampled NPC position, then refined on a half-metre grid:
+  // (-39.5, -29) came back clearest — 7.89 m clear of the nearest box, zone edge or wandering soul
+  // alike, at radius 49 from the world's own origin. Ground is flat there (`ground0` = 0, unchanged
+  // across the square), so no terrain work was needed, and the net itself carries no collider of its
+  // own — just the boy's usual 0.35 m greet circle.
+  //
+  // Built dead last of everything this wood adds, right after the hacky-sacker above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bcx = -39.5, bcz = -29, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0xffa64a], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry,
+      cries: ['Nearly had that one.', "My sister says they're faster at dusk. She's not wrong.", 'Four summers at this. Not even a moth yet.'] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

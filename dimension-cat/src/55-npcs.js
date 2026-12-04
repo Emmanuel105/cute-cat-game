@@ -2872,6 +2872,31 @@ class HackySacker {
   }
 }
 
+// ---------------------------------------------------------------- bug-catcher: a kid with a long-handled net, taking a hopeful overhand swipe at the air every few seconds and never once catching anything — the net itself is built right here (handle, hoop, gauzy bag), nothing held needs its own makeX()
+class BugCatcher {
+  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z;
+    this.t = rnd() * 10; this.swingT = rnd.range(2, 4);
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.net = group(0, 0, 0, hand);
+    mesh(G.cyl(0.018, 0.022, 0.6, 6), mat(0x6a4a2e, { roughness: 0.85 }), { y: 0.3, parent: this.net });        // handle
+    noInk(mesh(G.torus(0.15, 0.012, 6, 16), mat(0x9a9aa0, { roughness: 0.5, metalness: 0.4 }), { y: 0.6, rx: PI / 2, parent: this.net }));   // hoop
+    noInk(mesh(G.cone(0.14, 0.2, 10), mat(color, { roughness: 0.8, transparent: true, opacity: 0.55 }), { y: 0.5, rx: PI, parent: this.net }));   // the net bag itself, open rim up at the hoop, tapering to a point below
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) { this.swingT -= dt; if (this.swingT <= 0) { rig.gesture = 'throw'; rig.gT = 0; this.swingT = rnd.range(2.5, 4.5); SFX.bounce(); } }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- squirrel controller: stays on its spot, fidgets, watches the cat
 class Squirrel {
   constructor(game, x, z, id) {
