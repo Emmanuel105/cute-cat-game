@@ -17709,6 +17709,48 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 0.6,
       cries: ["Six hundred kicks since the whistle. Lost count after three.", "Mind your tail, puss — this one's industrial felt, I'm not losing it twice.", 'Five-minute break. Worth every kick.'] })); }
 
+  // `BugCatcher` (55-npcs.js, round 1567) has swung its net at real insects in Whisper Woods and
+  // Candy Land so far — but this city has its own loose swarm of six wandering drone-flies
+  // (`makeDroneFly()` + `Flyer`, above, buzzing the open floor between the conveyors and the statue
+  // plaza), never once chased by anybody, and a kid trying to net one of the little machines is
+  // exactly the sort of joke this city's own factory floor earns. A `grep` for `new BugCatcher(`
+  // confirmed it hadn't reached here yet. Nothing about the class assumes forest floor, just open
+  // ground and a long-handled net. **A kid now stands on the open factory floor, swinging a
+  // long-handled net at the air every few seconds, never once catching anything.** *"Almost had the
+  // blue one that time."* *"Mind your tail, puss — the net's for drones, not cats."* *"Catch one and
+  // you get to keep the propeller. Probably."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: `BugCatcher` already does the whole figure end to end — the net built right
+  // in its own constructor (handle, hoop, gauzy bag), the one-shot `throw` gesture it already drives
+  // off the rig's existing animation set, its own 0.35 m greet circle — just a cyan net bag to match
+  // this city's own neon accent colour, in place of the wood's leafy green or the candy land's pink.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, all six drone-flies and every vignette
+  // already in this city — the hacky-sacker above chief among them — had all settled) swept a 2 m
+  // grid of the open factory floor (radius 15-85, well short of the radius (98) where
+  // `robotRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 1216 of this city's own physics boxes (knee-to-head band only), all 184 physics
+  // circles and every one of the 173 NPC rigs already in the scene, then refined on a half-metre
+  // grid: (39, -51.5) came back clearest — 7.87 m clear of the nearest box, circle or wandering soul
+  // alike, at radius 64.6 from the world's own origin, well clear of the orrery (26.5, -49.5) and
+  // every other hand-placed prop in this build. Ground is flat there (`ground0` = 0, unchanged
+  // across a 0.6 m square), so no terrain work was needed. Shirt colour 0x4ad9a0 checked against
+  // every shirt colour already drawn in this city above first — no clash.
+  //
+  // Built dead last of everything this city adds, right after the hacky-sacker above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bcx = 39, bcz = -51.5, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0x4ad9a0], pants: [0x2a2a30, 0x3a3a3a] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x00e5ff,
+      cries: ['Almost had the blue one that time.', "Mind your tail, puss — the net's for drones, not cats.", 'Catch one and you get to keep the propeller. Probably.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
