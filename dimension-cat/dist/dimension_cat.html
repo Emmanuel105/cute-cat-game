@@ -37117,6 +37117,35 @@ function buildBeach(game, entry) {
     const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: beachWard }), hat: null, glasses: false });
     game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup!', "Mind the sand, puss — Clunker doesn't take kindly to paw prints.", "Steady now — he's not used to the dunes."] })); }
+  // no world besides Candy Land (round 494) has ever had a carousel, and the red-and-white stripe its
+  // own `makeCarousel()` paints on is already this shore's own circus stripe — the angler's pole, the
+  // coconut-shy backdrop, the Punch and Judy booth and the boardwalk stilt walker all wear the same
+  // `TEX.candyCane()` map — so a carousel reads as a seaside fairground ride here, not a leftover sweet.
+  // **A small carousel now turns on the open sand south of the stone skipper's own stretch, six empty
+  // candy-striped seats going round and round on their own.** No riders yet: Candy Land's own carousel
+  // stood with all six seats empty for over a hundred rounds (494 to 616) before the first one was
+  // filled, so there's no need to rush a rider in here in the same round the ride itself goes in.
+  //
+  // `makeCarousel()` (60-props.js) is reused exactly as Candy Land built it, no new mesh or controller:
+  // `carousel.pivot` is spun by a `U.push` off the world clock `t` alone, the same trick every pinwheel
+  // and weathervane already uses, so it draws nothing from this shore's own seeded `r` or the shared
+  // `rnd()` sequence and costs no later colour pick anywhere else in this build.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, then 300 simulated frames so
+  // this shore had settled) swept a grid of the open dry sand, clear everywhere of `game.zones.blocked()`,
+  // against all 255 of this shore's own physics boxes, 183 circles and 181 NPC positions: (-2, -17) came
+  // back clearest — 5.75 m from the nearest circle (a forager's own dig at (3, -13.5)), 6.1 m from the
+  // nearest wandering soul and 6.3 m from the nearest box, at radius 17.1 from the world's own origin,
+  // well short of the radius (58) where `beachRegion()`'s own fill below takes over. Ground there runs
+  // 0.48-0.62 m across the carousel's own 3.6 m footprint — not dead flat, but no kink in it either, so
+  // no terrain work was needed beyond the usual `ground0()` lookup at the centre.
+  { const crx = -2, crz = -17, crY = game.physics.ground0(crx, crz);
+    const carousel = makeCarousel();
+    carousel.group.position.set(crx, crY, crz); W.add(carousel.group);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    P.addBox(crx, crY + 0.5, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Washed up here one morning. Nobody\'s ever seen who winds it."', '🎠 "Six seats, and not one of them taken — yet."', '🎠 "Spins on its own, same as the one in the sweet-lands, they say."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

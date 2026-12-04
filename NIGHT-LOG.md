@@ -42328,3 +42328,39 @@ No new prop or controller — `makeRockingHorse()` (60-props.js) and `RockingHor
 A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer, fox, hare, owl, every busker and the bug-catcher had all settled) swept a 2 m grid of the open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own fill takes over, clear everywhere of `game.zones.blocked()`) against all 716 of this wood's own physics boxes (knee-to-head band only), 178 circles and 192 NPC positions, then refined on a half-metre grid: (20.5, 40) came back clearest — 5.86 m clear of the nearest box, circle or wandering soul alike, at radius 44.9 from the world's own origin, 8.7 m from the frisbee watchers' own patch at (17, 48). Ground height varies 4.3 cm across a 0.6 m square there, flat enough for no terrain work beyond the usual `game.physics.ground0()` lookup `RockingHorseKid`'s own constructor already makes.
 
 Built dead last of everything this wood adds, right after the bug-catcher and right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean on three separate runs (exit 0, all 290 checks `ok`, 0 console warnings each time, physics box count unchanged at 344 since the horse carries no collider beyond the rig's own 0.45 m circle); a `git stash` comparison confirmed only Whisper Woods' own friend total moved (219 → 220), every other world holding steady. No visual check was possible in this environment (no browser, no Playwright), so whether the horse reads clearly against the forest floor, and whether the straddled legs clip the barrel the same small amount every other world's own write-up already flagged, is unverified — the usual caveat every round like this carries. All seven worlds now have their own rocking horse, closing out the series started at round 1575. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1582 — Sunny Shore gets its own carousel
+
+With the rocking horse, hacky-sacker and bug-catcher series all closed out across every world, this
+round went looking for something genuinely new to the game rather than one more spread. A grep for
+`makeCarousel(` turned up exactly one: Candy Land's own ride (round 494), never reused anywhere else
+in seven years of rounds. Its red-and-white stripe is already this shore's own circus stripe — the
+angler's pole, the coconut-shy backdrop, the Punch and Judy booth and the boardwalk stilt walker all
+wear the same `TEX.candyCane()` map — so the exact same ride reads as a seaside fairground attraction
+here, not a leftover sweet. **A small carousel now turns on the open sand south of the stone skipper's
+own stretch, six empty candy-striped seats going round and round on their own.** *"Washed up here one
+morning. Nobody's ever seen who winds it."* *"Six seats, and not one of them taken — yet."* *"Spins on
+its own, same as the one in the sweet-lands, they say."*
+
+No riders this round, on purpose: Candy Land's own carousel stood with all six seats empty for over a
+hundred rounds (494 to 616) before the first one was filled, so there's no need to rush one in here in
+the same round the ride itself goes in. `makeCarousel()` (60-props.js) is reused exactly as Candy Land
+built it, no new mesh or controller — `carousel.pivot` is spun by a `U.push` off the world clock `t`
+alone, the same trick every pinwheel and weathervane already uses, so it draws nothing from this
+shore's own seeded `r` or the shared `rnd()` sequence and costs no later colour pick anywhere else in
+this build.
+
+A headless probe (a scratch script modelled on `test/run.mjs`'s own stub-three harness: `game.start
+('new')`, `game.travel(4, 'from-hub')`, then 300 simulated frames so this shore had settled) swept a
+grid of the open dry sand, clear everywhere of `game.zones.blocked()`, against all 255 of this shore's
+own physics boxes, 183 circles and 181 NPC positions: (-2, -17) came back clearest — 5.75 m from the
+nearest circle (a forager's own dig at (3, -13.5)), 6.1 m from the nearest wandering soul and 6.3 m from
+the nearest box, at radius 17.1 from the world's own origin, well short of the radius (58) where
+`beachRegion()`'s own fill takes over. Ground there runs 0.48-0.62 m across the carousel's own 3.6 m
+footprint — not dead flat, but no kink in it either, so no terrain work was needed beyond the usual
+`ground0()` lookup at the centre. `node dimension-cat/test/run.mjs` ran clean: exit 0, 277 checks all
+`ok`, 0 console warnings, world 4's own friend total unchanged at 199 (no greetable NPC was added).
+No visual check was possible in this environment (no browser, no Playwright), so whether the ride
+sits level on that slight slope and whether the stripe reads as fairground rather than candy is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
