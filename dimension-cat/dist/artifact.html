@@ -22653,6 +22653,48 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 0.9,
       cries: ["Nine hundred and one, nine hundred and two — don't you dare make me lose count.", "Mind your claws, puss — land on this one and it's gumdrop paste on both of us.", "Sweeter on the way down. Still haven't figured out why."] })); }
 
+  // `BugCatcher` (55-npcs.js, round 1567) swung its net at the air in Whisper Woods, chasing the
+  // same wandering butterflies that world already had loose over its own glade — and this land has
+  // its own loose swarm of six (`makeButterfly()` + `Flyer`, above, roaming the whole open heart of
+  // the candy-cane ground), never once chased by anybody. A `grep` for `new BugCatcher(` confirmed
+  // it: nothing outside that one wood. Nothing about the class assumes forest floor, just open
+  // ground and a long-handled net, and the quiet stretch east of the hacky-sacker above has exactly
+  // that. **A kid now stands out on the open candy-cane ground, swinging a long-handled net at the
+  // air every few seconds, never once catching anything.** *"Almost! One more and I'll have a jar
+  // full."* *"Mind your tail, puss — I'm not aiming for you, promise."* *"They taste like nothing,
+  // probably. Nobody's ever actually caught one to find out."* Saying hello to him makes him the
+  // usual kind of friend too.
+  //
+  // No new controller: `BugCatcher` already does the whole figure end to end — the net built right
+  // in its own constructor (handle, hoop, gauzy bag), the one-shot `throw` gesture it already drives
+  // off the rig's existing animation set, its own 0.35 m greet circle — just a candy-pink net bag in
+  // place of the wood's own leafy green.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs and every hand-built local up through the hacky-sacker above
+  // had all settled) swept a 2 m grid of the open ground (x -36..36, z -14..44, clear everywhere of
+  // `game.zones.blocked()`) against all 1824 of this land's own physics boxes (knee-to-head band
+  // only), all 170 physics circles and every one of the 159 NPC positions already in the scene:
+  // (36, 10) came back clearest — 7.64 m clear of the nearest box, 12.15 m clear of the nearest
+  // circle and 12.50 m clear of the nearest wandering soul, at radius 37.4 from the world's own
+  // origin, well short of the radius (92) where `candyRegion()`'s own procedural fill takes over.
+  // Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was
+  // needed. Shirt colour 0x3a9ac9 checked against every shirt colour already drawn in this land
+  // above first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the hacky-sacker above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bcx = 36, bcz = 10, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0x3a9ac9], pants: [0x2a2a30, 0x3a3a3a] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0xff9ecf,
+      cries: ["Almost! One more and I'll have a jar full.", "Mind your tail, puss — I'm not aiming for you, promise.", "They taste like nothing, probably. Nobody's ever actually caught one to find out."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
