@@ -23976,6 +23976,49 @@ function buildVictorian(game, entry) {
     game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.7,
       cries: ["Two hundred and ten. Governess says I should be doing my letters.", "Mind your tail, puss — land on this one and we're both down in the grass.", "Cobbler's boy taught me. Took me a fortnight to keep it up past ten."] })); }
 
+  // `BugCatcher` (55-npcs.js, round 1567) has reached Whisper Woods, Candy Land and Robot City so
+  // far (rounds 1567-1569), each one chasing that world's own loose flyers. This town has its own
+  // trio of canal dragonflies (`makeDragonfly()` + `Flyer`, above, darting low over the reach at
+  // (30, 30)), never once chased by anybody, and a `grep` for `new BugCatcher(` across every world
+  // file confirmed this town had been skipped. Nothing about the class assumes forest floor or
+  // candy ground, just open ground and a long-handled net — and the far southwest corner, well
+  // clear of the canal itself, has plenty of that left over once everything else above claims its
+  // own corner. **A kid now stands out on the open green, swinging a long-handled net at the air
+  // every few seconds, never once catching anything.** *"Nearly had one down by the canal — they
+  // don't come up this far, usually."* *"Mind your tail, puss — I'm after the dragonflies, not
+  // you."* *"Governess says it's a waste of a good net. I say it's practice for when one finally
+  // sits still."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or mesh: `BugCatcher` already does the whole figure end to end — the net
+  // built right in its own constructor (handle, hoop, gauzy bag), the one-shot `throw` gesture it
+  // already drives off the rig's existing animation set, its own 0.35 m greet circle — just a
+  // mossy-green net bag to match the canal's own dragonflies, and a fresh shirt colour (0x3a6a4a)
+  // checked against every shirt colour already drawn in this town above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the croquet player, the
+  // bowling green's bowler and the hacky-sacker above had all settled) swept a 2 m grid of the open
+  // green (radius ≤ 70, clear everywhere of `game.zones.blocked()`) against all 582 of this town's
+  // own physics boxes (knee-to-head band only), all 198 physics circles and every one of the 204
+  // NPC rigs already in the scene, then refined on a half-metre grid: (-49, -47) came back clearest
+  // — 10.64 m clear of the nearest box, circle or wandering soul alike, at radius 67.9 from the
+  // world's own origin, well short of the radius (88) where `victorianRegion()`'s own procedural
+  // fill takes over. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so
+  // no terrain work was needed.
+  //
+  // Built dead last of everything this town's hand-built heart adds, right after the hacky-sacker
+  // above and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const bcx = -49, bcz = -47, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0x3a6a4a], pants: [0x2a2420, 0x2a2a30] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x4a8a5a,
+      cries: ["Nearly had one down by the canal — they don't come up this far, usually.", "Mind your tail, puss — I'm after the dragonflies, not you.", "Governess says it's a waste of a good net. I say it's practice for when one finally sits still."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
