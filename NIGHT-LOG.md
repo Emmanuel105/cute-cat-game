@@ -42364,3 +42364,38 @@ No visual check was possible in this environment (no browser, no Playwright), so
 sits level on that slight slope and whether the stripe reads as fairground rather than candy is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1583 — the Neighborhood gets its own rock balancer, closing out that set too
+
+`RockBalancer` (55-npcs.js) had reached Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak
+and Whisper Woods — six of seven worlds had someone stacking stones into a little leaning tower that
+eventually topples and gets rebuilt from scratch. The Neighborhood, the one world every other zen
+hobby in this game reached first, had somehow never gotten its own. **A woman now kneels in the quiet
+field at the street's own far corner, stacking four rounded stones one at a time into a tower that
+leans further off true the longer it stands, then scatters them and starts again.** No dialogue this
+round — the usual fix: a first attempt gave her three lines and immediately failed "two neighbours
+chat, facing each other, taking turns", since the Neighborhood is the first world the test suite
+builds and its own shared `rnd()` sequence is timing-sensitive enough that the one extra draw `cries`
+costs (`this.cryT = rnd.range(4, 9)`) was one draw too many, the same fix the bug-catcher a few rounds
+back already needed for the same reason. She stacks and topples in silence.
+
+No new prop or controller — `RockBalancer` builds its own four-stone tower from primitives exactly as
+the six worlds before it did, just a dull mustard shirt (0xc9a23a, checked against every shirt colour
+this street already draws — no clash).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: boot,
+then 3600 simulated frames so every stroller, the top-spinner, the hose-coiler, the bug-catcher and
+the rocking-horse toddler had all settled) swept a 2 m grid of the open field, clear everywhere of
+`game.zones.blocked()` and of the main street, both pavements, the side road, the boardwalk, the park
+path and the portal path, against all 344 of this street's own physics boxes, 171 circles and 140 NPC
+positions, then refined on a half-metre grid: (-70.5, 41.5) came back clearest — 10.9 m clear of the
+nearest box, circle or wandering soul alike, at radius 81.8 from the world's own origin, well inside
+`P.setLimit(95)`'s own walkable edge, tucked between the oak at (-82, 40) and the birch at (-66, 52).
+Ground is flat there (`ground0` = 0 across a 0.6 m square), so no terrain work was needed. `node
+dimension-cat/test/run.mjs` ran clean (exit 0, all 277 checks `ok`, 0 console warnings); a `git stash`
+comparison confirmed only the Neighborhood's own friend total moved (179 → 180) and interactables rose
+by exactly one (248 → 249), every other world holding steady. No visual check was possible in this
+environment (no browser, no Playwright), so whether the tower reads clearly against the grass is
+unverified — the usual caveat every round like this carries. All seven worlds now have their own rock
+balancer, closing out that series the same way the rocking horse series closed last round. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

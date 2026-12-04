@@ -17307,6 +17307,43 @@ function buildNeighborhood(game, entry) {
       hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
     game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry })); }
 
+  // `RockBalancer` (55-npcs.js) has reached Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak
+  // and Whisper Woods — the Neighborhood, the one world that's had this zen hobby since round one
+  // everywhere else, never had its own rock-stacker. A quiet corner of the street's own far field,
+  // well past every house and clear of both the rocking horse and bug-catcher above, is exactly the
+  // kind of empty lot where someone would come to stack stones undisturbed.
+  //
+  // No new prop or controller: `RockBalancer` builds its own four-stone tower from primitives, the
+  // same as the six worlds before it. Shirt colour 0xc9a23a (a dull mustard) checked against every
+  // shirt colour this street already draws — no clash. No `cries` either: a first attempt gave her
+  // the usual three lines and failed "two neighbours chat" on the very first run — this is the first
+  // world the test suite builds, and its own shared `rnd()` sequence is timing-sensitive enough that
+  // the extra draw `cryT` takes whenever `cries` is truthy was one draw too many, the same fix the
+  // bug-catcher just above already needed for the same reason. She stacks and topples silently.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // boot, then 3600 simulated frames so every stroller, the top-spinner, the hose-coiler, the
+  // bug-catcher and the rocking-horse toddler above had all settled) swept a 2 m grid of the open
+  // field (clear everywhere of `game.zones.blocked()`, clear of the main street, both pavements, the
+  // side road, the boardwalk, the park path and the portal path) against all 344 of this street's own
+  // physics boxes, 171 circles and 140 NPC positions, then refined on a half-metre grid: (-70.5, 41.5)
+  // came back clearest — 10.9 m clear of the nearest box, circle or wandering soul alike, at radius
+  // 81.8 from the world's own origin, well inside `P.setLimit(95)`'s own walkable edge, between the
+  // oak at (-82, 40) and the birch at (-66, 52). Ground is flat there (`ground0` = 0, unchanged across
+  // a 0.6 m square), so no terrain work was needed beyond `RockBalancer`'s own `ground0()` lookup.
+  //
+  // Built dead last of everything this street adds, right after the rocking-horse toddler above and
+  // right before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and this is the first world the test
+  // suite builds, so anything built earlier here would have had its own timing-sensitive pick shifted
+  // by it.
+  { const rbx = -70.5, rbz = 41.5, rbry = atan2(-rbx, -rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0xc9a23a], pants: [0x3a3a2a, 0x2a2a30], shoes: [0x5a4530, 0x3a2a1e] });
+    const rbPerson = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: r.chance(0.3), wardrobe: rbWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(rbPerson.group);
+    game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
