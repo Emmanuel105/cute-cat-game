@@ -6640,6 +6640,77 @@ function buildNeighborhood(game, entry) {
       hues: [0.0, 0.58, 0.9, 0.95],
       cries: ["Every one from the Hendersons' own lawn — they'll never miss seven daisies.", "Mind your claws, puss — pick your own if there's any left when I'm through.", "Five on the chain, then it slips and scatters, every single time. Must be bad luck."] })); }
 
+  // `TopSpinner` (55-npcs.js, round 1530-ish) reached six of the seven worlds over the following
+  // rounds — Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods — and a `grep`
+  // for `new TopSpinner(` across every world file turns up exactly those six: the Neighborhood, same
+  // as the hacky-sacker and daisy-chain series before it, was quietly skipped the whole way through.
+  // A first attempt reused the class itself here, on the same reasoning every other world already
+  // used, and was reverted unbuilt rather than even test-run: `TopSpinner`'s own state machine draws a
+  // fresh `rnd.range()` every time the top finishes toppling and waits to spin again, a few seconds
+  // apart for as long as it runs, exactly the shape of failure round 1536's own stone-stacker write-up
+  // (right above) hit and named — a per-`update()` draw from the single shared global `rnd()`
+  // sequence, live for the whole 40-second postie window and the cyclist check beside it, in the one
+  // world whose build-and-test window shares a single run of simulated frames with its own
+  // timing-sensitive checks. Not worth risking a third time in this same file. **A boy now kneels on
+  // the open grass south of the park, giving a wooden top a flick to send it spinning on the ground in
+  // front of him — it leans wider and wider as it slows, keels over, and he reaches down to spin it
+  // again.**
+  //
+  // Rebuilt the way the block tower and stone tower above both were: `Kneeler` (55-npcs.js) for the
+  // kneel-and-reach motion (one `this.t = rnd() * 10` at construction, the same one-time cost every
+  // NPC on this street already pays, nothing drawn in its own `update()` afterward), and the top
+  // itself — the same three-piece shape `TopSpinner` builds elsewhere (a tapering body, a pale band, a
+  // steel peg) — spins, widens its wobble and topples purely off this world's own shared clock `t`,
+  // the same spin-easing and lean math `TopSpinner`'s own `update()` uses, just driven by `t % cyc`
+  // instead of a `rnd()`-rolled wait and duration, restyled pine-green and cream rather than
+  // `TopSpinner`'s own default red. No `cries`, for the same reason neither tower above got any: one
+  // more `rnd()` draw at construction is one more thing this street cannot rule out against every
+  // later world's own timing-sensitive check without actually running each one, and the surest way to
+  // stay certain is to draw nothing avoidable at all.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, then 1800 simulated frames so every stroller, the
+  // cyclist, the woodcutter, the carver, the squeezer, the block tower, the stone tower, the
+  // paper-plane kid, the hacky-sacker and the daisy-chain girl above had all settled, then 1200 more
+  // sampling every NPC's own position every 10th frame) swept a 2 m grid of the open grass (radius
+  // <= 78, clear everywhere of `game.zones.blocked()`) against all 318 of this street's own physics
+  // boxes (knee-to-head band only), all 167 physics circles and every sampled NPC position, then
+  // refined on a half-metre grid: (-28, 72.5) came back clearest — 9.12 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 77.7 from the world's own origin, just inside the 95 m
+  // walkable edge and well clear of the hollow-oak portal to the north-east. Ground is flat there
+  // (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was needed. Shirt colour
+  // 0xc9693a checked against every shirt colour already drawn on this street first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the daisy-chain girl above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const tsx = -28, tsz = 72.5, tsry = atan2(-tsx, -tsz);
+    const kx = tsx - sin(tsry) * 0.45, kz = tsz - cos(tsry) * 0.45;
+    const top = group(tsx, 0, tsz, W); top.rotation.y = tsry;
+    mesh(G.cyl(0.095, 0.004, 0.16, 12), mat(0x2e7d4a, { roughness: 0.4 }), { y: 0.08, parent: top });   // the body, wide shoulder tapering to the point on the ground
+    mesh(G.cyl(0.097, 0.097, 0.025, 12), mat(0xf0ece0, { roughness: 0.5 }), { y: 0.148, parent: top });   // a pale band round the crown
+    mesh(G.cyl(0.012, 0.012, 0.03, 6), mat(0x3a3a3a, { roughness: 0.6, metalness: 0.3 }), { y: 0.175, parent: top });   // the steel peg on top
+    const cyc = 7.6, spinDur = 4.8, lieDur = 1.4; let spinA = 0, stage = -1;
+    U.push((dt, t) => {
+      const phase = t % cyc, newStage = phase < spinDur ? 0 : (phase < spinDur + lieDur ? 1 : 2);
+      if (newStage !== stage) { if (newStage === 1) SFX.thunk(); else if (newStage === 0 && stage === 2) SFX.click(); stage = newStage; }
+      if (newStage === 0) {
+        top.visible = true;
+        const u = phase / spinDur, speed = (1 - u) * (1 - u) * 46 + 1.2;
+        spinA += dt * speed; top.rotation.y = spinA;
+        const lean = u * u * 0.5;   // the wobble widens as the spin loses speed
+        top.rotation.x = sin(t * 9) * lean; top.rotation.z = cos(t * 9) * lean;
+        top.position.y = sin(t * 18) * lean * 0.03;
+      } else if (newStage === 1) { top.visible = true; top.rotation.set(0, 0, PI / 2); top.position.y = 0.09; }
+      else top.visible = false;
+    });
+    const topWard = makeWardrobe(r, { shirts: [0xc9693a], pants: [0x3a3a4a, 0x2a2a30] });
+    const topKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: topWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(topKid.group);
+    game.npcs.push(new Kneeler(game, topKid, { x: kx, z: kz, ry: tsry })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
