@@ -1813,6 +1813,46 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Stirrer(game, cocoaVendor, makeCocoaCauldron(), { x: cx, z: cz, ry: cry, cryIcon: '☕',
       dripColors: [0x3b2415, 0xfff8ea], toolColor: 0xb8793f,
       cries: ['Free cup for anyone who makes it this far up.', 'Mind the ladle, puss — fur and hot cocoa don\'t mix.', 'Half the mountain comes through here on the way down from the peak.'] })); }
+  // `RockingHorseKid` (55-npcs.js, round 1575 onward) has reached Victorian, the Neighborhood, Candy
+  // Land, Robot City and Sunny Shore by now — Frosty Peak and Whisper Woods were the two still left.
+  // A patch of open snow east of the pond, well clear of the sled run and zipline (both confined to
+  // x -24..7 on this mountain), is exactly the kind of spot a family would park a toddler's rocking
+  // horse for a breather partway up. **A rocking horse now stands on the open snow, a bundled-up
+  // toddler astride it, tipping back and forth on its own curved rockers.** *"Giddyup!"* *"Mind the
+  // ice, puss — Clunker's rockers don't grip it near as well as yours do."* *"Papa carried him all the
+  // way up here just for this."* Saying hello to the toddler is the usual kind of friend too.
+  //
+  // No new prop or controller: `makeRockingHorse()` (60-props.js) and `RockingHorseKid` (55-npcs.js)
+  // are reused exactly as the five worlds before this one built them, just a frost-white body
+  // (0xeef3f8), a red saddle (0xc81f3a, the same red the knitter's own scarf stripes already carry)
+  // and dark driftwood rockers (0x5a4234) in place of the other worlds' own paint. The toddler gets
+  // its own small wardrobe (a bright cherry shirt, the one new colour checked against every shirt this
+  // mountain's own `shirts:` lists already draw, right above — no clash) plus a beanie and coat, same
+  // as every other child already bundled up on this slope.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // skier, husky, courier, knitter and the cocoa vendor above had all settled) swept a 2 m grid of the
+  // open snowfield (radius 20-53, clear of the village's own keep-out circle and short of the radius
+  // (58) where `snowRegion()`'s own fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 354 of this mountain's own physics boxes (knee-to-head band only), 186 circles and 162
+  // NPC positions, then refined on a half-metre grid: (28.5, -3.5) came back clearest — 5.86 m clear of
+  // the nearest box, circle or wandering soul alike, at radius 28.7 from the world's own origin, 6.5 m
+  // east of the snowman at (22, -4). Ground height varies 7 cm across a 0.6 m square there (0.92 m),
+  // flat enough for no terrain work beyond the usual `game.physics.ground0()` lookup
+  // `RockingHorseKid`'s own constructor already makes.
+  //
+  // Built dead last of everything this mountain adds, right after the cocoa vendor above and right
+  // before `snowRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const rhx = 28.5, rhz = -3.5, rhry = atan2(0 - rhx, 0 - rhz);
+    const horse = makeRockingHorse(0xeef3f8, 0xc81f3a, 0x5a4234);
+    const peakHorseWard = makeWardrobe(r, { shirts: [0xd6455c], pants: [0x2a2a2a], shoes: [0x2a2018] });
+    const peakToddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: peakHorseWard }),
+      hat: 'beanie', hatColor: 0x2a4a7a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, peakToddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup!', "Mind the ice, puss — Clunker's rockers don't grip it near as well as yours do.", 'Papa carried him all the way up here just for this.'] })); }
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
   makeHorizon(game, r, { clear: PEAK_LIMIT + 8, hills: true, hill: 0xe8eef6, rock: 0x6a7a94, rock2: 0x7e8ea6, snow: 0xf6fbff, snowLine: 26, peaks: 32, peakH: [46, 110], woodCount: 300, woodHue: [0.32, 0.42], woodLight: [0.12, 0.2], trunk: 0x4a3a2a });
   // gondola home (bottom station of the village)
