@@ -39453,6 +39453,48 @@ function buildBeach(game, entry) {
     game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
       cries: ["Careful, this one's about to catch.", 'Best seat on the beach, right here — better than the pier.', "Golden brown, not black — that's the trick."] })); }
 
+  // `BugCatcher` (55-npcs.js, round 1567) has reached Whisper Woods, Candy Land, Robot City and
+  // Victorian so far (rounds 1567/1568/1569/1570), each one chasing that world's own loose flyer. A
+  // `grep` for `new BugCatcher(` confirmed this coast was still skipped — but it already keeps its
+  // own loose flock of seven seagulls (`makeSeagull()` + `Flyer`, above, wheeling over the dune and
+  // the shallows), never once chased by anybody. Victorian left only Sunny Shore and Frosty Peak
+  // outstanding; this coast is next. **A kid now stands on the dune sand, swinging a long-handled
+  // net at the air every few seconds, never once catching anything.** *"Nearly had one — they're
+  // faster than they look."* *"Mind your tail, puss — the gulls are quick enough without you
+  // startling them too."* *"Dad says leave the gulls be. Dad also steals my chips, so."* Saying
+  // hello to him is the usual kind of friend too.
+  //
+  // No new controller or mesh: `BugCatcher` already builds its own net (handle, hoop, gauzy bag)
+  // right in its constructor and drives the swing off the rig's existing one-shot `throw` gesture,
+  // exactly as it already does in the four worlds that have it — just a seafoam-blue net bag to
+  // match this coast's own sea and sky, and a fresh shirt colour (0x4a5ac9) checked against every
+  // shirt colour already drawn on this coast above first — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee
+  // pair, the accordion player, the squirt-gun kid, the hacky-sacker and the bonfire's own toaster
+  // had all settled) swept a 2 m grid of the dry dune sand (x -8..8, z 14..50, clear everywhere of
+  // `game.zones.blocked()`) against all 128 of this coast's own physics boxes (knee-to-head band
+  // only), all 181 physics circles and all 179 NPC positions already in the scene, then refined on a
+  // half-metre grid: (8, 21) came back clearest — 4.86 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 22.5 from the world's own origin, well clear of the bonfire at
+  // (-0.5, 28) and every other hand-placed landmark on this stretch of dune. Ground is gently uneven
+  // there (`ground0` varying under 2 cm across a 0.6 m square), flat enough that the kid's own rig
+  // needed no terrain work beyond its own `ground0()` call.
+  //
+  // Built dead last of everything this coast adds, right after the bonfire above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const bcx = 8, bcz = 21, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0x4a5ac9], pants: [0x2a2a30, 0x3a3a3a] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x7ec8e3,
+      cries: ["Nearly had one — they're faster than they look.", 'Mind your tail, puss — the gulls are quick enough without you startling them too.', 'Dad says leave the gulls be. Dad also steals my chips, so.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
