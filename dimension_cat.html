@@ -50734,6 +50734,47 @@ function buildForest(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry,
       cries: ['Nearly had that one.', "My sister says they're faster at dusk. She's not wrong.", 'Four summers at this. Not even a moth yet.'] })); }
 
+  // `RockingHorseKid` (55-npcs.js, round 1575 onward) had reached Victorian, the Neighborhood, Candy
+  // Land, Robot City, Sunny Shore and Frosty Peak by now — this wood was the seventh and last. A gap
+  // in the trees north-east of the frisbee game, well short of the radius where `forestRegion()`'s own
+  // procedural fill takes over, is exactly the kind of spot a family would park a toddler's rocking
+  // horse while the grown-ups wander the glade. **A toddler now rocks back and forth on a little
+  // wooden horse under the trees, the rockers tipping under them on their own, over and over, never
+  // once falling still.** *"Giddyup, Toadstool!"* *"Mind the roots, puss — Toadstool's rockers catch on
+  // them something awful."* *"Papa carved him from a fallen branch. Says he's faster than a real pony."*
+  // Saying hello to the toddler is the usual kind of friend too.
+  //
+  // No new prop or controller: `makeRockingHorse()` (60-props.js) and `RockingHorseKid` (55-npcs.js)
+  // are reused exactly as the six worlds before this one built them, just a toadstool-red body
+  // (0xc23b3b, echoing the glade's own giant mushrooms), a moss-green saddle (0x4a7a4a) and bark-brown
+  // rockers (0x4a3a2a, the same trunk colour `treeAt()` above already paints). The toddler gets its own
+  // small wardrobe — a burnt-orange shirt (0xc85a2e, the one new colour checked against every `shirts:`
+  // list this wood already draws from, above — no clash) — with no hat, scarf or jacket, same as every
+  // other child on this forest floor who isn't dressed for weather.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+  // fox, hare, owl, every busker and the bug-catcher above had all settled) swept a 2 m grid of the
+  // open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own fill takes
+  // over, clear everywhere of `game.zones.blocked()`) against all 716 of this wood's own physics boxes
+  // (knee-to-head band only), all 178 circles and all 192 NPC positions, then refined on a half-metre
+  // grid: (20.5, 40) came back clearest — 5.86 m clear of the nearest box, circle or wandering soul
+  // alike, at radius 44.9 from the world's own origin, 8.7 m from the frisbee watchers' own patch at
+  // (17, 48). Ground height varies 4.3 cm across a 0.6 m square there, flat enough for no terrain work
+  // beyond the usual `game.physics.ground0()` lookup `RockingHorseKid`'s own constructor already makes.
+  //
+  // Built dead last of everything this wood adds, right after the bug-catcher above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it. All seven worlds now have their own rocking horse.
+  { const rhx = 20.5, rhz = 40, rhry = atan2(0 - rhx, 0 - rhz);
+    const horse = makeRockingHorse(0xc23b3b, 0x4a7a4a, 0x4a3a2a);
+    const forestHorseWard = makeWardrobe(r, { shirts: [0xc85a2e], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const forestToddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: forestHorseWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, forestToddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup, Toadstool!', "Mind the roots, puss — Toadstool's rockers catch on them something awful.", "Papa carved him from a fallen branch. Says he's faster than a real pony."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
