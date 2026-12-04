@@ -42433,3 +42433,38 @@ outings). No visual check was possible in this environment (no browser, no Playw
 ride sits level on the green and whether the candy stripe reads as fairground rather than confection is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1585 — Whisper Woods gets its own carousel
+
+`makeCarousel()` (60-props.js, round 494) had reached Candy Land, Sunny Shore and Victorian — three
+worlds where a fairground ride makes obvious sense. Whisper Woods is the odd one of the seven: no
+fairground anywhere in it, just deer, foxes, fairies and a glowing pond. **A small carousel now turns on
+a quiet stretch of woodland floor west of the pogo kid, moss climbing its lower rail and six empty
+candy-striped seats going round and round all the same.** *"Moss in every seam, and still it turns.
+Something out here doesn't want it to stop."* *"The fairies say it was turning before the oak was a
+sapling. Maybe they'd know."* *"Not one seat taken in living memory — which is its own kind of lonely,
+if you ask the owls."* Reading it as a ride the forest reclaimed, rather than one someone built there on
+purpose, felt like the honest way to drop an unmodified candy-striped prop into a magic wood.
+
+No new mesh or controller — `makeCarousel()` is reused exactly as the three worlds before it built it,
+spun by a `U.push` off the world clock alone, drawing nothing from this wood's own seeded `r` or the
+shared `rnd()` sequence.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: boot,
+`game.load(6, 'from-hub')`, then 3600 simulated frames so every deer, fox, the woodcutter, the sack
+racers and the pogo kid had all settled) swept a 2 m grid of the open woodland floor (radius 8-55, short
+of the radius (58) where `forestRegion()`'s own procedural fill takes over, clear everywhere of
+`game.zones.blocked()`) against all 716 of this wood's own physics boxes (knee-to-head band only), 179
+physics circles and all 193 NPC positions, then refined on a half-metre grid: (-6.5, 33.5) came back
+clearest — 5.65 m clear of the nearest box, circle or wandering soul alike, at radius 34.1 from the
+world's own origin. Ground is gentle there (`ground0` ranges 0.97-1.21 m across a 4 m square), no
+sharper a slope than the shore's own ride tolerated, so no terrain work was needed. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, world 6's own friend
+total unchanged (no greetable NPC was added, same as the other three carousels). No visual check was
+possible in this environment (no browser, no Playwright), so whether the ride sits level on that gentle
+slope and whether the moss reads clearly against the stripe is unverified — the usual caveat every round
+like this carries. Four worlds have the carousel now — Candy Land, Sunny Shore, Victorian and this one;
+the Neighborhood could plausibly take a park version too, so the title overstates it as "closing out
+that set" when it isn't quite closed. Robot City and Frosty Peak are the clearer skips, one built of
+metal and the other of ice and snow. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

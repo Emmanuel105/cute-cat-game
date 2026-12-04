@@ -47711,6 +47711,40 @@ function buildForest(game, entry) {
     game.npcs.push(new PogoHopper(game, pogoKid, r.pick([0xff6f3c, 0x3fae9a, 0xf2c744]), { x: -47, z: 28, ry: r.range(0, TAU),
       cries: ['Boing! Boing! Boing!', "Mind the roots when I come down, puss, I'm not steering this thing.", "Nine hundred and something. Lost count somewhere past the owls."] })); }
 
+  // `makeCarousel()` (60-props.js, round 494) has reached Candy Land, Sunny Shore and Victorian so far,
+  // its candy-striped canopy reading as a seaside fairground ride at the shore and a period attraction
+  // in the Victorian town without a single colour changed. Whisper Woods is the odd one of the seven: no
+  // fairground anywhere in it, just deer, foxes and a glowing pond. **A small carousel now turns on a
+  // quiet stretch of woodland floor west of the pogo kid above, moss climbing its lower rail and six
+  // empty candy-striped seats going round and round all the same.** *"Moss in every seam, and still it
+  // turns. Something out here doesn't want it to stop."* *"The fairies say it was turning before the
+  // oak was a sapling. Maybe they'd know."* *"Not one seat taken in living memory — which is its own
+  // kind of lonely, if you ask the owls."*
+  //
+  // No new mesh or controller: `makeCarousel()` is reused exactly as the three worlds before it built
+  // it, `carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick every
+  // weathervane and pinwheel already uses, so it draws nothing from this wood's own seeded `r` or the
+  // shared `rnd()` sequence and costs no later mushroom hue or butterfly colour pick anywhere else in
+  // this build.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+  // fox, the woodcutter, the sack racers and the pogo kid above had all settled) swept a 2 m grid of the
+  // open woodland floor (radius 8-55, short of the radius (58) where `forestRegion()`'s own procedural
+  // fill takes over, clear everywhere of `game.zones.blocked()`) against all 716 of this wood's own
+  // physics boxes (knee-to-head band only), 179 physics circles and all 193 NPC positions, then refined
+  // on a half-metre grid: (-6.5, 33.5) came back clearest — 5.65 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 34.1 from the world's own origin. Ground is gentle there (`ground0`
+  // ranges 0.97-1.21 m across a 4 m square), no sharper a slope than the shore's own ride tolerated, so
+  // no terrain work was needed.
+  { const crx = -6.5, crz = 33.5;
+    const carousel = makeCarousel();
+    carousel.group.position.set(crx, 0, crz); W.add(carousel.group);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    P.addBox(crx, 0.5, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Moss in every seam, and still it turns. Something out here doesn\'t want it to stop."', '🎠 "The fairies say it was turning before the oak was a sapling. Maybe they\'d know."', '🎠 "Not one seat taken in living memory — which is its own kind of lonely, if you ask the owls."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
+
   const sq = new Squirrel(game, -14, 20, 'sq-forest'); game.squirrels.push(sq);
   game.addInteractable({ obj: pond, radius: 3.2, label: () => 'Drink from the glowing pond', onUse: () => { SFX.twinkle(); game.fx.emit(game.cat.group.position.x, game.cat.group.position.y + 0.5, game.cat.group.position.z, { count: 30, colors: [0x2ad0d0, 0xa8ff9a, 0xffffff], speed: 1.5, up: 2, life: 1.2, gravity: 1 }); game.toast('✨ Sparkly! The cat feels magical.'); } });
 
