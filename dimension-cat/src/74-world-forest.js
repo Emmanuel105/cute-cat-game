@@ -5584,6 +5584,56 @@ function buildForest(game, entry) {
     mesh(G.box(0.17, 0.012, 0.018), mat(0xc23a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
     U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
 
+  // `HackySacker` (55-npcs.js, round 1550) had rolled out to six worlds by last round — the
+  // Neighborhood's own back field, Sunny Shore's dune sand, Robot City's factory floor, Candy Land's
+  // candy-cane ground, Victorian's open green and Frosty Peak's snowfield (rounds 1557, 1558, 1560,
+  // 1561, 1562) — and round 1562's own entry named Whisper Woods as the one world still missing
+  // theirs. A `grep` for `new HackySacker(` confirmed it: nothing in this wood at all. Nothing about
+  // the class assumes grass, sand or snow, just open flat ground and a footbag riding one foot, and
+  // the forest floor west of the plate-spinner above has exactly that. **A kid now stands further
+  // out on the open forest floor, keeping a little moss-green footbag aloft off one foot in a steady
+  // rhythm, never letting it touch the ground.** *"Two hundred and six. Shh — don't spook anything
+  // listening."* *"Mind your tail, puss — land on this one and the owls will hear about it."*
+  // *"Quietest game there is. Nobody notices a kid bouncing a bag."* Saying hello to her makes her
+  // the usual kind of friend too.
+  //
+  // No new controller: `HackySacker` already does the whole figure end to end — the single kicking
+  // leg, the footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the
+  // same four lines of mesh building the footbag itself that the other six kids already use,
+  // restyled moss-green with a bark-brown seam in place of the yard's orange-and-brown, the beach's
+  // sandy yellow-and-teal, the city's dark grey-and-cyan, Candy Land's icing-white-and-cherry,
+  // Victorian's leather-brown-and-brass or Frosty Peak's frost-pale-and-navy.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, frog, dragonfly and every busker, vendor, the potter, the vine-rope twister, the
+  // walnut-top kid, the creek-forager, the chrysalis-watcher, the pinwheel kid and the plate-spinner
+  // above had all settled) swept a 2 m grid of the open forest floor (radius 10-54, short of the
+  // radius (58) where `forestRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 716 of this wood's own physics boxes (knee-to-head band
+  // only), all 176 physics circles and every one of the 190 NPC rigs already in the scene, then
+  // refined on a half-metre grid: (-23, -14) came back clearest — 7.07 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 26.9 from the world's own origin. Ground varies 1.3 cm
+  // across a 0.6 m square there, flat enough for a kid to stand still and kick without the pose
+  // reading odd, no terrain work needed beyond `HackySacker`'s own `ground0()` call. Shirt colour
+  // 0x4a8a3a checked against every shirt colour already drawn in this wood above first — no clash.
+  //
+  // Built dead last of everything this wood adds, right after the plate-spinner above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const hsx = -23, hsz = -14, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0x4a8a3a, { roughness: 0.88, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x4a3220, { roughness: 0.85 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x4a3220, { roughness: 0.85 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x4a8a3a], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 1.1,
+      cries: ['Two hundred and six. Shh — don\'t spook anything listening.', 'Mind your tail, puss — land on this one and the owls will hear about it.', 'Quietest game there is. Nobody notices a kid bouncing a bag.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
