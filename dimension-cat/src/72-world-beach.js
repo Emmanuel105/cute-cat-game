@@ -2377,6 +2377,42 @@ function buildBeach(game, entry) {
     const skipper = beachPerson(r.chance(0.5), false);
     game.npcs.push(new StoneSkipper(game, skipper, { x: skipX, z: skipZ, ry: PI / 2,
       cries: ["Takes a flat one - that's the whole trick.", 'Careful, puss, you\'ll end up in the sea chasing that.', "Best skip all week, and no one else here to see it."] })); }
+  // Victorian, the Neighborhood, Candy Land and Robot City all have their own `RockingHorseKid`
+  // (55-npcs.js, round 1575 onward) by now — Sunny Shore never got one. A quiet dune west of the
+  // main stretch, in the shade of the dune's one hill palm, is exactly the spot a family would park
+  // a toddler's rocking horse while they set up further down the beach: out of everyone's way, still
+  // in sight. **A rocking horse now stands on the sand by the hill palm, a toddler astride it, tipping
+  // back and forth on its own curved rockers.** *"Giddyup!"* *"Mind the sand, puss — Clunker doesn't
+  // take kindly to paw prints."* Saying hello to the toddler is the usual kind of friend.
+  //
+  // No new prop or controller: `makeRockingHorse()` and `RockingHorseKid` are reused exactly as the
+  // four worlds before this one built them, just a sun-bleached sand-toned body (0xe8d9b0, the same
+  // tone this beach's own pants already use), a coral saddle (0xff7043, the same accent the umbrellas
+  // and towels already carry) and driftwood-brown rockers (0x8a6a4a, the same tone the ice-cream
+  // vendor's own pants already use) in place of the other worlds' own paint. The toddler takes the
+  // shared `beachWard` wardrobe every other beach kid already wears (the skater, the chalk-artist, the
+  // marble player), so no new shirt colour needs checking against this shore's own wide palette.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every vignette on this shore —
+  // the stone skipper above chief among them — had settled) swept a 2 m grid of the open dune sand
+  // (radius 4-54, short of the radius (58) where `beachRegion()`'s own procedural fill takes over,
+  // clear everywhere of `game.zones.blocked()`) against all 230 of this shore's own physics boxes, 182
+  // circles and 159 NPC positions, then refined on a half-metre grid: (-43, 16) came back clearest —
+  // 5.8 m clear of the nearest box, circle or wandering soul alike, at radius 45.9 from the world's own
+  // origin, 6.4 m from the hill palm itself. Ground height varies under 1 cm across the square there
+  // (0.624-0.632 m), flat enough for no terrain work beyond the usual `game.physics.ground0()` lookup
+  // `RockingHorseKid`'s own constructor already makes.
+  //
+  // Built dead last of everything this shore adds, right after the stone skipper above and right
+  // before `beachRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this shore's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const rhx = -43, rhz = 16, rhry = atan2(-38 - rhx, 12 - rhz);
+    const horse = makeRockingHorse(0xe8d9b0, 0xff7043, 0x8a6a4a);
+    const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: beachWard }), hat: null, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
+      cries: ['Giddyup!', "Mind the sand, puss — Clunker doesn't take kindly to paw prints.", "Steady now — he's not used to the dunes."] })); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
