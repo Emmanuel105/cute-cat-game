@@ -2874,9 +2874,9 @@ class HackySacker {
 
 // ---------------------------------------------------------------- bug-catcher: a kid with a long-handled net, taking a hopeful overhand swipe at the air every few seconds and never once catching anything — the net itself is built right here (handle, hoop, gauzy bag), nothing held needs its own makeX()
 class BugCatcher {
-  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋' }) {
+  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋', t0 = null, swingT0 = null }) {
     this.game = game; this.rig = rig; this.x = x; this.z = z;
-    this.t = rnd() * 10; this.swingT = rnd.range(2, 4);
+    this.t = t0 ?? rnd() * 10; this.swingT = swingT0 ?? rnd.range(2, 4);
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;

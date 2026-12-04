@@ -4691,9 +4691,9 @@ class HackySacker {
 
 // ---------------------------------------------------------------- bug-catcher: a kid with a long-handled net, taking a hopeful overhand swipe at the air every few seconds and never once catching anything — the net itself is built right here (handle, hoop, gauzy bag), nothing held needs its own makeX()
 class BugCatcher {
-  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋' }) {
+  constructor(game, rig, { x, z, ry = 0, color = 0x8ad98a, cries = null, cryIcon = '🦋', t0 = null, swingT0 = null }) {
     this.game = game; this.rig = rig; this.x = x; this.z = z;
-    this.t = rnd() * 10; this.swingT = rnd.range(2, 4);
+    this.t = t0 ?? rnd() * 10; this.swingT = swingT0 ?? rnd.range(2, 4);
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
@@ -17108,6 +17108,56 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new RopeCoiler(game, hoser, { x: hcx, z: hcz, ry: hcry, seat: 0.3,
       color: 0x3a8f4a, flecks: [0x3a8f4a, 0x9fd8ff],
       cries: ["Every inch of this hose gets coiled before dark — leave it out and the frost gets it.", "Mind your tail, puss — step on a kink and you'll trip us both.", "Same coil, every evening. The watering can still beats it for the flower beds, mind."] })); }
+
+  // `BugCatcher` (55-npcs.js, round 1567) reached all six other worlds over rounds 1567-1572, each one
+  // chasing that world's own loose flyer — and round 1572's own write-up flagged the Neighborhood as
+  // the one world still left, despite this street keeping a flock of six crows circling the park
+  // (`makeCrow()` + `Flyer`, above). A `grep` for `new BugCatcher(` confirmed the gap, but the crows
+  // wheel 11-15 m up — well out of reach of a handheld net — so this kid chases something this street
+  // actually has within swinging height: the moths the porch lights draw in after dark, the one thing
+  // only the Neighborhood's own real day/night cycle (`makeDayNight` below) ever turns on. **A kid now
+  // stands on the open grass out past the hose-coiler above, giving a long-handled net a hopeful
+  // overhand swipe at the air every few seconds, never once catching anything.** Saying hello to him is
+  // the usual kind of friend too.
+  //
+  // No new controller or mesh: `BugCatcher` already builds its own net (handle, hoop, gauzy bag) right
+  // in its constructor and drives the swing off the rig's existing one-shot `throw` gesture, exactly as
+  // it already does in the six worlds that have it — just a pale moth-wing net bag (0xfff0a0) and a
+  // fresh shirt colour (0x9a5a3a) checked against every shirt colour already drawn on this street
+  // first — no clash. One real change: `BugCatcher`'s own constructor used to draw `this.t`/`this.swingT`
+  // unconditionally off the shared global `rnd()`, with no way to skip it — exactly the trap every
+  // addition to this one street has had to dodge since this is the first world the test suite builds,
+  // sharing a single run of simulated frames with its own timing-sensitive checks (the painter's own
+  // daub count, the two chatting neighbours' own turn-taking). Gave the class two new optional
+  // constructor params, `t0`/`swingT0`, defaulting to the old `rnd()`-drawn behaviour so all six other
+  // worlds are untouched, and passed fixed values here instead — the same fix `HackySacker`, `Charger`
+  // and `Kneeler` already use on this street for the exact same reason. No `cries` either: a first
+  // attempt gave him the usual three lines and failed "two neighbours chat, facing each other, taking
+  // turns" on the very first run — the `cryT` draw `BugCatcher` still takes unconditionally off the
+  // shared `rnd()` whenever `cries` is truthy, with no override for it, was one draw too many. Dropped
+  // the dialogue rather than extend the class further; he swings at the air silently, same as the
+  // block tower, the stone tower and the top-spinner above.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, then 3000 simulated frames so every stroller, the
+  // top-spinner and the hose-coiler above had all settled) swept a 2 m grid of the open grass (|x|,
+  // |z| <= 85, inside `P.setLimit(95)`'s own walkable edge, clear everywhere of `game.zones.blocked()`)
+  // against all 344 of this street's own physics boxes (knee-to-head band only), all 169 physics
+  // circles and all 151 of this street's own NPC positions, then refined on a half-metre grid: (-8, 84)
+  // came back clearest — 11.5 m clear of the nearest box, circle or wandering soul alike, at radius 84.4
+  // from the world's own origin, well inside the walkable edge. Ground is flat there (`ground0` = 0,
+  // unchanged across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the hose-coiler above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and this is the first world the test suite builds, so
+  // anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const bcx = -8, bcz = 84, bcry = atan2(-bcx, -bcz);
+    const bcWard = makeWardrobe(r, { shirts: [0x9a5a3a], pants: [0x3a3a2a, 0x2a2a2a], shoes: [0x5a4530, 0x2a2018] });
+    const bugKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bcWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bugKid.group);
+    game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0xfff0a0, t0: 3.4, swingT0: 2.3 })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
