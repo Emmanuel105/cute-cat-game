@@ -1826,6 +1826,62 @@ class Sledder {
   }
 }
 
+// ---------------------------------------------------------------- snowball roller: bends low behind a snowball and pushes it along a short stretch of snow, the ball swelling as it rolls; gives it a last pat at the far end, it bursts into a puff of flakes, and she turns round and walks back empty-handed to roll a fresh one from scratch
+class SnowballRoller {
+  constructor(game, rig, { x, z, ry = 0, dist = 2.2, minR = 0.1, maxR = 0.4, pushSpeed = 1.0, returnSpeed = 1.3, cries = null, cryIcon = '⛄' }) {
+    this.game = game; this.rig = rig; this.ax = x; this.az = z; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    this.fx = sin(ry); this.fz = cos(ry); this.dist = dist; this.minR = minR; this.maxR = maxR; this.pushSpeed = pushSpeed; this.returnSpeed = returnSpeed;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.ball = mesh(G.sphere(1, 12, 9), mat(0xf6f9fc, { roughness: 1 }), { shadow: 'both' }); this.ball.visible = false; game.world.add(this.ball);
+    this.state = 'ready'; this.k = 0; this.wait = rnd.range(0.4, 0.9); this.phase = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, P = this.game.physics, fx = this.fx, fz = this.fz;
+    if (this.state === 'ready') {
+      this.x = this.ax; this.z = this.az;
+      rig.group.position.set(this.x, P.ground0(this.x, this.z), this.z); rig.group.rotation.y = dampAngle(rig.group.rotation.y, this.ry, 6, dt);
+      rig.animate(this.phase, false, dt, this.t);
+      if (!rig.gesture) { const A = rig.arms[0], B = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); B.sh.rotation.x = damp(B.sh.rotation.x, -0.2, 8, dt); B.sh.rotation.z = damp(B.sh.rotation.z, 0, 8, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.15, 8, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0, 8, dt); }
+      this.wait -= dt;
+      if (this.wait <= 0) { this.state = 'push'; this.k = 0; this.ball.visible = true; }
+    } else if (this.state === 'push') {
+      this.k = min(1, this.k + dt * this.pushSpeed / this.dist); const u = this.k;
+      const rad = this.minR + (this.maxR - this.minR) * u, bd = this.dist * u;
+      const bx = this.ax + fx * bd, bz = this.az + fz * bd, by = P.ground0(bx, bz);
+      this.ball.position.set(bx, by + rad, bz); this.ball.scale.setScalar(rad); this.ball.rotation.x += dt * this.pushSpeed / max(0.06, rad);
+      this.x = bx - fx * (rad + 0.26); this.z = bz - fz * (rad + 0.26);
+      rig.group.position.set(this.x, P.ground0(this.x, this.z), this.z); rig.group.rotation.y = this.ry;
+      this.phase += dt * this.pushSpeed * 4.4; rig.animate(this.phase, true, dt, this.t);
+      if (!rig.gesture) { const A = rig.arms[0], B = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -1.3, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.2, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.35, 10, dt); B.sh.rotation.x = damp(B.sh.rotation.x, -1.3, 10, dt); B.sh.rotation.z = damp(B.sh.rotation.z, -0.2, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.35, 10, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.55, 10, dt); }
+      if (u >= 1) { SFX.thunk(); this.state = 'pat'; this.wait = 0.6; }
+    } else if (this.state === 'pat') {
+      this.wait -= dt;
+      rig.animate(this.phase, false, dt, this.t);
+      if (!rig.gesture) { const A = rig.arms[0]; A.sh.rotation.x = damp(A.sh.rotation.x, -1.1 + sin(this.t * 10) * 0.15, 12, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.9, 12, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3, 10, dt); }
+      if (this.wait <= 0) {
+        SFX.poof();
+        this.game.fx.emit(this.ball.position.x, this.ball.position.y, this.ball.position.z, { count: 12, colors: [0xffffff, 0xeaf4ff], speed: 1.1, up: 1.0, life: 0.6, gravity: 2 });
+        this.ball.visible = false; this.state = 'return'; this.k = 1;
+      }
+    } else { // return: walk back from the far end to the start, empty-handed, turning round to face the way home
+      this.k = max(0, this.k - dt * this.returnSpeed / this.dist); const u = this.k;
+      this.x = this.ax + fx * this.dist * u; this.z = this.az + fz * this.dist * u;
+      rig.group.position.set(this.x, P.ground0(this.x, this.z), this.z); rig.group.rotation.y = dampAngle(rig.group.rotation.y, this.ry + PI, 6, dt);
+      this.phase += dt * this.returnSpeed * 4.4; rig.animate(this.phase, true, dt, this.t);
+      if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0, 8, dt);
+      if (u <= 0) { this.state = 'ready'; this.wait = rnd.range(1.0, 1.8); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    this.circle.x = this.x; this.circle.z = this.z;
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- chopper: stands over a log with an axe and splits it, again and again
 class Chopper {
   constructor(game, rig, { x, z, ry = 0, cries = null, sfx = () => SFX.thunk(), colors = [0xd9b27a, 0x8a5a32], cryIcon = '\ud83e\ude93' }) {

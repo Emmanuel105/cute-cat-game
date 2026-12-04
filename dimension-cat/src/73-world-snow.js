@@ -5088,6 +5088,54 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0xcde8f5,
       cries: ["Nearly had one — they don't sit still long enough up here to get a decent swing in.", 'Mind your tail, puss — the buntings are flighty enough without you joining in too.', "Grandad says they only land where it's quiet. Guess that rules out me."] })); }
 
+  // This mountain has had four finished snowmen since round 283, never once the kid who'd actually have
+  // built one. A girl now bends low behind a snowball on the open snowfield, pushing it a couple of
+  // metres across the snow — it swells as it goes, almost waist-high by the time she gets there — then
+  // pats it level, and it bursts into a puff of flakes and vanishes the moment she's happy with it,
+  // leaving her to turn round, walk back and start rolling a fresh one from nothing. **A girl rolls a
+  // snowball bigger and bigger across the snow, pats it smooth, and watches it puff away to start
+  // again.** *"Rolls easy while the top layer's still soft — wait too long and it's all crust."* *"Mind
+  // your tail, puss — lose your footing under this and you're the one flattened."* *"Four goes so far
+  // and not one made it the whole way without wobbling off straight."* Saying hello to her is the usual
+  // kind of friend too.
+  //
+  // New controller, `SnowballRoller` (55-npcs.js): the push-and-grow idiom neither `RockBalancer` (a
+  // tower that stacks and topples in place) nor `Sledder` (a fixed prop dragged on a rope) quite
+  // covers — here the ball itself is the thing scaling, riding its own arc from `minR` to `maxR` as it
+  // crosses `dist`, with the rig trailing just behind it so the push always reads as pushing rather
+  // than following. The ball is a bare sphere (`G.sphere(1, 12, 9)`) never parented to anything baked,
+  // scaled and repositioned by hand every frame exactly the way `StoneSkipper`'s stone and
+  // `PaperPlaneKid`'s dart already are, so it needs no `userData.keep` of its own. The one new wrinkle
+  // every earlier push/throw controller in this file didn't need: the rig's own `x`/`z` actually move
+  // (behind the growing ball, then back along the same line empty-handed), so the physics circle is
+  // re-centred on it every frame the way `Patroller`'s and `Sledder`'s already are, and a fixed `ax`/`az`
+  // anchor is kept alongside for the next lap to start from.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the climbing
+  // guide, the pressed-flower girl, the pine-top kid, the hiker's cairn, the kaleidoscope kid, the snow
+  // globe kid, the hacky-sacker and the bug-catcher above had all settled) swept a 2 m grid of the open
+  // snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own procedural fill takes
+  // over, clear everywhere of `game.zones.blocked()`) against all 764 of this mountain's own physics
+  // boxes (knee-to-head band only), all 184 physics circles and every one of the 173 NPC positions
+  // already in the scene: (-36, -8) came back clearest — 5.60 m clear of the nearest box, 5.73 m clear
+  // of the nearest circle and 6.08 m clear of the nearest other NPC, at radius 36.9 from the world's own
+  // origin, comfortably inside the 2.2 m push-and-return track this vignette actually needs. Ground
+  // varies under 1 cm across a 0.6 m square there — flat enough, no terrain work needed.
+  //
+  // Built dead last of everything this mountain adds, right after the bug-catcher above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const sbx = -36, sbz = -8, sbry = atan2(-sbx, -sbz);
+    const sbWard = makeWardrobe(r, { shirts: [0x3a7a9a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const snowGirl = makeHuman({ ...randomPerson(r, { child: true, female: true, wardrobe: sbWard }),
+      hat: 'beanie', hatColor: 0x8a4a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(snowGirl.group);
+    game.npcs.push(new SnowballRoller(game, snowGirl, { x: sbx, z: sbz, ry: sbry,
+      cries: ["Rolls easy while the top layer's still soft — wait too long and it's all crust.", 'Mind your tail, puss — lose your footing under this and you\'re the one flattened.', "Four goes so far and not one made it the whole way without wobbling off straight."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
