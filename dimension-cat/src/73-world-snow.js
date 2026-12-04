@@ -4992,6 +4992,58 @@ function buildSnowVillage(game, entry) {
     U.push(sg.group.userData.update);
     U.push((dt, t) => { const ph = t % sg.PERIOD; sgArm.rotation.z = 0.1 + (ph < SG_SHAKE ? sin(ph * 30) * 0.22 * (1 - ph / SG_SHAKE) : 0); }); }
 
+  // `HackySacker` (55-npcs.js, round 1550) had rolled out to five worlds by last round — the
+  // Neighborhood's own back field, Sunny Shore's dune sand, Robot City's factory floor, Candy Land's
+  // candy-cane ground and Victorian's open green (rounds 1557, 1558, 1560, 1561) — and round 1561's
+  // own entry named Frosty Peak and Whisper Woods as the two still missing theirs. A `grep` for `new
+  // HackySacker(` confirmed it: nothing on this mountain at all. Nothing about the class assumes
+  // grass or sand, just open flat ground and a footbag riding one foot, and the open snowfield past
+  // the kaleidoscope kid and the snow globe above has exactly that. **A kid now stands further out on
+  // the open snowfield, keeping a little footbag — frost-pale with a navy seam — aloft off one foot in
+  // a steady rhythm, never letting it touch the snow.** *"Three hundred and forty-one. Toes stay
+  // warmer moving than waiting in that lift line."* *"Mind your tail, puss — lose this one in the
+  // snow and I'm not finding it till spring."* *"Patroller taught me, waiting out a storm in the
+  // lodge."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller: `HackySacker` already does the whole figure end to end — the single kicking
+  // leg, the footbag's own low-arc bounce timed to the same foot, its own 0.35 m physics circle — the
+  // same four lines of mesh building the footbag itself that the other five kids already use,
+  // restyled frost-pale with a navy seam in place of the yard's orange-and-brown, the beach's sandy
+  // yellow-and-teal, the city's dark grey-and-cyan, Candy Land's icing-white-and-cherry or Victorian's
+  // leather-brown-and-brass.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the climbing
+  // guide, the pressed-flower girl, the pine-top kid, the hiker's cairn, the kaleidoscope kid and the
+  // snow globe kid above had all settled) swept a 1-5 m grid of the open snowfield (radius 10-54,
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere
+  // of `game.zones.blocked()`) against all 764 of this mountain's own physics boxes (knee-to-head band
+  // only), all 183 physics circles and every one of the 171 NPC rigs already in the scene, keeping
+  // only points where the ground varies under 4 cm across a 0.6 m square, then refined on a
+  // half-metre grid: (39.5, 18.5) came back clearest among the flat ones — 5.64 m clear of the nearest
+  // box, 5.60 m clear of the nearest circle and 5.70 m clear of the nearest wandering soul, at radius
+  // 43.6 from the world's own origin. Ground varies 2.3 cm across a 0.6 m square there — flat enough
+  // for a kid to stand still and kick without the pose reading odd, no terrain work needed beyond
+  // `HackySacker`'s own `ground0()` call. Shirt colour 0x9a6a9a checked against every shirt colour
+  // already drawn on this mountain above first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the snow globe kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const hsx = 39.5, hsz = 18.5, hsry = atan2(-hsx, -hsz);
+    const footbag = group(0, 0, 0, W);
+    mesh(G.sphere(0.055, 10, 8), mat(0xdcedf7, { roughness: 0.88, flatShading: true }), { sy: 0.82, parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x335a7a, { roughness: 0.85 }), { rx: PI / 2, shadow: 'none', parent: footbag });
+    mesh(G.torus(0.05, 0.012, 5, 10), mat(0x335a7a, { roughness: 0.85 }), { rz: PI / 2, shadow: 'none', parent: footbag });
+    const hsWard = makeWardrobe(r, { shirts: [0x9a6a9a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const hsKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: hsWard }),
+      hat: 'beanie', hatColor: 0x3a3a4a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(hsKid.group);
+    game.npcs.push(new HackySacker(game, hsKid, footbag, { x: hsx, z: hsz, ry: hsry, t0: 0.4,
+      cries: ['Three hundred and forty-one. Toes stay warmer moving than waiting in that lift line.', "Mind your tail, puss — lose this one in the snow and I'm not finding it till spring.", 'Patroller taught me, waiting out a storm in the lodge.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
