@@ -42399,3 +42399,37 @@ environment (no browser, no Playwright), so whether the tower reads clearly agai
 unverified — the usual caveat every round like this carries. All seven worlds now have their own rock
 balancer, closing out that series the same way the rocking horse series closed last round. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1584 — Victorian gets its own carousel
+
+`makeCarousel()` (60-props.js, round 494) had reached Candy Land and, last round, Sunny Shore — its
+candy-striped canopy already read as a seaside fairground ride at the shore without a single colour
+changed. The Victorian era is in fact when the real merry-go-round first turned up on English
+fairgrounds and seaside promenades, so this town arguably fits the unmodified ride better than either
+world before it did. **A small carousel now turns on the open green south of the bowling green and the
+bug-catcher, six empty candy-striped seats going round and round on their own.** *"Been turning on the
+green since before my grandfather's day. Nobody winds it that anyone's seen."* *"Six seats, and not
+one of them taken — yet."* *"They say the seaside has one just like it now. Copying us, I'd wager."*
+No riders this round, the same as the shore's own ride last round: Candy Land's first rider didn't
+arrive until over a hundred rounds after the ride itself went in, so there's no rush.
+
+No new mesh or controller — `makeCarousel()` is reused exactly as the two worlds before it built it,
+`carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick every weathervane and
+pinwheel already uses, so it draws nothing from this town's own seeded `r` or the shared `rnd()`
+sequence and costs no later colour pick anywhere else in this build.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+stroller, the lamplighter, the bobby, the bowling green's bowler, the hacky-sacker and the bug-catcher
+had all settled) swept a 2 m grid of the open green (radius 8-70, clear everywhere of
+`game.zones.blocked()`) against all 560 of this town's own physics boxes (knee-to-head band only), 200
+physics circles and all 206 NPC positions, then refined on a half-metre grid: (26, -58.5) came back
+clearest — 9.86 m clear of the nearest box, circle or wandering soul alike, at radius 63.6 from the
+world's own origin, well short of the radius (88) where `victorianRegion()`'s own procedural fill takes
+over. Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no terrain work was
+needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings,
+world 3's own friend total unchanged (no greetable NPC was added, same as the carousel's first two
+outings). No visual check was possible in this environment (no browser, no Playwright), so whether the
+ride sits level on the green and whether the candy stripe reads as fairground rather than confection is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

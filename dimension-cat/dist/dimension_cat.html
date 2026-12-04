@@ -34729,6 +34729,39 @@ function buildVictorian(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x4a8a5a,
       cries: ["Nearly had one down by the canal — they don't come up this far, usually.", "Mind your tail, puss — I'm after the dragonflies, not you.", "Governess says it's a waste of a good net. I say it's practice for when one finally sits still."] })); }
 
+  // `makeCarousel()` (60-props.js, round 494) has reached Candy Land and Sunny Shore (round 1582) so
+  // far, its candy-striped canopy already read as a seaside fairground ride at the shore without a
+  // single colour changed. The Victorian era is in fact when the real merry-go-round first turned up
+  // on English fairgrounds and seaside promenades, so this town fits the unmodified ride better than
+  // either world before it did. **A small carousel now turns on the open green south of the bowling
+  // green and the bug-catcher above, six empty candy-striped seats going round and round on their
+  // own.** No riders yet, the same as the shore's own ride: Candy Land's first rider didn't arrive
+  // until over a hundred rounds after the ride itself went in, so there's no need to rush one in here
+  // either.
+  //
+  // No new mesh or controller: `makeCarousel()` is reused exactly as the two worlds before it built
+  // it, `carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick every
+  // weathervane and pinwheel already uses, so it draws nothing from this town's own seeded `r` or the
+  // shared `rnd()` sequence and costs no later colour pick anywhere else in this build.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the bowling green's bowler, the hacky-sacker and the
+  // bug-catcher above had all settled) swept a 2 m grid of the open green (radius 8-70, clear
+  // everywhere of `game.zones.blocked()`) against all 560 of this town's own physics boxes
+  // (knee-to-head band only), 200 physics circles and all 206 NPC positions, then refined on a
+  // half-metre grid: (26, -58.5) came back clearest — 9.86 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 63.6 from the world's own origin, well short of the radius (88)
+  // where `victorianRegion()`'s own procedural fill takes over. Ground is flat there (`ground0` = 0,
+  // no variation across a 0.6 m square), so no terrain work was needed.
+  { const crx = 26, crz = -58.5;
+    const carousel = makeCarousel();
+    carousel.group.position.set(crx, 0, crz); W.add(carousel.group);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    P.addBox(crx, 0.5, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Been turning on the green since before my grandfather\'s day. Nobody winds it that anyone\'s seen."', '🎠 "Six seats, and not one of them taken — yet."', '🎠 "They say the seaside has one just like it now. Copying us, I\'d wager."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
