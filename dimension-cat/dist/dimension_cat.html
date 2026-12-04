@@ -17276,6 +17276,44 @@ function buildNeighborhood(game, entry) {
     W.add(bugKid.group);
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0xfff0a0, t0: 3.4, swingT0: 2.3 })); }
 
+  // `RockingHorseKid` (55-npcs.js, new in round 1575) reached only Victorian so far, parked by the
+  // toymaker's own bench — but a rocking horse is nobody's trade, just a toy any yard could have, and
+  // this street's own back gardens (the hose-coiler's and bug-catcher's own patch among them) have
+  // never had one. **A toddler now rocks back and forth on a little wooden horse out past the
+  // bug-catcher above, the rockers tipping under them on their own.** Saying hello to the toddler is
+  // the usual kind of friend too.
+  //
+  // No new prop or controller: `makeRockingHorse()` (60-props.js) and `RockingHorseKid` (55-npcs.js)
+  // are reused exactly as Victorian already built them, just a different paint job (caramel body, navy
+  // saddle) checked against every horse colour Victorian already used — no clash, though a static prop
+  // needs no check as careful as a shirt's. No `cries`: `RockingHorseKid`'s own constructor only draws
+  // `rnd()` a second time for `this.cryT` when `cries` is truthy, exactly the extra draw that already
+  // cost the bug-catcher above his own lines (see its own write-up just above) — this toddler rocks
+  // silently for the same reason. The one draw the class always takes regardless, `this.t = rnd() * 10`,
+  // is the same one-time cost every NPC controller on this street already pays and every working
+  // addition here already accepts.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()`, then 3600 simulated frames so every stroller, the
+  // top-spinner, the hose-coiler and the bug-catcher above had all settled) swept a 2 m grid of the
+  // open ground (radius 10-86, clear everywhere of `game.zones.blocked()`) against all 318 of this
+  // street's own physics boxes (knee-to-head band only), all 170 physics circles and all 152 of this
+  // street's own NPC positions, then refined on a half-metre grid: (29, -80.5) came back clearest —
+  // 11.06 m clear of the nearest box, circle or wandering soul alike, at radius 85.6 from the world's
+  // own origin, just inside `P.setLimit(95)`'s own walkable edge. Ground is flat there (`ground0` = 0,
+  // unchanged across a 0.6 m square), so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the bug-catcher above and right before
+  // `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and this is the first world the test suite builds, so
+  // anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const rhx = 29, rhz = -80.5, rhry = atan2(-rhx, -rhz);
+    const horse = makeRockingHorse(0xcf8a52, 0x2e5aa0, 0x6a4a2e);
+    const rhWard = makeWardrobe(r, { shirts: [0x3a7aae], pants: [0x2a2a30, 0x3a3a3a] });
+    const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: rhWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
