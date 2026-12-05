@@ -1256,8 +1256,8 @@ class YoYoer {
 // ---------------------------------------------------------------- bubble blower: a wand (a short stick and a ring) held up near the mouth in one hand; a steady little
 // stream of soap bubbles drifts up and away from the ring, swelling as they rise, then pops away to nothing right as the next one starts
 class BubbleBlower {
-  constructor(game, rig, { x, z, ry = 0, ringColor = 0x7ec8e3, cries = null, cryIcon = '🫧' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
+  constructor(game, rig, { x, z, ry = 0, ringColor = 0x7ec8e3, cries = null, cryIcon = '🫧', t0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;

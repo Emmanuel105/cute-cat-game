@@ -3073,8 +3073,8 @@ class YoYoer {
 // ---------------------------------------------------------------- bubble blower: a wand (a short stick and a ring) held up near the mouth in one hand; a steady little
 // stream of soap bubbles drifts up and away from the ring, swelling as they rise, then pops away to nothing right as the next one starts
 class BubbleBlower {
-  constructor(game, rig, { x, z, ry = 0, ringColor = 0x7ec8e3, cries = null, cryIcon = '🫧' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
+  constructor(game, rig, { x, z, ry = 0, ringColor = 0x7ec8e3, cries = null, cryIcon = '🫧', t0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
@@ -17411,6 +17411,45 @@ function buildNeighborhood(game, entry) {
       hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.25) });
     W.add(rbPerson.group);
     game.npcs.push(new RockBalancer(game, rbPerson, { x: rbx, z: rbz, ry: rbry })); }
+
+  // `BubbleBlower` (55-npcs.js) landed on Sunny Shore last round. The Neighborhood — the world every
+  // vignette reaches last here, since `makeHuman()`/`randomPerson()` draw off this street's own
+  // shared `r()` sequence and shift every pick built after them — gets its own turn now, out in the
+  // same quiet back field as the rock-stacker above but far enough round to stand clear of her.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, then 3600 simulated frames so every stroller, the rocking-horse toddler, the
+  // bug-catcher and the rock-stacker above had all settled) swept a 2 m grid of the open field (radius
+  // capped at 82, inside `P.setLimit(95)`'s own walkable edge, clear everywhere of
+  // `game.zones.blocked()`) against all 345 of this street's own physics boxes, 172 circles and 154
+  // NPC positions, then refined on a half-metre grid: (-20.5, -78.5) came back clearest — 10.0 m clear
+  // of the nearest box, circle or wandering soul alike, at radius 81.1 from the world's own origin.
+  // Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was
+  // needed. Shirt colour 0xe6a24a checked against every shirt colour this street already draws — no
+  // clash.
+  //
+  // Built dead last of everything this street adds, right after the rock-stacker above and right
+  // before `makeDayNight`, for the usual reason. This one took real trial and error to land, the same
+  // way the hacky-sack kid up above warned it would: the Neighborhood is the one world whose
+  // build-and-test window shares a single run of simulated frames with its own timing-sensitive checks
+  // (the two chatting neighbours' own turn-taking, the cyclist's own westbound lane, even the robot's
+  // own greeting two worlds later), and *any* new draw from the shared `rnd()` sequence at construction
+  // nudges exactly which frame every one of those lands on. A direct count of `rnd()` calls (a scratch
+  // harness wrapping the shared generator) confirmed `BubbleBlower` itself only draws one, for its own
+  // start phase, so it got the same `t0` override `BugCatcher` already uses, fixed at 4.6. No `cries`
+  // either. `makeHuman()` draws three more of its own (`blinkT`/`idleT`/`sway`) unless told otherwise,
+  // so this kid also got `blinkT0`/`idleT0`/`sway0` fixed rather than drawn — unlike the paper-plane
+  // kid's own hacky-sacker, which left them alone and happened to land clean anyway. With all four
+  // draws spared, the shared sequence after this world's build matched the prior round's count exactly
+  // (verified by the same scratch harness), and the whole suite ran clean. She blows her bubbles in
+  // silence.
+  { const bbx = -20.5, bbz = -78.5, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0xe6a24a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x5a4530, 0x3a2a1e] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bubWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xffe066, t0: 4.6 })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

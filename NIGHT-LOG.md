@@ -42566,3 +42566,39 @@ against the sand and sky, and whether the wand sits convincingly near her face w
 this high, is unverified — the usual caveat every round like this carries, more than usually so for a
 brand-new held prop rather than a reused one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1589 — the Neighborhood gets its own bubble blower
+
+`BubbleBlower` only reached Sunny Shore last round. A `grep` for `new BubbleBlower(` confirmed the gap:
+six worlds still without one, the Neighborhood among them. **A kid now stands out in a quiet back field
+south of the street, blowing the same drifting string of soap bubbles off a wand held up by her face.**
+No new mesh or controller — the identical rig `BubbleBlower` (55-npcs.js) already builds for Sunny
+Shore, just a fresh ring colour (0xffe066) and shirt (0xe6a24a).
+
+This one was the hard part round 1550's hacky-sacker (and round 1551, whose own painter got bounced to
+Candy Land over the same thing) already warned every future Neighborhood addition about: the Neighborhood is the one world whose build-and-test window shares a
+single run of simulated frames with its own timing-sensitive checks, and *any* new draw off the shared
+`rnd()` sequence at construction nudges exactly which frame those checks land on — not just the two
+chatting neighbours a few seconds later, it turned out, but (through the same single continuous
+sequence) the cyclist's own lane speed and even the Robot City greeting two worlds further into the
+suite. A first attempt (no overrides at all) failed the chat check; giving `BubbleBlower` a fixed `t0`
+(the same escape hatch `BugCatcher` already has, added here since `BubbleBlower` didn't have one) fixed
+that but tripped the Robot City checks instead, because `makeHuman()` still drew three of its own
+(`blinkT`/`idleT`/`sway`). Freezing those too with `blinkT0`/`idleT0`/`sway0` finally left the shared
+sequence untouched — confirmed with a scratch harness that wraps the shared generator and counts calls,
+showing an exact match against the prior round's total both before and after the first 600 simulated
+frames. `BubbleBlower` keeps its new `t0` option for whoever reaches for it next.
+
+A headless probe (`game.start('new')`, 3600 simulated frames so every stroller, the rocking-horse
+toddler, the bug-catcher and the rock-stacker had all settled) swept a 2 m grid of the open field
+(radius capped at 82, inside `P.setLimit(95)`'s own walkable edge, clear everywhere of
+`game.zones.blocked()`) against all 345 of this street's own physics boxes, 172 circles and 154 NPC
+positions, then refined on a half-metre grid: (-20.5, -78.5) came back clearest — 10.0 m clear of the
+nearest box, circle or wandering soul, at radius 81.1 from the world's own origin. Ground is flat
+there, so no terrain work was needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, physics box count unchanged (345, a circle not a box), the
+Neighborhood's own friend total up by exactly one (180 to 181), and the shared `rnd()` draw count
+verified identical to the prior round's. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bubbles read clearly against the grass and
+whether the colours clash with anything nearby is unverified — the usual caveat. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
