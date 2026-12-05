@@ -12726,6 +12726,55 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xff6fb5,
       cries: ["Bubblegum works better than soap round here, if you ask me.", 'Careful, puss — pop one near the lollipops and it sticks like glue.', "Nan says the chocolate river makes the biggest ones. I'm not allowed to test that."] })); }
 
+  // `makeCampfire()` (62-props-nature.js) has reached four worlds so far — Frosty Peak, Whisper
+  // Woods, Sunny Shore and, two rounds back, the Neighborhood — and a `grep -c "makeCampfire("`
+  // across every world file still came back nothing for this land, Robot City or Victorian.
+  // Marshmallows over an open fire is the one campfire tradition that needed no reskinning at all to
+  // fit a world already stacked with sugar: s'mores belong here more than almost anywhere else in
+  // the game. **A small fire now crackles on the quiet candy-cane ground north of the bubblegum kid
+  // above, and a gingerbread-sweet-toothed kid takes its third log seat, turning a marshmallow
+  // slowly browner on a stick held out toward the flames.** *"Careful, this one's about to catch."*
+  // *"Best seat in the land, right here — better than the chocolate river."* *"Golden brown, not
+  // black — that's the trick."* Saying hello to her makes her the usual kind of friend too, this
+  // land's own count rising from 183 to meet.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three
+  // log-seat physics boxes end to end, exactly as it already does for the mountain, the wood, the
+  // coast and the street, and `MarshmallowToaster` (55-npcs.js) already does the stick-and-melting-
+  // marshmallow animation end to end, exactly as it already does there. She sits on that same third
+  // log's own fixed angle (a = 4.4, radius 1.7 from the fire's own centre, the same angle every other
+  // world's own toaster already uses since `makeCampfire()`'s own log angles never change), reusing
+  // that log's own physics box rather than needing a new one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the bug-catcher, the rocking-horse toddler and the bubblegum
+  // kid above had all settled) swept a 2 m grid of the open candy-cane ground (radius 8-80, clear
+  // everywhere of `game.zones.blocked()`, short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over) against all 1816 of this land's own physics boxes (knee-to-head band
+  // only), all 174 physics circles and all 163 NPC positions already in the scene, then refined on a
+  // half-metre grid: (-42, 60.5) came back clearest — 9.1 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 73.6 from the world's own origin, well north of the bubblegum kid
+  // at (29.5, -66) and clear of the chocolate river and both bridges. Ground is flat there (`ground0`
+  // = 0, unchanged across a 0.6 m square), so neither the fire's own stone ring nor the toaster's own
+  // seated rig needed any terrain work. Shirt colour 0xb5733a — the same one every other world's own
+  // toaster already wears — checked against every shirt colour already drawn in this land above
+  // first; no clash.
+  //
+  // Built dead last of everything this land adds, right after the bubblegum kid above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const bfx = -42, bfz = 60.5;
+    const bonfire = makeCampfire(game, bfx, bfz); U.push(bonfire.userData.update);
+    const a = 4.4, blx = bfx + cos(a) * 1.7, blz = bfz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x2a2a30, 0x3a3327] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: toastWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3, cryIcon: '🍬',
+      cries: ["Careful, this one's about to catch.", 'Best seat in the land, right here — better than the chocolate river.', "Golden brown, not black — that's the trick."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

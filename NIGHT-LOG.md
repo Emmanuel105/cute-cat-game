@@ -43151,3 +43151,41 @@ and its three log seats). No visual check was possible in this environment (no b
 Playwright), so whether the fire's glow reads right against the street's own daylight-to-night
 cycle is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1607 — Candy Land gets its own backyard campfire
+
+`makeCampfire()` had reached four worlds by last round — Frosty Peak, Whisper Woods, Sunny Shore
+and, last round, the Neighborhood — but a `grep` for it across every world file still turned up
+nothing in Candy Land, Robot City or Victorian. Candy Land got first pick: toasting marshmallows
+over an open fire is the one campfire tradition that fits a world built out of sugar better than
+almost anywhere else in the game, no reskinning needed at all. **A small fire now crackles on the
+quiet candy-cane ground north of the bubblegum kid, and a kid with a sweet tooth takes its third
+log seat, turning a marshmallow slowly browner on a stick held out toward the flames.** *"Careful,
+this one's about to catch."* *"Best seat in the land, right here — better than the chocolate
+river."* *"Golden brown, not black — that's the trick."* Saying hello to her makes her the usual
+kind of friend too, the land's own count rising from 183 to 184 to meet.
+
+No new prop or controller: `makeCampfire()` (62-props-nature.js) builds the fire, its light and its
+own three log-seat physics boxes end to end, exactly as it already does for the mountain, the wood,
+the coast and the street, and `MarshmallowToaster` (55-npcs.js) does the stick-and-melting-
+marshmallow animation end to end, exactly as it already does there — just a `cryIcon: '🍬'` instead
+of the default flame, matching this land's own vendors. She sits on the fire's own third log at its
+fixed angle (a = 4.4, radius 1.7 from centre), the same spot every other world's toaster already
+uses, so no new physics box was needed either. A headless probe (a scratch script on the same
+stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(1, 'from-hub')`
+directly, then 3600 simulated frames so every gingerbread man, both race pairs, the bug-catcher, the
+rocking-horse toddler and the bubblegum kid had all settled) swept a 2 m grid of the open candy-cane
+ground (radius 8-80, clear of `game.zones.blocked()`, short of the radius (92) where
+`candyRegion()`'s own procedural fill takes over) against all 1816 of this land's own physics boxes
+(knee-to-head band only), 174 physics circles and all 163 NPC positions already in the scene, then
+refined on a half-metre grid: (-42, 60.5) came back clearest — 9.1 m clear of the nearest box,
+circle or wandering soul alike, at radius 73.6 from the world's own origin, well clear of the
+chocolate river, both bridges and the bubblegum kid at (29.5, -66). Ground is flat there (`ground0`
+= 0, unchanged across a 0.6 m square), so no terrain work was needed. Shirt colour 0xb5733a — the
+same one every other world's toaster already wears — checked clean against every shirt colour
+already drawn in this land first. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, friend total confirmed up by one (183 → 184). No visual check was
+possible in this environment (no browser, no Playwright), so whether the fire's glow reads right
+against this land's own candy-cane palette is unverified — the usual caveat. Robot City and
+Victorian still owe their own campfire. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
