@@ -5752,6 +5752,39 @@ function buildForest(game, entry) {
     game.npcs.push(new RockingHorseKid(game, forestToddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup, Toadstool!', "Mind the roots, puss — Toadstool's rockers catch on them something awful.", "Papa carved him from a fallen branch. Says he's faster than a real pony."] })); }
 
+  // New controller `TaiChi` (55-npcs.js, right after `Kneeler`): no held prop and no new mesh at all —
+  // just a slow weight shift from foot to foot and a wide arm sweep, both pure functions of a single
+  // 7.5-second sine cycle on `this.t`, the same deterministic-loop trick `YoYoer`/`BubbleBlower` already
+  // rely on. An elder now holds a quiet form in a clearing of her own, well clear of every other
+  // vignette in this wood. **An old woman practises her morning form alone in a gap in the trees, arms
+  // sweeping a slow circle as her weight rocks from foot to foot.** *"Forty years at this and the
+  // squirrels still laugh."* *"Slow is the whole point, puss — try keeping still for once."* *"My own
+  // teacher said breathe like the trees do. Never did work out how to ask one."* Saying hello to her is
+  // the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated
+  // frames so every deer, fox, hare, owl and every busker, the hacky-sacker, the bug-catcher and the
+  // rocking-horse toddler above had all settled) swept a 2 m grid of the forest floor (radius 8-54,
+  // short of the radius (58) where `forestRegion()`'s own procedural fill takes over, clear everywhere
+  // of `game.zones.blocked()`) against all 717 of this wood's own physics boxes (knee-to-head band
+  // only), all 179 circles and all 193 NPC positions, then refined on a half-metre grid: (0.5, -35)
+  // came back clearest — 5.53 m clear of the nearest box, circle or wandering soul alike, at radius 35
+  // from the world's own origin. Ground rises gently there (`ground0` = 1.1, under 3 cm of slope across
+  // a 0.6 m square), flat enough for a still standing pose. Shirt colour 0xd8cbb0 (a plain cream robe)
+  // checked against every `shirts:` list this wood already draws from, above — no clash.
+  //
+  // Built dead last of everything this wood adds, right after the rocking-horse toddler above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const tcx = 0.5, tcz = -35, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0xd8cbb0], pants: [0x5a4a3a], shoes: [0x3a2a1e] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: true, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ['Forty years at this and the squirrels still laugh.', 'Slow is the whole point, puss — try keeping still for once.', 'My own teacher said breathe like the trees do. Never did work out how to ask one.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

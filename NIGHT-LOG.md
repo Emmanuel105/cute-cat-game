@@ -42602,3 +42602,40 @@ verified identical to the prior round's. No visual check was possible in this
 environment (no browser, no Playwright), so whether the bubbles read clearly against the grass and
 whether the colours clash with anything nearby is unverified — the usual caveat. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1590 — Whisper Woods gets its own tai chi elder
+
+A `grep` for every self-improvement cliché this game hadn't tried yet (`tai chi`, `handstand`,
+`cartwheel`, `slingshot`, `card trick`, `origami`, `kazoo`, `tambourine`, `shoe shin`) turned up
+nothing for any of them — a genuinely new vignette, rather than the next stop on an existing one's
+rollout. (A side-note worth logging honestly: that same sweep also turned up something the last two
+rounds got wrong — round 1588's "nowhere in the whole game had anyone actually blown one that floats"
+wasn't true; Sunny Shore, Victorian, Frosty Peak, Candy Land, Robot City, Whisper Woods and even the
+Neighborhood itself already had their own hand-rolled bubble-blowing kid going back to round 385. The
+new generic `BubbleBlower` class landed on top of the Neighborhood's and Sunny Shore's existing ones
+rather than replacing them — two kids in each now blow bubbles, about 60 m apart in the Neighborhood's
+case, which the test suite has no way to flag since nothing collides. Left as is this round rather than
+ripping either one out blind; flagging it here in case a future round wants to tidy it up with eyes on
+the game.)
+
+**An old woman now holds a quiet tai chi form alone in a gap in the trees, her weight rocking slowly
+from foot to foot as her arms sweep a wide, unhurried circle.** *"Forty years at this and the squirrels
+still laugh."* *"Slow is the whole point, puss — try keeping still for once."* *"My own teacher said
+breathe like the trees do. Never did work out how to ask one."*
+
+New controller, `TaiChi` (55-npcs.js, right after `Kneeler`): no held prop and no new mesh at all —
+every bit of it is the rig's own joints driven off one 7.5-second sine cycle on `this.t`, the same
+deterministic-loop trick `YoYoer` and `BubbleBlower` already lean on, so it draws nothing extra from
+either the shared or the local `rnd()` sequence once built. A headless probe (`game.start('new')`,
+`game.load(6, 'from-hub')`, then 3600 simulated frames so every deer, fox, hare, owl and every busker,
+the hacky-sacker, the bug-catcher and the rocking-horse toddler had all settled) swept a 2 m grid of the
+forest floor (radius 8–54, short of where `forestRegion()`'s own fill takes over, clear of
+`game.zones.blocked()`) against all 717 of this wood's own physics boxes, 179 circles and 193 NPC
+positions, then refined on a half-metre grid: (0.5, -35) came back clearest — 5.53 m clear of the
+nearest box, circle or wandering soul, at radius 35. Ground rises gently there but stays flat enough
+(3 cm of slope across a 0.6 m square) for a standing pose. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all 277 checks `ok`, 0 console warnings, Whisper Woods' own friend total up by one (220 to
+221). No visual check was possible in this environment (no browser, no Playwright), so whether the arm
+sweep reads as tai chi rather than just swaying, and whether the cream robe suits an elder in the woods,
+is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

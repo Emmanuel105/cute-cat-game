@@ -1206,6 +1206,38 @@ class Kneeler {
   }
 }
 
+// ---------------------------------------------------------------- tai chi: a slow weight shift from foot to foot, arms sweeping a wide circle out in front, never rushed; no held prop, the rig's own pose does it all
+class TaiChi {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧘', t0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const cyc = 7.5, sweep = sin((this.t % cyc) / cyc * TAU);   // one full weight shift and arm sweep every 7.5s, never a sharp edge
+    rig.spine.rotation.z = damp(rig.spine.rotation.z, sweep * 0.12, 4, dt);
+    rig.spine.rotation.y = damp(rig.spine.rotation.y, sweep * 0.18, 4, dt);
+    rig.body.position.y = 0;
+    for (const L of rig.legs) {
+      const side = L === rig.legs[0] ? 1 : -1, bend = max(0, side * sweep) * 0.3;
+      L.hip.rotation.x = damp(L.hip.rotation.x, bend * 0.4, 4, dt);
+      L.knee.rotation.x = damp(L.knee.rotation.x, bend * 0.9, 4, dt);
+      L.ankle.rotation.x = damp(L.ankle.rotation.x, -bend * 0.3, 4, dt);
+    }
+    if (!rig.gesture) {
+      const A0 = rig.arms[0], A1 = rig.arms[1];
+      A0.sh.rotation.x = damp(A0.sh.rotation.x, -1.3 - sweep * 0.3, 4, dt); A0.sh.rotation.z = damp(A0.sh.rotation.z, 0.5 + sweep * 0.35, 4, dt); A0.el.rotation.x = damp(A0.el.rotation.x, -0.6, 4, dt);
+      A1.sh.rotation.x = damp(A1.sh.rotation.x, -1.3 + sweep * 0.3, 4, dt); A1.sh.rotation.z = damp(A1.sh.rotation.z, -0.5 + sweep * 0.35, 4, dt); A1.el.rotation.x = damp(A1.el.rotation.x, -0.6, 4, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- charger: stands put, plugged into something, its rig's own idle pose doing all the work
 class Charger {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔌', t0 = null, cryT0 = null }) {
