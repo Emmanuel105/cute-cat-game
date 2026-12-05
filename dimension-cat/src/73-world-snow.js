@@ -5214,6 +5214,48 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
       cries: ['Forty years at this and my knees still complain louder than the wind does.', 'Breathe slow, puss — the cold only bites if you let it catch you rushing.', "My old teacher never once wore a coat for this. I'm not that daft."] })); }
 
+  // `BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City, Sunny Shore
+  // and Victorian so far — a `grep -c "new BubbleBlower("` across every `src/*.js` file came back
+  // 5, none of them this mountain. No new mesh, no held prop beyond the wand itself: the controller
+  // drives a fixed string of three soap bubbles off a pure function of `this.t`, the same
+  // deterministic-loop trick the snowball roller and tai chi elder above already use, so it draws
+  // nothing extra once built. **A boy stands on the open snowfield blowing soap bubbles from a clay
+  // pipe — up here a few of them don't pop, they just go stiff and sit there, frosted over, until
+  // the wind finally knocks them off the ring.** *"Too cold for soap, Gran says — but it's the only
+  // kind that doesn't pop before it's halfway up."* *"Mind your whiskers, puss — catch one wrong and
+  // you'll find out they don't always pop, they just go hard."* *"Dad reckons one'll freeze solid
+  // right on the ring one day. Hasn't happened yet."* Saying hello to him is the usual kind of
+  // friend too, this mountain's own count rising by one. (The frozen-bubble line is just flavour
+  // text — the controller's own bubbles still swell, drift and pop the same as every other world's;
+  // nothing here actually freezes in place.)
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the
+  // climbing guide, the pressed-flower girl, the pine-top kid, the hiker's cairn, the kaleidoscope
+  // kid, the snow globe kid, the hacky-sacker, the bug-catcher, the snowball roller and the tai chi
+  // elder above had all settled) swept a 2 m grid of the open snowfield (radius 10-54, short of the
+  // radius (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere of
+  // `game.zones.blocked()`) against all 411 of this mountain's own physics boxes (knee-to-head band
+  // only), all 188 physics circles and every one of the 164 NPC positions already in the scene, then
+  // refined on a half-metre grid: (17.5, -39.5) came back clearest — 5.88 m clear of the nearest box,
+  // circle or wandering soul, at radius 43.2 from the world's own origin, well short of the ceiling
+  // and clear of every hand-placed landmark above. Ground varies 3.5 cm across a 0.6 m square there
+  // — flat enough, no terrain work needed. Shirt colour 0x2a9ac4 checked against every `shirts:`
+  // list this mountain already draws from, above — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the tai chi elder above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const bbx = 17.5, bbz = -39.5, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0x2a9ac4], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x2a2018] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: false, wardrobe: bubWard }),
+      hat: 'beanie', hatColor: 0x8a4a3a, coat: true, scarf: 0xd9c9a8, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xd9f0ff,
+      cries: ["Too cold for soap, Gran says — but it's the only kind that doesn't pop before it's halfway up.", "Mind your whiskers, puss — catch one wrong and you'll find out they don't always pop, they just go hard.", "Dad reckons one'll freeze solid right on the ring one day. Hasn't happened yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

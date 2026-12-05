@@ -42933,3 +42933,42 @@ Victorian's own friend total confirmed up by one. No visual check was possible i
 whether this shirt colour suits a girl in this town is unverified — the usual caveat. `BubbleBlower`
 has now reached five of seven worlds; Frosty Peak and Whisper Woods are still open. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1600 — Frosty Peak gets its own bubble-blower
+
+`BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City, Sunny Shore and
+Victorian so far — a `grep -c "new BubbleBlower("` across every `src/*.js` file came back 5, none
+of them this mountain. **A boy now stands on the open snowfield blowing soap bubbles from a clay
+pipe — up here a few of them get a frosted-over flavour line instead of just popping clean.**
+*"Too cold for soap, Gran says — but it's the only kind that doesn't pop before it's halfway up."*
+*"Mind your whiskers, puss — catch one wrong and you'll find out they don't always pop, they just
+go hard."* *"Dad reckons one'll freeze solid right on the ring one day. Hasn't happened yet."* To
+be clear: that's just flavour text in the dialogue, not new behaviour — the controller's own
+bubbles still swell, drift and pop exactly the same as on every other world; nothing actually
+freezes in place. Saying hello to him makes him the usual kind of friend too, this mountain's own
+count rising by one (195 to 196).
+
+No new mesh or controller: the same wand-and-ring rig the other five worlds already use, driven
+off its own deterministic cycle, needing nothing but open flat ground to stand on. A headless
+probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so
+every reindeer, hare, fox, penguin, busker, the carver, the squeezebox player, the bug-catcher, the
+snowball roller and the tai chi elder had all settled) swept a 2 m grid of the open snowfield
+(radius 10-54, short of the radius (58) where `snowRegion()`'s own procedural fill takes over,
+clear everywhere of `game.zones.blocked()`) against all 411 of this mountain's own physics boxes
+(knee-to-head band only), 188 physics circles and all 164 NPC positions, then refined on a
+half-metre grid: (17.5, -39.5) came back clearest — 5.88 m clear of the nearest box, circle or
+wandering soul, at radius 43.2 from the world's own origin, well clear of every hand-placed
+landmark. Ground varies 3.5 cm across a 0.6 m square there — flat enough, no terrain work needed.
+Shirt colour 0x2a9ac4 checked against every `shirts:` list this mountain already draws from — no
+clash.
+
+Built dead last of everything this mountain adds, right after the tai chi elder and right before
+`spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+off this mountain's own shared `r()` sequence unconditionally. This sandbox's local `main` ref was
+detached HEAD on arrival (the usual drift) — fixed with `git checkout -B main origin/main` before
+anything was built. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings, physics box count unchanged (345, a circle not a box). No visual check was
+possible in this environment (no browser, no Playwright), so whether the bubble stream reads
+clearly against the snowfield and whether this shirt colour suits a boy here is unverified — the
+usual caveat. `BubbleBlower` has now reached six of seven worlds; only Whisper Woods is still open.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
