@@ -42728,3 +42728,37 @@ No visual check was possible in this environment (no browser, no Playwright), so
 reads clearly on the green and whether the robe colour suits an elder in this town is unverified — the
 usual caveat. `TaiChi` has now reached four of seven worlds; the Neighborhood, Candy Land and Frosty
 Peak are still open. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1594 — Candy Land gets its own bubble blower
+
+`BubbleBlower` (55-npcs.js) had only reached the Neighborhood and Sunny Shore so far — a
+`grep -c "new BubbleBlower("` across every `src/*.js` file came back 2, neither of them this land.
+Bubblegum bubbles felt like an obvious fit for a world built out of candy, so Candy Land gets the
+third. **A kid stands out on the open candy-cane ground blowing a steady stream of soap bubbles from
+a wand, each one swelling, drifting and popping before the next starts.** *"Bubblegum works better
+than soap round here, if you ask me."* *"Careful, puss — pop one near the lollipops and it sticks
+like glue."* *"Nan says the chocolate river makes the biggest ones. I'm not allowed to test that."*
+
+No new mesh or controller: the same wand-and-ring rig the Neighborhood and the Shore already use,
+just a bubblegum-pink ring (0xff6fb5, this land's own signature shade) and a soft-pink shirt
+(0xffb3de) instead of either of those two kids' colours. A headless probe (`game.start('new')`,
+`game.travel(1, 'from-hub')`, then 3600 simulated frames so every gingerbread man, both race pairs,
+the bug-catcher and the rocking-horse toddler had all settled) swept a 2 m grid of the open ground
+(clear everywhere of `game.zones.blocked()`, radius capped at 82 to stay well short of the 92 where
+`candyRegion()`'s own procedural fill takes over) against all 345 of this land's own physics boxes,
+173 circles and all 155 NPC positions already in the scene, then refined on a half-metre grid: (29.5,
+-66) came back clearest — 9.25 m clear of the nearest box, circle or wandering soul, at radius 72.3
+from the world's own origin, well clear of the chocolate river and both bridges to the north. Ground
+is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was needed.
+
+Built dead last of everything this land adds, right after the rocking-horse toddler and right before
+`spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own
+shared `r()` sequence unconditionally, so a fresh rig built any earlier would have shifted every
+random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks
+`ok` including both of Candy Land's own timing-sensitive ones (the marching guards and the gingerbread
+ring dance), 0 console warnings, physics box count unchanged at 345 (a circle, not a box). No visual
+check was possible in this environment (no browser, no Playwright), so whether the bubble stream
+reads clearly against the candy-cane ground and whether bubblegum pink suits this land's own palette
+is unverified — the usual caveat. `BubbleBlower` has now reached three of seven worlds; Robot City,
+Victorian, Frosty Peak and Whisper Woods are still open. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

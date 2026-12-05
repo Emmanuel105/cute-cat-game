@@ -23104,6 +23104,35 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup, lollipop!', "This one's faster than the real ones at the fair, probably."] })); }
 
+  // `BubbleBlower` (55-npcs.js) had only reached the Neighborhood and Sunny Shore so far — a
+  // `grep -c "new BubbleBlower("` across every `src/*.js` file came back 2, neither of them this
+  // land, and bubblegum bubbles are a natural fit for a world made of candy. No new mesh or
+  // controller: the same wand-and-ring rig those two worlds already use, driven off its own
+  // deterministic cycle.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, then 3600 simulated frames
+  // so every gingerbread man, both race pairs, the bug-catcher and the rocking-horse toddler above
+  // had all settled) swept a 2 m grid of the open candy-cane ground (clear everywhere of
+  // `game.zones.blocked()`, radius capped at 82 to stay well short of the 92 where `candyRegion()`'s
+  // own procedural fill takes over) against all 345 of this land's own physics boxes (knee-to-head
+  // band only), all 173 physics circles and all 155 NPC positions already in the scene, then refined
+  // on a half-metre grid: (29.5, -66) came back clearest — 9.25 m clear of the nearest box, circle
+  // or wandering soul, at radius 72.3 from the world's own origin, well clear of the chocolate river
+  // and both bridges to the north. Ground is flat there (`ground0` = 0, unchanged across a 0.6 m
+  // square), so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the rocking-horse toddler above and
+  // right before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const bbx = 29.5, bbz = -66, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0xffb3de], pants: [0x3a3a4a, 0x2a2a30] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bubWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xff6fb5,
+      cries: ["Bubblegum works better than soap round here, if you ask me.", 'Careful, puss — pop one near the lollipops and it sticks like glue.', "Nan says the chocolate river makes the biggest ones. I'm not allowed to test that."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
