@@ -42829,3 +42829,36 @@ bubble stream reads clearly against the factory floor and whether this neon pair
 city's own palette is unverified — the usual caveat. `BubbleBlower` has now reached four of seven
 worlds; Victorian, Frosty Peak and Whisper Woods are still open. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1597 — the Neighborhood gets its own tai chi elder
+
+`TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City, Victorian and Frosty Peak
+so far — a `grep -c "new TaiChi("` across every `src/*.js` file came back 5, none of them this
+street. The controller needs nothing but open flat ground (no held prop, no new mesh — it drives
+the rig's own joints off a single sine cycle), and the same quiet back field the bubble-blowing kid
+from last round already uses had room to spare a little further round. **An old woman holds a
+quiet tai chi form alone in the back field, her weight rocking slowly from foot to foot as her arms
+sweep a wide, unhurried circle.** *"Every street needs one of these, puss. Doesn't matter which
+one."* *"My knees crack like gravel these days, but the form doesn't care."* *"Rush this and you've
+missed the point of it entirely."*
+
+No new mesh or controller: the same rig-driven `TaiChi` class the other five worlds already use,
+just a dusty mauve robe (0x8a5a7a) and female elder for this street. A headless probe
+(`game.start('new')`, then 3600 simulated frames so every stroller, the rocking-horse toddler, the
+bug-catcher, the rock-stacker and the bubble kid had all settled) swept a 2 m grid of the open back
+field (radius 10-82, clear everywhere of `game.zones.blocked()`) against all 345 of this street's
+own physics boxes, 173 circles and 155 NPC positions, then refined on a half-metre grid: (29.5, -66)
+came back clearest — 9.25 m clear of the nearest box, circle or wandering soul, at radius 72.3 from
+the world's own origin, on the opposite side of the field from the bubble kid. Ground is flat there
+(`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was needed.
+
+Built dead last of everything this street adds, right after the bubble kid and right before
+`makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own
+shared `r()` sequence unconditionally, and the Neighborhood is the first world the test suite
+builds, so anything built earlier here would have shifted every one of this street's own
+timing-sensitive picks. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`,
+0 console warnings, physics box count unchanged at 345 (a circle, not a box). No visual check was
+possible in this environment (no browser, no Playwright), so whether the arm sweep reads clearly
+against the back field and whether the mauve robe suits this street's own palette is unverified —
+the usual caveat. `TaiChi` has now reached six of seven worlds; only Candy Land is still open.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

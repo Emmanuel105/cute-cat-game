@@ -17483,6 +17483,45 @@ function buildNeighborhood(game, entry) {
     W.add(bubKid.group);
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xffe066, t0: 4.6 })); }
 
+  // `TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City, Victorian and Frosty
+  // Peak so far — a `grep -c "new TaiChi("` across every `src/*.js` file came back 5, none of them
+  // this street. The controller needs nothing but open flat ground (no held prop, no new mesh — it
+  // drives the rig's own joints off a single sine cycle), and the same quiet back field the bubble
+  // kid above already uses has room to spare a little further round. **An old woman holds a quiet
+  // tai chi form alone in the back field, her weight rocking slowly from foot to foot as her arms
+  // sweep a wide, unhurried circle.** *"Every street needs one of these, puss. Doesn't matter which
+  // one."* *"My knees crack like gravel these days, but the form doesn't care."* *"Rush this and
+  // you've missed the point of it entirely."*
+  //
+  // A headless probe (`game.start('new')`, then 3600 simulated frames so every stroller, the
+  // rocking-horse toddler, the bug-catcher, the rock-stacker and the bubble kid above had all
+  // settled) swept a 2 m grid of the open field (radius 10-82, clear everywhere of
+  // `game.zones.blocked()`) against all 345 of this street's own physics boxes, 173 circles and 155
+  // NPC positions, then refined on a half-metre grid: (29.5, -66) came back clearest — 9.25 m clear
+  // of the nearest box, circle or wandering soul alike, at radius 72.3 from the world's own origin,
+  // on the opposite side of the field from the bubble kid. Ground is flat there (`ground0` = 0,
+  // unchanged across a 0.6 m square), so no terrain work was needed. Robe colour 0x8a5a7a (a dusty
+  // mauve) checked against every shirt colour this street already draws above — no clash.
+  //
+  // Built dead last of everything this street adds, right after the bubble kid above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have shifted every one of this street's own
+  // timing-sensitive picks (the two chatting neighbours, the cyclist, the robot's own greeting two
+  // worlds later). `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, all
+  // checks `ok`, 0 console warnings, physics box count unchanged (a circle, not a box). No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the arm sweep
+  // reads clearly against the back field and whether the mauve robe suits this street's own palette
+  // is unverified — the usual caveat. `TaiChi` has now reached six of seven worlds; only Candy Land
+  // is still open.
+  { const tcx = 29.5, tcz = -66, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0x8a5a7a], pants: [0x2a2a30, 0x3a3a3a] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: true, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ["Every street needs one of these, puss. Doesn't matter which one.", 'My knees crack like gravel these days, but the form doesn\'t care.', "Rush this and you've missed the point of it entirely."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
