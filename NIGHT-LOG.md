@@ -42897,3 +42897,39 @@ no Playwright), so whether the arm sweep reads clearly against the candy-striped
 this caramel robe suits an elder here is unverified — the usual caveat. `TaiChi` has now reached
 every one of the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1599 — Victorian gets its own bubble-blower
+
+`BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City and Sunny Shore so
+far — a `grep -c "new BubbleBlower("` across every `src/*.js` file came back 4, none of them this
+town, despite an old NIGHT-LOG entry from hundreds of rounds back claiming Victorian already had
+one; the actual source disagreed, so the source won. **A girl now stands on a quiet stretch of open
+green blowing a steady stream of soap bubbles from a clay pipe, each one swelling, drifting and
+popping before the next starts.** *"Penny a pipe down the market, and this one's lasted me a
+fortnight."* *"Mind your claws, puss — pop one too close and you'll smell of soap for a week."*
+*"Governess says it's an idle habit. I say it's the only thing round here that's free."* Saying
+hello to her makes her the usual kind of friend too, Victorian's own count rising by one.
+
+No new mesh or controller: the same wand-and-ring rig the other four worlds already use, driven off
+its own deterministic cycle, needing nothing but open flat ground to stand on. A headless probe
+(`game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+stroller, the lamplighter, the bobby, the bowling green's bowler, the carousel and the tai chi elder
+had all settled) swept a 2 m grid of the open green (radius 8-85, clear everywhere of
+`game.zones.blocked()`) against all 561 of this town's own physics boxes, 201 physics circles and
+all 207 NPC positions, then refined on a half-metre grid: (13.5, 69.5) came back clearest — 9.75 m
+clear of the nearest box, circle or wandering soul, at radius 70.8 from the world's own origin,
+short of the radius (88) where `victorianRegion()`'s own procedural fill takes over. Ground is flat
+there, so no terrain work was needed. Shirt colour 0x8a3a5a checked against every shirt colour
+already drawn in this town — no clash.
+
+Built dead last of this town's hand-built heart, right after the tai chi elder and right before its
+own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own
+shared `r()` sequence unconditionally. This sandbox's local `main` branch ref was stale on arrival
+(three days behind the real `origin/main` tip, the usual drift) — fixed with `git checkout -B main
+origin/main` before anything was built. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, physics box count unchanged (345, a circle not a box), and
+Victorian's own friend total confirmed up by one. No visual check was possible in this environment
+(no browser, no Playwright), so whether the bubble stream reads clearly against the green and
+whether this shirt colour suits a girl in this town is unverified — the usual caveat. `BubbleBlower`
+has now reached five of seven worlds; Frosty Peak and Whisper Woods are still open. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

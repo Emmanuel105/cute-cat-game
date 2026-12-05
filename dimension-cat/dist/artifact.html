@@ -35163,6 +35163,44 @@ function buildVictorian(game, entry) {
     game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
       cries: ["Forty years at this, and the fog's never once complained.", 'Gaslight\'s dim for it, puss, but the lungs don\'t mind.', 'My old teacher said breathe slow as the Thames. Colder than I\'d like, that advice.'] })); }
 
+  // `BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City and Sunny Shore
+  // so far — a `grep -c "new BubbleBlower("` across every `src/*.js` file came back 4, none of them
+  // this town. No new mesh or controller: the same wand-and-ring rig those four worlds already use,
+  // driven off its own deterministic cycle, needing nothing but open flat ground to stand on. **A
+  // girl stands on a quiet stretch of open green blowing a steady stream of soap bubbles from a clay
+  // pipe, each one swelling, drifting and popping before the next starts.** *"Penny a pipe down the
+  // market, and this one's lasted me a fortnight."* *"Mind your claws, puss — pop one too close and
+  // you'll smell of soap for a week."* *"Governess says it's an idle habit. I say it's the only thing
+  // round here that's free."* Saying hello to her makes her the usual kind of friend too, Victorian's
+  // own count rising by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the bowling green's bowler, the carousel and the tai chi
+  // elder above had all settled) swept a 2 m grid of the open green (radius 8-85, clear everywhere of
+  // `game.zones.blocked()`) against all 561 of this town's own physics boxes (knee-to-head band
+  // only), 201 physics circles and all 207 NPC positions, then refined on a half-metre grid: (13.5,
+  // 69.5) came back clearest — 9.75 m clear of the nearest box, circle or wandering soul alike, at
+  // radius 70.8 from the world's own origin, short of the radius (88) where `victorianRegion()`'s own
+  // procedural fill takes over. Ground is flat there (`ground0` = 0, unchanged across a 0.6 m
+  // square), so no terrain work was needed. Shirt colour 0x8a3a5a checked against every `shirts:`
+  // colour already drawn in this town above — no clash.
+  //
+  // Built dead last of this town's hand-built heart, right after the tai chi elder above and right
+  // before its own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the bubble stream reads clearly against the
+  // green and whether this shirt colour suits a girl in this town is unverified — the usual caveat
+  // every round like this carries.
+  { const bbx = 13.5, bbz = 69.5, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0x8a3a5a], pants: [0x2a2420, 0x3a3327] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: true, wardrobe: bubWard }),
+      hat: null, shorts: false, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xc9e8ff,
+      cries: ["Penny a pipe down the market, and this one's lasted me a fortnight.", "Mind your claws, puss — pop one too close and you'll smell of soap for a week.", "Governess says it's an idle habit. I say it's the only thing round here that's free."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
