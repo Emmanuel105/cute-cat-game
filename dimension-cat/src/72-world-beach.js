@@ -5213,6 +5213,41 @@ function buildBeach(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0x7ec8e3,
       cries: ["One good puff and there's a dozen at once — Nan showed me the trick.", 'Careful, puss — pop one on your nose and you sneeze soap for an hour.', "Reckon I'd blow one bigger than my own head if the wind ever died down."] })); }
 
+  // `TaiChi` (55-npcs.js) only ever reached Whisper Woods — a `grep -c "new TaiChi("` across every
+  // `src/*.js` file came back 1. No new mesh, no held prop: the controller drives the rig's own joints
+  // off a single 7.5-second sine cycle on `this.t`, the same deterministic-loop trick `YoYoer` and
+  // `BubbleBlower` above already use, so it draws nothing extra once built. **An old man now holds a
+  // quiet tai chi form alone on the open sand, his weight rocking slowly from foot to foot as his arms
+  // sweep a wide, unhurried circle.** *"Tide's the only thing round here that keeps better time than I
+  // do."* *"Sand's harder to balance on than it looks, puss. Ask me how I know."* *"My old sergeant
+  // called this standing still with extra steps. He wasn't wrong, exactly."*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, then 3600 simulated frames so every crab, gull,
+  // turtle, sunbather, dolphin, dog, both race pairs, both mancala players, the frisbee pair, the
+  // accordion player, the squirt-gun kid, the hacky-sacker, the bonfire's own toaster, the gull-chaser
+  // and the bubble-blower above had all settled) swept a 1 m grid of the dry sand (x -14..14, z -54..54,
+  // radius capped at 54, clear everywhere of `game.zones.blocked()`) against all 256 of this coast's own
+  // physics boxes (knee-to-head band only), 184 physics circles and 182 NPC positions, then refined on a
+  // half-metre grid: (-4, -28) came back clearest — 4.88 m clear of the nearest box, circle or wandering
+  // soul alike, at radius 28.3 from the world's own origin, well south of the pier and every other
+  // hand-placed landmark on this stretch of sand. Ground is flat there (`ground0` = 0.64, under 1.5 cm
+  // of slope across a 0.6 m square), so no terrain work was needed. Shirt colour 0x6b8f99 (a plain
+  // muted-teal robe) checked against every `shirts:` list this coast already draws from, above — no
+  // clash.
+  //
+  // Built dead last of everything this coast adds, right after the bubble-blower above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const tcx = -4, tcz = -28, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0x6b8f99], pants: [0x4a4a42], shoes: [0x3a2a1e] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: false, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ["Tide's the only thing round here that keeps better time than I do.", 'Sand\'s harder to balance on than it looks, puss. Ask me how I know.', "My old sergeant called this standing still with extra steps. He wasn't wrong, exactly."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

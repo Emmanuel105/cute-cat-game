@@ -42639,3 +42639,34 @@ exit 0, all 277 checks `ok`, 0 console warnings, Whisper Woods' own friend total
 sweep reads as tai chi rather than just swaying, and whether the cream robe suits an elder in the woods,
 is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1591 — Sunny Shore gets its own tai chi elder
+
+`TaiChi` (55-npcs.js) landed last round for Whisper Woods and nowhere else — a `grep -c "new TaiChi("`
+across every `src/*.js` file came back 1. Every other generic controller checked this round (`Washer`,
+`Forager`, `Lamplighter`, `DaisyChainer`, the whole rock-balancer/carousel/rocking-horse/bug-catcher/
+hacky-sacker families) turned out to already be rolled out to all seven worlds, so this was the one
+real gap left. **An old man now holds a quiet tai chi form alone on the open sand, his weight rocking
+slowly from foot to foot as his arms sweep a wide, unhurried circle.** *"Tide's the only thing round
+here that keeps better time than I do."* *"Sand's harder to balance on than it looks, puss. Ask me how
+I know."* *"My old sergeant called this standing still with extra steps. He wasn't wrong, exactly."*
+
+No new mesh or mechanism: the identical rig `TaiChi` already drives for the Woods elder, just a fresh
+muted-teal robe (0x6b8f99, checked against every `shirts:` list this coast already draws from — no
+clash) and male this time for variety. A headless probe (a scratch script on the same stub-three
+harness `test/run.mjs` itself uses: `game.start('new')`, `game.travel(4, 'from-hub')`, then 3600
+simulated frames so every crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both mancala
+players, the frisbee pair, the accordion player, the squirt-gun kid, the hacky-sacker, the bonfire's
+own toaster and the bubble-blower had all settled) swept a 1 m grid of the dry sand (x -14..14, z
+-54..54, radius capped at 54, clear everywhere of `game.zones.blocked()`) against all 256 of this
+coast's own physics boxes, 184 circles and 182 NPC positions, then refined on a half-metre grid: (-4,
+-28) came back clearest — 4.88 m clear of the nearest box, circle or wandering soul, at radius 28.3,
+well south of the pier and every other hand-placed landmark. Ground is flat there (`ground0` = 0.64,
+under 1.5 cm of slope across a 0.6 m square), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics
+box count unchanged aside from this addition (345 total across both the Neighborhood baseline and this
+coast), Sunny Shore's own friend total up by one (200 to 201). No visual check was possible in this
+environment (no browser, no Playwright), so whether the arm sweep reads clearly against the sand and
+whether the robe colour suits an elder on a beach is unverified — the usual caveat. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
