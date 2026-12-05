@@ -42762,3 +42762,35 @@ reads clearly against the candy-cane ground and whether bubblegum pink suits thi
 is unverified — the usual caveat. `BubbleBlower` has now reached three of seven worlds; Robot City,
 Victorian, Frosty Peak and Whisper Woods are still open. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1595 — Frosty Peak gets its own tai chi elder
+
+`TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City and Victorian so far — a
+`grep -c "new TaiChi("` across every `src/*.js` file came back 4, none of them this mountain. The
+controller needs nothing but open flat snow (no held prop, no new mesh — it drives the rig's own
+joints off a single sine cycle), and the mountain's own open snowfield has plenty of that well clear
+of the village and every hand-placed landmark. **An old woman holds a quiet tai chi form alone on the
+open snowfield, her weight rocking slowly from foot to foot as her arms sweep a wide, unhurried
+circle.** *"Forty years at this and my knees still complain louder than the wind does."* *"Breathe
+slow, puss — the cold only bites if you let it catch you rushing."* *"My old teacher never once wore
+a coat for this. I'm not that daft."*
+
+No new controller or mesh: the same `TaiChi` class the Woods, the Shore, the City and Victorian
+already use, just a glacier-blue robe (0x6a7a9a, checked against every `shirts:` list this mountain
+already draws from — no clash) and female this time for variety. A headless probe (`game.start('new')`,
+`game.load(5, 'from-hub')`, then 3600 simulated frames so every reindeer, hare, arctic fox, penguin and
+every busker, carver and vignette already built on this mountain had settled) swept a 2 m grid of the
+open snowfield (radius 10–54, clear everywhere of `game.zones.blocked()`, short of the radius (58)
+where `snowRegion()`'s own procedural fill takes over) against all 796 of this mountain's own physics
+boxes, 187 circles and all 175 NPC positions, then refined on a half-metre grid, this time preferring
+the flattest ground among the clearest spots rather than the single clearest: (35.5, 29.5) came back
+best — 5.41 m clear of the nearest box, circle or wandering soul, at radius 46.2, well off on its own
+north-east of the village. Ground varies 3.2 cm across a 0.6 m square there, flat enough for a still
+standing pose, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics
+box count unchanged (345, a circle not a box), Frosty Peak's own friend total up by one (194 to 195).
+No visual check was possible in this environment (no browser, no Playwright), so whether the arm sweep
+reads clearly against the snow and whether the robe colour suits this mountain's own palette is
+unverified — the usual caveat. `TaiChi` has now reached five of seven worlds; the Neighborhood and
+Candy Land are still open. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

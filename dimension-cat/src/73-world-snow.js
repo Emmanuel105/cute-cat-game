@@ -5176,6 +5176,44 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new SnowballRoller(game, snowGirl, { x: sbx, z: sbz, ry: sbry,
       cries: ["Rolls easy while the top layer's still soft — wait too long and it's all crust.", 'Mind your tail, puss — lose your footing under this and you\'re the one flattened.', "Four goes so far and not one made it the whole way without wobbling off straight."] })); }
 
+  // `TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City and Victorian so far — a
+  // `grep -c "new TaiChi("` across every `src/*.js` file came back 4, none of them this mountain.
+  // No new mesh, no held prop: the controller drives the rig's own joints off a single 7.5-second sine
+  // cycle on `this.t`, the same deterministic-loop trick the bug-catcher and the snowball roller above
+  // already use, so it draws nothing extra once built. **An old woman holds a quiet tai chi form alone
+  // on the open snowfield, her weight rocking slowly from foot to foot as her arms sweep a wide,
+  // unhurried circle.** *"Forty years at this and my knees still complain louder than the wind does."*
+  // *"Breathe slow, puss — the cold only bites if you let it catch you rushing."* *"My old teacher
+  // never once wore a coat for this. I'm not that daft."*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the climbing
+  // guide, the pressed-flower girl, the pine-top kid, the hiker's cairn, the kaleidoscope kid, the snow
+  // globe kid, the hacky-sacker, the bug-catcher and the snowball roller above had all settled) swept a
+  // 2 m grid of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 796 of this
+  // mountain's own physics boxes (knee-to-head band only), all 187 physics circles and every one of the
+  // 175 NPC positions already in the scene, then refined on a half-metre grid, preferring the flattest
+  // ground among the clearest spots: (35.5, 29.5) came back best — 5.41 m clear of the nearest box,
+  // circle or wandering soul, at radius 46.2 from the world's own origin, well off on its own
+  // north-east of every hand-placed landmark. Ground varies 3.2 cm across a 0.6 m square there — flat
+  // enough for a still standing pose, no terrain work needed. Shirt colour 0x6a7a9a (a plain glacier-
+  // blue robe) checked against every `shirts:` list this mountain already draws from, above — no
+  // clash.
+  //
+  // Built dead last of everything this mountain adds, right after the snowball roller above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const tcx = 35.5, tcz = 29.5, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0x6a7a9a], pants: [0x3a3a3a], shoes: [0x2a2018] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: true, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ['Forty years at this and my knees still complain louder than the wind does.', 'Breathe slow, puss — the cold only bites if you let it catch you rushing.', "My old teacher never once wore a coat for this. I'm not that daft."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
