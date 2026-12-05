@@ -42468,3 +42468,30 @@ the Neighborhood could plausibly take a park version too, so the title overstate
 that set" when it isn't quite closed. Robot City and Frosty Peak are the clearer skips, one built of
 metal and the other of ice and snow. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1586 — the Neighborhood gets its own carousel
+
+Last round named the one obvious hole in the carousel set: the Neighborhood's own park already has a
+swing, a seesaw and a tetherball pole, but nothing that turns on its own the way the sweet-lands, the
+shore, the Victorian green and the wood all now do. **A small carousel now turns on the quiet grass
+north of the park, between the birch at (-30, 52) and the oak at (20, 54), six empty candy-striped
+seats going round and round like every other town's own ride.** *"Been turning since before the
+signpost went up, by the rust on the pole — nobody left remembers who wound it first."* *"Six seats,
+and the swing two streets over still gets all the traffic."* *"Puss, that is not a cat perch. There's
+a perfectly good bench twenty feet from here."*
+
+No new mesh or controller — `makeCarousel()` (60-props.js, round 494) is reused exactly as the four
+worlds before it built it, spun by a `U.push` off the world clock alone, drawing nothing from this
+street's own seeded `r` or the shared `rnd()` sequence. A headless probe (`game.start('new')`, 9000
+simulated frames to let every stroller, the dog walker, the postie and the kite flyer settle into
+their routines, then another 3600 frames sampling every NPC's own position every frame) swept the
+open ground north of the park against all 344 of the street's own physics boxes and 172 circles, then
+refined on a half-metre grid: (-18, 53) came back clearest — 8.0 m clear of the nearest box, circle or
+wandering soul, 56.5 m from the world's own origin, well off the park paths and pond. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, physics box count
+rose by exactly one (344 → 345) and the Neighborhood's own friend total held at 180 (no greetable NPC
+was added, same as every other world's carousel so far). No visual check was possible in this
+environment (no browser, no Playwright), so whether the ride reads clearly against the grass and
+whether it sits comfortably between the two trees is unverified — the usual caveat every round like
+this carries. All five worlds that plausibly fit a fairground ride now have one; Robot City and Frosty
+Peak remain the clear skips. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -11841,6 +11841,40 @@ function buildNeighborhood(game, entry) {
   for (const [px, pz] of [[-31.5, -48.5], [-31.5, -47.5], [-27.5, -48.5], [-27.5, -47.5]]) mesh(G.cyl(0.08, 0.1, 0.9, 6), mat(0x6b4a2a, { roughness: 1 }), { x: px, y: 0.3, z: pz, parent: W });
   P.addBox(-29.5, 0.2, -48, 5, 0.4, 1.0, { cam: false });
   for (let i = 0; i < 12; i++) { const a = r() * TAU, d = r.range(9.5, 14); addBush(game, -34 + cos(a) * d, -48 + sin(a) * d, r, r.pick([0x2f7a2f, 0x3a8a3a, 0x5a9a3a])); }
+  // `makeCarousel()` (60-props.js, round 494) reached Candy Land, Sunny Shore, Victorian and Whisper
+  // Woods by round 1585 — three fairgrounds and one magic wood, in that order. The Neighborhood is the
+  // other obvious fit: the park already has a swing, a seesaw and a tetherball pole, but nothing that
+  // actually turns on its own. **A small carousel now turns on the quiet grass between the birch at
+  // (-30, 52) and the oak at (20, 54), north of the pond and the painter's easel, six empty
+  // candy-striped seats going round and round the same as every other town's own ride.** *"Been
+  // turning since before the signpost went up, by the rust on the pole — nobody left remembers who
+  // wound it first."* *"Six seats, and the swing two streets over still gets all the traffic."* *"Puss,
+  // that is not a cat perch. There's a perfectly good bench twenty feet from here."*
+  //
+  // No new mesh or controller: `makeCarousel()` is reused exactly as the four worlds before it built
+  // it, `carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick every
+  // weathervane, pinwheel and roof fixture on this street already uses, so it draws nothing from this
+  // world's own seeded `r` or the shared `rnd()` sequence and costs no later colour pick anywhere else
+  // in this build.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, then 9000 simulated frames so every stroller, the dog walker, the postie, the
+  // kite flyer, the tag players and the rest of the street's own routines had all settled, then another
+  // 3600 frames sampling every NPC's own position every single frame) swept a 2 m grid of the open
+  // ground north of the park (clear everywhere of `game.zones.blocked()`) against all 344 of this
+  // street's own physics boxes (knee-to-head band only) and 172 physics circles, then refined on a
+  // half-metre grid: (-18, 53) came back clearest — 8.0 m clear of the nearest box, circle or wandering
+  // soul alike, 56.5 m from the world's own origin, comfortably inside `P.setLimit(95)`'s own walkable
+  // edge and well off the park paths (`Z.addSpan(-0.9, 35.2, 0.9, 49.2)`) and the pond
+  // (`Z.addCircle(-12, 46, 4.2)`). Ground is flat there (`ground0` = 0 across a 0.6 m square), so no
+  // terrain work was needed.
+  { const crx = -18, crz = 53;
+    const carousel = makeCarousel();
+    carousel.group.position.set(crx, 0, crz); W.add(carousel.group);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    P.addBox(crx, 0.5, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Been turning since before the signpost went up, by the rust on the pole — nobody left remembers who wound it first."', '🎠 "Six seats, and the swing two streets over still gets all the traffic."', '😼 "Puss, that is not a cat perch. There\'s a perfectly good bench twenty feet from here."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
   // the park pond got a swimming duck pair back in round 199, and the comment that added it named the
   // lake as the other body of water with nobody actually living on it — the jetty angler works its edge,
   // same as the painter and the old fisherman did before that round, but the lake itself was never
