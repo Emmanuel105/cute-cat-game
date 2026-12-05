@@ -14946,6 +14946,56 @@ function buildRobotCity(game, entry) {
     W.add(chalkWatcher.group);
     game.npcs.push(new Wanderer(game, chalkWatcher, { x: chwx, z: chwz, angle: atan2(chkx - chwx, chkz - chwz), speed: 0.3, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // `makeCampfire()` (62-props-nature.js) reached six worlds by last round — Frosty Peak, Whisper
+  // Woods, Sunny Shore, the Neighborhood, Candy Land and, last round, Victorian — leaving this city
+  // the only one still without. A barrel fire out past the skyline's own edge, welded together from
+  // scrap plating the same way the carousel above was, needs no reskinning at all. **A small fire now
+  // crackles on the open factory floor west of the skyline, and a contractor takes its third log
+  // seat, holding a marshmallow out toward the flames on a bent wire.** *"The fire's scrap, same as
+  // everything else out here — works just the same."* *"Mind your tail, puss — the sentry logs
+  // flare-ups as anomalies."* *"Dad welded the ring out of vent grates. Didn't tell maintenance."*
+  // Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three
+  // log-seat physics boxes end to end, exactly as it already does for the mountain, the wood, the
+  // coast, the street, Candy Land and Victorian, and `MarshmallowToaster` (55-npcs.js) does the
+  // stick-and-melting-marshmallow animation end to end too — a human contractor, not a robot, the
+  // same reason the tetherball, badminton and sack-race pairs above are all human too (`makeRobot()`'s
+  // rig never sets `rig.legs` the way `MarshmallowToaster` needs for its fixed crouch). She sits on
+  // the fire's own third log at its fixed angle (a = 4.4, radius 1.7 from centre, the same angle every
+  // other world's own toaster already uses since `makeCampfire()`'s own log angles never change), so
+  // no new physics box was needed for her either.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, the tai chi elder, the bubble-blower and the
+  // carousel above had all settled) swept a 2 m grid of the open floor (radius 15-85, clear
+  // everywhere of `game.zones.blocked()`) against all 1220 of this city's own physics boxes (knee-to-
+  // head band only), 189 physics circles and all 178 NPC positions already in the scene, then refined
+  // on a half-metre grid: (-56, 7.5) came back clearest — 7.6 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 56.5 from the world's own origin, well clear of the hand-placed
+  // skyscraper at (-38, 0) and every other hand-placed spot in this city. Ground is flat there
+  // (`ground0` = 0, unchanged across this city's whole floor), so no terrain work was needed. Shirt
+  // colour 0xb5733a — the same one every other world's own toaster already wears — checked clean
+  // against every `shirt(s):` value already drawn in this city above first.
+  //
+  // Built dead last of everything this city adds, right after the chalk-hopscotch watcher above and
+  // right before its own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the fire's glow reads right against this
+  // city's own neon-and-fog skyline is unverified — the usual caveat. Every world now has its own
+  // campfire.
+  { const bfx = -56, bfz = 7.5;
+    const backfire = makeCampfire(game, bfx, bfz); U.push(backfire.userData.update);
+    const a = 4.4, blx = bfx + cos(a) * 1.7, blz = bfz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x2a2a30, 0x3a3327] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: toastWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
+      cries: ["The fire's scrap, same as everything else out here — works just the same.", 'Mind your tail, puss — the sentry logs flare-ups as anomalies.', "Dad welded the ring out of vent grates. Didn't tell maintenance."] })); }
+
   const sq = new Squirrel(game, -14, -9, 'sq-robot'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('mouse', -8, 7); C.add('star', 12, -22); C.add('fish', -18, 2); C.add('yarn', 21, 9); C.add('star', 0, -27); C.add('fish', 4, 14); C.add('mouse', 26, -18); C.add('yarn', -26, -6);

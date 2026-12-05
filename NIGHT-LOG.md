@@ -43225,3 +43225,41 @@ all 277 checks `ok`, 0 console warnings. No visual check was possible in this en
 browser, no Playwright), so whether the fire's glow reads right against this town's own gaslit night
 sky is unverified — the usual caveat. Robot City is now the only world still owing its own campfire.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1609 — Robot City gets its own backyard campfire, closing out the set
+
+`makeCampfire()` had reached six worlds by last round — Frosty Peak, Whisper Woods, Sunny Shore, the
+Neighborhood, Candy Land and Victorian — leaving Robot City the only one still without. A barrel fire
+welded out of scrap plating needed no reskinning at all, same trick the carousel already pulled off
+on this same factory floor. **A small fire now crackles on the open floor west of the skyline, and a
+contractor takes its third log seat, holding a marshmallow out toward the flames on a bent length of
+wire.** *"The fire's scrap, same as everything else out here — works just the same."* *"Mind your
+tail, puss — the sentry logs flare-ups as anomalies."* *"Dad welded the ring out of vent grates.
+Didn't tell maintenance."* Saying hello to her makes her the usual kind of friend too, the city's own
+count rising from 193 to 194 to meet.
+
+No new prop or controller: `makeCampfire()` (62-props-nature.js) builds the fire, its light and its
+own three log-seat physics boxes end to end, exactly as it already does everywhere else, and
+`MarshmallowToaster` (55-npcs.js) does the stick-and-melting-marshmallow animation end to end too —
+a human contractor, not a robot, the same reason the tetherball, badminton and sack-race pairs in
+this city are all human too (`makeRobot()`'s rig never sets `rig.legs` the way `MarshmallowToaster`
+needs for its fixed crouch). She sits on the fire's own third log at its fixed angle (a = 4.4, radius
+1.7 from centre, the angle every other world's own toaster already uses), so no new physics box was
+needed for her either.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+wandering and patrolling robot pack, the sentry, the tai chi elder, the bubble-blower and the
+carousel had all settled) swept a 2 m grid of the open floor (radius 15-85, clear everywhere of
+`game.zones.blocked()`) against all 1220 of this city's own physics boxes (knee-to-head band only),
+189 physics circles and all 178 NPC positions already in the scene, then refined on a half-metre
+grid: (-56, 7.5) came back clearest — 7.6 m clear of the nearest box, circle or wandering soul alike,
+at radius 56.5 from the world's own origin, well clear of the hand-placed skyscraper at (-38, 0) and
+every other hand-placed spot in this city. Ground is flat there (`ground0` = 0, unchanged across
+this city's whole floor), so no terrain work was needed. Shirt colour 0xb5733a — the same one every
+other world's own toaster already wears — checked clean against every shirt colour already drawn in
+this city first. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console
+warnings, friend total confirmed up by one (193 → 194). No visual check was possible in this
+environment (no browser, no Playwright), so whether the fire's glow reads right against this city's
+own neon-and-fog skyline is unverified — the usual caveat. Every one of the seven worlds now has its
+own campfire. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
