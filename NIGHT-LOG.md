@@ -42670,3 +42670,31 @@ coast), Sunny Shore's own friend total up by one (200 to 201). No visual check w
 environment (no browser, no Playwright), so whether the arm sweep reads clearly against the sand and
 whether the robe colour suits an elder on a beach is unverified — the usual caveat. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1592 — Robot City gets its own tai chi elder
+
+`TaiChi` (55-npcs.js) had reached Whisper Woods and Sunny Shore so far — a `grep -c "new TaiChi("`
+across every `src/*.js` file came back 2, both coastal or woodland worlds. The controller needs
+nothing but open flat ground to work (no held prop, no new mesh — it drives the rig's own joints off
+a single sine cycle), which made the factory floor an easy next stop. **An old woman now holds a
+quiet tai chi form alone on the open factory floor, her weight rocking slowly from foot to foot as
+her arms sweep a wide, unhurried circle.** *"Forty years of this and the foreman still asks if I'm
+stretching."* *"Robots never slow down, puss. Someone round here has to."* *"My old teacher said
+breathe like the hydraulics do. Steadier, if anything."*
+
+No new controller or mesh: the same `TaiChi` class the Woods and the Shore already use, just a neon
+violet robe (0x7a3aff) to fit this city's cyan-and-neon palette, and female this time for variety.
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, then 3600 simulated frames so
+every wandering and patrolling robot pack, the sentry, RoboDog and every other vignette in this city
+had settled) swept a 2 m grid of the open factory floor (radius 15–85, clear of
+`game.zones.blocked()`) against all 1223 of this city's own physics boxes, 187 circles and 176 NPC
+positions, then refined on a half-metre grid: (-64, 25) came back clearest — 7.67 m clear of the
+nearest box, circle or wandering soul, at radius 68.7, well off on its own north-west of every
+hand-placed landmark. Ground is flat there (`ground0` = 0), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics
+box count unchanged (345, a circle not a box). No visual check was possible in this environment (no
+browser, no Playwright), so whether the arm sweep reads clearly against the factory floor and whether
+the violet robe suits an elder in this city is unverified — the usual caveat. `TaiChi` has now reached
+three of seven worlds; the Neighborhood, Candy Land, Victorian and Frosty Peak are still open.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

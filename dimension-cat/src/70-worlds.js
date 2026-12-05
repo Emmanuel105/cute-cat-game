@@ -18076,6 +18076,47 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Lamplighter(game, tech, maintLamps, { speed: 0.8,
       cries: ['Three lights, one tech, and head office still thinks that\'s generous.', "Circuit's fine. Glow's fine. I just like watching it flare.", "Mind the pole, puss — that's live current, not a toy."] })); }
 
+  // `TaiChi` (55-npcs.js, round 1589) has reached Whisper Woods and Sunny Shore so far — a
+  // `grep -c "new TaiChi("` across every `src/*.js` file came back 2, both coastal/woodland. No new
+  // mesh, no held prop: the controller drives the rig's own joints off a single 7.5-second sine cycle
+  // on `this.t`, the same deterministic-loop trick `YoYoer` and `BubbleBlower` already use elsewhere in
+  // this city, so it draws nothing extra from the shared `rnd()` sequence once built, and it needs
+  // nothing but open flat ground — exactly what the factory floor already is. **An old woman now holds
+  // a quiet tai chi form alone on the open factory floor, her weight rocking slowly from foot to foot
+  // as her arms sweep a wide, unhurried circle.** *"Forty years of this and the foreman still asks if
+  // I'm stretching."* *"Robots never slow down, puss. Someone round here has to."* *"My old teacher
+  // said breathe like the hydraulics do. Steadier, if anything."*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette already in this city —
+  // the lamplighter's tech above chief among them — had all settled) swept a 2 m grid of the open
+  // factory floor (x -90..90, z -90..90, radius capped 15-85, clear everywhere of
+  // `game.zones.blocked()`) against all 1223 of this city's own physics boxes (knee-to-head band only),
+  // all 187 physics circles and every one of the 176 NPC rigs already in the scene, then refined on a
+  // half-metre grid: (-64, 25) came back clearest — 7.67 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 68.7 from the world's own origin, well clear of every hand-placed
+  // prop in this build (all of which sit south and east of the origin; this spot is north-west, on its
+  // own). Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was
+  // needed. Shirt colour 0x7a3aff (a neon violet robe, matching this city's own cyan-and-neon palette
+  // without repeating it) checked against every `shirts:` colour already drawn in this city above —
+  // no clash.
+  //
+  // Built dead last of everything this city adds, right after the lamplighter's tech above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the arm sweep reads clearly against the
+  // factory floor and whether the violet robe suits an elder in this city is unverified — the usual
+  // caveat every round like this carries.
+  { const tcx = -64, tcz = 25, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0x7a3aff], pants: [0x2a2a30, 0x3a3a3a] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: true, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ["Forty years of this and the foreman still asks if I'm stretching.", 'Robots never slow down, puss. Someone round here has to.', 'My old teacher said breathe like the hydraulics do. Steadier, if anything.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
