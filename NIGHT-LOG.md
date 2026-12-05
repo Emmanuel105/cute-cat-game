@@ -43037,3 +43037,32 @@ Victorian's own friend total confirmed up by one (233 to meet). No visual check 
 environment (no browser, no Playwright), so whether the easel reads clearly on the square's own
 south edge is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1603 — Sunny Shore gets its own Punch and Judy booth
+
+Round 1506 gave Victorian's clock tower plaza a striped Punch and Judy booth, but the real home of
+Punch and Judy has always been the English seaside pier, not a market square — and Sunny Shore
+never got one of its own (a `grep -c "puppet booth"` across every world file came back 1).
+**A striped puppet booth now stands on the dry sand north of the dunes, Mr Punch and Judy popping
+up through the stage in turn while a showman in a top hat drums up custom beside it.**
+*"Roll up, roll up — the one show the tide's never once interrupted!"* *"That's the way to do
+it!"* *"Mind your tail, puss — he bites, puppet or not."* Saying hello to the showman makes him a
+friend too, the usual kind, Sunny Shore's own count rising by one.
+
+No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js) barker-who-never-
+moves controller Victorian's own showman, the painter and the fiddler already use. A headless probe
+(the same stub-three harness `test/run.mjs` uses: `game.start('new')`, `game.load(4, 'from-hub')`
+directly, then 3600 simulated frames so every crab, gull, turtle, sunbather, dolphin, dog, both race
+pairs, both mancala players, the coconut shy, the bubble-blower and the tai chi elder had all
+settled) swept a 1 m grid of the dry sand against all 141 of this coast's own physics boxes, 185
+physics circles and every sampled NPC position: (-4.3, 7.5) came back clearest for the booth — 5.25
+m clear of the nearest box, circle or wandering soul, at radius 8.65 from the world's own origin,
+well clear of the pier, the huts and every other hand-placed landmark. The showman's own spot 1.6 m
+west still clears 4.1 m. Ground runs 0.67-0.69 m across the booth's footprint, under 2.5 cm of
+slope — flat enough to need no terrain grading. `node dimension-cat/test/run.mjs` ran clean: exit
+0, every check `ok`, 0 console warnings, physics box count unchanged (345, a circle not a box), and
+Sunny Shore's own friend total confirmed up by one (202 to meet). No visual check was possible in
+this environment (no browser, no Playwright), so whether the booth's stripes read clearly against
+the sand, and whether the showman's top hat looks right next to sunbathers, is unverified — the
+usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
