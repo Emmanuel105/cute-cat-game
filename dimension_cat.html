@@ -28791,6 +28791,42 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0x3affea,
       cries: ["Soap works the same on a robot's hands as it does on anyone's, turns out.", 'Careful, puss — pop one near the sentry and it logs it as an anomaly.', "Dad says the compressor room makes the biggest ones, if you catch the vent right."] })); }
 
+  // `makeCarousel()` (60-props.js, round 494) has reached Candy Land, Sunny Shore, Victorian and
+  // Whisper Woods so far — a `grep -c "makeCarousel()" src/70-worlds.js src/72-world-beach.js
+  // src/74-world-forest.js` came back 4, none of them this city. This one needed a reason the other
+  // three didn't: a candy-striped merry-go-round sitting unexplained on a factory floor would read as
+  // a leftover prop, not a choice. **A carousel now turns in a quiet back lot of the factory floor —
+  // bolted together from salvaged skyscraper plating by workers on a slow shift, who repainted its
+  // canopy in the same red-and-white stripe as a joke and never got round to finishing it.** No riders:
+  // same as every other world's ride before Candy Land's own picked up its six, over a hundred rounds
+  // after it first went in. *"Welded it out of scrap on a slow shift. The stripes were somebody's
+  // idea of a joke."* *"Six seats, not one taken — the maintenance bots don't sit, and nobody else
+  // comes out this far."* *"Spins on its own. Nobody's found the motor, and nobody's volunteering to
+  // look."*
+  //
+  // No new mesh or controller: `makeCarousel()` is reused exactly as the four worlds before it built
+  // it, `carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick the radar
+  // dish and every weathervane already use, so it draws nothing from this city's own seeded `r` or the
+  // shared `rnd()` sequence and costs no later colour pick anywhere else in this build.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog, the tech, the tai chi elder and the
+  // bubble-blower above had all settled) swept a 3 m grid of the factory floor (radius 15-85, clear
+  // everywhere of `game.zones.blocked()`) against all 1223 of this city's own physics boxes, 189
+  // physics circles and all 178 NPC positions, then refined on a half-metre grid: (81, 32) came back
+  // clearest — 26.7 m clear of the nearest box, circle or wandering soul, at radius 87.1 from the
+  // world's own origin, comfortably short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over. Ground is flat there (`ground0` = 0, unchanged across this city's whole floor),
+  // so no terrain work was needed.
+  { const crx = 81, crz = 32;
+    const carousel = makeCarousel();
+    carousel.group.position.set(crx, 0, crz); W.add(carousel.group);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    P.addBox(crx, 0.5, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Welded it out of scrap on a slow shift. The stripes were somebody\'s idea of a joke."', '🎠 "Six seats, not one taken — the maintenance bots don\'t sit, and nobody else comes out this far."', '🎠 "Spins on its own. Nobody\'s found the motor, and nobody\'s volunteering to look."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

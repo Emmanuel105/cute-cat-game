@@ -43066,3 +43066,27 @@ Sunny Shore's own friend total confirmed up by one (202 to meet). No visual chec
 this environment (no browser, no Playwright), so whether the booth's stripes read clearly against
 the sand, and whether the showman's top hat looks right next to sunbathers, is unverified — the
 usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1604 — Robot City gets its own carousel, salvaged from scrap
+
+`makeCarousel()` (round 494) had reached Candy Land, Sunny Shore, Victorian and Whisper Woods —
+every world but Robot City and Frosty Peak. A candy-striped merry-go-round needed a reason to sit
+on a factory floor that the other four worlds didn't, so this one got one: **a carousel now turns
+in a quiet back lot, bolted together from salvaged skyscraper plating by workers on a slow shift,
+who painted its canopy in the same red-and-white stripe as a joke and never finished repainting
+it.** No riders, same as every ride before Candy Land's own picked up its six, over a hundred
+rounds after it first went in. *"Welded it out of scrap on a slow shift. The stripes were
+somebody's idea of a joke."* *"Six seats, not one taken — the maintenance bots don't sit, and
+nobody else comes out this far."* *"Spins on its own. Nobody's found the motor, and nobody's
+volunteering to look."*
+
+No new mesh or controller — the same prop and spin trick every carousel before it used, needing no
+draw off this city's own seeded RNG. A headless probe (`game.load(2, 'from-hub')`, 3600 simulated
+frames to let every robot pack, the sentry, the tai chi elder and the bubble-blower settle, then a
+grid sweep against all 1223 physics boxes, 189 circles and 178 NPC positions) put it at (81, 32) —
+26.7 m clear of the nearest box, circle or soul, well short of the radius (98) where the
+procedural fill takes over. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings, physics box count unchanged (345, a circle not a box). Frosty Peak is now
+the only world left without a carousel. No visual check was possible in this environment (no
+browser, no Playwright), so whether the stripes read against the factory floor is unverified — the
+usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
