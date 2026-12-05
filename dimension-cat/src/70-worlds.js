@@ -9703,6 +9703,40 @@ function buildCandyLand(game, entry) {
     W.add(seesawWatcher.group);
     game.npcs.push(new Wanderer(game, seesawWatcher, { x: swx, z: swz, angle: atan2(seeX - swx, seeZ - swz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // `TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City, Victorian, Frosty Peak
+  // and the Neighborhood so far — a `grep -c "new TaiChi("` across every `src/*.js` file came back
+  // 6, none of them this land. No new mesh or controller: the same rig-driven form the other six
+  // worlds already use, no held prop, no extra draw from this land's own shared `r()` sequence once
+  // built — it just needs open flat ground.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both seesaw kids, the trampoline watcher, the chocolate fountain and everyone
+  // else in this land had settled) swept a 2 m grid of the open field (radius 10-85, clear
+  // everywhere of `game.zones.blocked()`) against all 1824 of this land's own physics boxes, 173
+  // circles and all 162 NPC positions, then refined on a half-metre grid: (47.5, 67.5) came back
+  // clearest — 9.25 m clear of the nearest box, circle or wandering soul, at radius 82.5 from the
+  // world's own origin, short of the radius (92) where `candyRegion`'s own procedural fill takes
+  // over, and well clear of both the chocolate fountain at (58, 68) and the trampoline watcher at
+  // (38, 70). Ground is flat there (`ground0` = 0, no variation across a 0.6 m square), so no
+  // terrain work was needed. Shirt colour 0xe8a04a (a candied-caramel orange) checked against every
+  // shirt colour already drawn in this land above — no exact clash.
+  //
+  // Built dead last of everything this land adds, right after the seesaw watcher above and right
+  // before the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the arm sweep reads clearly against the
+  // candy-striped ground and whether this caramel robe suits an elder here is unverified — the
+  // usual caveat. `TaiChi` has now reached every one of the seven worlds.
+  { const tcx = 47.5, tcz = 67.5, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0xe8a04a], pants: [0x5a3a2a], shoes: [0x3a2418] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: false, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ["Sugar doesn't rush, puss, and neither do I.", 'Forty years of standing still, and not one tooth left to show for it.', "Even the gingerbread men stop to watch some mornings — mind you, they can't tell time anyway."] })); }
+
   const sq = new Squirrel(game, -12, 3, 'sq-candy'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('star', 7, -6); C.add('yarn', -9, 9); C.add('fish', -16, -13); C.add('mouse', 16, -9); C.add('star', -10, -27); C.add('yarn', 22, 4); C.add('mouse', -28, 26); C.add('fish', 14, -44); C.add('star', 0, -56); C.add('mouse', -58, 30); C.add('yarn', 60, 36);

@@ -42862,3 +42862,38 @@ possible in this environment (no browser, no Playwright), so whether the arm swe
 against the back field and whether the mauve robe suits this street's own palette is unverified —
 the usual caveat. `TaiChi` has now reached six of seven worlds; only Candy Land is still open.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1598 — Candy Land gets its own tai chi elder, closing out the set
+
+`TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore, Robot City, Victorian, Frosty Peak
+and the Neighborhood so far — a `grep -c "new TaiChi("` across every `src/*.js` file came back 6,
+none of them this land. The controller needs nothing but open flat ground (no held prop, no new
+mesh — it drives the rig's own joints off a single sine cycle), and the open field north-east of
+the village, past the chocolate fountain and the trampoline, had room to spare. **An old man holds
+a quiet tai chi form alone on the open ground, his weight rocking slowly from foot to foot as his
+arms sweep a wide, unhurried circle.** *"Sugar doesn't rush, puss, and neither do I."* *"Forty
+years of standing still, and not one tooth left to show for it."* *"Even the gingerbread men stop
+to watch some mornings — mind you, they can't tell time anyway."*
+
+No new mesh or controller: the same rig-driven `TaiChi` class the other six worlds already use,
+just a candied-caramel orange robe (0xe8a04a) checked against every shirt colour this land already
+draws from above — no exact clash. A headless probe (`game.start('new')`, `game.load(1,
+'from-hub')` directly, then 3600 simulated frames so every gingerbread man, both seesaw kids, the
+trampoline watcher, the chocolate fountain and everyone else in this land had settled) swept a 2 m
+grid of the open field (radius 10-85, clear everywhere of `game.zones.blocked()`) against all 1824
+of this land's own physics boxes, 173 circles and all 162 NPC positions, then refined on a
+half-metre grid: (47.5, 67.5) came back clearest — 9.25 m clear of the nearest box, circle or
+wandering soul, at radius 82.5 from the world's own origin, short of the radius (92) where
+`candyRegion`'s own procedural fill takes over, and well clear of both the chocolate fountain and
+the trampoline watcher. Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so
+no terrain work was needed.
+
+Built dead last of everything this land adds, right after the seesaw watcher and right before the
+squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared
+`r()` sequence unconditionally. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings, physics box count unchanged at 345 (a circle, not a box), Candy Land's own
+friend total up by one (182 to 183). No visual check was possible in this environment (no browser,
+no Playwright), so whether the arm sweep reads clearly against the candy-striped ground and whether
+this caramel robe suits an elder here is unverified — the usual caveat. `TaiChi` has now reached
+every one of the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
