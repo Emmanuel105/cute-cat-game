@@ -28445,6 +28445,59 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup, Clunker!', "Mind the gears, puss — old Clunker's rockers still got some kick in them."] })); }
 
+  // Found by counting constructor calls: `grep -c "new Lamplighter("` across `src/*.js` came back 6,
+  // one short of all seven worlds, and Robot City was the only build function of the seven missing
+  // one — every other world ticked its own lamplighter off rounds ago. The five streetlamp poles
+  // ringing downtown (just above, `[-44, 10]` through `[56, 8]`) are scattered over 100 m corner to
+  // corner, too far apart for one patrol route, so rather than disturb that row a short new row of
+  // three identical lights stands further out past downtown, close enough together for a tech to
+  // walk the whole row and back. **A maintenance tech in a rust-coloured jumpsuit now patrols three
+  // roadside lights on the factory floor's own eastern edge, flaring each one as she checks it.**
+  // *"Three lights, one tech, and head office still thinks that's generous."* *"Circuit's fine.
+  // Glow's fine. I just like watching it flare."* *"Mind the pole, puss — that's live current, not a
+  // toy."*
+  //
+  // No new mesh or controller: the three lights reuse the exact pole-plus-glow-box-plus-`pointLight`
+  // build the five downtown streetlamps above already use, just with the glow box's own light handed
+  // back as `userData.light` so `Lamplighter` (55-npcs.js) can find it to flare. `Lamplighter` itself
+  // is reused exactly as the other six worlds' own lamplighters already use it — the three lights are
+  // built in `x` order already, the same zig-zag-free route Victorian's own sorted `byX` ends up with
+  // when its lamps already run in a line.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette already in this city
+  // — the rocking-horse kid above chief among them — had all settled) swept a 2 m grid of the open
+  // factory floor (radius 15-90, short of the radius (98) where `robotRegion()`'s own procedural fill
+  // takes over, clear everywhere of `game.zones.blocked()`) against all 1220 of this city's own
+  // physics boxes (knee-to-head band only), 186 physics circles and all 175 NPC positions, looking for
+  // room for a three-light row spaced 3 m apart: (88.7, -7.2) came back clearest — 6.67 m clear of the
+  // nearest box, circle or wandering soul at every one of the three light positions, at radius 89 from
+  // the world's own origin, a good 9 m short of where the procedural fill begins. Ground is flat there
+  // (`ground0` unchanged across the whole row), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the rocking-horse kid above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the row reads as a believable patrol beat and
+  // whether the jumpsuit colour clashes with anything up close is unverified — the usual caveat every
+  // round like this carries.
+  { const maintLamps = [];
+    for (const [x, z] of [[85.7, -7.2], [88.7, -7.2], [91.7, -7.2]]) {
+      mesh(G.cyl(0.1, 0.14, 6, 8), mat(0x5a6470, { metalness: 0.8, roughness: 0.35 }), { x, y: 3, z, parent: W });
+      const glow = mesh(G.box(0.6, 0.3, 0.4), glowMat(0xe8f4ff, 2), { x, y: 6, z, shadow: 'none', parent: W });
+      glow.userData.light = pointLight(0xcfe6ff, 60, 22, x, 5.6, z, W);
+      P.addBox(x, 3, z, 0.3, 6, 0.3, { cam: false });
+      maintLamps.push(glow);
+    }
+    const techWard = makeWardrobe(r, { shirts: [0x8a6a2a], pants: [0x2a2a30, 0x3a3a3a] });
+    const tech = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: techWard }),
+      hat: 'cap', hatColor: 0x3a3327, jacket: null, scarf: null, bag: null, backpack: null, glasses: false, pole: true });
+    W.add(tech.group);
+    game.npcs.push(new Lamplighter(game, tech, maintLamps, { speed: 0.8,
+      cries: ['Three lights, one tech, and head office still thinks that\'s generous.', "Circuit's fine. Glow's fine. I just like watching it flare.", "Mind the pole, puss — that's live current, not a toy."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

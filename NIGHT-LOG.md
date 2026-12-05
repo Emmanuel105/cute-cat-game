@@ -42495,3 +42495,42 @@ environment (no browser, no Playwright), so whether the ride reads clearly again
 whether it sits comfortably between the two trees is unverified — the usual caveat every round like
 this carries. All five worlds that plausibly fit a fairground ride now have one; Robot City and Frosty
 Peak remain the clear skips. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1587 — Robot City finally gets its own lamplighter
+
+Found by counting constructor calls: `grep -c "new Lamplighter("` across `src/*.js` came back 6, one
+short of all seven worlds — Robot City was the only build function of the seven missing one; every
+other world ticked its own lamplighter off rounds ago. The five streetlamp poles already ringing
+downtown are scattered over 100 m corner to corner, too far apart for one patrol route, so rather than
+disturb that row, a short new row of three identical lights stands further out past downtown, close
+enough together for a tech to walk the whole row and back. **A maintenance tech in a rust-coloured
+jumpsuit now patrols three roadside lights on the factory floor's own eastern edge, flaring each one as
+she checks it.** *"Three lights, one tech, and head office still thinks that's generous."* *"Circuit's
+fine. Glow's fine. I just like watching it flare."* *"Mind the pole, puss — that's live current, not a
+toy."*
+
+No new mesh or controller: the three lights reuse the exact pole-plus-glow-box-plus-`pointLight` build
+the five downtown streetlamps already use, just with the glow box's own light handed back as
+`userData.light` so `Lamplighter` (55-npcs.js) can find it to flare. `Lamplighter` itself is reused
+exactly as the other six worlds' own lamplighters already use it, the three lights built in `x` order
+so the patrol runs straight along the row with no zig-zag needed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every wandering
+and patrolling robot pack, the sentry, RoboDog and every vignette already in this city — the
+rocking-horse kid chief among them — had all settled) swept a 2 m grid of the open factory floor
+(radius 15-90, short of the radius (98) where `robotRegion()`'s own procedural fill takes over, clear
+everywhere of `game.zones.blocked()`) against all 1220 of this city's own physics boxes, 186 physics
+circles and all 175 NPC positions, looking for room for a three-light row spaced 3 m apart: (88.7, -7.2)
+came back clearest — 6.67 m clear of the nearest box, circle or wandering soul at every one of the three
+light positions, at radius 89 from the world's own origin, a good 9 m short of where the procedural
+fill begins. Ground is flat there (`ground0` unchanged across the whole row), so no terrain work was
+needed. A second pass after wiring the actual `Lamplighter` up confirmed its three real patrol points
+(offset 1.1 m toward the city centre, same as every other lamplighter's own standing offset) sit 0.95 m
+clear of the very lamp post each one is lighting — the same close stand-and-reach distance every other
+world's lamplighter already keeps — and nothing else. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all checks `ok`, 0 console warnings, world 2's own friend total rose from 190 to 191. No visual
+check was possible in this environment (no browser, no Playwright), so whether the row reads as a
+believable patrol beat and whether the jumpsuit colour clashes with anything up close is unverified —
+the usual caveat every round like this carries. All seven worlds now have a lamplighter. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
