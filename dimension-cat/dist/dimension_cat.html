@@ -35208,6 +35208,37 @@ function buildVictorian(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xc9e8ff,
       cries: ["Penny a pipe down the market, and this one's lasted me a fortnight.", "Mind your claws, puss — pop one too close and you'll smell of soap for a week.", "Governess says it's an idle habit. I say it's the only thing round here that's free."] })); }
 
+  // the clock tower plaza already has a landscape painter (round 1506) working the tower itself, but
+  // the market square's own crowd — stall keepers, newsboy, juggler, crumb-feeder, bootblack, fiddler —
+  // never had anyone drawing *them*. A caricature artist now sets up on the square's own quiet south
+  // edge, easel propped up, exaggerating whoever happens to be nearby. No new class or mesh: the exact
+  // same `Painter` controller and `makeEasel()` prop the clock-tower painter already uses, just a
+  // different wardrobe and a joke-shop line instead of a landscape one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 1200 simulated frames sampling
+  // every NPC's own position every 6th frame) swept a quarter-metre grid of the market square's own
+  // floor (radius <= 16.3 from its centre (0, -34), the same hand-built patch the fiddler and bootblack
+  // already stand in) against all 561 of this town's own physics boxes (knee-to-head band only) and
+  // every one of those position samples: (2.5, -49.5) came back clearest — 4.02 m clear of the nearest
+  // box and 4.29 m clear of the nearest wandering soul, 4.76 m from the nearest other interactable. The
+  // easel itself, offset 0.9 m toward the square at (2.36, -48.61), still clears 3.24 m of the nearest
+  // box and 3.48 m of the nearest soul. Ground is flat there (`ground0` = 0).
+  //
+  // Built dead last of this town's hand-built heart, right after the bubble-blower above and right
+  // before its own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the easel reads clearly on the square's own
+  // south edge is unverified — the usual caveat every round like this carries.
+  { const cax = 2.5, caz = -49.5, cary = atan2(0 - cax, -34 - caz);
+    const caricatureWard = makeWardrobe(r, { shirts: [0x5a4a2a], pants: [0x2a2420, 0x2a2a30] });
+    const caricaturist = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: caricatureWard }),
+      pants: 0x2a2420, hat: r.chance(0.4) ? 'flatcap' : null, hatColor: 0x3a3327, coat: true, buttons: null, scarf: 0x6a5a3a, glasses: r.chance(0.35) });
+    W.add(caricaturist.group);
+    game.npcs.push(new Painter(game, caricaturist, makeEasel(), { x: cax, z: caz, ry: cary,
+      cries: ["Give us your best scowl, puss — biggest ears I've drawn all week, I'd wager.", "Tuppence a face, and I always draw the nose twice its size.", "The bootblack won't sit for one. Doesn't trust what I'll do to his chin."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

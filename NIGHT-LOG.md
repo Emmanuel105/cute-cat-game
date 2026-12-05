@@ -43005,3 +43005,35 @@ No visual check was possible in this environment (no browser, no Playwright), so
 bubble stream reads clearly in the dappled forest light and whether this shirt colour suits a girl
 here is unverified — the usual caveat. `BubbleBlower` has now reached every one of the seven
 worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1602 — Victorian's market square gets its own caricature artist
+
+The clock tower plaza has had a landscape painter at an easel since round 1506, but the market
+square's own bustling crowd — stall keepers, newsboy, juggler, crumb-feeder, bootblack, fiddler —
+never had anyone drawing *them*. **A caricature artist now sets up on the square's own quiet south
+edge, easel propped up, ready to exaggerate whoever's nearby.** *"Give us your best scowl, puss —
+biggest ears I've drawn all week, I'd wager."* *"Tuppence a face, and I always draw the nose twice
+its size."* *"The bootblack won't sit for one. Doesn't trust what I'll do to his chin."* Saying
+hello to her (or him — the usual coin flip) makes them a friend too, same as every other Painter in
+the game.
+
+No new class or mesh: the exact same `Painter` controller and `makeEasel()` prop the clock-tower
+painter already uses, just a different wardrobe (shirt 0x5a4a2a, checked against every `shirts:`
+list this town already draws from — no clash) and a joke-shop line instead of a landscape one. A
+headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, then 1200 simulated frames sampling every
+NPC's own position every 6th frame) swept a quarter-metre grid of the market square's own floor
+(radius ≤ 16.3 from its centre (0, -34), the same hand-built patch the fiddler and bootblack already
+stand in) against all 561 of this town's own physics boxes and every one of those position samples:
+(2.5, -49.5) came back clearest — 4.02 m clear of the nearest box and 4.29 m clear of the nearest
+wandering soul, 4.76 m from the nearest other interactable. The easel itself, offset 0.9 m toward
+the square, still clears 3.24 m of the nearest box and 3.48 m of the nearest soul.
+
+Built dead last of this town's hand-built heart, right after the bubble-blower and right before its
+own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own
+shared `r()` sequence unconditionally. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, physics box count unchanged (345, a circle not a box), and
+Victorian's own friend total confirmed up by one (233 to meet). No visual check was possible in this
+environment (no browser, no Playwright), so whether the easel reads clearly on the square's own
+south edge is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
