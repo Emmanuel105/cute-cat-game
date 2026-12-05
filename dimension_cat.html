@@ -51537,6 +51537,43 @@ function buildForest(game, entry) {
     game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
       cries: ['Forty years at this and the squirrels still laugh.', 'Slow is the whole point, puss — try keeping still for once.', 'My own teacher said breathe like the trees do. Never did work out how to ask one.'] })); }
 
+  // `BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City, Sunny Shore,
+  // Victorian and Frosty Peak so far — a `grep -c "new BubbleBlower("` across every `src/*.js` file
+  // came back 6, none of them this wood. No new mesh, no held prop beyond the wand itself: the
+  // controller drives a fixed string of three soap bubbles off a pure function of `this.t`, the same
+  // deterministic-loop trick the tai chi elder above already uses. **A girl stands in a gap in the
+  // trees blowing soap bubbles from a clay pipe, each one swelling, drifting up through the dappled
+  // light and popping before the next starts.** *"Mum says the squirrels pop more of these than I
+  // ever will."* *"Mind your whiskers, puss — catch one wrong and you'll be picking soap out of your
+  // fur till moonrise."* *"Tried blowing one as big as a toadstool once. Got soap right up my nose
+  // instead."* Saying hello to her is the usual kind of friend too, this wood's own count rising by
+  // one. `BubbleBlower` has now reached all seven worlds.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, owl and every busker, the hacky-sacker, the bug-catcher, the rocking-horse
+  // toddler and the tai chi elder above had all settled) swept a 2 m grid of the forest floor
+  // (radius 8-54, short of the radius (54-58) where `forestRegion()`'s own procedural fill takes
+  // over, clear everywhere of `game.zones.blocked()`) against all 717 of this wood's own physics
+  // boxes (knee-to-head band only), all 180 circles and all 194 NPC positions, then refined on a
+  // half-metre grid: (19.5, 18) came back clearest — 5.59 m clear of the nearest box, circle or
+  // wandering soul, at radius 26.5 from the world's own origin, well clear of the frisbee game and
+  // every other hand-placed landmark above. Ground varies 2.2 cm across a 0.6 m square there — flat
+  // enough, no terrain work needed. Shirt colour 0x3a7ac9 checked against every `shirts:` list this
+  // wood already draws from, above — no clash.
+  //
+  // Built dead last of everything this wood adds, right after the tai chi elder above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bbx = 19.5, bbz = 18, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0x3a7ac9], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e, 0x2a2018] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: true, wardrobe: bubWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xd6f0d0,
+      cries: ['Mum says the squirrels pop more of these than I ever will.', "Mind your whiskers, puss — catch one wrong and you'll be picking soap out of your fur till moonrise.", 'Tried blowing one as big as a toadstool once. Got soap right up my nose instead.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

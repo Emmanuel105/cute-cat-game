@@ -42972,3 +42972,36 @@ possible in this environment (no browser, no Playwright), so whether the bubble 
 clearly against the snowfield and whether this shirt colour suits a boy here is unverified — the
 usual caveat. `BubbleBlower` has now reached six of seven worlds; only Whisper Woods is still open.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1601 — Whisper Woods gets its own bubble-blower, closing out the set
+
+`BubbleBlower` (55-npcs.js) had reached the Neighborhood, Candy Land, Robot City, Sunny Shore,
+Victorian and Frosty Peak so far — a `grep -c "new BubbleBlower("` across every `src/*.js` file
+came back 6, none of them this wood. **A girl now stands in a gap in the trees blowing soap
+bubbles from a clay pipe, each one swelling, drifting up through the dappled light and popping
+before the next starts.** *"Mum says the squirrels pop more of these than I ever will."* *"Mind
+your whiskers, puss — catch one wrong and you'll be picking soap out of your fur till moonrise."*
+*"Tried blowing one as big as a toadstool once. Got soap right up my nose instead."* Saying hello
+to her makes her the usual kind of friend too, this wood's own count rising by one.
+
+No new mesh or controller: the same wand-and-ring rig the other six worlds already use, driven off
+its own deterministic cycle, needing nothing but open flat ground to stand on. A headless probe
+(`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+deer, fox, hare, owl and every busker, the hacky-sacker, the bug-catcher, the rocking-horse toddler
+and the tai chi elder had all settled) swept a 2 m grid of the forest floor (radius 8-54, short of
+the radius (54-58) where `forestRegion()`'s own procedural fill takes over, clear everywhere of
+`game.zones.blocked()`) against all 717 of this wood's own physics boxes (knee-to-head band only),
+180 physics circles and all 194 NPC positions, then refined on a half-metre grid: (19.5, 18) came
+back clearest — 5.59 m clear of the nearest box, circle or wandering soul, at radius 26.5 from the
+world's own origin, well clear of the frisbee game and every other hand-placed landmark. Ground
+varies 2.2 cm across a 0.6 m square there, so no terrain work was needed. Shirt colour 0x3a7ac9
+checked against every `shirts:` list this wood already draws from — no clash.
+
+Built dead last of everything this wood adds, right after the tai chi elder and right before
+`spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's
+own shared `r()` sequence unconditionally. `node dimension-cat/test/run.mjs` ran clean: exit 0,
+every check `ok`, 0 console warnings, physics box count unchanged (345, a circle not a box).
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+bubble stream reads clearly in the dappled forest light and whether this shirt colour suits a girl
+here is unverified — the usual caveat. `BubbleBlower` has now reached every one of the seven
+worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
