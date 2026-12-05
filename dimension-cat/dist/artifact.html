@@ -34988,6 +34988,41 @@ function buildVictorian(game, entry) {
     const carouselLines = ['🎠 "Been turning on the green since before my grandfather\'s day. Nobody winds it that anyone\'s seen."', '🎠 "Six seats, and not one of them taken — yet."', '🎠 "They say the seaside has one just like it now. Copying us, I\'d wager."'];
     game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
 
+  // `TaiChi` (55-npcs.js, round 1589) has reached Whisper Woods, Sunny Shore and Robot City so far — a
+  // `grep -c "new TaiChi("` across every `src/*.js` file came back 3, none of them this town. No new
+  // mesh, no held prop: the controller drives the rig's own joints off a single 7.5-second sine cycle on
+  // `this.t`, the same deterministic-loop trick the carousel above and every weathervane already lean on
+  // elsewhere in this build, so it draws nothing extra from the shared `rnd()` sequence once built, and
+  // it needs nothing but open flat ground.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the bowling green's bowler, the rocking-horse toddler and the
+  // carousel above had all settled) swept a 2 m grid of the open ground inside this town's hand-built
+  // heart (radius 8-85, clear everywhere of `game.zones.blocked()`) against 575 physics boxes
+  // (knee-to-head band only), 200 physics circles and every finite NPC position already in the scene,
+  // then refined on a half-metre grid: (18, -72) came back clearest — 10.56 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 74.2 from the world's own origin, short of the radius (88)
+  // where `victorianRegion()`'s own procedural fill takes over. Ground is flat there (`ground0` = 0, no
+  // variation across a 0.6 m square), so no terrain work was needed. Shirt colour 0x4a3a52 (a dusty plum
+  // robe, a mourning-adjacent shade that reads as period dress without repeating any `shirts:` list this
+  // town already draws from above) checked against every one of them — no exact clash.
+  //
+  // Built dead last of this town's hand-built heart, right after the carousel above and right before its
+  // own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+  // random pick already placed above it. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the arm sweep reads clearly here and whether the robe suits an elder in
+  // this town is unverified — the usual caveat every round like this carries. `TaiChi` has now reached
+  // four of seven worlds; Neighborhood, Candy Land and Frosty Peak are still open.
+  { const tcx = 18, tcz = -72, tcry = atan2(-tcx, -tcz);
+    const tcWard = makeWardrobe(r, { shirts: [0x4a3a52], pants: [0x2a2420], shoes: [0x2a2018] });
+    const tcElder = makeHuman({ ...randomPerson(r, { child: false, female: false, elder: true, wardrobe: tcWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tcElder.group);
+    game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
+      cries: ["Forty years at this, and the fog's never once complained.", 'Gaslight\'s dim for it, puss, but the lungs don\'t mind.', 'My old teacher said breathe slow as the Thames. Colder than I\'d like, that advice.'] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

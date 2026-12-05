@@ -42698,3 +42698,33 @@ browser, no Playwright), so whether the arm sweep reads clearly against the fact
 the violet robe suits an elder in this city is unverified — the usual caveat. `TaiChi` has now reached
 three of seven worlds; the Neighborhood, Candy Land, Victorian and Frosty Peak are still open.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1593 — Victorian gets its own tai chi elder
+
+`TaiChi` (55-npcs.js) had reached Whisper Woods, Sunny Shore and Robot City so far — a `grep -c "new
+TaiChi("` across every `src/*.js` file came back 3, none of them this town. The controller needs
+nothing but open flat ground (no held prop, no new mesh — it drives the rig's own joints off a single
+sine cycle), and the Victorian town's own hand-built heart has plenty of that away from the gaslit
+streets. **An old man now holds a quiet tai chi form alone on the green past the carousel, his weight
+rocking slowly from foot to foot as his arms sweep a wide, unhurried circle.** *"Forty years at this,
+and the fog's never once complained."* *"Gaslight's dim for it, puss, but the lungs don't mind."* *"My
+old teacher said breathe slow as the Thames. Colder than I'd like, that advice."*
+
+No new controller or mesh: the same `TaiChi` class the Woods, the Shore and the City already use, just
+a dusty plum robe (0x4a3a52, a mourning-adjacent shade checked against every `shirts:` list this town
+already draws from — no clash) and male this time for variety. A headless probe (`game.start('new')`,
+`game.load(3, 'from-hub')`, then 3600 simulated frames so every stroller, the lamplighter, the bobby,
+the bowling green's bowler, the rocking-horse toddler and the carousel had all settled) swept a 2 m grid
+of the open ground inside this town's hand-built heart (radius 8–85, clear everywhere of
+`game.zones.blocked()`) against 575 of this town's own physics boxes, 200 circles and every NPC
+position with a finite (x,z) at that moment, then refined on a half-metre grid: (18, -72) came back
+clearest — 10.56 m clear of the nearest box, circle or wandering soul, at radius 74.2, short of the
+radius (88) where `victorianRegion()`'s own procedural fill takes over. Ground is flat there
+(`ground0` = 0), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics
+box count unchanged at 345 (a circle, not a box), Victorian's own friend total up by one (230 to 231).
+No visual check was possible in this environment (no browser, no Playwright), so whether the arm sweep
+reads clearly on the green and whether the robe colour suits an elder in this town is unverified — the
+usual caveat. `TaiChi` has now reached four of seven worlds; the Neighborhood, Candy Land and Frosty
+Peak are still open. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
