@@ -43189,3 +43189,39 @@ possible in this environment (no browser, no Playwright), so whether the fire's 
 against this land's own candy-cane palette is unverified — the usual caveat. Robot City and
 Victorian still owe their own campfire. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1608 — Victorian gets its own backyard campfire
+
+`makeCampfire()` had reached five worlds by last round — Frosty Peak, Whisper Woods, Sunny Shore,
+the Neighborhood and, last round, Candy Land — leaving only Robot City and Victorian still owing
+one. Victorian got first pick: a bonfire on common land past the terraces' own back gardens is
+exactly as period a thing as the quoit beds or the maypole already standing in this town, no
+reskinning needed. **A small fire now crackles on the green past the terrace rows, and a girl takes
+its third log seat, holding a marshmallow out toward the flames on a bent length of wire.** *"Warmer
+out here than indoors, and nobody minds you singing."* *"Mind your whiskers, puss — that fire
+doesn't care whose tail it catches."* *"Tuppence says mine goes up before yours does."* Saying hello
+to her makes her the usual kind of friend too.
+
+No new prop or controller: `makeCampfire()` (62-props-nature.js) builds the fire, its light and its
+own three log-seat physics boxes end to end, exactly as it already does for the mountain, the wood,
+the coast, the street and Candy Land, and `MarshmallowToaster` (55-npcs.js) does the stick-and-
+melting-marshmallow animation end to end too. She sits on the fire's own third log at its fixed
+angle (a = 4.4, radius 1.7 from centre), the same spot every other world's toaster already uses, so
+no new physics box was needed for her either.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+terrace, the chimney sweep, the caricaturist and every other wandering soul had settled) swept a 1 m
+grid of this town's own hand-built heart (radius <= 78, short of the 88 where `victorianRegion()`'s
+own procedural fill takes over) against all 577 of this town's own physics boxes (knee-to-head band
+only), 203 physics circles and every sampled NPC position, then refined on a half-metre grid: (49,
+44.5) came back clearest — 9.9 m clear of the nearest box, circle or wandering soul alike, at radius
+66.2 from the world's own origin, well past the terraces' own back gardens and clear of every
+hand-placed zone. Ground is flat there (`ground0` = 0, this green being part of the same bare grass
+`flatPlane` the whole countryside already uses), so no terrain work was needed. Shirt colour
+0xb5733a — the same one every other world's toaster already wears — checked clean against every
+shirt colour already drawn in this town first. `node dimension-cat/test/run.mjs` ran clean: exit 0,
+all 277 checks `ok`, 0 console warnings. No visual check was possible in this environment (no
+browser, no Playwright), so whether the fire's glow reads right against this town's own gaslit night
+sky is unverified — the usual caveat. Robot City is now the only world still owing its own campfire.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

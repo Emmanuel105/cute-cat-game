@@ -24837,6 +24837,57 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Painter(game, caricaturist, makeEasel(), { x: cax, z: caz, ry: cary,
       cries: ["Give us your best scowl, puss — biggest ears I've drawn all week, I'd wager.", "Tuppence a face, and I always draw the nose twice its size.", "The bootblack won't sit for one. Doesn't trust what I'll do to his chin."] })); }
 
+  // `makeCampfire()` (62-props-nature.js) has reached five worlds by last round — Frosty Peak,
+  // Whisper Woods, Sunny Shore, the Neighborhood and, last round, Candy Land — and a `grep` for
+  // `makeCampfire(` across every world file still turned up nothing on this green at all. Robot
+  // City and Victorian are the only two worlds left owing one; Victorian got first pick, since an
+  // open fire on common land past the terraces' own back gardens needs no reskinning at all — a
+  // village-green bonfire is exactly as period a thing as the quoit beds or the maypole already
+  // standing in this town. **A small fire now crackles on the green past the terrace rows, and a
+  // girl takes its third log seat, holding a marshmallow out toward the flames on a bent length of
+  // wire.** *"Warmer out here than indoors, and nobody minds you singing."* *"Mind your whiskers,
+  // puss — that fire doesn't care whose tail it catches."* *"Tuppence says mine goes up before
+  // yours does."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three
+  // log-seat physics boxes end to end, exactly as it already does for the mountain, the wood, the
+  // coast, the street and Candy Land, and `MarshmallowToaster` (55-npcs.js) does the stick-and-
+  // melting-marshmallow animation end to end too. She sits on the fire's own third log at its fixed
+  // angle (a = 4.4, radius 1.7 from centre, the same angle every other world's own toaster already
+  // uses since `makeCampfire()`'s own log angles never change), reusing that log's own physics box
+  // rather than needing a new one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // terrace, the chimney sweep, the caricaturist above and every other wandering soul had settled)
+  // swept a 1 m grid of this town's own hand-built heart (radius <= 78, short of the 88 where
+  // `victorianRegion()`'s own procedural fill takes over) against all 577 of this town's own physics
+  // boxes (knee-to-head band only), 203 physics circles and every sampled NPC position, then refined
+  // on a half-metre grid: (49, 44.5) came back clearest — 9.9 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 66.2 from the world's own origin, well past the terraces' own
+  // back gardens and clear of every hand-placed zone rectangle. Ground is flat there (`ground0` = 0,
+  // this green being part of the same bare grass `flatPlane` the whole countryside already uses), so
+  // no terrain work was needed. Shirt colour 0xb5733a — the same one every other world's own toaster
+  // already wears — checked clean against every `shirts:` list already drawn in this town above
+  // first.
+  //
+  // Built dead last of this town's own hand-built heart, right after the caricaturist above and
+  // right before its own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the fire's glow reads right against
+  // this town's own gaslit night sky is unverified — the usual caveat. Robot City still owes its own
+  // campfire.
+  { const bfx = 49, bfz = 44.5;
+    const backfire = makeCampfire(game, bfx, bfz); U.push(backfire.userData.update);
+    const a = 4.4, blx = bfx + cos(a) * 1.7, blz = bfz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x2a2420, 0x3a3327] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: toastWard }),
+      hat: null, scarf: 0x6a5a3a, jacket: false, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
+      cries: ["Warmer out here than indoors, and nobody minds you singing.", "Mind your whiskers, puss — that fire doesn't care whose tail it catches.", "Tuppence says mine goes up before yours does."] })); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
