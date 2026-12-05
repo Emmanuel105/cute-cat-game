@@ -18146,6 +18146,44 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
       cries: ["Forty years of this and the foreman still asks if I'm stretching.", 'Robots never slow down, puss. Someone round here has to.', 'My old teacher said breathe like the hydraulics do. Steadier, if anything.'] })); }
 
+  // `BubbleBlower` (55-npcs.js) had reached the Neighborhood, Sunny Shore and Candy Land so far — a
+  // `grep -c "new BubbleBlower("` across every `src/*.js` file came back 3, none of them this city.
+  // No new mesh or controller: the same wand-and-ring rig those three worlds already use, driven off
+  // its own deterministic cycle, needing nothing but open flat ground to stand on — exactly what the
+  // factory floor already is. **A kid stands out on the open factory floor blowing a steady stream of
+  // soap bubbles from a wand, each one swelling, drifting and popping before the next starts.** *"Soap
+  // works the same on a robot's hands as it does on anyone's, turns out."* *"Careful, puss — pop one
+  // near the sentry and it logs it as an anomaly."* *"Dad says the compressor room makes the biggest
+  // ones, if you catch the vent right."*
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated
+  // frames so every wandering and patrolling robot pack, the sentry, RoboDog, the tech above and every
+  // other vignette already in this city had all settled) swept a 2 m grid of the open factory floor
+  // (radius 15-85, clear everywhere of `game.zones.blocked()`) against all 1223 of this city's own
+  // physics boxes (knee-to-head band only), all 188 physics circles and all 177 NPC positions already
+  // in the scene, then refined on a half-metre grid: (24, 15) came back clearest among the round spots
+  // — 8.45 m clear of the nearest box, circle or wandering soul, at radius 28.3 from the world's own
+  // origin, well inside the skyline ring and clear of every hand-placed tower, the sentry's own patrol
+  // rectangle and the security-camera tower above. Ground is flat there (`ground0` = 0, unchanged
+  // across a 0.6 m square), so no terrain work was needed. Ring colour 0x3affea and shirt 0xff3ad9 (a
+  // neon teal-and-magenta pair matching this city's own cyan-glow palette) checked against every
+  // `shirt(s):`/`ringColor:` value already drawn in this city above — no clash.
+  //
+  // Built dead last of everything this city adds, right after the tai chi elder above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the bubble stream reads
+  // clearly against the factory floor and whether this pairing suits the city's own palette is
+  // unverified — the usual caveat every round like this carries.
+  { const bbx = 24, bbz = 15, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0xff3ad9], pants: [0x2a2a30, 0x3a3a3a] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bubWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0x3affea,
+      cries: ["Soap works the same on a robot's hands as it does on anyone's, turns out.", 'Careful, puss — pop one near the sentry and it logs it as an anomaly.', "Dad says the compressor room makes the biggest ones, if you catch the vent right."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

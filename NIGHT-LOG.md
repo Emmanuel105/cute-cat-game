@@ -42794,3 +42794,38 @@ No visual check was possible in this environment (no browser, no Playwright), so
 reads clearly against the snow and whether the robe colour suits this mountain's own palette is
 unverified — the usual caveat. `TaiChi` has now reached five of seven worlds; the Neighborhood and
 Candy Land are still open. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1596 — Robot City gets its own bubble blower
+
+`BubbleBlower` (55-npcs.js) had reached the Neighborhood, Sunny Shore and Candy Land so far — a
+`grep -c "new BubbleBlower("` across every `src/*.js` file came back 3, none of them this city.
+The controller needs nothing but open flat ground (no held prop beyond its own wand, no new mesh —
+it drives three small spheres through a fixed cycle off the rig's own hand), and the factory floor
+is plenty of that once you steer clear of the skyline towers and the patrolling robots. **A kid
+stands out on the open factory floor blowing a steady stream of soap bubbles from a wand, each one
+swelling, drifting and popping before the next starts.** *"Soap works the same on a robot's hands
+as it does on anyone's, turns out."* *"Careful, puss — pop one near the sentry and it logs it as
+an anomaly."* *"Dad says the compressor room makes the biggest ones, if you catch the vent
+right."*
+
+No new mesh or controller: the same wand-and-ring rig the other three worlds already use, just a
+neon teal ring (0x3affea) and a magenta shirt (0xff3ad9) checked against every shirt/ring colour
+already drawn in this city — no clash. A headless probe (`game.start('new')`, `game.load(2,
+'from-hub')` directly, then 3600 simulated frames so every wandering and patrolling robot pack, the
+sentry, RoboDog and every vignette already built in this city had all settled) swept a 2 m grid of
+the open factory floor (radius 15-85, clear everywhere of `game.zones.blocked()`) against all 1223
+of this city's own physics boxes, 188 circles and all 177 NPC positions, then refined on a
+half-metre grid: (24, 15) came back clearest — 8.45 m clear of the nearest box, circle or wandering
+soul, at radius 28.3 from the world's own origin, well inside the skyline ring and clear of every
+hand-placed tower and the sentry's own patrol rectangle. Ground is flat there (`ground0` = 0,
+unchanged across a 0.6 m square), so no terrain work was needed.
+
+Built dead last of everything this city adds, right after the tai chi elder, for the usual reason:
+`makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence unconditionally.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, physics
+box count unchanged at 345 (a circle, not a box), Robot City's own friend total up by one (192 to
+193). No visual check was possible in this environment (no browser, no Playwright), so whether the
+bubble stream reads clearly against the factory floor and whether this neon pairing suits the
+city's own palette is unverified — the usual caveat. `BubbleBlower` has now reached four of seven
+worlds; Victorian, Frosty Peak and Whisper Woods are still open. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
