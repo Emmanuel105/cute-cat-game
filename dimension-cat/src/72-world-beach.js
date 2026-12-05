@@ -5178,6 +5178,41 @@ function buildBeach(game, entry) {
     game.npcs.push(new BugCatcher(game, bugKid, { x: bcx, z: bcz, ry: bcry, color: 0x7ec8e3,
       cries: ["Nearly had one — they're faster than they look.", 'Mind your tail, puss — the gulls are quick enough without you startling them too.', 'Dad says leave the gulls be. Dad also steals my chips, so.'] })); }
 
+  // nothing on this coast has ever actually blown a bubble, for all its soap — the leak tester's own
+  // gauge up in Robot City and Frosty Peak's frost gauge both pop a static test bubble, but no wand, no
+  // drift, no float. A kid now stands further up the dune, holding a wand up by her own face; a little
+  // string of three soap bubbles drifts out of the loop one after another, swelling as they rise and
+  // popping away to nothing just as the next one starts. `BubbleBlower` (new, 55-npcs.js, right after
+  // `YoYoer`): the wand (a stick and a ring, `G.torus`) sits in one hand same as the yoyo string does,
+  // and every bubble's own size and drift is a pure function of `this.t` plus its own fixed phase
+  // offset — no extra draw off the shared `rnd()` sequence once built, same deterministic-loop trick
+  // the yoyo's own climb-hover-drop cycle already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every crab,
+  // gull, turtle, sunbather, dolphin, dog, both race pairs, the bonfire's own toaster and the gull-chaser
+  // above had all settled) swept a 1 m grid of the dry dune sand (x -14..14, z 10..50, clear everywhere
+  // of `game.zones.blocked()`, radius capped at 52 to stay short of the 58 where `beachRegion()`'s own
+  // fill takes over) against all 142 of this coast's own physics boxes (knee-to-head band only), all 183
+  // physics circles and all 181 NPC positions already in the scene: (-12, 43) came back clearest — 4.43 m
+  // clear of the nearest box, circle or wandering soul alike, at radius 44.6 from the world's own origin,
+  // well clear of the bonfire and the gull-chaser above. Ground is gently uneven there (`ground0` =
+  // 0.38, varying under 3 cm across a 0.6 m square), flat enough that the rig needed no terrain work
+  // beyond its own `ground0()` call. Shirt colour 0xffcc66 checked against every shirt colour already
+  // drawn on this coast above first — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the gull-chaser above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bbx = -12, bbz = 43, bbry = atan2(-bbx, -bbz);
+    const bubWard = makeWardrobe(r, { shirts: [0xffcc66], pants: [0x2a2a30, 0x3a3a3a] });
+    const bubKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: bubWard }),
+      hat: null, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(bubKid.group);
+    game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0x7ec8e3,
+      cries: ["One good puff and there's a dozen at once — Nan showed me the trick.", 'Careful, puss — pop one on your nose and you sneeze soap for an hour.', "Reckon I'd blow one bigger than my own head if the wind ever died down."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

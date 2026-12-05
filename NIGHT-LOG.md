@@ -42534,3 +42534,35 @@ check was possible in this environment (no browser, no Playwright), so whether t
 believable patrol beat and whether the jumpsuit colour clashes with anything up close is unverified —
 the usual caveat every round like this carries. All seven worlds now have a lamplighter. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1588 — Sunny Shore gets a bubble blower
+
+A fresh `grep` for "bubble", "wand" and "soap" across every source file turned up plenty of soap —
+Robot City's own leak tester and Frosty Peak's frost gauge both pop a single static test bubble — but
+nowhere in the whole game had anyone actually blown one that floats. **A kid now stands further up the
+dune on Sunny Shore, holding a wand up by her own face; a little string of three soap bubbles drifts
+out of the loop one after another, swelling as they rise and popping away to nothing just as the next
+one starts.** *"One good puff and there's a dozen at once — Nan showed me the trick."* *"Careful, puss
+— pop one on your nose and you sneeze soap for an hour."* *"Reckon I'd blow one bigger than my own head
+if the wind ever died down."*
+
+New controller, `BubbleBlower` (55-npcs.js, right after `YoYoer`): the wand (a stick plus a `G.torus`
+ring) sits in one hand exactly the way the yoyo's own string does, and each bubble's size and drift is
+a pure function of `this.t` plus a fixed per-bubble phase offset — no extra draw off the shared `rnd()`
+sequence once the rig is built, the same deterministic-loop trick the yoyo's climb-hover-drop cycle
+already relies on. A headless probe (the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, then 3600 simulated frames so every crab, gull,
+turtle, sunbather, dog and the bonfire's own toaster and gull-chaser had all settled) swept a 1 m grid
+of the dry dune sand (x -14..14, z 10..50, capped at radius 52 to stay short of the 58 where
+`beachRegion()`'s own procedural fill takes over) against all 142 of this coast's own physics boxes,
+183 physics circles and 181 NPC positions: (-12, 43) came back clearest — 4.43 m clear of the nearest
+box, circle or wandering soul, at radius 44.6, well off the bonfire and the gull-chaser. Ground is
+gently uneven there (`ground0` = 0.38, under 3 cm of slope across a 0.6 m square), flat enough to need
+no terrain work. `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console
+warnings, physics box count unchanged (345, a circle not a box), Sunny Shore's own friend total rising
+from 199 to 200 (confirmed directly from `game.friendTotal` after a headless `load`). No visual check
+was possible in this environment (no browser, no Playwright), so whether the bubbles read clearly
+against the sand and sky, and whether the wand sits convincingly near her face with the arm raised
+this high, is unverified — the usual caveat every round like this carries, more than usually so for a
+brand-new held prop rather than a reused one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

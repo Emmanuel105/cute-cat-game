@@ -1253,6 +1253,40 @@ class YoYoer {
   }
 }
 
+// ---------------------------------------------------------------- bubble blower: a wand (a short stick and a ring) held up near the mouth in one hand; a steady little
+// stream of soap bubbles drifts up and away from the ring, swelling as they rise, then pops away to nothing right as the next one starts
+class BubbleBlower {
+  constructor(game, rig, { x, z, ry = 0, ringColor = 0x7ec8e3, cries = null, cryIcon = '🫧' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.wand = group(0, 0, 0, hand);
+    mesh(G.cyl(0.006, 0.006, 0.16, 6), mat(0xcf8a4a, { roughness: 0.6 }), { y: -0.08, parent: this.wand });            // the handle
+    mesh(G.torus(0.05, 0.006, 6, 16), mat(ringColor, { metalness: 0.3, roughness: 0.3 }), { y: -0.16, parent: this.wand });   // the loop, hole facing forward
+    const bubbleM = mat(0xeaf6ff, { pbr: true, metalness: 0.15, roughness: 0.05, transparent: true, opacity: 0.32 });
+    this.cyc = 2.6; this.n = 3;
+    this.bubbles = [0, 1, 2].map((i) => ({ m: mesh(G.sphere(0.07, 10, 8), bubbleM, { y: -0.16, shadow: 'none', parent: this.wand }), phase: i * this.cyc / this.n, size: 1 - i * 0.12 }));
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.0, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.25, 9, dt); }
+    for (const b of this.bubbles) {
+      const life = ((this.t + b.phase) % this.cyc) / this.cyc;
+      let s; if (life < 0.15) s = life / 0.15; else if (life > 0.85) s = max(0, (1 - life) / 0.15); else s = 1;
+      s = s * s * (3 - 2 * s) * b.size;
+      b.m.scale.setScalar(s);
+      b.m.position.set(sin(life * TAU + b.phase) * 0.05 * life, -0.16 + life * 0.5, life * 0.35);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- fiddler: a tiny violin tucked against the shoulder, one hand pinned to its neck, the other sawing a bow back and forth across the strings
 class Fiddler {
   constructor(game, rig, { x, z, ry = 0, color = 0x6a4120, cries = null, cryIcon = '🎻' }) {
