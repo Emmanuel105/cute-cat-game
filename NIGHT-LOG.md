@@ -43090,3 +43090,29 @@ procedural fill takes over. `node dimension-cat/test/run.mjs` ran clean: exit 0,
 the only world left without a carousel. No visual check was possible in this environment (no
 browser, no Playwright), so whether the stripes read against the factory floor is unverified — the
 usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1605 — Frosty Peak gets its own carousel, closing out the set
+
+`makeCarousel()` (round 494) had reached every other world — Candy Land, Robot City, Victorian,
+Sunny Shore and Whisper Woods — leaving Frosty Peak the only mountain without a ride. **A small
+carousel now turns on a quiet, flat stretch of the open snowfield, its candy-striped canopy iced
+over at the seams and its six empty seats dusted white between turns.** *"Painted red and white to
+match the rescue sled, though nobody remembers which came first."* *"Six seats, swept clear every
+morning, and still nobody's ever sat in one."* *"Spins fine in the cold — the only thing up here
+that doesn't seize up."*
+
+No new mesh or controller — the same prop and spin trick every carousel before it used, needing no
+draw off this mountain's own seeded RNG. Unlike a couple of the flat-floor worlds, Frosty Peak's
+ground rolls underfoot, so this one went in with `placeT`/`boxT` instead of a bare `position.set`,
+so it actually sits on the terrain rather than floating over it. A headless probe (`game.load(5,
+'from-hub')`, 3600 simulated frames to let every reindeer, hare, fox, penguin, busker, carver, the
+tai chi elder and the bubble-blower settle, then a grid sweep against all 422 of this mountain's own
+physics boxes, 189 circles and 177 NPC positions) checked clearance and slope together rather than
+clearance alone, since a couple of the roomiest open patches turned out to sit on a noticeable
+tilt. (-46.5, -18) won out — 4.97 m clear of the nearest obstacle at radius 49.9, with ground
+varying only 0.12 m across its own 4 m footprint, well short of the radius (58) where the
+procedural fill takes over. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings. Every world now has a carousel. No visual check was possible in this
+environment (no browser, no Playwright), so whether the stripes read against the snow is
+unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

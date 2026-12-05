@@ -45885,6 +45885,43 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xd9f0ff,
       cries: ["Too cold for soap, Gran says — but it's the only kind that doesn't pop before it's halfway up.", "Mind your whiskers, puss — catch one wrong and you'll find out they don't always pop, they just go hard.", "Dad reckons one'll freeze solid right on the ring one day. Hasn't happened yet."] })); }
 
+  // `makeCarousel()` (60-props.js, round 494) had reached every world but this one — a
+  // `grep -c "makeCarousel()" src/70-worlds.js src/72-world-beach.js src/74-world-forest.js` came
+  // back 6 (Candy Land, Robot City and Victorian in 70-worlds.js, Sunny Shore, Whisper Woods), with
+  // Frosty Peak the only mountain never to get a ride. **A small carousel now turns on a quiet,
+  // flat stretch of the open snowfield, its candy-striped canopy iced over at the seams and its six
+  // empty seats dusted white between turns.** *"Painted red and white to match the rescue sled,
+  // though nobody remembers which came first."* *"Six seats, swept clear every morning, and still
+  // nobody's ever sat in one."* *"Spins fine in the cold — the only thing up here that doesn't
+  // seize up."*
+  //
+  // No new mesh or controller: `makeCarousel()` is reused exactly as every world before it built it,
+  // `carousel.pivot` spun by a `U.push` off the world clock `t` alone, the same trick the weather
+  // vanes and windmills already use, so it draws nothing from this mountain's own seeded `r` or the
+  // shared `rnd()` sequence and costs no later colour pick anywhere else in this build. Placed with
+  // `placeT`/`boxT`, like every other prop on this mountain's own rolling floor, so it sits on the
+  // terrain instead of floating or sinking into it.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // reindeer, hare, arctic fox, penguin, every busker, the carver, the squeezebox player, the
+  // climbing guide, the tai chi elder and the bubble-blower above had all settled) swept a 2 m grid
+  // of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 422 of this
+  // mountain's own physics boxes (knee-to-head band only), 189 physics circles and all 177 NPC
+  // positions, then refined on a half-metre grid: (-46.5, -18) came back clearest among the flat
+  // spots — 4.97 m clear of the nearest box, circle or wandering soul, at radius 49.9 from the
+  // world's own origin, well short of the ceiling. Ground there varies only 0.12 m across a 4 m
+  // square (`ground0` 0.22 at centre) — flatter than several other spots with slightly higher raw
+  // clearance but a steeper tilt, so this one was picked over them.
+  { const crx = -46.5, crz = -18;
+    const carousel = makeCarousel();
+    placeT(game, U, carousel.group, crx, crz, 0);
+    U.push((dt, t) => { carousel.pivot.rotation.y = t * 0.45; });
+    boxT(game, crx, crz, 4.0, 1.0, 4.0);
+    const carouselLines = ['🎠 "Painted red and white to match the rescue sled, though nobody remembers which came first."', '🎠 "Six seats, swept clear every morning, and still nobody\'s ever sat in one."', '🎠 "Spins fine in the cold — the only thing up here that doesn\'t seize up."'];
+    game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
