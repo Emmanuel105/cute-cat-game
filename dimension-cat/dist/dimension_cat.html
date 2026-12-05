@@ -17529,6 +17529,53 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new TaiChi(game, tcElder, { x: tcx, z: tcz, ry: tcry,
       cries: ["Every street needs one of these, puss. Doesn't matter which one.", 'My knees crack like gravel these days, but the form doesn\'t care.', "Rush this and you've missed the point of it entirely."] })); }
 
+  // `makeCampfire()` (62-props-nature.js) has so far only lit the three nature worlds — Frosty
+  // Peak's village fire, Whisper Woods' fire by the fairy ring and Sunny Shore's own dune bonfire —
+  // and a `grep` for `makeCampfire(` across every world file turned up nothing on this street at
+  // all. Nothing about the prop needs sand or snow or forest floor, just open flat ground, and a
+  // backyard fire pit after dark is exactly as ordinary a suburban thing as a bonfire on the beach.
+  // **A small fire now crackles in the open field behind one of the street's own houses, and a boy
+  // takes its third log seat, turning a marshmallow slowly browner on a stick held out toward the
+  // flames.** *"Careful, this one's about to catch."* *"Best seat on the whole street, right here."*
+  // *"Golden brown, not black — that's the trick."* Saying hello to him makes him the usual kind of
+  // friend too.
+  //
+  // No new prop or controller: `makeCampfire()` builds the fire, its light and its own three
+  // log-seat physics boxes end to end, exactly as it already does for the mountain, the wood and the
+  // coast, and `MarshmallowToaster` (55-npcs.js) already does the stick-and-melting-marshmallow
+  // animation end to end, exactly as it already does there. He sits on that same third log's own
+  // fixed angle (a = 4.4, radius 1.7 from the fire's own centre, the same angle every other world's
+  // own toaster already uses since `makeCampfire()`'s own log angles never change), reusing that
+  // log's own physics box rather than needing a new one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 simulated frames so every neighbour, cyclist, postie, the tai chi
+  // elder above and everything else this street builds had all settled) swept this street's own
+  // sixteen house lots for the backyard behind each one (the side opposite its own front path, which
+  // `Z.add()` already keeps clear) against all 345 of this street's own physics boxes, 174 circles
+  // and all 156 NPC positions already in the scene: the lot at (18, 0) came back clearest — (21.5,
+  // -12) sits 6.75 m clear of the nearest box, circle or wandering soul alike, at radius 24.6 from
+  // the world's own origin, comfortably inside `P.setLimit(95)` and clear of every other hand-placed
+  // landmark on the street. Ground is flat there (`ground0` = 0 across the whole footprint, this
+  // street being a bare `flatPlane` rather than terrain), so neither the fire's own stone ring nor
+  // the toaster's own seated rig needed any terrain work. Shirt colour 0xb5733a — the same one every
+  // other world's own toaster already wears — checked against every shirt colour already drawn on
+  // this street above first; no clash.
+  //
+  // Built dead last of everything this street adds, right after the tai chi elder above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const bfx = 21.5, bfz = -12;
+    const backfire = makeCampfire(game, bfx, bfz); U.push(backfire.userData.update);
+    const a = 4.4, blx = bfx + cos(a) * 1.7, blz = bfz + sin(a) * 1.7;
+    const toastWard = makeWardrobe(r, { shirts: [0xb5733a], pants: [0x2a2a30, 0x3a3327] });
+    const toaster = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: toastWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(toaster.group);
+    game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
+      cries: ["Careful, this one's about to catch.", 'Best seat on the whole street, right here.', "Golden brown, not black — that's the trick."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

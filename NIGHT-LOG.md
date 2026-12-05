@@ -43116,3 +43116,38 @@ procedural fill takes over. `node dimension-cat/test/run.mjs` ran clean: exit 0,
 environment (no browser, no Playwright), so whether the stripes read against the snow is
 unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1606 — the Neighborhood gets its own backyard fire pit
+
+`makeCampfire()` (62-props-nature.js) had so far only lit the three nature worlds — Frosty Peak's
+village fire, Whisper Woods' fire by the fairy ring and Sunny Shore's own dune bonfire — a `grep`
+for `makeCampfire(` across every world file turned up nothing on the Neighborhood's own street at
+all. Nothing about the prop needs sand or snow or forest floor, just open flat ground, and a
+backyard fire pit after dark is exactly as ordinary a suburban thing as a bonfire on the beach.
+**A small fire now crackles in the open field behind one of the street's own houses, and a boy
+takes its third log seat, turning a marshmallow slowly browner on a stick held out toward the
+flames.** *"Careful, this one's about to catch."* *"Best seat on the whole street, right here."*
+*"Golden brown, not black — that's the trick."* Saying hello to him makes him the usual kind of
+friend too, the street's own count rising by one (183 to meet).
+
+No new prop or controller: `makeCampfire()` builds the fire, its light and its own three log-seat
+physics boxes end to end, same as it already does for the mountain, the wood and the coast, and
+`MarshmallowToaster` (55-npcs.js) already does the stick-and-melting-marshmallow animation end to
+end, same as it already does there. He sits on that same third log's own fixed angle (a = 4.4,
+radius 1.7 from the fire's own centre) every other world's own toaster already uses. A headless
+probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600 simulated
+frames so every neighbour, cyclist, postie and the street's own tai chi elder had all settled)
+swept the backyard behind each of the street's sixteen house lots — the side opposite each one's
+own front path, which `Z.add()` already keeps clear — against all 345 of this street's own physics
+boxes, 174 circles and all 156 NPC positions already in the scene: the lot at (18, 0) came back
+clearest, (21.5, -12) sitting 6.75 m clear of the nearest box, circle or wandering soul alike, at
+radius 24.6 from the world's own origin, comfortably inside `P.setLimit(95)` and clear of every
+other hand-placed landmark on the street. Ground is flat there (`ground0` = 0, this street being a
+bare `flatPlane` rather than terrain), so no terrain work was needed. Shirt colour 0xb5733a — the
+same one every other world's own toaster already wears — checked clean against every shirt colour
+already drawn on this street first. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, physics box count up by 4 (345 → 349, the fire's own stone ring
+and its three log seats). No visual check was possible in this environment (no browser, no
+Playwright), so whether the fire's glow reads right against the street's own daylight-to-night
+cycle is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
