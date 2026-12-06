@@ -18905,6 +18905,57 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new TightropeWalker(game, testBot, { points: [[rtx, rtAz + 2], [rtx, rtBz - 2]], ropeH: rtH, cryIcon: '⚖️',
       cries: ['Balance subroutine: engaged.', 'Gyroscope calibration, pass forty-one.', 'Diagnostic: still not falling.'] })); }
 
+  // Every stargazer in the game so far has been an old-fashioned human bent to the same
+  // old-fashioned telescope — the Neighborhood's own (round 1446) and Victorian's own (round 1627)
+  // both reuse `makeTelescope()` (60-props.js), and `grep -c "makeTelescope(" src/*.js` still comes
+  // back 2. Robot City is the one world where radar dishes, security cameras and satellite feeds
+  // already do the sky-watching for everyone else, so an engineer who still bothers with an actual
+  // eyepiece reads as a deliberate holdout rather than a third plain repeat. **A tripod telescope
+  // now stands on the open concrete north-west of downtown, an engineer bent to the eyepiece.**
+  // *"The radar can log a satellite's orbit to the metre. It can't tell you it's actually quite
+  // pretty tonight."* *"Half this city doesn't know real stars are still up there under all that
+  // neon glow — I like to keep checking."* *"No scope has topped eyepiece and glass yet, whatever
+  // the sensor boys say."* Saying hello to the engineer makes them the usual kind of friend too,
+  // Robot City's own count rising by one.
+  //
+  // No new mesh and no new controller: `makeTelescope()`, the exact same tripod the Neighborhood's
+  // and Victorian's own stargazers already use, static geometry with no `userData.update` so
+  // `bakeDeep()` folds it into one draw call same as there. The engineer is the usual
+  // `makeHuman()`/`randomPerson()` rig and a `Wanderer` (55-npcs.js), which calls `greetable()`
+  // itself, so no extra wiring was needed; the same frozen `blinkT0`/`idleT0`/`sway0` plus
+  // `idle: [1e9, 1e9]` trick both earlier stargazers use keeps this one statue-still at the
+  // eyepiece too. This city's own sky never advances `game.dayPhase` (only the Neighborhood's own
+  // `makeDayNight(..., cycle=true)` call does), so the lines are fixed rather than branching on
+  // time of day — the same call Victorian's own version made.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, then 3600 simulated frames so every
+  // robot, human and wandering soul in this city had settled) swept a 2 m grid out to radius 88
+  // (short of the radius (98) where `robotRegion()`'s own procedural fill takes over), rejecting
+  // anywhere `game.zones.blocked()` claims, against all 1231 of this city's own physics boxes
+  // (knee-to-head band only) and all 182 NPC positions already in the scene: (-18, -28) came back
+  // clearest in the inner ring, 7.65 m clear of the nearest physics box and 7.38 m clear of the
+  // nearest wandering soul, well off the east-yard towers' own footprints and the test-cable
+  // robot's own leash above. The engineer stands 1 m south of it at (-18, -29), facing north at the
+  // eyepiece. Ground is flat there (`ground0` = 0, this city's whole floor being one `flatPlane`),
+  // so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the test-cable robot above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off the *shared* `rnd()` sequence unconditionally, and dropping a fresh rig in any earlier
+  // would shift every timing-sensitive pick made above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the telescope reads clearly against this
+  // city's own neon floor is unverified — the usual caveat.
+  { const tx = -18, tz = -28, sgx = -18, sgz = -29;
+    const telescope = makeTelescope(); telescope.position.set(tx, 0, tz); W.add(telescope);
+    P.addBox(tx, 0.65, tz, 0.7, 1.3, 0.7, { cam: false });
+    const scopeLines = ['🔭 "The radar can log a satellite\'s orbit to the metre. It can\'t tell you it\'s actually quite pretty tonight."', '🌌 "Half this city doesn\'t know real stars are still up there under all that neon glow — I like to keep checking."', '🔭 "No scope has topped eyepiece and glass yet, whatever the sensor boys say."'];
+    game.addInteractable({ obj: telescope, radius: 2.0, label: () => 'Look through the telescope', onUse: () => { SFX.click(); game.toast(rnd.pick(scopeLines), 3000); } });
+    const scopeWard = makeWardrobe(r, { shirts: [0x3a9acf] });
+    const engineer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: scopeWard }), blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(engineer.group);
+    game.npcs.push(new Wanderer(game, engineer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

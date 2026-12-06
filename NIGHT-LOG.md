@@ -43965,3 +43965,38 @@ every other world held steady. No visual check was possible in this environment 
 Playwright), so whether the telescope and its new company read clearly against this town's own gaslit
 sky is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1628 — Robot City gets its own stargazer and telescope, with a twist
+
+The Neighborhood (round 1446) and Victorian (round 1627) both have a stargazer bent over a brass
+tripod telescope — `grep -c "makeTelescope(" src/*.js` came back 2. Robot City is the one world
+that already has radar dishes, security cameras and satellite feeds doing the sky-watching for
+everyone else, which made it the natural next stop: an engineer who still bothers with an actual
+eyepiece reads as a deliberate holdout rather than a third plain repeat. **A tripod telescope now
+stands on the open concrete north-west of downtown, an engineer bent to the eyepiece.** *"The radar
+can log a satellite's orbit to the metre. It can't tell you it's actually quite pretty tonight."*
+*"Half this city doesn't know real stars are still up there under all that neon glow — I like to
+keep checking."* *"No scope has topped eyepiece and glass yet, whatever the sensor boys say."*
+Saying hello to the engineer makes them the usual kind of friend too, Robot City's own count rising
+by one.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) both earlier stargazers
+already use, and the engineer is an ordinary `makeHuman()`/`randomPerson()` rig on a frozen
+`Wanderer`, exactly like the other two. Robot City's own sky never advances `game.dayPhase` (only
+the Neighborhood's own day/night cycle does), so the three lines are fixed rather than branching on
+time of day, the same choice Victorian's own version made.
+
+A headless probe (the stub-three test harness driven by hand, `game.start('new')` then
+`game.load(2, 'from-prev')` then 3600 simulated frames so every robot, human and wandering soul had
+settled) swept a 2 m grid out to radius 88, short of where `robotRegion()`'s own procedural fill
+takes over, rejecting anywhere `game.zones.blocked()` claims: (-18, -28) came back clearest in the
+inner ring, 7.65 m clear of the nearest physics box and 7.38 m clear of the nearest wandering soul,
+well off the east-yard towers and the test-cable robot's own leash. The engineer stands 1 m south
+of it, facing north at the eyepiece.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the
+engineer confirmed in the scene graph and greetable, and Robot City's own count of people to meet
+rose from 197 to 198 with every other world held steady. No visual check was possible here (no
+browser, no Playwright), so whether the telescope reads clearly against this city's own neon floor
+is unverified, same caveat as every round like this. `makeTelescope()` has now reached three of
+seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
