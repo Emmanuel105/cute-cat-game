@@ -40995,6 +40995,61 @@ function buildBeach(game, entry) {
     game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
       cries: ["Roll up, roll up — the one show the tide's never once interrupted!", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
 
+  // Whisper Woods, the Neighborhood, Candy Land, Robot City and Victorian all have a plate-spinner
+  // now — a `grep -c "new Charger("` paired with a wobble/spin keyword sweep still turns up only
+  // those five, leaving this shore and Frosty Peak without. Nothing about the act needs anything but
+  // a standing figure with a free hand, and the dune grass west of the beach huts has open sand to
+  // spare. **A performer now stands in the dune grass, a thin stick balanced on one palm, a painted
+  // china plate spinning fast on its tip and wobbling in a slow circle that never once settles or
+  // drops.** *"Lose the spin and it's down before you can catch it — ask me how I know."* *"Mind
+  // your claws, puss — swat that stick and we're both picking up the pieces."* *"Been at it since the
+  // tide was still out. Arm's numb, plate's still turning."* Saying hello to him is the usual kind of
+  // friend too, this shore's own count rising by one.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle
+  // breathing, head-tracking, the greet circle, the occasional line — and the stick-and-plate rig is
+  // the identical held prop copied wholesale from the other five worlds' own version onto
+  // `hands[1]`, the same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the stick's own lean,
+  // `t*9` for the plate's fast spin), run off the world clock alone so it draws nothing from this
+  // shore's own shared `r()` sequence once placed. `Charger` registers a dynamic physics circle, not
+  // a static box, so this shore's own box count holds exactly where it was.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, sunbather, the lighthouse keeper, the pier's own angler and watcher, the painter, the
+  // chip-fryer and every dune palm had all settled) swept a 2 m grid of the dune field (radius 8-55,
+  // clear everywhere of `game.zones.blocked()`, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over) against all 257 of this shore's own physics boxes (knee-to-head band
+  // only), 186 physics circles and all 184 NPC positions already in the scene, then refined on a
+  // half-metre grid: (-43, 8) came back clearest — 5.8 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 43.7 from the world's own origin, well clear of the west dune
+  // palms at (-44, 2) and (-38, 12) and both Kneelers wandering the sand nearby. Ground rolls gently
+  // there (`ground0` = 0.71, under 2 cm of slope across a 0.6 m square), so no terrain work was
+  // needed. Shirt colour 0xd4873a checked clean against every shirt colour already drawn on this
+  // shore above first.
+  //
+  // Built dead last of everything this shore adds, right after the Punch and Judy booth above and
+  // right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this shore's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the
+  // plate's own spin reads clearly against this shore's own dune grass is unverified — the usual
+  // caveat every round like this carries. One world still owes its own plate-spinner: Frosty Peak.
+  { const spx = -43, spz = 8, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0xd4873a], pants: [0x2a2420, 0x3a3327] });
+    const performer = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(performer.group);
+    game.npcs.push(new Charger(game, performer, { x: spx, z: spz, ry: spry, cryIcon: '🍽️',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since the tide was still out. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, performer.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0xece3d4, { roughness: 0.3 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), mat(0x6a3a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

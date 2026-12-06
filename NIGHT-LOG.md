@@ -43418,3 +43418,43 @@ ground still 94% walkable. No visual check was possible in this environment (no 
 Playwright), so whether the plate's own spin reads clearly against this town's own gaslit sky is
 unverified — the usual caveat. Two worlds still owe their own plate-spinner: Sunny Shore and Frosty
 Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1614 — Sunny Shore gets its own plate-spinner
+
+Whisper Woods, the Neighborhood, Candy Land, Robot City and Victorian all have a plate-spinner now,
+and last round's own log named Sunny Shore and Frosty Peak as the two still without. This shore gets
+the next one: nothing about the act needs anything but a standing figure with a free hand, and the
+dune grass west of the beach huts has open sand to spare. **A performer now stands in the dune
+grass, a thin stick balanced on one palm, a painted china plate spinning fast on its tip and
+wobbling in a slow circle that never once settles or drops.** *"Lose the spin and it's down before
+you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick and we're both
+picking up the pieces."* *"Been at it since the tide was still out. Arm's numb, plate's still
+turning."* Saying hello to him is the usual kind of friend too, this shore's own count rising by one
+(to 203).
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end, and the
+stick-and-plate rig is the identical held prop copied wholesale from the other five worlds' own
+version — same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the stick's own lean, `t*9` for
+the plate's fast spin), run off the world clock alone so it drew nothing from this shore's own
+shared `r()` sequence once placed. `Charger` registers a dynamic circle, not a static box, so this
+shore's own box count held exactly where it was (349 in the test suite's own world-0 count,
+unaffected either way).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every crab,
+gull, sunbather, the lighthouse keeper, the pier's own angler and watcher, the painter, the
+chip-fryer and every dune palm had all settled) swept a 2 m grid of the dune field (radius 8-55,
+clear everywhere of `game.zones.blocked()`, short of the radius (58) where `beachRegion()`'s own
+procedural fill takes over) against all 257 of this shore's own physics boxes (knee-to-head band
+only), 186 physics circles and all 184 NPC positions already in the scene, then refined on a
+half-metre grid: (-43, 8) came back clearest — 5.8 m clear of the nearest box, circle or wandering
+soul alike, at radius 43.7 from the world's own origin, well clear of the west dune palms at (-44, 2)
+and (-38, 12) and both Kneelers wandering the sand nearby. Ground rolls gently there (`ground0` =
+0.71, under 2 cm of slope across a 0.6 m square), so no terrain work was needed. Shirt colour
+0xd4873a checked clean against every shirt colour already drawn on this shore first. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, friend total
+confirmed up by one (to 203), physics box count unchanged (349/257 in the suite's own counts). No
+visual check was possible in this environment (no browser, no Playwright), so whether the plate's
+own spin reads clearly against this shore's own dune grass is unverified — the usual caveat. One
+world still owes its own plate-spinner: Frosty Peak. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
