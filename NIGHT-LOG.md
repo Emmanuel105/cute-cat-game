@@ -43570,3 +43570,45 @@ this environment (no browser, no Playwright), so whether the booth's stripes rea
 this city's own neon skyline is unverified — the usual caveat. Frosty Peak and Whisper Woods still
 owe their own Punch and Judy booth. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1618 — Frosty Peak gets its own Punch and Judy booth
+
+Round 1617's own log named this peak and Whisper Woods as the last two worlds still without a Punch
+and Judy booth, after Victorian, the Neighborhood, Sunny Shore, Candy Land and Robot City had all
+picked one up. **A striped puppet booth now stands on the open snowfield past the carousel and the
+plate-spinner, Mr Punch and Judy popping up through the stage in turn while a showman in a top hat
+drums up custom beside it.** *"Cold keeps the crowds thin, but Mr Punch doesn't feel a thing."*
+*"That's the way to do it!"* *"Mind your tail, puss — he bites, puppet or not."* Saying hello to him
+is the usual kind of friend too, this peak's own count rising from 197 to 198.
+
+No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js)
+barker-who-never-moves controller every other world's own showman already uses, copied wholesale
+from Robot City's own version. The five worlds that already had one all have flat floors, so this
+was the first one actually placed on rolling ground: the booth's own base and Mr Punch and Judy
+themselves are set with `game.physics.ground0()` instead of a bare y=0, and the physics box is
+placed with `boxT` instead of a raw `P.addBox` — the same terrain convention every other prop on
+this mountain already follows. `Charger` sets the showman's own feet with `ground0()` on its own, so
+nothing extra was needed there.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+penguin, reindeer, busker, the carver, the squeezebox player, the climbing guide, the tai chi elder,
+the bubble-blower, the carousel and the plate-spinner had all settled) swept a 2 m grid of the open
+snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own procedural fill takes
+over, clear everywhere of `game.zones.blocked()`) against all 412 of this mountain's own physics
+boxes (knee-to-head band only), 190 physics circles and all 178 NPC positions already in the scene,
+then refined on a half-metre grid: (36, 39.5) came back clearest — 5.15 m clear of the nearest box,
+circle or wandering soul alike, at radius 53.9 from the world's own origin, short of the 58 m
+ceiling and well clear of the carousel at (-46.5, -18) and the plate-spinner at (-38.5, 25). The
+showman's own mark two metres west, (34, 39.5), still clears 3.91 m. Ground there varies under 9 cm
+across the booth's own footprint (`ground0` -0.47 at centre) — flat enough to need no grading beyond
+the single `ground0()` lookup the booth and the puppets already use. Shirt colour 0xa8325a checked
+clean against every shirt colour already drawn on this mountain above first. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and a `git stash` diff confirmed Frosty Peak alone changed — friend
+total 197 to 198, every other world's own total held exactly steady. No visual check was possible in
+this environment (no browser, no Playwright), so whether the booth's stripes read clearly against
+this mountain's own snowy ground is unverified — the usual caveat. Whisper Woods still owes its own
+Punch and Judy booth, the last world left. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
