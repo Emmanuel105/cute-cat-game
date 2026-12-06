@@ -44109,3 +44109,48 @@ Playwright), so whether the open horizon actually reads as the best sky-watching
 unverified, same caveat as every round like this. `makeTelescope()` has now reached six of seven
 worlds; Frosty Peak alone still has no sky-watcher at all. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1632 — Frosty Peak gets its own stargazer and telescope, closing out the set
+
+Six worlds already had a stargazer bent over a brass tripod telescope — the Neighborhood, Victorian,
+Robot City, Candy Land, Whisper Woods and Sunny Shore — `grep -c "makeTelescope(" src/*.js` came back
+6, none of them Frosty Peak. This mountain already has its own aurora dancing overhead every night, so
+a sky-watcher climbing out past the village lights to look at it reads less like a seventh plain
+repeat and more like the one place where the pitch writes itself. **A tripod telescope now stands on
+a quiet stretch of open snow, a bearded man in a dark coat bent to the eyepiece, tracking the aurora
+drifting overhead.** *"Village lamps wash half of it out. Up here the only glow is the sky's own."*
+*"Green tonight, sometimes purple. Never twice the same shape."* *"Telescope's no good on the aurora
+itself — but everything behind it holds still long enough to catch."* Saying hello to him is the usual
+kind of friend too, this mountain's own count rising from 199 to 200.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all six earlier
+stargazers already use, and the man himself is the usual `makeHuman()`/`randomPerson()` rig on a
+frozen `Wanderer` (55-npcs.js), same frozen `blinkT0`/`idleT0`/`sway0` trick as the others. This
+mountain's snow rolls like Whisper Woods' forest floor and Sunny Shore's dunes before it, so the
+telescope and its physics box are placed with `boxT`/`game.physics.ground0()` (62-props-nature.js)
+rather than a bare `y: 0`, same as every other prop on this mountain; the man himself is just
+`W.add()`ed and left to the Wanderer's own `groundY()`.
+
+A headless probe (a scratch script on the stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+penguin, reindeer, busker, the carver, the climbing guide, the puppet show and the tightrope walker
+above had all settled) swept a 2 m grid out to radius 54, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over, against all 415 of this mountain's own physics boxes
+(knee-to-head band only), 192 physics circles and all 180 NPC positions already in the scene: (-22.25,
+33) came back clearest, 5.48 m clear of the nearest box, circle or wandering soul alike, at radius 39.8
+from the mountain's own origin, well clear of the tightrope's own posts and the plate-spinner. The
+stargazer stands 1 m south of it at (-22.25, 34), also checked clear (4.95 m). Ground rises gently
+there (`ground0` = 0.904 at the telescope, 0.924 one metre south), under 2 cm of slope, so no extra
+grading was needed beyond the usual terrain-height lookup.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the
+stargazer confirmed in the scene graph and greetable, and Frosty Peak's own count of people to meet
+rose from 199 to 200 ("world 5: 200 to meet", read 199 before this round's change, diffed against the
+unmodified tree via `git stash`) with every other world held steady. No visual check was possible
+here (no browser, no Playwright), so whether the aurora overhead actually reads as the reason he's out
+here, or just looks like a telescope on a snowfield, is unverified — the usual caveat every round like
+this carries. `makeTelescope()` has now reached all seven worlds, closing out the set. The sandbox's
+checkout was also found detached at round 1631's own commit, matching `origin/main` exactly once
+fetched — the same recurring, harmless-so-far symptom this log has flagged many times now;
+fast-forwarded local `main` onto it and checked out onto that before starting. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

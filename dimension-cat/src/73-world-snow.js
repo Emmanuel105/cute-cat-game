@@ -5501,6 +5501,63 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new TightropeWalker(game, walker, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH, cryIcon: '🎪',
       cries: ["Mind your step, puss — this wire's slicker than it looks up here.", 'Chalk on my palms, ice under my boots. Everything\'s against me today.', 'The lift line never claps this hard for anyone.'] })); }
 
+  // Six worlds now have a stargazer bent over a brass tripod telescope — the Neighborhood, Victorian,
+  // Robot City, Candy Land, Whisper Woods and Sunny Shore — `grep -c "makeTelescope(" src/*.js` came
+  // back 6, none of them this mountain. Frosty Peak is the one place the pitch writes itself: an
+  // aurora already dances over this mountain every night (see the sky above), so a sky-watcher who
+  // climbs out here anyway, past the reach of the village lights, reads less like a seventh plain
+  // repeat and more like the one spot where staring up actually earns its keep. **A tripod telescope
+  // now stands on a quiet stretch of open snow, a bearded man in a dark coat bent to the eyepiece,
+  // tracking the aurora drifting overhead.** *"Village lamps wash half of it out. Up here the only
+  // glow is the sky's own."* *"Green tonight, sometimes purple. Never twice the same shape."*
+  // *"Telescope's no good on the aurora itself — but everything behind it holds still long enough to
+  // catch."* Saying hello to him is the usual kind of friend too, this mountain's own count rising by
+  // one.
+  //
+  // No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all six earlier
+  // stargazers already use, static geometry with no `userData.update` so `bakeDeep()` folds it into
+  // one draw call same as there. The man himself is the usual `makeHuman()`/`randomPerson()` rig on a
+  // frozen `Wanderer` (55-npcs.js), which calls `greetable()` itself, so no extra wiring was needed;
+  // the same frozen `blinkT0`/`idleT0`/`sway0` plus `idle: [1e9, 1e9]` trick every earlier stargazer
+  // uses keeps him statue-still at the eyepiece too. This mountain's snow actually rolls like Whisper
+  // Woods' forest floor and Sunny Shore's dunes before it, so the telescope and its physics box are
+  // placed with `boxT`/`game.physics.ground0()` (the terrain-aware helpers every other prop here
+  // already uses) rather than a bare `y: 0`; the man himself is just `W.add()`ed and left to the
+  // Wanderer's own `groundY()`, same as every other wandering soul on this mountain.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // penguin, reindeer, busker, the carver, the climbing guide, the puppet show and the tightrope walker
+  // above had all settled) swept a 2 m grid of the open snowfield (radius 8-54, short of the radius
+  // (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 415 of this mountain's own physics boxes (knee-to-head band only), 192 physics circles
+  // and all 180 NPC positions already in the scene, then refined on a quarter-metre grid: (-22.25, 33)
+  // came back clearest, 5.48 m clear of the nearest box, circle or wandering soul, at radius 39.8 from
+  // the mountain's own origin — well clear of the tightrope's own posts at (-14, -36) and (-14, -28)
+  // and the plate-spinner at (-38.5, 25). The man stands 1 m south of it at (-22.25, 34), also checked
+  // clear (4.95 m). Ground rises gently there (`ground0` = 0.904 at the telescope, 0.924 one metre
+  // south), under 2 cm of slope, flat enough to need no terrain grading beyond the usual `boxT`
+  // height lookup. Shirt colour 0x2a7acf checked clean against every shirt colour already drawn on
+  // this mountain above first.
+  //
+  // Built dead last of everything this mountain adds, right after the tightrope walker above and
+  // right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the aurora overhead actually reads as
+  // the reason he's out here, or just looks like a telescope on a snowfield, is unverified — the usual
+  // caveat every round like this carries. `makeTelescope()` has now reached all seven worlds.
+  { const tx = -22.25, tz = 33, sgx = -22.25, sgz = 34;
+    const telescope = makeTelescope(); boxT(game, tx, tz, 0.7, 1.3, 0.7, { cam: false });
+    telescope.position.set(tx, game.physics.ground0(tx, tz), tz); W.add(telescope);
+    const scopeLines = ['🔭 "Village lamps wash half of it out. Up here the only glow is the sky\'s own."', '🌌 "Green tonight, sometimes purple. Never twice the same shape."', '⭐ "Telescope\'s no good on the aurora itself — but everything behind it holds still long enough to catch."'];
+    game.addInteractable({ obj: telescope, radius: 2.0, label: () => 'Look through the telescope', onUse: () => { SFX.click(); game.toast(rnd.pick(scopeLines), 3000); } });
+    const scopeWard = makeWardrobe(r, { shirts: [0x2a7acf] });
+    const stargazer = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.5), wardrobe: scopeWard, beard: true }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: true, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(stargazer.group);
+    game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
