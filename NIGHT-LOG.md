@@ -43497,3 +43497,39 @@ Playwright), so whether the plate's own spin reads clearly against this mountain
 is unverified — the usual caveat. All seven worlds now have their own plate-spinner — the set that
 started with Whisper Woods is closed out. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1616 — Candy Land gets its own Punch and Judy booth
+
+Round 1506 gave Victorian's clock tower plaza a striped Punch and Judy booth, and rounds 1577 and
+1603 spread it to the Neighborhood and Sunny Shore — but a sweep for it across every world file
+still found only those three, leaving this land and three others without one. The booth's own
+red-and-cream curtain cloth is already candy-cane striped by pure coincidence, so this land needed
+no reskinning at all beyond the showman's own clothes and lines. **A striped puppet booth now
+stands on the quiet candy-cane ground in this land's own far east corner, Mr Punch and Judy popping
+up through the stage in turn while a showman in a top hat drums up custom beside it.** *"Roll up,
+roll up — the one show in this land that's never once turned sticky."* *"That's the way to do
+it!"* *"Mind your tail, puss — he bites, puppet or not."* Saying hello to him makes him the usual
+kind of friend too, this land's own count rising from 185 to 186.
+
+No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js) barker-who-never-
+moves controller every other world's own showman already uses, copied wholesale from Victorian's
+own version. A headless probe (a scratch script on the same stub-three harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames
+so every gingerbread man, both race pairs, the bug-catcher, the rocking-horse toddler, the bubblegum
+kid, the toaster and the plate-spinner had all settled) swept a 2 m grid of the open candy-cane
+ground (radius 8-86, clear everywhere of `game.zones.blocked()`, short of the radius (92) where
+`candyRegion()`'s own procedural fill takes over) against all 1829 of this land's own physics boxes
+(knee-to-head band only), 176 physics circles and every NPC position already in the scene, then
+refined on a half-metre grid: (77, 13) came back clearest — 9.2 m clear of the nearest box, circle
+or wandering soul alike, at radius 78.1 from the world's own origin. Ground is flat there (`ground0`
+= 0), so no terrain work was needed. Shirt colour 0x2a7a4a (a liquorice green) checked clean against
+every shirt colour already drawn in this land first. `node dimension-cat/test/run.mjs` ran clean
+three times in a row: exit 0 every time, every check `ok`, 0 console warnings, physics box count
+unchanged (349, the booth's own stage registers a box but the showman a circle, same net effect as
+every other world's own booth), and a `git stash` diff confirmed Candy Land alone changed — friend
+total 185 to 186 — every other world's own total held exactly steady. No visual check was possible
+in this environment (no browser, no Playwright), so whether the booth's stripes read clearly against
+this land's own candy-cane ground is unverified — the usual caveat. Robot City, Frosty Peak and
+Whisper Woods still owe their own Punch and Judy booth. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

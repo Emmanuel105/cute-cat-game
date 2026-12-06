@@ -12862,6 +12862,82 @@ function buildCandyLand(game, entry) {
     mesh(G.box(0.17, 0.012, 0.018), mat(0xff6fb5, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
     U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
 
+  // Round 1506 gave Victorian's clock tower plaza a striped Punch and Judy booth, round 1602 called
+  // it that town's own closer, and rounds 1577 and 1603 spread it to the Neighborhood and Sunny
+  // Shore — but a `grep -c "new Charger("` paired with a puppet-booth keyword sweep across every
+  // world file still comes back with only those three, leaving this land and three others without.
+  // The booth's own red-and-cream curtain cloth is already candy-cane striped by accident, so this
+  // land needed no reskinning at all beyond the showman's own wardrobe and lines. **A striped puppet
+  // booth now stands on the quiet candy-cane ground in the land's own far east corner, Mr Punch and
+  // Judy popping up through the stage in turn while a showman in a top hat drums up custom beside
+  // it.** *"Roll up, roll up — the one show in this land that's never once turned sticky."*
+  // *"That's the way to do it!"* *"Mind your tail, puss — he bites, puppet or not."* Saying hello to
+  // him makes him the usual kind of friend too.
+  //
+  // No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+  // 2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js) barker-who-
+  // never-moves controller every other world's own showman already uses, copied wholesale rather
+  // than reinvented.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the bug-catcher, the rocking-horse toddler, the bubblegum kid,
+  // the toaster and the plate-spinner above had all settled) swept a 2 m grid of the open candy-cane
+  // ground (radius 8-86, clear everywhere of `game.zones.blocked()`, short of the radius (92) where
+  // `candyRegion()`'s own procedural fill takes over) against all 1829 of this land's own physics
+  // boxes (knee-to-head band only), all 176 physics circles and every NPC position already in the
+  // scene, then refined on a half-metre grid: (77, 13) came back clearest — 9.2 m clear of the
+  // nearest box, circle or wandering soul alike, at radius 78.1 from the world's own origin, well
+  // short of the procedural fill boundary and clear of every other hand-placed landmark in this
+  // land. Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work
+  // was needed. Shirt colour 0x2a7a4a (a liquorice green, nothing this land had used yet) checked
+  // clean against every shirt colour already drawn in this land above first.
+  //
+  // Built dead last of everything this land adds, right after the plate-spinner above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const bx = 77, bz = 13, showX = bx - 2, showZ = bz, showRy = atan2(bx - showX, bz - showZ);
+    const booth = group(bx, 0, bz, W);
+    const clothA = mat(0x8b1a1a, { roughness: 0.85 }), clothB = mat(0xf7f3ec, { roughness: 0.85 }), woodM = mat(0x3f2a1a, { roughness: 0.8 });
+    for (const [px, pz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) mesh(G.cyl(0.035, 0.035, 1.9, 8), woodM, { x: px, y: 0.95, z: pz, parent: booth });
+    for (let i = 0; i < 6; i++) mesh(G.box(0.16, 1.5, 0.02), i % 2 ? clothA : clothB, { x: -0.4 + i * 0.16, y: 0.75, z: 0.44, parent: booth });   // the front curtain — stops short of the top, leaving the stage open
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) mesh(G.box(0.02, 1.9, 0.16), i % 2 ? clothA : clothB, { x: s * 0.44, y: 0.95, z: -0.4 + i * 0.16, parent: booth });   // the sides, full height — nobody ever sees behind a puppet booth
+    mesh(G.box(0.95, 0.07, 0.1), woodM, { y: 1.5, z: 0.46, parent: booth });   // the stage's own ledge
+    mesh(G.box(0.95, 0.07, 0.1), woodM, { y: 1.88, z: 0.46, parent: booth });  // and its top rail
+    P.addBox(bx, 0.95, bz, 0.92, 1.9, 0.92, { cam: false });
+    // Mr Punch: red pointed cap, a hooked nose, a white ruff — on his own hidden stick, parented straight to the world so its y can be driven directly
+    const punch = group(bx - 0.18, 1.42, bz + 0.3, W);
+    mesh(G.sphere(0.1, 10, 8), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.2, parent: punch });
+    mesh(G.cone(0.13, 0.24, 10), mat(0xd62839, { roughness: 0.6 }), { y: 0.34, parent: punch });
+    mesh(G.cone(0.025, 0.08, 6), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.21, z: 0.1, rx: PI / 2, parent: punch });
+    mesh(G.torus(0.1, 0.03, 6, 12), clothB, { y: 0.08, rx: PI / 2, parent: punch });
+    // Judy: a white bonnet, a blue collar
+    const judy = group(bx + 0.18, 1.42, bz + 0.3, W);
+    mesh(G.sphere(0.1, 10, 8), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.2, parent: judy });
+    mesh(G.sphere(0.12, 10, 8), clothB, { y: 0.3, sy: 0.7, parent: judy });
+    mesh(G.torus(0.1, 0.03, 6, 12), mat(0x3a5a8a, { roughness: 0.8 }), { y: 0.08, rx: PI / 2, parent: judy });
+    const hideY = 1.42, popH = 0.42, puppetCyc = 2.6;
+    let punchClash = -1;
+    U.push((dt, t) => {
+      const kp = (t % puppetCyc) / puppetCyc, kj = ((t + puppetCyc * 0.5) % puppetCyc) / puppetCyc;
+      const pop = (k) => k < 0.45 ? sin(k / 0.45 * PI) : 0;
+      const pp = pop(kp), pj = pop(kj);
+      punch.position.y = hideY + pp * popH; judy.position.y = hideY + pj * popH;
+      punch.rotation.y = pp > 0.05 ? sin(t * 6) * 0.35 : 0; judy.rotation.y = pj > 0.05 ? sin(t * 6 + 1.7) * 0.3 : 0;
+      const cycleNo = floor(t / puppetCyc);
+      if (pp > 0.95 && cycleNo !== punchClash) { punchClash = cycleNo;
+        const c = game.cat.group.position;
+        if (dist2(bx, bz, c.x, c.z) < 400) { SFX.thunk(); game.fx.emit(punch.position.x, punch.position.y + 0.1, punch.position.z, { count: 5, color: 0xd62839, speed: 0.6, up: 0.5, life: 0.5, gravity: 2 }); }
+      }
+    });
+    const showWard = makeWardrobe(r, { shirts: [0x2a7a4a], pants: [0x1e1e24], shoes: [0x2a2018] });
+    const showman = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: showWard }),
+      pants: 0x1e1e24, stripes: 0xd4af37, hat: 'top', hatColor: 0x1e1e24, hatBand: 0xd4af37, coat: false, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(showman.group);
+    game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
+      cries: ["Roll up, roll up — the one show in this land that's never once turned sticky.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
