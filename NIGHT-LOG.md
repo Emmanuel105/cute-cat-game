@@ -43650,3 +43650,44 @@ world's own total held exactly steady. No visual check was possible in this envi
 no Playwright), so whether the booth's stripes read clearly against this wood's own dappled light is
 unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1620 — Victorian gets its own tightrope walker
+
+Every classic circus and fairground act this town's own log could think of had already gone round
+all seven worlds — the carousel, the Punch and Judy booth, the plate-spinner, the stilt walker, the
+juggler, the unicyclist — but nobody anywhere had ever been put up in the air on a wire, and
+Victorian music halls were exactly where this act came from (Blondin's own rope walk across Niagara
+in 1859 made the London papers for years). **A tightrope is strung taut between two wooden poles on
+a quiet stretch of green past the backyard fire, a performer in a bold rose shirt pacing out along
+it and tipping gently from side to side with arms held wide for balance.** *"Mind your step, puss —
+I've had years of practice and you've had none."* *"One slip and it's the sawdust for both of us."*
+*"Victorian crowds do love a man who might fall."* Saying hello to him is the usual kind of friend
+too, this town's own count rising from 235 to 236.
+
+One brand-new controller: `TightropeWalker` (55-npcs.js), an ordinary `Patroller` raised a fixed
+height off the ground it actually paces — exactly the same shape as `StiltWalker` sitting right
+above it in that file — but with the usual walk-cycle arm swing replaced by a held-wide balance pose
+and a slow side-to-side tip on `rig.group.rotation.z`, the same wobble trick `Unicyclist` already
+uses for its own one-wheel balance. The balance pole itself is one more static mesh parented
+straight to the performer's own spine rather than tracked per-hand, so it tips and turns with the
+body for free. This round gives the one performer to the one town; no other world has a wire to put
+anyone on yet.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-prev')` directly, then 3600 simulated frames so every
+Victorian soul, the bubble-blower, the backyard fire and the plate-spinner had all settled) swept a
+2 m grid of the open green (radius 8-60, clear everywhere of `game.zones.blocked()`) against all 581
+of this town's own physics boxes (knee-to-head band only), 205 physics circles and all 211 NPC
+positions already in the scene, then refined on a half-metre grid: (42, -59.5) came back clearest —
+9.2 m clear of the nearest box, circle or wandering soul alike, at radius 72.8 from the world's own
+origin. The full 8 m span either side, (38, -59.5) to (46, -59.5), stayed clear the whole way (5.2 m
+to 9.2 m at the thinnest), so the two poles went at the ends and the performer paces the inner 4 m
+between them, 2 m clear of each pole. Ground is flat there (`ground0` = 0), so no terrain work was
+needed. Shirt colour 0x9c2e52 checked clean against every shirt colour already drawn in this town
+above first. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, every NPC confirmed in the scene graph, and a `git stash` diff confirmed Victorian alone
+changed — friend total 235 to 236, every other world's own total held exactly steady. No visual
+check was possible in this environment (no browser, no Playwright), so whether the wire itself reads
+clearly against this town's own gaslit sky, or whether the balance pole sits convincingly across the
+performer's own hands, is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

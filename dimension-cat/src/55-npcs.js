@@ -1119,6 +1119,24 @@ class StiltWalker extends Patroller {
   }
 }
 
+// ---------------------------------------------------------------- tightrope walker: an ordinary Patroller, raised onto the wire strung between its own two poles, arms out wide for balance and tipping gently side to side with every step, same elevated-Patroller shape as `StiltWalker` just above
+class TightropeWalker extends Patroller {
+  constructor(game, rig, o) {
+    super(game, rig, { ...o, speed: o.speed ?? 0.5, pause: o.pause ?? [1.2, 2.2], pauseAll: true, r: o.r ?? 0.3 });
+    this.ropeH = o.ropeH ?? 1.9;
+    rig.group.position.y += this.ropeH;
+  }
+  update(dt) {
+    super.update(dt);
+    this.rig.group.position.y += this.ropeH;
+    const rig = this.rig, wobble = sin(this.t * 1.9);
+    if (!rig.gesture) {
+      for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.05, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === rig.arms[0] ? 1 : -1) * (1.3 - wobble * 0.08), 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 8, dt); }
+    }
+    rig.group.rotation.z = wobble * 0.1;   // the whole balancing act — a gentle tip side to side on the wire
+  }
+}
+
 // ---------------------------------------------------------------- loader: a robot at the end of a conveyor, lifting each crate off as it arrives
 class Loader {
   constructor(game, rig, conveyor) {
