@@ -43925,3 +43925,43 @@ steady. No visual check was possible here (no browser, no Playwright), so whethe
 reads as taut rather than slack is unverified, same caveat as every round like this. `TightropeWalker`
 has now reached all seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1627 — Victorian gets its own stargazer and telescope
+
+The Neighborhood has had a stargazer bent over a brass tripod telescope on its own lawn since round
+1446, and nobody else in the whole game ever got one — `grep -c "makeTelescope("` across every
+source file still came back 1. Victorian turned out to be the natural second home for it: this
+town's own sky is permanently gaslit dusk, stars already out, which the Neighborhood's four-minute
+day/night cycle only reaches a third of the time. **A tripod telescope now stands on the open green
+south-east of town, past the side road, a gentleman in a top hat bent to the eyepiece, coat-tails
+still despite the grass underfoot.** *"Clearest glass in the county — though 'clear' means something
+different, out here under gaslight rather than true dark."* *"The comet men promised last spring
+never showed. I keep the eyepiece trained anyway, in case they're simply late."* *"Careful, puss —
+brass dents, and this one has been in the family three generations."* Saying hello to him makes him
+the usual kind of friend too, Victorian's own count rising by one.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) the Neighborhood's own
+version already uses, and the gentleman himself is an ordinary `makeHuman()`/`randomPerson()` rig on
+a frozen `Wanderer` (blink and idle timers fixed so he stays statue-still, bent to the eyepiece,
+rather than waving or shifting). Unlike the Neighborhood's own telescope, this one's "Look through the
+telescope" prompt doesn't branch on `game.dayPhase` — Victorian's own `makeDayNight()` call never
+advances that global (only the Neighborhood's own call passes `cycle = true`), so it would just read
+whatever the Neighborhood was last left at. Three fixed lines instead, written for a town that's
+always a little bit dusk.
+
+Picking the spot took two tries. A first headless sweep found (-80, 16) clear of every physics box
+and wandering soul by 9.4 m — but a closer look at `game.zones` turned up a trap: this town's own
+`addSpan(-VICTORIAN_LIMIT, -16, VICTORIAN_LIMIT, 16)` reserves the *entire* east-west band between
+z=-16 and z=16 for the main street, regardless of how far out x goes, and the gentleman's own spot
+1 m south of the telescope landed right inside it even though it's open grass a mile from any actual
+pavement. A second sweep that checked `game.zones.blocked()` for both the telescope's spot and the
+gentleman's own found (62.5, -54.5) instead — both staying at least 9.7 m clear of the nearest box or
+wandering soul, at radius 82.9 from the town's own origin, well short of the radius (88) where
+`victorianRegion()`'s own procedural fill takes over, and nowhere near the terraces or the side road.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the
+gentleman confirmed in the scene graph, greetable, and Victorian's own friend total rose by one with
+every other world held steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the telescope and its new company read clearly against this town's own gaslit
+sky is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
