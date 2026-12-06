@@ -43768,3 +43768,40 @@ Playwright), so whether the cable reads clearly against this city's own neon flo
 robot convincingly "balances" on anything, is unverified — the usual caveat. `TightropeWalker` has
 now reached three of seven worlds; four still have no wire to put anyone on. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1623 — Candy Land gets its own tightrope, strung with licorice and candy canes
+
+`TightropeWalker` (55-npcs.js) had reached Victorian, the Neighborhood and Robot City — a human, a
+kid and a maintenance robot, all pacing a wire between two poles — but a `grep -c "new
+TightropeWalker("` across every `src/*.js` file still came back 3, none of them sweet-themed.
+**A tightrope is now strung taut between two candy-cane striped poles on the quiet sweet-grass past
+the puppet booth, a performer in a raspberry shirt pacing the licorice-black wire with a striped
+lollipop-stick held wide for balance.** *"Mind your step, puss — this wire's thinner than it looks,
+and so am I after all this practice."* *"Lollipop stick for balance — the sugar helps my nerves,
+not my footing."* *"Licorice makes a surprisingly good tightrope wire. Don't tell the cane forest I
+said that."* Saying hello to her is the usual kind of friend too, this land's own count rising from
+186 to 187.
+
+No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own wire
+already uses. Only the dressing changed to fit the land — both poles and the held balance bar wear
+the same `TEX.candyCane()` stripe texture the cane forest already uses, and the taut wire itself is
+licorice-black instead of plain rope, which happens to read as the right prop either way.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses, run standalone:
+`game.start('new')`, `game.load(1, 'from-prev')`, then 3600 simulated frames so every gingerbread
+man, both race pairs, the toaster, the plate-spinner and the puppet show had all settled) swept a 2 m
+grid of the open sweet-grass (radius 8-80, clear of `game.zones.blocked()`, well short of the radius
+(92) where `candyRegion()`'s own procedural fill takes over) against all 1829 of this land's own
+physics boxes (knee-to-head band only), 177 circles and all 166 NPC positions already in the scene,
+scoring every 12 m span (the 8 m the two poles need plus 2 m clearance past each): (18, -74) came
+back clearest running east-west, 6.15 m clear of the nearest box, circle or wandering soul across the
+whole span, at radius 76.2 — right at the cane forest ring's own outer edge (56-76 m) but clear of
+every one of its colliders. Ground is flat there, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and Candy Land's own friend total rose from 186 to 187 with every other
+world's total held exactly steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the striped poles and licorice wire actually read as candy against this
+land's own pink sky is unverified — the usual caveat. `TightropeWalker` has now reached four of seven
+worlds; three still have no wire to put anyone on. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

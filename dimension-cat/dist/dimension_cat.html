@@ -23550,6 +23550,65 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
       cries: ["Roll up, roll up — the one show in this land that's never once turned sticky.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
 
+  // `TightropeWalker` (55-npcs.js) has reached Victorian (round 1620), the Neighborhood (round 1621)
+  // and Robot City (round 1622) — a `grep -c "new TightropeWalker("` across every `src/*.js` file
+  // comes back 3, none of them in this land. Nothing about the controller needs a music-hall pole or
+  // a steel cable either: it only drives `rig.arms[].sh`/`.el` and `rig.group.rotation.z` generically,
+  // so a sugar-themed restring is free. **A tightrope is strung taut between two candy-cane striped
+  // poles on the quiet sweet-grass past the puppet booth, a performer in a raspberry shirt pacing the
+  // wire with a striped lollipop-stick held wide for balance.** *"Mind your step, puss — this wire's
+  // thinner than it looks, and so am I after all this practice."* *"Lollipop stick for balance — the
+  // sugar helps my nerves, not my footing."* *"Licorice makes a surprisingly good tightrope wire.
+  // Don't tell the cane forest I said that."* Saying hello to her is the usual kind of friend too,
+  // this land's own count rising from 186 to 187.
+  //
+  // No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own
+  // wire already uses. Only the dressing changed to fit this land — both poles and the held balance
+  // bar wear the same `TEX.candyCane()` stripe texture `makeCandyCane()` already puts on the cane
+  // forest, and the taut wire itself is licorice-black rather than plain rope, which happens to read
+  // as the right prop for a sweet-shop in either case.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-prev')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the toaster, the plate-spinner and the puppet show above had all
+  // settled) swept a 2 m grid of the open sweet-grass (radius 8-80, clear everywhere of
+  // `game.zones.blocked()`, well short of the radius (92) where `candyRegion()`'s own procedural fill
+  // takes over) against all 1829 of this land's own physics boxes (knee-to-head band only), 177
+  // physics circles and all 166 NPC positions already in the scene, scoring every 12 m span (the 8 m
+  // the two poles would need plus 2 m clearance past each) along both axes: (18, -74) came back
+  // clearest running east-west, never closer than 6.15 m to the nearest box, circle or wandering soul
+  // anywhere across the full span, at radius 76.2 from the land's own origin — right at the cane
+  // forest ring's own outer edge (56-76 m) but clear of every one of its colliders, and well short of
+  // the 92 m hand-off to procedural fill. Ground is flat there (`ground0` = 0, this land's own floor
+  // being one `flatPlane`), so no terrain work was needed. Shirt colour 0xc9336b checked clean against
+  // every shirt colour already drawn in this land above first.
+  //
+  // Built dead last of everything this land adds, right after the puppet booth above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the licorice wire reads clearly against this land's own pink
+  // sky, or whether a striped lollipop convincingly doubles as a balance pole, is unverified — the
+  // usual caveat. `TightropeWalker` has now reached four of seven worlds; three still have no wire to
+  // put anyone on.
+  { const twAx = 14, twBx = 22, twz = -74, twH = 2.0;
+    const caneM = mat(0xffffff, { roughness: 0.35, map: TEX.candyCane() }), wireM = mat(0x2a2420, { roughness: 0.9 });
+    for (const px of [twAx, twBx]) {
+      mesh(G.cyl(0.14, 0.17, 0.08, 12), mat(0x8a5a32, { roughness: 0.85 }), { x: px, y: 0.04, z: twz, parent: W });
+      mesh(G.cyl(0.1, 0.1, twH, 10), caneM, { x: px, y: twH / 2, z: twz, parent: W });
+      P.addBox(px, twH / 2, twz, 0.22, twH, 0.22, { cam: false });
+    }
+    noInk(mesh(G.cyl(0.02, 0.02, twBx - twAx, 8), wireM, { x: (twAx + twBx) / 2, y: twH, z: twz, rz: PI / 2, parent: W }));
+    const twWard = makeWardrobe(r, { shirts: [0xc9336b], pants: [0x1e1e24, 0x2a2420] });
+    const walker = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.6), elder: false, wardrobe: twWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false });
+    W.add(walker.group);
+    const pole = group(0, 1.35, 0.1, walker.spine);
+    noInk(mesh(G.cyl(0.03, 0.03, 1.6, 8), caneM, { rz: PI / 2, parent: pole }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.035, 8, 6), mat(0xff6fb5, { roughness: 0.4 }), { x: s * 0.8, parent: pole });
+    game.npcs.push(new TightropeWalker(game, walker, { points: [[twAx + 2, twz], [twBx - 2, twz]], ropeH: twH, cryIcon: '🍭',
+      cries: ["Mind your step, puss — this wire's thinner than it looks, and so am I after all this practice.", "Lollipop stick for balance — the sugar helps my nerves, not my footing.", "Licorice makes a surprisingly good tightrope wire. Don't tell the cane forest I said that."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
