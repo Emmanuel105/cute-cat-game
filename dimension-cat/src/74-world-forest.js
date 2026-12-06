@@ -5901,6 +5901,71 @@ function buildForest(game, entry) {
     game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
       cries: ["The owls don't clap, but they don't walk off either.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
 
+  // `TightropeWalker` (55-npcs.js) had reached Victorian, the Neighborhood, Robot City and Candy
+  // Land so far — a `grep -c "new TightropeWalker("` across every `src/*.js` file came back 4, none
+  // of them this wood. **A travelling performer has strung a wire between two bark-wrapped posts in
+  // a quiet dip in the trees and paces it in a loud goldenrod shirt, a bark-dark balance pole held
+  // wide.** *"Mind your step, puss — I've worked city squares and this wood's still trickier
+  // underfoot."* *"Tree roots make for an honest landing. Tent canvas never did."* *"The owls don't
+  // clap either, but at least they don't laugh when I wobble."* Saying hello to her is the usual kind
+  // of friend too, this wood's own count rising by one.
+  //
+  // No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own
+  // wire already uses. The only real wrinkle is that this wood, unlike the four flat-floored worlds
+  // that came before it, actually has terrain — `game.physics.ground0()` returns a different height
+  // under each post, so the posts (built with `boxT`, the terrain-aware box helper every other prop in
+  // this wood already uses) stand at two different heights and the wire between their tops is tilted
+  // to match rather than assumed level: `rz` is set from `atan2(dx, -dy)` where `dy` is the height
+  // difference between the two post-tops, the same two-point-cylinder trick this wood's own kite
+  // string (above) already uses, simplified here since the posts share a `z` so there is no `dx`/`dz`
+  // cross-term to carry. The walker's own `ropeH` offset still rides `ground0()` fresh every frame as
+  // she walks, so her path follows the same gentle dip the wire's tilt already approximates.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, owl and every busker, the hacky-sacker, the tai chi elder, the bubble-blower and
+  // the puppet show above had all settled) swept a 2 m grid of the open forest floor (radius 8-54,
+  // short of the radius (58) where `forestRegion()`'s own procedural fill takes over, clear
+  // everywhere of `game.zones.blocked()`) against all 718 of this wood's own physics boxes
+  // (knee-to-head band only), 182 physics circles and all 196 NPC positions already in the scene,
+  // scoring every 10 m span along both axes and preferring the flattest ones: (-32.5, -15.5) came back
+  // clearest among spans with less than 20 cm of ground height change end to end, then refined on a
+  // half-metre grid to the same point, never closer than 4.13 m to the nearest box, circle or
+  // wandering soul anywhere across the full span, at radius 36.0 from the wood's own origin. The
+  // chosen 8 m post span, (-36, -15.5) to (-28, -15.5), stayed clear by 4.18 m to 5.46 m throughout and
+  // `ground0` runs from 0.980 at the west post down to a shallow low point of 0.843 around the middle
+  // and back up to 0.841 at the east post — a 16 cm rise over the full 8 m, the same shallow grade this
+  // wood already carries most places. Shirt colour 0xd4a017 checked clean against every shirt colour
+  // already drawn in this wood above first.
+  //
+  // Built dead last of everything this wood adds, right after the puppet booth above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the tilted wire reads clearly as taut rather
+  // than slack, or whether the dip under it is as unnoticeable as the numbers suggest, is unverified —
+  // the usual caveat. `TightropeWalker` has now reached five of seven worlds; two still have no wire to
+  // put anyone on.
+  { const twAx = -36, twBx = -28, twz = -15.5, twH = 1.9;
+    const barkM = mat(0x5b3d24, { roughness: 1, map: TEX.bark() }), wireM = mat(0x2a2420, { roughness: 0.9 });
+    const yA = game.physics.ground0(twAx, twz), yB = game.physics.ground0(twBx, twz);
+    for (const [px, py0] of [[twAx, yA], [twBx, yB]]) {
+      mesh(G.cyl(0.14, 0.17, 0.08, 12), barkM, { x: px, y: py0 + 0.04, z: twz, parent: W });
+      mesh(G.cyl(0.09, 0.09, twH, 10), barkM, { x: px, y: py0 + twH / 2, z: twz, parent: W });
+      boxT(game, px, twz, 0.22, twH, 0.22, { cam: false });
+    }
+    const topA = yA + twH, topB = yB + twH, dx = twBx - twAx, dy = topB - topA, wireLen = Math.hypot(dx, dy);
+    noInk(mesh(G.cyl(0.02, 0.02, wireLen, 8), wireM, { x: (twAx + twBx) / 2, y: (topA + topB) / 2, z: twz, rz: atan2(dx, -dy), parent: W }));
+    const twWard = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x1e1e24, 0x2a2420] });
+    const walker = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.6), elder: false, wardrobe: twWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false });
+    W.add(walker.group);
+    const pole = group(0, 1.35, 0.1, walker.spine);
+    noInk(mesh(G.cyl(0.03, 0.03, 1.6, 8), mat(0x3f2a1a, { roughness: 0.8 }), { rz: PI / 2, parent: pole }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.035, 8, 6), mat(0xd4a017, { roughness: 0.4 }), { x: s * 0.8, parent: pole });
+    game.npcs.push(new TightropeWalker(game, walker, { points: [[twAx + 2, twz], [twBx - 2, twz]], ropeH: twH, cryIcon: '🎪',
+      cries: ["Mind your step, puss — I've worked city squares and this wood's still trickier underfoot.", 'Tree roots make for an honest landing. Tent canvas never did.', "The owls don't clap either, but at least they don't laugh when I wobble."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -43805,3 +43805,48 @@ Playwright), so whether the striped poles and licorice wire actually read as can
 land's own pink sky is unverified — the usual caveat. `TightropeWalker` has now reached four of seven
 worlds; three still have no wire to put anyone on. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1624 — Whisper Woods gets its own tightrope walker
+
+`TightropeWalker` (55-npcs.js) had reached Victorian, the Neighborhood, Robot City and Candy Land so
+far — a `grep -c "new TightropeWalker("` across every `src/*.js` file came back 4, none of them this
+wood. **A travelling performer has strung a wire between two bark-wrapped posts in a quiet dip in the
+trees and paces it in a loud goldenrod shirt, a bark-dark balance pole held wide.** *"Mind your step,
+puss — I've worked city squares and this wood's still trickier underfoot."* *"Tree roots make for an
+honest landing. Tent canvas never did."* *"The owls don't clap either, but at least they don't laugh
+when I wobble."* Saying hello to her is the usual kind of friend too, this wood's own count rising by
+one.
+
+No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own wire
+already uses. The real wrinkle is that this wood, unlike the four flat-floored worlds that got a wire
+before it, actually has terrain — `game.physics.ground0()` returns a different height under each post,
+so the two bark-textured posts (built with `boxT`, the terrain-aware box helper every other prop here
+already uses) stand at two different heights, and the wire between their tops is tilted to match
+rather than assumed level, using the same two-point-cylinder trick this wood's own kite string already
+uses (simplified since the posts share a `z`, so there's no cross-term to carry). The walker's own
+`ropeH` offset still rides `ground0()` fresh every frame as she walks, so her path follows the same
+shallow dip the wire's tilt already approximates.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+fox, hare, owl and every busker, the hacky-sacker, the tai chi elder, the bubble-blower and the puppet
+show had all settled) swept a 2 m grid of the open forest floor (radius 8-54, short of the radius (58)
+where `forestRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+against all 718 of this wood's own physics boxes (knee-to-head band only), 182 physics circles and all
+196 NPC positions already in the scene, scoring every 10 m span along both axes and preferring the
+flattest ones: (-32.5, -15.5) came back clearest among spans with less than 20 cm of ground height
+change end to end, then refined on a half-metre grid to the same point, never closer than 4.13 m to
+the nearest box, circle or wandering soul anywhere across the full span, at radius 36.0 from the
+wood's own origin. The chosen 8 m post span, (-36, -15.5) to (-28, -15.5), stayed clear by 4.18 m to
+5.46 m throughout, and `ground0` runs from 0.980 at the west post down to a shallow low point around
+0.843 near the middle and back up to 0.841 at the east post — a 16 cm rise over the full 8 m, about the
+same shallow grade this wood already carries most places. Shirt colour 0xd4a017 checked clean against
+every shirt colour already drawn in this wood above first.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and Whisper Woods' own friend total rose by one with every other world's
+total held exactly steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tilted wire reads clearly as taut rather than slack, or whether the dip
+under it is as unnoticeable as the numbers suggest, is unverified — the usual caveat. `TightropeWalker`
+has now reached five of seven worlds; two still have no wire to put anyone on. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
