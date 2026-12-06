@@ -43533,3 +43533,40 @@ in this environment (no browser, no Playwright), so whether the booth's stripes 
 this land's own candy-cane ground is unverified — the usual caveat. Robot City, Frosty Peak and
 Whisper Woods still owe their own Punch and Judy booth. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1617 — Robot City gets its own Punch and Judy booth
+
+Round 1616's own log named this city, Frosty Peak and Whisper Woods as the three worlds still
+without a Punch and Judy booth, after Victorian, the Neighborhood, Sunny Shore and Candy Land had
+all picked one up. The open factory floor has flat ground to spare, same as every other prop this
+city's already planted on it, so the booth needed no new rig at all. **A striped puppet booth now
+stands on the open factory floor, parked between the shipping containers, Mr Punch and Judy popping
+up through the stage in turn while a showman in a top hat drums up custom beside it.** *"Even the
+maintenance bots stop for this one — wiring's the only review I need."* *"That's the way to do
+it!"* *"Mind your tail, puss — he bites, puppet or not."* Saying hello to him is the usual kind of
+friend too, this city's own count rising from 195 to 196.
+
+No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js) barker-who-never-
+moves controller every other world's own showman already uses, copied wholesale from Candy Land's
+own version. A headless probe (a scratch script on the same stub-three harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so
+every wandering and patrolling robot pack, the sentry, RoboDog, the carousel and the plate-spinner
+had all settled) swept a 2 m grid of the factory floor (radius 15-85, clear everywhere of
+`game.zones.blocked()`, short of the radius (98) where `robotRegion()`'s own procedural fill takes
+over) against all 1221 of this city's own physics boxes (knee-to-head band only), 191 physics
+circles and all 180 NPC positions already in the scene, then refined on a half-metre grid:
+(77.6, -30.75) came back clearest — 7.16 m clear of the nearest box, circle or wandering soul alike,
+at radius 83.46 from the world's own origin, well clear of the carousel at (81, 32) and the
+plate-spinner at (-23, 13). Rounded to (78, -31) for a tidy placement, which still checked out at
+6.81 m clear at the booth and 6.07 m clear at the showman's own mark two metres in front of it, with
+the nearest NPC anywhere nearby sitting at (85, -29.5), 7.3 m off. Ground is flat there (`ground0` =
+0, unchanged across this city's whole floor), so no terrain work was needed. Shirt colour 0xc23a5a
+checked clean against every shirt colour already drawn in this city first. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and a `git stash` diff confirmed Robot City alone changed — friend
+total 195 to 196, every other world's own total held exactly steady. No visual check was possible in
+this environment (no browser, no Playwright), so whether the booth's stripes read clearly against
+this city's own neon skyline is unverified — the usual caveat. Frosty Peak and Whisper Woods still
+owe their own Punch and Judy booth. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
