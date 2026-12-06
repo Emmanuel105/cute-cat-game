@@ -53154,6 +53154,62 @@ function buildForest(game, entry) {
     game.npcs.push(new TightropeWalker(game, walker, { points: [[twAx + 2, twz], [twBx - 2, twz]], ropeH: twH, cryIcon: '🎪',
       cries: ["Mind your step, puss — I've worked city squares and this wood's still trickier underfoot.", 'Tree roots make for an honest landing. Tent canvas never did.', "The owls don't clap either, but at least they don't laugh when I wobble."] })); }
 
+  // Four worlds now have a stargazer bent over a brass tripod telescope — the Neighborhood (round
+  // 1446), Victorian (round 1627), Robot City (round 1628) and Candy Land (round 1629) —
+  // `grep -c "makeTelescope(" src/*.js` came back 4, none of them this wood. This wood is the one
+  // place in the game where the canopy itself is the obstacle: the owls already perch up there and
+  // the fairy lights and lantern strings strung through the glade suggest the trees thin out here and
+  // there, so a stargazer picking a clearing specifically for the view overhead reads as a reason to
+  // be in this particular spot rather than a fifth plain repeat. **A tripod telescope now stands in an
+  // open stretch of forest floor, a bearded man in a flat cap bent to the eyepiece, craning up through
+  // a gap in the branches.** *"Town roofs block half the sky. Up here the trees do it for free, but at
+  // least they're prettier about it."* *"Owls watch the dark for mice. I watch it for everything
+  // else."* *"Clear gap right overhead tonight — small as it is, I'll take it."* Saying hello to him is
+  // the usual kind of friend too, this wood's own count rising by one.
+  //
+  // No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all four earlier
+  // stargazers already use, static geometry with no `userData.update` so `bakeDeep()` folds it into
+  // one draw call same as there. The stargazer himself is the usual `makeHuman()`/`randomPerson()` rig
+  // on a frozen `Wanderer` (55-npcs.js), which calls `greetable()` itself, so no extra wiring was
+  // needed; the same frozen `blinkT0`/`idleT0`/`sway0` plus `idle: [1e9, 1e9]` trick every earlier
+  // stargazer uses keeps him statue-still at the eyepiece too. Unlike the four flat-floored worlds
+  // that came before him, this wood actually has terrain, so the telescope and the stargazer are
+  // placed with `placeT`/`boxT` (62-props-nature.js) rather than a bare `y: 0`, the same
+  // terrain-aware convention every other prop in this wood already follows.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every
+  // deer, fox, hare, owl and every busker, the puppet show and both tightropes above had all settled)
+  // swept a 2 m grid out to radius 54, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over, against all 720 of this wood's own physics boxes (knee-to-head band
+  // only), 183 physics circles and all 197 NPC positions already in the scene: (30, -18.5) came back
+  // clearest, 5.42 m clear of the nearest box, circle or wandering soul alike, at radius 35.2 from the
+  // wood's own origin — well short of the 58 m hand-off to procedural fill. The stargazer stands 1 m
+  // north of it at (30, -17.5), also checked clear (5.00 m). Ground there isn't flat (`ground0` =
+  // 0.793 at the telescope's own spot, 0.788 one metre north), so both stand on `boxT`/`placeT`
+  // lookups rather than a bare y=0. Shirt colour 0x2e5a7a checked clean against every shirt colour
+  // already drawn in this wood above first.
+  //
+  // Built dead last of everything this wood adds, right after the second tightrope above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the telescope reads clearly against this
+  // wood's own dappled canopy, or whether "craning up through a gap in the branches" lands as the
+  // intended wrinkle rather than just a fifth repeat, is unverified — the usual caveat.
+  // `makeTelescope()` has now reached five of seven worlds; two still have no sky-watcher at all.
+  { const tx = 30, tz = -18.5, sgx = 30, sgz = -17.5;
+    const tby0 = game.physics.ground0(tx, tz);
+    const telescope = makeTelescope(); telescope.position.set(tx, tby0, tz); W.add(telescope);
+    boxT(game, tx, tz, 0.7, 1.3, 0.7, { cam: false });
+    const scopeLines = ['🔭 "Town roofs block half the sky. Up here the trees do it for free, but at least they\'re prettier about it."', '🦉 "Owls watch the dark for mice. I watch it for everything else."', '🌌 "Clear gap right overhead tonight — small as it is, I\'ll take it."'];
+    game.addInteractable({ obj: telescope, radius: 2.0, label: () => 'Look through the telescope', onUse: () => { SFX.click(); game.toast(rnd.pick(scopeLines), 3000); } });
+    const scopeWard = makeWardrobe(r, { shirts: [0x2e5a7a], pants: [0x2a2a2a, 0x3a3327], shoes: [0x3a2a1e, 0x2a2018] });
+    const stargazer = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.5), wardrobe: scopeWard, beard: true }),
+      hat: 'flatcap', hatColor: 0x3a3327, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(stargazer.group);
+    game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -44032,3 +44032,44 @@ browser, no Playwright), so whether a telescope reads as poignant or just odd un
 always daylight pink is unverified, same caveat as every round like this. `makeTelescope()` has now
 reached four of seven worlds; three still have no sky-watcher at all. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1630 — Whisper Woods gets its own stargazer and telescope
+
+Four worlds already had a stargazer bent over a brass tripod telescope — the Neighborhood (round
+1446), Victorian (round 1627), Robot City (round 1628) and Candy Land (round 1629) —
+`grep -c "makeTelescope(" src/*.js` came back 4, none of them this wood. Whisper Woods turned out to
+be the one place where the obstacle *is* the sky-watching problem: the canopy itself blocks the view,
+so a man who picks a clearing specifically for the gap in the branches overhead reads as a reason to
+be in this spot rather than a fifth plain repeat. **A tripod telescope now stands in an open stretch
+of forest floor, a bearded man in a flat cap bent to the eyepiece, craning up through a gap in the
+branches.** *"Town roofs block half the sky. Up here the trees do it for free, but at least they're
+prettier about it."* *"Owls watch the dark for mice. I watch it for everything else."* *"Clear gap
+right overhead tonight — small as it is, I'll take it."* Saying hello to him is the usual kind of
+friend too, this wood's own count rising from 224 to 225.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all four earlier
+stargazers already use, and the man himself is the usual `makeHuman()`/`randomPerson()` rig on a
+frozen `Wanderer` (55-npcs.js), same frozen `blinkT0`/`idleT0`/`sway0` trick as the others. Unlike the
+four flat-floored worlds that came before it, this wood actually has terrain, so the telescope and its
+physics box are placed with `boxT`/`game.physics.ground0()` (62-props-nature.js) rather than a bare
+`y: 0`, the same convention every other prop in this wood already follows; the stargazer himself is
+still just `W.add()`ed and left to the Wanderer's own `groundY()`, same as every other wandering soul
+here.
+
+A headless probe (a scratch script on the stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+fox, hare, owl and every busker, the puppet show and both tightropes had settled) swept a 2 m grid out
+to radius 54, short of the radius (58) where `forestRegion()`'s own procedural fill takes over,
+against all 720 of this wood's own physics boxes (knee-to-head band only), 183 physics circles and all
+197 NPC positions already in the scene: (30, -18.5) came back clearest, 5.42 m clear of the nearest
+box, circle or wandering soul alike, at radius 35.2 from the wood's own origin. The stargazer stands
+1 m north of it at (30, -17.5), also checked clear (5.00 m). Ground isn't flat there (`ground0` =
+0.793 at the telescope, 0.788 one metre north), hence the terrain-aware placement above.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the
+stargazer confirmed in the scene graph and greetable, and Whisper Woods' own count of people to meet
+rose from 224 to 225 with every other world held steady. No visual check was possible here (no
+browser, no Playwright), so whether the telescope sits convincingly under a real gap in the canopy, or
+just looks like a telescope under some trees, is unverified — the usual caveat. `makeTelescope()` has
+now reached five of seven worlds; Sunny Shore and Frosty Peak still have no sky-watcher at all.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
