@@ -43612,3 +43612,41 @@ this environment (no browser, no Playwright), so whether the booth's stripes rea
 this mountain's own snowy ground is unverified — the usual caveat. Whisper Woods still owes its own
 Punch and Judy booth, the last world left. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1619 — Whisper Woods gets its own Punch and Judy booth, closing out the set
+
+Round 1618's own log named this wood as the last of the seven still without a Punch and Judy booth,
+after Victorian, the Neighborhood, Sunny Shore, Candy Land, Robot City and Frosty Peak had all
+picked one up. **A striped puppet booth now stands in a quiet gap in the trees, Mr Punch and Judy
+popping up through the stage in turn while a showman in a top hat drums up custom beside it.**
+*"The owls don't clap, but they don't walk off either."* *"That's the way to do it!"* *"Mind your
+tail, puss — he bites, puppet or not."* Saying hello to him is the usual kind of friend too, this
+wood's own count rising from 222 to 223. All seven worlds now have their own Punch and Judy booth.
+
+No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js)
+barker-who-never-moves controller every other world's own showman already uses, copied wholesale
+from Frosty Peak's own version. This wood's own ground rolls the same way that mountain's does, so
+the booth's own base and Mr Punch and Judy themselves are set with `game.physics.ground0()` rather
+than a bare y=0, and the physics box is placed with `boxT` instead of a raw `P.addBox` — the same
+terrain convention every other prop in this wood already follows.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+fox, hare, owl and every busker, the hacky-sacker, the bug-catcher, the rocking-horse toddler, the
+tai chi elder and the bubble-blower had all settled) swept a 2 m grid of the forest floor (radius
+8-54, short of the radius (58) where `forestRegion()`'s own procedural fill takes over, clear
+everywhere of `game.zones.blocked()`) against all 717 of this wood's own physics boxes (knee-to-head
+band only), 181 physics circles and all 195 NPC positions already in the scene, then refined on a
+half-metre grid: (-49.5, 2) came back clearest — 5.47 m clear of the nearest box, circle or
+wandering soul alike, at radius 49.5 from the world's own origin, short of the 54 m ceiling. The
+showman's own mark two metres toward the centre, (-47.5, 2), still clears 3.71 m. Ground varies 2.6
+cm across a 1 m square there (`ground0` = 1.36 at centre) — flat enough to need no grading beyond the
+single `ground0()` lookup the booth and the puppets already use. Shirt colour 0x9c3a52 checked clean
+against every shirt colour already drawn in this wood first. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, every check `ok`, 0 console warnings, every NPC confirmed in the scene graph, and a
+`git stash` diff confirmed Whisper Woods alone changed — friend total 222 to 223, every other
+world's own total held exactly steady. No visual check was possible in this environment (no browser,
+no Playwright), so whether the booth's stripes read clearly against this wood's own dappled light is
+unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

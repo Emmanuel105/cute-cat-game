@@ -52491,6 +52491,85 @@ function buildForest(game, entry) {
     game.npcs.push(new BubbleBlower(game, bubKid, { x: bbx, z: bbz, ry: bbry, ringColor: 0xd6f0d0,
       cries: ['Mum says the squirrels pop more of these than I ever will.', "Mind your whiskers, puss — catch one wrong and you'll be picking soap out of your fur till moonrise.", 'Tried blowing one as big as a toadstool once. Got soap right up my nose instead.'] })); }
 
+  // Round 1618's own log named this wood as the last of the seven still without a Punch and Judy
+  // booth, after Victorian, the Neighborhood, Sunny Shore, Candy Land, Robot City and Frosty Peak had
+  // all picked one up. **A striped puppet booth now stands in a quiet gap in the trees, Mr Punch and
+  // Judy popping up through the stage in turn while a showman in a top hat drums up custom beside
+  // it.** *"The owls don't clap, but they don't walk off either."* *"That's the way to do it!"* *"Mind
+  // your tail, puss — he bites, puppet or not."* Saying hello to him is the usual kind of friend too,
+  // this wood's own count rising by one. All seven worlds now have their own Punch and Judy booth.
+  //
+  // No new controller or rig: the exact same booth, the same two static puppet rigs popping up on a
+  // 2.6-second cycle with a one-shot clash effect, and the same `Charger` (55-npcs.js)
+  // barker-who-never-moves controller every other world's own showman already uses, copied wholesale
+  // from Frosty Peak's own version. This wood's own ground rolls the same way that mountain's does, so
+  // the booth's own base and Mr Punch and Judy themselves are set with `game.physics.ground0()` rather
+  // than a bare y=0, and the physics box is placed with `boxT` instead of a raw `P.addBox` — the same
+  // terrain convention every other prop in this wood already follows. `Charger` sets the showman's own
+  // feet with `ground0()` automatically.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer,
+  // fox, hare, owl and every busker, the hacky-sacker, the bug-catcher, the rocking-horse toddler, the
+  // tai chi elder and the bubble-blower above had all settled) swept a 2 m grid of the forest floor
+  // (radius 8-54, short of the radius (58) where `forestRegion()`'s own procedural fill takes over,
+  // clear everywhere of `game.zones.blocked()`) against all 717 of this wood's own physics boxes
+  // (knee-to-head band only), 181 physics circles and all 195 NPC positions already in the scene, then
+  // refined on a half-metre grid: (-49.5, 2) came back clearest — 5.47 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 49.5 from the world's own origin, short of the 54 m
+  // ceiling. The showman's own mark two metres toward the centre, (-47.5, 2), still clears 3.71 m.
+  // Ground varies 2.6 cm across a 1 m square there (`ground0` = 1.36 at centre) — flat enough to need
+  // no grading beyond the single `ground0()` lookup the booth and the puppets already use. Shirt
+  // colour 0x9c3a52 checked clean against every shirt colour already drawn in this wood above first.
+  //
+  // Built dead last of everything this wood adds, right after the bubble-blower above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the booth's stripes read clearly against this
+  // wood's own dappled light is unverified — the usual caveat.
+  { const bx = -49.5, bz = 2, showX = bx + 2, showZ = bz, showRy = atan2(bx - showX, bz - showZ);
+    const by0 = game.physics.ground0(bx, bz);
+    const booth = group(bx, by0, bz, W);
+    const clothA = mat(0x8b1a1a, { roughness: 0.85 }), clothB = mat(0xf7f3ec, { roughness: 0.85 }), woodM = mat(0x3f2a1a, { roughness: 0.8 });
+    for (const [px, pz] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]]) mesh(G.cyl(0.035, 0.035, 1.9, 8), woodM, { x: px, y: 0.95, z: pz, parent: booth });
+    for (let i = 0; i < 6; i++) mesh(G.box(0.16, 1.5, 0.02), i % 2 ? clothA : clothB, { x: -0.4 + i * 0.16, y: 0.75, z: 0.44, parent: booth });   // the front curtain — stops short of the top, leaving the stage open
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) mesh(G.box(0.02, 1.9, 0.16), i % 2 ? clothA : clothB, { x: s * 0.44, y: 0.95, z: -0.4 + i * 0.16, parent: booth });   // the sides, full height — nobody ever sees behind a puppet booth
+    mesh(G.box(0.95, 0.07, 0.1), woodM, { y: 1.5, z: 0.46, parent: booth });   // the stage's own ledge
+    mesh(G.box(0.95, 0.07, 0.1), woodM, { y: 1.88, z: 0.46, parent: booth });  // and its top rail
+    boxT(game, bx, bz, 0.92, 1.9, 0.92, { cam: false });
+    // Mr Punch: red pointed cap, a hooked nose, a white ruff — on his own hidden stick, parented straight to the world so its y can be driven directly
+    const punch = group(bx - 0.18, by0 + 1.42, bz + 0.3, W);
+    mesh(G.sphere(0.1, 10, 8), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.2, parent: punch });
+    mesh(G.cone(0.13, 0.24, 10), mat(0xd62839, { roughness: 0.6 }), { y: 0.34, parent: punch });
+    mesh(G.cone(0.025, 0.08, 6), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.21, z: 0.1, rx: PI / 2, parent: punch });
+    mesh(G.torus(0.1, 0.03, 6, 12), clothB, { y: 0.08, rx: PI / 2, parent: punch });
+    // Judy: a white bonnet, a blue collar
+    const judy = group(bx + 0.18, by0 + 1.42, bz + 0.3, W);
+    mesh(G.sphere(0.1, 10, 8), mat(0xffd9a0, { roughness: 0.7 }), { y: 0.2, parent: judy });
+    mesh(G.sphere(0.12, 10, 8), clothB, { y: 0.3, sy: 0.7, parent: judy });
+    mesh(G.torus(0.1, 0.03, 6, 12), mat(0x3a5a8a, { roughness: 0.8 }), { y: 0.08, rx: PI / 2, parent: judy });
+    const hideY = by0 + 1.42, popH = 0.42, puppetCyc = 2.6;
+    let punchClash = -1;
+    U.push((dt, t) => {
+      const kp = (t % puppetCyc) / puppetCyc, kj = ((t + puppetCyc * 0.5) % puppetCyc) / puppetCyc;
+      const pop = (k) => k < 0.45 ? sin(k / 0.45 * PI) : 0;
+      const pp = pop(kp), pj = pop(kj);
+      punch.position.y = hideY + pp * popH; judy.position.y = hideY + pj * popH;
+      punch.rotation.y = pp > 0.05 ? sin(t * 6) * 0.35 : 0; judy.rotation.y = pj > 0.05 ? sin(t * 6 + 1.7) * 0.3 : 0;
+      const cycleNo = floor(t / puppetCyc);
+      if (pp > 0.95 && cycleNo !== punchClash) { punchClash = cycleNo;
+        const c = game.cat.group.position;
+        if (dist2(bx, bz, c.x, c.z) < 400) { SFX.thunk(); game.fx.emit(punch.position.x, punch.position.y + 0.1, punch.position.z, { count: 5, color: 0xd62839, speed: 0.6, up: 0.5, life: 0.5, gravity: 2 }); }
+      }
+    });
+    const showWard = makeWardrobe(r, { shirts: [0x9c3a52], pants: [0x1e1e24], shoes: [0x2a2018] });
+    const showman = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: showWard }),
+      pants: 0x1e1e24, stripes: 0xd4af37, hat: 'top', hatColor: 0x1e1e24, hatBand: 0xd4af37, coat: false, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(showman.group);
+    game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
+      cries: ["The owls don't clap, but they don't walk off either.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
