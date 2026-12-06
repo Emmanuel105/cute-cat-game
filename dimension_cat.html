@@ -46904,6 +46904,77 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
       cries: ["Cold keeps the crowds thin, but Mr Punch doesn't feel a thing.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
 
+  // `TightropeWalker` (55-npcs.js) had reached Victorian, the Neighborhood, Robot City, Candy Land
+  // and Whisper Woods — a `grep -c "new TightropeWalker("` across every `src/*.js` file came back 5,
+  // none of them this mountain. **A wire now runs taut between two frost-rimed posts on a quiet
+  // stretch of open snow, a performer in a moss-green shirt pacing it with a balance pole held wide,
+  // too stubborn to let the cold cancel the act.** *"Mind your step, puss — this wire's slicker than
+  // it looks up here."* *"Chalk on my palms, ice under my boots. Everything's against me today."*
+  // *"The lift line never claps this hard for anyone."* Saying hello to her is the usual kind of
+  // friend too, this mountain's own count rising by one.
+  //
+  // No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own
+  // wire already uses. The wrinkle, same as Whisper Woods before it, is that this mountain's ground
+  // actually rolls — `game.physics.ground0()` returns a different height under each post, so the two
+  // frost-textured posts (built with `boxT`, the terrain-aware box helper every other prop here
+  // already uses) stand at two slightly different heights and the wire between their tops tilts to
+  // match. Unlike Whisper Woods, whose posts shared a `z` and differed in `x` (tilting the wire's own
+  // cylinder about its `z` axis), these two posts share an `x` and differ in `z`, so the tilt instead
+  // rotates the cylinder about its `x` axis: `rx = atan2(dz, dy)` where `dz` is the gap between the
+  // posts and `dy` the height difference between their tops — the same two-point-cylinder trick, just
+  // turned ninety degrees to match which coordinate actually varies here. The walker's own `ropeH`
+  // offset still rides `ground0()` fresh every frame as she walks (inherited straight from
+  // `Patroller`, which already sets position from `ground0()` every frame regardless of which axis
+  // the patrol runs along), so her path follows the same shallow ground the wire's tilt approximates.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // penguin, reindeer, busker, the carver, the squeezebox player, the climbing guide, the tai chi
+  // elder, the bubble-blower, the carousel, the plate-spinner and the puppet show above had all
+  // settled) swept a 2 m grid of the open snowfield (radius 10-54, short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`,
+  // including the zipline's own keep-out rectangle) against all 798 of this mountain's own physics
+  // boxes (knee-to-head band only), 191 physics circles and all 179 NPC positions already in the
+  // scene, scoring every 12 m span (the 8 m the two posts need plus 2 m clearance past each) along
+  // both axes, then refined on a half-metre grid: a north-south run at x=-14 came back clearest among
+  // spans flat to within 4 cm end to end, (-14, -36) to (-14, -28) staying at least 2.50 m clear of
+  // the nearest box, circle or wandering soul across the whole span, at radius 39.1 from the
+  // mountain's own origin — well clear of the plate-spinner at (-38.5, 25), the carousel at
+  // (-46.5, -18) and the zipline's own keep-out rectangle (x -76..-20), which this span's x=-14 sits
+  // outside of regardless of z. `ground0` runs from 0.620 at the south post to a shallow high point
+  // around 0.640 near the middle and back down to 0.630 at the north post — barely 2 cm of rise over
+  // the full 8 m, flatter than either of the two flat-floored tightropes this set already has. Shirt
+  // colour 0x5b8c3a checked clean against every shirt colour already drawn on this mountain above
+  // first.
+  //
+  // Built dead last of everything this mountain adds, right after the puppet booth above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the tilted wire reads
+  // clearly as taut, or whether the 2 cm rise under it is as unnoticeable as the numbers suggest, is
+  // unverified — the usual caveat. `TightropeWalker` has now reached six of seven worlds; only Sunny
+  // Shore still has no wire to put anyone on.
+  { const twx = -14, twAz = -36, twBz = -28, twH = 1.9;
+    const frostM = mat(0x8a98a8, { roughness: 0.85, map: TEX.snow() }), wireM = mat(0x2a2a2e, { roughness: 0.9 });
+    const yA = game.physics.ground0(twx, twAz), yB = game.physics.ground0(twx, twBz);
+    for (const [pz, py0] of [[twAz, yA], [twBz, yB]]) {
+      mesh(G.cyl(0.14, 0.17, 0.08, 12), frostM, { x: twx, y: py0 + 0.04, z: pz, parent: W });
+      mesh(G.cyl(0.09, 0.09, twH, 10), frostM, { x: twx, y: py0 + twH / 2, z: pz, parent: W });
+      boxT(game, twx, pz, 0.22, twH, 0.22, { cam: false });
+    }
+    const topA = yA + twH, topB = yB + twH, dz = twBz - twAz, dy = topB - topA, wireLen = Math.hypot(dz, dy);
+    noInk(mesh(G.cyl(0.02, 0.02, wireLen, 8), wireM, { x: twx, y: (topA + topB) / 2, z: (twAz + twBz) / 2, rx: atan2(dz, dy), parent: W }));
+    const twWard = makeWardrobe(r, { shirts: [0x5b8c3a], pants: [0x1e1e24, 0x2a2420] });
+    const walker = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.6), elder: false, wardrobe: twWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false });
+    W.add(walker.group);
+    const pole = group(0, 1.35, 0.1, walker.spine);
+    noInk(mesh(G.cyl(0.03, 0.03, 1.6, 8), mat(0x3f2a1a, { roughness: 0.8 }), { rz: PI / 2, parent: pole }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.035, 8, 6), mat(0x5b8c3a, { roughness: 0.4 }), { x: s * 0.8, parent: pole });
+    game.npcs.push(new TightropeWalker(game, walker, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH, cryIcon: '🎪',
+      cries: ["Mind your step, puss — this wire's slicker than it looks up here.", 'Chalk on my palms, ice under my boots. Everything\'s against me today.', 'The lift line never claps this hard for anyone.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

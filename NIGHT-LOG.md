@@ -43850,3 +43850,51 @@ Playwright), so whether the tilted wire reads clearly as taut rather than slack,
 under it is as unnoticeable as the numbers suggest, is unverified — the usual caveat. `TightropeWalker`
 has now reached five of seven worlds; two still have no wire to put anyone on. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1625 — Frosty Peak gets its own tightrope walker
+
+`TightropeWalker` (55-npcs.js) had reached Victorian, the Neighborhood, Robot City, Candy Land and
+Whisper Woods so far — a `grep -c "new TightropeWalker("` across every `src/*.js` file came back 5,
+none of them this mountain. **A wire now runs taut between two frost-rimed posts on a quiet stretch
+of open snow, a performer in a moss-green shirt pacing it with a balance pole held wide, too stubborn
+to let the cold cancel the act.** *"Mind your step, puss — this wire's slicker than it looks up
+here."* *"Chalk on my palms, ice under my boots. Everything's against me today."* *"The lift line
+never claps this hard for anyone."* Saying hello to her is the usual kind of friend too, this
+mountain's own count rising by one.
+
+No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own wire
+already uses. The wrinkle, same as Whisper Woods before it, is that this mountain's ground actually
+rolls, so the two frost-textured posts (built with `boxT`, the terrain-aware box helper every other
+prop here already uses) stand at two slightly different heights and the wire between their tops
+tilts to match. Unlike Whisper Woods, whose posts shared a `z` and differed in `x` (tilting the
+wire's own cylinder about its `z` axis), these two posts share an `x` and differ in `z`, so the tilt
+instead rotates the cylinder about its `x` axis — the same two-point-cylinder trick, just turned
+ninety degrees to match which coordinate actually varies here. The walker's own `ropeH` offset still
+rides `ground0()` fresh every frame as she walks, inherited straight from `Patroller`, which already
+sets position from `ground0()` every frame regardless of which axis the patrol runs along.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+penguin, reindeer, busker, the carver, the squeezebox player, the climbing guide, the tai chi elder,
+the bubble-blower, the carousel, the plate-spinner and the puppet show had all settled) swept a 2 m
+grid of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+procedural fill takes over, clear everywhere of `game.zones.blocked()`, including the zipline's own
+keep-out rectangle) against all 798 of this mountain's own physics boxes (knee-to-head band only),
+191 physics circles and all 179 NPC positions already in the scene, scoring every 12 m span (the 8 m
+the two posts need plus 2 m clearance past each) along both axes, then refined on a half-metre grid:
+a north-south run at x=-14 came back clearest among spans flat to within 4 cm end to end, (-14, -36)
+to (-14, -28) staying at least 2.50 m clear of the nearest box, circle or wandering soul across the
+whole span, at radius 39.1 from the mountain's own origin — well clear of the plate-spinner at
+(-38.5, 25), the carousel at (-46.5, -18) and the zipline's own keep-out rectangle (x -76..-20),
+which this span's x=-14 sits outside of regardless of z. `ground0` runs from 0.620 at the south post
+up to a shallow high point around 0.640 near the middle and back down to 0.630 at the north post —
+barely 2 cm of rise over the full 8 m, flatter than either of the two sloped tightropes this set
+already has.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and Frosty Peak's own friend total rose by one with every other world's
+total held exactly steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tilted wire reads clearly as taut, or whether the 2 cm rise under it is
+as unnoticeable as the numbers suggest, is unverified — the usual caveat. `TightropeWalker` has now
+reached six of seven worlds; only Sunny Shore still has no wire to put anyone on. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
