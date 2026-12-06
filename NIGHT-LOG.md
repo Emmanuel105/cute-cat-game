@@ -43458,3 +43458,42 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 own spin reads clearly against this shore's own dune grass is unverified — the usual caveat. One
 world still owes its own plate-spinner: Frosty Peak. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1615 — Frosty Peak gets its own plate-spinner, closing out the set
+
+Whisper Woods, the Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore all have a
+plate-spinner now, and last round's own log named Frosty Peak as the only world still without one.
+This mountain gets the last one: nothing about the act needs anything but a standing figure with a
+free hand, and the open snowfield south-west of the village, past the carousel, has flat snow to
+spare. **A performer now stands on the open snow, a thin stick balanced on one palm, a painted china
+plate spinning fast on its tip and wobbling in a slow circle that never once settles or drops.**
+*"Lose the spin and it's down before you can catch it — ask me how I know."* *"Mind your claws, puss
+— swat that stick and we're both picking up the pieces."* *"Been at it since the lift opened this
+morning. Arm's numb, plate's still turning."* Saying hello to him is the usual kind of friend too.
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end, and the
+stick-and-plate rig is the identical held prop copied wholesale from the other six worlds' own
+version — same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the lean, `t*9` for the plate's
+fast spin), run off the world clock alone so it drew nothing from this mountain's own shared `r()`
+sequence before it was placed. `Charger` registers a dynamic circle, not a static box, so this
+mountain's own box count held exactly where it was (349 in the test suite's own world-0 count,
+unaffected either way).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+penguin, reindeer, busker, the carver, the squeezebox player, the climbing guide, the tai chi elder,
+the bubble-blower and the carousel had all settled) swept a 2 m grid of the open snowfield (radius
+10-54, clear everywhere of `game.zones.blocked()`, short of the radius (58) where `snowRegion()`'s
+own procedural fill takes over) against all 412 of this mountain's own physics boxes (knee-to-head
+band only), 189 physics circles and all 177 NPC positions already in the scene, then refined on a
+half-metre grid: (-38.5, 25) came back clearest — 5.87 m clear of the nearest box, circle or
+wandering soul alike, at radius 45.9 from the world's own origin, well clear of the carousel at
+(-46.5, -18). Ground rolls gently there (`ground0` = 0.617, 5.7 cm of swing across a 0.6 m square),
+so no terrain work was needed. Shirt colour 0x9a4a2a checked clean against every shirt colour
+already drawn on this mountain first. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, every NPC confirmed in the scene graph, physics box count unchanged
+(349 in the suite's own count). No visual check was possible in this environment (no browser, no
+Playwright), so whether the plate's own spin reads clearly against this mountain's own snowy ground
+is unverified — the usual caveat. All seven worlds now have their own plate-spinner — the set that
+started with Whisper Woods is closed out. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
