@@ -7042,6 +7042,41 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
       cries: ["Careful, this one's about to catch.", 'Best seat on the whole street, right here.', "Golden brown, not black — that's the trick."] })); }
 
+  // Whisper Woods got its own plate-spinner at round 1553 (a street performer balancing a painted
+  // plate on a stick, wobbling and spinning forever without dropping) and nothing since has ever
+  // given it a second home — a `grep` for `new Charger(` with a wobble/spin pair turns up only that
+  // one wood. Nothing about the act needs forest floor, just open flat ground for the performer to
+  // stand on, and this street has exactly that south of the side road. A busker now stands out past
+  // the trampoline's own backyard, working the same act. No new controller: `Charger` (55-npcs.js)
+  // does the whole standing figure — idle breathing, head-tracking, the greet circle, the occasional
+  // line — and the stick-plate rig is a held prop built straight onto `hands[1]`, the identical
+  // wobble-then-spin split (`sin`/`cos` on two different periods for the wobble, `t * 9` for the
+  // disc's own fast spin) the woods' own performer already uses, so no world-clock budget beyond
+  // what `Charger` itself already ticks.
+  //
+  // A headless probe (`game.start('new')`, 3600 simulated frames so every neighbour, cyclist, the
+  // tai chi elder and the backyard toaster above had all settled) swept this street's own open land
+  // (radius <= 80, clear of every one of `game.zones`'s own rectangles) against all of the street's
+  // own physics boxes, circles and NPC positions: (-72, -25) came back clearest — 9.4 m clear of the
+  // nearest box, circle or wandering soul alike (the trampoline's own backyard at (-72, -10) included),
+  // at radius 76.2 from the world's own origin, comfortably inside `P.setLimit(95)`. Ground is flat
+  // there (`ground0` = 0), so no terrain work was needed. Shirt colour 0x8a3a2a checked clean against
+  // every shirt colour already drawn on this street above first.
+  { const spx = -72, spz = -25, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0x8a3a2a], pants: [0x2a2a2a, 0x3a2a2a], shoes: [0x2a2018] });
+    const busker = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(busker.group);
+    game.npcs.push(new Charger(game, busker, { x: spx, z: spz, ry: spry, cryIcon: '🍽️',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since sunrise. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, busker.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0xe0c23a, { roughness: 0.5 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), mat(0xc23a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

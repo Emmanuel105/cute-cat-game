@@ -43263,3 +43263,41 @@ warnings, friend total confirmed up by one (193 → 194). No visual check was po
 environment (no browser, no Playwright), so whether the fire's glow reads right against this city's
 own neon-and-fog skyline is unverified — the usual caveat. Every one of the seven worlds now has its
 own campfire. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1610 — the Neighborhood gets its own plate-spinner
+
+Whisper Woods picked up a street performer balancing a painted plate on a stick back at round 1553
+— wobbling and precessing in a slow, uneven circle that never once settles or drops — but unlike
+every other vignette this run has built (the campfire, the carousel, the bubble blower, the tai chi
+elder, hacky sack), it never got spread anywhere else. A `grep` for `new Charger(` paired with a
+wobble/spin update across every world file confirmed it: one performer, one wood, six worlds without.
+**A busker now stands on the quiet grass out past the trampoline's own backyard, a thin stick
+balanced on one palm, a painted plate spinning fast on its tip and wobbling in a slow circle that
+never settles.** *"Lose the spin and it's down before you can catch it — ask me how I know."* *"Mind
+your claws, puss — swat that stick and we're both picking up the pieces."* *"Been at it since
+sunrise. Arm's numb, plate's still turning."* Saying hello to him is the usual kind of friend too,
+the street's own count rising from 183 to 184.
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle breathing,
+head-tracking, the greet circle, the occasional line — and the stick-and-plate rig is a held prop
+built straight onto `hands[1]`, the identical wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for
+the stick's own lean, `t*9` for the disc's fast spin) the woods' own performer already uses, copied
+wholesale rather than reinvented. `Charger` registers a dynamic physics circle, not a static box, so
+this street's own box count held exactly at 349.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, then 3600 simulated frames so every neighbour, cyclist, the tai chi elder and
+the backyard toaster had all settled) swept a 2 m grid of this street's own open land (radius <= 80,
+clear everywhere of `game.zones`'s own rectangles) against all 349 of this street's own physics
+boxes (knee-to-head band only), 175 physics circles and all 157 NPC positions already in the scene,
+then refined on a half-metre grid: (-72, -25) came back clearest — 9.4 m clear of the nearest box,
+circle or wandering soul alike, including the trampoline's own backyard at (-72, -10), at radius 76.2
+from the world's own origin, comfortably inside `P.setLimit(95)`. Ground is flat there (`ground0` =
+0, this street being a bare `flatPlane`), so no terrain work was needed. Shirt colour 0x8a3a2a
+checked clean against every shirt colour already drawn on this street first. `node
+dimension-cat/test/run.mjs` ran clean three times in a row: exit 0 every time, all 277 checks `ok`,
+0 console warnings, friend total confirmed up by one (183 → 184), physics box count unchanged (349).
+No visual check was possible in this environment (no browser, no Playwright), so whether the plate's
+own spin actually reads clearly at this street's own camera distance is unverified — the usual
+caveat. Six worlds still owe their own plate-spinner. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
