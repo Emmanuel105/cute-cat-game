@@ -41453,6 +41453,68 @@ function buildBeach(game, entry) {
     mesh(G.box(0.17, 0.012, 0.018), mat(0x6a3a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
     U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
 
+  // `TightropeWalker` (55-npcs.js) had reached every other world but this one — a `grep -c "new
+  // TightropeWalker("` across every other `src/*.js` file came back 6, none of them this shore.
+  // **A wire now runs taut between two driftwood-grey posts on the dry dune sand, a performer in a
+  // crimson shirt pacing it with a balance pole held wide, barefoot the whole way across.**
+  // *"Mind your step, puss — chalk doesn't stick to sandy palms the way it should."* *"Gulls don't
+  // clap, but at least they don't laugh when I wobble."* *"Sea breeze keeps trying to walk this wire
+  // before I do."* Saying hello to her is the usual kind of friend too, this shore's own count
+  // rising by one.
+  //
+  // No new controller or rig: the same raised-and-tipping `TightropeWalker` every other world's own
+  // wire already uses. This shore's dune sand rolls just as much as Frosty Peak's snowfield did, so
+  // the two posts (built with `boxT`, the terrain-aware box helper every other prop here already
+  // uses) stand at two different heights and the wire between their tops tilts to match: `rx` is set
+  // from `atan2(dz, dy)` where `dz` is the span's own length along `z` and `dy` the height difference
+  // between the two post-tops, the same two-point-cylinder trick Frosty Peak's own wire (round 1625)
+  // already uses, since these two posts likewise share an `x` and differ in `z`. The walker's own
+  // `ropeH` offset still rides `ground0()` fresh every frame as she walks, so her path follows the
+  // same gentle dip the wire's tilt already approximates.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, sunbather, dolphin, the lighthouse keeper, the pier's own angler and watcher, the
+  // painter, the chip-fryer, the dancers and every dune performer above had all settled) swept a 2 m
+  // grid of the dune field (radius 8-54, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against all 257 of this
+  // shore's own physics boxes (knee-to-head band only), 187 physics circles and all 185 NPC positions
+  // already in the scene, scoring every 8 m north-south span on a 2 m grid: (-20, 38) came back
+  // clearest, then refined on a half-metre grid sampling ten points along the full span rather than
+  // just its ends: (-20, 34) to (-20, 42) stayed at least 3.67 m clear of the nearest box, circle or
+  // wandering soul across the whole span, at radius 42.9 from the shore's own origin — well clear of
+  // the trampoline at (-8, -40) and every dune palm. `ground0` runs from 0.754 at the south post down
+  // to 0.562 at the north post, a steady 19 cm drop over the full 8 m with no dip or rise in between,
+  // about the same shallow grade Whisper Woods' own wire (round 1624) already carries. Shirt colour
+  // 0xaa1f44 checked clean against every shirt colour already drawn on this shore above first.
+  //
+  // Built dead last of everything this shore adds, right after the plate-spinner above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this shore's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the tilted wire reads
+  // clearly as taut, or whether the 19 cm drop under it is as unnoticeable as the numbers suggest, is
+  // unverified — the usual caveat. `TightropeWalker` has now reached all seven worlds.
+  { const twx = -20, twAz = 34, twBz = 42, twH = 1.9;
+    const driftM = mat(0xcdbe9c, { roughness: 0.9, map: TEX.planks(20, 36) }), wireM = mat(0x2a2420, { roughness: 0.9 });
+    const yA = game.physics.ground0(twx, twAz), yB = game.physics.ground0(twx, twBz);
+    for (const [pz, py0] of [[twAz, yA], [twBz, yB]]) {
+      mesh(G.cyl(0.14, 0.17, 0.08, 12), driftM, { x: twx, y: py0 + 0.04, z: pz, parent: W });
+      mesh(G.cyl(0.09, 0.09, twH, 10), driftM, { x: twx, y: py0 + twH / 2, z: pz, parent: W });
+      boxT(game, twx, pz, 0.22, twH, 0.22, { cam: false });
+    }
+    const topA = yA + twH, topB = yB + twH, dz = twBz - twAz, dy = topB - topA, wireLen = Math.hypot(dz, dy);
+    noInk(mesh(G.cyl(0.02, 0.02, wireLen, 8), wireM, { x: twx, y: (topA + topB) / 2, z: (twAz + twBz) / 2, rx: atan2(dz, dy), parent: W }));
+    const twWard = makeWardrobe(r, { shirts: [0xaa1f44], pants: [0x1e1e24, 0x2a2420] });
+    const walker = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.6), elder: false, wardrobe: twWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false });
+    W.add(walker.group);
+    const pole = group(0, 1.35, 0.1, walker.spine);
+    noInk(mesh(G.cyl(0.03, 0.03, 1.6, 8), mat(0x3f2a1a, { roughness: 0.8 }), { rz: PI / 2, parent: pole }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.035, 8, 6), mat(0xaa1f44, { roughness: 0.4 }), { x: s * 0.8, parent: pole });
+    game.npcs.push(new TightropeWalker(game, walker, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH, cryIcon: '🎪',
+      cries: ["Mind your step, puss — chalk doesn't stick to sandy palms the way it should.", "Gulls don't clap, but at least they don't laugh when I wobble.", 'Sea breeze keeps trying to walk this wire before I do.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

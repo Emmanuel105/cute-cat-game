@@ -43898,3 +43898,30 @@ Playwright), so whether the tilted wire reads clearly as taut, or whether the 2 
 as unnoticeable as the numbers suggest, is unverified — the usual caveat. `TightropeWalker` has now
 reached six of seven worlds; only Sunny Shore still has no wire to put anyone on. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1626 — Sunny Shore gets its own tightrope walker, closing out the set
+
+`TightropeWalker` had reached every other world — Victorian, the Neighborhood, Robot City, Candy
+Land, Whisper Woods and Frosty Peak — but never this beach. **A wire now runs taut between two
+driftwood-grey posts on the dry dune sand, a performer in a crimson shirt pacing it barefoot with a
+balance pole held wide.** *"Mind your step, puss — chalk doesn't stick to sandy palms the way it
+should."* *"Gulls don't clap, but at least they don't laugh when I wobble."* *"Sea breeze keeps
+trying to walk this wire before I do."* Saying hello to her is the usual kind of friend, Sunny
+Shore's own count rising by one.
+
+No new class, same reused `TightropeWalker` rig and the same tilted-wire trick Frosty Peak's own
+wire used last round, since this dune sand rolls just as much as that snowfield did: the two posts,
+built with the terrain-aware `boxT`, land at different heights and the wire between their tops tilts
+to match rather than sitting level. A headless probe (the stub-three test harness driven by hand,
+`game.load(4, 'from-hub')` then 3600 simulated frames so every crab, gull, sunbather and dune
+performer had settled) swept the open dune field against all of this shore's physics boxes, circles
+and NPC positions and found (-20, 34) to (-20, 42) clear by at least 3.67 m end to end, with `ground0`
+dropping a steady 19 cm over the full span — about the same shallow grade Whisper Woods' own wire
+carried.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+still in the scene graph, and Sunny Shore's own friend total rose by one with every other world held
+steady. No visual check was possible here (no browser, no Playwright), so whether the tilted wire
+reads as taut rather than slack is unverified, same caveat as every round like this. `TightropeWalker`
+has now reached all seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
