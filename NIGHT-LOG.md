@@ -44073,3 +44073,39 @@ browser, no Playwright), so whether the telescope sits convincingly under a real
 just looks like a telescope under some trees, is unverified — the usual caveat. `makeTelescope()` has
 now reached five of seven worlds; Sunny Shore and Frosty Peak still have no sky-watcher at all.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1631 — Sunny Shore gets its own stargazer and telescope
+
+Five worlds already had a stargazer bent over a brass tripod telescope — the Neighborhood, Victorian,
+Robot City, Candy Land and Whisper Woods — and the other four all had something working against the
+sky-watching itself: a sky that never dims, a canopy in the way. Sunny Shore is the first with nothing
+working against it at all — open water clear to the horizon, no rooftops, no branches — which makes
+the usual stargazer read less like a sixth plain repeat and more like the one spot on the map where
+the act actually pays off. **A tripod telescope now stands on the dry dune sand, a woman in a dark
+coat bent to the eyepiece, tracking the open sky out past the water.** *"Clear horizon all the way
+out — nothing between me and the stars but salt air."* *"Tide roars right through the quiet part.
+I've stopped minding."* *"Best seeing on the whole coast, if the spray doesn't fog the lens first."*
+Saying hello to her is the usual kind of friend too, this coast's own count rising from 204 to 205.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all five earlier
+stargazers already use, and the woman herself is an ordinary `makeHuman()`/`randomPerson()` rig on a
+frozen `Wanderer`, exactly like the other five. Unlike the four flat-floored worlds, this coast's dune
+sand actually rolls, so the telescope is placed with `placeT`/`boxT` (the terrain-aware helpers every
+other prop on this dune field already uses) instead of a bare `y: 0`.
+
+A headless probe (the stub-three test harness driven by hand: `game.start('new')`, `game.load(4,
+'from-hub')`, then 3600 simulated frames so every crab, gull, dolphin, sunbather, the puppet booth, the
+plate-spinner and the tightrope walker had all settled) swept the dune field out to radius 58 against
+all 144 of this coast's own physics boxes, 188 physics circles and 186 NPC positions: (-21.25, 23.25)
+came back clearest, 4.99 m clear of the nearest box, circle or wandering soul, well clear of the inner
+dune palm and the tightrope's own posts. The woman stands 1 m south of it at (-21.25, 22.25), also
+checked clear (4.46 m). Ground dips gently there — under 1.5 cm of slope either way — so no extra
+grading was needed beyond the usual terrain-height lookup.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the woman
+confirmed in the scene graph and greetable, and Sunny Shore's own count of people to meet rose from
+204 to 205 with every other world held steady. No visual check was possible here (no browser, no
+Playwright), so whether the open horizon actually reads as the best sky-watching spot on the map is
+unverified, same caveat as every round like this. `makeTelescope()` has now reached six of seven
+worlds; Frosty Peak alone still has no sky-watcher at all. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

@@ -41659,6 +41659,64 @@ function buildBeach(game, entry) {
     game.npcs.push(new TightropeWalker(game, walker, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH, cryIcon: '🎪',
       cries: ["Mind your step, puss — chalk doesn't stick to sandy palms the way it should.", "Gulls don't clap, but at least they don't laugh when I wobble.", 'Sea breeze keeps trying to walk this wire before I do.'] })); }
 
+  // Five worlds now have a stargazer bent over a brass tripod telescope — the Neighborhood (round
+  // 1446), Victorian (round 1627), Robot City (round 1628), Candy Land (round 1629) and Whisper Woods
+  // (round 1630) — `grep -c "makeTelescope(" src/*.js` comes back 5, none of them this coast. The
+  // other four all had something working against the sky-watching: a daylight sky that never dims, a
+  // canopy in the way. This coast is the first with nothing working against it at all — flat open
+  // water clear to the horizon, no rooftops, no branches — which makes the usual stargazer read less
+  // like a sixth plain repeat and more like the one place on the map where the act actually pays off.
+  // **A tripod telescope now stands on the dry dune sand, a woman in a dark coat bent to the
+  // eyepiece, tracking the open sky out past the water.** *"Clear horizon all the way out — nothing
+  // between me and the stars but salt air."* *"Tide roars right through the quiet part. I've stopped
+  // minding."* *"Best seeing on the whole coast, if the spray doesn't fog the lens first."* Saying
+  // hello to her is the usual kind of friend too, this coast's own count rising from 204 to 205.
+  //
+  // No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all five earlier
+  // stargazers already use, static geometry with no `userData.update` so `bakeDeep()` folds it into
+  // one draw call same as there. The woman herself is the usual `makeHuman()`/`randomPerson()` rig on
+  // a frozen `Wanderer` (55-npcs.js), which calls `greetable()` itself, so no extra wiring was needed;
+  // the same frozen `blinkT0`/`idleT0`/`sway0` plus `idle: [1e9, 1e9]` trick every earlier stargazer
+  // uses keeps her statue-still at the eyepiece too. Unlike the four flat-floored worlds, this coast's
+  // dune sand actually rolls, so the telescope is placed with `placeT`/`boxT` (the terrain-aware
+  // helpers every other prop on this dune field already uses) rather than a bare `y: 0`; the woman
+  // herself is just `W.add()`ed and left to the Wanderer's own `groundY()`, same as every other
+  // wandering soul here.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, then 3600 simulated frames so every
+  // crab, gull, dolphin, sunbather, the lighthouse keeper, the pier's own angler and watcher, the
+  // painter, the chip-fryer, the puppet booth, the plate-spinner and the tightrope walker above had
+  // all settled) swept a grid of the dune field (x -60..15, z -55..55, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()`)
+  // against all 144 of this coast's own physics boxes (knee-to-head band only), 188 physics circles
+  // and all 186 NPC positions already in the scene, then refined on a quarter-metre grid: (-21.25,
+  // 23.25) came back clearest — 4.99 m clear of the nearest box, circle or wandering soul, at radius
+  // 31.5 from the world's own origin, well clear of the inner dune palm at (-18, 28) and the
+  // tightrope's own posts at (-20, 34) and (-20, 42). The woman's own spot 1 m south, (-21.25, 22.25),
+  // still clears 4.46 m. Ground dips gently there (`ground0` = 0.920 at the telescope, 0.909 one
+  // metre south), under 1.5 cm of slope either way — flat enough to need no terrain grading beyond the
+  // usual `placeT`/`boxT` height lookup. Shirt colour 0x3a7a9a checked clean against every shirt
+  // colour already drawn on this coast above first.
+  //
+  // Built dead last of everything this coast adds, right after the tightrope walker above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the open horizon actually
+  // reads as the best sky-watching spot on the map, or just looks like a telescope on a dune, is
+  // unverified — the usual caveat every round like this carries. `makeTelescope()` has now reached six
+  // of seven worlds; Frosty Peak alone still has no sky-watcher at all.
+  { const tx = -21.25, tz = 23.25, sgx = -21.25, sgz = 22.25;
+    const telescope = makeTelescope(); placeT(game, U, telescope, tx, tz);
+    boxT(game, tx, tz, 0.7, 1.3, 0.7, { cam: false });
+    const scopeLines = ['🔭 "Clear horizon all the way out — nothing between me and the stars but salt air."', '🌊 "Tide roars right through the quiet part. I\'ve stopped minding."', '⭐ "Best seeing on the whole coast, if the spray doesn\'t fog the lens first."'];
+    game.addInteractable({ obj: telescope, radius: 2.0, label: () => 'Look through the telescope', onUse: () => { SFX.click(); game.toast(rnd.pick(scopeLines), 3000); } });
+    const scopeWard = makeWardrobe(r, { shirts: [0x3a7a9a] });
+    const stargazer = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.4), wardrobe: scopeWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: true, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(stargazer.group);
+    game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
