@@ -12810,6 +12810,58 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3, cryIcon: '🍬',
       cries: ["Careful, this one's about to catch.", 'Best seat in the land, right here — better than the chocolate river.', "Golden brown, not black — that's the trick."] })); }
 
+  // Whisper Woods picked up a street performer balancing a painted plate on a stick back at round
+  // 1553, and the Neighborhood got its own last round — but a `grep -c "new Charger("` paired with a
+  // wobble/spin keyword sweep across every world file still comes back with only those two, leaving
+  // this land and four others without. Nothing about the rig needs grass or pavement, just a standing
+  // figure and a free hand, and the quiet candy-cane ground south-west of the bonfire above has plenty
+  // of open room. **A performer now stands on the open candy-cane ground, a thin stick balanced on one
+  // palm, a striped plate spinning fast on its tip and wobbling in a slow circle that never once
+  // settles or drops.** *"Lose the spin and it's down before you can catch it — ask me how I know."*
+  // *"Mind your claws, puss — swat that stick and we're both picking up the pieces."* *"Been at it
+  // since the lollipops were still soft. Arm's numb, plate's still turning."* Saying hello to him is
+  // the usual kind of friend too, this land's own count rising by one.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle
+  // breathing, head-tracking, the greet circle, the occasional line — and the stick-and-plate rig is
+  // the identical held prop built straight onto `hands[1]`, copied wholesale from the wood's and the
+  // street's own version rather than reinvented: the same wobble-then-spin split (`sin(t*1.7)` /
+  // `cos(t*1.3)` for the stick's own lean, `t*9` for the disc's fast spin), run off the world clock
+  // `t` alone so it costs no draw from this land's own shared `r()` sequence. `Charger` registers a
+  // dynamic physics circle, not a static box, so this land's own box count holds exactly where it was.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+  // gingerbread man, both race pairs, the bug-catcher, the rocking-horse toddler, the bubblegum kid
+  // and the toaster above had all settled) swept a 2 m grid of the open candy-cane ground (radius
+  // 8-82, clear everywhere of `game.zones.blocked()`, short of the radius (92) where `candyRegion()`'s
+  // own procedural fill takes over) against all 1828 of this land's own physics boxes (knee-to-head
+  // band only), all 175 physics circles and every NPC position already in the scene, then refined on
+  // a half-metre grid: (-49.5, -30.5) came back clearest — 8.95 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 58.1 from the world's own origin, well clear of the west bridge at
+  // (-44, -18) and the chocolate river to the north. Ground is flat there (`ground0` = 0, unchanged
+  // across a 0.6 m square), so no terrain work was needed. Shirt colour 0x5a3a9a checked clean against
+  // every shirt colour already drawn in this land above first.
+  //
+  // Built dead last of everything this land adds, right after the toaster above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  { const spx = -49.5, spz = -30.5, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0x5a3a9a], pants: [0x2a2a30, 0x3a3327] });
+    const performer = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(performer.group);
+    game.npcs.push(new Charger(game, performer, { x: spx, z: spz, ry: spry, cryIcon: '🍥',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since the lollipops were still soft. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, performer.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0xffffff, { roughness: 0.5 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), mat(0xff6fb5, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

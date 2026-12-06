@@ -43301,3 +43301,42 @@ No visual check was possible in this environment (no browser, no Playwright), so
 own spin actually reads clearly at this street's own camera distance is unverified — the usual
 caveat. Six worlds still owe their own plate-spinner. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1611 — Candy Land gets its own plate-spinner
+
+Whisper Woods got the first plate-spinner at round 1553, the Neighborhood got the second last round,
+and a `grep -c "new Charger("` across every world file still came back only those two — leaving this
+land and four others without. Nothing about the rig needs anything but a standing figure and a free
+hand, and the quiet candy-cane ground has plenty of open room spare. **A performer now stands on the
+open ground south-west of the bonfire, a thin stick balanced on one palm, a striped plate spinning
+fast on its tip and wobbling in a slow circle that never once settles or drops.** *"Lose the spin and
+it's down before you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick
+and we're both picking up the pieces."* *"Been at it since the lollipops were still soft. Arm's numb,
+plate's still turning."* Saying hello to him is the usual kind of friend too, this land's own count
+rising from 184 to 185.
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end, and the
+stick-and-plate rig is the identical held prop copied wholesale from the wood's and the street's own
+version — the same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the lean, `t*9` for the
+disc's fast spin), run off the world clock alone so it drew nothing from this land's own shared
+`r()` sequence before it was placed. `Charger` registers a dynamic circle, not a static box, so this
+land's own box count held exactly at 349.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, then 3600 simulated frames so every
+gingerbread man, both race pairs, the bug-catcher, the rocking-horse toddler, the bubblegum kid and
+the marshmallow toaster had all settled) swept a 2 m grid of the open candy-cane ground (radius
+8-82, clear everywhere of `game.zones.blocked()`, short of the radius (92) where `candyRegion()`'s
+own procedural fill takes over) against all 1828 of this land's own physics boxes (knee-to-head band
+only), all 175 physics circles and every NPC position already in the scene, then refined on a
+half-metre grid: (-49.5, -30.5) came back clearest — 8.95 m clear of the nearest box, circle or
+wandering soul alike, at radius 58.1 from the world's own origin, well clear of the west bridge at
+(-44, -18) and the chocolate river to the north. Ground is flat there (`ground0` = 0, unchanged
+across a 0.6 m square), so no terrain work was needed. Shirt colour 0x5a3a9a checked clean against
+every shirt colour already drawn in this land first. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all 277 checks `ok`, 0 console warnings, friend total confirmed up by one (184 → 185),
+physics box count unchanged (349). No visual check was possible in this environment (no browser, no
+Playwright), so whether the plate's own spin reads clearly against this land's own pink sky is
+unverified — the usual caveat. Four worlds still owe their own plate-spinner: Robot City, Victorian,
+Sunny Shore and Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
