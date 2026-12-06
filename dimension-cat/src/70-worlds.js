@@ -25079,6 +25079,62 @@ function buildVictorian(game, entry) {
     game.npcs.push(new MarshmallowToaster(game, toaster, { x: blx, z: blz, ry: atan2(bfx - blx, bfz - blz), seat: 0.3,
       cries: ["Warmer out here than indoors, and nobody minds you singing.", "Mind your whiskers, puss — that fire doesn't care whose tail it catches.", "Tuppence says mine goes up before yours does."] })); }
 
+  // Whisper Woods, the Neighborhood, Candy Land and Robot City all have a plate-spinner now — a
+  // `grep -c "new Charger("` paired with a wobble/spin keyword sweep still turns up only those
+  // four, leaving this town and Sunny Shore and Frosty Peak without. Nothing about the act needs
+  // anything but a standing figure with a free hand, and the green past the terraces has open
+  // ground to spare, same as everywhere else it's landed. **A performer now stands on the open
+  // green, a thin stick balanced on one palm, a painted china plate spinning fast on its tip and
+  // wobbling in a slow circle that never once settles or drops.** *"Lose the spin and it's down
+  // before you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick and
+  // we're both picking up the pieces."* *"Been at it since the fairground days. Arm's numb, plate's
+  // still turning."* Saying hello to him is the usual kind of friend too, this town's own count
+  // rising by one.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle
+  // breathing, head-tracking, the greet circle, the occasional line — and the stick-and-plate rig is
+  // the identical held prop copied wholesale from the other four worlds' own version onto
+  // `hands[1]`, the same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the stick's own lean,
+  // `t*9` for the plate's fast spin), run off the world clock alone so it draws nothing from this
+  // town's own shared `r()` sequence once placed. `Charger` registers a dynamic physics circle, not
+  // a static box, so this town's own box count holds exactly where it was.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+  // stroller, the lamplighter, the bobby, the carousel, the tai chi elder, the bubble-blower, the
+  // caricaturist and the bug-catcher and backyard fire above had all settled) swept a 2 m grid of
+  // the open green (radius 8-86, clear everywhere of `game.zones.blocked()`) against all 563 of
+  // this town's own physics boxes (knee-to-head band only), 204 physics circles and all 210 NPC
+  // positions already in the scene, then refined on a half-metre grid: (32, 55) came back clearest
+  // — 9.76 m clear of the nearest box, circle or wandering soul alike, at radius 63.6 from the
+  // world's own origin, well short of the radius (88) where `victorianRegion()`'s own procedural
+  // fill takes over and clear of both the bubble-blower (13.5, 69.5) and the backyard fire (49,
+  // 44.5). Ground is flat there (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work
+  // was needed. Shirt colour 0x5a6a7a checked clean against every shirt colour already drawn in this
+  // town above first.
+  //
+  // Built dead last of this town's own hand-built heart, right after the backyard fire above and
+  // right before its own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the plate's own spin reads clearly
+  // against this town's own gaslit sky is unverified — the usual caveat every round like this
+  // carries. Two worlds still owe their own plate-spinner: Sunny Shore and Frosty Peak.
+  { const spx = 32, spz = 55, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0x5a6a7a], pants: [0x2a2420, 0x3a3327] });
+    const performer = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(performer.group);
+    game.npcs.push(new Charger(game, performer, { x: spx, z: spz, ry: spry, cryIcon: '🍽️',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since the fairground days. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, performer.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0xece3d4, { roughness: 0.3 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), mat(0x6a3a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

@@ -43380,3 +43380,41 @@ world-0 count). No visual check was possible in this environment (no browser, no
 whether the disc's own spin and glow read clearly against this city's own neon skyline is
 unverified — the usual caveat. Three worlds still owe their own plate-spinner: Victorian, Sunny Shore
 and Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1613 — Victorian gets its own plate-spinner
+
+Whisper Woods, the Neighborhood, Candy Land and Robot City all have a plate-spinner now, and the
+last round's own log named Victorian, Sunny Shore and Frosty Peak as the three still without. This
+town gets the next one: nothing about the act needs anything but a standing figure with a free
+hand, and the green past the terraces has open ground to spare. **A performer now stands on the
+open green, a thin stick balanced on one palm, a painted china plate spinning fast on its tip and
+wobbling in a slow circle that never once settles or drops.** *"Lose the spin and it's down before
+you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick and we're both
+picking up the pieces."* *"Been at it since the fairground days. Arm's numb, plate's still
+turning."* Saying hello to him is the usual kind of friend too.
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end, and
+the stick-and-plate rig is the identical held prop copied wholesale from the other four worlds' own
+version — same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the lean, `t*9` for the
+plate's fast spin), run off the world clock alone so it drew nothing from this town's own shared
+`r()` sequence before it was placed. `Charger` registers a dynamic circle, not a static box, so
+this town's own box count held exactly where it was (349 in the test suite's own world-0 count,
+unaffected either way).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 simulated frames so every
+stroller, the lamplighter, the bobby, the carousel, the tai chi elder, the bubble-blower, the
+caricaturist, the bug-catcher and the backyard fire had all settled) swept a 2 m grid of the open
+green (radius 8-86, clear everywhere of `game.zones.blocked()`) against all 563 of this town's own
+physics boxes (knee-to-head band only), 204 physics circles and all 210 NPC positions already in
+the scene, then refined on a half-metre grid: (32, 55) came back clearest — 9.76 m clear of the
+nearest box, circle or wandering soul alike, at radius 63.6 from the world's own origin, well short
+of the radius (88) where `victorianRegion()`'s own procedural fill takes over, and clear of both the
+bubble-blower (13.5, 69.5) and the backyard fire (49, 44.5). Ground is flat there (`ground0` = 0,
+unchanged across a 0.6 m square), so no terrain work was needed. Shirt colour 0x5a6a7a checked clean
+against every shirt colour already drawn in this town first. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all 277 checks `ok`, 0 console warnings, every NPC confirmed in the scene graph, the
+ground still 94% walkable. No visual check was possible in this environment (no browser, no
+Playwright), so whether the plate's own spin reads clearly against this town's own gaslit sky is
+unverified — the usual caveat. Two worlds still owe their own plate-spinner: Sunny Shore and Frosty
+Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
