@@ -18526,6 +18526,60 @@ function buildRobotCity(game, entry) {
     const carouselLines = ['🎠 "Welded it out of scrap on a slow shift. The stripes were somebody\'s idea of a joke."', '🎠 "Six seats, not one taken — the maintenance bots don\'t sit, and nobody else comes out this far."', '🎠 "Spins on its own. Nobody\'s found the motor, and nobody\'s volunteering to look."'];
     game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
 
+  // Whisper Woods, the Neighborhood and Candy Land all have a plate-spinner now — a `grep -c "new
+  // Charger(" src/*.js` paired with a wobble/spin keyword sweep still comes back with only those
+  // three, leaving this city and Victorian, Sunny Shore and Frosty Peak without. Nothing about the
+  // act needs anything but a standing figure with a free hand, and the factory floor has open ground
+  // same as everywhere else it's landed. **A performer now stands on the open factory floor, a thin
+  // stick balanced on one palm, a scrap-metal disc painted with a neon stripe spinning fast on its
+  // tip and wobbling in a slow circle that never once settles or drops.** *"Lose the spin and it's
+  // down before you can catch it — ask me how I know."* *"Mind your claws, puss — swat that stick and
+  // we're both picking up the pieces."* *"Been at it since the day shift came on. Arm's numb, plate's
+  // still turning."* Saying hello to him is the usual kind of friend too, this city's own count rising
+  // by one.
+  //
+  // No new controller: `Charger` (55-npcs.js) already does the whole standing figure — idle
+  // breathing, head-tracking, the greet circle, the occasional line — and the stick-and-disc rig is
+  // the identical held prop copied wholesale from the other three worlds' own version onto
+  // `hands[1]`, the same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the stick's own lean,
+  // `t*9` for the disc's fast spin), run off the world clock alone so it draws nothing from this
+  // city's own shared `r()` sequence once placed. `Charger` registers a dynamic physics circle, not
+  // a static box, so this city's own box count holds exactly where it was.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+  // wandering and patrolling robot pack, the sentry, RoboDog and every vignette already in this city
+  // had all settled) swept a 1 m grid of the open factory floor (radius 15-85, clear everywhere of
+  // `game.zones.blocked()`) against all 1228 of this city's own physics boxes (knee-to-head band
+  // only), 190 physics circles and all 179 NPC positions already in the scene, then refined on a
+  // half-metre grid: (-23, 13) came back clearest — 7.27 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 26.4 from the world's own origin, well clear of the bubble-blower
+  // at (24, 15) and every hand-placed tower in this city's skyline ring. Ground is flat there
+  // (`ground0` = 0, unchanged across a 0.6 m square), so no terrain work was needed. Shirt colour
+  // 0xff5a3a checked clean against every shirt colour already drawn in this city above first.
+  //
+  // Built dead last of everything this city adds, right after the carousel above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the disc's own spin reads clearly
+  // against this city's own neon skyline is unverified — the usual caveat every round like this
+  // carries. Three worlds still owe their own plate-spinner: Victorian, Sunny Shore and Frosty Peak.
+  { const spx = -23, spz = 13, spry = atan2(-spx, -spz);
+    const spWard = makeWardrobe(r, { shirts: [0xff5a3a], pants: [0x2a2a30, 0x3a3a3a] });
+    const performer = makeHuman({ ...randomPerson(r, { child: false, female: r.chance(0.5), elder: false, wardrobe: spWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(performer.group);
+    game.npcs.push(new Charger(game, performer, { x: spx, z: spz, ry: spry, cryIcon: '🍽️',
+      cries: ["Lose the spin and it's down before you can catch it — ask me how I know.", "Mind your claws, puss — swat that stick and we're both picking up the pieces.", "Been at it since the day shift came on. Arm's numb, plate's still turning."] }));
+    const spArm = group(0.02, 0, 0.1, performer.hands[1]); spArm.rotation.set(-0.2, 0, 0.08);
+    mesh(G.cyl(0.01, 0.013, 0.42, 8), mat(0x6a4a3a, { roughness: 0.9 }), { y: 0.21, parent: spArm });
+    const spWobble = group(0, 0.42, 0, spArm);
+    const spSpin = group(0, 0, 0, spWobble);
+    mesh(G.cyl(0.09, 0.09, 0.012, 16), mat(0x4a4a58, { roughness: 0.45, metalness: 0.4 }), { parent: spSpin });
+    mesh(G.box(0.17, 0.012, 0.018), glowMat(0x3affea, 0.6), { y: 0.012, parent: spSpin });
+    U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

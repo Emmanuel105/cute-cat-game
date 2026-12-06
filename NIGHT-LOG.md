@@ -43340,3 +43340,43 @@ Playwright), so whether the plate's own spin reads clearly against this land's o
 unverified — the usual caveat. Four worlds still owe their own plate-spinner: Robot City, Victorian,
 Sunny Shore and Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1612 — Robot City gets its own plate-spinner
+
+Whisper Woods got the first plate-spinner at round 1553, the Neighborhood got the second two rounds
+ago, and Candy Land the third last round — a `grep -c "new Charger("` paired with a wobble/spin
+keyword sweep still turned up only those three, leaving this city and three others without. Nothing
+about the act needs anything but a standing figure with a free hand, and the factory floor has open
+ground to spare. **A performer now stands on the open factory floor, a thin stick balanced on one
+palm, a scrap-metal disc painted with a neon-cyan stripe spinning fast on its tip and wobbling in a
+slow circle that never once settles or drops.** *"Lose the spin and it's down before you can catch
+it — ask me how I know."* *"Mind your claws, puss — swat that stick and we're both picking up the
+pieces."* *"Been at it since the day shift came on. Arm's numb, plate's still turning."* Saying
+hello to him is the usual kind of friend too, this city's own count rising from 194 to 195.
+
+No new controller: `Charger` (55-npcs.js) already does the whole standing figure end to end, and the
+stick-and-disc rig is the identical held prop copied wholesale from the other three worlds' own
+version — same wobble-then-spin split (`sin(t*1.7)`/`cos(t*1.3)` for the lean, `t*9` for the disc's
+fast spin), run off the world clock alone so it drew nothing from this city's own shared `r()`
+sequence before it was placed. The disc itself got a small city-specific twist — a dark metal base
+with a glowing cyan stripe (`glowMat`) instead of flat paint, to read as salvaged scrap rather than a
+carnival prop. `Charger` registers a dynamic physics circle, not a static box, so this city's own box
+count held exactly at 1228.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 simulated frames so every
+wandering and patrolling robot pack, the sentry, RoboDog, the tech, the tai chi elder, the
+bubble-blower and the carousel had all settled) swept a 1 m grid of the open factory floor (radius
+15-85, clear everywhere of `game.zones.blocked()`) against all 1228 of this city's own physics boxes
+(knee-to-head band only), 190 physics circles and all 179 NPC positions already in the scene, then
+refined on a half-metre grid: (-23, 13) came back clearest — 7.27 m clear of the nearest box, circle
+or wandering soul alike, at radius 26.4 from the world's own origin, well clear of the bubble-blower
+at (24, 15) and every hand-placed tower in the skyline ring. Ground is flat there (`ground0` = 0,
+unchanged across a 0.6 m square), so no terrain work was needed. Shirt colour 0xff5a3a checked clean
+against every shirt colour already drawn in this city first. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all checks `ok`, 0 console warnings, friend total confirmed up by one (194 → 195,
+verified against the pre-change build too), physics box count unchanged (1228/349 in the suite's own
+world-0 count). No visual check was possible in this environment (no browser, no Playwright), so
+whether the disc's own spin and glow read clearly against this city's own neon skyline is
+unverified — the usual caveat. Three worlds still owe their own plate-spinner: Victorian, Sunny Shore
+and Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
