@@ -18794,6 +18794,58 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Charger(game, showman, { x: showX, z: showZ, ry: showRy, cryIcon: '🎭',
       cries: ["Even the maintenance bots stop for this one — wiring's the only review I need.", '"That\'s the way to do it!"', 'Mind your tail, puss — he bites, puppet or not.'] })); }
 
+  // Every robot in this city walks, rolls, drums or juggles on solid ground — none of them has ever
+  // had to balance on anything. `TightropeWalker` (55-npcs.js) reached Victorian at round 1620 and
+  // the Neighborhood at round 1621, in both cases a person pacing a wire between two poles, but
+  // nothing about the controller cares whether the rig underneath it is human or robot — it only
+  // drives `rig.arms[].sh`/`.el` and `rig.group.rotation.z` generically. A maintenance robot now
+  // walks a taut steel test cable strung between two support rigs on the open concrete east of
+  // tower 4 (-38, 0), a calibration routine for its own balance gyroscope, gripping a counterweight
+  // bar with a glowing cyan weight at each end instead of a circus pole. **A robot paces a steel
+  // cable strung between two low support rigs, arms held wide, a counterweight bar glowing cyan at
+  // both ends.** *"Balance subroutine: engaged."* *"Gyroscope calibration, pass forty-one."*
+  // *"Diagnostic: still not falling."* Saying hello to it is the usual kind of friend too.
+  //
+  // No new controller or rig: `makeRobot()` (55-npcs.js) has no `spine` group the way `makeHuman()`
+  // does, so the counterweight bar parents straight to `rig.body` instead, at the same shoulder
+  // height (y=1.2) its own arms already mount from.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, then 3600 simulated frames so every
+  // robot, human and wandering soul in this city had all settled) swept this city's own inner ring
+  // (radius ≤ 65, clear everywhere of `game.zones.blocked()`) against all 1229 of this city's own
+  // physics boxes (knee-to-head band only), 192 physics circles and all 181 NPC positions already in
+  // the scene, scoring every 12 m span (the 8 m the two rigs would need plus 2 m clearance past each)
+  // along both axes: (-29, 1.5) running north-south came back clearest, never closer than 5.12 m to
+  // the nearest box, circle or wandering soul anywhere across the full span, (-29, -4.5) to
+  // (-29, 7.5) — well past the leashed wander range of every nearby robot (the (-16, -2) wanderer's
+  // own 12 m leash still leaves 3.5+ m clear) — six metres east of tower 4's own footprint and clear
+  // of every other hand-placed prop on this stretch of floor. Ground is flat there (`ground0` = 0,
+  // this city's whole floor being one `flatPlane`), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the Punch and Judy booth above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `Patroller`'s own constructor
+  // (55-npcs.js) draws unconditionally off the *shared* `rnd()` sequence (its starting phase and wait
+  // timer), so landing after every other robot or human built above it disturbs nothing those already
+  // placed. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the cable itself reads clearly against this city's own neon floor is unverified — the usual
+  // caveat. `TightropeWalker` has now reached three of seven worlds; four still have no wire to put
+  // anyone on.
+  { const rtx = -29, rtAz = -2.5, rtBz = 5.5, rtH = 1.1;
+    const rtSteel = mat(0x5a6470, { metalness: 0.8, roughness: 0.35 }), rtCableM = mat(0x22262c, { roughness: 0.6, metalness: 0.4 });
+    for (const pz of [rtAz, rtBz]) {
+      mesh(G.cyl(0.16, 0.2, 0.08, 12), rtSteel, { x: rtx, y: 0.04, z: pz, parent: W });
+      mesh(G.cyl(0.06, 0.06, rtH, 10), rtSteel, { x: rtx, y: rtH / 2, z: pz, parent: W });
+      P.addBox(rtx, rtH / 2, pz, 0.2, rtH, 0.2, { cam: false });
+    }
+    noInk(mesh(G.cyl(0.015, 0.015, rtBz - rtAz, 8), rtCableM, { x: rtx, y: rtH, z: (rtAz + rtBz) / 2, rx: PI / 2, parent: W }));
+    const testBot = makeRobot(); W.add(testBot.group);
+    const rtBar = group(0, 1.2, 0.1, testBot.body);
+    noInk(mesh(G.cyl(0.016, 0.016, 1.6, 8), rtSteel, { rz: PI / 2, parent: rtBar }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.03, 8, 6), glowMat(0x00e5ff, 1.8), { x: s * 0.8, parent: rtBar });
+    game.npcs.push(new TightropeWalker(game, testBot, { points: [[rtx, rtAz + 2], [rtx, rtBz - 2]], ropeH: rtH, cryIcon: '⚖️',
+      cries: ['Balance subroutine: engaged.', 'Gyroscope calibration, pass forty-one.', 'Diagnostic: still not falling.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

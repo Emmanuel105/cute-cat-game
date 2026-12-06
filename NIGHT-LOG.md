@@ -43732,3 +43732,39 @@ possible in this environment (no browser, no Playwright), so whether the low wir
 against the grass, or whether 0.55 m actually looks like a believable practice height, is unverified
 — the usual caveat. `TightropeWalker` has now reached two of seven worlds; five still have no wire
 to put anyone on. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1622 — Robot City gets its own tightrope: a gyroscope calibration routine
+
+`TightropeWalker` (55-npcs.js) had reached Victorian (round 1620) and the Neighborhood (round
+1621), both times a person pacing a wire between two poles. Nothing about the controller actually
+cares whether the rig underneath it is human or robot — it only drives `rig.arms[].sh`/`.el` and
+`rig.group.rotation.z` generically — so Robot City, which has never had anyone or anything balance
+on a wire, was the obvious third stop. **A maintenance robot now paces a steel test cable strung
+between two low support rigs on the open concrete east of tower 4, arms held wide, a counterweight
+bar glowing cyan at both ends instead of a circus pole.** *"Balance subroutine: engaged."*
+*"Gyroscope calibration, pass forty-one."* *"Diagnostic: still not falling."* Saying hello to it is
+the usual kind of friend too, this city's own count rising from 196 to 197.
+
+No new controller: `TightropeWalker` does the whole raised-and-tipping walk already. The only real
+wrinkle was the rig itself — `makeRobot()` has no `spine` group the way `makeHuman()` does, so the
+counterweight bar parents straight to `rig.body` instead, at the same shoulder height (y=1.2) its
+own arms already mount from, and rides along for free exactly as the pole does on a human spine.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')` directly, then 3600 simulated frames so every
+robot, human and wandering soul in this city had all settled) swept this city's own inner ring
+(radius ≤ 65, clear everywhere of `game.zones.blocked()`) against all 1229 of this city's own
+physics boxes (knee-to-head band only), 192 physics circles and all 181 NPC positions already in
+the scene, scoring every 12 m span (the 8 m the two rigs would need plus 2 m clearance past each)
+along both axes: (-29, 1.5) running north-south came back clearest, never closer than 5.12 m to the
+nearest box, circle or wandering soul anywhere across the full span — six metres east of tower 4's
+own footprint and well past the leashed wander range of every nearby robot. Ground is flat there
+(`ground0` = 0, this city's whole floor being one `flatPlane`), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and Robot City's own friend total rose from 196 to 197 with every other
+world's total held exactly steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the cable reads clearly against this city's own neon floor, or whether a
+robot convincingly "balances" on anything, is unverified — the usual caveat. `TightropeWalker` has
+now reached three of seven worlds; four still have no wire to put anyone on. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
