@@ -44000,3 +44000,35 @@ rose from 197 to 198 with every other world held steady. No visual check was pos
 browser, no Playwright), so whether the telescope reads clearly against this city's own neon floor
 is unverified, same caveat as every round like this. `makeTelescope()` has now reached three of
 seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1629 — Candy Land gets its own stargazer and telescope
+
+Three worlds already had a stargazer bent over a brass tripod telescope — the Neighborhood (round
+1446), Victorian (round 1627) and Robot City (round 1628) — and `grep -c "makeTelescope(" src/*.js`
+came back 3, none of them sweet. Candy Land turned out to be an interesting one to add him to: this
+land's own sky never goes dark (it's one long pink afternoon, and nothing here ever touches
+`game.dayPhase`), so a stargazer reads less like a plain fourth repeat and more like someone keeping
+faith with a sky this land never actually shows him. **A tripod telescope now stands on the quiet
+sweet-grass past the cane forest, a gentleman in a top hat bent to the eyepiece.** *"Not a star in
+sight, of course — but the glass still needs polishing, dark sky or no."* *"They tell me this land
+has no night. I keep the appointment anyway."* *"Sugarplum or not, a star's a star. I'd just like to
+see one, one day."* Saying hello to him is the usual kind of friend too, this land's own count rising
+from 187 to 188.
+
+No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all three earlier
+stargazers already use, and the gentleman himself is an ordinary `makeHuman()`/`randomPerson()` rig
+on a frozen `Wanderer`, exactly like the other three. A headless probe (the stub-three test harness
+driven by hand: `game.start('new')`, `game.load(1, 'from-prev')`, then 3600 simulated frames so every
+gingerbread man, both bridges, the puppet show and the tightrope above had settled) swept a 2 m grid
+out to radius 85, clear of the chocolate-river band and short of the radius (92) where
+`candyRegion()`'s own procedural fill takes over: (-71, 43) came back clearest, 9.18 m clear of the
+nearest physics box, circle or wandering soul, with the gentleman standing 1 m south of it at
+(-71, 42), also checked clear.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, the
+gentleman confirmed in the scene graph and greetable, and Candy Land's own count of people to meet
+rose from 187 to 188 with every other world held steady. No visual check was possible here (no
+browser, no Playwright), so whether a telescope reads as poignant or just odd under a sky that's
+always daylight pink is unverified, same caveat as every round like this. `makeTelescope()` has now
+reached four of seven worlds; three still have no sky-watcher at all. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

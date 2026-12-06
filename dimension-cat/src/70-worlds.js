@@ -13057,6 +13057,57 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new TightropeWalker(game, walker, { points: [[twAx + 2, twz], [twBx - 2, twz]], ropeH: twH, cryIcon: '🍭',
       cries: ["Mind your step, puss — this wire's thinner than it looks, and so am I after all this practice.", "Lollipop stick for balance — the sugar helps my nerves, not my footing.", "Licorice makes a surprisingly good tightrope wire. Don't tell the cane forest I said that."] })); }
 
+  // Three worlds now have a stargazer bent over a brass tripod telescope — the Neighborhood (round
+  // 1446), Victorian (round 1627) and Robot City (round 1628) — `grep -c "makeTelescope(" src/*.js`
+  // comes back 3, none of them sweet. This land's own sky is one long pink afternoon with no night
+  // in it at all (`candyRegion()` and everything else here never touches `game.dayPhase`), which
+  // makes a stargazer a slightly absurd fixture rather than a plain fourth repeat — someone keeping
+  // faith with a sky this land never actually shows him. **A tripod telescope now stands on the
+  // quiet sweet-grass past the cane forest, a gentleman in a top hat bent to the eyepiece, same as
+  // ever, under a sky that never goes dark enough to need him.** *"Not a star in sight, of course —
+  // but the glass still needs polishing, dark sky or no."* *"They tell me this land has no night.
+  // I keep the appointment anyway."* *"Sugarplum or not, a star's a star. I'd just like to see one,
+  // one day."* Saying hello to him makes him the usual kind of friend too, this land's own count
+  // rising by one.
+  //
+  // No new mesh and no new controller: the same `makeTelescope()` (60-props.js) all three earlier
+  // stargazers already use, static geometry with no `userData.update` so `bakeDeep()` folds it into
+  // one draw call same as there. The gentleman himself is the usual `makeHuman()`/`randomPerson()`
+  // rig on a frozen `Wanderer` (55-npcs.js), which calls `greetable()` itself, so no extra wiring was
+  // needed; the same frozen `blinkT0`/`idleT0`/`sway0` plus `idle: [1e9, 1e9]` trick every earlier
+  // stargazer uses keeps him statue-still at the eyepiece too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-prev')` directly, then 3600 simulated frames so every
+  // gingerbread man, both bridges, the puppet show and the tightrope above had all settled) swept a
+  // 2 m grid out to radius 85, short of the radius (92) where `candyRegion()`'s own procedural fill
+  // takes over, skipping the whole `abs(z + 18) < 10` chocolate-river band, against all 1831 of this
+  // land's own physics boxes (knee-to-head band only), 178 physics circles and all 167 NPC positions
+  // already in the scene: (-71, 43) came back clearest, 9.18 m clear of the nearest box, circle or
+  // wandering soul alike, at radius 83.0 from this land's own origin — past the cane-forest ring's
+  // own outer edge (56-76 m) and well short of the 92 m hand-off to procedural fill. The gentleman
+  // stands 1 m south of it at (-71, 42), also checked clear (8.21 m). Ground is flat there
+  // (`ground0` = 0, this land's own floor being one `flatPlane`), so no terrain work was needed.
+  // Shirt colour 0x4ac97a checked clean against every shirt colour already drawn in this land above
+  // first.
+  //
+  // Built dead last of everything this land adds, right after the tightrope walker above and right
+  // before `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether a telescope reads as poignant or just odd
+  // under a sky that's always daylight pink is unverified — the usual caveat. `makeTelescope()` has
+  // now reached four of seven worlds; three still have no sky-watcher at all.
+  { const tx = -71, tz = 43, sgx = -71, sgz = 42;
+    const telescope = makeTelescope(); telescope.position.set(tx, 0, tz); W.add(telescope);
+    P.addBox(tx, 0.65, tz, 0.7, 1.3, 0.7, { cam: false });
+    const scopeLines = ['🔭 "Not a star in sight, of course — but the glass still needs polishing, dark sky or no."', '🌌 "They tell me this land has no night. I keep the appointment anyway."', '🍬 "Sugarplum or not, a star\'s a star. I\'d just like to see one, one day."'];
+    game.addInteractable({ obj: telescope, radius: 2.0, label: () => 'Look through the telescope', onUse: () => { SFX.click(); game.toast(rnd.pick(scopeLines), 3000); } });
+    const scopeWard = makeWardrobe(r, { shirts: [0x4ac97a] });
+    const stargazer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: scopeWard }), hat: 'top', hatColor: 0x1e1e24, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(stargazer.group);
+    game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
