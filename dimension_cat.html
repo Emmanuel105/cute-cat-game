@@ -17629,6 +17629,66 @@ function buildNeighborhood(game, entry) {
     mesh(G.box(0.17, 0.012, 0.018), mat(0xc23a3a, { roughness: 0.5 }), { y: 0.012, parent: spSpin });
     U.push((dt, t) => { spWobble.rotation.x = sin(t * 1.7) * 0.1; spWobble.rotation.z = cos(t * 1.3) * 0.08; spSpin.rotation.y = t * 9; }); }
 
+  // Victorian got the first tightrope at round 1620 — a touring showman up on a proper circus wire —
+  // and a `grep -c "new TightropeWalker("` across every `src/*.js` file came back 1, this street not
+  // among them. `TightropeWalker` (55-npcs.js) needs nothing circus-sized though: it's just a
+  // `Patroller` raised a fixed height and tipped side to side, and a kid's own backyard practice rig,
+  // strung low between two fence posts instead of a music-hall wire overhead, is exactly the kind of
+  // ordinary suburban thing this street already does for the fire pit and the plate-spinner above.
+  // **A low tightrope is strung between two fence posts out past the plate-spinning busker, a kid
+  // pacing along it with arms out wide, wobbling but not yet falling.** *"Three weeks of wobbling and
+  // I've finally got six steps without touching the grass."* *"Mum says I'll break my neck. Mum also
+  // said I wouldn't make six steps."* *"Don't look down at the grass, puss — look at me."* Saying
+  // hello is the usual kind of friend too.
+  //
+  // No new controller: `TightropeWalker` does the whole raised-and-tipping walk already, the same
+  // held balance pole parented straight to the kid's own spine (so it scales down for free with the
+  // child rig's own `k`, same as every other held prop a child NPC already carries on this street).
+  // Only the wire sits much lower than Victorian's own (0.55 m, not 2.0 m) and runs north-south
+  // instead of east-west, to fit the open ground this street actually had free.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, then 3600 simulated frames so every neighbour, cyclist, the tai chi elder,
+  // the backyard toaster and the plate-spinning busker above had all settled) swept a 1 m grid of the
+  // whole street (radius <= 80, clear everywhere of `game.zones.blocked()`) against all 349 of this
+  // street's own physics boxes (knee-to-head band only), 176 circles and all 158 NPC positions
+  // already in the scene, scoring every point by a 12 m span check along both axes (the 8 m the two
+  // posts would need plus 2 m clearance past each): (11, -70.25) came back clearest on the north-south
+  // axis, never closer than 7.40 m to the nearest box, circle or wandering soul anywhere across the
+  // full 12 m span (7.40 m to 8.99 m end to end), at radius 71.1 from the street's own origin,
+  // comfortably inside `P.setLimit(95)`'s own walkable edge and well clear of the busker above at
+  // (-72, -25). Ground is flat there (`ground0` = 0, this street being a bare `flatPlane`), so no
+  // terrain work was needed. Shirt colour 0xcc3366 checked clean against every shirt colour already
+  // drawn on this street above first.
+  //
+  // Built dead last of everything this street adds, right after the busker above and right before
+  // `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and this is the first world the test suite builds, so
+  // anything built earlier here would have shifted every one of this street's own timing-sensitive
+  // picks. `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, every check `ok`, 0
+  // console warnings, every NPC confirmed in the scene graph. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the low wire reads clearly against the grass,
+  // or whether 0.55 m actually looks like a believable practice height, is unverified — the usual
+  // caveat. `TightropeWalker` has now reached two of seven worlds; five still have no wire to put
+  // anyone on.
+  { const twx = 11, twAz = -74.25, twBz = -66.25, twH = 0.55;
+    const twWoodM = mat(0x5a4530, { roughness: 0.85 }), twRopeM = mat(0x2a2420, { roughness: 0.9 });
+    for (const pz of [twAz, twBz]) {
+      mesh(G.cyl(0.12, 0.15, 0.06, 12), twWoodM, { x: twx, y: 0.03, z: pz, parent: W });
+      mesh(G.cyl(0.07, 0.07, twH, 10), twWoodM, { x: twx, y: twH / 2, z: pz, parent: W });
+      P.addBox(twx, twH / 2, pz, 0.18, twH, 0.18, { cam: false });
+    }
+    noInk(mesh(G.cyl(0.015, 0.015, twBz - twAz, 8), twRopeM, { x: twx, y: twH, z: (twAz + twBz) / 2, rx: PI / 2, parent: W }));
+    const twWard = makeWardrobe(r, { shirts: [0xcc3366], pants: [0x2a2a30, 0x3a3a3a] });
+    const twKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: twWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twKid.group);
+    const twPole = group(0, 1.35, 0.1, twKid.spine);
+    noInk(mesh(G.cyl(0.018, 0.018, 1.6, 8), mat(0x6a4a2a, { roughness: 0.8 }), { rz: PI / 2, parent: twPole }));
+    for (const s of [-1, 1]) mesh(G.sphere(0.028, 8, 6), mat(0x8a1a1a, { roughness: 0.6 }), { x: s * 0.8, parent: twPole });
+    game.npcs.push(new TightropeWalker(game, twKid, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH,
+      cries: ["Three weeks of wobbling and I've finally got six steps without touching the grass.", "Mum says I'll break my neck. Mum also said I wouldn't make six steps.", "Don't look down at the grass, puss — look at me."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

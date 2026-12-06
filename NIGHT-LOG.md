@@ -43691,3 +43691,44 @@ check was possible in this environment (no browser, no Playwright), so whether t
 clearly against this town's own gaslit sky, or whether the balance pole sits convincingly across the
 performer's own hands, is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1621 — the Neighborhood gets its own backyard tightrope
+
+Round 1620 strung the first tightrope anywhere in the game, but only up in Victorian, on a proper
+circus wire two metres off the ground. Nothing stops the same `TightropeWalker` controller from
+doing a much humbler version — a kid's own backyard practice rig, strung low between two fence
+posts rather than overhead for a paying crowd — and the Neighborhood, which already has a backyard
+fire pit and a busker, was the obvious second home for it. **A low tightrope is strung between two
+fence posts out past the plate-spinning busker, a kid pacing along it with arms held wide,
+wobbling but not yet falling.** *"Three weeks of wobbling and I've finally got six steps without
+touching the grass."* *"Mum says I'll break my neck. Mum also said I wouldn't make six steps."*
+*"Don't look down at the grass, puss — look at me."* Saying hello to the kid is the usual kind of
+friend too, this street's own count rising from 184 to 185.
+
+No new controller: `TightropeWalker` (55-npcs.js) already does the whole raised, tipping walk, and
+the held balance pole is parented straight to the kid's own spine exactly as it is for Victorian's
+adult, so it shrinks down for free with the child rig's own height scale. Only two things changed
+from Victorian's version: the wire sits at 0.55 m instead of 2.0 m (a believable practice height
+rather than a music-hall one), and it runs north-south instead of east-west, since that's the
+orientation the open ground actually had free.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, then 3600 simulated frames so every neighbour, cyclist, the tai chi elder, the
+backyard toaster and the plate-spinning busker had all settled) swept a 1 m grid of the whole street
+(radius <= 80, clear everywhere of `game.zones.blocked()`) against all 349 of this street's own
+physics boxes (knee-to-head band only), 176 circles and all 158 NPC positions already in the scene,
+scoring every point by a 12 m span check along both axes (the 8 m the two posts would need plus 2 m
+clearance past each): (11, -70.25) came back clearest, running north-south, never closer than 7.40 m
+to the nearest box, circle or wandering soul anywhere across the full 12 m span (7.40 m to 8.99 m end
+to end), at radius 71.1 from the street's own origin, comfortably inside `P.setLimit(95)`'s own
+walkable edge and well clear of the busker at (-72, -25). Ground is flat there (`ground0` = 0, this
+street being a bare `flatPlane`), so no terrain work was needed. Shirt colour 0xcc3366 checked clean
+against every shirt colour already drawn on this street first.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, every NPC
+confirmed in the scene graph, and a `git stash` diff confirmed the Neighborhood alone changed —
+friend total 184 to 185, every other world's own total held exactly steady. No visual check was
+possible in this environment (no browser, no Playwright), so whether the low wire reads clearly
+against the grass, or whether 0.55 m actually looks like a believable practice height, is unverified
+— the usual caveat. `TightropeWalker` has now reached two of seven worlds; five still have no wire
+to put anyone on. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
