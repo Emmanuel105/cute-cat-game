@@ -44758,3 +44758,37 @@ check was possible here (no browser, no Playwright), so whether the banjo reads 
 grass, or whether sitting cross-legged — rather than standing, the way the Neighborhood's own picker
 does — reads right for a street musician, is unverified, the usual caveat. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1650 — Robot City gets its own banjo picker, the fifth musician's third outing
+
+Rounds 1633 and 1649 gave the Neighborhood and Candy Land their own banjo picker (the `Banjo`
+controller, 55-npcs.js); every other musician — fiddler, harmonica busker, organ-grinder, accordion
+squeezer — has been going in Robot City for a long while, but nobody there had a banjo yet. **A picker
+now sits against the neon glow on the open ground south-west of the test-cable robot, one hand pinned
+up the neck, the other rolling fast at the drum head.** *"Every circuit in this town hums on its own
+frequency. Figured I'd add one more."* *"Careful, puss — strings, not cables."* *"No amp needed. Old
+wood still carries over a parking lot."* Saying hello to him makes him the usual kind of friend too —
+the city's own count rising from 199 to 200.
+
+No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics circle
+and its own `greetable()` call — only the wardrobe, hat and lines are new. A headless probe
+(`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 simulated frames so every robot, human and
+wandering soul in this city had settled) swept a 2 m grid of the open floor (radius 15-75, clear of
+`game.zones`) against all 323 of this city's own physics boxes, 179 physics circles and every NPC
+position, then refined on a quarter-metre grid and re-checked over a further 4200 simulated frames
+(70 s) for anyone wandering back into range: `(-61.5, -11)` held up best both times — 8.68 m clear of
+the nearest box, circle or wandering soul, at radius 62.5 from this city's own origin, well short of
+the radius (98) where `robotRegion()`'s own procedural fill takes over.
+
+Learned the same lesson rounds 1633/1647/1648/1649 already paid for: `Banjo`'s own `t0` and
+`makeHuman()`'s own `blinkT0`/`idleT0`/`sway0` were all passed in explicitly off this city's own `r()`
+from the start, and no `cries` were handed to `Banjo` at all, since its cry-reset draws a fresh
+`rnd.range(9, 16)` off the *shared* global sequence every time one fires — the same hazard `Vendor`
+has, and this city's own build runs twice in the same test (`from-prev` then `from-next`). The toast
+instead runs off a local `U.push` timer keyed to this city's own `r()`, so the whole addition draws
+nothing from the shared sequence. `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0,
+all checks `ok`, 0 console warnings, `world 2: 200 to meet` confirmed on both visits, no FAIL anywhere.
+No visual check was possible here (no browser, no Playwright), so whether the banjo reads clearly
+against this city's own neon floor, or whether a folk instrument looks at home beside the robots at
+all, is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

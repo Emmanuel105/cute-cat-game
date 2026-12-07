@@ -19290,6 +19290,55 @@ function buildRobotCity(game, entry) {
     W.add(engineer.group);
     game.npcs.push(new Wanderer(game, engineer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // Rounds 1633 and 1649 gave the Neighborhood and Candy Land their own banjo picker (`Banjo`,
+  // 55-npcs.js); this city — the fiddler, the harmonica busker, the organ-grinder and the accordion
+  // squeezer all already going — still has no fifth musician. **A picker now sits against the neon
+  // glow on the open ground south-west of the test-cable robot, one hand pinned up the neck, the
+  // other rolling fast at the drum head.** *"Every circuit in this town hums on its own frequency.
+  // Figured I'd add one more."* *"Careful, puss — strings, not cables."* *"No amp needed. Old wood
+  // still carries over a parking lot."* Saying hello to him makes him the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 simulated frames so
+  // every robot, human and wandering soul in this city had settled) swept a 2 m grid of the open
+  // floor (radius 15-75, clear of `game.zones`) against all 323 of this city's own physics boxes
+  // (knee-to-head band only), 179 physics circles and every NPC position, then refined on a
+  // quarter-metre grid and re-checked over a further 4200 simulated frames (70 s) for anyone
+  // wandering back into range: (-61.5, -11) held up best both times — 8.68 m clear of the nearest
+  // box, circle or wandering soul, at radius 62.5 from this city's own origin, well short of the
+  // radius (98) where `robotRegion()`'s own procedural fill takes over. Ground is flat there
+  // (`ground0` = 0, this city's whole floor being one `flatPlane`), so no terrain work was needed.
+  // Shirt colour 0xd98a3a checked against every shirt colour already drawn in this city above first
+  // — no clash.
+  //
+  // No new controller: `Banjo` (55-npcs.js) does the whole figure end to end, including its own
+  // 0.35 m physics circle and its own `greetable()` call — only the wardrobe, hat and lines are new.
+  // Built the same careful way rounds 1633/1647/1648/1649 all learned to: `Banjo`'s own `t0` passed
+  // in explicitly off this city's own `r()`, `makeHuman()`'s own `blinkT0`/`idleT0`/`sway0` passed in
+  // the same way, and no `cries` handed to `Banjo` at all — its own cry-reset draws a fresh
+  // `rnd.range(9, 16)` off the *shared* global sequence every time one fires, and this city's own
+  // build runs twice in the same test (once `from-prev`, once more `from-next`). The toast instead
+  // runs off a local `U.push` timer keyed to this city's own `r()`, so the whole addition draws
+  // nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this city adds, right after the telescope stargazer above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node
+  // dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console
+  // warnings, no FAIL anywhere. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the banjo reads clearly against this city's own neon floor, or whether a
+  // folk instrument looks at home beside the robots at all, is unverified — the usual caveat.
+  { const bjx = -61.5, bjz = -11, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0xd98a3a], pants: [0x2a2a30, 0x3a3a3a] });
+    const picker3 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), beard: r.chance(0.4), wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(picker3.group);
+    game.npcs.push(new Banjo(game, picker3, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines3 = ['Every circuit in this town hums on its own frequency. Figured I\'d add one more.', 'Careful, puss — strings, not cables.', 'No amp needed. Old wood still carries over a parking lot.'];
+    let banjoCryT3 = r.range(9, 16);
+    U.push((dt) => { banjoCryT3 -= dt; if (banjoCryT3 <= 0) { banjoCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines3) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
