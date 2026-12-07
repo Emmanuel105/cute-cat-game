@@ -44970,3 +44970,37 @@ to 188), every other world's own total unchanged. No visual check was possible i
 whether the shake looks lively enough to sell the act, is unverified — the usual caveat every round
 like this carries. `Tambourine` has reached one of seven worlds; the other six are still without one.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1656 — Candy Land gets a tambourine player too
+
+Round 1655 built `Tambourine` (55-npcs.js) as a reusable class, same shape as `Banjo`, and only gave
+it to the Neighborhood. Candy Land already has its own banjo picker (round 1650) in the sweet-lands
+busking patch, so this round gives that same patch a second musician rather than inventing a new
+figure. **A woman now stands a short way off from the banjo picker, giving her own jingle-rimmed
+tambourine a sharp shake every half-beat, the other arm swinging loose with the rhythm.** Saying
+hello to her makes her the usual kind of friend too, Candy Land's own friend total rising from 191 to
+192.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.travel(1,
+'from-prev')`, 3600 simulated frames so every gingerbread man, cone seller, banjo picker and the rest
+had settled, then a 2 m grid of the sweet-lands out to radius 75 from the centre, rejecting anywhere
+`game.zones.blocked()` claims, swept against all 1819 of this land's own physics boxes, 182 circles
+and 171 NPC positions, then refined on a quarter-metre grid) found (58.75, 23.75) clearest: 8.93 m
+from the nearest box, 8.78 m from the nearest circle, 9.17 m from the nearest NPC (a foraging
+squirrel), at radius 62.8 — about 17 m from the banjo picker at (60, 7), close enough to read as the
+same patch without the two figures standing on top of each other.
+
+Learned the lesson the banjo picker already paid for in this same world, since Candy Land is built
+twice in the same test (once `from-prev`, once more `from-next`): no `cries` handed to `Tambourine`
+at all — its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global sequence every
+time one fires. The toast instead runs off a local `U.push` timer keyed to this land's own `r()`,
+same as the banjo picker's, and `Tambourine`'s own `t0` plus `makeHuman()`'s `blinkT0`/`idleT0`/
+`sway0` are all passed in explicitly off that same local `r()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, Candy
+Land's own friend total up by exactly one (191 to 192, both the `from-prev` and `from-next` build
+confirmed it), every other world's own total unchanged, no FAIL anywhere. No visual check was
+possible in this environment (no browser, no Playwright), so whether the tambourine reads clearly
+against the pink grass next to the banjo picker is unverified — the usual caveat. `Tambourine` has
+now reached two of seven worlds; Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods
+are still without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

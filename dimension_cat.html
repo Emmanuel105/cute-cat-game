@@ -24038,6 +24038,46 @@ function buildCandyLand(game, entry) {
     let banjoCryT = r.range(9, 16);
     U.push((dt) => { banjoCryT -= dt; if (banjoCryT <= 0) { banjoCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1655 gave the Neighborhood its own `Tambourine` (55-npcs.js) — a sixth street musician there,
+  // after the fiddler, organ-grinder, harmonica busker, squeezebox player and banjo picker. `Tambourine`
+  // is a reusable class, not a one-world fixture, same as `Banjo` right above, so this round plants a
+  // second one here, in the same sweet-lands busking patch as this land's own banjo picker. **A woman
+  // now stands a short way off from the banjo picker, giving her own jingle-rimmed tambourine a sharp
+  // shake every half-beat.**
+  //
+  // A headless probe (same stub-three harness `test/run.mjs` uses: `game.travel(1, 'from-prev')`, 3600
+  // simulated frames so every gingerbread man, cone seller, banjo picker and the rest had settled, then
+  // a 2 m grid of the sweet-lands out to radius 75 from the centre — inside `P.setLimit(CANDY_LIMIT)`
+  // but short of where `candyRegion()`'s own procedural fill starts thinning the picture — rejecting
+  // anywhere `game.zones.blocked()` claims, swept against all 1819 of this land's own physics boxes,
+  // 182 circles and 171 NPC positions, then refined on a quarter-metre grid) found (58.75, 23.75)
+  // clearest: 8.93 m from the nearest box, 8.78 m from the nearest circle, 9.17 m from the nearest NPC
+  // (a foraging squirrel), at radius 62.8 — about 17 m from the banjo picker at (60, 7), close enough to
+  // read as the same busking patch without the two standing on top of each other.
+  //
+  // Learned the lesson the banjo picker right above already paid for, since this land is built twice in
+  // the same test (once `from-prev`, once more `from-next`): no `cries` handed to `Tambourine` at all —
+  // its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global sequence every time one
+  // fires, same hazard `Vendor`'s own cries carry. The toast instead runs off a local `U.push` timer
+  // keyed to this land's own `r()`, same as the banjo picker's. `Tambourine`'s own `t0` is passed in
+  // explicitly off this land's own `r()`, and `makeHuman()`'s own `blinkT0`/`idleT0`/`sway0` the same
+  // way, so nothing here draws from the shared global `rnd()` sequence either.
+  //
+  // Built dead last of everything this land adds, right after the banjo picker above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const tbx = 58.75, tbz = 23.75, tbry = atan2(-tbx, -tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0xc9666a], pants: [0x2a2420, 0x3a3a3a] });
+    const tambPlayer2 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.25), wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(tambPlayer2.group);
+    game.npcs.push(new Tambourine(game, tambPlayer2, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines2 = ['Jingles carry further over icing than they ever did over grass.', 'Mind your claws, puss — this rim has seen rounder shakes than that.', "Sugar dust gets in everywhere, this rim included. Still rings true."];
+    let tambCryT2 = r.range(9, 16);
+    U.push((dt) => { tambCryT2 -= dt; if (tambCryT2 <= 0) { tambCryT2 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines2) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
