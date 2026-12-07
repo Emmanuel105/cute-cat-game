@@ -13261,6 +13261,60 @@ function buildCandyLand(game, entry) {
       cries: ['Whiskers painted on, no charge for cats who already have their own.', 'Hold still — three dabs and you look just like puss.', "Every kid in this land asks for the cat face. Can't think why."] });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // The Neighborhood, Robot City, Sunny Shore and now Victorian all sell a plain ice-cream cone —
+  // but the one land actually built out of candy, with a sweet stall, a cotton-candy cart, toffee
+  // apples and a chestnut roaster already going, somehow never got one of its own. **A cone seller
+  // now sets up on the open sweet-grass north-west of the gingerbread cottage, the same waffle cone
+  // and two scoops the other three carts already hold.** *"Every other sweet in this land and nobody
+  // thought of this one till now."* *"Careful, puss — it's the one thing round here that melts rather
+  // than just gets stickier."* *"Plain vanilla. Even a candy land needs one thing that isn't pink."*
+  // Saying hello makes her the usual kind of friend.
+  //
+  // No new mesh or cart: the exact same `Vendor` (55-npcs.js) and `makeIceCreamCone()`
+  // (62-props-nature.js) the other three sellers already use, held unchanged, no cart built — the
+  // same minimal footprint Robot City's own off-shift seller settles for, just the rig, the cone and
+  // `Vendor`'s own circle collider, no physics box.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-hub')`, 600 simulated frames so every gingerbread man,
+  // both bridges, the puppet show, the tightrope, the telescope and the face painter above had
+  // settled) swept a 2 m grid of the open floor (radius 15-72, clear of the chocolate river band
+  // z∈[-24,-8]) against all 322 of this land's own physics boxes (knee-to-head band only), 179
+  // physics circles, `game.zones` and every NPC position, then refined on a quarter-metre grid and
+  // re-checked over a further 4200 simulated frames (70 s) for anyone wandering back into range:
+  // (-37, 57) held up best — 7.9 m clear of the nearest box or circle on the fine grid, still 8.2 m
+  // clear of the nearest other soul across the whole extra window, at radius 68.5 from this land's own
+  // origin, well clear of the tag pair at (-70, -6) and the sweet stall at (45, -28). Ground is flat
+  // there (this land's own floor is one `flatPlane`), so no terrain work was needed.
+  //
+  // Round 1647's own Victorian barrow broke a downstream test the first time round: `Vendor`'s own
+  // bare `rnd()*10`/`rnd.range()` idle-phase and cry-timer draws, plus `makeHuman()`'s own default
+  // `blinkT`/`idleT`/`sway` draws, are all off the *shared* global sequence rather than this land's own
+  // local `r()`, and shift every later tick of it enough to desync a downstream world's own timing-
+  // sensitive check (Sunny Shore's kite, built several worlds later in the same test run). Built the
+  // same way that round fixed it: `blinkT0`/`idleT0`/`sway0` and `t0` all passed in explicitly off
+  // this land's own `r()`, and no `cries` handed to `Vendor` at all — the toast runs off a local
+  // `U.push` timer keyed to this land's own `r()` instead, so the whole addition draws nothing from
+  // the shared sequence.
+  //
+  // Built dead last of everything this land adds, right after the face painter above and right
+  // before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether a plain cone reads clearly against the pink
+  // grass with no cart or colour cue beside it is unverified, the usual caveat.
+  { const cx = -37, cz = 57, ry = atan2(-cx, -cz);
+    const coneWard = makeWardrobe(r, { shirts: [0xffffff, 0x7fd7ff, 0xffd54a], pants: [0xffffff, 0x2a2420] });
+    const coneSeller = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.25), wardrobe: coneWard }),
+      apron: 0x7fd7ff, hat: 'flatcap', hatColor: 0xffffff, jacket: null, scarf: null, bag: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(coneSeller.group);
+    const v8 = new Vendor(game, coneSeller, makeIceCreamCone(), { x: cx, z: cz, ry, t0: r() * 10 });
+    game.npcs.push(v8); greetable(game, v8);
+    const coneLines = ['Every other sweet in this land and nobody thought of this one till now.', "Careful, puss — it's the one thing round here that melts rather than just gets stickier.", "Plain vanilla. Even a candy land needs one thing that isn't pink."];
+    let coneCryT = r.range(9, 16);
+    U.push((dt) => { coneCryT -= dt; if (coneCryT <= 0) { coneCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cx, cz, c.x, c.z) < 400) { game.toast('🍦 "' + r.pick(coneLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

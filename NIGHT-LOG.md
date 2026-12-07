@@ -44688,3 +44688,39 @@ from 238), no FAIL anywhere. No visual check was possible here (no browser, no P
 a wood-wheeled barrow reads as period-appropriate beside the cobbled street, or whether the straight
 flat awning (rather than the bowed canvas a real hokey-pokey cart often had) looks right, is unverified,
 the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1648 — Candy Land finally gets its own ice-cream seller
+
+The Neighborhood, Robot City, Sunny Shore and Victorian (round 1647) all sell a plain cone by now;
+Candy Land, the one land actually built out of candy — with a sweet stall, a cotton-candy cart, toffee
+apples and a chestnut roaster already going — never got one of its own. **A cone seller now sets up on
+the open sweet-grass north-west of the gingerbread cottage, the same waffle cone and two scoops the
+other three carts already hold.** *"Every other sweet in this land and nobody thought of this one till
+now."* *"Careful, puss — it's the one thing round here that melts rather than just gets stickier."*
+*"Plain vanilla. Even a candy land needs one thing that isn't pink."*
+
+No new mesh or cart: the same `Vendor` (55-npcs.js) and `makeIceCreamCone()` (62-props-nature.js) the
+other three sellers already use, held unchanged, no cart built — the same minimal footprint Robot
+City's own off-shift seller settles for, just the rig, the cone and `Vendor`'s own circle collider.
+
+A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 600 simulated frames so every
+gingerbread man, both bridges, the puppet show, the tightrope, the telescope and the face painter had
+settled) swept a 2 m grid of the open floor (radius 15-72, clear of the chocolate river band) against
+all 322 of this land's own physics boxes, 179 physics circles, `game.zones` and every NPC position,
+then refined on a quarter-metre grid and re-checked over a further 4200 simulated frames (70 s) for
+anyone wandering back into range: `(-37, 57)` held up best, 7.9 m clear of the nearest box or circle
+on the fine grid and still 8.2 m clear of the nearest other soul across the whole extra window, at
+radius 68.5 from the land's own origin.
+
+Round 1647's own Victorian barrow broke a downstream test the first time round — `Vendor`'s own bare
+`rnd()`/`rnd.range()` draws and `makeHuman()`'s own default blink/idle/sway draws are all off the
+*shared* global sequence, not a world's own local `r()`, and shift a downstream world's timing-
+sensitive check (Sunny Shore's kite) enough to fail it. Built this one the same safe way from the
+start: `blinkT0`/`idleT0`/`sway0` and `t0` all passed in explicitly off this land's own `r()`, and no
+`cries` handed to `Vendor` at all — the toast runs off a local `U.push` timer keyed to this land's own
+`r()` instead, so the whole addition draws nothing from the shared sequence. `node
+dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console warnings,
+`world 1: 190 to meet` confirmed (up from 189), no FAIL anywhere. No visual check was possible here (no
+browser, no Playwright), so whether a plain cone reads clearly against the pink grass with no cart or
+colour cue beside it is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
