@@ -44724,3 +44724,37 @@ dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0
 browser, no Playwright), so whether a plain cone reads clearly against the pink grass with no cart or
 colour cue beside it is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1649 — Candy Land gets its own banjo picker, the fifth musician's second outing
+
+Round 1633 gave the Neighborhood its own banjo picker, the only one of the `Banjo` controller's five
+musician types (fiddler, harmonica, organ-grinder, accordion, banjo) to have appeared just once; every
+other world has had the first four musicians going for a long while, but none had a banjo. **A picker
+now sits cross-legged on the open sweet-grass east of the chocolate river, one hand pinned up the neck,
+the other rolling fast at the drum head.** *"Every sweet shop needs its own tune going, same as a
+bakery needs its own smell."* *"Mind your claws, puss — strings, not icing."* *"Played in worse weather
+than this. Never played anywhere half this sticky."* Saying hello to him makes him the usual kind of
+friend too — the land's own count rising from 190 to 191.
+
+No new controller: `Banjo` (55-npcs.js) does the whole figure end to end, including its own 0.35 m
+physics circle and its own `greetable()` call — only the wardrobe, hat and lines are new. A headless
+probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 simulated frames so both bridges, the
+puppet show, the tightrope, the telescope, the face painter and the cone seller had all settled) swept
+a 3 m grid of the open floor against all 1832 of this land's own physics boxes, 181 physics circles and
+every NPC position, then refined on a half-metre grid and re-checked over a further 4200 simulated
+frames (70 s) for anyone wandering back into range: (60, 7) held up best — 8.3 m clear of the nearest
+box or circle, still 8.7 m clear of the nearest other soul across the extra window, at radius 60.4,
+well short of the radius (92) where `candyRegion()`'s own procedural fill takes over.
+
+Learned the same lesson rounds 1633, 1647 and 1648 already paid for: `Banjo`'s own `t0` and
+`makeHuman()`'s own `blinkT0`/`idleT0`/`sway0` were all passed in explicitly off this land's own `r()`
+from the start, and no `cries` were handed to `Banjo` at all, since its cry-reset draws a fresh
+`rnd.range(9, 16)` off the *shared* global sequence every time one fires — the same hazard `Vendor` has,
+and this land's own build runs twice in the same test (`from-prev` then `from-next`). The toast instead
+runs off a local `U.push` timer keyed to this land's own `r()`, so the whole addition draws nothing from
+the shared sequence. `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks
+`ok`, 0 console warnings, `world 1: 191 to meet` confirmed on both visits, no FAIL anywhere. No visual
+check was possible here (no browser, no Playwright), so whether the banjo reads clearly against the pink
+grass, or whether sitting cross-legged — rather than standing, the way the Neighborhood's own picker
+does — reads right for a street musician, is unverified, the usual caveat. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

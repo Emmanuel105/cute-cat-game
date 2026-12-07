@@ -13315,6 +13315,57 @@ function buildCandyLand(game, entry) {
     let coneCryT = r.range(9, 16);
     U.push((dt) => { coneCryT -= dt; if (coneCryT <= 0) { coneCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cx, cz, c.x, c.z) < 400) { game.toast('🍦 "' + r.pick(coneLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1633 gave the Neighborhood its own banjo picker, the `Banjo` controller's (55-npcs.js)
+  // only outing so far; every other world has had a fiddler, a harmonica busker, an organ-grinder
+  // and an accordion squeezer for a long while now, but none of them had a fifth musician playing a
+  // banjo. **A picker now sits cross-legged on the open sweet-grass east of the chocolate river, one
+  // hand pinned up the neck, the other rolling fast at the drum head.** *"Every sweet shop needs its
+  // own tune going, same as a bakery needs its own smell."* *"Mind your claws, puss — strings, not
+  // icing."* *"Played in worse weather than this. Never played anywhere half this sticky."* Saying
+  // hello to him makes him the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 simulated frames so
+  // both bridges, the puppet show, the tightrope, the telescope, the face painter and the cone
+  // seller above had all settled) swept a 3 m grid of the open floor (radius 15-72, clear of
+  // `game.zones`) against all 1832 of this land's own physics boxes (knee-to-head band only), 181
+  // physics circles and every NPC position, then refined on a half-metre grid and re-checked over a
+  // further 4200 simulated frames (70 s) for anyone wandering back into range: (60, 7) held up best —
+  // 8.3 m clear of the nearest box or circle on the fine grid and still 8.7 m clear of the nearest
+  // other soul across the whole extra window, at radius 60.4 from this land's own origin, well short
+  // of the radius (92) where `candyRegion()`'s own procedural fill takes over. Ground is flat there
+  // (this land's own floor is one `flatPlane`), so no terrain work was needed. Shirt colour 0x7a5a2a
+  // checked against every shirt colour already drawn in this land first — no clash.
+  //
+  // No new controller or prop file: `Banjo` (55-npcs.js) does the whole figure end to end, including
+  // its own 0.35 m physics circle and its own `greetable()` call — only the wardrobe, hat and lines
+  // are new. Built the same careful way round 1647's barrow and round 1648's cone seller both learned
+  // to: `Banjo`'s own `t0` passed in explicitly off this land's own `r()`, `makeHuman()`'s own
+  // `blinkT0`/`idleT0`/`sway0` passed in the same way, and no `cries` handed to `Banjo` at all — its
+  // own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global sequence every time one
+  // fires, same hazard as `Vendor`'s, and this land's own build runs twice in the same test (once
+  // `from-prev`, once more `from-next`). The toast runs off a local `U.push` timer keyed to this
+  // land's own `r()` instead, so the whole addition draws nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this land adds, right after the cone seller above and right before
+  // `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean
+  // twice in a row: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the banjo reads as a
+  // banjo against the pink grass, or whether sitting cross-legged (rather than standing, the way the
+  // Neighborhood's own picker does) reads right for a street musician, is unverified — the usual
+  // caveat.
+  { const bjx = 60, bjz = 7, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0x7a5a2a], pants: [0x2a2a30, 0x3a3a3a] });
+    const picker2 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), beard: r.chance(0.4), wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(picker2.group);
+    game.npcs.push(new Banjo(game, picker2, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines = ['Every sweet shop needs its own tune going, same as a bakery needs its own smell.', 'Mind your claws, puss — strings, not icing.', "Played in worse weather than this. Never played anywhere half this sticky."];
+    let banjoCryT = r.range(9, 16);
+    U.push((dt) => { banjoCryT -= dt; if (banjoCryT <= 0) { banjoCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
