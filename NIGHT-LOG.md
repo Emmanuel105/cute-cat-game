@@ -44526,3 +44526,41 @@ nearby, or whether a street-vendor's apron suits a painter working open ground r
 a market, is unverified, the usual caveat. `makeFacePaintBoard()` has now reached all four worlds built
 in `70-worlds.js`; Sunny Shore, Frosty Peak and Whisper Woods still have no face painter. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1644 — Sunny Shore gets its own face painter
+
+Robot City, Candy Land, Victorian and the Neighborhood already had a face painter; Sunny Shore,
+one of the three worlds still without one, gets its turn. **A face painter now sets up on the dune
+grass between the sack race's own lane and the driftwood cutter's stump, sample board held up,
+showing the same three triangle-eared, whisker-cheeked faces the other four painters show.** Saying
+hello to her makes her the usual kind of friend, the coast's own count rising by one (205 → 206).
+*"Whiskers painted on, no charge for cats who already have their own."* *"Sand gets in the paint pot
+no matter how I hold it."* *"Hold still — three dabs and you look just like puss."*
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+class the other four painters already use, `greetable()` called by hand afterward since `Vendor`
+never calls it itself. Built dead last of everything this coast adds, right after the stargazer and
+right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+both draw off this coast's own shared `r()` sequence unconditionally, so a fresh rig built any earlier
+would have shifted every random pick already placed above it.
+
+Sunny Shore's dune field actually rolls, unlike the four flat-floored worlds the earlier painters sit
+on, so placement came from a headless probe rather than a guess: `game.start('new')`,
+`game.travel(4, 'from-hub')`, 600 simulated frames so every crab, gull, dolphin, sunbather, the
+lighthouse keeper, the sack racers, the driftwood cutter and the stargazer above had all settled,
+then a 1 m grid of the hand-built dune field out to radius 54 (short of the 58 m hand-off to
+`beachRegion()`'s own procedural fill), swept against all 322 of this coast's own physics boxes
+(knee-to-head band only), 179 physics circles and all 161 NPC positions, with several spread
+candidates re-checked over a further 4200 simulated frames (70 s) for anyone wandering back into
+range. `(-39, -29)` came back clearest: 7.71 m from the nearest box, circle or resting soul, and
+never closer than 8.73 m to any wandering soul across the whole extra window — past the sack race's
+lane at (-32, -32) and the driftwood cutter's stump at (-44, -34), at radius 48.6 from the coast's own
+origin. Ground is flat there (`ground0` = 0 in every direction sampled), so `Vendor`'s own
+`game.physics.ground0()` lookup was enough; no `placeT`/`boxT` call was needed for the board itself.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings,
+`world 4: 206 to meet` confirmed directly (up from 205). No visual check was possible here (no
+browser, no Playwright), so whether the tiny painted faces read clearly against plain dune grass with
+no landmark right beside them is unverified, the usual caveat. `makeFacePaintBoard()` has now reached
+five of seven worlds; Frosty Peak and Whisper Woods still have none. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
