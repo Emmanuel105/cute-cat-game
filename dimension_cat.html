@@ -17803,6 +17803,53 @@ function buildNeighborhood(game, entry) {
     W.add(picker.group);
     game.npcs.push(new Banjo(game, picker, { x: bjx, z: bjz, ry: bjry, t0: 1.8 })); }
 
+  // `makeFacePaintBoard()` (round 1640) has now reached Robot City, Candy Land and Victorian; this
+  // street, the last of the four still without one, gets its own face painter next. **A face painter
+  // now sets up on the open grass south of downtown, sample board held up — the same three
+  // triangle-eared, whisker-cheeked faces the other three painters show.** Saying hello to her makes
+  // her the usual kind of friend too.
+  //
+  // No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+  // class the other three painters already use, `greetable()` called by hand afterward since `Vendor`
+  // never calls it itself.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 simulated frames so every neighbour, cyclist, the tightrope kid and the
+  // banjo picker above had all settled, then a 1 m grid of the whole street out to radius 93 — short
+  // of `P.setLimit(95)` — rejecting anywhere `game.zones.blocked()` claims, swept against all 351 of
+  // this street's own physics boxes (knee-to-head band only) and all 160 NPC positions already in the
+  // scene, re-checked over a further 4200 simulated frames for anyone wandering back into range) found
+  // (-21, -33) clearest among the spots well short of the map's own edge: 9.37 m from the nearest box
+  // and never closer than 9.86 m to any wandering soul across the whole extra window, out past the
+  // lantern path to the gondola and short of the lake, at radius 39.1 from the street's own origin —
+  // comfortably inside `P.setLimit(95)`. Ground is flat there (`ground0` = 0, this street being a bare
+  // `flatPlane`), so no terrain work was needed.
+  //
+  // This is the first world the test suite builds, so — exactly like the banjo picker just above —
+  // `Vendor` gets an explicit `t0` and drops `cries` entirely rather than drawing from the shared
+  // global `rnd()` sequence the other three painters' `Vendor`s draw from unconditionally: any such
+  // draw here would land inside some other world's own frame-exact timing check by the time the test
+  // suite builds it. `makeHuman()`/`randomPerson()` still draw off this street's own shared `r()` as
+  // normal, which only ever affects this street's own wardrobe and build rolls. Built dead last of
+  // everything this street adds, right after the banjo picker above and right before `makeDayNight()`,
+  // for the usual reason: a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, every check `ok`, 0 console
+  // warnings, every NPC confirmed in the scene graph. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the tiny painted faces read clearly against plain grass
+  // with no landmark nearby, or whether a street-vendor's apron suits a face painter who isn't working
+  // a square or a market at all, is unverified — the usual caveat. `makeFacePaintBoard()` has now
+  // reached all four worlds built in 70-worlds.js; Sunny Shore, Frosty Peak and Whisper Woods still
+  // have no face painter.
+  { const fx = -21, fz = -33, fry = atan2(-fx, -fz);
+    const paintWard = makeWardrobe(r, { shirts: [0xcfc6b0, 0xb98a9a, 0x7a8ea8], pants: [0x2a2420], shoes: [0x2a2018] });
+    const facePainter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.2), wardrobe: paintWard }),
+      apron: 0xf2e4c9, hat: null, jacket: null, scarf: null, bag: null, glasses: r.chance(0.2), blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(facePainter.group);
+    const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, t0: 1.4, cries: null });
+    game.npcs.push(fp); greetable(game, fp); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

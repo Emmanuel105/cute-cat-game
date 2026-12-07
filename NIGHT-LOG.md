@@ -44488,3 +44488,41 @@ possible here (no browser, no Playwright), so whether the tiny painted faces rea
 green verge, or whether a street-vendor's smock suits a painter in a town this buttoned-up, is
 unverified, the usual caveat. `makeFacePaintBoard()` has now reached three of seven worlds; four still
 have no face painter. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1643 — The Neighborhood gets its own face painter, closing out this file
+
+Robot City, Candy Land and Victorian already had a face painter; the Neighborhood, the fourth and
+last world built in `70-worlds.js`, gets one too. **A face painter now sets up on the open grass south
+of downtown, past the lantern path to the gondola and short of the lake, sample board held up,
+showing the same three triangle-eared, whisker-cheeked faces the other three painters show.** Saying
+hello to her makes her the usual kind of friend, the street's own count rising by one (186 → 187).
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+class the other three painters already use, `greetable()` called by hand afterward since `Vendor`
+never calls it itself. Built dead last of everything this street adds, right after the banjo picker
+and right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` draw off this
+street's own shared `r()` sequence unconditionally, so a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+The Neighborhood is the first world the test suite builds, which has bitten dead-last additions here
+before (the banjo picker lost its lines the same way): any draw from the shared global `rnd()` lands
+inside some other world's own frame-exact timing check further down the suite. So this painter's
+`Vendor` takes an explicit `t0` and drops `cries` entirely, exactly like the banjo picker, rather than
+drawing from that shared sequence the other three painters' own `Vendor`s use without a second
+thought — she holds her board up in total silence, never calling out a price.
+
+Placement came from a headless probe (`game.start('new')`, 3600 simulated frames so every neighbour,
+cyclist, the tightrope kid and the banjo picker had all settled, then a 1 m grid out to radius 93 —
+short of `P.setLimit(95)` — rejecting anywhere `game.zones.blocked()` claims, swept against all 351 of
+this street's own physics boxes and all 160 NPC positions, re-checked over a further 4200 simulated
+frames for anyone wandering back into range): `(-21, -33)` came back clearest among the spots well
+short of the map's own edge, 9.37 m from the nearest box and never closer than 9.86 m to any
+wandering soul across the whole extra window, at radius 39.1 from the street's own origin.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 0:
+187 to meet` confirmed directly (up from 186). No visual check was possible here (no browser, no
+Playwright), so whether the tiny painted faces read clearly against plain grass with no landmark
+nearby, or whether a street-vendor's apron suits a painter working open ground rather than a square or
+a market, is unverified, the usual caveat. `makeFacePaintBoard()` has now reached all four worlds built
+in `70-worlds.js`; Sunny Shore, Frosty Peak and Whisper Woods still have no face painter. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
