@@ -5552,6 +5552,68 @@ function buildBeach(game, entry) {
       cries: ['Whiskers painted on, no charge for cats who already have their own.', 'Sand gets in the paint pot no matter how I hold it.', 'Hold still — three dabs and you look just like puss.'] });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // Rounds 1633, 1649, 1650 and 1651 gave the Neighborhood, Candy Land, Robot City and Victorian
+  // their own banjo picker (the `Banjo` controller, 55-npcs.js); every other musician on this coast —
+  // the fiddler, the busker, the organ-grinder — has been going for a long while, but nobody here had
+  // a banjo yet. **A picker now sits out on the open dune sand between the juggler's own patch and
+  // the ball game, one hand pinned up the neck, the other rolling fast at the drum head.** *"Salt air
+  // ruins a set of strings faster than any damp cellar ever did."* *"Mind your claws, puss — the drum
+  // head's taken worse from the gulls."* *"No stage out here. The waves keep better time than most
+  // drummers I've played with anyway."* Saying hello to him makes him the usual kind of friend too.
+  //
+  // No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe, hat and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, 3600 simulated frames so every crab, gull,
+  // dolphin, sunbather, the lifeguard, the juggler, the ball game, the tightrope walker, the
+  // stargazer and the face painter above had all settled) swept a 2 m grid of the dune field (clear
+  // everywhere of `game.zones.blocked()`, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over) against all 260 of this coast's own physics boxes (knee-to-head band
+  // only), 190 physics circles and all 188 NPC positions already in the scene, then refined on a
+  // quarter-metre grid: (12, 7.5) came back among the clearest open spots at 4.79 m from the nearest
+  // box, circle or resting soul, at radius 14.2 from the world's own origin — closer to the busy
+  // middle of the beach than most earlier picks on other worlds, since this coast's own 188 NPCs
+  // leave far less open sand than the flatter towns did. A further 4200 simulated frames (70 s)
+  // confirmed wandering souls do pass as near as 1.3 m at the closest, same as they already do to the
+  // juggler and the ball game nearby — close enough to feel part of the crowd, not the loneliest
+  // corner of the map, but `game.physics.blocked()` already keeps every wanderer's own path check
+  // from stepping inside the picker's 0.35 m circle, same protection the juggler and ball game already
+  // rely on. Ground is flat there (`ground0` = 0.69, under 3 cm of slope in any direction sampled),
+  // well inside the usual margin, so no terrain grading was needed beyond the `ground0` lookup
+  // `Banjo`'s own constructor already does for itself. Shirt colour 0xc46a3a checked clean against
+  // every shirt colour already drawn on this coast above first.
+  //
+  // Learned the same lesson rounds 1633/1647/1648/1649/1650/1651 already paid for: `Banjo`'s own `t0`
+  // passed in explicitly off this coast's own `r()`, and `makeHuman()`'s own `blinkT0`/`idleT0`/
+  // `sway0` frozen the exact `1e6`/`1e6`/`0` way every other dead-last watcher already does, with no
+  // `cries` handed to `Banjo` itself — its own cry-reset draws a fresh `rnd.range(9, 16)` off the
+  // *shared* global sequence every time one fires. The toast instead runs off a local `U.push` timer
+  // keyed to this coast's own `r()`, so the whole addition draws nothing from the shared sequence,
+  // ever — the same caution every earlier banjo picker took even where, as here, world 4 is only
+  // visited once in the test's own travel order and the risk never actually materialised.
+  //
+  // Built dead last of everything this coast adds, right after the face painter above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node
+  // dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the banjo reads clearly against open sand, or whether sitting this close to the juggler
+  // and the ball game actually looks like part of one lively scene rather than clutter, is unverified
+  // — the usual caveat. `Banjo` has now reached five of seven worlds; Frosty Peak and Whisper Woods
+  // alone still have none.
+  { const bjx = 12, bjz = 7.5, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0xc46a3a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const picker5 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), beard: r.chance(0.4), wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker5.group);
+    game.npcs.push(new Banjo(game, picker5, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines5 = ['Salt air ruins a set of strings faster than any damp cellar ever did.', 'Mind your claws, puss — the drum head\'s taken worse from the gulls.', 'No stage out here. The waves keep better time than most drummers I\'ve played with anyway.'];
+    let banjoCryT5 = r.range(9, 16);
+    U.push((dt) => { banjoCryT5 -= dt; if (banjoCryT5 <= 0) { banjoCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines5) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -44834,3 +44834,40 @@ clearly against the green verge, or whether a statue-still picker but for the pi
 beside a town full of people who do blink, is unverified, the usual caveat. `Banjo` has now reached
 four of seven worlds; Sunny Shore, Frosty Peak and Whisper Woods still have no banjo. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1652 — Sunny Shore gets its own banjo picker, the fifth musician's fifth outing
+
+Rounds 1633, 1649, 1650 and 1651 gave the Neighborhood, Candy Land, Robot City and Victorian their
+own banjo picker (the `Banjo` controller, 55-npcs.js); every other musician on this coast — the
+fiddler, the busker, the organ-grinder — has been going for a long while, but nobody here had a
+banjo yet. **A picker now sits out on the open dune sand between the juggler's own patch and the
+beach ball game, one hand pinned up the neck, the other rolling fast at the drum head.** *"Salt air
+ruins a set of strings faster than any damp cellar ever did."* *"Mind your claws, puss — the drum
+head's taken worse from the gulls."* *"No stage out here. The waves keep better time than most
+drummers I've played with anyway."* Saying hello to him makes him the usual kind of friend too.
+
+No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics circle
+and its own `greetable()` call — only the wardrobe, hat and lines are new. A headless probe (`game.
+start('new')`, `game.travel(4, 'from-hub')`, 3600 simulated frames so every crab, gull, dolphin,
+sunbather, the lifeguard, the juggler, the ball game, the tightrope walker, the stargazer and the
+face painter had all settled) swept the dune field against all 260 of this coast's own physics
+boxes, 190 circles and 188 NPC positions, then refined on a quarter-metre grid: (12, 7.5) came back
+clearest at 4.79 m, nearer the busy middle of the beach than most earlier picks on the flatter towns
+— this coast's 188 NPCs leave far less open sand to work with. A further 70 s of simulated frames
+found wandering souls passing as close as 1.3 m, about what the juggler and ball game already see
+nearby; `game.physics.blocked()` already keeps every wanderer's own path check from stepping inside
+the picker's circle, the same protection those two already rely on, so this is busy rather than
+unsafe. Learned the same lesson rounds 1633/1647/1648/1649/1650/1651 already paid for: `Banjo`'s own
+`t0` passed in explicitly off this coast's own `r()`, `blinkT0`/`idleT0`/`sway0` frozen the usual
+`1e6`/`1e6`/`0` way, and no `cries` handed to `Banjo` itself — the toast runs off a local `U.push`
+timer keyed to this coast's own `r()` instead, even though world 4 is only visited once in the
+test's own travel order and the shared-sequence risk never actually had anywhere to bite this time.
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console
+warnings, `world 4: 207 to meet` confirmed, no FAIL anywhere (the usual handful of real-time-sleep
+timing variances between the two runs — carriage distance, kite line length, log-chop counts — are
+the same pre-existing flake these logs have noted for ages, not caused by this change). No visual
+check was possible here (no browser, no Playwright), so whether the banjo reads clearly against open
+sand, or whether sitting this close to the juggler and the ball game looks like one lively scene
+rather than clutter, is unverified — the usual caveat. `Banjo` has now reached five of seven worlds;
+Frosty Peak and Whisper Woods alone still have none. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
