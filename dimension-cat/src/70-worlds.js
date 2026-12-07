@@ -15391,6 +15391,14 @@ function buildRobotCity(game, entry) {
   const sq = new Squirrel(game, -14, -9, 'sq-robot'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('mouse', -8, 7); C.add('star', 12, -22); C.add('fish', -18, 2); C.add('yarn', 21, 9); C.add('star', 0, -27); C.add('fish', 4, 14); C.add('mouse', 26, -18); C.add('yarn', -26, -6);
+  // catnip (65-collectibles.js, round 1634 onward: Whisper Woods, Victorian, Sunny Shore): a fourth
+  // sprig here, growing out of a crack in the floor plating in the dead ground between two of the east
+  // yard's own six hand-placed towers. A headless probe (`game.start('new')`, `game.load(2, 'from-prev')`,
+  // 1800 simulated frames so every wandering, patrolling and dancing robot had moved through its own
+  // loop at least once) swept the open floor against all 1232 physics boxes, all 183 NPC controllers,
+  // every interactable and every other collectible: (-38,-20) came back with 5.96 m clear at the probe's
+  // first sample and never closer than 8.06 m to any NPC across the following 1200 frames.
+  C.add('catnip', -38, -20);
   game.fx.setAmbient({ count: 70, radius: 18, colors: [0xff8a3d, 0xffc46a, 0x00e5ff, 0xffffff], rise: 0.5, drift: 0.25, life: 3, height: 5, yMin: 0.4 });
   makeDayNight(game, U, W);
   // The Neighborhood, Candy Land and Whisper Woods have all had a piñata post since rounds 508, 564 and

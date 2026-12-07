@@ -44295,3 +44295,38 @@ another green blob, or whether a lone patch out past the sack race looks deliber
 is unverified, the usual caveat. Candy Land, Robot City and Frosty Peak still have only fish, yarn,
 mouse and star; the Neighborhood remains catnip-free for the same `rnd()`-sequence reason round 1635
 hit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1637 — catnip spreads to Robot City
+
+A fourth sprig (65-collectibles.js) now grows in Robot City, out of a crack in the floor plating in
+the dead ground between two of the east yard's own six hand-placed towers — worth the same 200 points
+and the same *"🌿 Catnip sprig! +200"* toast. Same one-line move as the last three rounds: the existing
+`catnip` entry dropped straight into this city's own `C.add(...)` line (70-worlds.js).
+
+Robot City is the one world where the usual "walk every road" test doesn't apply — the floor is flat
+and open, no fixed paths — but it's also the most crowded with hand-placed landmarks (six towers, a
+camera, a radar dish, a steam vent, two loader robots, a security sentry on patrol) and 183 NPC
+controllers at any one time, so a guess felt too likely to land on a patrol lane or a tower's own
+footprint. A headless probe instead: `game.start('new')`, `game.load(2, 'from-prev')`, 600 simulated
+frames so every wandering, patrolling and dancing robot had already moved, then a 1 m grid of the open
+floor swept against all 1232 physics boxes, all 183 NPC positions, every interactable and every other
+collectible. `(-38, -20)` came back clearest: 5.96 m of room on every side at that first sample, and a
+further 1200 simulated frames (sampled every 100) never found an NPC closer than 8.06 m to it — past
+any patrol loop that might otherwise have swung through.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, `world 2:
+9 collectibles` confirmed directly (no test assertion needed changing — the per-world count is the same
+loose `>= 6` check every world but the Neighborhood gets). No visual check was possible here (no
+browser, no Playwright), so whether the sprig reads clearly against the metal floor texture, or looks
+too delicate for a dead patch of robot-city ground, is unverified, the usual caveat. Candy Land and
+Frosty Peak still have only fish, yarn, mouse and star; the Neighborhood remains catnip-free for the
+`rnd()`-sequence reason round 1635 hit, and is likely to stay that way unless a future round finds a
+workaround. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+Before starting this round, this session also found that the sandbox's local `main` branch had drifted
+28 commits behind a detached `HEAD` that already held rounds 1609–1636 (plate-spinners, Punch and Judy,
+tightrope walkers, stargazers, the banjo picker, and the first three catnip sprigs) — all of it already
+pushed to `origin/main` by whichever session created those commits, just not reflected in this
+sandbox's own local branch pointer. Fast-forwarding local `main` to that commit and re-pushing found
+`origin/main` already there (`Everything up-to-date`): no work was actually at risk, just a stale local
+ref in this particular container.
