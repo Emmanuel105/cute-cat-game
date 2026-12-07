@@ -3263,6 +3263,39 @@ class Accordion {
   }
 }
 
+// ---------------------------------------------------------------- banjo picker: a round-rimmed drum and a long fretted neck held diagonally across the chest, one hand pinned to the neck, the other rolling fast at the head
+class Banjo {
+  constructor(game, rig, { x, z, ry = 0, color = 0xc9a35a, rimColor = 0xd8d8d8, cries = null, cryIcon = '🪕', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const woodM = mat(color, { roughness: 0.6 }), rimM = mat(rimColor, { metalness: 0.5, roughness: 0.35 }), headM = mat(0xece4cf, { roughness: 0.5 }), stringM = mat(0xe8e2d0, { roughness: 0.7 });
+    this.banjo = group(0.1, 0.5, 0.17, rig.spine);
+    this.banjo.rotation.set(-0.1, 0.12, 0.95);
+    mesh(G.cyl(0.14, 0.14, 0.035, 18), headM, { parent: this.banjo });                                     // the drum head, against the hip
+    mesh(G.torus(0.14, 0.018, 6, 20), rimM, { parent: this.banjo });                                       // its rim
+    mesh(G.cyl(0.014, 0.017, 0.56, 6), woodM, { y: 0.31, parent: this.banjo });                            // the neck, up toward the far shoulder
+    mesh(G.box(0.055, 0.1, 0.022), mat(0x2a2018, { roughness: 0.8 }), { y: 0.6, parent: this.banjo });     // headstock
+    for (let i = -1; i <= 1; i += 2) noInk(mesh(G.cyl(0.0015, 0.0015, 0.52, 4), stringM, { x: i * 0.012, y: 0.3, z: 0.02, parent: this.banjo }));
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, roll = sin(this.t * 13.5);
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -1.55, 10, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.35, 10, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.4, 10, dt);         // fretting hand, pinned up the neck
+      R.sh.rotation.x = damp(R.sh.rotation.x, -0.85 + roll * 0.1, 10, dt); R.el.rotation.x = damp(R.el.rotation.x, -0.65 + roll * 0.35, 10, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.3, 10, dt);   // picking hand, rolling fast at the drum head
+      rig.spine.rotation.z = damp(rig.spine.rotation.z, roll * 0.02, 6, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt); rig.head.rotation.z = damp(rig.head.rotation.z, 0.12, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {
@@ -17688,6 +17721,65 @@ function buildNeighborhood(game, entry) {
     for (const s of [-1, 1]) mesh(G.sphere(0.028, 8, 6), mat(0x8a1a1a, { roughness: 0.6 }), { x: s * 0.8, parent: twPole });
     game.npcs.push(new TightropeWalker(game, twKid, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH,
       cries: ["Three weeks of wobbling and I've finally got six steps without touching the grass.", "Mum says I'll break my neck. Mum also said I wouldn't make six steps.", "Don't look down at the grass, puss — look at me."] })); }
+
+  // Every street musician this town has ever built — the fiddler, the harmonica player, the
+  // accordionist, the organ grinder — works a market square or a town corner; a `grep -c "new
+  // Fiddler(\|new Harmonica(\|new Accordion(\|new OrganGrinder("` across this street's own build comes
+  // back zero. An ordinary residential street doesn't run buskers, but it does run a man picking a
+  // banjo on his own front grass, the sort of thing an actual street like this one has at least once.
+  // **A man now stands on the open grass picking a banjo, one hand pinned up the neck, the other
+  // rolling fast at the drum head.** No spoken lines (see below for why), but saying hello to him is
+  // still the usual kind of friend.
+  //
+  // New controller `Banjo` (55-npcs.js): a round-rimmed drum (`G.torus` for the rim, the same
+  // primitive the weathervane and the sundial above already use) and a long fretted neck held
+  // diagonally across the chest, the fretting hand pinned near the shoulder and the picking hand
+  // rolling at roughly double the fiddler's own bow speed (`sin(t * 13.5)` against the fiddler's own
+  // `sin(t * 7.2)`) — a banjo roll reads faster than a bow sawing back and forth.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, then 3600 simulated frames so every neighbour, cyclist, the tai chi elder,
+  // the backyard toaster, the plate-spinning busker and the tightrope kid above had all settled,
+  // sampling every NPC's own position every ninth frame throughout) swept a 1 m grid of the whole
+  // street (radius <= 90, clear everywhere of `game.zones.blocked()`) against all of the street's own
+  // physics boxes (knee-to-head band only), circles and every one of those samples: (41, -52) came
+  // back clearest among the spots short of the map's own outer edge, 9.14 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 66.2 from the street's own origin, comfortably inside
+  // `P.setLimit(95)`. Ground is flat there (`ground0` = 0, this street being a bare `flatPlane`), so
+  // no terrain work was needed. Shirt colour 0x3a7a3a checked clean against every shirt colour already
+  // drawn on this street above first.
+  //
+  // First attempt gave him the usual three cry lines and let `Banjo`'s own `this.t`/`cryT` and
+  // `makeHuman()`'s own `blinkT`/`idleT`/`sway` draw off the shared global `rnd()` sequence the normal
+  // way every other busker in this game does. That broke two timing-sensitive checks a long way
+  // downstream in `test/run.mjs`: the greeting-prompt check (a neighbour wandering 600 frames before
+  // the cat walks up to it) ended up 0.14 m further from the signpost than before, flipping which one
+  // `game.nearest` preferred, and the two-neighbours-chat check (420 more frames after that) lost its
+  // speaker's own talking pose entirely. Giving `Banjo` the same `t0` option `Mime` already uses only
+  // fixed the first of the two — some further draw, during the roughly 50 simulated seconds between
+  // the two checks, was still landing before the second one. Rather than chase the exact frame, this
+  // street's own telescope stargazer had already settled the general question two rounds back: a
+  // *dead-last* Neighborhood addition can't safely draw from the shared sequence at all, construction
+  // or later, because "later" always lands inside some other world's own fragile frame-exact check by
+  // the time the test suite gets there. So the banjo picker drops `cries` entirely and takes the exact
+  // `blinkT0: 1e6, idleT0: 1e6, sway0: 0` freeze every other dead-last watcher on this street already
+  // uses — statue-still but for the picking hand, and costing the shared `rnd()` sequence nothing ever
+  // again.
+  //
+  // Built dead last of everything this street adds, right after the tightrope kid above and right
+  // before `makeDayNight()`, for the usual reason: `randomPerson()` draws off this street's own shared
+  // `r()` sequence unconditionally, and this is the first world the test suite builds, so anything
+  // built earlier here would have shifted every one of this street's own timing-sensitive picks.
+  // `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, every check `ok`, 0 console
+  // warnings. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the banjo actually reads as a banjo rather than a guitar, or whether the picking hand's roll looks
+  // fast enough to sell the act, is unverified — the usual caveat every round like this carries.
+  { const bjx = 41, bjz = -52, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0x3a7a3a], pants: [0x4a3a2a, 0x2a2a30] });
+    const picker = makeHuman({ ...randomPerson(r, { female: false, elder: true, build: 'stout', beard: true, wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker.group);
+    game.npcs.push(new Banjo(game, picker, { x: bjx, z: bjz, ry: bjry, t0: 1.8 })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

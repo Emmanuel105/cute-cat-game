@@ -44154,3 +44154,40 @@ checkout was also found detached at round 1631's own commit, matching `origin/ma
 fetched — the same recurring, harmless-so-far symptom this log has flagged many times now;
 fast-forwarded local `main` onto it and checked out onto that before starting. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1633 — the Neighborhood gets its own banjo picker
+
+Every street musician this game has ever built — the fiddler, the harmonica player, the accordionist,
+the organ grinder — works a market square or a town corner in one of the other six worlds; the
+Neighborhood itself, the one world every save starts from, had never had a musician of its own at all.
+**A man now stands on the open grass picking a banjo, one hand pinned up the neck, the other rolling
+fast at the drum head.** He's a silent one (see below for why) — no spoken lines — but saying hello to
+him still makes him the usual kind of friend, the street's own count rising from 185 to 186.
+
+New controller `Banjo` (55-npcs.js): a round-rimmed drum (`G.torus` for the rim, the same primitive the
+Neighborhood's own weathervane and sundial already use) and a long fretted neck held diagonally across
+the chest, the fretting hand pinned near the shoulder and the picking hand rolling at roughly double
+the fiddler's own bow speed — a banjo roll reads faster than a bow sawing back and forth. A headless
+probe (`game.start('new')`, 3600 simulated frames, sampling every NPC's own position every ninth frame)
+swept the whole street for a clear 1 m spot: (41, -52) came back clearest short of the map's own outer
+edge, 9.14 m clear of the nearest box, circle or wandering soul, at radius 66.2 from the street's own
+origin.
+
+The interesting part was getting the test suite to accept him at all. First attempt gave him three cry
+lines and let his own clock and `makeHuman()`'s blink/idle timers draw from the shared global `rnd()`
+sequence the normal way every other busker does — and that broke two timing-sensitive checks a long
+way downstream in `test/run.mjs`: a neighbour ended up wandering 0.14 m further from the signpost than
+before (flipping a "which is nearer" comparison in the greeting-prompt test) and, roughly 50 simulated
+seconds later, a pair of chatting neighbours lost their own talking pose entirely. Fixing just the
+first (the `t0` trick `Mime` already uses elsewhere) wasn't enough — some other draw was still landing
+before the second check. The real lesson, already half-written by this street's own telescope round two
+rounds back: nothing built dead last in the Neighborhood can safely draw from the shared sequence at
+all, ever, because "later" always lands inside some other world's own fragile frame-exact check by the
+time the suite gets there. So the banjo picker dropped his lines and took the same permanent
+`blinkT0: 1e6, idleT0: 1e6, sway0: 0` freeze every other dead-last watcher on this street already wears
+— statue-still but for the picking hand.
+
+`node dimension-cat/test/run.mjs` ran clean after that: exit 0, all 277 checks `ok`, 0 console warnings.
+No visual check was possible here (no browser, no Playwright), so whether the banjo reads as a banjo
+rather than a guitar, or whether the roll looks fast enough to sell the act, is unverified — the usual
+caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -1439,6 +1439,39 @@ class Accordion {
   }
 }
 
+// ---------------------------------------------------------------- banjo picker: a round-rimmed drum and a long fretted neck held diagonally across the chest, one hand pinned to the neck, the other rolling fast at the head
+class Banjo {
+  constructor(game, rig, { x, z, ry = 0, color = 0xc9a35a, rimColor = 0xd8d8d8, cries = null, cryIcon = '🪕', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const woodM = mat(color, { roughness: 0.6 }), rimM = mat(rimColor, { metalness: 0.5, roughness: 0.35 }), headM = mat(0xece4cf, { roughness: 0.5 }), stringM = mat(0xe8e2d0, { roughness: 0.7 });
+    this.banjo = group(0.1, 0.5, 0.17, rig.spine);
+    this.banjo.rotation.set(-0.1, 0.12, 0.95);
+    mesh(G.cyl(0.14, 0.14, 0.035, 18), headM, { parent: this.banjo });                                     // the drum head, against the hip
+    mesh(G.torus(0.14, 0.018, 6, 20), rimM, { parent: this.banjo });                                       // its rim
+    mesh(G.cyl(0.014, 0.017, 0.56, 6), woodM, { y: 0.31, parent: this.banjo });                            // the neck, up toward the far shoulder
+    mesh(G.box(0.055, 0.1, 0.022), mat(0x2a2018, { roughness: 0.8 }), { y: 0.6, parent: this.banjo });     // headstock
+    for (let i = -1; i <= 1; i += 2) noInk(mesh(G.cyl(0.0015, 0.0015, 0.52, 4), stringM, { x: i * 0.012, y: 0.3, z: 0.02, parent: this.banjo }));
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, roll = sin(this.t * 13.5);
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -1.55, 10, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.35, 10, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.4, 10, dt);         // fretting hand, pinned up the neck
+      R.sh.rotation.x = damp(R.sh.rotation.x, -0.85 + roll * 0.1, 10, dt); R.el.rotation.x = damp(R.el.rotation.x, -0.65 + roll * 0.35, 10, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.3, 10, dt);   // picking hand, rolling fast at the drum head
+      rig.spine.rotation.z = damp(rig.spine.rotation.z, roll * 0.02, 6, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt); rig.head.rotation.z = damp(rig.head.rotation.z, 0.12, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {

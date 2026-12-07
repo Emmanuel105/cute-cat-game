@@ -7137,6 +7137,65 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new TightropeWalker(game, twKid, { points: [[twx, twAz + 2], [twx, twBz - 2]], ropeH: twH,
       cries: ["Three weeks of wobbling and I've finally got six steps without touching the grass.", "Mum says I'll break my neck. Mum also said I wouldn't make six steps.", "Don't look down at the grass, puss — look at me."] })); }
 
+  // Every street musician this town has ever built — the fiddler, the harmonica player, the
+  // accordionist, the organ grinder — works a market square or a town corner; a `grep -c "new
+  // Fiddler(\|new Harmonica(\|new Accordion(\|new OrganGrinder("` across this street's own build comes
+  // back zero. An ordinary residential street doesn't run buskers, but it does run a man picking a
+  // banjo on his own front grass, the sort of thing an actual street like this one has at least once.
+  // **A man now stands on the open grass picking a banjo, one hand pinned up the neck, the other
+  // rolling fast at the drum head.** No spoken lines (see below for why), but saying hello to him is
+  // still the usual kind of friend.
+  //
+  // New controller `Banjo` (55-npcs.js): a round-rimmed drum (`G.torus` for the rim, the same
+  // primitive the weathervane and the sundial above already use) and a long fretted neck held
+  // diagonally across the chest, the fretting hand pinned near the shoulder and the picking hand
+  // rolling at roughly double the fiddler's own bow speed (`sin(t * 13.5)` against the fiddler's own
+  // `sin(t * 7.2)`) — a banjo roll reads faster than a bow sawing back and forth.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, then 3600 simulated frames so every neighbour, cyclist, the tai chi elder,
+  // the backyard toaster, the plate-spinning busker and the tightrope kid above had all settled,
+  // sampling every NPC's own position every ninth frame throughout) swept a 1 m grid of the whole
+  // street (radius <= 90, clear everywhere of `game.zones.blocked()`) against all of the street's own
+  // physics boxes (knee-to-head band only), circles and every one of those samples: (41, -52) came
+  // back clearest among the spots short of the map's own outer edge, 9.14 m clear of the nearest box,
+  // circle or wandering soul alike, at radius 66.2 from the street's own origin, comfortably inside
+  // `P.setLimit(95)`. Ground is flat there (`ground0` = 0, this street being a bare `flatPlane`), so
+  // no terrain work was needed. Shirt colour 0x3a7a3a checked clean against every shirt colour already
+  // drawn on this street above first.
+  //
+  // First attempt gave him the usual three cry lines and let `Banjo`'s own `this.t`/`cryT` and
+  // `makeHuman()`'s own `blinkT`/`idleT`/`sway` draw off the shared global `rnd()` sequence the normal
+  // way every other busker in this game does. That broke two timing-sensitive checks a long way
+  // downstream in `test/run.mjs`: the greeting-prompt check (a neighbour wandering 600 frames before
+  // the cat walks up to it) ended up 0.14 m further from the signpost than before, flipping which one
+  // `game.nearest` preferred, and the two-neighbours-chat check (420 more frames after that) lost its
+  // speaker's own talking pose entirely. Giving `Banjo` the same `t0` option `Mime` already uses only
+  // fixed the first of the two — some further draw, during the roughly 50 simulated seconds between
+  // the two checks, was still landing before the second one. Rather than chase the exact frame, this
+  // street's own telescope stargazer had already settled the general question two rounds back: a
+  // *dead-last* Neighborhood addition can't safely draw from the shared sequence at all, construction
+  // or later, because "later" always lands inside some other world's own fragile frame-exact check by
+  // the time the test suite gets there. So the banjo picker drops `cries` entirely and takes the exact
+  // `blinkT0: 1e6, idleT0: 1e6, sway0: 0` freeze every other dead-last watcher on this street already
+  // uses — statue-still but for the picking hand, and costing the shared `rnd()` sequence nothing ever
+  // again.
+  //
+  // Built dead last of everything this street adds, right after the tightrope kid above and right
+  // before `makeDayNight()`, for the usual reason: `randomPerson()` draws off this street's own shared
+  // `r()` sequence unconditionally, and this is the first world the test suite builds, so anything
+  // built earlier here would have shifted every one of this street's own timing-sensitive picks.
+  // `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, every check `ok`, 0 console
+  // warnings. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the banjo actually reads as a banjo rather than a guitar, or whether the picking hand's roll looks
+  // fast enough to sell the act, is unverified — the usual caveat every round like this carries.
+  { const bjx = 41, bjz = -52, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0x3a7a3a], pants: [0x4a3a2a, 0x2a2a30] });
+    const picker = makeHuman({ ...randomPerson(r, { female: false, elder: true, build: 'stout', beard: true, wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker.group);
+    game.npcs.push(new Banjo(game, picker, { x: bjx, z: bjz, ry: bjry, t0: 1.8 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
