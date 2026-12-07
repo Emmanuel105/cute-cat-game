@@ -25726,6 +25726,18 @@ function buildVictorian(game, entry) {
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
+  // Whisper Woods got the game's first catnip sprig (round 1634), the question of whether it spreads
+  // anywhere else left open. Victorian's own terrace runs out well short of the town's full width —
+  // the south row's last filled yard is the laundress's at x=-48, and past that the grass just keeps
+  // going with nothing built on it at all. A headless probe (travelled in, 600 simulated frames so
+  // every soul had settled, then every one of this town's 584 physics boxes, every NPC and every
+  // other collectible checked against a grid of the whole south strip) found the far western verge
+  // clearest of anywhere nearby: (-62,-17) sits 10.5 m from the nearest box, person or collectible,
+  // comfortably past the laundress's own yard and short of the oak at (-66,-14). Nobody in this town
+  // planted it — it's simply gone to seed where the terrace never reached, the same unglamorous way
+  // real catnip actually spreads. This world's own collectible count is the loose `>= 6` check every
+  // world but the Neighborhood gets, so no test assertion needed to move.
+  C.add('catnip', -62, -17);
   game.fx.setAmbient({ count: 60, radius: 16, colors: [0xffe082, 0xffd54a, 0xfff3b0], rise: 0.05, drift: 0.35, life: 5, height: 2.4, yMin: 0.4 });
   makeDayNight(game, U, W);
   const spawn = spawnBySquirrel(game, sq);

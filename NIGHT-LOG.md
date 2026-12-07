@@ -44227,3 +44227,43 @@ catnip rather than a generic leaf clump, or whether the pale glow is too subtle 
 unverified — the usual caveat. The other six worlds still have only fish, yarn, mouse and star; where
 (and whether) catnip spreads to any of them is left for a future round. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1635 — catnip spreads to Victorian
+
+Round 1634 planted the game's first catnip sprig in Whisper Woods and left the question open: does
+it spread anywhere else? **It does now — Victorian has one too, growing wild on the far western verge
+of the south row, well past the last house anyone ever built**, worth the same 200 points and the same
+*"🌿 Catnip sprig! +200"* toast. No new model or logic: the exact `catnip` entry round 1634 added to
+`COLLECTIBLE` (65-collectibles.js) dropped straight into Victorian's own `C.add(...)` line.
+
+The first attempt picked the Neighborhood instead — its vegetable patch at (14.5,-15.1), the one real
+food crop in the whole game, seemed like the obvious place for someone to grow a herb for the cat
+specifically. A headless probe found a clean 5.5 m spot just past the scarecrow, but the full suite
+came back red: `two neighbours chat, facing each other, taking turns` failed. The cause is the shared
+global `rnd()` sequence — `Collectibles.add()` draws from it twice per item (spin + bob phase), and the
+entire Neighborhood is built once, synchronously, during module import, *before* any of the test's
+frame-exact checks run. Two extra draws anywhere in that build shift every later `rnd()` read for the
+rest of the test, including the `Talkers` controller's own `turnT = rnd.range(2.5, 6)` reset on every
+speaker swap — enough, this time, to roll a value too long for the chat check's fixed 7-second window.
+Nothing about *where* in the 7000-line `buildNeighborhood` the draws land changes this: the whole
+function runs before the chat check ever gets to count a swap. This is the same shared-sequence trap
+round 1633's banjo picker hit, just landing in a collectible instead of an NPC, and with no equivalent
+fix available (freezing a timer doesn't help when the thing that breaks is a *different* NPC several
+thousand lines away).
+
+Victorian doesn't have this problem: every world but the Neighborhood is rebuilt fresh, lazily, the
+moment the cat travels into it — well after the Neighborhood's own fragile checks have already passed
+or failed — and Victorian's one `Talkers` pair (the gossiping ladies by the square) is checked only for
+their dresses, never for swap timing. A second headless probe (travelled in for real, 600 simulated
+frames so all 222 NPCs had settled, then a grid of the whole south back-yard strip checked against all
+584 physics boxes, every NPC and every other collectible) found (-62,-17) clearest: 10.5 m from
+anything, past the laundress's own yard at x=-48 and short of the oak at (-66,-14).
+
+`node dimension-cat/test/run.mjs` ran clean after the move: exit 0, all 277 checks `ok`, 0 console
+warnings, `world 3: 12 collectibles` confirmed directly — Victorian's own count is the loose `>= 6`
+check every world but the Neighborhood gets, so no test assertion needed changing. No visual check was
+possible here (no browser, no Playwright), so whether the sprig reads as catnip against Victorian's own
+grass, or whether a lone patch on an empty verge looks deliberate rather than stray, is unverified, the
+usual caveat. Candy Land, Robot City, Sunny Shore and Frosty Peak still have only fish, yarn, mouse and
+star; the Neighborhood remains catnip-free for the structural reason above, not for lack of a good spot.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
