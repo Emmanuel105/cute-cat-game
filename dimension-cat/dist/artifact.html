@@ -20527,6 +20527,16 @@ function buildCandyLand(game, entry) {
   const sq = new Squirrel(game, -12, 3, 'sq-candy'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('star', 7, -6); C.add('yarn', -9, 9); C.add('fish', -16, -13); C.add('mouse', 16, -9); C.add('star', -10, -27); C.add('yarn', 22, 4); C.add('mouse', -28, 26); C.add('fish', 14, -44); C.add('star', 0, -56); C.add('mouse', -58, 30); C.add('yarn', 60, 36);
+  // catnip (65-collectibles.js, rounds 1634-1637: Whisper Woods, Victorian, Sunny Shore, Robot City):
+  // a fifth sprig for Candy Land, out in the quiet meadow east of the castle, well clear of the
+  // chocolate river (z kept outside the -26..-10 band) and every hand-placed cane/lollipop near the
+  // east bridge. A headless probe (travelled in for real, 600 simulated frames so every NPC had
+  // settled, then a 2 m grid of the open meadow swept against all physics boxes, every NPC and every
+  // other collectible, re-checked over a further 4200 frames) found (34, -2) clearest: 12 m from the
+  // nearest NPC (unmoved across 70 simulated seconds — nothing wanders this far into the meadow), 13.4 m
+  // from the nearest other collectible and 11.7 m from the nearest interactable (the east bridge's
+  // lollipop/cane cluster).
+  C.add('catnip', 34, -2);
   game.fx.setAmbient({ count: 90, radius: 16, colors: [0xffffff, 0xffd1e8, 0xfff3b0, 0xc8f0ff], rise: 0.25, drift: 0.2, life: 4, height: 3, yMin: 0.3 });
   makeDayNight(game, U, W);
   // Whisper Woods, Victorian, the Neighborhood, Robot City (scrap-bug), Sunny Shore (tiger beetle) and Frosty

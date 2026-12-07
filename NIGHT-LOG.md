@@ -44330,3 +44330,28 @@ pushed to `origin/main` by whichever session created those commits, just not ref
 sandbox's own local branch pointer. Fast-forwarding local `main` to that commit and re-pushing found
 `origin/main` already there (`Everything up-to-date`): no work was actually at risk, just a stale local
 ref in this particular container.
+
+## Round 1638 — catnip spreads to Candy Land
+
+A fifth sprig (65-collectibles.js) now grows in Candy Land — in the quiet meadow east of the castle,
+worth the same 200 points and the same *"🌿 Catnip sprig! +200"* toast. Same one-line move as the last
+four rounds: the existing `catnip` entry dropped straight into this land's own `C.add(...)` line
+(70-worlds.js).
+
+Candy Land's meadow is dotted with hand-placed canes, lollipops and three wafer bridges over the
+chocolate river, so a plain guess felt too likely to land near one of those or inside the river's own
+keep-out band (z between -26 and -10). A headless probe instead: `game.start('new')`, travelled into
+Candy Land for real, 600 simulated frames so every NPC had settled, then a 2 m grid of the open meadow
+(kept outside the river band) swept against every physics box, every NPC, every interactable and every
+other collectible, re-checked over a further 4200 simulated frames (70 s). `(34, -2)` came back
+clearest: 12 m from the nearest NPC — unmoved across the whole extra 70 s, since nothing in this land
+wanders that far from the castle, bridges or canes — 13.4 m from the nearest other collectible and
+11.7 m from the nearest interactable (the east bridge's own cane/lollipop cluster).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 1:
+12 collectibles` confirmed directly (no test assertion needed changing — the per-world count is the
+same loose `>= 6` check every world but the Neighborhood gets). No visual check was possible here (no
+browser, no Playwright), so whether the sprig reads clearly against the candy-pink ground texture is
+unverified, the usual caveat. Frosty Peak is now the only world besides the Neighborhood still without
+one (fish, yarn, mouse and star only); the Neighborhood remains catnip-free for the `rnd()`-sequence
+reason round 1635 hit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
