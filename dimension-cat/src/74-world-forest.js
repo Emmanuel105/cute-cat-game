@@ -6090,6 +6090,61 @@ function buildForest(game, entry) {
       cries: ['Hold still, puss — tree sap makes for terrible paint, but store-bought works just fine out here.', "No mirror in these woods, so you'll have to trust me on the whiskers.", "Three dabs and you'll look just like yourself, only cuter."] });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // Rounds 1633, 1649, 1650, 1651, 1652 and 1653 gave the Neighborhood, Candy Land, Robot City,
+  // Victorian, Sunny Shore and Frosty Peak their own banjo picker (the `Banjo` controller,
+  // 55-npcs.js); Whisper Woods was the last world without one, closing out the set. **A picker now
+  // sits on a quiet stretch of forest floor, one hand pinned up the neck, the other rolling fast at
+  // the drum head.** *"Nobody up here to request anything either — just the owls, and they're no
+  // critics."* *"Mind your claws, puss — the drum head's seen enough squirrels already."* *"Trees
+  // make for a better echo than any hall I've ever played in."* Saying hello to him makes him the
+  // usual kind of friend too.
+  //
+  // No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe, hat and lines are new, same as every
+  // other banjo picker before this one. `placeT`/`boxT` play no part here either, same as the fiddler
+  // and accordion player above: `Banjo`'s own constructor already reads `game.physics.ground0()`
+  // straight off, with no held prop needing a separate placement call.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against its own portal-fade
+  // timer, then 3600 simulated frames so every deer, fox, hare, owl, every busker and vendor and the
+  // telescope and face painter above had all settled) swept a 2 m grid of the forest floor (radius
+  // 10-54, short of the radius (58) where `forestRegion()`'s own procedural fill takes over, clear
+  // everywhere of `game.zones.blocked()`) against all 475 of this wood's own physics boxes
+  // (knee-to-head band only), 185 physics circles and 199 NPC positions, then refined on a
+  // quarter-metre grid: (-22.75, 26) came back clearest, 5.23 m clear of the nearest box, circle or
+  // NPC, at radius 34.5 from the wood's own origin, well short of the 58 m hand-off and 13.6 m from
+  // the face painter above, the nearest hand-placed landmark. A further 70 s of simulated frames found
+  // nobody wandering any closer than that same 5.23 m. Ground there rolls gently (`ground0` ranges
+  // about 1.337-1.376 across the surrounding metre, well inside what the controller's own ground
+  // lookup already handles). Shirt colour 0x8a6a2e checked against every shirt colour already drawn
+  // in this wood above first, and against every other banjo picker's own shirt colour across the six
+  // other worlds — no clash either way.
+  //
+  // Learned the same lesson rounds 1633/1647 through 1653 already paid for: `Banjo`'s own `t0` passed
+  // in explicitly off this wood's own `r()`, `blinkT0`/`idleT0`/`sway0` frozen the usual
+  // `1e6`/`1e6`/`0` way, and no `cries` handed to `Banjo` itself — the toast runs off a local `U.push`
+  // timer keyed to this wood's own `r()` instead.
+  //
+  // Built dead last of everything this wood adds, right after the face painter above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node dimension-cat/test/
+  // run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // banjo reads clearly against dappled forest floor is unverified — the usual caveat. `Banjo` has
+  // now reached all seven worlds.
+  { const bjx = -22.75, bjz = 26, bjry = atan2(-bjx, -bjz);
+    const banjoWard = makeWardrobe(r, { shirts: [0x8a6a2e], pants: [0x3a3327, 0x2a2420], shoes: [0x3a2a1e, 0x1e2020] });
+    const picker7 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.35), beard: r.chance(0.4), wardrobe: banjoWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker7.group);
+    game.npcs.push(new Banjo(game, picker7, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines7 = ['Nobody up here to request anything either — just the owls, and they\'re no critics.', "Mind your claws, puss — the drum head's seen enough squirrels already.", "Trees make for a better echo than any hall I've ever played in."];
+    let banjoCryT7 = r.range(9, 16);
+    U.push((dt) => { banjoCryT7 -= dt; if (banjoCryT7 <= 0) { banjoCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines7) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

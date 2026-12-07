@@ -44898,3 +44898,31 @@ confirmed (up from 201), no FAIL anywhere. No visual check was possible here (no
 Playwright), so whether the banjo reads clearly against open snow is unverified — the usual caveat.
 `Banjo` has now reached six of seven worlds; only Whisper Woods still has none. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1654 — Whisper Woods gets its own banjo picker, closing out the set
+
+Rounds 1633, 1649, 1650, 1651, 1652 and 1653 gave the Neighborhood, Candy Land, Robot City,
+Victorian, Sunny Shore and Frosty Peak their own banjo picker (the `Banjo` controller, 55-npcs.js);
+Whisper Woods was the last world without one. **A picker now sits on a quiet stretch of forest
+floor, one hand pinned up the neck, the other rolling fast at the drum head.** *"Nobody up here to
+request anything either — just the owls, and they're no critics."* *"Mind your claws, puss — the
+drum head's seen enough squirrels already."* *"Trees make for a better echo than any hall I've ever
+played in."* Saying hello to him makes him the usual kind of friend too.
+
+No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics circle
+and its own `greetable()` call — only the wardrobe, hat and lines are new, same as every other banjo
+picker before this one. A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` waited
+out for real against its own portal-fade timer, then 3600 simulated frames so every deer, fox, hare,
+owl, every busker and vendor and the telescope and face painter had all settled) swept a 2 m grid of
+the forest floor (radius 10-54, short of where `forestRegion()`'s own procedural fill takes over)
+against all 475 of this wood's own physics boxes, 185 circles and 199 NPC positions, then refined on
+a quarter-metre grid: (-22.75, 26) came back clearest, 5.23 m clear of the nearest box, circle or
+NPC, at radius 34.5, 13.6 m from the face painter, the nearest hand-placed landmark. A further 70 s
+of simulated frames found nobody wandering any closer. Learned the lesson every earlier banjo round
+paid for: `blinkT0`/`idleT0`/`sway0` frozen the usual `1e6`/`1e6`/`0` way and the toast kept off a
+local `U.push` timer keyed to this wood's own `r()`, so nothing here draws from the shared global
+`rnd()` sequence. `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks
+`ok`, 0 console warnings, `world 6: 227 to meet` confirmed (up from 226), no FAIL anywhere. No
+visual check was possible in this environment (no browser, no Playwright), so whether the banjo
+reads clearly against dappled forest floor is unverified — the usual caveat. `Banjo` has now reached
+all seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
