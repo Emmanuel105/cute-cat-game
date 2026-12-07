@@ -44564,3 +44564,46 @@ browser, no Playwright), so whether the tiny painted faces read clearly against 
 no landmark right beside them is unverified, the usual caveat. `makeFacePaintBoard()` has now reached
 five of seven worlds; Frosty Peak and Whisper Woods still have none. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1645 — Frosty Peak gets its own face painter
+
+Robot City, Candy Land, Victorian, the Neighborhood and Sunny Shore already had a face painter;
+Frosty Peak, one of the two worlds still without one, gets its turn. **A face painter has set up on
+the open snow, mittens off just long enough to hold the sample board, showing the same three
+triangle-eared, whisker-cheeked faces the other five painters show.** Saying hello to her makes her
+the usual kind of friend, the mountain's own count rising by one (200 → 201). *"Frostbite doesn't
+stop the art, puss — slows the brush a little, that's all."* *"Paint freezes solid if I leave the pot
+open too long. Keeps the pink from running, at least."* *"Three dabs and you'll look just like
+yourself, only cuter."*
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+class the other five painters already use, `greetable()` called by hand afterward since `Vendor`
+never calls it itself.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`, 3600 simulated frames so every
+penguin, reindeer, busker, the carver, the climbing guide, the puppet show, the tightrope walker and
+the telescope had all settled) swept a 2 m grid of the open snowfield (radius 10-54, short of
+`snowRegion()`'s own 58 m hand-off, clear of every `game.zones` rectangle) against all 416 of this
+mountain's own physics boxes (knee-to-head band only), 193 physics circles and all 181 NPC positions,
+then refined on a quarter-metre grid and re-checked over a further 4200 simulated frames (70 s) for
+anyone wandering back into range. `(44, -18.5)` came back clearest: 5.5 m clear of the nearest box,
+circle or resting soul, never closer than 5.33 m across the whole extra window, at radius 47.7 from
+the mountain's own origin, and 6.1 m from the pressed-flower girl at (44, -12.5), the nearest other
+soul on that side of the mountain. Ground rolls there the way it does under the telescope nearby
+(`ground0` ranges from -0.13 to 0.09 across the metre in every direction sampled), well inside what
+`Vendor`'s own `game.physics.ground0()` lookup already handles, so no `placeT`/`boxT` call was needed
+for the board itself. Shirt colours 0xe8d4f0/0xa8dadc/0xf4c2c2 checked clean against every shirt
+colour already drawn on this mountain above first.
+
+Built dead last of everything this mountain adds, right after the telescope and stargazer and right
+before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both
+draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+would have shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, `world 5:
+201 to meet` confirmed directly (up from 200). No visual check was possible here (no browser, no
+Playwright), so whether the tiny painted faces read clearly against plain open snow with no landmark
+right beside them, or whether a bare-handed painter in beanie-and-coat country reads as dedicated
+rather than odd, is unverified, the usual caveat. `makeFacePaintBoard()` has now reached six of seven
+worlds; only Whisper Woods still has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

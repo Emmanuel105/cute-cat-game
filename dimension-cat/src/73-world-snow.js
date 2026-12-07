@@ -5566,6 +5566,59 @@ function buildSnowVillage(game, entry) {
     W.add(stargazer.group);
     game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // Rounds 1640-1644 gave Robot City, Candy Land, Victorian, the Neighborhood and Sunny Shore their
+  // own face painter — `grep -c "const facePainter = makeHuman" src/*.js` came back 5, none of them
+  // this mountain. Frosty Peak, one of the two worlds still without one, gets its turn next.
+  // **A face painter has set up on the open snow, mittens off just long enough to hold the sample
+  // board, showing the same three triangle-eared, whisker-cheeked faces the other five painters
+  // show.** Saying hello to her makes her the usual kind of friend too, this mountain's own count
+  // rising by one (200 → 201). *"Frostbite doesn't stop the art, puss — slows the brush a little,
+  // that's all."* *"Paint freezes solid if I leave the pot open too long. Keeps the pink from
+  // running, at least."* *"Three dabs and you'll look just like yourself, only cuter."*
+  //
+  // No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor`
+  // (55-npcs.js) class the other five painters already use, `greetable()` called by hand afterward
+  // since `Vendor` never calls it itself.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, then 3600 simulated frames so every
+  // penguin, reindeer, busker, the carver, the climbing guide, the puppet show, the tightrope walker
+  // and the telescope above had all settled) swept a 2 m grid of the open snowfield (radius 10-54,
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over, clear everywhere
+  // of `game.zones.blocked()`) against all 416 of this mountain's own physics boxes (knee-to-head
+  // band only), 193 physics circles and all 181 NPC positions already in the scene, then refined on
+  // a quarter-metre grid and re-checked over a further 4200 simulated frames (70 s) for anyone
+  // wandering back into range. `(44, -18.5)` came back clearest: 5.5 m clear of the nearest box,
+  // circle or resting soul, never closer than 5.33 m across the whole extra window, at radius 47.7
+  // from the mountain's own origin — well short of the 58 m hand-off, and 6.1 m from the
+  // pressed-flower girl at (44, -12.5), the nearest other soul on this side of the mountain. Ground
+  // rolls there much as it does under the telescope above (`ground0` ranges from -0.13 to 0.09
+  // across the metre in every direction sampled), well inside what `Vendor`'s own
+  // `game.physics.ground0()` lookup already handles without any `placeT`/`boxT` call of its own —
+  // same as every other face painter before her. Shirt colours 0xe8d4f0/0xa8dadc/0xf4c2c2 checked
+  // clean against every shirt colour already drawn on this mountain above first.
+  //
+  // Built dead last of everything this mountain adds, right after the telescope and stargazer above
+  // and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, all checks `ok`, 0
+  // console warnings, `world 5: 201 to meet` confirmed directly (up from 200). No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the tiny painted faces read
+  // clearly against plain open snow with no landmark right beside them, or whether a bare-handed
+  // painter in beanie-and-coat country reads as dedicated rather than odd, is unverified — the usual
+  // caveat. `makeFacePaintBoard()` has now reached six of seven worlds; only Whisper Woods still has
+  // none.
+  { const fx = 44, fz = -18.5, fry = atan2(-fx, -fz);
+    const paintWard = makeWardrobe(r, { shirts: [0xe8d4f0, 0xa8dadc, 0xf4c2c2], pants: [0x2a2420, 0x3a3a3a], shoes: [0x3f2a1a, 0x2a2018] });
+    const facePainter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.2), wardrobe: paintWard }),
+      apron: 0xf2e4c9, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2), coat: true });
+    W.add(facePainter.group);
+    const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, cryIcon: '🐾',
+      cries: ["Frostbite doesn't stop the art, puss — slows the brush a little, that's all.", "Paint freezes solid if I leave the pot open too long. Keeps the pink from running, at least.", "Three dabs and you'll look just like yourself, only cuter."] });
+    game.npcs.push(fp); greetable(game, fp); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
