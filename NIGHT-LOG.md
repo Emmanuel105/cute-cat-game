@@ -44607,3 +44607,45 @@ right beside them, or whether a bare-handed painter in beanie-and-coat country r
 rather than odd, is unverified, the usual caveat. `makeFacePaintBoard()` has now reached six of seven
 worlds; only Whisper Woods still has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1646 — Whisper Woods gets its own face painter, closing out the set
+
+Robot City, Candy Land, Victorian, the Neighborhood, Sunny Shore and Frosty Peak already had a face
+painter; Whisper Woods, the last world without one, gets its turn. **A face painter has set up on the
+forest floor, sample board held up, showing the same three triangle-eared, whisker-cheeked faces the
+other six painters show.** Saying hello to her makes her the usual kind of friend, the wood's own count
+rising by one (225 → 226). *"Hold still, puss — tree sap makes for terrible paint, but store-bought
+works just fine out here."* *"No mirror in these woods, so you'll have to trust me on the whiskers."*
+*"Three dabs and you'll look just like yourself, only cuter."*
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+class the other six painters already use, `greetable()` called by hand afterward since `Vendor` never
+calls it itself.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 simulated frames so every deer,
+fox, hare, owl, the buskers, both tightropes, the puppet booth and the telescope had all settled) swept
+a 2 m grid of the forest floor (radius 10-54, short of `forestRegion()`'s own 58 m hand-off, clear of
+every `game.zones` rectangle) against this wood's own physics boxes (knee-to-head band only), circles
+and NPC positions, then refined on a quarter-metre grid and re-checked over a further 4200 simulated
+frames (70 s) for anyone wandering back into range — several spots that looked clear on the static grid
+turned out not to be: one near the accordion player dropped to 1.46 m once he wandered over.
+`(-31.75, 36.25)` held up best: 5.30 m clear of the nearest box, circle or soul on the fine grid, and
+still 5.30 m clear at the worst point across the whole extra window, at radius 48.2 from the wood's own
+origin and 5.80 m from the nearest other soul (the accordion player). Ground there isn't flat
+(`ground0` runs 1.356-1.383 across the surrounding metre), well inside what `Vendor`'s own
+`game.physics.ground0()` lookup already handles, so no `placeT`/`boxT` call was needed for the board
+itself — same as every other painter, including Frosty Peak's, built on rolling rather than flat
+ground. Shirt colours 0xe8d4f0/0xa8dadc/0xf4c2c2 checked clean against every shirt colour already
+drawn in this wood above first.
+
+Built dead last of everything this wood adds, right after the telescope and stargazer and right before
+`spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this wood's own shared `r()` sequence unconditionally, so a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, `world 6: 226
+to meet` confirmed directly (up from 225). No visual check was possible here (no browser, no
+Playwright), so whether the tiny painted faces read clearly against dappled forest floor with no
+landmark right beside them is unverified, the usual caveat. `makeFacePaintBoard()` has now reached all
+seven worlds — the set closes out here, six rounds after Robot City (1640) started it. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
