@@ -30044,6 +30044,28 @@ function buildRobotCity(game, entry) {
     let banjoCryT3 = r.range(9, 16);
     U.push((dt) => { banjoCryT3 -= dt; if (banjoCryT3 <= 0) { banjoCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines3) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Tambourine` (55-npcs.js) has now reached the Neighborhood and Candy Land; this round gives Robot
+  // City the third, standing a short way off from the banjo picker above rather than inventing a new
+  // busker patch. A headless probe of this city's own open floor (3600 frames so every stroller and
+  // the sentry had settled, then a ring search around the banjo picker at (-61.5, -11), rejecting any
+  // spot `game.zones.blocked()` claims and scored by distance to the nearest of this city's 1232
+  // physics boxes, 196 circles and 185 NPCs, refined on a quarter-metre grid) found (-71.75, -7.75)
+  // clearest: 7.17 m from the nearest box, 7.23 m from the nearest circle, 7.58 m from the nearest
+  // NPC, about 10.7 m from the banjo picker — close enough to read as the same patch. No `cries`
+  // handed to `Tambourine` itself, same reason as Candy Land's: its own cry-reset draws off the
+  // *shared* global `rnd()` sequence, so the toast instead runs off a local `U.push` timer keyed to
+  // this city's own `r()`, and `t0`/`blinkT0`/`idleT0`/`sway0` are all drawn from that same local `r()`.
+  { const tbx = -71.75, tbz = -7.75, tbry = atan2(-61.5 - tbx, -11 - tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0x5ad9ff], pants: [0x232c34, 0x2a2a30] });
+    const tambPlayer3 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.25), wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(tambPlayer3.group);
+    game.npcs.push(new Tambourine(game, tambPlayer3, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines3 = ['Every street in this city hums on its own frequency. This one jingles.', 'Mind your claws, puss — jingles, not joints.', "No circuit needed for this rhythm. Still keeps better time than half the robots."];
+    let tambCryT3 = r.range(9, 16);
+    U.push((dt) => { tambCryT3 -= dt; if (tambCryT3 <= 0) { tambCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines3) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

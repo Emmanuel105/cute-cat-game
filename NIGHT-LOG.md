@@ -45004,3 +45004,39 @@ possible in this environment (no browser, no Playwright), so whether the tambour
 against the pink grass next to the banjo picker is unverified — the usual caveat. `Tambourine` has
 now reached two of seven worlds; Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods
 are still without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1657 — Robot City gets a tambourine player too
+
+Continuing the same rollout, this round gives `Tambourine` (55-npcs.js) its third of seven worlds.
+Robot City already has its own banjo picker (round from earlier in this set) parked at (-61.5, -11)
+on the neon floor; rather than inventing a new figure, **a woman now stands about 11 m off from him,
+giving her own jingle-rimmed tambourine a sharp shake every half-beat.** Saying hello to her makes
+her the usual kind of friend, Robot City's own friend total rising from 200 to 201. One of her lines:
+*"Every street in this city hums on its own frequency. This one jingles."*
+
+A headless probe (a scratch script built on the same stub-three harness `test/run.mjs` itself uses:
+`game.travel(2, 'from-prev')`, 3600 simulated frames so every stroller, sentry and loader robot had
+settled, then a ring search around the banjo picker from radius 6 to 16 m, rejecting anywhere
+`game.zones.blocked()` claims, scored against all 1232 of this city's own physics boxes, 196 circles
+and 185 NPC positions, then refined on a quarter-metre grid) found (-71.75, -7.75) clearest: 7.17 m
+from the nearest box, 7.23 m from the nearest circle, 7.58 m from the nearest NPC, about 10.7 m from
+the banjo picker himself — close enough to read as the same patch without the two standing on top of
+each other.
+
+Hit one real bug while writing this: the first draft computed the new figure's facing angle
+(`atan2`) from the banjo picker's own `bjx`/`bjz` block-scoped `const`s declared inside an outer `{
+}` block two statements above — those aren't visible once that block closes, so the bundle threw
+`ReferenceError: bjx is not defined` at load time the first time the test ran. Fixed by writing the
+banjo picker's coordinates as literals (-61.5, -11) in the new `atan2` call instead of referencing the
+earlier scope. Same lesson as always with `Tambourine`'s own `cries` hazard: none handed to the
+constructor itself, since its cry-reset draws off the *shared* global `rnd()` sequence; the toast
+instead runs off a local `U.push` timer keyed to this city's own `r()`, and `t0`/`blinkT0`/`idleT0`/
+`sway0` are all drawn from that same local `r()` too.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, Robot
+City's own friend total up by exactly one (200 to 201, confirmed on both the `from-prev` and
+`from-next` build), every other world's own total unchanged, no FAIL anywhere. No visual check was
+possible in this environment (no browser, no Playwright), so whether the tambourine reads clearly
+against the neon floor next to the banjo picker is unverified — the usual caveat. `Tambourine` has
+now reached three of seven worlds; Victorian, Sunny Shore, Frosty Peak and Whisper Woods are still
+without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
