@@ -44926,3 +44926,47 @@ local `U.push` timer keyed to this wood's own `r()`, so nothing here draws from 
 visual check was possible in this environment (no browser, no Playwright), so whether the banjo
 reads clearly against dappled forest floor is unverified — the usual caveat. `Banjo` has now reached
 all seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1655 — a sixth street musician debuts: the tambourine player
+
+With `Banjo` now standing in all seven worlds (round 1654), the Neighborhood already has five street
+musicians of its own — a fiddler, an organ-grinder, a harmonica busker, a squeezebox player and the
+banjo picker — and a sweep of every controller in `55-npcs.js` confirmed none of them was a
+tambourine. **A woman now stands on the quiet street south-west of the knitter's own bench, a
+jingle-rimmed tambourine held up in one hand, giving it a short rhythmic shake every half-second —
+the rim jingles, held in her palm, catching the light on every beat — while the other arm swings
+loose with the rhythm.** Saying hello to her makes her the usual kind of friend too, the
+Neighborhood's own friend total rising from 187 to 188.
+
+Brand new `Tambourine` class (`55-npcs.js`), built the same shape every musician controller here
+uses: a small hand-held prop (the drum skin, its rim, six little jingle discs set into it) parented
+to `rig.hands[1]`, a physics circle of its own, and `greetable()`. No existing class did anything
+like it — a check through `55-npcs.js` for `tambourine`, `bagpipe`, `handbell`, `recorder` and a
+dozen other instrument names, plus a read of every "X gets its own Y" round title in this file's own
+history, turned up nothing.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.loop()` 3600 times so every neighbour, cyclist, the tightrope kid, the banjo picker and the
+face painter had all settled, then a 1 m grid of the street out to radius 78 — short of
+`P.setLimit(95)` — rejecting anywhere `game.zones.blocked()` claims, swept against all 351 of this
+street's own physics boxes, 179 circles and 161 NPC positions, then refined on a quarter-metre grid)
+found (-61.75, -11) clearest: 8.65 m from the nearest box, 8.82 m from the nearest circle, 9.14 m
+from the nearest wandering neighbour, at radius 62.7. A further 70 s of simulated frames found nobody
+wandering any closer.
+
+Learned the lesson every dead-last Neighborhood addition before this one already paid for (the banjo
+picker and the face painter both have long log entries about it): this is the first world the test
+suite builds, so `Tambourine` gets an explicit `t0` and drops `cries` entirely, and `makeHuman()`
+freezes `blinkT0`/`idleT0`/`sway0` the usual way, rather than drawing from the shared global `rnd()`
+sequence some other world's own frame-exact timing check could land inside of. The first shirt colour
+tried (0x6a4a8a) turned out to already belong to this street's own yo-yo watcher a few hundred lines
+up — the `no two neighbours wear the same shirt` check caught it immediately — swapped for 0x2a6a5a,
+which a `grep` confirmed is used nowhere else on this street.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, physics box count unchanged (351), Neighborhood's own friend total up by exactly one (187
+to 188), every other world's own total unchanged. No visual check was possible in this environment
+(no browser, no Playwright), so whether the tambourine's jingles read clearly at this scale, or
+whether the shake looks lively enough to sell the act, is unverified — the usual caveat every round
+like this carries. `Tambourine` has reached one of seven worlds; the other six are still without one.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

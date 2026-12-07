@@ -1472,6 +1472,39 @@ class Banjo {
   }
 }
 
+// ---------------------------------------------------------------- tambourine player: a jingle-rimmed hoop held up in one hand, shaken in a short rhythmic burst every half-second, the other arm swinging loose with the beat
+class Tambourine {
+  constructor(game, rig, { x, z, ry = 0, color = 0xc9a35a, skinColor = 0xe8dcc0, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const woodM = mat(color, { roughness: 0.6 }), skinM = mat(skinColor, { roughness: 0.6 }), jingleM = mat(0xd8d8d8, { metalness: 0.6, roughness: 0.3 });
+    this.tamb = group(0, 0.04, 0.1, rig.hands[1]);
+    this.tamb.rotation.x = -PI / 2 + 0.2;
+    mesh(G.cyl(0.11, 0.11, 0.02, 16), skinM, { parent: this.tamb });                                       // the drum skin, facing up past the shaking hand
+    mesh(G.torus(0.11, 0.012, 6, 16), woodM, { rx: PI / 2, parent: this.tamb });                           // the rim
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; noInk(mesh(G.cyl(0.016, 0.016, 0.006, 8), jingleM, { x: cos(a) * 0.11, z: sin(a) * 0.11, parent: this.tamb })); }   // jingles set into the rim
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const beat = 0.5, ph = (this.t % beat) / beat, shake = ph < 0.3 ? sin(ph / 0.3 * PI) : 0;
+    this.tamb.rotation.z = shake * 0.5;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.2, 9, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.0, 9, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.3 - shake * 0.25, 9, dt);     // the shaking hand, held up
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.3, 8, dt); L.el.rotation.x = damp(L.el.rotation.x, -0.5, 8, dt);                                                                          // the other arm, loose at the side
+      rig.spine.rotation.z = damp(rig.spine.rotation.z, shake * 0.04, 6, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.05, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.08, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {

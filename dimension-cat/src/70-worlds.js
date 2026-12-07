@@ -7243,6 +7243,38 @@ function buildNeighborhood(game, entry) {
     const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, t0: 1.4, cries: null });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // A sixth street musician, after the fiddler, the organ-grinder, the harmonica busker, the squeezebox
+  // player and the banjo picker already standing on this street: `Tambourine` (55-npcs.js), a brand new
+  // class, nothing like it existed anywhere in the game before this round. **A woman now stands on the
+  // quiet street south-west of the knitter's own bench, a jingle-rimmed tambourine held up in one hand,
+  // giving it a short rhythmic shake every half-second and letting the other arm swing loose with the
+  // beat.**
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // 3600 simulated frames so every neighbour, cyclist, the tightrope kid, the banjo picker and the face
+  // painter above had all settled, then a 1 m grid of the street out to radius 78 — short of
+  // `P.setLimit(95)` — rejecting anywhere `game.zones.blocked()` claims, swept against all 351 of this
+  // street's own physics boxes, 179 circles and 161 NPC positions, then refined on a quarter-metre grid)
+  // found (-61.75, -11) clearest: 8.65 m from the nearest box, 8.82 m from the nearest circle, 9.14 m
+  // from the nearest wandering neighbour, at radius 62.7 — comfortably inside the walk limit. A further
+  // 70 s of simulated frames found nobody wandering any closer.
+  //
+  // This is the first world the test suite builds, so — same lesson the banjo picker and the face
+  // painter above both already paid for — `Tambourine` gets an explicit `t0` and drops `cries` entirely,
+  // and `makeHuman()` freezes `blinkT0`/`idleT0`/`sway0` the usual way, rather than drawing from the
+  // shared global `rnd()` sequence some other world's own frame-exact timing check could land inside of.
+  // `randomPerson()`/`makeWardrobe()` still draw off this street's own shared `r()` as normal.
+  //
+  // Built dead last of everything this street adds, right after the face painter above and right before
+  // `makeDayNight()`, for the usual reason: a fresh rig built any earlier would have shifted every
+  // random pick already placed above it.
+  { const tbx = -61.75, tbz = -11, tbry = atan2(-tbx, -tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0x2a6a5a], pants: [0x2a2420, 0x3a3a3a] });
+    const tambPlayer = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(tambPlayer.group);
+    game.npcs.push(new Tambourine(game, tambPlayer, { x: tbx, z: tbz, ry: tbry, t0: 2.6 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
