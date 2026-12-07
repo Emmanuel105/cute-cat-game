@@ -38791,6 +38791,14 @@ function buildBeach(game, entry) {
   game.addInteractable({ obj: back, radius: 2.4, label: () => 'Return to the Neighborhood', onUse: () => game.travel(0, 'from-beach') });
   const C = game.collectibles;
   C.add('fish', 31, -10, 0.6); C.add('star', 12, -40); C.add('yarn', -18, 30); C.add('mouse', 2, 14); C.add('fish', 20, 30); C.add('star', -36, -26); C.add('yarn', -8, -36); C.add('mouse', -40, 20);
+  // catnip (65-collectibles.js, introduced Whisper Woods round 1634, Victorian round 1635): a third
+  // sprig, growing wild in the dune grass south-west of the sack race's own lane. A headless probe —
+  // travelled in for real, 600 simulated frames so every crab, gull, turtle and sunbather had settled,
+  // then a 1 m grid of the [-40,-30,r12] grass patch swept against every real physics box, every NPC
+  // and every other collectible — found (-43, -40) clearest: 5.3 m of room on every side, 10.4 m from
+  // the patch's own centre, well short of its r12 edge and the 58 m radius where beachRegion's own
+  // procedural fill takes over.
+  C.add('catnip', -43, -40);
   game.fx.setAmbient({ count: 40, radius: 20, colors: [0xffffff, 0xfff6d5], rise: 0.4, drift: 0.5, life: 3, height: 2.5, yMin: 0.3 });
   makeDayNight(game, U, W);
   // the Neighborhood has a raccoon at a bin, Robot City a scrap-bug, Candy Land a gumdrop toad and

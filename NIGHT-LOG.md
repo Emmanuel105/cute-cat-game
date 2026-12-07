@@ -44267,3 +44267,31 @@ grass, or whether a lone patch on an empty verge looks deliberate rather than st
 usual caveat. Candy Land, Robot City, Sunny Shore and Frosty Peak still have only fish, yarn, mouse and
 star; the Neighborhood remains catnip-free for the structural reason above, not for lack of a good spot.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1636 — catnip spreads to Sunny Shore
+
+Rounds 1634 and 1635 planted the game's catnip sprig (65-collectibles.js) in Whisper Woods and
+Victorian. **A third sprig now grows wild in Sunny Shore's own dune grass**, south-west of the sack
+race's own lane, worth the same 200 points and the same *"🌿 Catnip sprig! +200"* toast. No new model or
+logic — the existing `catnip` entry in `COLLECTIBLE` dropped straight into this beach's own `C.add(...)`
+line (72-world-beach.js), the same one-line move rounds 1634/1635 made for their worlds.
+
+Sunny Shore's dune field is the most crowded ground in the game — eighteen named palms, grass tufts,
+driftwood, huts, vendors, a hammock, a sack race, a piñata and over two hundred NPCs by the time all
+seven worlds are totalled — so a plain eyeball guess felt too likely to land on top of something. A
+headless probe instead: `game.start('new')`, travelled into Sunny Shore for real, 600 simulated frames
+so every crab, gull, turtle and sunbather had settled, then a 1 m grid of the game's own
+`[-40,-30,r12]` dune-grass patch (one of the three `makeGrass()` spots this beach already paints)
+swept against every real physics box, every NPC and every other collectible. `(-43, -40)` came back
+clearest: 5.3 m of room on every side, 10.4 m from the grass patch's own centre (short of its 12 m
+edge) and well inside the 58 m radius where `beachRegion()`'s own procedural fill takes over — the
+same boundary round 1634's hammock placement already had to respect.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok` (no new checks needed — the
+per-world collectible assertion is a loose `>= 6` for every world but the Neighborhood), 0 console
+warnings, `world 4: 9 collectibles` confirmed directly. No visual check was possible here (no browser,
+no Playwright), so whether the sprig reads as catnip against the sand and dune grass rather than just
+another green blob, or whether a lone patch out past the sack race looks deliberate rather than stray,
+is unverified, the usual caveat. Candy Land, Robot City and Frosty Peak still have only fish, yarn,
+mouse and star; the Neighborhood remains catnip-free for the same `rnd()`-sequence reason round 1635
+hit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
