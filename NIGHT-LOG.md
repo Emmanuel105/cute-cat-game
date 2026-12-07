@@ -44387,3 +44387,35 @@ so whether the sprig reads clearly against the snow is unverified, the usual cav
 the Neighborhood now has a catnip sprig; the Neighborhood remains catnip-free for the `rnd()`-sequence
 reason round 1635 hit, and is likely to stay that way unless a future round finds a workaround. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1640 — Robot City gets its own face painter
+
+Every world's fairground roster already ran a fortune teller, a balloon twister, a paperboy and a
+chestnut roaster, but none of them had ever given a visiting kid a reason to actually stand still for a
+minute. **Robot City now has a face painter on the open concrete, sample board held up — three small
+cat faces, triangle ears and whisker lines, the exact look the cat itself already wears.** Saying hello
+makes her the usual kind of friend, the city's own count rising from 198 to 199. *"Hold still — three
+dabs and you look just like puss."*
+
+New held prop `makeFacePaintBoard()` (60-props.js): a plank-textured tray, the same shape and material
+the toffee-apple tray next to it already uses, carrying three flattened, pink/peach/cream cheek-spheres
+each with a pair of tilted cone ears, two dot eyes, a small red nose and six thin `noInk()`'d whisker
+cylinders — thin cylinders read as a solid ink smear otherwise, the same trap the game's own cables and
+fishing lines already dodge. No new controller: `Vendor` (55-npcs.js), the exact pattern every other
+stall-keeper in this city already uses, holding the board in place of a jar or a cone, with
+`greetable(game, fp)` called explicitly afterward since `Vendor` never calls it on its own.
+
+Placement took a headless probe rather than a guess, this city having 1225 physics boxes and 183 NPCs
+on patrol, tag, catch and ring-dance loops at any one time: `game.start('new')`, `game.load(2,
+'from-prev')`, then every single simulated frame over two full minutes (7200 frames, not a sample every
+nth one) checked against the nearest box and the current position of every NPC. (-29.5, -41.5) came
+back clearest: 6.94 m from the nearest box, and never once closer than 6.58 m to any wandering,
+patrolling or dancing soul across the whole window — south of the break-time factory worker and the
+Detectorist two blocks added earlier, short of the tag and catch robots' own loops to the east.
+
+`node dimension-cat/test/run.mjs` ran clean, three times over: exit 0, all 290 checks `ok` each time, 0
+console warnings, `world 2: 199 to meet` confirmed directly. No visual check was possible here (no
+browser, no Playwright), so whether the tiny painted faces actually read as cat faces at this scale, or
+whether the apron and bare head suit a face painter rather than looking like a half-dressed street
+vendor, is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

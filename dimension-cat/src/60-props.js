@@ -789,6 +789,20 @@ function makeToffeeApples() {
   }
   return g;
 }
+/** A wooden tray of three sample faces — flattened pink/peach/cream cheeks with triangle ears, dot eyes and thin whisker lines — for a face painter to hold up and show passers-by. */
+function makeFacePaintBoard() {
+  const g = new THREE.Group(), wood = mat(0x8a5a32, { roughness: 0.9, map: TEX.planks(20, 14) }), whisker = mat(0x2a2a2a, { roughness: 0.8 });
+  mesh(G.box(0.3, 0.02, 0.17), wood, { y: 0.01, parent: g });
+  for (const [x, skin] of [[-0.09, 0xffd9b3], [0, 0xffc9d6], [0.09, 0xfff0c2]]) {
+    const cheek = mat(skin, { roughness: 0.6 });
+    mesh(G.sphere(0.04, 10, 8), cheek, { x, y: 0.04, sy: 0.5, shadow: 'none', parent: g });
+    for (const s of [-1, 1]) mesh(G.cone(0.016, 0.03, 6), cheek, { x: x + s * 0.03, y: 0.05, rz: s * 0.6, shadow: 'none', parent: g });
+    for (const s of [-1, 1]) mesh(G.sphere(0.005, 6, 5), mat(0x1a1a1a), { x: x + s * 0.013, y: 0.044, z: 0.028, shadow: 'none', parent: g });
+    mesh(G.sphere(0.006, 6, 5), mat(0xd62839, { roughness: 0.5 }), { x, y: 0.033, z: 0.032, shadow: 'none', parent: g });
+    for (const s of [-1, 1]) for (const wy of [-0.012, 0, 0.012]) noInk(mesh(G.cyl(0.0025, 0.0025, 0.045, 4), whisker, { x: x + s * 0.045, y: 0.03 + wy, z: 0.03, ry: PI / 2, rz: s * 0.18, shadow: 'none', parent: g }));
+  }
+  return g;
+}
 /** A fortune teller's crystal ball: a glowing glass sphere cradled in a small brass ring on a turned base, for her to hold up in one hand. */
 function makeCrystalBall() {
   const g = new THREE.Group(), brass = mat(0xc9a84a, { metalness: 0.6, roughness: 0.3 });

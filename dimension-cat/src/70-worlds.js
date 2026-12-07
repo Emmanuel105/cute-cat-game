@@ -14179,6 +14179,23 @@ function buildRobotCity(game, entry) {
     W.add(scanner.group);
     game.npcs.push(new Detectorist(game, scanner, { x: 32, z: -56, ry: atan2(0 - 32, 0 - (-56)),
       cries: ['Just a washer. Every time.', 'Careful, puss — mind the cable.', "One day it'll be a whole gearbox."] })); }
+  // every world's fairground roster already runs a fortune teller, a balloon twister, a paperboy and a
+  // chestnut roaster, but none of them ever gave a kid a reason to actually stand still for a minute. A
+  // face painter now sets up on the open concrete, sample board held up — three little triangle-eared,
+  // whisker-cheeked faces, the exact look the cat itself already wears. A headless probe (`game.start
+  // ('new')`, `game.load(2, 'from-prev')`, 7200 simulated frames checked one at a time, not sampled,
+  // against every one of this city's 1225 physics boxes and all 183 NPCs' own positions) found
+  // (-29.5, -41.5) clearest: 6.94 m from the nearest box and never closer than 6.58 m to any wandering,
+  // patrolling or dancing soul across the whole two-minute window — south of the break-time factory
+  // worker and the Detectorist above, short of the tag and catch robots' own loops to the east.
+  { const fx = -29.5, fz = -41.5, fry = atan2(-fx, -fz);
+    const paintWard = makeWardrobe(r, { shirts: [0xffffff, 0xff8fab, 0x7fd7ff], pants: [0x2a2420, 0x3a3a3a] });
+    const facePainter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.2), wardrobe: paintWard }),
+      apron: 0xf2e4c9, hat: null, jacket: null, scarf: null, bag: null, glasses: r.chance(0.2) });
+    W.add(facePainter.group);
+    const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, cryIcon: '🐾',
+      cries: ['Whiskers painted on, no charge for cats!', 'Hold still — three dabs and you look just like puss.', 'Every kid on this floor asks for the cat face twice.'] });
+    game.npcs.push(fp); greetable(game, fp); }
   // every other world has had a real dog of its own for rounds now — the Neighborhood's and Victorian's
   // own leashed walkers, Candy Land's and Sunny Shore's standalone pups, Frosty Peak's husky, Whisper
   // Woods' own walker too — Robot City, for all its robots, never had one. A visitor off the gondola now
