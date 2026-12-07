@@ -44191,3 +44191,39 @@ time the suite gets there. So the banjo picker dropped his lines and took the sa
 No visual check was possible here (no browser, no Playwright), so whether the banjo reads as a banjo
 rather than a guitar, or whether the roll looks fast enough to sell the act, is unverified — the usual
 caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1634 — a fifth collectible: catnip
+
+Every collectible pickup in the game, in all seven worlds, has been one of the same four models —
+fish, yarn, mouse, star — since round 1. **A fifth kind now exists: `catnip`, a small tied sprig of
+five leaves that bobs and spins like the other four, worth 200 points, and its first instance is
+planted in Whisper Woods**, the one world that's all forest floor and the obvious place for the game's
+own cat-grass to actually grow. Picking it up pops the usual particle burst and toast: *"🌿 Catnip
+sprig! +200"*.
+
+New entry in `COLLECTIBLE` (65-collectibles.js): a thin stem (`G.cyl`), five flattened-sphere leaves
+reusing the forest canopy's own `leafMat()` texture in two green tones, a small tan `G.torus` tie, and
+a soft pale-green `glowSprite()` — the exact "static mesh + glow" shape the `star` entry right above it
+already uses, just leaf-shaped instead of star-shaped. No changes to `Collectibles.add()`/`update()`/
+`collect()` at all: score (200), particle colour and the toast string are the only per-type additions,
+and the pickup/float/spin logic already works for any model dropped into the table.
+
+Placement (74-world-forest.js, appended to this wood's own `C.add(...)` line) took a headless probe —
+`game.start('new')`, `game.load(6, 'from-hub')`, 3600 simulated frames so every frog, fairy, hedgehog
+and wandering soul had settled — sweeping a 1 m grid of the hand-built core (radius ≤ 50, short of
+where `forestRegion()`'s procedural fill takes over at 58) against all 721 of this wood's physics boxes
+(knee-to-head band) and 198 sampled NPC positions. The first answer, (-12, 16), came back with 8.25 m
+of clearance from any box or soul but turned out to sit inside `game.zones`' own reserved rectangle for
+the fairy ring — so the probe was widened to reject anything `game.zones.blocked()` flags too, and
+(43, 12) came back clearest of what was left: 9.43 m clear, radius 44.7 from the glade's own origin,
+ground (`ground0` = 1.242) needing no extra work since `Collectibles.add()` already looks terrain
+height up itself when no explicit `y` is passed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok` (no new checks added — the
+per-world collectible assertion is a loose `>= 6` for every world but the Neighborhood, so Whisper
+Woods going from 8 to 9 needed no test change), 0 console warnings, `world 6: 9 collectibles` confirmed
+directly. No visual check was possible here (no browser, no Playwright), so whether the sprig reads as
+catnip rather than a generic leaf clump, or whether the pale glow is too subtle or too much, is
+unverified — the usual caveat. The other six worlds still have only fish, yarn, mouse and star; where
+(and whether) catnip spreads to any of them is left for a future round. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

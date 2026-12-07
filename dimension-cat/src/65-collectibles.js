@@ -32,6 +32,14 @@ const COLLECTIBLE = {
     mesh(G.star(0.22, 0.1, 0.07), mat(0xffd54a, { roughness: 0.25, metalness: 0.6, emissive: 0xffa000, emissiveIntensity: 0.7 }), { parent: g });
     glowSprite(0xffd54a, 1.1, 0.45, g);
     return g; } },
+  catnip: { score: 200, color: 0x8fd14f, make() {
+    const g = new THREE.Group(), stemM = mat(0x6b4a2a, { roughness: 0.9 }), leafA = leafMat(100, 0.42, 0.55), leafB = leafMat(95, 0.3, 0.55);
+    mesh(G.cyl(0.012, 0.016, 0.14, 6), stemM, { y: -0.05, shadow: 'none', parent: g });
+    for (const [x, y, z, ry, m] of [[0, 0.05, 0, 0, leafA], [0.08, 0.09, 0.02, 1.0, leafB], [-0.08, 0.09, -0.02, -1.0, leafA], [0.02, 0.14, 0.06, 2.3, leafB], [-0.03, 0.13, -0.05, -2.1, leafA]])
+      mesh(G.bodySphere(10, 8), m, { x, y, z, ry, sx: 0.05, sy: 0.018, sz: 0.1, shadow: 'none', parent: g });
+    mesh(G.torus(0.03, 0.009, 5, 10), mat(0x8a6a3a, { roughness: 0.85 }), { y: 0, rx: PI / 2, shadow: 'none', parent: g });
+    glowSprite(0xcfffa0, 0.5, 0.28, g);
+    return g; } },
 };
 
 class Collectibles {
@@ -62,7 +70,7 @@ class Collectibles {
     g.fx.emit(it.x, it.base + 0.1, it.z, { count: it.type === 'star' ? 40 : 22, colors: [it.def.color, 0xffffff, 0xffe082], speed: 2.4, up: 2.2, life: 0.9, gravity: 4 });
     it.type === 'star' ? SFX.star() : SFX.pickup();
     g.addScore(it.def.score);
-    g.toast({ fish: '🐟 Fresh fish! +100', yarn: '🧶 Yarn ball! +100', mouse: '🐭 Toy mouse! +150', star: '⭐ Star! +250' }[it.type]);
+    g.toast({ fish: '🐟 Fresh fish! +100', yarn: '🧶 Yarn ball! +100', mouse: '🐭 Toy mouse! +150', star: '⭐ Star! +250', catnip: '🌿 Catnip sprig! +200' }[it.type]);
     g.updateHud(); g.save();
   }
 }

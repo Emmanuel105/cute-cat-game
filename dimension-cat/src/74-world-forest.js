@@ -3242,6 +3242,22 @@ function buildForest(game, entry) {
   oak.position.y = P.ground0(0, 50); U.push(oak.userData.update);
   const C = game.collectibles;
   C.add('star', 8, -6, P.ground0(8, -6) + 0.5); C.add('fish', -18, 8); C.add('yarn', 20, -24); C.add('mouse', -30, 26); C.add('star', 30, 12); C.add('fish', 4, 20); C.add('yarn', -34, -28); C.add('mouse', 24, -2);
+  // Four collectible models have done every world's own rounds of fish, yarn, mouse and star since
+  // round 1 — a fifth type, `catnip`, now exists (65-collectibles.js) and gets its first placement
+  // in the one world that grows the stuff. A small tied sprig of five leaves sits in the quiet
+  // clearing east of the fairy ring, far enough out that nothing here had ever claimed the spot.
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated
+  // frames so every frog, fairy, hedgehog and wandering soul in this wood had settled) swept a 1 m
+  // grid of the hand-built core (radius <= 50, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over) against all 721 of this wood's own physics boxes (knee-to-head band
+  // only) and every one of its 198 NPCs' own position: (43, 12) came back clearest among the spots
+  // also clear of every `game.zones` rectangle (the fairy ring at (0, 0) keeps a zone of its own,
+  // which the very first candidate this probe liked, (-12, 16), turned out to sit inside) — 9.43 m
+  // clear of the nearest box or wandering soul, at radius 44.7 from the glade's own origin, well
+  // short of the hand-off to procedural fill. Ground there (`ground0` = 1.242) needed no extra
+  // grading: `Collectibles.add()` already looks terrain height up itself when no explicit `y` is
+  // passed, the same as every other collectible on this list bar the glowing pond's own star above.
+  C.add('catnip', 43, 12);
   game.fx.setAmbient({ count: 120, radius: 20, colors: [0xd4ff6a, 0xa8ff9a, 0xfff3a0], rise: 0.08, drift: 0.4, life: 5, height: 2.6, yMin: 0.3 });
   makeDayNight(game, U, W);
   // The Neighborhood's acorn cart (round 215), Candy Land's gumdrop cart (round 998), Robot City's
