@@ -44649,3 +44649,42 @@ Playwright), so whether the tiny painted faces read clearly against dappled fore
 landmark right beside them is unverified, the usual caveat. `makeFacePaintBoard()` has now reached all
 seven worlds — the set closes out here, six rounds after Robot City (1640) started it. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1647 — Victorian gets its own ice-cream seller: a hokey-pokey barrow
+
+The Neighborhood, Robot City and Sunny Shore all have an ice-cream seller (`makeIceCreamCone()`,
+62-props-nature.js); Victorian never did, even though the real Victorian name for one — the
+"hokey-pokey man" — is older than any of the other three. A street vendor sets up on the grass just
+north of the main street, between the square and the canal. **A barrow with big wood-spoked wheels, iron
+rims, and a brass bell on top, a cream-striped canvas awning over the ice box, and a vendor in a flat
+cap holding a cone up for the first taker.** *"Hokey pokey! Penny a lick!"* *"Mind the bell, puss —
+rung for every sale since my grandfather's day."* *"Melts twice as fast as he'll admit, this weather."*
+
+The barrow is new and entirely static (every dimension a literal, no draw on this town's own seeded
+`r()` for the geometry): a wooden ice box on two big wheels (a wood cylinder banded by a thin iron
+torus rim, six spokes each), a front support leg, a bent push handle, two straight awning poles and a
+striped flat canvas roof, and a small brass sphere for the bell — built the same way the Neighborhood's
+own ice-cream cart is, just in wood and iron instead of plastic and chrome. `makeIceCreamCone()` itself
+is reused outright, the same cone all three other sellers already hold.
+
+A headless probe (`game.start('new')`, travelled to Victorian, 3600 simulated frames so every carriage,
+the lamplighter, the bargeman and the rest had all settled) swept the grass between the street's own
+north edge (z=16) and the canal's own blocking boxes (z=26-34) against every one of this town's physics
+boxes (knee-to-head band), every physics circle and every NPC position: (10, 20) came back clear by
+4.1 m of the nearest box, circle or soul — short of both the canal and the angler at (15, 24.4), and
+clear of the gossiping pair at (28, 22).
+
+First attempt broke a downstream test: `Vendor`'s own bare `rnd()*10` for its idle-phase offset, plus
+`makeHuman()`'s own default `blinkT`/`idleT`/`sway` draws (all off the *shared* global sequence, not
+this town's own local `r()`), shifted every later tick of that shared sequence enough that Sunny
+Shore's kite — built several worlds later in the same test run — sat near a dead point in its own
+swing during the fixed 90-frame window the test samples, and failed to move the required 0.3 m. Fixed
+the same way the hula hooper, the jump-roper and the marbles kid already do it elsewhere in this game:
+`blinkT0`/`idleT0`/`sway0` passed in explicitly, `t0` passed to `Vendor` directly, and the cries run off
+a local `U.push` timer keyed to this town's own `r()` instead of `Vendor`'s built-in `cries`, so the
+whole addition draws nothing at all from the shared sequence. `node dimension-cat/test/run.mjs` now runs
+clean twice in a row: exit 0, all checks `ok`, 0 console warnings, `world 3: 239 to meet` confirmed (up
+from 238), no FAIL anywhere. No visual check was possible here (no browser, no Playwright), so whether
+a wood-wheeled barrow reads as period-appropriate beside the cobbled street, or whether the straight
+flat awning (rather than the bowed canvas a real hokey-pokey cart often had) looks right, is unverified,
+the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -36487,6 +36487,62 @@ function buildVictorian(game, entry) {
       cries: ['Tuppence for a human face. Not a farthing more for a cat — you\'ve one already.', 'Hold still — three dabs and you look just like puss.', 'Every child on this green asks for the whiskers twice.'] });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // Neighborhood, Robot City and Sunny Shore all have an ice-cream seller (`makeIceCreamCone()`,
+  // 62-props-nature.js); Victorian never did, despite the "hokey-pokey man" being the genuine Victorian
+  // name for one — a street vendor, often Italian, who sold penny licks from a barrow long before
+  // anyone had a freezer. One sets up on the grass just north of the main street, between the square
+  // and the canal. **A barrow with big wood-spoked wheels and a brass bell on top, cream-striped canvas
+  // bowed over the ice box, a vendor in a flat cap holding a cone up for the first taker.** *"Hokey
+  // pokey! Penny a lick!"* *"Mind the bell, puss — rung for every sale since my grandfather's day."*
+  // *"Melts twice as fast as he'll admit, this weather."*
+  // The barrow is new and static — a wooden box on two large wheels (a wood cylinder banded by a thin
+  // iron-coloured torus rim, six spokes each), a front prop leg, a bent push handle, two bowed rods
+  // holding a striped canvas roof, and a small brass bell — every dimension a literal, no draw from
+  // this town's own seeded `r()` for the geometry, only for the vendor's own `randomPerson()` /
+  // `makeWardrobe()` pick, placed dead last of every person this build adds (right after the face
+  // painter) so that draw disturbs no earlier timing-sensitive tick of either `r()` or the shared
+  // `rnd()`. `makeIceCreamCone()` itself is reused outright, same prop the other three sellers hold.
+  // A headless probe (`game.start('new')`, travelled in, 3600 simulated frames so every carriage, the
+  // lamplighter, the bargeman and the rest had all settled) swept the grass between the street's own
+  // north edge (z=16) and the canal's own blocking boxes (z=26-34) against every one of this town's
+  // physics boxes (knee-to-head band), every physics circle and every NPC position: (10, 20) came back
+  // clear by 4.1 m of the nearest box, circle or soul — short of both the canal and the angler at
+  // (15, 24.4), clear of the gossiping pair at (28, 22) and the collectible at (2, 19). Facing south
+  // (`ry = PI`) so the barrow looks back toward the square it waits for custom from.
+  { const cartX = 10, cartZ = 20, ry = PI;
+    const boxM = mat(0x2e4a3a, { roughness: 0.75 }), trimM = mat(0xc9a84a, { metalness: 0.4, roughness: 0.4 }), woodWheelM = mat(0x5a3f28, { roughness: 0.85 }), ironM = mat(0x2a2a2a, { metalness: 0.6, roughness: 0.4 });
+    const cart = group(cartX, 0, cartZ, W);   // built facing south already (front leg + handle at local z<0): no rotation needed
+    mesh(G.box(0.68, 0.48, 0.4), boxM, { y: 0.44, shadow: 'both', parent: cart });                   // the ice box
+    mesh(G.box(0.7, 0.04, 0.42), trimM, { y: 0.69, shadow: 'both', parent: cart });                   // lid trim
+    for (const wx of [-0.3, 0.3]) {
+      const wheel = group(wx, 0.24, 0.16, cart); wheel.rotation.x = PI / 2;
+      mesh(G.cyl(0.24, 0.24, 0.05, 16), woodWheelM, { parent: wheel });
+      noInk(mesh(G.torus(0.24, 0.015, 6, 20), ironM, { parent: wheel }));
+      for (let i = 0; i < 6; i++) noInk(mesh(G.cyl(0.015, 0.015, 0.44, 4), ironM, { rz: i / 6 * PI, parent: wheel }));
+    }
+    mesh(G.cyl(0.025, 0.025, 0.2, 8), ironM, { y: 0.2, z: -0.18, shadow: 'both', parent: cart });     // front support leg
+    const handle = group(0, 0.66, -0.2, cart);
+    mesh(G.cyl(0.02, 0.02, 0.38, 6), ironM, { y: 0.1, rx: -0.3, shadow: 'none', parent: handle });
+    mesh(G.cyl(0.02, 0.02, 0.28, 6), ironM, { y: 0.26, z: -0.11, rx: PI / 2 - 0.3, shadow: 'none', parent: handle });
+    for (const px of [-0.3, 0.3]) mesh(G.cyl(0.018, 0.018, 1.0, 6), ironM, { x: px, y: 1.2, shadow: 'none', parent: cart });   // two awning poles
+    for (let i = 0; i < 5; i++) mesh(G.box(0.16, 0.02, 0.5), i % 2 ? trimM : mat(0xfff3e6, { roughness: 0.8 }), { x: -0.32 + i * 0.16, y: 1.7, shadow: 'both', parent: cart });   // striped flat awning
+    noInk(mesh(G.sphere(0.035, 8, 6), trimM, { y: 1.72, shadow: 'none', parent: cart }));             // the brass bell on top
+    P.addBox(cartX, 0.4, cartZ, 0.72, 0.9, 0.44, { cam: false });
+    const hpWard = makeWardrobe(r, { shirts: [0xe8ddc4, 0xc9b896], pants: [0x2a2420, 0x2a2a30], shoes: [0x2a2018] });
+    const hpSeller = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.25), wardrobe: hpWard,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) }),
+      apron: 0xf5f2ea, hat: 'flatcap', hatColor: 0x3a3327, jacket: null, scarf: null }); W.add(hpSeller.group);
+    // t0 drawn off this world's own `r()` rather than `Vendor`'s usual bare `rnd()`, and the cries run off
+    // a local `U.push` timer rather than `Vendor`'s own `cries`/`cryIcon` (also shared-`rnd()`-driven) —
+    // both the same trick the hula hooper, the jump-roper and the marbles kid already use, needed here
+    // because this street's own Sunny Shore kite check downstream is sensitive to the shared sequence's
+    // exact length and broke the first time this vendor drew from it.
+    const hp = new Vendor(game, hpSeller, makeIceCreamCone(), { x: cartX + 0.85, z: cartZ, ry, t0: r() * 10 });
+    game.npcs.push(hp); greetable(game, hp);
+    const hpCries = ['Hokey pokey! Penny a lick!', "Mind the bell, puss — rung for every sale since my grandfather's day.", "Melts twice as fast as he'll admit, this weather."];
+    let hpCryT = r.range(4, 9);
+    U.push((dt) => { hpCryT -= dt; if (hpCryT <= 0) { hpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cartX + 0.85, cartZ, c.x, c.z) < 400) { game.toast('🍨 "' + r.pick(hpCries) + '"', 2400); SFX.talk(); } } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
