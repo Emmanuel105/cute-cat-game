@@ -44871,3 +44871,30 @@ sand, or whether sitting this close to the juggler and the ball game looks like 
 rather than clutter, is unverified — the usual caveat. `Banjo` has now reached five of seven worlds;
 Frosty Peak and Whisper Woods alone still have none. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1653 — Frosty Peak gets its own banjo picker, the sixth outing
+
+Rounds 1633, 1649, 1650, 1651 and 1652 gave the Neighborhood, Candy Land, Robot City, Victorian and
+Sunny Shore their own banjo picker (the `Banjo` controller, 55-npcs.js); Frosty Peak was one of only
+two worlds left without one. **A picker now sits out on the open snowfield north of the village, one
+hand pinned up the neck, the other rolling fast at the drum head, breath showing in the cold.**
+*"Fingers go stiff before the strings ever do, up here."* *"Mind your claws, puss — the drum head's
+tight enough without your help."* *"Nobody requests anything on this mountain. Means I get to play
+whatever I like."* Saying hello to him makes him the usual kind of friend too.
+
+No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics circle
+and its own `greetable()` call — only the wardrobe, hat and lines are new. A headless probe (`game.
+start('new')`, `game.travel(5, 'from-hub')`, 3600 simulated frames so every penguin, reindeer,
+busker, carver, fiddler, knitter, organ grinder, telescope and face painter had all settled) swept the
+open snowfield (radius 10-54) against all 801 of this mountain's own physics boxes, 194 circles and
+65,520 sampled NPC positions, then refined on a finer grid: (6, 38) came back clearest, 5.44 m clear
+of the nearest box, circle or NPC, at radius 38.5 — well past the village's own keep-out circle and
+clear of the hoop-watcher pair further north. A further 70 s of simulated frames found nobody
+wandering any closer. Learned the lesson earlier banjo rounds already paid for: `blinkT0`/`idleT0`/
+`sway0` frozen the usual way and the toast kept off a local `U.push` timer keyed to this mountain's
+own `r()`, so nothing here draws from the shared global `rnd()` sequence. `node dimension-cat/test/
+run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console warnings, `world 5: 202 to meet`
+confirmed (up from 201), no FAIL anywhere. No visual check was possible here (no browser, no
+Playwright), so whether the banjo reads clearly against open snow is unverified — the usual caveat.
+`Banjo` has now reached six of seven worlds; only Whisper Woods still has none. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

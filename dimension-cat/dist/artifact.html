@@ -48027,6 +48027,63 @@ function buildSnowVillage(game, entry) {
       cries: ["Frostbite doesn't stop the art, puss — slows the brush a little, that's all.", "Paint freezes solid if I leave the pot open too long. Keeps the pink from running, at least.", "Three dabs and you'll look just like yourself, only cuter."] });
     game.npcs.push(fp); greetable(game, fp); }
 
+  // Rounds 1633, 1649, 1650, 1651 and 1652 gave the Neighborhood, Candy Land, Robot City, Victorian
+  // and Sunny Shore their own banjo picker (the `Banjo` controller, 55-npcs.js) — Frosty Peak, the
+  // next-to-last world still without one, gets its turn. **A picker now sits out on the open
+  // snowfield north of the village, one hand pinned up the neck, the other rolling fast at the drum
+  // head, breath showing in the cold.** *"Fingers go stiff before the strings ever do, up here."*
+  // *"Mind your claws, puss — the drum head's tight enough without your help."* *"Nobody requests
+  // anything on this mountain. Means I get to play whatever I like."* Saying hello to him makes him
+  // the usual kind of friend too.
+  //
+  // No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe, hat and lines are new. `placeT`/`boxT`
+  // play no part here, same as the fiddler and knitter above: `Banjo`'s own constructor already reads
+  // `game.physics.ground0()` straight off, with no held prop needing a separate placement call.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')` waited out for real against its own portal-fade
+  // timer, then 3600 simulated frames sampling every NPC's own position every 10th frame) swept a 2 m
+  // grid of the open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over, clear everywhere of `game.zones.blocked()`) against those 65,520
+  // samples, all 801 of this mountain's own physics boxes (knee-to-head band only) and 194 physics
+  // circles: (6, 38) came back clearest, 5.44 m clear of the nearest box, circle or NPC, at radius
+  // 38.5 from the mountain's own origin, well past the village's own keep-out circle (radius 26) and
+  // well short of the 58 m hand-off — clear of the hoop-watcher pair up near (5, 53)/(12, 52) and
+  // every other hand-placed landmark on this side of the mountain. A further 70 s of simulated frames
+  // found nobody wandering any closer than that same 5.44 m. Ground rolls gently there (`ground0`
+  // ranges about -0.04 to -0.17 across the metre in every direction sampled, a touch over a tenth of
+  // a metre total, well inside what the controller's own ground lookup already handles). Shirt colour
+  // 0x7a6a3a checked against every shirt colour already drawn on this mountain above first — no
+  // clash.
+  //
+  // Learned the same lesson rounds 1633/1647 through 1652 already paid for: `Banjo`'s own `t0` passed
+  // in explicitly off this mountain's own `r()`, `blinkT0`/`idleT0`/`sway0` frozen the usual
+  // `1e6`/`1e6`/`0` way, and no `cries` handed to `Banjo` itself — the toast runs off a local `U.push`
+  // timer keyed to this mountain's own `r()` instead, even though world 5 is only visited once in the
+  // test's own travel order and the shared-sequence risk never actually had anywhere to bite this
+  // time.
+  //
+  // Built dead last of everything this mountain adds, right after the face painter above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node dimension-cat/test/
+  // run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // banjo reads clearly against open snow, or whether a coatless-handed picker up here looks dedicated
+  // rather than odd, is unverified — the usual caveat. `Banjo` has now reached six of seven worlds;
+  // only Whisper Woods still has none.
+  { const bjx = 6, bjz = 38, bjry = atan2(-bjx, -bjz);
+    const banjoWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const picker6 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.35), beard: r.chance(0.4), wardrobe: banjoWard }),
+      hat: 'beanie', hatColor: 0x7a6a3a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker6.group);
+    game.npcs.push(new Banjo(game, picker6, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines6 = ['Fingers go stiff before the strings ever do, up here.', "Mind your claws, puss — the drum head's tight enough without your help.", 'Nobody requests anything on this mountain. Means I get to play whatever I like.'];
+    let banjoCryT6 = r.range(9, 16);
+    U.push((dt) => { banjoCryT6 -= dt; if (banjoCryT6 <= 0) { banjoCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines6) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
