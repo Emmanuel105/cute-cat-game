@@ -36402,6 +36402,44 @@ function buildVictorian(game, entry) {
     W.add(stargazer.group);
     game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // `makeFacePaintBoard()` (round 1640) has reached Robot City and Candy Land so far; this town, the
+  // third of the five still without one, gets its own face painter next, set up on the green verge
+  // past the terraces' own northern edge. **A face painter now sets up out past the last terrace row,
+  // sample board held up — the same three triangle-eared, whisker-cheeked faces the other two painters
+  // show.** Saying hello to her makes her the usual kind of friend too, this town's own count rising
+  // by one. *"Tuppence for a human face. Not a farthing more for a cat — you've one already."*
+  //
+  // No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+  // the other two painters already use, `greetable()` called by hand afterward since `Vendor` never
+  // calls it itself.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-prev')`, 600 simulated frames so every
+  // Victorian soul, the telescope and stargazer above included, had settled, then a 2 m grid out to
+  // radius 83 — short of the radius (88) where `victorianRegion()`'s own procedural fill takes over —
+  // rejecting anywhere `game.zones.blocked()` claims for the street, its pavements or the market
+  // square, swept against every one of this town's own physics boxes and every NPC's own position,
+  // re-checked over a further 4200 simulated frames (70 s) for anyone wandering back into range) found
+  // (-15, 73) clearest: 9.69 m from the nearest box and never closer than 9.43 m to any wandering soul
+  // across the whole extra window — well north of the terraces (which stop at z=±11.5) and short of the
+  // procedural fill's own 88 m hand-off, at radius 74.5 from the town's own origin.
+  //
+  // Built dead last of everything this town adds, right after the stargazer above and right before the
+  // squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+  // random pick already placed above it. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the tiny painted faces read clearly against the green verge, or whether
+  // a street-vendor's smock over bare arms suits a painter in a town this buttoned-up, is unverified,
+  // the usual caveat. `makeFacePaintBoard()` has now reached three of seven worlds; four still have no
+  // face painter.
+  { const fx = -15, fz = 73, fry = atan2(-fx, -fz);
+    const paintWard = makeWardrobe(r, { shirts: [0xcfc6b0, 0xb98a9a, 0x7a8ea8], pants: [0x2a2420], shoes: [0x2a2018] });
+    const facePainter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.2), wardrobe: paintWard }),
+      apron: 0xf2e4c9, hat: null, jacket: null, scarf: null, bag: null, glasses: r.chance(0.2) });
+    W.add(facePainter.group);
+    const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, cryIcon: '🐾',
+      cries: ['Tuppence for a human face. Not a farthing more for a cat — you\'ve one already.', 'Hold still — three dabs and you look just like puss.', 'Every child on this green asks for the whiskers twice.'] });
+    game.npcs.push(fp); greetable(game, fp); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

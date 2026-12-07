@@ -44455,3 +44455,36 @@ tiny painted faces read clearly against the candy-pink ground, or whether a stre
 arms suits a face painter here any better than it did in Robot City, is unverified, the usual caveat.
 `makeFacePaintBoard()` has now reached two of seven worlds; five still have no face painter. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1642 — Victorian gets its own face painter
+
+Robot City and Candy Land already had a face painter; Victorian, one of five worlds still without
+one, gets there next. **A face painter now sets up on the green verge past the terraces' own northern
+edge, sample board held up, showing the same three triangle-eared, whisker-cheeked faces the other two
+painters show.** Saying hello to her makes her the usual kind of friend, the town's own count rising by
+one (237 → 238). *"Tuppence for a human face. Not a farthing more for a cat — you've one already."*
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+class the other two painters already use, with `greetable(game, fp)` called by hand afterward since
+`Vendor` never calls it itself. Built dead last of everything this town adds, right after the
+stargazer/telescope and right before the squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+both draw off this town's own shared `r()` sequence unconditionally, so a fresh rig built any earlier
+would have shifted every random pick already placed above it.
+
+Victorian is a street town rather than a flat open floor, with a main-street band (`z` between -16 and
+16) and a market-square circle reserved by `game.zones`, so placement took a headless probe rather than
+a guess: `game.start('new')`, `game.load(3, 'from-prev')`, 600 simulated frames so every townsperson,
+the telescope and stargazer included, had settled, then a 2 m grid out to radius 83 (short of the 88 m
+hand-off to `victorianRegion()`'s own procedural fill), rejecting anywhere `game.zones.blocked()`
+claims, swept against every physics box and every NPC position, re-checked over a further 4200
+simulated frames (70 s) for anyone wandering back into range. `(-15, 73)` came back clearest: 9.69 m
+from the nearest box and never closer than 9.43 m to any wandering soul across the whole extra window —
+well north of the terraces (which stop at `z=±11.5`) and comfortably short of the procedural fill's own
+hand-off, at radius 74.5 from the town's own origin.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, all 277 checks `ok` each time,
+0 console warnings, `world 3: 238 to meet` confirmed directly (up from 237). No visual check was
+possible here (no browser, no Playwright), so whether the tiny painted faces read clearly against the
+green verge, or whether a street-vendor's smock suits a painter in a town this buttoned-up, is
+unverified, the usual caveat. `makeFacePaintBoard()` has now reached three of seven worlds; four still
+have no face painter. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
