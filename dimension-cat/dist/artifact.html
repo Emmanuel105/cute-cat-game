@@ -23777,6 +23777,43 @@ function buildCandyLand(game, entry) {
     W.add(stargazer.group);
     game.npcs.push(new Wanderer(game, stargazer, { x: sgx, z: sgz, angle: atan2(tx - sgx, tz - sgz), speed: 0.2, leash: 0.5, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 1e9 })); }
 
+  // Round 1640 gave Robot City a face painter and left every other world's own fairground roster
+  // (fortune teller, balloon twister, paperboy, chestnut roaster) still short one — this land, the
+  // one that actually invented the "cat face" in the first place, got there first out of the six left.
+  // **A face painter now sets up on the open sweet-grass south of the chocolate river, sample board
+  // held up — the same three triangle-eared, whisker-cheeked faces Robot City's own painter shows.**
+  // Saying hello to her makes her the usual kind of friend too, this land's own count rising by one.
+  // *"Whiskers painted on, no charge for cats who already have their own."*
+  //
+  // No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js)
+  // Robot City's painter already uses, `greetable()` called by hand afterward since `Vendor` never
+  // calls it itself.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 600 simulated frames so every
+  // gingerbread man, both bridges and the tightrope/telescope above had settled, then a 2 m grid out to
+  // radius 85 — short of the 92 m hand-off to `candyRegion()`'s own procedural fill — skipping the whole
+  // chocolate-river band (z between -24 and -8) and the cane-forest ring (radius 54-78), swept against
+  // all 351 physics boxes and all 160 NPC positions then in the scene, re-checked over a further 4200
+  // simulated frames (70 s) for anyone wandering back into range) found (29, -79) clearest: 12.2 m from
+  // the nearest box and never closer than 10.6 m to any NPC across the whole extra 70 s — past the
+  // river angler and both east/west bridges, short of the cane forest's own outer edge.
+  //
+  // Built dead last of everything this land adds, right after the stargazer above and right before
+  // `spawnBySquirrel`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this land's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the tiny painted faces read clearly at this scale is
+  // unverified, the usual caveat. `makeFacePaintBoard()` has now reached two of seven worlds; five
+  // still have no face painter.
+  { const fx = 29, fz = -79, fry = atan2(-fx, -fz);
+    const paintWard = makeWardrobe(r, { shirts: [0xffffff, 0xff8fab, 0x7fd7ff], pants: [0xf5f2ea, 0x8d6e63] });
+    const facePainter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.2), wardrobe: paintWard }),
+      apron: 0xf2e4c9, hat: null, jacket: null, scarf: null, bag: null, glasses: r.chance(0.2) });
+    W.add(facePainter.group);
+    const fp = new Vendor(game, facePainter, makeFacePaintBoard(), { x: fx, z: fz, ry: fry, cryIcon: '🐾',
+      cries: ['Whiskers painted on, no charge for cats who already have their own.', 'Hold still — three dabs and you look just like puss.', "Every kid in this land asks for the cat face. Can't think why."] });
+    game.npcs.push(fp); greetable(game, fp); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

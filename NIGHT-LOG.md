@@ -44419,3 +44419,39 @@ browser, no Playwright), so whether the tiny painted faces actually read as cat 
 whether the apron and bare head suit a face painter rather than looking like a half-dressed street
 vendor, is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1641 — Candy Land gets its own face painter
+
+Round 1640 gave Robot City a face painter and left the other six worlds' own fairground rosters (each
+already running a fortune teller, a balloon twister, a paperboy and a chestnut roaster) still short
+one. **Candy Land — the land that invented the "cat face" in the first place — gets there next: a face
+painter now sets up on the open sweet-grass south of the chocolate river, sample board held up, showing
+the same three triangle-eared, whisker-cheeked faces Robot City's own painter shows.** Saying hello to
+her makes her the usual kind of friend, the land's own count rising from 188 to 189. *"Whiskers painted
+on, no charge for cats who already have their own."*
+
+No new mesh or controller: the same `makeFacePaintBoard()` (60-props.js) and `Vendor` (55-npcs.js) class
+Robot City's painter already uses, with `greetable()` called by hand afterward since `Vendor` never
+calls it itself. Built dead last of everything this land adds — right after the stargazer and right
+before `spawnBySquirrel` — for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+every random pick already placed above it.
+
+Candy Land is a flat, open floor rather than a network of roads and paths, but it's also thick with
+hand-placed landmarks (the castle, three wafer bridges, the river angler, a tightrope, a telescope) and
+160 NPCs on their own loops, so a plain guess felt too likely to clip something. A headless probe
+instead: `game.start('new')`, `game.travel(1, 'from-hub')`, 600 simulated frames so every gingerbread
+man, both bridges and the tightrope/telescope above had settled, then a 2 m grid out to radius 85 (short
+of the 92 m hand-off to `candyRegion()`'s own procedural fill), skipping the whole chocolate-river band
+(z between -24 and -8) and the cane-forest ring (radius 54-78), swept against all 351 physics boxes and
+all 160 NPC positions then in the scene. `(29, -79)` came back clearest: 12.2 m from the nearest box,
+re-checked over a further 4200 simulated frames (70 s) and never once closer than 10.6 m to any
+wandering soul across the whole extra window.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, all 277 checks `ok` each time,
+0 console warnings, `world 1: 189 to meet` confirmed directly (up from 188 beforehand), the 92% ground-
+walkable figure unchanged. No visual check was possible here (no browser, no Playwright), so whether the
+tiny painted faces read clearly against the candy-pink ground, or whether a street-vendor apron over bare
+arms suits a face painter here any better than it did in Robot City, is unverified, the usual caveat.
+`makeFacePaintBoard()` has now reached two of seven worlds; five still have no face painter. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
