@@ -44792,3 +44792,45 @@ No visual check was possible here (no browser, no Playwright), so whether the ba
 against this city's own neon floor, or whether a folk instrument looks at home beside the robots at
 all, is unverified, the usual caveat. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1651 — Victorian gets its own banjo picker, the fifth musician's fourth outing
+
+Rounds 1633, 1649 and 1650 gave the Neighborhood, Candy Land and Robot City their own banjo picker
+(the `Banjo` controller, 55-npcs.js); every other musician — fiddler, harmonica busker, organ-grinder,
+accordion squeezer — has been going in this town for a long while, but nobody here had a banjo yet.
+**A picker now sits on the quiet green verge south-west of the market square, one hand pinned up the
+neck, the other rolling fast at the drum head.** *"Every parlour in town owns a piano. Thought this
+verge deserved something a touch rougher."* *"Mind your claws, puss — strings, not antimacassars."*
+*"The vicar calls it low music. I call it the only kind worth hearing twice."* Saying hello to him
+makes him the usual kind of friend too.
+
+No new controller: `Banjo` does the whole figure end to end, including its own 0.35 m physics circle
+and its own `greetable()` call — only the wardrobe, hat and lines are new. A headless probe
+(`game.start('new')`, `game.load(3, 'from-prev')`, 3600 simulated frames so every stroller, the
+lamplighter, the stargazer and both sellers already here had all settled) swept a 2 m grid of the
+whole town (radius 20-75, clear everywhere of `game.zones.blocked()`) against every one of this
+town's own physics boxes (knee-to-head band only) and physics circles, then refined on a half-metre
+grid and re-checked over a further 4200 simulated frames (70 s) for anyone wandering back into range:
+(-54, -28.1) held up best — 8.87 m clear of the nearest box or circle on the fine grid and still
+51.5 m clear of the nearest wandering soul or the cat across the whole extra window, at radius 60.9
+from this town's own origin, well short of the radius (88) where `victorianRegion()`'s own procedural
+fill takes over.
+
+First attempt gave him `blinkT0: r.range(1, 5)` the way Candy Land's and Robot City's own pickers
+both do, and that broke a real downstream check: `makeHuman()`'s own blink *reset*, once the first
+blink timer runs out, always draws `rnd.range(1.8, 6)` off the *shared* global sequence regardless of
+how `blinkT0` was seeded, and Victorian sits right before Robot City's own revisit in the test's own
+travel order — this picker's first blink, due well inside the 60 real seconds the test spends here,
+shifted the shared sequence's state by the time Robot City rebuilt and redrew its own robots' default
+blink/idle timers, failing the robot-hop check there (`Robot City: Say hi` and `the robot hopped` both
+FAILed). Round 1633's Neighborhood picker had already paid for this exact mistake, there against
+Sunny Shore's kite check: switched to the same `blinkT0: 1e6, idleT0: 1e6, sway0: 0` freeze that
+picker uses, and `Banjo`'s own `t0` passed in explicitly off this town's own `r()`, with no `cries`
+handed to `Banjo` at all either (same hazard, same fix) — the toast runs off a local `U.push` timer
+keyed to this town's own `r()` instead. `node dimension-cat/test/run.mjs` ran clean twice in a row
+after the fix: exit 0, all checks `ok`, 0 console warnings, `world 3: 240 to meet` confirmed, no FAIL
+anywhere. No visual check was possible here (no browser, no Playwright), so whether the banjo reads
+clearly against the green verge, or whether a statue-still picker but for the picking hand looks right
+beside a town full of people who do blink, is unverified, the usual caveat. `Banjo` has now reached
+four of seven worlds; Sunny Shore, Frosty Peak and Whisper Woods still have no banjo. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

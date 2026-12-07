@@ -36690,6 +36690,65 @@ function buildVictorian(game, entry) {
     let hpCryT = r.range(4, 9);
     U.push((dt) => { hpCryT -= dt; if (hpCryT <= 0) { hpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cartX + 0.85, cartZ, c.x, c.z) < 400) { game.toast('🍨 "' + r.pick(hpCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // Rounds 1633, 1649 and 1650 gave the Neighborhood, Candy Land and Robot City their own banjo picker
+  // (the `Banjo` controller, 55-npcs.js); every other musician — fiddler, harmonica busker,
+  // organ-grinder, accordion squeezer — has been going in this town for a long while, but nobody here
+  // had a banjo yet. **A picker now sits on the quiet green verge south-west of the market square, one
+  // hand pinned up the neck, the other rolling fast at the drum head.** *"Every parlour in town owns a
+  // piano. Thought this verge deserved something a touch rougher."* *"Mind your claws, puss — strings,
+  // not antimacassars."* *"The vicar calls it low music. I call it the only kind worth hearing twice."*
+  // Saying hello to him makes him the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')`, 3600 simulated frames so every stroller, the
+  // lamplighter, the stargazer and both sellers above had all settled) swept a 2 m grid of the whole
+  // town (radius 20-75, clear everywhere of `game.zones.blocked()`) against every one of this town's
+  // own physics boxes (knee-to-head band only) and physics circles, then refined on a half-metre grid
+  // and re-checked over a further 4200 simulated frames (70 s) for anyone wandering back into range:
+  // (-54, -28.1) held up best — 8.87 m clear of the nearest box or circle on the fine grid and still
+  // 51.5 m clear of the nearest wandering soul or the cat across the whole extra window, at radius 60.9
+  // from this town's own origin, well short of the radius (88) where `victorianRegion()`'s own
+  // procedural fill takes over. Ground is flat there (this town's own floor is one `flatPlane`), so no
+  // terrain work was needed. Shirt colour 0x2a5a3a checked against every shirt colour already drawn in
+  // this town above first — no clash.
+  //
+  // No new controller or prop file: `Banjo` does the whole figure end to end, including its own 0.35 m
+  // physics circle and its own `greetable()` call — only the wardrobe, hat and lines are new. First
+  // attempt gave him `blinkT0: r.range(1, 5)` the way Candy Land's and Robot City's own pickers both
+  // do, and that broke the robot-hop check on Robot City's own revisit (`from-next`, right after
+  // Victorian): `makeHuman()`'s own blink *reset*, once the first blink timer runs out, always draws
+  // `rnd.range(1.8, 6)` off the *shared* global sequence regardless of how `blinkT0` was seeded, and
+  // Victorian sits between Robot City's two visits in the test's own travel order, so this picker's
+  // first blink (due well inside the 60 real seconds of simulated frames the test runs here) shifted
+  // the shared sequence's state by the time Robot City rebuilt and redrew its own robots' default
+  // blink/idle timers. Round 1633's Neighborhood picker had already settled the general question for
+  // exactly this reason (there, Sunny Shore's kite check downstream): back to the exact
+  // `blinkT0: 1e6, idleT0: 1e6, sway0: 0` freeze every dead-last watcher built right before a world
+  // transition already uses — statue-still but for the picking hand. `Banjo`'s own `t0` passed in
+  // explicitly off this town's own `r()`, and no `cries` handed to `Banjo` at all either, same reason:
+  // its own cry-reset draws a fresh `rnd.range(9, 16)` off the shared sequence every time one fires.
+  // The toast instead runs off a local `U.push` timer keyed to this town's own `r()`, so the whole
+  // addition draws nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this town adds, right after the ice-cream barrow above and right
+  // before the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean:
+  // exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the banjo reads clearly against the green
+  // verge is unverified — the usual caveat. `Banjo` has now reached four of seven worlds; three still
+  // have no banjo.
+  { const bjx = -54, bjz = -28.1, bjry = atan2(-bjx, -bjz);
+    const bjWard = makeWardrobe(r, { shirts: [0x2a5a3a], pants: [0x3a3327, 0x2a2420] });
+    const picker4 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.35), beard: r.chance(0.4), wardrobe: bjWard }),
+      hat: 'flatcap', scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(picker4.group);
+    game.npcs.push(new Banjo(game, picker4, { x: bjx, z: bjz, ry: bjry, t0: r() * 10 }));
+    const banjoLines4 = ['Every parlour in town owns a piano. Thought this verge deserved something a touch rougher.', 'Mind your claws, puss — strings, not antimacassars.', 'The vicar calls it low music. I call it the only kind worth hearing twice.'];
+    let banjoCryT4 = r.range(9, 16);
+    U.push((dt) => { banjoCryT4 -= dt; if (banjoCryT4 <= 0) { banjoCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines4) + '"', 2400); SFX.talk(); } } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
