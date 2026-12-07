@@ -44355,3 +44355,35 @@ browser, no Playwright), so whether the sprig reads clearly against the candy-pi
 unverified, the usual caveat. Frosty Peak is now the only world besides the Neighborhood still without
 one (fish, yarn, mouse and star only); the Neighborhood remains catnip-free for the `rnd()`-sequence
 reason round 1635 hit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1639 — catnip spreads to Frosty Peak, closing out the set
+
+A sixth sprig (65-collectibles.js) now grows at Frosty Peak — out on the open snowfield past the
+zipline's top station, worth the same 200 points and the same *"🌿 Catnip sprig! +200"* toast. Same
+one-line move as the last five rounds: the existing `catnip` entry dropped straight into this
+mountain's own `C.add(...)` line (73-world-snow.js), this time next to the fish/star/yarn/mouse spread
+instead of a world builder in 70-worlds.js.
+
+Frosty Peak is a terrain world, not a flat floor, so a plain guess risked landing on a slope, inside
+the cave or station flat-strips the ground function carves out, or too near one of the mountain's two
+climbable domes. A headless probe instead: `game.travel(5, 'from-hub')`, 600 simulated frames so every
+wanderer, sitter and penguin had settled, then a 2 m grid of the open snowfield (ring between the
+village's own 58 m clear radius and the 188 m outer-fill boundary, with the cave and path flat strips
+excluded) swept against every physics box, every NPC, every interactable and every other collectible,
+re-checked over a further 4200 simulated frames (70 s) for anything that wanders back into range.
+`(-70, 0)` came back clearest: 22.6 m from the nearest physics box, 17.1 m from the nearest NPC —
+unmoved across the whole extra 70 s — and the same 17.1 m from the nearest interactable. The ground
+there is close to flat too (1.09–1.16 m across a 4 m sample square), nowhere near the zipline's own
+mountain dome (its 76 m-radius falloff has faded to almost nothing by that point).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 5:
+9 collectibles` confirmed directly (no test assertion needed changing — the per-world count is the same
+loose `>= 6` check every world but the Neighborhood gets). One run in this session did show a `FAIL` on
+two unrelated Robot City checks ("Say hi" and "the robot hopped") that this change never touches; three
+repeats with the change and three more with it reverted all passed, so that looks like this test
+suite's known timing flakiness (the portal fade it waits out runs on a real wall clock, not a frame
+count) rather than anything caused here. No visual check was possible here (no browser, no Playwright),
+so whether the sprig reads clearly against the snow is unverified, the usual caveat. Every world but
+the Neighborhood now has a catnip sprig; the Neighborhood remains catnip-free for the `rnd()`-sequence
+reason round 1635 hit, and is likely to stay that way unless a future round finds a workaround. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

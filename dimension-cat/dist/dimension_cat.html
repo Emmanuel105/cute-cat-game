@@ -44133,6 +44133,14 @@ function buildSnowVillage(game, entry) {
   }
   const C = game.collectibles;
   C.add('fish', 18, 8); C.add('star', 0, -30); C.add('yarn', -16, 4); C.add('mouse', 12, 20); C.add('star', 30, -20); C.add('fish', -30, 16); C.add('yarn', 22, -6); C.add('mouse', -6, 26);
+  // catnip (65-collectibles.js, rounds 1634-1638: Whisper Woods, Victorian, Sunny Shore, Robot City, Candy
+  // Land): a sixth sprig, out on the open snowfield past the zipline's top station, where the mountain
+  // dome it rides (`peak(x,z,ZIP_PEAK...)`) has already faded back to near-flat ground (1.1 m either
+  // side across a 4 m spread) and nothing — not a single physics box, NPC, interactable or other
+  // collectible — comes within 17 m of it even after 70 s of simulated wandering. Frosty Peak was the
+  // last world besides the Neighborhood still without one; the Neighborhood remains catnip-free for the
+  // `rnd()`-sequence reason round 1635 hit.
+  C.add('catnip', -70, 0);
   game.fx.setAmbient({ count: 480, radius: 22, colors: [0xffffff, 0xeaf4ff, 0xdfe8ff], rise: -1.0, drift: 0.5, life: 9, height: 12, yMin: 2 });
   makeDayNight(game, U, W);
   // The Neighborhood has a raccoon, Candy Land a gumdrop toad, Robot City a scrap-bug, Victorian and
