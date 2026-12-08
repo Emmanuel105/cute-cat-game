@@ -45560,3 +45560,33 @@ possible in this environment (no browser, no Playwright), so whether the drooped
 antenna actually read as "powered down" rather than just "looking at its own feet" is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1672 — a wrecked rowboat on Sunny Shore
+
+Whisper Woods got the mossy bike and Robot City got the powered-down robot; Sunny Shore's own two
+boats still just bob offshore on the world clock, and nothing on this whole coast had ever actually
+run aground. **A wrecked rowboat now sits grounded on a quiet dune far past the pier, hull holed and
+sun-bleached grey, its sail rotted to a torn scrap on the mast and a coil of old rope trailing off the
+gunwale into the sand** — nobody around, nothing to greet, just a look prompt. *"Whoever beached her
+never came back for the tide to take her out again."*
+
+No new rig: it's the same `makeBoat()` the two floating boats already use, recoloured, with its own
+floating animation deleted outright so it bakes flat like any other static prop. A dark flattened
+sphere sunk into the hull stands in for the stove-in hole, a scatter of small rough bumps are
+barnacles, and three tube segments (the bike's own vine-tube trick) drape a rope off the gunwale into
+a loose coil.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames,
+then a 3 m grid of the dry-sand half of the coast — `game.zones.blocked()` already keeps the wet sand
+out — against all 261 physics boxes and 192 circles) found `(-40, 68)` clearest: 24.6 m from the
+nearest box or circle, at radius 78.9 from the origin, past the radius (58) where this coast's own
+procedural fill takes over but that fill never removes a physics box once built. A further 70 s of
+simulated wandering found nobody passing within 25 m of it. Ground there is a dry, gentle 0.534 m, so
+the wreck sits at that reading rather than a bare `y = 0`.
+
+`node dimension-cat/test/run.mjs` ran clean three times over: exit 0, every check `ok`, 0 console
+warnings, no FAIL anywhere, Sunny Shore's own friend total unchanged (nobody to greet). No visual
+check was possible in this environment (no browser, no Playwright), so whether the hole actually
+reads as a hole rather than a dark smudge, and whether the torn sail still reads as a sail at all, is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

@@ -42955,6 +42955,65 @@ function buildBeach(game, entry) {
     let tambCryT5 = r.range(9, 16);
     U.push((dt) => { tambCryT5 -= dt; if (tambCryT5 <= 0) { tambCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines5) + '"', 2400); SFX.talk(); } } }); }
 
+  // Whisper Woods got the game's first left-behind, forgotten prop (the mossy bike, round 1670) and
+  // Robot City got the second (the powered-down robot, round 1671); Sunny Shore's own two boats
+  // (above) still both bob offshore on the world clock, and nothing on this whole coast has ever
+  // actually run aground. **A wrecked rowboat now sits grounded on a quiet dune far past the pier,
+  // hull holed and sun-bleached grey, its sail long rotted to a scrap on the mast and a tangle of old
+  // rope trailing off the gunwale into the sand** — nobody around, nothing to greet, just a look
+  // prompt. *"Whoever beached her never came back for the tide to take her out again."*
+  //
+  // No new rig: `makeBoat()` (62-props-nature.js) is the exact hull, deck, seats and mast the two
+  // boats already bobbing offshore use, just in a sun-bleached grey-brown instead of their blue or
+  // red. Its own `userData.update` (the floating bob-and-sway) is deleted outright rather than left
+  // unused, so this copy bakes flat into the terrain like any other static prop instead of being
+  // skipped as something that animates. The sail (the group's own last child) is scaled down to a
+  // torn scrap and canted over, rather than removed outright. A dark, flattened sphere sunk into the
+  // hull's own starboard side stands in for the stove-in hole; a scatter of small rough grey-tan
+  // bumps along the waterline are barnacles; three tube segments (the same `tube(x1,y1,z1,x2,y2,z2)`
+  // idiom the Whisper Woods bike's vine already used) drape a rope off the gunwale into a loose coil
+  // on the sand.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly — `travel()` only calls `load()` inside a 520 ms `setTimeout`,
+  // so a probe that doesn't wait it out finds the terrain still `null` — then 3600 settling frames)
+  // swept a 3 m grid of the whole dry-sand half of this coast (`game.zones.blocked()` already keeps
+  // wet sand and sea out of consideration; `SHORE_LIMIT`'s own wet-sand span starts at x=12, so every
+  // candidate here is west of it) against all 261 of this coast's own physics boxes and 192 physics
+  // circles. `(-40, 68)` came back clearest: 24.6 m from the nearest box or circle, at radius 78.9 from
+  // the world's own origin — past the radius (58) where `beachRegion()`'s own procedural fill takes
+  // over, but that fill only ever toggles chunk *visibility* at a distance and never adds or removes a
+  // physics box after its one-time build, so the dune stays clear regardless of where the cat wanders
+  // later. A further 4200 simulated frames (70 s) found no wanderer passing closer than about 25.6 m
+  // to that spot throughout. Ground there is a dry, gentle 0.534 m (`ground0`), so the wreck sits at
+  // that reading rather than a bare `y = 0`, the same way the Whisper Woods bike and Robot City's own
+  // robot both handle their own uneven ground.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+  // anywhere, Sunny Shore's own friend total unchanged (this addition has nobody to greet). No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the hole actually
+  // reads as a hole rather than a dark smudge, and whether the torn sail still reads as a sail at all,
+  // is unverified — the usual caveat every round like this carries.
+  { const wx = -40, wz = 68, wy0 = game.physics.ground0(wx, wz), wry = 0.9;
+    const wreck = makeBoat(0x8a7a62);
+    delete wreck.userData.update;
+    wreck.position.set(wx, wy0, wz); wreck.rotation.y = wry; W.add(wreck);
+    const sail = wreck.children[wreck.children.length - 1];
+    sail.scale.set(0.35, 0.4, 1); sail.position.set(0.5, 1.55, -0.1); sail.rotation.z = 0.5;
+    const holeM = mat(0x171209, { roughness: 1 });
+    mesh(G.sphere(0.22, 10, 8), holeM, { x: 0.58, y: 0.22, z: 0.5, sx: 0.4, sy: 0.55, sz: 0.75, shadow: 'none', parent: wreck });
+    const barnM = mat(0x9a9080, { roughness: 1, flatShading: true });
+    for (const [bx2, by2, bz2] of [[0.74, 0.05, -0.5], [0.7, 0.08, -0.1], [0.72, 0.04, 0.9], [-0.74, 0.06, -0.8], [-0.7, 0.05, 0.2], [-0.72, 0.07, 1.0]])
+      mesh(G.sphere(0.045, 6, 5), barnM, { x: bx2, y: by2, z: bz2, sy: 0.6, parent: wreck });
+    const ropeM = mat(0x8a6a42, { roughness: 0.95 });
+    const tube = (x1, y1, z1, x2, y2, z2, rr = 0.03) => { const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), t = group((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, wreck); t.lookAt(x2, y2, z2); noInk(mesh(G.cyl(rr, rr, L, 8), ropeM, { rx: PI / 2, shadow: 'none', parent: t })); return t; };
+    tube(0.75, 0.42, -1.0, 1.3, 0.05, -1.5);
+    tube(1.3, 0.05, -1.5, 1.7, 0.03, -1.1);
+    mesh(G.torus(0.22, 0.06, 6, 12), ropeM, { x: 1.65, y: 0.04, z: -1.3, rx: PI / 2, shadow: 'none', parent: wreck });   // a loose coil where the rope ends
+    addRotBox(game, wx, wy0 + 0.45, wz, 1.8, 1.0, 4.0, wry, { cam: false });
+    const wreckLines = ['🚣 "Whoever beached her never came back for the tide to take her out again."', '🐚 "That hole in the hull isn\'t going anywhere on its own."', '😼 "Puss, there\'s nothing left to catch in that net. Hasn\'t been in years."'];
+    game.addInteractable({ obj: wreck, radius: 4.4, label: () => 'Look at the wrecked boat', onUse: () => { SFX.click(); game.toast(rnd.pick(wreckLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
