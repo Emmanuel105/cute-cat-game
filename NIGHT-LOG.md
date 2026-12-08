@@ -45525,3 +45525,38 @@ anywhere, Whisper Woods' own friend total unchanged at 228 (nobody to greet). No
 possible in this environment (no browser, no Playwright), so whether the vine actually reads as
 threaded through the spokes rather than floating beside them is unverified — the usual caveat every
 round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1671 — a powered-down robot in Robot City
+
+Whisper Woods got the game's first left-behind, never-looked-at-again prop last round (the mossy
+bike); every other fixture in Robot City still either wanders, patrols, dances or hauls a crate.
+**A robot now sits slumped on the open factory floor west of the scrap crane, head bowed on its own
+neck joint, antenna dark — powered down, or just forgotten, nobody around to say which.** Purely
+decorative, same as the dropped crates and idle barrel already resting nearby: nothing to greet,
+nothing to repair, just a look prompt. *"Head's down, antenna's dark. Chassis number's worn clean
+off — whoever logs these units stopped logging this one a while back."* *"Foreman swears it's
+getting hauled off next shift. Foreman's been saying that since before the catnip took root
+nearby."*
+
+No new rig: `makeRobot()` (55-npcs.js) is the exact chassis every working robot in this city already
+wears, left in its own rest pose with two changes made straight on the returned rig — `head
+.rotation.x` tipped forward and `antenna.material.emissiveIntensity` zeroed. It's never handed to a
+controller and never pushed onto `game.npcs`, so it needs no `update` tick and carries no ordering
+concern (`makeRobot()` draws nothing from any `r()` sequence).
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(2, 'from-prev')` directly, 3600 settling frames, then a 2 m grid of the open floor
+rejecting anywhere `game.zones.blocked()` claims or within 3 m of this city's 1233 physics boxes,
+scored against those boxes, every physics circle and 156k sampled NPC positions, refined on a
+half-metre grid, then re-checked over a further independent 70 s window) settled on (-40.5, -26.5):
+7.00 m clear of the nearest box, 6.76 m clear of the nearest circle, never closer than 7.11 m to any
+wandering soul across that second window — about 7.0 m from the catnip sprig at (-38, -20), far
+enough apart to read as two separate things. Ground is flat there (`ground0` = 0), so no terrain
+work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Robot City's own friend total unchanged at 201 (nobody to greet). No visual check was
+possible in this environment (no browser, no Playwright), so whether the drooped head and dark
+antenna actually read as "powered down" rather than just "looking at its own feet" is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

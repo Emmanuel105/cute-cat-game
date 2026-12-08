@@ -30236,6 +30236,60 @@ function buildRobotCity(game, entry) {
     let tambCryT3 = r.range(9, 16);
     U.push((dt) => { tambCryT3 -= dt; if (tambCryT3 <= 0) { tambCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines3) + '"', 2400); SFX.talk(); } } }); }
 
+  // Whisper Woods got the game's first left-behind, never-looked-at-again prop last round (an old
+  // bike gone to moss and vine) — every other fixture in every world either moves on its own or
+  // waits for a hello. Robot City never had one of its own: every robot on this floor wanders,
+  // patrols, dances or loads a crate. **One now sits slumped on the open factory floor west of the
+  // scrap crane, head bowed on its own neck joint, antenna dark — powered down, or just forgotten,
+  // nobody left to say which.** Purely decorative, same as the dropped crates and the idle barrel
+  // already resting nearby: nothing to greet, nothing to repair, just a look prompt. *"Head's down,
+  // antenna's dark. Chassis number's worn clean off — whoever logs these units stopped logging this
+  // one a while back."* *"Foreman swears it's getting hauled off next shift. Foreman's been saying
+  // that since before the catnip took root nearby."* *"😼 The cat gives a foot a nudge. Not even a
+  // flicker."*
+  //
+  // No new rig: `makeRobot()` (55-npcs.js) is the exact chassis every working robot in this city
+  // already wears, and it draws nothing from any `r()` sequence of its own, so there is no ordering
+  // concern the way a fresh `makeHuman()` townsperson always carries. It is simply never handed to a
+  // controller and never pushed onto `game.npcs`, so it needs no `update` tick, no `userData.keep`
+  // and no `userData.update` — it just stands exactly as `makeRobot()` builds it, legs straight, arms
+  // hanging, except for two changes made straight on the returned rig: `head.rotation.x` is tipped
+  // forward (0.85 rad) on its own neck joint — the same joint `rig.animate()` already turns side to
+  // side for a working robot, just pushed further and held still — and `antenna.material
+  // .emissiveIntensity` is zeroed. The one light `makeRobot()` hangs on the chest (`rig.light`) is
+  // left exactly as the rig always builds it; the dialogue owns that detail instead of fighting it,
+  // since nothing hooks `rig.light`/the chest row without editing the shared rig function itself.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every
+  // wandering, patrolling, dancing and ball-tossing robot pack on this floor had moved through its
+  // own loop at least once, then a 2 m grid of the open floor from radius 8 to 60 — short of the
+  // radius (98) where `robotRegion()`'s own procedural fill takes over — rejecting anywhere
+  // `game.zones.blocked()` claims or within 3 m of any of this city's 1233 physics boxes in the
+  // knee-to-head band, scored against those boxes, every one of this city's physics circles and 156k
+  // sampled NPC positions, refined on a half-metre grid, then re-checked over a further independent
+  // 70 s window) settled on (-40.5, -26.5): 7.00 m clear of the nearest box, 6.76 m clear of the
+  // nearest circle, never closer than 7.11 m to any wandering soul across that whole second window —
+  // about 7.0 m from the catnip sprig at (-38, -20), far enough to read as two separate things on the
+  // open floor rather than one cluttered corner. Ground there is flat (`ground0` = 0, unchanged
+  // across this city's whole floor), so no terrain work was needed, and no new `r()` draw was made:
+  // the spot and the facing angle are both fixed numbers.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // FAIL anywhere, Robot City's own friend total unchanged (this addition has nobody to greet). No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the
+  // drooped head and the dark antenna actually read as "powered down" rather than just "looking at
+  // its own feet" is unverified — the usual caveat every round like this carries.
+  { const deadX = -40.5, deadZ = -26.5, deadRy = 2.6;
+    const deadBot = makeRobot();
+    deadBot.head.rotation.x = 0.85;
+    deadBot.antenna.material.emissiveIntensity = 0;
+    deadBot.group.position.set(deadX, 0, deadZ); deadBot.group.rotation.y = deadRy;
+    W.add(deadBot.group);
+    P.addBox(deadX, 0.82, deadZ, 0.75, 1.64, 0.6);
+    const deadBotLines = ['🤖 "Head\'s down, antenna\'s dark. Chassis number\'s worn clean off — whoever logs these units stopped logging this one a while back."', '🤖 "Foreman swears it\'s getting hauled off next shift. Foreman\'s been saying that since before the catnip took root nearby."', '😼 The cat gives a foot a nudge. Not even a flicker.'];
+    game.addInteractable({ obj: deadBot.group, radius: 2, label: () => 'Look at the powered-down robot', onUse: () => { SFX.click(); game.toast(rnd.pick(deadBotLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
