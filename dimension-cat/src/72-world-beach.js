@@ -2442,6 +2442,42 @@ function buildBeach(game, entry) {
     P.addBox(crx, crY + 0.5, crz, 4.0, 1.0, 4.0);
     const carouselLines = ['🎠 "Washed up here one morning. Nobody\'s ever seen who winds it."', '🎠 "Six seats, and not one of them taken — yet."', '🎠 "Spins on its own, same as the one in the sweet-lands, they say."'];
     game.addInteractable({ obj: carousel.group, radius: 3.4, label: () => 'Look at the carousel', onUse: () => { SFX.click(); game.toast(rnd.pick(carouselLines), 3000); } }); }
+  // this shore already runs a carousel, a coconut shy, a Punch and Judy booth and six other carnival
+  // attractions between them, but no world in the whole game has ever had the one ride every real
+  // seaside boardwalk is built around: a Ferris wheel. **A small Ferris wheel now turns on the open
+  // sand south-west of the carousel, eight candy-bright gondolas swinging gently level as the wheel
+  // carries them round.** Purely decorative: nothing to greet, nothing to ride, just a look prompt.
+  //
+  // New prop `makeFerrisWheel()` (60-props.js, right after `makeMutoscope()`): two A-frame towers, a
+  // spoked wheel and eight gondolas, built entirely from `tube()`'s own midpoint-and-`lookAt()` idiom —
+  // the same one `makeScooter()`, `makeBike()` and the balloon's own ropes already use — rather than
+  // hand-derived trig for every beam, so there was only one formula to get right. Returns `{ group,
+  // pivot, gondolas }`: `group` (the static towers) is positioned and added exactly like the carousel's
+  // own `group` above; `pivot` spins about local Z on the world clock the same way the carousel's own
+  // `pivot` spins about Y; each of the eight `gondolas` gets the exact negative of that same angle
+  // every frame, cancelling the wheel's own spin so every cabin hangs level throughout the turn instead
+  // of tumbling over with the rim it rides on — the one bit of actual physics this prop needs. Like the
+  // carousel beside it, the whole thing draws nothing from this shore's own seeded `r` or the shared
+  // `rnd()` sequence (no `makeHuman()`, no rider), so where it lands in this build shifts no later
+  // wardrobe or colour pick anywhere else.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, then 3600 simulated frames so
+  // every stroller, the lifeguard, the fisherman and every forager and detectorist had settled, then a
+  // further 4200 frames sampling every NPC's own position every 5th frame) swept a 1 m grid of the open
+  // dry sand (radius 10-54, short of the radius (58) where `beachRegion()`'s own fill below takes over)
+  // against those samples and all 260 of this shore's own physics boxes, rejecting anywhere
+  // `game.zones.blocked()` claims: (-38.92, 1.05) came back clearest — 4.88 m from the nearest box or
+  // wandering soul over the whole run, at radius 38.9 from the origin, 12.8 m from the nearest hand-
+  // placed landmark (a forager's own dig at (-31, -9)). Ground there runs 0.745-0.79 m across the
+  // wheel's own footprint — not dead flat, but no sharper a slope than the carousel's own spot takes,
+  // so no terrain work was needed beyond the usual `ground0()` lookup at the centre.
+  { const fx = -38.92, fz = 1.05, fy = game.physics.ground0(fx, fz);
+    const wheel = makeFerrisWheel();
+    wheel.group.position.set(fx, fy, fz); W.add(wheel.group);
+    U.push((dt, t) => { const a = t * 0.3; wheel.pivot.rotation.z = a; for (const cab of wheel.gondolas) cab.rotation.z = -a; });
+    P.addBox(fx, fy + 0.6, fz, 3.4, 1.2, 2.4);
+    const wheelLines = ['🎡 "Turns all day, same as the carousel further up — nobody\'s ever seen either one stop."', '🎡 "Eight seats and the view\'s the same from every one of them: more sand."', '😼 "Puss, those gondolas are not for napping in. Probably."'];
+    game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

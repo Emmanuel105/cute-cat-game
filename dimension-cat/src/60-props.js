@@ -1504,6 +1504,55 @@ function makeMutoscope() {
   return g;
 }
 /**
+ * A small Ferris wheel: two steel A-frame towers flanking a horizontal axle, a spoked wheel standing
+ * upright on it, and `o.n` (default 8) gondolas hanging round the rim. Returns `{ group, pivot,
+ * gondolas }` — `group` never moves (the towers, feet, braces and axle are static), `pivot` is the
+ * wheel itself (hub, spokes, rim and every gondola's own bracket), the caller's to spin about local Z
+ * on the world clock exactly as `makeCarousel()`'s own `pivot` spins about Y; `gondolas` is the array
+ * of cabin nodes, one per spoke, that the caller counter-rotates by the negative of that same angle
+ * every frame so each one hangs level throughout the turn, the way a real wheel's gravity-hung cars
+ * do, rather than tumbling over with the rim they ride on.
+ *
+ * Every strut uses the same `tube(x1,y1,z1,x2,y2,z2,...)` idiom `makeScooter()`, `makeBike()` and the
+ * balloon's own ropes already lean on (a group dropped at the midpoint and pointed at one end with
+ * `lookAt`, with a plain Y-axis cylinder laid into it by a fixed `rx: PI/2`) rather than hand-derived
+ * sines and cosines for each beam's own tilt — one formula, reused for the legs, the braces, the feet,
+ * the axle, every spoke, every rim segment and every gondola's hanger alike, so there is only one place
+ * a sign error could ever hide, and it is the one place already proven correct elsewhere in this file.
+ */
+function makeFerrisWheel(o = {}) {
+  const g = new THREE.Group();
+  const R = o.r ?? 2.1, N = o.n ?? 8, hubY = o.hubY ?? 3.6, towerZ = 0.9, legX = 1.5, hangDrop = 0.22;
+  const steel = mat(o.frame ?? 0xd8dadd, { roughness: 0.5, metalness: 0.4 }), trim = mat(o.trim ?? 0xd62839, { roughness: 0.5, metalness: 0.2 }), dark = mat(0x33363a, { roughness: 0.6 });
+  const tube = (x1, y1, z1, x2, y2, z2, r, m, parent) => {
+    const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), tg = group((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, parent);
+    tg.lookAt(x2, y2, z2); mesh(G.cyl(r, r, L, 8), m, { rx: PI / 2, shadow: 'both', parent: tg }); return tg;
+  };
+  for (const tz of [-towerZ, towerZ]) {
+    tube(-legX, 0, tz, 0, hubY, tz, 0.06, steel, g);           // the two legs of this tower's own A-frame
+    tube(legX, 0, tz, 0, hubY, tz, 0.06, steel, g);
+    tube(-legX, 0.02, tz, legX, 0.02, tz, 0.05, steel, g);     // the foot bar closing the A off at the ground
+    tube(-legX * 0.45, hubY * 0.42, tz, legX * 0.45, hubY * 0.42, tz, 0.045, steel, g);   // a waist brace partway up
+  }
+  tube(0, hubY, -towerZ, 0, hubY, towerZ, 0.1, trim, g);       // the hub axle, spanning both towers
+  const pivot = group(0, hubY, 0, g);
+  const dA = TAU / N;
+  const hues = [0xff6fb5, 0x7fd7ff, 0xffd54a, 0x8bc34a, 0xff8a3d, 0xc08bf5, 0xff5252, 0x4fd1c5];
+  const gondolas = [];
+  for (let i = 0; i < N; i++) {
+    const a = i * dA, nx = cos(a) * R, nz = sin(a) * R, na = (i + 1) * dA, nnx = cos(na) * R, nnz = sin(na) * R;
+    tube(0, 0, 0, nx, nz, 0, 0.035, steel, pivot);              // spoke, hub to rim
+    tube(nx, nz, 0, nnx, nnz, 0, 0.045, trim, pivot);           // rim segment to the next spoke round
+    const bracket = group(nx, nz, 0, pivot);
+    tube(0, 0, 0, 0, -hangDrop, 0, 0.02, dark, bracket);        // the short hanger linking rim to cabin
+    const cabin = group(0, -hangDrop, 0, bracket);
+    mesh(G.box(0.46, 0.4, 0.38), mat(hues[i % hues.length], { roughness: 0.45 }), { shadow: 'both', parent: cabin });
+    mesh(G.box(0.5, 0.05, 0.42), mat(0xf7f3ec, { roughness: 0.5 }), { y: 0.22, shadow: 'none', parent: cabin });   // its roof trim
+    gondolas.push(cabin);
+  }
+  return { group: g, pivot, gondolas };
+}
+/**
  * `o.rattle` gives just one mailbox (the cat's own, by the front path) a flag that flutters in the
  * breeze on a hinge and knocks softly against the box every so often — `game` and `game.cat` are only
  * needed for that distance check, same gate `makeWindChime` uses for its own occasional ring.

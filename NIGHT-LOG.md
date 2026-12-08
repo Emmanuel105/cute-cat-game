@@ -45245,3 +45245,48 @@ warnings, no FAIL anywhere. No visual check was possible in this environment (no
 Playwright), so whether the eyepiece reads clearly against the cabinet, or whether the showman's
 cranking arm lines up with it, is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1663 — Sunny Shore gets a Ferris wheel, the first in the game
+
+This shore already runs a carousel, a coconut shy, a Punch and Judy booth and six other carnival
+attractions between its carousel and Robot City's claw machine — but a `grep -i ferris src/*.js`
+came back empty: no world in 1662 rounds has ever had the one ride every real seaside boardwalk is
+actually built around. **A small Ferris wheel now turns on the open sand south-west of the carousel,
+eight candy-bright gondolas swinging gently level as the wheel carries them round.** Purely
+decorative — nothing to greet, nothing to ride — just a look prompt: *"Turns all day, same as the
+carousel further up — nobody's ever seen either one stop."*
+
+New prop `makeFerrisWheel()` (60-props.js, right after `makeMutoscope()`): two A-frame towers, a
+spoked wheel and eight gondolas, built entirely from the same midpoint-and-`lookAt()` `tube()` idiom
+`makeScooter()`, `makeBike()` and the balloon's own ropes already use for an arbitrarily-tilted
+cylinder, rather than hand-deriving a sine/cosine tilt for every beam — one formula, reused for every
+leg, brace, spoke, rim segment and gondola hanger alike. Returns `{ group, pivot, gondolas }`: `group`
+(the static towers) is positioned and added exactly like the carousel's own `group`; `pivot` spins
+about local Z on the world clock the way the carousel's own `pivot` spins about Y; each of the eight
+`gondolas` gets the exact negative of that same angle every frame, cancelling the wheel's own spin so
+every cabin hangs level through the turn instead of tumbling over with the rim it rides on — the one
+bit of actual physics this prop needed. Like the carousel beside it, the whole thing draws nothing
+from this shore's own seeded `r` or the shared `rnd()` sequence (no rider, no `makeHuman()`), so
+nothing about where it landed in this build could shift any later wardrobe or colour pick.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(4, 'from-hub')`, then 3600 simulated frames so every stroller, the lifeguard, the
+fisherman and every forager and detectorist had settled, then a further 4200 frames sampling every
+NPC's own position every 5th frame) swept a 1 m grid of the open dry sand (radius 10-54, short of the
+radius (58) where `beachRegion()`'s own fill takes over) against those samples and all 260 of this
+shore's own physics boxes, rejecting anywhere `game.zones.blocked()` claims: (-38.92, 1.05) came back
+clearest — 4.88 m from the nearest box or wandering soul over the whole run, at radius 38.9 from the
+origin, 12.8 m from the nearest hand-placed landmark. Ground there runs 0.745-0.79 m across the
+wheel's own footprint — not dead flat, but no sharper a slope than the carousel's own spot takes, so
+no terrain work was needed beyond the usual `ground0()` lookup at the centre.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, physics box count unchanged at 351 relative to the pre-change baseline aside from this
+one new box, Sunny Shore's own friend total unchanged at 208 (this addition has nobody to greet) and
+every other world's own total unchanged. No visual check was possible in this environment (no
+browser, no Playwright), so whether the gondolas actually read as hanging level rather than drifting
+slightly out of true as the wheel turns — the counter-rotation math was checked by hand, not by eye —
+is unverified, the usual caveat every round like this carries. This is a brand-new attraction, not a
+spread of an existing one: six other worlds have no Ferris wheel of their own yet, so whichever round
+picks this up next has six to choose from. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
