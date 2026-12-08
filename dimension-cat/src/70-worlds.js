@@ -21281,6 +21281,40 @@ function buildVictorian(game, entry) {
     const toddler = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5) }), glasses: false });
     game.npcs.push(new RockingHorseKid(game, toddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup!', "Mind the rockers, puss — this one doesn't stop for cats.", "Papa's own handiwork. Wobbles something fierce."] })); }
+  // Sunny Shore, Candy Land and Robot City all have a Ferris wheel of their own by now; this town
+  // still doesn't. Open green north-west of the terraces, out past the toymaker and the rocking
+  // horse, is as fitting a spot as any for the fourth one. **A Ferris wheel now turns on the grass
+  // north-west of the town, its eight bright gondolas swinging gently level as the wheel carries
+  // them round** — built in blackened wrought iron with a brass trim to match this town's own
+  // railings and lamp posts, rather than the shore's white-and-red or the city's gunmetal-and-cyan,
+  // though the gondolas themselves keep the same eight candy-bright hues as the other three. Purely
+  // decorative, same as theirs: nothing to greet, nothing to ride, just a look prompt — *"Nobody's
+  // worked out how to stop it turning, or why it needs to."*
+  //
+  // `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is reused exactly as all
+  // three earlier wheels built it, just with `o.frame`/`o.trim` overridden: `group` (the static
+  // towers) is positioned and added once, `pivot` spins about local Z on the world clock, and each of
+  // the eight `gondolas` is counter-rotated by the same angle every frame so it hangs level through
+  // the turn instead of tumbling with the rim. Nothing here draws from this town's own shared `r()`
+  // sequence, so — unlike the toddler above — it carries none of that ordering concern; it is placed
+  // here only because this is where the open ground was found.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')`, then 3600 simulated frames
+  // so every wanderer, sitter, talker and tag pair in this town had settled, then a further 4200
+  // frames sampling every NPC's own position every 5th frame) swept a 2 m grid of the radius 15-86
+  // band — short of the 88 m radius where `victorianRegion()`'s own procedural fill takes over —
+  // against those samples and all 586 of this town's own physics boxes, rejecting anywhere
+  // `game.zones.blocked()` claims: (-54, 44) came back clearest — 9.22 m from the nearest box or
+  // wandering soul over the whole run, at radius 69.7 from the world's own origin, well clear of the
+  // terrace houses (the furthest west row sits at x=-58, z=±11.5) and the iron fences in front of
+  // them. Ground there is flat (`ground0` = 0 across the open green), so no terrain work was needed.
+  { const fx = -54, fz = 44;
+    const wheel = makeFerrisWheel({ frame: 0x1e2426, trim: 0xb08d3e });
+    wheel.group.position.set(fx, 0, fz); W.add(wheel.group);
+    U.push((dt, t) => { const a = t * 0.3; wheel.pivot.rotation.z = a; for (const cab of wheel.gondolas) cab.rotation.z = -a; });
+    P.addBox(fx, 0.6, fz, 3.4, 1.2, 2.4);
+    const wheelLines = ['🎡 "Nobody\'s worked out how to stop it turning, or why it needs to."', '🎡 "Eight seats and not a soul in any of them — not even the toymaker\'s own boy."', '😼 "Mind the gondolas, puss. They swing lower than they look."'];
+    game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people

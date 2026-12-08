@@ -45357,3 +45357,40 @@ total unchanged (this addition has nobody to greet). No visual check was possibl
 cyan trim reads well against the city's own emissive floor glow, is unverified — the usual caveat.
 Four worlds still have no Ferris wheel of their own: Victorian, Frosty Peak, Whisper Woods and the
 Neighborhood. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1666 — Victorian's Ferris wheel, the fourth in the game
+
+Sunny Shore, Candy Land and Robot City all have a Ferris wheel of their own by now; Victorian
+didn't. **A Ferris wheel now turns on the open green north-west of the terraces, out past the
+toymaker and the rocking horse, its eight bright gondolas swinging gently level as the wheel carries
+them round** — built in blackened wrought iron with a brass trim to match this town's own railings
+and lamp posts, rather than the shore's white-and-red or the city's gunmetal-and-cyan, though the
+gondolas themselves keep the same eight candy-bright hues as the other three. Purely decorative, same
+as theirs: nothing to greet, nothing to ride, just a look prompt — *"Nobody's worked out how to stop
+it turning, or why it needs to."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as all three earlier wheels built it, with `o.frame`/`o.trim` overridden for this
+town's own palette. `group` (the static towers) is placed once, `pivot` spins about local Z on the
+world clock, and each of the eight `gondolas` is counter-rotated by the same angle every frame so it
+hangs level through the turn instead of tumbling with the rim — nothing here draws from this town's
+own shared `r()` sequence, so it carries none of the ordering concern the toddler and rocking horse
+built just above it do.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 simulated frames so every wanderer, sitter,
+talker and tag pair in this town had settled, then a further 4200 frames sampling every NPC's own
+position every 5th frame) swept a 2 m grid of the radius 15-86 band — short of the 88 m radius where
+`victorianRegion()`'s own procedural fill takes over — against those samples and all 586 of this
+town's own physics boxes, rejecting anywhere `game.zones.blocked()` claims: (-54, 44) came back
+clearest — 9.22 m from the nearest box or wandering soul over the whole run, at radius 69.7 from the
+world's own origin, well clear of the terrace houses (the furthest west row sits at x=-58) and their
+iron fences. Ground there is flat (`ground0` = 0), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, every check `ok`, 0 console
+warnings, no FAIL anywhere, Victorian's own friend total unchanged at 242 (this addition has nobody
+to greet). No visual check was possible in this environment (no browser, no Playwright), so whether
+the gondolas actually read as hanging level, and whether the brass trim reads well against this
+town's own gaslit palette, is unverified — the usual caveat every round like this carries. Three
+worlds still have no Ferris wheel of their own: Frosty Peak, Whisper Woods and the Neighborhood.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
