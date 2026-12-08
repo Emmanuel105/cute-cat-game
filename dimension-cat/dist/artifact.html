@@ -37570,6 +37570,49 @@ function buildVictorian(game, entry) {
     const derelictMutoLines = ['🎞️ "Reel\'s jammed solid behind that lens. Whatever picture it stopped on, nobody\'s seen it in years."', '🕸️ "That web\'s older than the showman himself, probably."', '😼 "Crank won\'t budge, puss. Somebody tried, by the look of those scratches."'];
     game.addInteractable({ obj: derelictMuto, radius: 3.6, label: () => 'Look at the broken mutoscope', onUse: () => { SFX.click(); game.toast(rnd.pick(derelictMutoLines), 3000); } }); }
 
+  // `Recorder` (55-npcs.js, round 1677) has now reached the Neighborhood, Candy Land and Robot City;
+  // this round gives Victorian its fourth, standing east along the same green verge as the banjo
+  // picker rather than inventing a new busking patch of her own. A headless probe (a scratch script on
+  // the same stub-three harness `test/run.mjs` itself uses: `game.travel(3, 'from-prev')`, 3600
+  // settling frames so every stroller, the bobby, the lamplighter, both buskers, the showman and his
+  // mutoscope had all settled, then a ring search around the banjo picker's own (-54, -28.1) from
+  // radius 6 to 18 m, rejecting anywhere `game.zones.blocked()` claims, scored against this town's own
+  // physics boxes (knee-to-head band), physics circles and every NPC position, refined on a
+  // quarter-metre grid and re-checked over a further 4200 simulated frames for anyone wandering back
+  // into range) found (-43.5, -28.1) clearest: 7.66 m from the nearest box, circle or wandering soul
+  // throughout, at radius 51.8 — well short of the 88 where `victorianRegion()`'s own procedural fill
+  // takes over, and 10.5 m due east of the banjo picker along the same verge, close enough to read as
+  // the same patch spreading rather than a separate one.
+  //
+  // Same two lessons every Victorian addition built this late already paid for: this town sits between
+  // two of Robot City's own visits in the test's own travel order, so `blinkT0`/`idleT0`/`sway0` are
+  // frozen (`1e6, 1e6, 0`) rather than drawn off the shared global `rnd()` sequence, and no `cries`
+  // handed to `Recorder` itself either — its own cry-reset draws off that same shared sequence, so the
+  // toast instead runs off a local `U.push` timer keyed to this town's own `r()`, and `t0` is drawn
+  // from that same local `r()` too. Shirt colour 0x4a6a3a checked against every `shirt:`/`shirts: [0x`
+  // literal already drawn anywhere in this file first — no clash.
+  //
+  // Built dead last of everything this town adds, right after the derelict mutoscope above and right
+  // before the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean:
+  // exit 0, every check `ok`, 0 console warnings, no FAIL anywhere, Victorian's own friend total up by
+  // exactly one, every other world's own total unchanged. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the diagonal hold reads as a recorder against
+  // the green verge, the way it does in the other three worlds, is unverified — the usual caveat.
+  // `Recorder` has now reached four of the seven worlds; Sunny Shore, Frosty Peak and Whisper Woods are
+  // still without one.
+  { const rcx4 = -43.5, rcz4 = -28.1, rcry4 = atan2(-rcx4, -rcz4);
+    const recWard4 = makeWardrobe(r, { shirts: [0x4a6a3a], pants: [0x3a3327, 0x2a2420] });
+    const recPlayer4 = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.3), wardrobe: recWard4 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(recPlayer4.group);
+    game.npcs.push(new Recorder(game, recPlayer4, { x: rcx4, z: rcz4, ry: rcry4, t0: r() * 10 }));
+    const recLines4 = ["Every parlour in town owns a piano. Didn't fancy lugging one out here.", 'Mind your claws, puss — three holes, not antimacassars.', "The vicar calls it low music. I call it the only kind that fits in a coat pocket."];
+    let recCryT4 = r.range(9, 16);
+    U.push((dt) => { recCryT4 -= dt; if (recCryT4 <= 0) { recCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx4, rcz4, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines4) + '"', 2400); SFX.talk(); } } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

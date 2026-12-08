@@ -45851,3 +45851,36 @@ Playwright), so whether the diagonal hold reads as a recorder against this city'
 the way it does in the other two worlds, is unverified — the usual caveat. `Recorder` has now
 reached three of the seven worlds; the other four still have no recorder player of their own.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1680 — Victorian gets a recorder player too
+
+Fourth stop for `Recorder` (55-npcs.js, round 1677): Victorian, standing out along the same green
+verge as the banjo picker rather than starting a new busking patch of her own. **A woman now stands
+ten and a half metres east of the banjo picker, a slim wooden recorder held diagonally from her
+lips, piping quietly to herself over the cobbles.** *"Every parlour in town owns a piano. Didn't
+fancy lugging one out here."* *"Mind your claws, puss — three holes, not antimacassars."* *"The
+vicar calls it low music. I call it the only kind that fits in a coat pocket."* Saying hello to her
+makes her the usual kind of friend too, Victorian's own friend total rising from 242 to 243.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new. A headless probe
+(a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.travel(3,
+'from-prev')`, 3600 settling frames so every stroller, the bobby, the lamplighter, both buskers, the
+showman and his mutoscope had all settled, then a ring search around the banjo picker's own (-54,
+-28.1) from radius 6 to 18 m, rejecting anywhere `game.zones.blocked()` claims, scored against this
+town's own physics boxes (knee-to-head band), physics circles and every NPC position, refined on a
+quarter-metre grid and re-checked over a further 4200 frames for anyone wandering back into range)
+found (-43.5, -28.1) clearest: 7.66 m from the nearest box, circle or wandering soul throughout, at
+radius 51.8 — well short of the radius (88) where `victorianRegion()`'s own procedural fill takes
+over. Victorian sits between two of Robot City's own visits in the test's own travel order, so the
+usual freeze applies: `blinkT0`/`idleT0`/`sway0` pinned to `1e6, 1e6, 0` and no `cries` handed to
+`Recorder` itself, the toast instead running off a local `U.push` timer keyed to this town's own
+seeded `r()`, same as every other late addition here. Shirt colour 0x4a6a3a checked against every
+shirt already drawn in this file — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the diagonal hold reads as a recorder against the green verge, the way it does in the other three
+worlds, is unverified — the usual caveat. `Recorder` has now reached four of the seven worlds; Sunny
+Shore, Frosty Peak and Whisper Woods still have no recorder player of their own. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
