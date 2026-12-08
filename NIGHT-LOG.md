@@ -45164,3 +45164,44 @@ No visual check was possible in this environment (no browser, no Playwright), so
 tambourine reads clearly against open snow next to the banjo picker is unverified — the usual
 caveat. `Tambourine` has now reached six of seven worlds; only Whisper Woods still has none. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1661 — Whisper Woods gets a tambourine player too, closing out the set
+
+`Tambourine` (55-npcs.js, round 1655) had reached six of seven worlds; this round gives Whisper
+Woods the last one, standing a short way off from the wood's own banjo picker at (-22.75, 26) rather
+than inventing a new busker patch of her own. **A woman now stands about 6.68 m off from him on the
+dappled forest floor, giving her own jingle-rimmed tambourine a sharp shake every half-beat.** Saying
+hello to her makes her the usual kind of friend, Whisper Woods' own friend total rising from 227 to
+228 (confirmed with a `git stash` before/after comparison). One of her lines: *"Owls keep better time
+than most drummers I've played with."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses) tripped
+over a new trap the first time it ran: it called `game.travel(6, 'from-hub')` the way the log
+describes, but `travel()` only calls the real `load()` inside a 520 ms `setTimeout`, so a probe that
+reads `game.physics.ground0()` right after `travel()` returns finds `game.physics.terrain` still
+`null` and every lookup answering a flat, meaningless `0` everywhere — the picker's own spot included.
+Switching to `game.load(6, 'from-hub')` directly fixed it. With that fixed, 3600 simulated frames let
+every deer, fox, hare, owl, every busker and vendor and the face painter settle, then a ring search
+around the picker's own (-22.75, 26) from radius 5 to 16 m, rejecting anywhere `game.zones.blocked()`
+claims, scored against this wood's own physics boxes (knee-to-head band), circles and NPC positions,
+refined on a quarter-metre grid, found (-24.89, 32.33) clearest: 4.32 m from the nearest box, circle
+or NPC, 6.68 m from the picker himself, at radius 40.7 from the wood's own origin, well inside the
+58 m where `forestRegion()`'s own procedural fill takes over, and 7.9 m from the face painter, the
+nearest hand-placed landmark. Ground rolls gently there (`ground0` ranges about 1.388-1.399 across
+the surrounding metre). A further 4200 simulated frames (70 s) found nobody wandering any closer than
+4.59 m. Shirt colour 0xb0608a checked against every shirt colour already drawn in this wood and
+against every other tambourine player across the six other worlds — no clash.
+
+Avoided the exact bug every `Tambourine` round since 1658 warned about by writing the new figure's
+facing angle straight off the picker's own literal coordinates (`atan2(-22.75 - tbx, 26 - tbz)`)
+instead of reusing `bjx`/`bjz`, which are `const`s block-scoped inside the banjo picker's own `{ }`
+a few statements above. Same two lessons every addition before this one already paid for:
+`blinkT0`/`idleT0`/`sway0` frozen the usual `1e6`/`1e6`/`0` way, and no `cries` handed to `Tambourine`
+itself — the toast runs off a local `U.push` timer keyed to this wood's own `r()` instead.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Whisper Woods' own friend total up by exactly one, every other world's own total unchanged.
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+tambourine reads clearly against dappled forest floor next to the banjo picker is unverified — the
+usual caveat. `Tambourine` has now reached all seven worlds, closing out the set `Banjo` closed two
+rounds ago. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

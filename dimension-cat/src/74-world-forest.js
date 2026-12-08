@@ -6145,6 +6145,56 @@ function buildForest(game, entry) {
     let banjoCryT7 = r.range(9, 16);
     U.push((dt) => { banjoCryT7 -= dt; if (banjoCryT7 <= 0) { banjoCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines7) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land, Robot City,
+  // Victorian, Sunny Shore and Frosty Peak; this round gives Whisper Woods the seventh and last,
+  // standing a short way off from the banjo picker above rather than inventing a new busker patch of
+  // her own. A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.load(6, 'from-hub')` called directly rather than `game.travel()`,
+  // since `travel()` only calls `load()` inside a 520 ms `setTimeout` and a probe that doesn't wait it
+  // out finds `game.physics.terrain` still `null` and every `ground0()` lookup answering a flat,
+  // meaningless `0` — a trap this probe fell into on its own first run before switching to `load()`
+  // directly — then 3600 simulated frames so every deer, fox, hare, owl, every busker and vendor and
+  // the face painter and the picker above had all settled, then a ring search around the picker's own
+  // (-22.75, 26) from radius 5 to 16 m, rejecting anywhere `game.zones.blocked()` claims, scored
+  // against all of this wood's own physics boxes (knee-to-head band), circles and NPC positions, then
+  // refined on a quarter-metre grid) found (-24.89, 32.33) clearest: 4.32 m from the nearest box,
+  // circle or NPC, 6.68 m from the picker himself, at radius 40.7 from the wood's own origin, well
+  // inside the 58 m where `forestRegion()`'s own procedural fill takes over, and 7.9 m from the face
+  // painter above, the nearest hand-placed landmark. Ground there rolls gently (`ground0` ranges about
+  // 1.388-1.399 across the surrounding metre, well inside what `Tambourine`'s own ground lookup
+  // already handles). A further 4200 simulated frames (70 s) found nobody wandering any closer than
+  // 4.59 m. Shirt colour 0xb0608a checked against every shirt colour already drawn in this wood above
+  // first, and against every other tambourine player's own shirt colour across the six other worlds —
+  // no clash either way.
+  //
+  // Wrote the new figure's facing angle off the picker's own literal coordinates from the start
+  // (`atan2(-22.75 - tbx, 26 - tbz)`) rather than reusing `bjx`/`bjz`, which every round back to 1658
+  // warned are `const`s block-scoped inside the banjo picker's own `{ }` a few statements above and
+  // throw `ReferenceError` once that block closes. Same two lessons every `Tambourine` addition before
+  // this one already paid for: `blinkT0`/`idleT0`/`sway0` frozen the usual `1e6`/`1e6`/`0` way, and no
+  // `cries` handed to `Tambourine` itself either — the toast runs off a local `U.push` timer keyed to
+  // this wood's own `r()` instead, with `t0` drawn from that same local `r()` too.
+  //
+  // Built dead last of everything this wood adds, right after the banjo picker above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran
+  // clean: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere, Whisper Woods' own friend
+  // total up by exactly one, every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the tambourine reads clearly against
+  // dappled forest floor next to the banjo picker is unverified — the usual caveat. `Tambourine` has
+  // now reached all seven worlds, closing out the set `Banjo` closed two rounds ago.
+  { const tbx = -24.89, tbz = 32.33, tbry = atan2(-22.75 - tbx, 26 - tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0xb0608a], pants: [0x3a3327, 0x2a2420], shoes: [0x3a2a1e, 0x1e2020] });
+    const tambPlayer7 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(tambPlayer7.group);
+    game.npcs.push(new Tambourine(game, tambPlayer7, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines7 = ['Owls keep better time than most drummers I\'ve played with.', "Mind your claws, puss — tin rim, not tree bark.", "No stage out here either. Just this hoop and the leaves keeping time with me."];
+    let tambCryT7 = r.range(9, 16);
+    U.push((dt) => { tambCryT7 -= dt; if (tambCryT7 <= 0) { tambCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines7) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
