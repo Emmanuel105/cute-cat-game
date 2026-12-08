@@ -45077,3 +45077,47 @@ browser, no Playwright), so whether the tambourine reads clearly against the gre
 banjo picker is unverified — the usual caveat. `Tambourine` has now reached four of seven worlds;
 Sunny Shore, Frosty Peak and Whisper Woods are still without one. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1659 — Sunny Shore gets a tambourine player too
+
+`Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land, Robot City and
+Victorian; this round gives Sunny Shore the fifth, standing a short way off from the coast's own
+banjo picker at (12, 7.5) rather than inventing a new busker patch of her own. **A woman now stands
+about 9.87 m off from him on the open sand, giving her own jingle-rimmed tambourine a sharp shake
+every half-beat.** Saying hello to her makes her the usual kind of friend, Sunny Shore's own friend
+total rising from 207 to 208 (confirmed with a `git stash` before/after comparison). One of her
+lines: *"Salt air doesn't touch these jingles one bit — tin outlasts gut string any day."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 simulated frames so every crab, gull,
+dolphin, sunbather, the lifeguard, the juggler, the ball game, the tightrope walker, the stargazer,
+the face painter and the banjo picker had all settled, then a ring search around the picker's own
+spot from radius 5 to 16 m, rejecting anywhere `game.zones.blocked()` claims, scored against all 145
+of this coast's own physics boxes (knee-to-head band), 191 physics circles and 189 NPC positions,
+then refined on a quarter-metre grid) found (7.92, 16.49) clearest: 4.08 m from the nearest box,
+circle or NPC, 9.87 m from the picker himself, at radius 18.3 from the world's own origin, well
+inside the 58 m where `beachRegion()`'s own procedural fill takes over. Ground is flat there
+(`ground0` = 0.578, under 1.1 cm of slope either direction sampled 0.3 m out). A further 4200
+simulated frames (70 s) found wandering souls do pass as close as 0.23 m at the closest — this
+coast's own 189 NPCs leave far less open sand than the flatter towns did — but `game.physics.blocked()`
+already keeps every wanderer's own path check from stepping inside the new circle, same protection
+the banjo picker, juggler and ball game nearby all already rely on.
+
+Hit the exact bug round 1657's and 1658's own logs already warned about: the first draft computed
+the new figure's facing angle with `atan2(bjx - tbx, bjz - tbz)`, but `bjx`/`bjz` are `const`s
+block-scoped inside the banjo picker's own `{ }` a few statements above — not visible once that block
+closes, so the bundle threw `ReferenceError: bjx is not defined` at load time the first time the test
+ran. Fixed by writing the picker's coordinates as literals (12, 7.5) in the new `atan2` call instead.
+Same two lessons every `Tambourine` addition before this one already paid for: `blinkT0`/`idleT0`/
+`sway0` frozen the exact `1e6`/`1e6`/`0` way the banjo picker himself already does, and no `cries`
+handed to `Tambourine` itself either — its own cry-reset draws off the *shared* global `rnd()`
+sequence, so the toast instead runs off a local `U.push` timer keyed to this coast's own `r()`, with
+`t0` drawn from that same local `r()` too. Shirt colour 0x9a4a6a checked against every shirt colour
+already drawn on this coast first — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Sunny Shore's own friend total up by exactly one, every other world's own total unchanged.
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+tambourine reads clearly against open sand next to the banjo picker is unverified — the usual
+caveat. `Tambourine` has now reached five of seven worlds; Frosty Peak and Whisper Woods alone still
+have none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

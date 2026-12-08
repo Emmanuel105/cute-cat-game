@@ -42552,6 +42552,53 @@ function buildBeach(game, entry) {
     let banjoCryT5 = r.range(9, 16);
     U.push((dt) => { banjoCryT5 -= dt; if (banjoCryT5 <= 0) { banjoCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines5) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land, Robot City and
+  // Victorian; this round gives Sunny Shore the fifth, standing a short way off from the banjo picker
+  // above rather than inventing a new busker patch of her own. A headless probe (a scratch script on
+  // the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.travel(4,
+  // 'from-hub')`, 3600 simulated frames so every crab, gull, dolphin, sunbather, the lifeguard, the
+  // juggler, the ball game, the tightrope walker, the stargazer, the face painter and the picker above
+  // had all settled, then a ring search around the picker's own (12, 7.5) from radius 5 to 16 m,
+  // rejecting anywhere `game.zones.blocked()` claims, scored against all 145 of this coast's own
+  // physics boxes (knee-to-head band), 191 physics circles and 189 NPC positions, then refined on a
+  // quarter-metre grid) found (7.92, 16.49) clearest: 4.08 m from the nearest box, circle or NPC, 9.87 m
+  // from the picker himself, at radius 18.3 from the world's own origin, well inside the 58 m where
+  // `beachRegion()`'s own procedural fill takes over. Ground is flat there (`ground0` = 0.578, under
+  // 1.1 cm of slope in either direction sampled 0.3 m out), so no terrain grading was needed beyond the
+  // `ground0` lookup `Tambourine`'s own constructor already does for itself. A further 4200 simulated
+  // frames (70 s) found wandering souls do pass as close as 0.23 m at the closest — this coast's own
+  // 189 NPCs leave far less open sand than the flatter towns did, same crowding the banjo picker's own
+  // log already flagged for his own spot — but `game.physics.blocked()` already keeps every wanderer's
+  // own path check from stepping inside the new circle, same protection the banjo picker, juggler and
+  // ball game nearby all already rely on. Shirt colour 0x9a4a6a checked against every shirt colour
+  // already drawn on this coast above first — no clash.
+  //
+  // Same two lessons every `Tambourine` addition before this one already paid for: `blinkT0`/`idleT0`/
+  // `sway0` frozen the exact `1e6`/`1e6`/`0` way the banjo picker just above already does, and no
+  // `cries` handed to `Tambourine` itself either — its own cry-reset draws a fresh `rnd.range(9, 16)`
+  // off the *shared* global sequence every time one fires. The toast instead runs off a local `U.push`
+  // timer keyed to this coast's own `r()`, with `t0` drawn from that same local `r()` too, so the whole
+  // addition draws nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this coast adds, right after the banjo picker above and right before
+  // `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran
+  // clean: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the tambourine reads clearly against
+  // open sand next to the banjo picker is unverified — the usual caveat. `Tambourine` has now reached
+  // five of seven worlds; Frosty Peak and Whisper Woods alone still have none.
+  { const tbx = 7.92, tbz = 16.49, tbry = atan2(12 - tbx, 7.5 - tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0x9a4a6a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const tambPlayer5 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(tambPlayer5.group);
+    game.npcs.push(new Tambourine(game, tambPlayer5, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines5 = ['Salt air doesn\'t touch these jingles one bit — tin outlasts gut string any day.', 'Mind your claws, puss — tin rim, not driftwood.', 'No stage out here either. Just this hoop and the tide keeping time together.'];
+    let tambCryT5 = r.range(9, 16);
+    U.push((dt) => { tambCryT5 -= dt; if (tambCryT5 <= 0) { tambCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines5) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
