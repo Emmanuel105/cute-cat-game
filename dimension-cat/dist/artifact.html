@@ -36876,6 +36876,44 @@ function buildVictorian(game, entry) {
     let banjoCryT4 = r.range(9, 16);
     U.push((dt) => { banjoCryT4 -= dt; if (banjoCryT4 <= 0) { banjoCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines4) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land and Robot City;
+  // this round gives Victorian the fourth, standing a short way off from the banjo picker above rather
+  // than inventing a new busker patch of her own. A headless probe (the same stub-three harness
+  // `test/run.mjs` itself uses: `game.travel(3, 'from-prev')`, 3600 simulated frames so every stroller,
+  // the bobby, the lamplighter and the picker above had all settled, then a ring search around the
+  // picker's own (-54, -28.1) from radius 6 to 16 m, rejecting anywhere `game.zones.blocked()` claims,
+  // scored against all 567 of this town's own physics boxes (knee-to-head band), 210 circles and 216
+  // NPC positions, then refined on a quarter-metre grid, re-checked over a further 4200 simulated
+  // frames for anyone wandering back into range) found (-56.41, -36.09) clearest: 8.08 m from the
+  // nearest box, 7.99 m from the nearest circle, never closer than 8.34 m to any wandering soul across
+  // the whole extra window, about 8.34 m from the picker himself — close enough to read as the same
+  // patch without the two standing on top of each other.
+  //
+  // Same two lessons every Victorian addition built this late already paid for: this town sits between
+  // two of Robot City's own visits in the test's own travel order, so `blinkT0`/`idleT0`/`sway0` are
+  // frozen (`1e6, 1e6, 0`) rather than drawn off the shared global `rnd()` sequence, and no `cries`
+  // handed to `Tambourine` itself either — its own cry-reset draws off that same shared sequence, so
+  // the toast instead runs off a local `U.push` timer keyed to this town's own `r()`, and `t0` is drawn
+  // from that same local `r()` too. Shirt colour 0x6a2a4a checked against every shirt colour already
+  // used anywhere in this file first — no clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+  // anywhere, Victorian's own friend total up by exactly one, every other world's own total unchanged.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // tambourine reads clearly against the green verge next to the banjo picker is unverified — the usual
+  // caveat. `Tambourine` has now reached four of seven worlds; Sunny Shore, Frosty Peak and Whisper
+  // Woods are still without one.
+  { const tbx = -56.41, tbz = -36.09, tbry = atan2(-54 - tbx, -28.1 - tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0x6a2a4a], pants: [0x3a3327, 0x2a2420] });
+    const tambPlayer4 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: tambWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(tambPlayer4.group);
+    game.npcs.push(new Tambourine(game, tambPlayer4, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines4 = ['Every parlour in town owns a piano. This verge gets the jingling kind of music instead.', 'Mind your claws, puss — jingles, not antimacassars.', "The vicar calls it low music too. I call it the only kind worth shaking twice."];
+    let tambCryT4 = r.range(9, 16);
+    U.push((dt) => { tambCryT4 -= dt; if (tambCryT4 <= 0) { tambCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines4) + '"', 2400); SFX.talk(); } } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

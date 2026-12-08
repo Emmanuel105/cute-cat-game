@@ -45040,3 +45040,40 @@ possible in this environment (no browser, no Playwright), so whether the tambour
 against the neon floor next to the banjo picker is unverified — the usual caveat. `Tambourine` has
 now reached three of seven worlds; Victorian, Sunny Shore, Frosty Peak and Whisper Woods are still
 without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1658 — Victorian gets a tambourine player too
+
+`Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land and Robot City;
+this round gives Victorian the fourth, standing a short way off from the town's existing banjo picker
+at (-54, -28.1) rather than inventing a new busker patch. **A woman now stands about 8.3 m off from
+him, giving her own jingle-rimmed tambourine a sharp shake every half-beat.** Saying hello to her makes
+her the usual kind of friend, Victorian's own friend total rising from 240 to 241. One of her lines:
+*"Every parlour in town owns a piano. This verge gets the jingling kind of music instead."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.travel(3, 'from-prev')`, 3600 simulated frames so every stroller, the bobby, the lamplighter and
+the banjo picker had all settled, then a ring search around the picker's own spot from radius 6 to
+16 m, rejecting anywhere `game.zones.blocked()` claims, scored against all 567 of this town's own
+physics boxes, 210 circles and 216 NPC positions, then refined on a quarter-metre grid) found
+(-56.41, -36.09) clearest: 8.08 m from the nearest box, 7.99 m from the nearest circle, 8.34 m from
+the nearest wandering soul and the same again from the picker himself. A further 70 s of simulated
+frames found nobody wandering any closer.
+
+Hit the exact bug round 1657's own log already warned about: the first draft computed the new
+figure's facing angle with `atan2(bjx - tbx, bjz - tbz)`, but `bjx`/`bjz` are `const`s block-scoped
+inside the banjo picker's own `{ }` a few statements above — not visible once that block closes, so
+the bundle threw `ReferenceError: bjx is not defined` at load time the first time the test ran. Fixed
+by writing the picker's coordinates as literals (-54, -28.1) in the new `atan2` call instead. Same two
+lessons every Victorian addition built this late already paid for: this town sits between two of
+Robot City's own visits in the test's own travel order, so `blinkT0`/`idleT0`/`sway0` are frozen
+(`1e6, 1e6, 0`) rather than drawn off the shared global `rnd()` sequence, and no `cries` handed to
+`Tambourine` itself either — the toast instead runs off a local `U.push` timer keyed to this town's
+own `r()`, with `t0` drawn from that same local `r()` too.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, Victorian's
+own friend total up by exactly one (240 to 241, confirmed against the pre-change build), every other
+world's own total unchanged, no FAIL anywhere. No visual check was possible in this environment (no
+browser, no Playwright), so whether the tambourine reads clearly against the green verge next to the
+banjo picker is unverified — the usual caveat. `Tambourine` has now reached four of seven worlds;
+Sunny Shore, Frosty Peak and Whisper Woods are still without one. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
