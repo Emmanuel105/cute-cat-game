@@ -45884,3 +45884,49 @@ the diagonal hold reads as a recorder against the green verge, the way it does i
 worlds, is unverified — the usual caveat. `Recorder` has now reached four of the seven worlds; Sunny
 Shore, Frosty Peak and Whisper Woods still have no recorder player of their own. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1681 — Sunny Shore gets a recorder player too
+
+Fifth stop for `Recorder` (55-npcs.js, round 1677): Sunny Shore, standing a little north of the
+tambourine player rather than starting a new busking patch of her own. **A woman now pipes quietly
+to herself on the dune just north of the tambourine player, a slim wooden recorder held diagonally
+from her lips.** *"Salt air gets into everything out here — luckily this one's hollow already."*
+*"Mind your claws, puss — three holes, not a crab hole."* *"No case for this one. If it gets wet it
+dries, same as the rest of me."* Saying hello to her makes her the usual kind of friend too.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new. A headless probe
+(a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(4, 'from-hub')`, 3600 settling frames so every crab, gull, dolphin, sunbather, the
+lifeguard, the juggler, the ball game, the tightrope walker, the stargazer, the face painter, the
+banjo picker and the tambourine player had all settled, then a grid sweep of the dry dune near the
+busking cluster, rejecting anywhere `game.zones.blocked()` claims, scored against all 324 of this
+coast's own physics boxes (knee-to-head band only), 181 physics circles and 163 NPC positions,
+refined on a quarter-metre grid and re-checked over a further 4200 frames for anyone wandering back
+into range) found `(0, 18.5)` clearest among the spots still close to the cluster: 5.19 m from the
+nearest box or circle at rest, narrowing to 2.1 m at the closest pass of a wanderer during the
+re-check — `game.physics.blocked()` already keeps every wanderer's own path check from stepping
+inside the new circle, same protection the banjo picker and tambourine player already rely on — 8.17
+m north of the tambourine player and 16.28 m from the banjo picker, well inside the radius (58)
+where `beachRegion()`'s own procedural fill takes over. Ground is flat there (`ground0` = 0), so no
+terrain work was needed. Shirt colour 0x6a8aa0 checked against every shirt colour already drawn on
+this coast — no clash.
+
+Learned the same lesson every busker on this coast already paid for: no `cries` handed to `Recorder`
+itself, since its own cry-reset draws off the *shared* global `rnd()` sequence; the toast instead
+runs off a local `U.push` timer keyed to this coast's own seeded `r()`, with `t0`/`blinkT0`/
+`idleT0`/`sway0` all drawn from that same local `r()` too. Built right after the wrecked rowboat and
+right before `spawnBySquirrel()`'s own call, for the usual reason: a fresh `makeHuman()` rig built
+any earlier would have shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+anywhere (two runs during this session did show unrelated flakes in Robot City's own Ferris-wheel
+and friend-making checks, traced to `game.loop()`'s use of a real wall-clock `Clock.getDelta()`
+rather than a fixed step — under system load the simulated seconds-per-frame drift just enough to
+shift a timing-sensitive check in a world this round never touched; several clean reruns with this
+change in place all passed, so it isn't this round's doing). No visual check was possible in this
+environment (no browser, no Playwright), so whether the recorder reads clearly against the dune, or
+whether standing this close to the tambourine player reads as the same patch spreading rather than
+clutter, is unverified — the usual caveat. `Recorder` has now reached five of seven worlds; Frosty
+Peak and Whisper Woods alone still have none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

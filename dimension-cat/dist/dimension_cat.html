@@ -43400,6 +43400,62 @@ function buildBeach(game, entry) {
     const wreckLines = ['🚣 "Whoever beached her never came back for the tide to take her out again."', '🐚 "That hole in the hull isn\'t going anywhere on its own."', '😼 "Puss, there\'s nothing left to catch in that net. Hasn\'t been in years."'];
     game.addInteractable({ obj: wreck, radius: 4.4, label: () => 'Look at the wrecked boat', onUse: () => { SFX.click(); game.toast(rnd.pick(wreckLines), 3000); } }); }
 
+  // `Recorder` (55-npcs.js, round 1677) has now reached the Neighborhood, Candy Land, Robot City and
+  // Victorian; this round gives Sunny Shore the fifth, standing north of the tambourine player rather
+  // than starting a new busking patch of her own. **A woman now pipes quietly to herself on the dune
+  // just north of the tambourine player, a slim wooden recorder held diagonally from her lips.**
+  // *"Salt air gets into everything out here — luckily this one's hollow already."* *"Mind your
+  // claws, puss — three holes, not a crab hole."* *"No case for this one. If it gets wet it dries,
+  // same as the rest of me."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller: `Recorder` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // dolphin, sunbather, the lifeguard, the juggler, the ball game, the tightrope walker, the
+  // stargazer, the face painter, the banjo picker and the tambourine player above had all settled,
+  // then a grid sweep of the dry dune near the busking cluster, rejecting anywhere
+  // `game.zones.blocked()` claims, scored against all 324 of this coast's own physics boxes
+  // (knee-to-head band only), 181 physics circles and 163 NPC positions, refined on a quarter-metre
+  // grid and re-checked over a further 4200 frames for anyone wandering back into range) found
+  // `(0, 18.5)` clearest among the spots still close to the cluster: 5.19 m from the nearest box or
+  // circle at rest, narrowing to 2.1 m at the closest pass of a wanderer during the 70 s re-check —
+  // `game.physics.blocked()` already keeps every wanderer's own path check from stepping inside the
+  // new 0.35 m circle, same protection the banjo picker and tambourine player nearby already rely on
+  // — 8.17 m north of the tambourine player and 16.28 m from the banjo picker, at radius 18.5 from
+  // the world's own origin, well inside the 58 m where `beachRegion()`'s own procedural fill takes
+  // over. Ground is flat there (`ground0` = 0), so no terrain work was needed. Shirt colour 0x6a8aa0
+  // checked against every shirt colour already drawn on this coast above first — no clash.
+  //
+  // Same two lessons every `Recorder` addition before this one already paid for: `blinkT0`/`idleT0`/
+  // `sway0` frozen the exact `1e6`/`1e6`/`0` way the banjo picker and tambourine player above already
+  // do, and no `cries` handed to `Recorder` itself — its own cry-reset draws a fresh `rnd.range(9,
+  // 16)` off the *shared* global sequence every time one fires. The toast instead runs off a local
+  // `U.push` timer keyed to this coast's own `r()`, with `t0` drawn from that same local `r()` too, so
+  // the whole addition draws nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this coast adds, right after the wrecked rowboat above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node
+  // dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the recorder reads clearly against the dune, or whether standing this close to the
+  // tambourine player actually reads as the same busking patch spreading north rather than clutter,
+  // is unverified — the usual caveat. `Recorder` has now reached five of seven worlds; Frosty Peak
+  // and Whisper Woods alone still have none.
+  { const rcx = 0, rcz = 18.5, rcry = atan2(7.92 - rcx, 16.49 - rcz);
+    const recWard = makeWardrobe(r, { shirts: [0x6a8aa0], pants: [0x3a3a3a, 0x2a2a2a] });
+    const recPlayer5 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: recWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(recPlayer5.group);
+    game.npcs.push(new Recorder(game, recPlayer5, { x: rcx, z: rcz, ry: rcry, t0: r() * 10 }));
+    const recLines5 = ['Salt air gets into everything out here — luckily this one\'s hollow already.', 'Mind your claws, puss — three holes, not a crab hole.', 'No case for this one. If it gets wet it dries, same as the rest of me.'];
+    let recCryT5 = r.range(9, 16);
+    U.push((dt) => { recCryT5 -= dt; if (recCryT5 <= 0) { recCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx, rcz, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines5) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
