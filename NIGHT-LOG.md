@@ -45590,3 +45590,34 @@ check was possible in this environment (no browser, no Playwright), so whether t
 reads as a hole rather than a dark smudge, and whether the torn sail still reads as a sail at all, is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1673 — Candy Land gets a second, dead taffy machine
+
+Whisper Woods got the mossy bike, Robot City the powered-down robot and Sunny Shore the wrecked
+rowboat; every working machine in Candy Land still has exactly one copy pulling, popping or churning
+somewhere, and nothing there had ever simply stopped. **A second taffy machine now sits dead and
+rusted on the open ground far past the castle, crank frozen mid-pull with a crust of long-hardened
+taffy still strung between its two hooks** — nobody around, nothing to greet, just a look prompt.
+*"Hasn't turned in years. Whatever's stuck between those hooks isn't taffy anymore — it's rock."*
+
+No new rig: `makeTaffyMachine()` (60-props.js) is the exact cabinet, posts and crank the working one
+by the market already uses. Its own `userData.update` is deleted so it bakes static, and the same
+crank-angle/strand math that update normally runs every frame is run once by hand instead, so the
+strand freezes stretched out mid-pull rather than hanging slack. The cabinet, steel and strand are
+retinted rust-brown and crusty tan; since `mat()` never caches, nothing here reaches back to discolour
+the working machine. A small flattened puddle of the same hardened colour sits at the base.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, a 2 m grid of
+the open ground rejecting `game.zones.blocked()` against all 1833 physics boxes and 183 circles, then
+refined) found (-75, -46) clearest — 10.4 m from the nearest obstacle, the opposite corner of the map
+from the working machine at (71, -31.5), with no NPC passing within 11.2 m of it over a further 70 s
+of simulated wandering. Ground there is flat (`flatPlane`, y=0).
+
+`node dimension-cat/test/run.mjs` ran clean twice over: exit 0, every check `ok`, 0 console warnings,
+no FAIL, Candy Land's own friend total unchanged (nobody to greet). One run in between did show a FAIL
+around the Robot City hop/friend checks, but a bare re-run with no code changes passed clean — that's
+the pre-existing real-timer flake these logs have already noted for the carriage crossing check, not
+anything this round touched. No visual check was possible in this environment (no browser, no
+Playwright), so whether the frozen strand reads as "stuck mid-pull" rather than just oddly posed is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

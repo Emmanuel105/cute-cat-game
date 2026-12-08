@@ -24216,6 +24216,64 @@ function buildCandyLand(game, entry) {
     let tambCryT2 = r.range(9, 16);
     U.push((dt) => { tambCryT2 -= dt; if (tambCryT2 <= 0) { tambCryT2 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines2) + '"', 2400); SFX.talk(); } } }); }
 
+  // Every working machine in this land has exactly one copy pulling, popping or churning somewhere —
+  // the taffy machine above included. Robot City got its own powered-down robot (round 1671), Whisper
+  // Woods its abandoned bike (round 1670) and Sunny Shore its wrecked rowboat (round 1672); nothing in
+  // Candy Land had ever simply stopped working. **A second taffy machine now sits dead and rusted on
+  // the open ground far past the castle, its crank frozen mid-pull with a crust of long-hardened taffy
+  // still strung between its two hooks** — nobody around, nothing to greet, just a look prompt.
+  // *"Hasn't turned in years. Whatever's stuck between those hooks isn't taffy anymore — it's rock."*
+  //
+  // No new rig: `makeTaffyMachine()` (60-props.js) is the exact cabinet, posts and crank the working
+  // one above already uses. Its own `userData.update` is deleted outright, same as the Sunny Shore
+  // wreck did to `makeBoat()`'s floating bob, so this copy bakes flat like any other static prop
+  // instead of being skipped as something that animates. Rather than leaving the crank in its default
+  // rest pose, the same `arm.rotation.y` / `strandG.lookAt` / `strand.scale.y` math the live machine's
+  // own `userData.update` runs every frame is run here exactly once, by hand, at a fixed angle, so the
+  // strand freezes stretched out mid-pull instead of hanging slack at the fold. Every material this
+  // rig touches is its own fresh instance (`mat()` never caches, confirmed by reading it), so retinting
+  // the cabinet, the steel and the strand here never reaches back to discolour the working machine
+  // above — the steel material and the hook material are each shared across several meshes of this one
+  // rig already (both crank posts and the motor housing share one; the fixed hook and the crank's own
+  // hook share the other), so tinting either once rusts every mesh that uses it. A small flattened
+  // puddle in the same hardened colour pools at the base, where some of it clearly dripped and set
+  // solid.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames,
+  // then a 2 m grid of the open ground (radius 10-88, short of the radius (92) where `candyRegion()`'s
+  // own procedural fill takes over) rejecting anywhere `game.zones.blocked()` claims, scored against
+  // all 1833 of this land's own physics boxes and 183 physics circles, refined on a half-metre grid)
+  // found (-75, -46) clearest: 10.4 m from the nearest box or circle, at radius 88.0 — the opposite
+  // corner of the map from the working taffy machine at (71, -31.5). A further 70 s of simulated
+  // wandering found no NPC passing closer than 11.2 m to it. Ground is flat here (`flatPlane`, no
+  // terrain function registered for this land), so `y = 0` needs no `ground0` lookup.
+  //
+  // Built dead last of everything this land adds, right after the tambourine player above, for the
+  // usual reason: nothing here draws from this land's own shared `r()` sequence, but every later
+  // addition in this file still expects whatever came before it left `r()` untouched, and this one
+  // keeps that promise.
+  { const dtx = -75, dtz = -46, dtry = atan2(-dtx, -dtz);
+    const derelict = makeTaffyMachine();
+    delete derelict.userData.update;
+    const hx0 = -0.26, hy = 0.98, hz0 = 0, cx2 = 0.26, cz2 = 0, rr = 0.16, a = 2.4;
+    const arm = derelict.children[6], strandG = derelict.children[7], strand = strandG.children[0];
+    arm.rotation.y = a;
+    const tx = cx2 + cos(a) * rr, tz = cz2 + sin(a) * rr;
+    strandG.position.set((tx + hx0) / 2, hy, (tz + hz0) / 2);
+    strandG.lookAt(hx0, hy, hz0);
+    strand.scale.y = max(Math.hypot(tx - hx0, tz - hz0), 0.05);
+    const rust = 0x8a5a3a, crust = 0x9c8468;
+    derelict.children[0].material.color.set(0x7a6f66); derelict.children[0].material.roughness = 0.95;   // cabinet
+    derelict.children[1].material.color.set(0x5a5a5a);   // deck
+    derelict.children[2].material.color.set(rust); derelict.children[2].material.roughness = 0.9;   // steel: both posts, the motor housing and the crank arm all share this one
+    derelict.children[3].material.color.set(0x6a4a36);   // the two hooks share this one
+    strand.material.color.set(crust); strand.material.roughness = 0.85;
+    mesh(G.sphere(0.12, 8, 6), mat(crust, { roughness: 0.85 }), { y: 0.03, z: 0.05, sy: 0.3, shadow: 'none', parent: derelict });   // a puddle of long-set taffy at the base
+    derelict.position.set(dtx, 0, dtz); derelict.rotation.y = dtry; W.add(derelict);
+    addRotBox(game, dtx, 0.5, dtz, 0.9, 1.05, 0.5, dtry, { cam: false });
+    const derelictLines = ['🍬 "Hasn\'t turned in years. Whatever\'s stuck between those hooks isn\'t taffy anymore — it\'s rock."', '🔧 "Crank\'s rusted clean solid. Somebody gave up trying to free it a long while back."', '😼 "Puss, that\'s not a scratching post. Though it might survive the attempt better than most."'];
+    game.addInteractable({ obj: derelict, radius: 3.6, label: () => 'Look at the broken taffy machine', onUse: () => { SFX.click(); game.toast(rnd.pick(derelictLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
