@@ -1505,6 +1505,39 @@ class Tambourine {
   }
 }
 
+// ---------------------------------------------------------------- recorder: a slim wooden pipe held diagonally from the lips with both hands, three dark finger-holes down its face, the whole pipe tipping a touch with every breath
+class Recorder {
+  constructor(game, rig, { x, z, ry = 0, color = 0x8a5a32, t0 = null, cries = null, cryIcon = '🎵', cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const woodM = mat(color, { roughness: 0.65 }), capM = mat(0xe8dcc0, { roughness: 0.6 }), holeM = mat(0x1a1410, { roughness: 0.9 });
+    this.pipe = group(0, 0.72, 0.1, rig.spine);
+    this.pipe.rotation.x = -1.0; this.pipe.rotation.z = 0.32;                                               // tips down and out from the lips, the usual recorder angle
+    mesh(G.cyl(0.021, 0.021, 0.42, 10), woodM, { y: -0.21, parent: this.pipe });                            // the body
+    mesh(G.cyl(0.026, 0.021, 0.05, 10), capM, { y: -0.015, parent: this.pipe });                            // the beak, up at the lips
+    mesh(G.cyl(0.024, 0.024, 0.03, 10), woodM, { y: -0.41, parent: this.pipe });                            // the flared foot joint
+    for (let i = 0; i < 3; i++) noInk(mesh(G.cyl(0.006, 0.006, 0.01, 6), holeM, { y: -0.14 - i * 0.07, z: 0.02, rx: PI / 2, parent: this.pipe }));   // three finger-holes down the front
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, breath = sin(this.t * 2.4) * 0.05;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -2.0, 9, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.2, 9, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.15, 9, dt);     // upper hand, near the beak
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.3, 9, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.6, 9, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.35, 9, dt);    // lower hand, further down the pipe
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.12, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt);
+    }
+    this.pipe.rotation.x = -1.0 + breath;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {

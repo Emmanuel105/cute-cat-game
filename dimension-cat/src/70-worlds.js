@@ -7353,6 +7353,47 @@ function buildNeighborhood(game, entry) {
     const wreckLines = ['🚗 "Whoever owned this one walked away from it a long time ago."', '🌿 "Another season and the weeds will have the whole thing, same as that bike out past the oak."', '😼 "Puss, that cinder block is not a scratching post. It is also not going anywhere."'];
     game.addInteractable({ obj: wreck.group, radius: 3.0, label: () => 'Look at the abandoned car', onUse: () => { SFX.click(); game.toast(rnd.pick(wreckLines), 3000); } }); }
 
+  // A seventh street musician, after the fiddler, the organ-grinder, the harmonica busker, the
+  // squeezebox player, the banjo picker and the tambourine player above: `Recorder` (55-npcs.js), a
+  // brand new class — a check through every existing controller in that file, plus every "X gets its
+  // own Y" round title in this log's own history, turned up no recorder, flute, fife, pennywhistle or
+  // pipe of any kind anywhere in the game. **A man now stands out past the far side of the street, a
+  // slim wooden recorder held diagonally from his lips with both hands, piping away to himself** — the
+  // pipe tips a touch with every breath, one hand up near the beak and the other lower down the three
+  // dark finger-holes. Saying hello makes him the usual kind of friend too, the Neighborhood's own
+  // friend total rising from 188 to 189.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `elements.get('enter').listeners.click[0]()` then 3600 settling frames so every neighbour, cyclist,
+  // the tightrope kid, the banjo picker, the face painter and the tambourine player above had all
+  // settled, then a further 4200 frames (70 s) sampling every neighbour's own position every 5th
+  // frame) swept a 2 m grid of the whole street, rejecting anywhere `game.zones.blocked()` claims or
+  // outside `P.setLimit(95)`'s own walk limit minus an 8 m safety margin, against all 324 of this
+  // street's own physics boxes (restricted to the 0.4-1.6 m waist band) and 180 circles, then refined
+  // on a half-metre grid. `(86.5, -7.5)` came back clearest: 11.6 m from the nearest box, 14.7 m from
+  // the nearest circle, 15.2 m from the nearest wandering neighbour throughout, at radius 86.8 — a
+  // bare stretch of the far east side of the street, well clear of the Ferris wheel at (59, -78) and
+  // the two cars above.
+  //
+  // This is the first world the test suite builds, so — the same lesson the banjo picker, the face
+  // painter and the tambourine player above all already paid for — `Recorder` gets an explicit `t0`
+  // and drops `cries` entirely, and `makeHuman()` freezes `blinkT0`/`idleT0`/`sway0` the usual way,
+  // rather than drawing from the shared global `rnd()` sequence some other world's own frame-exact
+  // timing check could land inside of. `randomPerson()`/`makeWardrobe()` still draw off this street's
+  // own shared `r()` as normal; shirt colour 0x7a3a6a, checked against every `shirt:`/`shirts: [0x`
+  // literal already placed on this street above (the first colour tried, 0x5a3a6a, turned out to
+  // already belong to the lake-skipping-stone watcher a few thousand lines up — the `no two
+  // neighbours wear the same shirt` check caught it immediately), belongs to nobody else here.
+  //
+  // Built dead last of everything this street adds, right before `makeDayNight()`, for the usual
+  // reason: a fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const rcx = 86.5, rcz = -7.5, rcry = atan2(-rcx, -rcz);
+    const recWard = makeWardrobe(r, { shirts: [0x7a3a6a], pants: [0x2a2420, 0x3a3a3a] });
+    const recPlayer = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: recWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(recPlayer.group);
+    game.npcs.push(new Recorder(game, recPlayer, { x: rcx, z: rcz, ry: rcry, t0: 3.1 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

@@ -45723,3 +45723,52 @@ No visual check was possible in this environment (no browser, no Playwright), so
 and the fallen tire actually read as "abandoned" rather than just oddly posed is unverified — the
 usual caveat every round like this carries. This closes out the "abandoned twin" set across all
 seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1677 — a seventh street musician debuts: the recorder player
+
+With `Tambourine` now standing in all seven worlds (round 1661) and every other "X gets its own Y"
+sweep across the game's seven worlds finished too, a fresh search through `55-npcs.js` for every
+instrument a street musician could play here — recorder, flute, fife, pennywhistle, pipe, bagpipe,
+handbell, kazoo — turned up none of them, only the six already standing in the Neighborhood: a
+fiddler, an organ-grinder, a harmonica busker, a squeezebox player, a banjo picker and the
+tambourine player from round 1655. **A man now stands out past the far side of the street, a slim
+wooden recorder held diagonally from his lips with both hands, piping quietly away to himself** —
+the pipe tips a touch with every breath, one hand up near the beak and the other lower down past
+three dark finger-holes. Saying hello to him makes him the usual kind of friend too, the
+Neighborhood's own friend total rising from 188 to 189.
+
+Brand new `Recorder` class (`55-npcs.js`), built the same shape every musician controller here uses:
+a small prop (wooden body, a lighter beak cap, a flared foot joint, three finger-holes) parented to
+`rig.spine` near the mouth rather than to either hand, an asymmetric arm pose (one shoulder/elbow
+raised high and close for the hand near the beak, the other lower and further out for the hand down
+the pipe) in place of the symmetric hold every two-handed instrument before it used, a physics
+circle of its own, and `greetable()`.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: the
+start-screen click, then 3600 settling frames so every neighbour, cyclist, the tightrope kid, the
+banjo picker, the face painter and the tambourine player had all settled, then a further 4200 frames
+(70 s) sampling every neighbour's own position every 5th frame) swept a 2 m grid of the whole
+street, rejecting anywhere `game.zones.blocked()` claims or outside `P.setLimit(95)`'s own walk
+limit minus an 8 m safety margin, against all 324 of this street's own physics boxes (restricted to
+the 0.4-1.6 m waist band) and 180 circles, then refined on a half-metre grid. `(86.5, -7.5)` came
+back clearest: 11.6 m from the nearest box, 14.7 m from the nearest circle, 15.2 m from the nearest
+wandering neighbour throughout, at radius 86.8 — a bare stretch of the far east side of the street,
+well clear of the Ferris wheel at (59, -78) and both cars.
+
+Learned the same lesson the banjo picker, the face painter and the tambourine player all paid for
+already: this is the first world the test suite builds, so `Recorder` gets an explicit `t0` and
+drops `cries` entirely, and `makeHuman()` freezes `blinkT0`/`idleT0`/`sway0`, rather than drawing
+from the shared global `rnd()` sequence some other world's own frame-exact timing check could land
+inside of. The first shirt colour tried (0x5a3a6a) turned out to already belong to the
+lake-skipping-stone watcher a few thousand lines up — the `no two neighbours wear the same shirt`
+check caught it immediately — swapped for 0x7a3a6a, confirmed against every `shirt:`/`shirts: [0x`
+literal already on this street.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+FAIL anywhere, the Neighborhood's own friend total up by exactly one (188 to 189), every other
+world's own total unchanged. No visual check was possible in this environment (no browser, no
+Playwright), so whether the diagonal hold and the breathing tilt actually read as someone playing a
+recorder, rather than just holding a stick oddly, is unverified — the usual caveat every round like
+this carries. `Recorder` has reached only the Neighborhood so far; the other six worlds still have
+no recorder player of their own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
