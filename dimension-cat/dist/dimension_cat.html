@@ -54941,6 +54941,57 @@ function buildForest(game, entry) {
     const wheelLines = ['🎡 "Vines have had a go at the legs twice now. The wheel always wins."', '🎡 "Eight seats, and the owls have claimed every one by midnight."', '🦋 "Nobody remembers who built it. The moss remembers better than we do."'];
     game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
 
+  // Every hand-placed fixture in this wood either moves on its own (the carousel, the Ferris wheel,
+  // the tug-of-war's vine) or waits to be greeted; nothing has ever simply been left behind and
+  // forgotten. **An old bike stands propped on its kickstand in a quiet clearing far past the glade,
+  // a vine threaded straight through its front wheel and a cushion of moss claiming the saddle** —
+  // rusted frame, nobody near it, no name and nothing to greet. Purely decorative, same as the wheel
+  // and the carousel: just a look prompt — *"Whoever left it clearly isn't coming back for it."*
+  //
+  // No new rig: `makeBike()` (60-props.js) is the exact geometry the Neighborhood's two bikes and its
+  // cyclist already use, just left standing still on the same kickstand strut that Neighborhood round
+  // added, with a weathered rust-brown frame rather than that one's bright paint. The vine and its
+  // leaves reuse the tug-of-war vine's own materials a little further up this file (`vineM`/`leafM`)
+  // unchanged; the moss on the saddle is one flattened sphere in the same green. No new controller,
+  // and nothing here draws from this wood's own shared `r()` sequence, so it carries none of the
+  // ordering concern the banjo picker and tambourine player above it do.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` called directly rather than `game.travel()` for the same reason every
+  // forest probe since round 1647 has — `travel()` only calls `load()` inside a 520 ms `setTimeout`,
+  // and a probe that doesn't wait it out finds `game.physics.terrain` still `null` — then 3600
+  // simulated frames so every deer, fox, hare, owl, duck, busker and vendor had settled) swept a 2 m
+  // grid of the forest floor (radius 15-188, clear everywhere of `game.zones.blocked()` and at least
+  // 2.8 m of any physics box in the knee-to-head band), kept the clearest candidates, then ran a
+  // further 4200 frames (70 s) tracking the worst distance any wanderer came to each of them. `(80,
+  // -36)` held up best: never closer than roughly 28 m to a wandering soul across either settling
+  // window, at radius 87.7 from the wood's own origin — out past where `forestRegion()`'s own
+  // procedural fill takes over (radius 58), but its clusters only ever toggle visibility at a
+  // distance, never remove or add a physics box after their one-time build, so the clearing this
+  // round found stays clear regardless of where the cat wanders later. Ground rolls very gently there
+  // (`ground0` runs 1.02-1.13 across the surrounding 2 m square), so the bike sits at
+  // `game.physics.ground0()`'s own reading rather than a bare `y = 0`, the same way the Ferris wheel
+  // above handles its own uneven ground.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // FAIL anywhere, Whisper Woods' own friend total unchanged (this addition has nobody to greet). No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the vine
+  // actually reads as threaded through the spokes rather than floating beside them is unverified —
+  // the usual caveat every round like this carries.
+  { const bx = 80, bz = -36, by0 = game.physics.ground0(bx, bz), bry = 2.1;
+    const bike = makeBike(0x7a3828);
+    bike.group.position.set(bx, by0, bz); bike.group.rotation.y = bry; W.add(bike.group);
+    const standM = mat(0x2a2a2a, { metalness: 0.4, roughness: 0.55 });
+    noInk(mesh(G.cyl(0.012, 0.012, 0.36, 6), standM, { x: 0.1, y: 0.17, z: -0.12, rx: 0.2, rz: -1.35, shadow: 'none', parent: bike.group }));   // kickstand, angled down to the ground
+    const vineM = mat(0x4a6a2e, { roughness: 0.95 }), leafM = mat(0x5a8a3a, { roughness: 0.9 }), mossM = mat(0x5f9a3a, { roughness: 1 });
+    const tube = (x1, y1, z1, x2, y2, z2, r = 0.032) => { const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), t = group((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, bike.group); t.lookAt(x2, y2, z2); noInk(mesh(G.cyl(r, r, L, 8), vineM, { rx: PI / 2, shadow: 'none', parent: t })); return t; };
+    tube(0.03, 0.34, 0.56, -0.02, 0.98, 0.32);   // vine threaded through the front wheel, draped up toward the handlebar
+    for (const [lx, ly, lz] of [[0.05, 0.5, 0.52], [-0.04, 0.72, 0.44], [0.04, 0.9, 0.36]]) mesh(G.sphere(0.055, 6, 5), leafM, { x: lx, y: ly, z: lz, rz: 0.4, shadow: 'none', parent: bike.group });
+    mesh(G.sphere(0.13, 10, 7), mossM, { y: 1.0, z: -0.2, sy: 0.45, shadow: 'none', parent: bike.group });   // moss claiming the saddle
+    addRotBox(game, bx, by0 + 0.55, bz, 0.5, 1.1, 1.3, bry, { cam: false });
+    const bikeLines = ['🚲 "Whoever left it clearly isn\'t coming back for it."', '🌿 "Another season and the vine will have the whole thing."', '😼 "Puss, those spokes are not a scratching post — not that this one would notice."'];
+    game.addInteractable({ obj: bike.group, radius: 2.4, label: () => 'Look at the old bike', onUse: () => { SFX.click(); game.toast(rnd.pick(bikeLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

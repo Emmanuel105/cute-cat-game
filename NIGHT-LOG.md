@@ -45493,3 +45493,35 @@ gondolas actually read as hanging level, and whether a county-fair wheel this fa
 still reads as belonging to it, is unverified — the usual caveat every round like this carries.
 `makeFerrisWheel()` has now reached all seven worlds in the game. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1670 — an abandoned bike in Whisper Woods
+
+Every ride and ferris wheel in this game either turns on its own or waits for a hello; nothing has
+ever just been left behind and forgotten. **An old bike now stands propped on its kickstand in a
+quiet clearing far past the glade, a vine threaded straight through its front wheel and a cushion of
+moss claiming the saddle** — rust-brown frame, nobody nearby, nothing to greet. Purely decorative,
+same as the carousel and Ferris wheel already in this wood: just a look prompt — *"Whoever left it
+clearly isn't coming back for it."*
+
+No new rig: `makeBike()` (60-props.js) is the exact geometry the Neighborhood's two bikes and its
+cyclist already use, just left standing still on the same kickstand strut the Neighborhood's own
+parked bike uses, recoloured rust-brown. The vine and its three leaves reuse the tug-of-war vine's
+own materials from earlier in this same file, unchanged; the moss on the saddle is one flattened
+sphere in the same green. No new controller, no NPC, nothing drawn from this wood's own seeded `r()`.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly — `travel()` only calls
+`load()` inside a 520 ms `setTimeout`, so a probe that doesn't wait it out finds the terrain still
+`null` — then 3600 settling frames) swept a 2 m grid of the whole forest floor, rejecting anywhere
+`game.zones.blocked()` claims or within 2.8 m of a physics box, then tracked the worst approach of
+every wanderer over two independent 70 s windows. `(80, -36)` held up best: never closer than ~28 m
+to a wandering soul throughout, at radius 87.7 — past the radius (58) where `forestRegion()`'s own
+procedural fill takes over, but that fill only ever toggles chunk *visibility* at a distance and
+never adds or removes a physics box after its one-time build, so the clearing stays clear regardless
+of where the cat wanders later. Ground rolls gently there (`ground0` runs 1.02-1.13 across the
+surrounding square), so the bike sits at that reading rather than a bare `y = 0`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Whisper Woods' own friend total unchanged at 228 (nobody to greet). No visual check was
+possible in this environment (no browser, no Playwright), so whether the vine actually reads as
+threaded through the spokes rather than floating beside them is unverified — the usual caveat every
+round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
