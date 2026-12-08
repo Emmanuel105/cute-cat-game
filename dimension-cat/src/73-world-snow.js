@@ -5676,6 +5676,54 @@ function buildSnowVillage(game, entry) {
     let banjoCryT6 = r.range(9, 16);
     U.push((dt) => { banjoCryT6 -= dt; if (banjoCryT6 <= 0) { banjoCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bjx, bjz, c.x, c.z) < 400) { game.toast('🪕 "' + r.pick(banjoLines6) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land, Robot City,
+  // Victorian and Sunny Shore; this round gives Frosty Peak the sixth, standing a short way off from
+  // the banjo picker above rather than inventing a new busker patch of her own. A headless probe (a
+  // scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')`, 3600 simulated frames so every penguin, hare, husky, skater, the
+  // card players, the stargazer, the face painter and the picker above had all settled, then a ring
+  // search around the picker's own (6, 38) from radius 5 to 16 m, rejecting anywhere
+  // `game.zones.blocked()` claims, scored against all 801 of this mountain's own physics boxes
+  // (knee-to-head band), 195 physics circles and 183 NPC positions, then refined on a quarter-metre
+  // grid) found (3.5, 32.80) clearest: 5.42 m from the nearest box, circle or NPC, 5.77 m from the
+  // picker himself, at radius 32.99 from the mountain's own origin, well inside the 58 m where
+  // `snowRegion()`'s own procedural fill takes over. Ground rolls gently there (`ground0` ranges about
+  // 0.42 to 0.50 across the metre in every direction sampled, well inside what `Tambourine`'s own
+  // ground lookup already handles). A further 4200 simulated frames (70 s) found nobody wandering any
+  // closer than that same 5.77 m — the picker himself, who doesn't move, stayed the nearest neighbour
+  // throughout. Shirt colour 0x8a6a2a checked against every shirt colour already drawn on this
+  // mountain above first — no clash.
+  //
+  // Hit the exact bug the Victorian and Sunny Shore rounds' own logs already warned about: the first
+  // draft computed the new figure's facing angle with `atan2(bjx - tbx, bjz - tbz)`, but `bjx`/`bjz`
+  // are `const`s block-scoped inside the banjo picker's own `{ }` a few statements above — not visible
+  // once that block closes, so the bundle threw `ReferenceError: bjx is not defined` at load time the
+  // first time the test ran. Fixed by writing the picker's coordinates as literals (6, 38) in the new
+  // `atan2` call instead. Same two lessons every `Tambourine` addition before this one already paid
+  // for: `blinkT0`/`idleT0`/`sway0` frozen the exact `1e6`/`1e6`/`0` way the banjo picker himself
+  // already does, and no `cries` handed to `Tambourine` itself either — its own cry-reset draws off
+  // the *shared* global `rnd()` sequence, so the toast instead runs off a local `U.push` timer keyed to
+  // this mountain's own `r()`, with `t0` drawn from that same local `r()` too.
+  //
+  // Built dead last of everything this mountain adds, right after the banjo picker above and right
+  // before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node dimension-cat/test/
+  // run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the tambourine reads
+  // clearly against open snow next to the banjo picker is unverified — the usual caveat.
+  // `Tambourine` has now reached six of seven worlds; only Whisper Woods still has none.
+  { const tbx = 3.5, tbz = 32.80, tbry = atan2(6 - tbx, 38 - tbz);
+    const tambWard = makeWardrobe(r, { shirts: [0x8a6a2a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const tambPlayer6 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: tambWard }),
+      hat: 'beanie', hatColor: 0x8a6a2a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(tambPlayer6.group);
+    game.npcs.push(new Tambourine(game, tambPlayer6, { x: tbx, z: tbz, ry: tbry, t0: r() * 10 }));
+    const tambLines6 = ['Cold makes the tin ring sharper, if anything.', 'Mind your claws, puss — tin rim, not driftwood.', "No stage out here either. Just this hoop and the wind keeping time with me."];
+    let tambCryT6 = r.range(9, 16);
+    U.push((dt) => { tambCryT6 -= dt; if (tambCryT6 <= 0) { tambCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines6) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

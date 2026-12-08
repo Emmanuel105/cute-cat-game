@@ -45121,3 +45121,46 @@ No visual check was possible in this environment (no browser, no Playwright), so
 tambourine reads clearly against open sand next to the banjo picker is unverified — the usual
 caveat. `Tambourine` has now reached five of seven worlds; Frosty Peak and Whisper Woods alone still
 have none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1660 — Frosty Peak gets a tambourine player too
+
+`Tambourine` (55-npcs.js, round 1655) has now reached the Neighborhood, Candy Land, Robot City,
+Victorian and Sunny Shore; this round gives Frosty Peak the sixth, standing a short way off from the
+mountain's own banjo picker at (6, 38) rather than inventing a new busker patch of her own. **A woman
+in a beanie and coat now stands about 5.77 m off from him on the open snowfield, giving her own
+jingle-rimmed tambourine a sharp shake every half-beat, breath showing in the cold same as he does.**
+Saying hello to her makes her the usual kind of friend, Frosty Peak's own friend total rising from
+202 to 203 (confirmed with a `git stash` before/after comparison). One of her lines: *"Cold makes the
+tin ring sharper, if anything."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 simulated frames so every penguin, hare,
+husky, skater, the card players, the stargazer, the face painter and the banjo picker had all
+settled, then a ring search around the picker's own spot from radius 5 to 16 m, rejecting anywhere
+`game.zones.blocked()` claims, scored against all 801 of this mountain's own physics boxes
+(knee-to-head band), 195 physics circles and 183 NPC positions, then refined on a quarter-metre grid)
+found (3.5, 32.80) clearest: 5.42 m from the nearest box, circle or NPC, 5.77 m from the picker
+himself, at radius 32.99 from the world's own origin, well inside the 58 m where `snowRegion()`'s own
+procedural fill takes over. Ground rolls gently there (`ground0` ranges about 0.42 to 0.50 across the
+metre in every direction sampled). A further 4200 simulated frames (70 s) found nobody wandering any
+closer than that same 5.77 m — the picker himself, who doesn't move, stayed the nearest neighbour
+throughout, unlike the crowded coast two rounds back.
+
+Hit the exact bug round 1658's and 1659's own logs already warned about: the first draft computed
+the new figure's facing angle with `atan2(bjx - tbx, bjz - tbz)`, but `bjx`/`bjz` are `const`s
+block-scoped inside the banjo picker's own `{ }` a few statements above — not visible once that block
+closes, so the bundle threw `ReferenceError: bjx is not defined` at load time the first time the test
+ran. Fixed by writing the picker's coordinates as literals (6, 38) in the new `atan2` call instead.
+Same two lessons every `Tambourine` addition before this one already paid for: `blinkT0`/`idleT0`/
+`sway0` frozen the exact `1e6`/`1e6`/`0` way the banjo picker himself already does, and no `cries`
+handed to `Tambourine` itself either — its own cry-reset draws off the *shared* global `rnd()`
+sequence, so the toast instead runs off a local `U.push` timer keyed to this mountain's own `r()`,
+with `t0` drawn from that same local `r()` too. Shirt colour 0x8a6a2a checked against every shirt
+colour already drawn on this mountain first — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Frosty Peak's own friend total up by exactly one, every other world's own total unchanged.
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+tambourine reads clearly against open snow next to the banjo picker is unverified — the usual
+caveat. `Tambourine` has now reached six of seven worlds; only Whisper Woods still has none. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
