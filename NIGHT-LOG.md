@@ -45461,3 +45461,35 @@ check was possible in this environment (no browser, no Playwright), so whether t
 read as hanging level, and whether the timber-and-moss trim reads well against dappled forest floor,
 is unverified — the usual caveat. `makeFerrisWheel()` has now reached six of the seven worlds; only
 the Neighborhood has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1669 — the Neighborhood's Ferris wheel, the last of the seven
+
+Sunny Shore, Candy Land, Robot City, Victorian, Frosty Peak and Whisper Woods all have a Ferris
+wheel of their own by now; the Neighborhood — the very world that started the run back in round
+1663 — was the one left without one. **A Ferris wheel now turns in an empty field well past the far
+end of the side road, its eight bright gondolas swinging gently level as the wheel carries them
+round** — painted in white steel with a faded red trim, a small-town county-fair look rather than
+any other world's own steel, iron or timber. Purely decorative, same as the other six: nothing to
+greet, nothing to ride, just a look prompt — *"Nobody in town remembers who put it there, or why
+it's so far from everything else."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as all six earlier wheels built it, with only `o.trim` overridden for this street's
+own red-and-white palette. A headless probe (`game.start('new')`, 3600 simulated frames so every
+neighbour, cyclist, dog walker and the tambourine player had all settled, then a 2 m grid of the
+whole street out to `P.setLimit(95)`'s own walk limit, rejecting anywhere `game.zones.blocked()`
+claims or any of the street's 351 physics boxes came within 4.5 m, then two further independent 70 s
+windows tracking every neighbour's worst approach to what survived) found the street runs out well
+short of the limit everywhere interesting — the side road east only reaches z=±65, every house lot
+sits inside |x|≤85 — and settled on (59, -78), the clearest of the open corners beyond it: 18.6 m
+from the nearest box over the whole run, with no neighbour ever sampled within 18 m of it in either
+window, clear of the lake, the jetty and the gondola stop in the opposite south-west corner. Ground
+there is flat (`ground0` returns 0 everywhere on this street), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, the Neighborhood's own friend total unchanged at 188 (this addition has nobody to greet).
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+gondolas actually read as hanging level, and whether a county-fair wheel this far from the street
+still reads as belonging to it, is unverified — the usual caveat every round like this carries.
+`makeFerrisWheel()` has now reached all seven worlds in the game. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
