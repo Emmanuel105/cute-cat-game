@@ -45394,3 +45394,40 @@ the gondolas actually read as hanging level, and whether the brass trim reads we
 town's own gaslit palette, is unverified — the usual caveat every round like this carries. Three
 worlds still have no Ferris wheel of their own: Frosty Peak, Whisper Woods and the Neighborhood.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1667 — Frosty Peak's Ferris wheel, the fifth in the game
+
+Sunny Shore, Candy Land, Robot City and Victorian all have a Ferris wheel of their own by now;
+Frosty Peak didn't. **A Ferris wheel now turns on the open snowfield south-west of the square, its
+eight bright gondolas swinging gently level as the wheel carries them round** — built in frost-blue
+steel with a pale-ice trim this time, to match the mountain's own palette rather than the shore's
+white-and-red, the city's gunmetal-and-cyan or the Victorian town's iron-and-brass, though the
+gondolas themselves keep the same eight candy-bright hues as the other four. Purely decorative, same
+as theirs: nothing to greet, nothing to ride, just a look prompt — *"Dad says it turned before the
+lift was even built. Nobody remembers who wound it."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as all four earlier wheels built it, with `o.frame`/`o.trim` overridden for this
+mountain's own colours. `group` (the static towers) is placed once, `pivot` spins about local Z on
+the world clock, and each of the eight `gondolas` is counter-rotated by the same angle every frame so
+it hangs level through the turn instead of tumbling with the rim — nothing here draws from this
+mountain's own shared `r()` sequence, so it was placed dead last, right before `snowRegion()`'s own
+procedural fill, with no ordering concern.
+
+A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 simulated frames so every
+wanderer, sitter, skier and tag pair on this mountain had settled, then a further 4200 frames
+sampling every NPC's own position every 5th frame) swept the radius 20-54 band — clear of the
+village's own keep-out circle (radius 26) and short of the radius (58) where `snowRegion()`'s own
+fill takes over — against those samples and all 351 of the mountain's own physics boxes, rejecting
+anywhere `game.zones.blocked()` claims: (-20, -17) came back clearest — 8.82 m from the nearest box,
+7.5 m from the nearest wandering soul, at radius 26.25 from the world's own origin, just outside the
+village circle south-west of the square. Ground there is dead flat across a 4 m square centred on it
+(`ground0` returns 0 throughout), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Frosty Peak's own friend total unchanged at 203 (this addition has nobody to greet). No
+visual check was possible in this environment (no browser, no Playwright), so whether the gondolas
+actually read as hanging level, and whether the frost-blue-and-ice palette reads well against the
+snow, is unverified — the usual caveat every round like this carries. Two worlds still have no Ferris
+wheel of their own: Whisper Woods and the Neighborhood. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

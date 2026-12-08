@@ -1853,6 +1853,40 @@ function buildSnowVillage(game, entry) {
       hat: 'beanie', hatColor: 0x2a4a7a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, glasses: false });
     game.npcs.push(new RockingHorseKid(game, peakToddler, horse, { x: rhx, z: rhz, ry: rhry,
       cries: ['Giddyup!', "Mind the ice, puss — Clunker's rockers don't grip it near as well as yours do.", 'Papa carried him all the way up here just for this.'] })); }
+  // Sunny Shore, Candy Land, Robot City and Victorian all have a Ferris wheel of their own by now;
+  // Frosty Peak didn't. **A Ferris wheel now turns on the open snowfield south-west of the square,
+  // its eight bright gondolas swinging gently level as the wheel carries them round** — built in
+  // frost-blue steel with a pale-ice trim to match this mountain's own palette, rather than the
+  // shore's white-and-red, the city's gunmetal-and-cyan or the Victorian town's iron-and-brass,
+  // though the gondolas themselves keep the same eight candy-bright hues as the other four. Purely
+  // decorative, same as theirs: nothing to greet, nothing to ride, just a look prompt — *"Dad says
+  // it turned before the lift was even built. Nobody remembers who wound it."*
+  //
+  // `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is reused exactly as all
+  // four earlier wheels built it, just with `o.frame`/`o.trim` overridden: `group` (the static
+  // towers) is positioned and added once, `pivot` spins about local Z on the world clock, and each of
+  // the eight `gondolas` is counter-rotated by the same angle every frame so it hangs level through
+  // the turn instead of tumbling with the rim. Nothing here draws from this mountain's own shared
+  // `r()` sequence, so — unlike the toddler above — it carries none of that ordering concern; it is
+  // placed here only because this is where the open ground was found.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')`, then 3600 simulated frames so
+  // every wanderer, sitter, skier and tag pair on this mountain had settled, then a further 4200
+  // frames sampling every NPC's own position every 5th frame) swept the radius 20-54 band — clear of
+  // the village's own keep-out circle (radius 26) and short of the radius (58) where `snowRegion()`'s
+  // own procedural fill takes over — against those samples and all 351 of this mountain's own physics
+  // boxes, rejecting anywhere `game.zones.blocked()` claims: (-20, -17) came back clearest — 8.82 m
+  // from the nearest box and 7.5 m from the nearest wandering soul over the whole run, at radius 26.25
+  // from the world's own origin, just outside the village circle south-west of the square. Ground
+  // there is flat (`ground0` returns 0 across a 4 m square centred on it), so no terrain work was
+  // needed.
+  { const fx = -20, fz = -17;
+    const wheel = makeFerrisWheel({ frame: 0x3a5f7a, trim: 0xbdeeff });
+    wheel.group.position.set(fx, 0, fz); W.add(wheel.group);
+    U.push((dt, t) => { const a = t * 0.3; wheel.pivot.rotation.z = a; for (const cab of wheel.gondolas) cab.rotation.z = -a; });
+    P.addBox(fx, 0.6, fz, 3.4, 1.2, 2.4);
+    const wheelLines = ['🎡 "Spins steady even with ice on every spoke — nobody up here has worked out how."', '🎡 "Eight frosted seats, and not one yeti\'s worked out how to fit through the gate."', '🧒 "Dad says it turned before the lift was even built. Nobody remembers who wound it."'];
+    game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
   makeHorizon(game, r, { clear: PEAK_LIMIT + 8, hills: true, hill: 0xe8eef6, rock: 0x6a7a94, rock2: 0x7e8ea6, snow: 0xf6fbff, snowLine: 26, peaks: 32, peakH: [46, 110], woodCount: 300, woodHue: [0.32, 0.42], woodLight: [0.12, 0.2], trunk: 0x4a3a2a });
   // gondola home (bottom station of the village)
