@@ -45772,3 +45772,41 @@ recorder, rather than just holding a stick oddly, is unverified — the usual ca
 this carries. `Recorder` has reached only the Neighborhood so far; the other six worlds still have
 no recorder player of their own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1678 — Candy Land gets a recorder player too
+
+`Recorder` (55-npcs.js, round 1677) is a reusable class, not a Neighborhood-only fixture, same as
+`Banjo` and `Tambourine` before it, so this round plants one in Candy Land, becoming the sweet
+land's own seventh busker alongside the fiddler, organ-grinder, harmonica busker, squeezebox player,
+banjo picker and tambourine player. **A man now stands well off from the banjo picker and the
+tambourine player, a slim wooden recorder held diagonally from his lips, piping quietly to
+himself.** *"A recorder's a quiet thing to play over fudge and fondant, but someone has to."*
+*"Mind your claws, puss — three holes, not six."* *"Sugar dust gets into the finger-holes same as
+it gets into everything else here."* Saying hello to him makes him the usual kind of friend too,
+Candy Land's own friend total rising from 192 to 193.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new. A headless probe
+(`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the banjo picker, the
+tambourine player and the rest had all settled, then a 2 m grid of the open sweet-grass from radius
+30 to 80, rejecting anywhere `game.zones.blocked()` claims, swept against all 1834 of this land's
+own physics boxes (waist band only), 183 circles and every NPC position, then refined on a
+half-metre grid and re-checked over a further 4200 frames for anyone wandering back into range)
+found `(76, 21.5)` clearest: 8.1 m from the nearest box, 7.9 m from the nearest circle and the
+nearest wandering soul throughout, at radius 79 — short of the radius (92) where `candyRegion()`'s
+own procedural fill takes over, and about 17 m east of the tambourine player, close enough to read
+as the same busking patch spreading out rather than crowding it. Shirt colour 0xb5862a checked
+against every shirt already drawn in this land — no clash.
+
+Learned the lesson the banjo picker and the tambourine player both already paid for, since this
+land is built twice in the same test: no `cries` handed to `Recorder` itself (its own cry-reset
+draws off the *shared* global `rnd()` sequence), the toast instead running off a local `U.push`
+timer keyed to this land's own seeded `r()`, same as the other two buskers, and `t0`/`blinkT0`/
+`idleT0`/`sway0` all passed in explicitly off that same `r()` too.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console
+warnings, no FAIL anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the diagonal hold reads as a recorder against the pink grass, the way it
+does in the Neighborhood, is unverified — the usual caveat. `Recorder` has now reached two of the
+seven worlds; the other five still have no recorder player of their own. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
