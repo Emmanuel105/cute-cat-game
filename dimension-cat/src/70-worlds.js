@@ -7310,6 +7310,49 @@ function buildNeighborhood(game, entry) {
     const wheelLines = ['🎡 "Out past the end of the road, same as always. Nobody\'s ever worked out who built it, or why here."', '🎡 "Eight gondolas and not one of them taken. The whole street\'s own wheel at last."', '😼 "Puss, you\'ve got six of these to look at now and you still want to climb in."'];
     game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
 
+  // Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike,
+  // Victorian's mutoscope and Frosty Peak's sled have all picked up a broken or abandoned twin by
+  // now; the Neighborhood's own parked car above never did, and it's the last of the seven worlds
+  // still without one. **A second car sits abandoned in an open field far north-west of the street,
+  // rusted through, tipped onto a cinder block where its front-right wheel should be, with the
+  // missing tire lying flat in the weeds beside it** — nobody around, nothing to greet, just a look
+  // prompt. *"Whoever owned this one walked away from it a long time ago."*
+  //
+  // No new rig: `makeCar()` (60-props.js) is the exact body, cab and wheel geometry both the parked
+  // car above and every car on the street already use, built here in a flat rust-brown instead of
+  // any of their paint colours and never handed to a `Vehicle`, so it bakes in as static scenery the
+  // same way the parked car does. `wheels[0]` (the front-right wheel, at local (0.85, 0.3, 1.3) — the
+  // first corner `makeCar()`'s own loop places) is hidden outright; a grey cinder block stands in its
+  // footprint instead, and the whole body is tipped a few degrees around both local axes to settle
+  // onto it unevenly. The missing tire itself lies on its side a little further out, half sunk, with
+  // a handful of thin cones standing in for weeds growing up around it and under the car — a fresh
+  // set of materials by hex value rather than anything reused from `makeCar()` itself, since it
+  // returns no refs to its own tire, rim or body materials.
+  //
+  // A headless probe (`game.start('new')`, 3600 settling frames, then a further 4200 frames (70 s)
+  // sampling every neighbour's own position every 5th frame) swept a 2 m grid of the whole street out
+  // to `P.setLimit(95)`'s own walk limit, rejecting anywhere `game.zones.blocked()` claims or within
+  // 3 m of any of this street's 352 physics boxes, then ranked what survived by the worse of (distance
+  // to the nearest box or circle, distance to the nearest sampled neighbour). `(-85, 85)` came back
+  // clearest: 31.1 m from the nearest box over the whole run, 31.4 m from the nearest wandering soul
+  // throughout — a bare corner of the field well past every house lot, clear of the Ferris wheel above
+  // and the cat's own parked car at (21.5, 6.5). Ground there is flat (this street's own floor is one
+  // `flatPlane`), so `y = 0` needed no lookup.
+  { const wx = -85, wz = 85, wry = 2.4;
+    const wreck = makeCar(0x6e4a36);
+    wreck.wheels[0].visible = false;
+    wreck.group.rotation.x = -0.035; wreck.group.rotation.z = 0.045;
+    const cinderM = mat(0x8a8a86, { roughness: 0.95 });
+    mesh(G.box(0.3, 0.22, 0.3), cinderM, { x: 0.85, y: 0.11, z: 1.3, parent: wreck.group });
+    const tireM = mat(0x1a1a1a, { roughness: 0.9 }), rimM = mat(0xcccccc, { metalness: 0.9, roughness: 0.3 }), weedM = mat(0x5a8a3a, { roughness: 0.95 });
+    const tire = group(1.3, 0.09, 1.95, wreck.group); tire.rotation.x = 0.15; tire.rotation.z = 0.25;
+    mesh(G.cyl(0.3, 0.3, 0.22, 14), tireM, { parent: tire }); mesh(G.cyl(0.16, 0.16, 0.23, 8), rimM, { shadow: 'none', parent: tire });
+    for (const [wxl, wyl, wzl, wh] of [[0.78, 0.1, 1.42, 0.3], [0.95, 0.08, 1.18, 0.22], [1.15, 0.06, 1.85, 0.26], [0.6, 0.07, 2.05, 0.2]]) mesh(G.cone(0.03, wh, 6), weedM, { x: wxl, y: wyl + wh / 2, z: wzl, parent: wreck.group });
+    wreck.group.position.set(wx, 0, wz); wreck.group.rotation.y = wry; W.add(wreck.group);
+    addRotBox(game, wx, 0.65, wz, 4.3, 1.3, 2.0, wry, { cam: false });
+    const wreckLines = ['🚗 "Whoever owned this one walked away from it a long time ago."', '🌿 "Another season and the weeds will have the whole thing, same as that bike out past the oak."', '😼 "Puss, that cinder block is not a scratching post. It is also not going anywhere."'];
+    game.addInteractable({ obj: wreck.group, radius: 3.0, label: () => 'Look at the abandoned car', onUse: () => { SFX.click(); game.toast(rnd.pick(wreckLines), 3000); } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

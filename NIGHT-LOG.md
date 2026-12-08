@@ -45687,3 +45687,39 @@ anywhere, Frosty Peak's own friend total unchanged at 203 (nobody to greet). No 
 possible in this environment (no browser, no Playwright), so whether the drift actually reads as
 burying the sled, rather than just sitting oddly behind it, is unverified — the usual caveat every
 round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1676 — a second, abandoned car in the Neighborhood
+
+Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike,
+Victorian's mutoscope and Frosty Peak's sled have all picked up a broken or abandoned twin by now;
+the Neighborhood's own parked car — sitting clean and green outside the cat's own house since round
+4 — never did, making it the last of the seven worlds still without one. **A second car now sits
+abandoned in an open field far north-west of the street, rusted through, tipped onto a cinder block
+where its front-right wheel should be, the missing tire lying flat in the weeds beside it** —
+nobody around, nothing to greet, just a look prompt. *"Whoever owned this one walked away from it a
+long time ago."*
+
+No new rig: `makeCar()` (60-props.js) is the exact body, cab and wheel geometry the parked car and
+every car on the street already use, built here in a flat rust-brown and never handed to a
+`Vehicle`, so it bakes in as static scenery the same way the parked car does. `wheels[0]` (the
+front-right wheel) is hidden outright; a grey cinder block stands in its footprint, and the whole
+body is tipped a few degrees around both local axes to settle onto it unevenly. The missing tire
+itself lies on its side a little further out, half sunk, with a handful of thin cones standing in
+for weeds growing up around it and under the car.
+
+A headless probe (`game.start('new')`, 3600 settling frames, then a further 4200 frames (70 s)
+sampling every neighbour's own position every 5th frame) swept a 2 m grid of the whole street out to
+`P.setLimit(95)`'s own walk limit, rejecting anywhere `game.zones.blocked()` claims or within 3 m of
+any of this street's 352 physics boxes, then ranked what survived by the worse of (distance to the
+nearest box, distance to the nearest sampled neighbour). `(-85, 85)` came back clearest: 31.1 m from
+the nearest box over the whole run, 31.4 m from the nearest wandering soul throughout — a bare
+corner of the field well past every house lot, clear of the Ferris wheel and the cat's own parked
+car at (21.5, 6.5). Ground there is flat (`ground0` returns 0 everywhere on this street), so no
+terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean twice over: exit 0, every check `ok`, 0 console
+warnings, no FAIL anywhere, the Neighborhood's own friend total unchanged at 188 (nobody to greet).
+No visual check was possible in this environment (no browser, no Playwright), so whether the tilt
+and the fallen tire actually read as "abandoned" rather than just oddly posed is unverified — the
+usual caveat every round like this carries. This closes out the "abandoned twin" set across all
+seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
