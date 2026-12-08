@@ -45653,3 +45653,37 @@ no FAIL anywhere, Victorian's own friend total unchanged at 242 (nobody to greet
 possible in this environment (no browser, no Playwright), so whether the cobweb actually reads as
 strung across the lens, rather than floating in front of it, is unverified — the usual caveat every
 round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1675 — an abandoned sled on Frosty Peak
+
+Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike and
+Victorian's mutoscope have all picked up a broken or abandoned twin by now; Frosty Peak, the one
+mountain with an actual working sled run, never did. **A kid's sled now lies abandoned nose-down in
+a snowdrift far up the open mountainside, one rail buried to the crossbar and a single mitten
+snagged on the other** — nobody around, nothing to greet, just a look prompt. *"However it got
+stuck, nobody's come back to pull it out."*
+
+No new rig: `makeSled()` (62-props-nature.js) is the exact geometry the sled run's own `Sledder`
+already rides, built here in a duller oxidised red instead of that one's bright blue and simply
+never handed to a controller, so it bakes in as static scenery. The whole group is tipped `-0.4`
+radians on its local X axis before being added to the world, which reads as the nose dipping into a
+drift; two flattened, stretched snow spheres (the same `0xf6f9fc` `makeSnowman()` already uses for
+its own body) sit at that dipped end to actually bury it, and a small stretched sphere plus a thumb
+cone in the sled run's own blue stand in for a dropped mitten snagged on the back rail's curl.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames,
+then a further 4200 frames (70 s) sampling every NPC's position every 5th frame) swept a 2 m grid of
+the open mountainside (radius 20-57, short of the 58 m where `snowRegion()`'s own procedural fill
+takes over), rejecting anywhere `game.zones.blocked()` claims, against all 802 physics boxes and 196
+circles, then ranked candidates by the worse of (distance to the nearest box/circle, distance to the
+nearest sampled NPC position). `(-55, 11)` came back clearest: 6.96 m from the nearest box or
+circle, 7.31 m from the nearest wandering soul throughout, at radius 56.1 — inside the hand-built
+village, well clear of the sled run itself (`sledTop` at (-68, -44)), the zipline and the gondola
+station. Ground there reads about 1.05 (`ground0`), so the sled sits at that height rather than a
+bare `y = 0`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Frosty Peak's own friend total unchanged at 203 (nobody to greet). No visual check was
+possible in this environment (no browser, no Playwright), so whether the drift actually reads as
+burying the sled, rather than just sitting oddly behind it, is unverified — the usual caveat every
+round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

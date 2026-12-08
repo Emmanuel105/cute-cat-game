@@ -5758,6 +5758,54 @@ function buildSnowVillage(game, entry) {
     let tambCryT6 = r.range(9, 16);
     U.push((dt) => { tambCryT6 -= dt; if (tambCryT6 <= 0) { tambCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines6) + '"', 2400); SFX.talk(); } } }); }
 
+  // Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike and
+  // Victorian's mutoscope have all picked up a broken or abandoned twin by now; this mountain never
+  // did. **A kid's sled now lies abandoned nose-down in a snowdrift far up the open mountainside,
+  // one rail buried to the crossbar and a single mitten snagged on the other** — nobody around, no
+  // name, nothing to greet. Purely decorative, same as every other prop in this file: just a look
+  // prompt — *"However it got stuck, nobody's come back to pull it out."*
+  //
+  // No new rig: `makeSled()` (62-props-nature.js) is the exact geometry the sled run's own `Sledder`
+  // already rides, built here with a duller, oxidised-red rail colour rather than that one's bright
+  // blue and simply never handed to a controller, so it bakes in as static scenery like any other
+  // prop. Tipping the whole returned group `-0.4` on its local X axis before adding it to the world
+  // reads as the nose dipping into a drift; two flattened, stretched snow spheres (the same
+  // `0xf6f9fc` `makeSnowman()` already uses for its own body) sit in front of and under that dipped
+  // end to actually bury it, and a small stretched sphere plus a thumb cone in the same blue as the
+  // sled run's own sled stand in for the dropped mitten, snagged on the back rail's curl.
+  //
+  // A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly — `travel()` only
+  // calls `load()` inside a 520 ms `setTimeout`, so a probe that doesn't wait it out finds the
+  // terrain still `null` — then 3600 settling frames, then a further 4200 frames (70 s) sampling
+  // every NPC's position every 5th frame) swept a 2 m grid of the open mountainside (radius 20-57,
+  // short of the 58 m where `snowRegion()`'s own procedural fill takes over), rejecting anywhere
+  // `game.zones.blocked()` claims, against all 802 physics boxes and 196 circles, then ranked by the
+  // worse of (distance to the nearest box/circle, distance to the nearest sampled NPC position).
+  // `(-55, 11)` came back clearest: 6.96 m from the nearest box or circle, 7.31 m from the nearest
+  // wandering soul throughout, at radius 56.1 — inside the hand-built village, well clear of the sled
+  // run (`sledTop` at (-68, -44)), the zipline and the gondola station. Ground there (`ground0`) reads
+  // about 1.05, so the sled sits at that height rather than a bare `y = 0`.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // FAIL anywhere, Frosty Peak's own friend total unchanged (nobody to greet). No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the drift actually reads as
+  // burying the sled, rather than just sitting oddly behind it, is unverified — the usual caveat every
+  // round like this carries.
+  { const sbx = -55, sbz = 11, sby0 = game.physics.ground0(sbx, sbz), sbry = 2.3;
+    const sled = makeSled(0x8a1f1f);
+    sled.rotation.x = -0.4;   // nose tipped down into the drift
+    sled.position.set(sbx, sby0 + 0.18, sbz); sled.rotation.y = sbry;
+    W.add(sled);
+    const snowM = mat(0xf6f9fc, { roughness: 1 });
+    mesh(G.sphere(0.5, 12, 8), snowM, { y: -0.08, z: -0.55, sy: 0.55, shadow: 'none', parent: sled });     // drift swallowing the buried nose
+    mesh(G.sphere(0.32, 10, 7), snowM, { x: 0.28, y: -0.1, z: -0.3, sy: 0.4, shadow: 'none', parent: sled });
+    const mittenM = mat(0x2f6fd6, { roughness: 0.85 });
+    mesh(G.sphere(0.07, 8, 6), mittenM, { x: 0.37, y: 0.28, z: 0.78, sx: 1.3, sy: 0.9, shadow: 'none', parent: sled });   // mitten snagged on the rail curl
+    mesh(G.cone(0.028, 0.08, 6), mittenM, { x: 0.37, y: 0.32, z: 0.7, rz: -1.0, shadow: 'none', parent: sled });
+    addRotBox(game, sbx, sby0 + 0.3, sbz, 0.9, 0.6, 1.8, sbry, { cam: false });
+    const sledLines = ['🛷 "However it got stuck, nobody\'s come back to pull it out."', '🧤 "That mitten\'s been frozen to the rail longer than the sled\'s been buried, I\'d wager."', '😼 "Puss, digging it out is not today\'s job. Mind your paws, it\'s cold under there."'];
+    game.addInteractable({ obj: sled, radius: 2.4, label: () => 'Look at the abandoned sled', onUse: () => { SFX.click(); game.toast(rnd.pick(sledLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
