@@ -45431,3 +45431,33 @@ actually read as hanging level, and whether the frost-blue-and-ice palette reads
 snow, is unverified — the usual caveat every round like this carries. Two worlds still have no Ferris
 wheel of their own: Whisper Woods and the Neighborhood. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1668 — Whisper Woods' Ferris wheel, the sixth in the game
+
+Sunny Shore, Candy Land, Robot City, Victorian and Frosty Peak all have a Ferris wheel of their own
+by now; Whisper Woods was the last world without one. **A Ferris wheel now turns in a quiet clearing
+east of the glade, its eight bright gondolas swinging gently level as the wheel carries them round**
+— built in weathered timber with a mossy-green trim to match this wood, rather than any other
+world's own steel, iron or frost-blue, though the gondolas themselves keep the same eight
+candy-bright hues as the other five. Purely decorative, same as theirs: nothing to greet, nothing to
+ride, just a look prompt — *"Vines have had a go at the legs twice now. The wheel always wins."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as all five earlier wheels built it, with `o.frame`/`o.trim` overridden for this
+wood's own palette. A headless probe (`game.load(6, 'from-hub')` directly, 3600 settling frames, then
+a 2 m grid search clear of `game.zones.blocked()` and at least 10 m from every hand-placed scene,
+followed by a further 70 s tracking the worst distance any wanderer came to each of the fifteen
+clearest spots — several that looked fine on the static grid alone, including one right by the
+glowing pond's ducks, turned out to have someone wander within 1-2 m of them over that window)
+settled on `(48, -3.5)`: 5.10 m clear of the nearest box, circle or NPC, still 5.5 m clear at the
+worst point of an independent second 70 s window, at radius 48.1, over 46 m from the glade. Ground
+there rolls gently (0.738-0.883 m across the surrounding square), so the group sits at
+`game.physics.ground0()`'s own reading rather than a bare `y = 0`, the same way Sunny Shore's wheel
+handles its own uneven sand.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no FAIL
+anywhere, Whisper Woods' own friend total unchanged (this addition has nobody to greet). No visual
+check was possible in this environment (no browser, no Playwright), so whether the gondolas actually
+read as hanging level, and whether the timber-and-moss trim reads well against dappled forest floor,
+is unverified — the usual caveat. `makeFerrisWheel()` has now reached six of the seven worlds; only
+the Neighborhood has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

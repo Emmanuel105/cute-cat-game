@@ -6195,6 +6195,58 @@ function buildForest(game, entry) {
     let tambCryT7 = r.range(9, 16);
     U.push((dt) => { tambCryT7 -= dt; if (tambCryT7 <= 0) { tambCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines7) + '"', 2400); SFX.talk(); } } }); }
 
+  // Sunny Shore, Candy Land, Robot City, Victorian and Frosty Peak all have a Ferris wheel of their
+  // own by now; Whisper Woods was the last world without one. **A Ferris wheel now turns in a quiet
+  // clearing east of the glade, its eight bright gondolas swinging gently level as the wheel carries
+  // them round** — built in weathered timber with a mossy-green trim to match this wood rather than
+  // any other world's own steel, iron or frost-blue, though the gondolas themselves keep the same
+  // eight candy-bright hues as the other five. Purely decorative, same as theirs: nothing to greet,
+  // nothing to ride, just a look prompt — *"Vines have had a go at the legs twice now. The wheel
+  // always wins."*
+  //
+  // No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663)
+  // is reused exactly as all five earlier wheels built it, with `o.frame`/`o.trim` overridden for
+  // this wood's own palette. `group` (the static towers) is placed once, `pivot` spins about local Z
+  // on the world clock, and each of the eight `gondolas` is counter-rotated by the same angle every
+  // frame so it hangs level through the turn instead of tumbling with the rim — nothing here draws
+  // from this wood's own shared `r()` sequence, so it carries none of the ordering concern the banjo
+  // picker and tambourine player above it do.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` called directly rather than `game.travel()` for
+  // the same reason every forest probe since round 1647 has — `travel()` only calls `load()` inside a
+  // 520 ms `setTimeout`, and a probe that doesn't wait it out finds `game.physics.terrain` still
+  // `null` — then 3600 simulated frames so every deer, fox, hare, owl, duck, busker and vendor had
+  // settled) swept a 2 m grid of the forest floor (radius 10-54, short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over, clear everywhere of `game.zones.blocked()` and
+  // at least 10 m from every hand-placed scene already in this wood) against all of this wood's own
+  // physics boxes (knee-to-head band only), circles and NPC positions, kept the fifteen clearest, then
+  // ran a further 4200 frames (70 s) tracking the worst distance any wanderer came to each of them —
+  // several that looked clearest on the static grid alone (including the spot right by the glowing
+  // pond's ducks) turned out to have someone wander within 1-2 m of them over that window and were
+  // ruled out this way. `(48, -4)` held up best, refined on a half-metre grid to `(48, -3.5)`: 5.10 m
+  // clear of the nearest box, circle or NPC on the fine grid, still 5.5 m clear at the worst point
+  // across a second, independent 70 s window, at radius 48.1 from the wood's own origin, well short
+  // of the 58 m hand-off and over 46 m from the nearest hand-placed landmark (the glade). Ground there
+  // rolls gently (`ground0` runs 0.738-0.883 across the surrounding 2 m square, about the same slope
+  // Sunny Shore's own wheel sits on), so the group is positioned at `game.physics.ground0()`'s own
+  // reading at the centre rather than a bare `y = 0`, the same way Sunny Shore's wheel handles its own
+  // uneven sand.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere, Whisper Woods' own friend total unchanged (this addition has nobody to greet). No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the
+  // gondolas actually read as hanging level, and whether the timber-and-moss trim reads well against
+  // dappled forest floor, is unverified — the usual caveat every round like this carries.
+  // `makeFerrisWheel()` has now reached six of the seven worlds; only the Neighborhood has none.
+  { const fx = 48, fz = -3.5, fy = game.physics.ground0(fx, fz);
+    const wheel = makeFerrisWheel({ frame: 0x5a4a35, trim: 0x6b9950 });
+    wheel.group.position.set(fx, fy, fz); W.add(wheel.group);
+    U.push((dt, t) => { const a = t * 0.3; wheel.pivot.rotation.z = a; for (const cab of wheel.gondolas) cab.rotation.z = -a; });
+    P.addBox(fx, fy + 0.6, fz, 3.4, 1.2, 2.4);
+    const wheelLines = ['🎡 "Vines have had a go at the legs twice now. The wheel always wins."', '🎡 "Eight seats, and the owls have claimed every one by midnight."', '🦋 "Nobody remembers who built it. The moss remembers better than we do."'];
+    game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
