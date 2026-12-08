@@ -45323,3 +45323,37 @@ gondolas read as hanging level — the same counter-rotation math Sunny Shore al
 by hand, not by eye — is unverified, the usual caveat. Five worlds still have no Ferris wheel of
 their own: Robot City, Victorian, Frosty Peak, Whisper Woods and the Neighborhood. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1665 — Robot City's Ferris wheel, the third in the game
+
+Sunny Shore and Candy Land both have their own Ferris wheel by now; Robot City didn't. **A Ferris
+wheel now turns on the factory floor north-west of downtown, eight candy-bright gondolas swinging
+gently level as the wheel carries them round** — this time in dark gunmetal towers with an
+electric-cyan trim rather than the shore's white-and-red, to match the rest of the skyline, though
+the gondolas keep the same eight hues the earlier two wheels use. Purely decorative, same as theirs:
+nothing to greet, nothing to ride, just a look prompt — *"UNIT LOG: recreational structure,
+non-functional for current chassis. Recommend smaller unit."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as both earlier wheels built it, with `o.frame`/`o.trim` overridden for this city's
+own palette. `group` (the static towers) is placed once, `pivot` spins about local Z on the world
+clock, and each of the eight `gondolas` is counter-rotated by the same angle every frame so it hangs
+level through the turn instead of tumbling with the rim — nothing here draws from this city's own
+seeded `r` or the shared `rnd()` sequence.
+
+A headless probe (`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 simulated frames so every
+wandering robot, the ring dancers and every tag pair had settled, then a further 4200 frames sampling
+every NPC's own position every 5th frame) swept a 1 m grid of the radius 10-44 band — well inside the
+radius (98) where `robotRegion()`'s own procedural fill takes over — against those samples and all of
+the city's own physics boxes, rejecting anywhere `game.zones.blocked()` claims: (-25, 35.5) came back
+clearest — 6.7 m from the nearest box or wandering soul over the whole run, at radius 43.4 from the
+origin, clear of the ring dance at (0, 40) and the scrap-crab's own leashed patch at (-12, 30). Ground
+there is flat (`ground0` returns 0 across this floor), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, physics box count at 351 (one more than the pre-change baseline), Robot City's own friend
+total unchanged (this addition has nobody to greet). No visual check was possible in this environment
+(no browser, no Playwright), so whether the gondolas actually read as hanging level, and whether the
+cyan trim reads well against the city's own emissive floor glow, is unverified — the usual caveat.
+Four worlds still have no Ferris wheel of their own: Victorian, Frosty Peak, Whisper Woods and the
+Neighborhood. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
