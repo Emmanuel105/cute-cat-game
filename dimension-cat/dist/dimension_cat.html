@@ -37299,6 +37299,63 @@ function buildVictorian(game, entry) {
     let mutoCryT = r.range(9, 16);
     U.push((dt) => { mutoCryT -= dt; if (mutoCryT <= 0) { mutoCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(mx, mz, c.x, c.z) < 400) { game.toast('🎞️ "' + r.pick(mutoLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Candy Land got a second, dead taffy machine (round 1673), Robot City a powered-down robot, Sunny
+  // Shore a wrecked rowboat and Whisper Woods an abandoned bike — every one of this game's working
+  // machines has picked up a broken twin somewhere by now except this town's own mutoscope above.
+  // **A second mutoscope stands dead on the open green far north of the market square, its crank
+  // frozen mid-turn and a cobweb strung clean across the eyepiece** — nobody around, nothing to
+  // greet, just a look prompt. *"Reel's jammed solid behind that lens. Whatever picture it stopped
+  // on, nobody's seen it in years."*
+  //
+  // No new rig: `makeMutoscope()` (60-props.js) is the exact cabinet, hood and crank the showman's
+  // own machine above already uses. Its `userData.update` is deleted outright, same as every other
+  // derelict twin this game already has, so it bakes static instead of being skipped as something
+  // that still animates. Rather than resting the crank at its untouched default, `crank.rotation.x`
+  // is set by hand to 1.1 — caught partway through a turn rather than simply parked. The cabinet
+  // (`children[0]`) tints to a weathered grey-brown; the brass `trim` material — shared by the top
+  // band, the axle stub and the crank arm, confirmed by reading the source, the same sharing the
+  // taffy machine's own steel already relied on — tarnishes to a dull verdigris in one assignment;
+  // the lens alone fogs from glassy dark to a cloudy grey. Two thin cylinders cross in front of it
+  // and a small torus rings them, the same `tube()`/`noInk()` idiom the bike's vine and the rowboat's
+  // rope already lean on, standing in for a web strung across the glass.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling
+  // frames, then a further 4200 frames (70 s) sampling every NPC's own position every 5th frame)
+  // swept a 2 m grid of the green (radius 15-82, short of the 88 where `victorianRegion()`'s own
+  // procedural fill takes over) rejecting anywhere `game.zones.blocked()` claims or within 10 m of
+  // the showman's own mutoscope at (-30.5, 42.5), scored against all 587 of this town's own physics
+  // boxes and 212 physics circles and every sampled NPC position: (-3, 75) came back clearest — 9.3 m
+  // from the nearest box or circle and 9.5 m from the nearest wandering soul throughout, at radius
+  // 75.1. Ground is flat here (this town's own floor is one `flatPlane`), so `y = 0` needs no
+  // `ground0` lookup.
+  //
+  // Built dead last of everything this town adds, right after the showman and his working mutoscope
+  // above, for the usual reason: nothing here draws from this town's own shared `r()` sequence, but
+  // every later addition in this file still expects whatever came before it left `r()` untouched, and
+  // this one keeps that promise. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check
+  // `ok`, 0 console warnings, no FAIL anywhere, Victorian's own friend total unchanged (nobody to
+  // greet). No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the web actually reads as strung across the lens rather than floating in front of it is
+  // unverified — the usual caveat every round like this carries.
+  { const dmx = -3, dmz = 75, dmry = atan2(-dmx, -dmz);
+    const derelictMuto = makeMutoscope();
+    delete derelictMuto.userData.update;
+    derelictMuto.children[6].rotation.x = 1.1;   // the crank, caught partway through a turn
+    derelictMuto.children[0].material.color.set(0x5a4f45); derelictMuto.children[0].material.roughness = 0.9;   // the cabinet
+    derelictMuto.children[1].material.color.set(0x5c6b56); derelictMuto.children[1].material.metalness = 0.3; derelictMuto.children[1].material.roughness = 0.65;   // trim: shared by the top band, the axle stub and the crank arm
+    const lens2 = derelictMuto.children[3].children[1];
+    lens2.material.color.set(0xa8aca8); lens2.material.roughness = 0.75; lens2.material.metalness = 0;
+    const webM = mat(0xd8d8d0, { roughness: 0.8 });
+    const wx = 0, wy = 1.18, wz = 0.3;
+    const webTube = (x1, y1, z1, x2, y2, z2, rr = 0.004) => { const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), t = group((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2, derelictMuto); t.lookAt(x2, y2, z2); noInk(mesh(G.cyl(rr, rr, L, 6), webM, { rx: PI / 2, shadow: 'none', parent: t })); };
+    webTube(wx - 0.04, wy + 0.04, wz, wx + 0.04, wy - 0.04, wz);
+    webTube(wx - 0.04, wy - 0.04, wz, wx + 0.04, wy + 0.04, wz);
+    noInk(mesh(G.torus(0.035, 0.0035, 6, 14), webM, { x: wx, y: wy, z: wz, shadow: 'none', parent: derelictMuto }));
+    derelictMuto.position.set(dmx, 0, dmz); derelictMuto.rotation.y = dmry; W.add(derelictMuto);
+    addRotBox(game, dmx, 0.7, dmz, 0.55, 1.4, 0.55, dmry, { cam: false });
+    const derelictMutoLines = ['🎞️ "Reel\'s jammed solid behind that lens. Whatever picture it stopped on, nobody\'s seen it in years."', '🕸️ "That web\'s older than the showman himself, probably."', '😼 "Crank won\'t budge, puss. Somebody tried, by the look of those scratches."'];
+    game.addInteractable({ obj: derelictMuto, radius: 3.6, label: () => 'Look at the broken mutoscope', onUse: () => { SFX.click(); game.toast(rnd.pick(derelictMutoLines), 3000); } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

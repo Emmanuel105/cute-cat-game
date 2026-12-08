@@ -45621,3 +45621,35 @@ anything this round touched. No visual check was possible in this environment (n
 Playwright), so whether the frozen strand reads as "stuck mid-pull" rather than just oddly posed is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1674 — Victorian gets a second, dead mutoscope
+
+Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat and Whisper Woods' bike have
+all picked up a broken twin by now; Victorian's own working mutoscope — the showman's penny-arcade
+curiosity on the green north-west of the market square — never did. **A second mutoscope now stands
+dead on the open green far north of the town, crank frozen partway through a turn and a cobweb strung
+clean across the eyepiece** — nobody around, nothing to greet, just a look prompt. *"Reel's jammed
+solid behind that lens. Whatever picture it stopped on, nobody's seen it in years."*
+
+No new rig: `makeMutoscope()` (60-props.js) is the exact cabinet, hood and crank the showman's own
+machine already uses. Its `userData.update` is deleted outright so it bakes static, and the crank is
+set by hand to a fixed `rotation.x` instead of its default rest pose. The cabinet tints to a weathered
+grey-brown, the brass `trim` material — shared across the top band, the axle stub and the crank arm,
+confirmed by reading the source before touching it — tarnishes to a dull verdigris in one assignment,
+and the lens fogs from glassy dark to cloudy grey. A cobweb across the glass is two thin crossed
+cylinders plus a small torus ring, the same `tube()`/`noInk()` idiom the bike's vine and the rowboat's
+rope already lean on.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames, then
+70 s sampling every NPC's position every 5th frame) swept the green (radius 15-82, short of the 88
+where `victorianRegion()`'s own fill takes over), rejecting anywhere `game.zones.blocked()` claims or
+within 10 m of the working mutoscope at (-30.5, 42.5), against 587 physics boxes, 212 circles and
+every sampled NPC position. `(-3, 75)` came back clearest: 9.3 m from the nearest box or circle, 9.5 m
+from the nearest wandering soul throughout. Ground is flat here (one `flatPlane`), so `y = 0` needed
+no lookup.
+
+`node dimension-cat/test/run.mjs` ran clean twice over: exit 0, every check `ok`, 0 console warnings,
+no FAIL anywhere, Victorian's own friend total unchanged at 242 (nobody to greet). No visual check was
+possible in this environment (no browser, no Playwright), so whether the cobweb actually reads as
+strung across the lens, rather than floating in front of it, is unverified — the usual caveat every
+round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
