@@ -45290,3 +45290,36 @@ is unverified, the usual caveat every round like this carries. This is a brand-n
 spread of an existing one: six other worlds have no Ferris wheel of their own yet, so whichever round
 picks this up next has six to choose from. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1664 — Candy Land's Ferris wheel, the second in the game
+
+Candy Land already runs a carousel of its own, a few dozen metres north, but — like every world
+except Sunny Shore — had no Ferris wheel. **A Ferris wheel now turns on the open grass south-east of
+the carousel, eight candy-bright gondolas swinging gently level as the wheel carries them round.**
+Purely decorative, same as the shore's own: nothing to greet, nothing to ride, just a look prompt —
+*"Eight seats and not one of them taken. Not even a gingerbread man's found this one yet."*
+
+No new mesh or controller: `makeFerrisWheel()` (60-props.js, built for Sunny Shore in round 1663) is
+reused exactly as that shore built it — `group` (the static towers) placed once, `pivot` spun about
+local Z on the world clock, each of the eight `gondolas` counter-rotated by the same angle every
+frame so it hangs level through the turn instead of tumbling with the rim. Nothing here draws from
+Candy Land's own seeded `r` or the shared `rnd()` sequence, so where it landed costs no later
+wardrobe or colour pick.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(1, 'from-hub')`, 3600 simulated frames so every wanderer, dancer and tag pair had
+settled, then a further 4200 frames sampling every NPC's own position every 5th frame) swept a 2 m
+grid of the radius 55-85 band — inside the 92 m radius where `candyRegion`'s own procedural fill
+takes over — against those samples and all 351 of the land's own physics boxes, rejecting anywhere
+`game.zones.blocked()` claims, then refined on a half-metre grid: (50.5, -27) came back clearest —
+10.4 m from the nearest box or wandering soul over the whole run, at radius 57.3 from the land's own
+origin, well clear of the gumball machine at (-13, 83) and the carousel itself at (35, 60). Ground
+there is flat, same as everywhere else on this land's open floor, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere, Candy Land's own friend total unchanged at 192 (this addition has nobody to greet). No
+visual check was possible in this environment (no browser, no Playwright), so whether the
+gondolas read as hanging level — the same counter-rotation math Sunny Shore already shipped, checked
+by hand, not by eye — is unverified, the usual caveat. Five worlds still have no Ferris wheel of
+their own: Robot City, Victorian, Frosty Peak, Whisper Woods and the Neighborhood. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
