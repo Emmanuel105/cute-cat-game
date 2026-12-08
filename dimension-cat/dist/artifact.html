@@ -30515,6 +30515,60 @@ function buildRobotCity(game, entry) {
     const deadBotLines = ['🤖 "Head\'s down, antenna\'s dark. Chassis number\'s worn clean off — whoever logs these units stopped logging this one a while back."', '🤖 "Foreman swears it\'s getting hauled off next shift. Foreman\'s been saying that since before the catnip took root nearby."', '😼 The cat gives a foot a nudge. Not even a flicker.'];
     game.addInteractable({ obj: deadBot.group, radius: 2, label: () => 'Look at the powered-down robot', onUse: () => { SFX.click(); game.toast(rnd.pick(deadBotLines), 3000); } }); }
 
+  // `Recorder` (55-npcs.js, round 1677) has reached the Neighborhood and Candy Land; this round gives
+  // Robot City its own, the sixth musician on this floor after the fiddler, harmonica busker,
+  // organ-grinder, squeezebox player, banjo picker and tambourine player. **A man now stands south of
+  // the banjo picker, a slim wooden recorder held diagonally from his lips, piping quietly to himself
+  // over the neon.** *"Every circuit in this town hums on its own frequency. Mine just doesn't need a
+  // battery."* *"Mind your claws, puss — three holes, not six."* *"No amp needed for this one either.
+  // Old wood still carries over a parking lot."* Saying hello to him makes him the usual kind of
+  // friend too.
+  //
+  // No new controller: `Recorder` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe and lines are new. A headless probe (a
+  // scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(2, 'from-hub')`, 3600 settling frames so every robot, human and wandering soul on
+  // this floor had settled, then a ring search around the banjo picker at (-61.5, -11) and the
+  // tambourine player at (-71.75, -7.75), rejecting anywhere `game.zones.blocked()` claims and scored
+  // against this city's own 1227 physics boxes (knee-to-head band only), 197 circles and every NPC
+  // position, refined on a quarter-metre grid and re-checked over a further 4200 frames (70 s) for
+  // anyone wandering back into range) found (-61.6, -20.4) clearest: 6.72 m from the nearest box,
+  // circle or wandering soul throughout — 9.4 m south of the banjo picker, close enough to read as the
+  // same patch spreading south rather than a separate one — at radius 64.9 from this city's own
+  // origin, well short of the radius (98) where `robotRegion()`'s own procedural fill takes over.
+  // Ground is flat there (`ground0` = 0, this city's whole floor being one `flatPlane`), so no terrain
+  // work was needed. Shirt colour 0x5a8a3a checked against every shirt colour already drawn in this
+  // city above first — no clash.
+  //
+  // Learned the lesson every busker in this city already paid for: `Recorder`'s own `t0` passed in
+  // explicitly off this city's own `r()`, `makeHuman()`'s own `blinkT0`/`idleT0`/`sway0` passed in the
+  // same way, and no `cries` handed to `Recorder` itself — its own cry-reset draws a fresh
+  // `rnd.range(9, 16)` off the *shared* global sequence every time one fires, and this city's own
+  // build runs twice in the same test (once `from-prev`, once more `from-next`). The toast instead
+  // runs off a local `U.push` timer keyed to this city's own `r()`, so the whole addition draws
+  // nothing from the shared sequence, ever.
+  //
+  // Built right after the powered-down robot above and right before `spawnBySquirrel()`'s own call,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it (the powered-down robot itself draws nothing from any `r()` sequence, so
+  // its own place in the file doesn't matter either way). `node dimension-cat/test/run.mjs` ran clean
+  // twice in a row: exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the diagonal hold reads as a
+  // recorder against this city's own neon floor, the way it reads in the other two worlds, is
+  // unverified — the usual caveat. `Recorder` has now reached three of the seven worlds; the other
+  // four still have no recorder player of their own.
+  { const rcx3 = -61.6, rcz3 = -20.4, rcry3 = atan2(-rcx3, -rcz3);
+    const recWard3 = makeWardrobe(r, { shirts: [0x5a8a3a], pants: [0x2a2a30, 0x3a3a3a] });
+    const recPlayer3 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: recWard3 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(recPlayer3.group);
+    game.npcs.push(new Recorder(game, recPlayer3, { x: rcx3, z: rcz3, ry: rcry3, t0: r() * 10 }));
+    const recLines3 = ['Every circuit in this town hums on its own frequency. Mine just doesn\'t need a battery.', 'Mind your claws, puss — three holes, not six.', 'No amp needed for this one either. Old wood still carries over a parking lot.'];
+    let recCryT3 = r.range(9, 16);
+    U.push((dt) => { recCryT3 -= dt; if (recCryT3 <= 0) { recCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx3, rcz3, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines3) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

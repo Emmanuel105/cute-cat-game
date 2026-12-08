@@ -45810,3 +45810,44 @@ Playwright), so whether the diagonal hold reads as a recorder against the pink g
 does in the Neighborhood, is unverified — the usual caveat. `Recorder` has now reached two of the
 seven worlds; the other five still have no recorder player of their own. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1679 — Robot City gets a recorder player too
+
+Third stop for `Recorder` (55-npcs.js, round 1677): Robot City, becoming this floor's sixth busker
+alongside the fiddler, harmonica busker, organ-grinder, squeezebox player, banjo picker and
+tambourine player. **A man now stands south of the banjo picker, a slim wooden recorder held
+diagonally from his lips, piping quietly to himself over the neon.** *"Every circuit in this town
+hums on its own frequency. Mine just doesn't need a battery."* *"Mind your claws, puss — three
+holes, not six."* *"No amp needed for this one either. Old wood still carries over a parking lot."*
+Saying hello to him makes him the usual kind of friend too, Robot City's own friend total rising
+from 201 to 202.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new. A headless probe
+(a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(2, 'from-hub')`, 3600 settling frames so every robot, human and wandering soul on this
+floor had settled, then a ring search around the banjo picker at (-61.5, -11) and the tambourine
+player at (-71.75, -7.75), rejecting anywhere `game.zones.blocked()` claims and scored against this
+city's own 1227 physics boxes (knee-to-head band only), 197 circles and every NPC position, refined
+on a quarter-metre grid and re-checked over a further 4200 frames (70 s) for anyone wandering back
+into range) found (-61.6, -20.4) clearest: 6.72 m from the nearest box, circle or wandering soul
+throughout — 9.4 m south of the banjo picker, close enough to read as the same patch spreading south
+rather than a separate one — at radius 64.9, well short of the radius (98) where `robotRegion()`'s
+own procedural fill takes over. Ground is flat there (`ground0` = 0, this city's whole floor being
+one `flatPlane`), so no terrain work was needed. Shirt colour 0x5a8a3a checked against every shirt
+colour already drawn in this city first — no clash.
+
+Learned the lesson every busker in this city already paid for: no `cries` handed to `Recorder`
+itself, since its own cry-reset draws off the *shared* global `rnd()` sequence and this city builds
+twice in the same test; the toast instead runs off a local `U.push` timer keyed to this city's own
+`r()`, with `t0`/`blinkT0`/`idleT0`/`sway0` all drawn from that same local `r()` too. Built right
+after the powered-down robot and right before `spawnBySquirrel()`'s own call, for the usual reason:
+a fresh `makeHuman()` rig built any earlier would have shifted every random pick already placed
+above it.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console
+warnings, no FAIL anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the diagonal hold reads as a recorder against this city's own neon floor,
+the way it does in the other two worlds, is unverified — the usual caveat. `Recorder` has now
+reached three of the seven worlds; the other four still have no recorder player of their own.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
