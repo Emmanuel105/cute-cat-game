@@ -26281,6 +26281,68 @@ function buildVictorian(game, entry) {
     let tambCryT4 = r.range(9, 16);
     U.push((dt) => { tambCryT4 -= dt; if (tambCryT4 <= 0) { tambCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines4) + '"', 2400); SFX.talk(); } } }); }
 
+  // This town already has a barrel-organ grinder, a fortune teller, a caricature artist, a Punch and
+  // Judy booth and a stargazer's telescope between them, but no penny-arcade curiosity — the one
+  // Victorian street fixture that's never once shown up anywhere in the whole game. **A showman now
+  // stands beside a coin-operated mutoscope on the quiet green north-west of the market square,
+  // cranking the handle that flips its hidden reel of pictures while a hooded brass eyepiece waits
+  // for anyone willing to bend down and look.** *"Penny a peep, and worth every farthing."* *"Mind
+  // the handle, puss — paws don't turn it half so steady as mine do."* *"Thirty pictures to the
+  // second, near enough. Flickers something fearful, but it moves."* Saying hello to him makes him
+  // the usual kind of friend too.
+  //
+  // `makeMutoscope()` is new (60-props.js, right after `makeTelescope()`): a wooden viewing cabinet
+  // on a plinth, a hooded brass eyepiece and painted marquee plate up top, and its own crank on the
+  // shared world clock (`g.userData.update`, pushed onto this town's own `U` list), the exact same
+  // free-standing split `makeBarrelOrgan()` already uses a few hundred lines up. No new controller
+  // either: `OrganGrinder` (55-npcs.js) already does the whole figure end to end — a body beside a
+  // cabinet, one arm cranking in a steady circle while the other steadies the rim, its own 0.4 m
+  // physics circle and its own `greetable()` call — it was built generic enough for any crank, not
+  // just a barrel organ's. The cabinet's own crank keeps time with the figure's cranking arm the same
+  // way the organ's own `t * 3.4` already locks to `OrganGrinder.update()`'s own `spin`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')`, 3600 simulated frames so every stroller, the
+  // bobby, the lamplighter, both buskers and the organ-grinder had all settled, then a further 4200
+  // frames (70 s) sampling every NPC's own position every 5th frame) swept a 2 m grid of the open
+  // green north-west of the square (radius up to 80, short of the 88 where `victorianRegion()`'s own
+  // procedural fill takes over) against both those samples and all 567 of this town's own physics
+  // boxes, rejecting anywhere `game.zones.blocked()` claims, then refined on a half-metre grid:
+  // (-30.5, 42.5) came back clearest — 7.86 m clear of the nearest box or wandering soul over the
+  // whole run, at radius 52.3 from this town's own origin, clear of the organ-grinder's own corner
+  // and the banjo/tambourine patch further south. Ground is flat there (this town's own floor is one
+  // `flatPlane`), so no terrain work was needed.
+  //
+  // Same two lessons every Victorian addition built this late already paid for: this town sits
+  // between two of Robot City's own visits in the test's own travel order, so `blinkT0`/`idleT0`/
+  // `sway0` are frozen (`1e6, 1e6, 0`) rather than drawn off the shared global `rnd()` sequence, and
+  // no `cries` handed to `OrganGrinder` itself either — its own cry-reset draws off that same shared
+  // sequence, so the toast instead runs off a local `U.push` timer keyed to this town's own `r()`.
+  // Shirt colour 0x3a2a5a (a deep indigo, a showman's colour) checked against every shirt colour
+  // already drawn anywhere in this file first — no clash.
+  //
+  // Built dead last of everything this town adds, right after the tambourine player above and right
+  // before the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran
+  // clean: exit 0, every check `ok`, 0 console warnings, no FAIL anywhere, Victorian's own friend
+  // total up by exactly one, every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the eyepiece reads clearly against the
+  // cabinet, or whether the showman's cranking arm actually lines up with it, is unverified — the
+  // usual caveat.
+  { const mx = -30.5, mz = 42.5, mry = atan2(-mx, -mz);
+    const mutoWard = makeWardrobe(r, { shirts: [0x3a2a5a], pants: [0x2a2420, 0x1e1e24] });
+    const showman = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.4), moustache: r.chance(0.6), wardrobe: mutoWard }),
+      hat: 'top', hatColor: 0x1a1a1a, coat: true, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(showman.group);
+    const mutoscope = makeMutoscope();
+    game.npcs.push(new OrganGrinder(game, showman, mutoscope, { x: mx, z: mz, ry: mry, side: 1 }));
+    U.push(mutoscope.userData.update);
+    const mutoLines = ['Penny a peep, and worth every farthing.', "Mind the handle, puss — paws don't turn it half so steady as mine do.", 'Thirty pictures to the second, near enough. Flickers something fearful, but it moves.'];
+    let mutoCryT = r.range(9, 16);
+    U.push((dt) => { mutoCryT -= dt; if (mutoCryT <= 0) { mutoCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(mx, mz, c.x, c.z) < 400) { game.toast('🎞️ "' + r.pick(mutoLines) + '"', 2400); SFX.talk(); } } }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

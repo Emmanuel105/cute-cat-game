@@ -45205,3 +45205,43 @@ No visual check was possible in this environment (no browser, no Playwright), so
 tambourine reads clearly against dappled forest floor next to the banjo picker is unverified — the
 usual caveat. `Tambourine` has now reached all seven worlds, closing out the set `Banjo` closed two
 rounds ago. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1662 — Victorian gets a penny-arcade mutoscope
+
+With the tambourine set closed out across all seven worlds, this round went looking for something
+genuinely new rather than another spread. Victorian already runs a barrel-organ grinder, a fortune
+teller, a caricature artist, a Punch and Judy booth and a stargazer's telescope between them, but no
+penny-arcade curiosity — the one classic Victorian-street fixture (mutoscopes are an 1890s invention)
+that had never shown up anywhere in 1661 rounds. **A showman now stands beside a coin-operated
+mutoscope on the quiet green north-west of the market square, cranking the handle that flips its
+hidden reel of pictures while a hooded brass eyepiece waits for anyone willing to look.** One of his
+lines: *"Penny a peep, and worth every farthing."* Saying hello to him makes him the usual kind of
+friend, Victorian's own friend total rising from 241 to 242 (confirmed with a `git stash`
+before/after comparison across all seven worlds — nobody else's total moved).
+
+`makeMutoscope()` is new (60-props.js, right after `makeTelescope()`): a wooden viewing cabinet on a
+plinth with a hooded brass eyepiece, a painted marquee plate and its own crank on the shared world
+clock, the exact free-standing split `makeBarrelOrgan()` already uses. No new controller, though:
+`OrganGrinder` (55-npcs.js) turned out to be generic enough to reuse outright — a body standing
+beside any crank-cabinet, one arm winding in a steady circle while the other steadies the rim, its
+own physics circle and `greetable()` call included — so the whole figure needed nothing but a new
+wardrobe, hat and lines.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(3, 'from-prev')`, 3600 simulated frames so every stroller, the bobby, the lamplighter,
+both buskers and the organ-grinder had settled, then a further 4200 frames sampling every NPC's own
+position every 5th frame) swept a 2 m grid of the open green against all 567 of this town's own
+physics boxes, rejecting anywhere `game.zones.blocked()` claims, then refined on a half-metre grid:
+(-30.5, 42.5) came back clearest — 7.86 m clear of the nearest box or wandering soul over the whole
+run, at radius 52.3 from the town's own origin, well short of the 88 m where `victorianRegion()`'s
+procedural fill takes over. Same two lessons every late Victorian addition pays for: `blinkT0`/
+`idleT0`/`sway0` frozen (`1e6, 1e6, 0`, since this town sits between two Robot City visits in the
+test's own travel order) and no `cries` handed to `OrganGrinder` itself — the toast runs off a local
+`U.push` timer keyed to this town's own `r()` instead. Shirt colour 0x3a2a5a (a showman's indigo)
+checked against every shirt colour already drawn anywhere in this file — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 of them), 0 console
+warnings, no FAIL anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the eyepiece reads clearly against the cabinet, or whether the showman's
+cranking arm lines up with it, is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

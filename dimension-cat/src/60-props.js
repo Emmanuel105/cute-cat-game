@@ -1479,6 +1479,30 @@ function makeTelescope() {
   mesh(G.cyl(0.02, 0.028, 0.16, 10), brass, { z: -0.08, rx: PI / 2, shadow: 'none', parent: mount });                    // eyepiece, past the near end
   return g;
 }
+/** A coin-operated mutoscope: a tall wooden viewing cabinet on a plinth, a hooded brass eyepiece and
+    a painted marquee plate up top, and a crank on its own clock for a viewer to stand beside and
+    wind. Free-standing — not held — so it gets its own `userData.update` rather than following a
+    hand, the same split `makeBarrelOrgan()` above already uses. */
+function makeMutoscope() {
+  const g = new THREE.Group();
+  const wood = mat(0x4a2f1c, { roughness: 0.75, map: TEX.planks(20, 28) }), trim = mat(0xc9a84a, { metalness: 0.55, roughness: 0.35 });
+  const dark = mat(0x201812, { roughness: 0.8 }), lens = mat(0x14181c, { roughness: 0.2, metalness: 0.3 }), plateM = mat(0xe8dcc0, { roughness: 0.6 });
+  const caseH = 1.1, caseW = 0.46, caseD = 0.4;
+  mesh(G.box(caseW, caseH, caseD), wood, { y: caseH / 2 + 0.08, shadow: 'both', parent: g });                           // the cabinet
+  mesh(G.box(caseW + 0.03, 0.03, caseD + 0.03), trim, { y: caseH + 0.08, shadow: 'none', parent: g });                  // top trim band
+  mesh(G.box(caseW + 0.02, 0.16, caseD + 0.03), dark, { y: 0.08, parent: g });                                          // plinth base
+  const hoodY = caseH + 0.08;
+  const hood = group(0, hoodY, caseD / 2 - 0.02, g);
+  mesh(G.cyl(0.1, 0.07, 0.18, 14), dark, { rx: PI / 2, shadow: 'both', parent: hood });                                 // the hood, flared toward the eye
+  mesh(G.cyl(0.05, 0.05, 0.015, 12), lens, { z: 0.1, rx: PI / 2, shadow: 'none', parent: hood });                       // the lens itself
+  mesh(G.box(caseW - 0.04, 0.16, 0.02), plateM, { y: hoodY + 0.22, z: caseD / 2 - 0.01, shadow: 'none', parent: g });   // the marquee plate
+  mesh(G.cyl(0.018, 0.018, 0.14, 8), trim, { x: caseW / 2, y: 0.78, rz: PI / 2, shadow: 'none', parent: g });           // the axle stub, out from the cabinet's side
+  const crank = group(caseW / 2 + 0.1, 0.78, 0, g);
+  mesh(G.cyl(0.013, 0.013, 0.09, 8), trim, { z: 0.045, rx: PI / 2, shadow: 'none', parent: crank });                    // the crank arm, out from the axle
+  mesh(G.cyl(0.022, 0.022, 0.05, 8), dark, { z: 0.09, rz: PI / 2, shadow: 'none', parent: crank });                     // the handle grip, parallel to the axle
+  g.userData.update = (dt, t) => { crank.rotation.x = t * 3.4; };
+  return g;
+}
 /**
  * `o.rattle` gives just one mailbox (the cat's own, by the front path) a flag that flutters in the
  * breeze on a hinge and knocks softly against the box every so often — `game` and `game.cat` are only
