@@ -46570,3 +46570,29 @@ never fire at all. `node test/run.mjs` ran clean four times straight afterward (
 before the fix); no visual check was possible in this environment, so whether the court actually reads
 well tucked among the fairground acts is unverified, same caveat every round like this carries.
 `Shuffleboard` has now reached all seven worlds.
+
+## Round 1697 — Whisper Woods gets its own dreamcatcher
+
+Nine of the twelve inner-ring trees in Whisper Woods were still entirely bare — the other three carry
+a notice, the fairy door and a stuck kite. **A small dreamcatcher now hangs low on the trunk of the
+remotest of the nine**, at chest height rather than lost up in the canopy: a bent-twig hoop, three
+crossed threads meeting at a turquoise bead, and three feather strands in the same three hues the
+fairy ring's own sparkles already use, all swaying gently. Walking up to the tree and looking gives one
+of three lines, including *"Tied there years ago, to catch whatever bad dreams wander these woods."
+Nobody remembers whose.*
+
+New prop `makeDreamcatcher()` (`62-props-nature.js`, right next to `makeFairyDoor()`): a self-contained
+group with its own `userData.update` for the sway, built once from the forest's own seeded `r` and then
+parented straight onto the tree group the inner-ring loop already built, offset outward by that one
+tree's own rolled trunk radius — the same mounting trick the fairy door already uses. No new mesh
+needs its own physics box: the trunk's box already covers it, same as every other tree-mounted
+decoration in this world. A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` through
+its own portal-fade timer, 3600 settling frames, then a further 4200 simulated frames sampling every
+NPC) checked all nine bare trees against every physics box, physics circle and wandering NPC in the
+wood: this one came back clearest, with the nearest physics circle 5.2 m off and no NPC ever closer
+than 5.6 m throughout the extra sweep, so the 1.8 m interactable radius sits with plenty of room on
+every side. `node test/run.mjs` ran clean, exit 0, every check `ok`, no console warnings — no new
+physics box means no new way to block a road or path either. No visual check was possible in this
+environment (no browser, no Playwright), so whether the hoop actually reads as a dreamcatcher rather
+than a blur of twig and thread from a normal walking distance is unverified, the usual caveat every
+round like this carries.

@@ -804,6 +804,36 @@ function makeFairyDoor(r = rnd) {
   mesh(G.sphere(0.018, 8, 6), knob, { x: 0.1, y: 0.17, z: 0.03, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A small hoop dreamcatcher tied to a branch: a bent-twig ring, three crossed threads meeting at a
+ * centre bead, and three feather strands hanging off its lower rim that sway gently on the world
+ * clock. Self-contained, with its own `userData.update` — the caller parents it wherever it likes and
+ * pushes that update into the world's own `U` list by hand, the same two-step every other
+ * child-of-a-tree decoration in this file already uses.
+ */
+function makeDreamcatcher(r = rnd) {
+  const g = new THREE.Group();
+  const wood = mat(r.pick([0x6b4a2a, 0x5a3a1f, 0x7a5a32]), { roughness: 0.9 }), thread = mat(0xe8dcc0, { roughness: 0.85 });
+  noInk(mesh(G.cyl(0.006, 0.006, 0.14, 4), thread, { y: -0.07, shadow: 'none', parent: g }));   // the loop tying it to the branch above
+  const ring = group(0, -0.34, 0, g);
+  mesh(G.torus(0.22, 0.015, 6, 20), wood, { shadow: 'none', parent: ring });
+  for (let i = 0; i < 3; i++) noInk(mesh(G.cyl(0.0035, 0.0035, 0.42, 4), thread, { rz: i / 3 * TAU, shadow: 'none', parent: ring }));
+  mesh(G.sphere(0.018, 6, 5), mat(0x5ac8e0, { roughness: 0.4 }), { shadow: 'none', parent: ring });   // the bead where the threads cross
+  const colors = [0xa8ff9a, 0xffd1ff, 0x9fe8ff], feathers = [];
+  for (let i = 0; i < 3; i++) {
+    const a = PI * (1.15 + i * 0.35), ax = cos(a) * 0.2, ay = sin(a) * 0.2;
+    const strand = group(ax, ay, 0, ring);
+    noInk(mesh(G.cyl(0.003, 0.003, 0.16, 4), thread, { y: -0.08, shadow: 'none', parent: strand }));
+    mesh(G.sphere(0.014, 6, 5), mat(colors[i], { roughness: 0.4 }), { y: -0.17, shadow: 'none', parent: strand });
+    mesh(G.cone(0.035, 0.14, 6), mat(colors[i], { roughness: 0.85 }), { y: -0.28, sx: 0.45, sz: 1.2, shadow: 'none', parent: strand });
+    feathers.push({ g: strand, ph: i * 1.9 });
+  }
+  g.userData.update = (dt, t) => {
+    ring.rotation.z = sin(t * 0.6) * 0.07; ring.rotation.x = sin(t * 0.5 + 1.2) * 0.05;
+    for (const f of feathers) { f.g.rotation.x = sin(t * 0.9 + f.ph) * 0.14; f.g.rotation.z = cos(t * 0.75 + f.ph) * 0.1; }
+  };
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
