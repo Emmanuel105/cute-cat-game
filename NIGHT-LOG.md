@@ -46290,3 +46290,49 @@ possible in this environment (no browser, no Playwright), so whether the recolou
 reads as the fairy ring and fireflies rather than a stripe pattern is unverified — the usual caveat
 every round like this carries. `Jigsaw` has now reached all seven worlds. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1690 — Victorian gets a shuffleboard court too
+
+Sunny Shore got the game's first shuffleboard court (round 1684) and no other world ever got a
+second one. It reads oddly as a seaside pastime dropped into a Victorian street at first glance, but
+the genuine history fits the period fine — "shovel-board" and its pub cousin "shove ha'penny" were
+already old games decades before this town's own setting, played on exactly this kind of long plank
+court with a disc pushed rather than thrown. **Two players now stand at either end of a painted plank
+court on the quiet green south-west of town, sliding a puck back and forth and pushing it off the
+moment it reaches them with a long wooden cue** — the identical held-then-released shape as Sunny
+Shore's own version, just turned ninety degrees so the court runs east-west instead of north-south,
+the orientation the clear ground actually offered here. *"Shove ha'penny's for the public bar. This
+one needs a proper deck."* *"Mind your claws, puss — stand clear, this one slides further than it
+looks."* *"My grandfather played this exact game, same length of board and all."* Saying hello to
+either one is the usual kind of friend, Victorian's own count rising from 244 to 246.
+
+No new controller: built entirely inline in `70-worlds.js`, reusing the exact plank-court, cue and
+puck code `72-world-beach.js` already worked out for Sunny Shore, with the court dimensions rotated
+from north-south to east-west and the players' facing swapped to match (`ry = i ? -PI/2 : PI/2`, the
+same "facing each other along x" convention `Horseshoes` already uses in `55-npcs.js`). Victorian is
+flat throughout, so the court sits at a plain `y=0` with `place()`/`P.addBox()`-style placement rather
+than the terrain-aware `placeT`/`boxT` the beach needed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` called directly, then 3600 settling frames so every
+soul in town had settled) swept a 2 m grid of the whole town against `game.zones.blocked()` and every
+one of this town's own 589 physics boxes (knee-to-head band) and 214 physics circles, plus every
+settled NPC position, restricted to radius 20–80 (short of the 88 where `victorianRegion()`'s own
+procedural fill takes over), then refined on a half-metre grid checking the whole 7 x 2 m footprint in
+both orientations. `(-26, -67.5)`, court running east-west, came back clearest among the candidates
+well inside the town radius: every corner of the court and its centre at least 7.28 m from the nearest
+box, circle or NPC, at radius 72.3 — south-west of the jigsaw table added two rounds ago and well clear
+of the laundress's own terrace yard. A further 4200 simulated frames (70 s) found no wanderer passing
+closer than 12.5 m throughout. Shirt colours 0x7a4a4a and 0x3a4a7a checked against every other shirt
+colour already drawn anywhere in this file — no clash either way.
+
+Built dead last of everything this town adds, right after the jigsaw table and right before the
+squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared
+`r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+already placed above it. `node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0,
+every check `ok` (277 of them), 0 console warnings, no `FAIL` anywhere. A before/after comparison via
+`git stash` showed only Victorian's own friend total moved (244 → 246), every other world's count held
+exactly steady. No visual check was possible in this environment (no browser, no Playwright), so
+whether the rotated court and cue actually read clearly rather than clipping through an arm at the new
+angle is unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached
+two of the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

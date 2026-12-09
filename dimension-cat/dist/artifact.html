@@ -37826,6 +37826,84 @@ function buildVictorian(game, entry) {
       cries: ["The sky's always the hardest part. Blue upon blue upon blue.", 'Mind your paws, puss — knock one under the dresser and the whole thing is undone.', "Four hundred pieces, and I swear off it every winter. Every winter."] }));
   }
 
+  // Sunny Shore got the game's first shuffleboard court (round 1684) and nowhere else ever got a
+  // second one. A seaside pastime reads oddly on a Victorian street, but the genuine Victorian
+  // version of it — "shovel-board" and its cousin "shove ha'penny" — was a pub and parlour game
+  // decades before this town's own period, played on exactly this kind of long plank court with a
+  // disc pushed rather than thrown, so it fits the period as well as the jigsaw above does. Two
+  // players now stand at either end of a painted plank court on the quiet green south-west of town,
+  // sliding a puck back and forth and pushing it off the moment it reaches them with a long wooden
+  // cue — the identical held-then-released shape as Sunny Shore's own version, built inline again
+  // rather than as a new `55-npcs.js` controller, just turned ninety degrees: the court runs east-west
+  // here instead of north-south, since that is the orientation the clear ground actually offered.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-hub')` called directly, then 3600 settling frames so every soul in town had
+  // settled) swept a 2 m grid of the whole town against `game.zones.blocked()` and every one of this
+  // town's own 589 physics boxes (knee-to-head band) and 214 physics circles, plus every settled NPC
+  // position, restricted to radius 20-80 (short of the 88 where `victorianRegion()`'s own procedural
+  // fill takes over), then refined on a half-metre grid checking the whole 7 x 2 m footprint (both
+  // the north-south and east-west orientation) at once. `(-26, -67.5)`, court running east-west, came
+  // back clearest among the candidates well inside the town radius: every corner of the court and its
+  // centre at least 7.28 m from the nearest box, circle or NPC, at radius 72.3 — south-west of the
+  // jigsaw table above and well clear of the laundress's own terrace yard. A further 4200 simulated
+  // frames (70 s) found no wanderer passing closer than 12.5 m throughout. Ground there is flat —
+  // Victorian never uses terrain height — so the court sits at a plain y=0, same as the jigsaw table.
+  //
+  // Built dead last of everything this town adds, right after the jigsaw table above and right before
+  // the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it. Shirt colours 0x7a4a4a and 0x3a4a7a checked against
+  // every other shirt colour already drawn anywhere in this file — no clash either way.
+  { const scx = -26, scz = -67.5, courtLen = 7, courtWid = 2.0, gap = 5.2;
+    const plankM = mat(0xc99a5c, { roughness: 0.85, map: TEX.planks(22, 60) });
+    mesh(G.box(courtLen, 0.06, courtWid), plankM, { x: scx, y: 0.03, z: scz, shadow: 'receive', parent: W });
+    const lineM = mat(0xf2ece0, { roughness: 0.9 });
+    for (const lx of [scx - courtLen / 2 + 0.45, scx, scx + courtLen / 2 - 0.45])
+      mesh(G.box(0.06, 0.01, courtWid - 0.1), lineM, { x: lx, y: 0.065, z: scz, shadow: 'none', parent: W });
+    const shuffWard = makeWardrobe(r, { shirts: [0x7a4a4a, 0x3a4a7a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const shuffA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0x7a4a4a, hat: 'cap', hatColor: 0x3a2a1a, jacket: null, backpack: null, bag: null });
+    const shuffB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0x3a4a7a, hat: null, jacket: null, backpack: null, bag: null });
+    W.add(shuffA.group); W.add(shuffB.group);
+    const cueM = mat(0x6b4a2a, { roughness: 0.85 });
+    const makeCue = (rig) => { const piv = group(0, 0.02, 0.02, rig.hands[1]); piv.rotation.x = -1.05; piv.rotation.z = 0.08;
+      mesh(G.cyl(0.016, 0.02, 1.3, 6), cueM, { y: 0.65, parent: piv });
+      mesh(G.box(0.22, 0.06, 0.03), cueM, { y: 1.3, parent: piv }); };   // the flat pusher head at the far end
+    makeCue(shuffA); makeCue(shuffB);
+    const puckM = mat(0xe0d8c4, { roughness: 0.6 });
+    const puck = mesh(G.cyl(0.14, 0.14, 0.03, 16), puckM, { parent: W });
+    const players = [
+      { rig: shuffA, x: scx - gap / 2, z: scz }, { rig: shuffB, x: scx + gap / 2, z: scz } ].map((p, i) => {
+      p.rig.group.position.set(p.x, 0, p.z); p.rig.group.rotation.y = i ? -PI / 2 : PI / 2;   // facing each other along x
+      p.circle = game.physics.addCircle(p, p.x, p.z, 0.3); return p; });
+    let holder = 0, holdT = r.range(0.9, 1.5), flight = -1, dur = 1.2, t = r() * 5;
+    const from = V3(), to = V3();
+    const shuffLines = ['Shove ha\'penny\'s for the public bar. This one needs a proper deck.', 'Mind your claws, puss — stand clear, this one slides further than it looks.', 'My grandfather played this exact game, same length of board and all.'];
+    let shuffCryT = r.range(5, 10);
+    U.push((dt) => {
+      t += dt;
+      for (const p of players) p.rig.animate(0, false, dt, t);
+      const h = players[holder], o = players[1 - holder];
+      if (!h.rig.gesture) { const A = h.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (!o.rig.gesture) { const A = o.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (flight < 0) {
+        holdT -= dt;
+        puck.position.set(h.x + (holder ? -0.35 : 0.35), 0.075, h.z);
+        if (holdT <= 0) { flight = 0; from.copy(puck.position); to.set(o.x + (holder ? 0.35 : -0.35), 0.075, scz + r.range(-0.3, 0.3)); dur = 1.2; h.rig.gesture = 'throw'; h.rig.gT = 0.22; }
+        return;
+      }
+      flight += dt; const u = min(1, flight / dur);
+      puck.position.copy(from).lerp(to, u); puck.rotation.y += dt * 5;
+      if (u >= 1) {
+        flight = -1; holder = 1 - holder; holdT = r.range(1.0, 1.7); SFX.thunk();
+        game.fx.emit(puck.position.x, puck.position.y + 0.02, puck.position.z, { count: 4, color: 0xd9c9a0, speed: 0.3, up: 0.3, life: 0.4, gravity: 1.5, spread: 0.4 });
+      }
+      shuffCryT -= dt; if (shuffCryT <= 0) { shuffCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(scx, scz, c.x, c.z) < 400) { game.toast('🥌 "' + r.pick(shuffLines) + '"', 2400); SFX.talk(); } }
+    });
+    greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
