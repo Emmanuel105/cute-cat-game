@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -443,6 +443,37 @@ function buildForest(game, entry) {
       '🦉 The cat chirrups up at it. Nothing chirrups back.',
       '🕳️ Just a knothole and a trick of the light — probably. The eyes track the cat anyway.'];
     game.addInteractable({ obj: owlTree, radius: 2.4, label: () => 'Look at the knothole', onUse: () => { SFX.click(); game.toast(rnd.pick(owlLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart and the owl knot above
+  // claimed six of the twelve inner-ring trees. A headless probe (`game.travel(6, 'from-hub')` waited
+  // out through its own real `setTimeout` portal-fade rather than frames alone, then 3600 settling
+  // frames and a further 4200 simulated frames sampling every physics box, physics circle and wandering
+  // NPC every sixth frame) checked the six still-bare candidates: (12, 32) came back clearest by a wide
+  // margin — nearest physics box 5.74 m clear, nearest physics circle 4.61 m clear, no NPC ever closer
+  // than 4.96 m across the whole sweep — against runners-up no better than 3.85 m and two long-shot
+  // candidates that turned out to sit almost on top of something (0.07 m and 0.23 m clear) once the
+  // travel fade was actually waited out rather than skipped. **A heart is carved into this one's trunk,
+  // an arrow struck clean through it.** No initials either side of it — whoever cut it never signed
+  // their work.
+  //
+  // New prop `makeCarvedHeart()` (62-props-nature.js, right before `makeMushroom()`): fully static, no
+  // `userData.update`. The heart itself reuses `G.heart()`, the same geometry the friend-meeting
+  // particle burst already draws, just as a single shallow extrude in a dark groove tone rather than a
+  // floating sprite — the first time that shape has done double duty as a carving instead of a heart
+  // popping off the cat. The arrow is a shaft, a cone head and two fletching vanes in the same tone,
+  // parented under their own sub-group rotated diagonally so the shaft runs clear past the heart's own
+  // outline on both ends, the part that actually reads as an arrow through it rather than a scratch
+  // across it. Same mounting trick every other trunk decoration in this file already uses: `heartTree`
+  // is the exact group the `inner` loop above built, captured without an extra draw from this world's
+  // own seeded `r`; offset outward along local +z by this tree's own rolled radius
+  // (`userData.col[0] / 2.2`) plus a little clearance, mounted at chest height (`y: 1.7`). No new physics
+  // box: the trunk's own box (`treeAt`'s `w * 0.7` half-extent, up to 9 m tall) already covers it, same
+  // as every other trunk-mounted decoration here.
+  { const hR = heartTree.userData.col[0] / 2.2, standoff = hR + 0.02;
+    const carvedHeart = makeCarvedHeart(r); carvedHeart.position.set(0, 1.7, standoff); heartTree.add(carvedHeart);
+    const heartLines = ['❤️ A heart, carved deep, with an arrow clean through it. No initials on either side of it.',
+      '🪓 Whoever cut this never came back to sign it. Or they did, and the bark grew over that part too.',
+      '🌳 The cut has gone dark with age, same as the bark around it. Nobody’s saying how long ago this was.'];
+    game.addInteractable({ obj: heartTree, radius: 2.2, label: () => 'Look at the carving', onUse: () => { SFX.click(); game.toast(rnd.pick(heartLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never

@@ -866,6 +866,24 @@ function makeOwlKnot(r = rnd) {
   }
   return g;
 }
+/**
+ * A heart carved into a tree trunk with an arrow struck through it — no initials, whoever cut it
+ * never signed their work. A single dark groove shape (`G.heart()`, already used for the friend-meeting
+ * particle burst, reused here as a carving rather than a sprite) plus a shaft, cone head and two
+ * fletching vanes in the same tone, rotated diagonally so it runs clear past the heart's own outline on
+ * both ends — the part that actually reads as an arrow rather than a stray scratch. Fully static, no
+ * `userData.update`, same as the notice, the fairy door and the height chart.
+ */
+function makeCarvedHeart(r = rnd) {
+  const g = new THREE.Group();
+  const grooveM = mat(0x241810, { roughness: 0.92 });
+  mesh(G.heart(0.42, 0.022), grooveM, { z: -0.006, shadow: 'none', parent: g });
+  const arrow = group(0, 0, 0.01, g); arrow.rotation.z = -0.55;
+  mesh(G.box(0.028, 0.64, 0.018), grooveM, { shadow: 'none', parent: arrow });                         // the shaft
+  mesh(G.cone(0.05, 0.13, 5), grooveM, { y: 0.39, shadow: 'none', parent: arrow });                     // the head
+  for (const s of [-1, 1]) mesh(G.box(0.018, 0.1, 0.01), grooveM, { y: -0.33, x: s * 0.028, rz: s * 0.55, shadow: 'none', parent: arrow });   // fletching
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;

@@ -46666,3 +46666,33 @@ every side. `node test/run.mjs` ran clean, exit 0, every check `ok`, no console 
 check was possible in this environment (no browser, no Playwright), so whether the eyes actually read as
 an owl rather than two blobs on bark from a normal walking distance is unverified, the usual caveat every
 round like this carries.
+
+## Round 1701 — a heart carved into a Whisper Woods tree, an arrow struck through it
+
+Six of the twelve inner-ring trees now carry a notice, a fairy door, a stuck kite, a dreamcatcher, a
+height chart and a knothole owl, leaving six still bare. **One of the six, at (12, 32), now has a heart
+cut into its trunk with an arrow through it** — no initials on either side of it, whoever carved it never
+signed their work. Looking at it gives one of three lines, including *"Whoever cut this never came back
+to sign it. Or they did, and the bark grew over that part too."*
+
+New prop `makeCarvedHeart()` (`62-props-nature.js`, right before `makeMushroom()`): fully static, no
+`userData.update`. The heart itself reuses `G.heart()` — the same geometry the friend-meeting particle
+burst already draws — as a single shallow extrude in a dark groove tone rather than a floating sprite,
+the first time that shape has done double duty as a carving instead of hearts popping off the cat. The
+arrow (a shaft, a cone head, two fletching vanes, same tone) sits in its own sub-group rotated diagonally
+so it runs clear past the heart's own outline on both ends, which is the part that actually sells it as
+an arrow rather than a stray scratch. Mounted the usual way every trunk decoration in this file uses:
+a child of the exact tree group the inner-ring loop already built, offset outward by that tree's own
+rolled trunk radius, no new physics box since the trunk's own already covers it.
+
+A headless probe this time actually waited out the portal fade's real `setTimeout` (`while (game.worldIndex
+!== 6) { await sleep(40); frames(2); }`) rather than just running frames, which mattered: an
+earlier pass that skipped the wait never left world 0 at all and reported meaningless clearances for
+every candidate. Done properly — 3600 settling frames, then 4200 more sampling every physics box, circle
+and wandering NPC every sixth frame — (12, 32) came back clearest of the six bare trees by a wide margin:
+nearest physics box 5.74 m clear, nearest physics circle 4.61 m clear, no NPC ever closer than 4.96 m,
+against runners-up no better than 3.85 m and two candidates that turned out to sit almost on top of
+something (0.07 m and 0.23 m clear) once the fade was properly waited out. `node test/run.mjs` ran clean,
+exit 0, 277 checks `ok`, no console warnings. No visual check was possible in this environment (no
+browser, no Playwright), so whether the heart and arrow actually read as that rather than a dark blob on
+bark from a normal walking distance is unverified — the usual caveat every round like this carries.
