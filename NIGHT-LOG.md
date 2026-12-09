@@ -46386,3 +46386,50 @@ and cold-weather wardrobe actually read clearly against the open snowfield, or w
 close to the yeti cub's burrow feels like clutter rather than the same clearing spreading, is
 unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached three of
 the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1692 — Candy Land gets a shuffleboard court too
+
+Sunny Shore, Victorian and Frosty Peak all have a shuffleboard court now; this round gives Candy
+Land the fourth. Same plank court, same held-then-released cue, same sliding puck — just repainted
+gumdrop pink instead of weathered boardwalk wood, since this land repaints everything it borrows.
+**Two players now stand at either end of a long pink-and-white court on the quiet grass out past the
+tug-of-war and the sack race, sliding a puck back and forth and pushing it off the moment it reaches
+them.** *"Gumdrop pink or not, the rules are the same as anywhere — slide it, don't throw it."*
+*"Mind your claws, puss — stand clear, this one slides further than it looks."* *"Wood under the
+paint. Candy Land draws the line somewhere, even here."* Saying hello to either one is the usual
+kind of friend, Candy Land's own count rising from 194 to 196.
+
+No new controller: the same plank-court, cue and puck code the other three courts already worked
+out, reused again — but this is the first one built running north-south rather than east-west, since
+that was the orientation the clearest open ground here actually offered. The held-then-released
+shape and the push-toward-partner logic both carried over cleanly by swapping which axis counts as
+"along the court", using the `i ? PI : 0` facing-along-z convention `BallGame` already has in
+`55-npcs.js` rather than the facing-along-x one the three earlier courts needed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` called directly, then 3600 settling frames so every
+gingerbread man, cone seller, busker and squirrel had settled) swept a 1 m grid of the open
+sweet-lands from radius 10 to 88 — short of the radius (92) where `candyRegion()`'s own procedural
+fill takes over — against `game.zones.blocked()` and all 1822 of this land's own physics boxes
+(knee-to-head band), 185 physics circles and 174 settled NPC positions, checking the whole 7 x 2 m
+footprint in both orientations, then refined on a half-metre grid capped at radius 90 to keep clear
+of the procedural boundary with margin. `(68, 58)`, court running north-south, came back clearest of
+the capped candidates: every corner and the centre at least 8.09 m from the nearest box, circle or
+NPC, at radius 89.4 — well past the tug-of-war at (77, -41), the gossiping pair at (60, -30) and the
+sack race at (68.5, 24), the nearest hand-placed things anywhere near this corner of the land. A
+further 4200 simulated frames (70 s) found no wanderer passing closer than 10.1 m throughout. Ground
+here is flat — Candy Land's own floor is one `flatPlane` — so the court sits at a plain y=0, same as
+the jigsaw table built the round before. Shirt colours 0x4ab87a and 0xd6567a checked against every
+other shirt colour already drawn anywhere in this file — no clash either way.
+
+Built dead last of everything this land adds, right after the jigsaw table and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all 277 checks `ok`, 0 console warnings, no FAIL anywhere. A before/after comparison via
+`git stash` showed only Candy Land's own friend total moved (194 → 196), every other world's count
+held exactly steady. No visual check was possible in this environment (no browser, no Playwright),
+so whether the north-south orientation and the recoloured planks actually read clearly against the
+candy-pink ground is unverified — the usual caveat every round like this carries. `Shuffleboard` has
+now reached four of the seven worlds; Robot City, Whisper Woods and the Neighborhood are still
+without one.

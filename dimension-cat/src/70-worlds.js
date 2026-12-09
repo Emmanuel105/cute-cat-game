@@ -13778,6 +13778,100 @@ function buildCandyLand(game, entry) {
       cries: ["Every gumdrop in this land comes two of a kind. Pieces don't — you'd think somebody would've noticed by now.", 'Mind your claws, puss — knock one into the fondant and it\'s gone for good.', "Box says it's the cottage. I built the real one, out past the candy canes — this one's harder."] }));
   }
 
+  // Sunny Shore (round 1684), Victorian (round 1690) and Frosty Peak (round 1691) all have a
+  // shuffleboard court now; this round gives Candy Land the fourth. Same plank court, same held-
+  // then-released cue, same puck — repainted gumdrop pink instead of weathered boardwalk wood, since
+  // this land repaints everything it borrows. **Two players stand at either end of a long pink-and-
+  // white court on the quiet grass out past the tug-of-war and sack race, sliding a puck back and
+  // forth and pushing it off the moment it reaches them.** *"Gumdrop pink or not, the rules are the
+  // same as anywhere — slide it, don't throw it."* *"Mind your claws, puss — stand clear, this one
+  // slides further than it looks."* *"Wood under the paint. Candy Land draws the line somewhere,
+  // even here."* Saying hello to either one is the usual kind of friend, Candy Land's own count
+  // rising by one.
+  //
+  // No new controller: the same plank-court, cue and puck code Sunny Shore worked out first, reused
+  // again. Every earlier copy ran east-west or, on Victorian's flat green, a turned-ninety-degrees
+  // east-west; this is the first one built running north-south (long axis along z), simply because
+  // that's the orientation the clearest ground here actually offered — the held-then-released shape
+  // and the push-toward-partner logic both carry over by swapping which axis is "along the court",
+  // the same `i ? PI : 0` facing-along-z convention `BallGame` already uses in `55-npcs.js` rather
+  // than the facing-along-x one the three earlier courts needed.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` called directly, then 3600 settling frames so
+  // every gingerbread man, cone seller, busker and squirrel had settled) swept a 1 m grid of the open
+  // sweet-lands from radius 10 to 88 — short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over — against `game.zones.blocked()` and every one of this land's own
+  // 1822 physics boxes (knee-to-head band), 185 physics circles and 174 settled NPC positions,
+  // checking the whole 7 x 2 m footprint in both orientations, then refined on a half-metre grid
+  // capped at radius 90 to stay clear of the procedural boundary with margin. `(68, 58)`, court
+  // running north-south, came back clearest of the capped candidates: every corner and the centre at
+  // least 8.09 m from the nearest box, circle or NPC, at radius 89.4 — well past the tug-of-war at
+  // (77, -41), the gossiping pair at (60, -30) and the sack race at (68.5, 24), the nearest hand-
+  // placed things anywhere near this corner of the land. A further 4200 simulated frames (70 s)
+  // found no wanderer passing closer than 10.1 m throughout. Ground here is flat — this land's own
+  // floor is one `flatPlane` — so the court sits at a plain y=0, same as the jigsaw table above.
+  // Shirt colours 0x4ab87a and 0xd6567a checked against every other shirt colour already drawn
+  // anywhere in this file — no clash either way.
+  //
+  // Built dead last of everything this land adds, right after the jigsaw table above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs`
+  // ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL anywhere. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the north-south orientation
+  // and the recoloured planks actually read clearly is unverified — the usual caveat every round
+  // like this carries. `Shuffleboard` has now reached four of the seven worlds; Robot City, Whisper
+  // Woods and the Neighborhood are still without one.
+  { const scx = 68, scz = 58, courtLen = 7, courtWid = 2.0, gap = 5.2;
+    const plankM = mat(0xffc3df, { roughness: 0.55, metalness: 0.08, map: TEX.planks(22, 60) });
+    mesh(G.box(courtWid, 0.06, courtLen), plankM, { x: scx, y: 0.03, z: scz, shadow: 'receive', parent: W });
+    const lineM = mat(0xfffdf7, { roughness: 0.4 });
+    for (const lz of [scz - courtLen / 2 + 0.45, scz, scz + courtLen / 2 - 0.45])
+      mesh(G.box(courtWid - 0.1, 0.01, 0.06), lineM, { x: scx, y: 0.065, z: lz, shadow: 'none', parent: W });
+    const shuffWard = makeWardrobe(r, { shirts: [0x4ab87a, 0xd6567a], pants: [0x3a3327, 0x2a2420], shoes: [0x2a2018, 0x1e2020] });
+    const shuffA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0x4ab87a, hat: 'cap', hatColor: 0x2a2420, jacket: null, backpack: null, bag: null });
+    const shuffB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0xd6567a, hat: null, jacket: null, backpack: null, bag: null });
+    W.add(shuffA.group); W.add(shuffB.group);
+    const cueM = mat(0x6b4a2a, { roughness: 0.85 });
+    const makeCue = (rig) => { const piv = group(0, 0.02, 0.02, rig.hands[1]); piv.rotation.x = -1.05; piv.rotation.z = 0.08;
+      mesh(G.cyl(0.016, 0.02, 1.3, 6), cueM, { y: 0.65, parent: piv });
+      mesh(G.box(0.22, 0.06, 0.03), cueM, { y: 1.3, parent: piv }); };   // the flat pusher head at the far end
+    makeCue(shuffA); makeCue(shuffB);
+    const puckM = mat(0xe0d8c4, { roughness: 0.6 });
+    const puck = mesh(G.cyl(0.14, 0.14, 0.03, 16), puckM, { parent: W });
+    const players = [
+      { rig: shuffA, x: scx, z: scz - gap / 2 }, { rig: shuffB, x: scx, z: scz + gap / 2 } ].map((p, i) => {
+      p.rig.group.position.set(p.x, 0, p.z); p.rig.group.rotation.y = i ? PI : 0;   // facing each other along z
+      p.circle = game.physics.addCircle(p, p.x, p.z, 0.3); return p; });
+    let holder = 0, holdT = r.range(0.9, 1.5), flight = -1, dur = 1.2, t = r() * 5;
+    const from = V3(), to = V3();
+    const shuffLines = ["Gumdrop pink or not, the rules are the same as anywhere — slide it, don't throw it.", 'Mind your claws, puss — stand clear, this one slides further than it looks.', 'Wood under the paint. Candy Land draws the line somewhere, even here.'];
+    let shuffCryT = r.range(5, 10);
+    U.push((dt) => {
+      t += dt;
+      for (const p of players) p.rig.animate(0, false, dt, t);
+      const h = players[holder], o = players[1 - holder];
+      if (!h.rig.gesture) { const A = h.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (!o.rig.gesture) { const A = o.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (flight < 0) {
+        holdT -= dt;
+        puck.position.set(h.x, 0.075, h.z + (holder ? -0.35 : 0.35));
+        if (holdT <= 0) { flight = 0; from.copy(puck.position); to.set(scx + r.range(-0.3, 0.3), 0.075, o.z + (holder ? 0.35 : -0.35)); dur = 1.2; h.rig.gesture = 'throw'; h.rig.gT = 0.22; }
+        return;
+      }
+      flight += dt; const u = min(1, flight / dur);
+      puck.position.copy(from).lerp(to, u); puck.rotation.y += dt * 5;
+      if (u >= 1) {
+        flight = -1; holder = 1 - holder; holdT = r.range(1.0, 1.7); SFX.thunk();
+        game.fx.emit(puck.position.x, puck.position.y + 0.02, puck.position.z, { count: 4, color: 0xd9c9a0, speed: 0.3, up: 0.3, life: 0.4, gravity: 1.5, spread: 0.4 });
+      }
+      shuffCryT -= dt; if (shuffCryT <= 0) { shuffCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(scx, scz, c.x, c.z) < 400) { game.toast('🥌 "' + r.pick(shuffLines) + '"', 2400); SFX.talk(); } }
+    });
+    greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
