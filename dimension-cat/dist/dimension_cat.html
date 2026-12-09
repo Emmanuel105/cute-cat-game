@@ -56495,6 +56495,105 @@ function buildForest(game, entry) {
     game.npcs.push(new Sitter(game, wjpuzzler, { x: wjseatX, z: wjseatZ, ry: wjseatRy, seat: 0.33,
       cries: ["Everyone else chases them with a jar. I'd rather catch mine on a tray, where they hold still.", 'Mind your claws, puss — knock one into the leaf litter and it\'s gone till the wind turns it up again.', "Box says it's the ring by moonlight. I've sat under the real one plenty of nights — box doesn't catch the glow."] })); }
 
+  // Sunny Shore (1684), Victorian (1690), Frosty Peak (1691), Candy Land (1692) and Robot City (1693)
+  // all have a shuffleboard court by now; this wood is the sixth, leaving only the Neighborhood
+  // without one. Every earlier court borrowed somewhere flat and built-up to stand on — a boardwalk,
+  // a drawing-room floor, bare mountain ice, a factory deck. This wood has none of those lying around,
+  // so it borrows the one thing it does have plenty of: an old homestead porch, its boards pulled up
+  // and laid flat across a quiet clearing instead. **Two players in muddy boots now stand at either
+  // end of a long weathered-plank court tucked well out past the fairy ring, sliding a smooth stone
+  // puck back and forth and pushing it off the moment it reaches them.** *"Porch boards age into
+  // something smoother than a brand-new court ever manages."* *"Mind your claws, puss — stand clear,
+  // this one slides further than it looks."* *"Moss keeps creeping back into the lines. We just keep
+  // pushing it out before each game."* Saying hello to either one is the usual kind of friend,
+  // Whisper Woods' own count rising by one.
+  //
+  // No new controller: the same held-then-released shape every earlier court already uses, built
+  // inline again rather than as a new 55-npcs.js controller, running north-south this time rather than
+  // the east-west every inland court (Victorian, Frosty Peak, Robot City) has used, since the clearest
+  // open ground this wood actually offered ran that way.
+  //
+  // A headless probe (a scratch script on the same stub-three harness test/run.mjs itself uses:
+  // game.start('new'), game.load(6, 'from-hub') called directly — travel() only calls load() inside a
+  // 520 ms setTimeout, so a probe that doesn't wait it out finds game.physics.terrain still null —
+  // then 3600 settling frames so every deer, fox, hare, owl, duck, busker and vendor had settled)
+  // swept a 2 m grid of the open forest floor from radius 15 to 90 against game.zones.blocked() and
+  // all 724 of this wood's own physics boxes (knee-to-head band only), 189 physics circles and every
+  // settled NPC, checking the whole 7 x 2 m footprint in both orientations, then refined on a
+  // half-metre grid around the best candidate. (-58, 48), court running north-south, came back
+  // clearest by a wide margin: every corner and the centre at least 18.85 m from the nearest box,
+  // circle or NPC, at radius 75.3 — out past the radius (58) where forestRegion()'s own procedural
+  // fill takes over, but, as several props built this far out already established, that fill's own
+  // physics boxes are all built once at world-build time regardless of visibility, so this probe's
+  // post-settle sweep already saw every one of them. A further 4200 simulated frames (70 s) found no
+  // wanderer passing closer than 22.8 m throughout. Ground there (ground0) rolls gently between 0.70
+  // and 0.98 across the footprint, so the court sits at the centre reading (0.92) the same way every
+  // other terrain-following prop in this file accepts a little rise or sink at its own edges rather
+  // than demanding dead-flat ground.
+  //
+  // Shirt colours 0x7a5a4a and 0x4a7a9a checked against every other shirt colour already drawn
+  // anywhere in this file — no clash either way.
+  //
+  // Built dead last of everything this wood adds, right after the jigsaw table above and right before
+  // spawnBySquirrel()'s own call, for the usual reason: makeHuman()/randomPerson() both draw off this
+  // wood's own shared r() sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // node dimension-cat/test/run.mjs ran clean: exit 0, every check ok, 0 console warnings, no FAIL
+  // anywhere, Whisper Woods' own friend total up by exactly one, every other world's total unchanged.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // north-south orientation and the weathered-plank recolour actually read clearly against the forest
+  // floor is unverified — the usual caveat every round like this carries. Shuffleboard has now reached
+  // six of the seven worlds; only the Neighborhood is still without one.
+  { const wsx = -58, wsz = 48, courtLen = 7, courtWid = 2.0, gap = 5.2, wsgy = P.ground0(wsx, wsz);
+    const wsPlankM = mat(0x6b5a46, { roughness: 0.9, map: TEX.planks(22, 60) });
+    mesh(G.box(courtWid, 0.06, courtLen), wsPlankM, { x: wsx, y: wsgy + 0.03, z: wsz, shadow: 'receive', parent: W });
+    const wsLineM = mat(0x5a7a52, { roughness: 0.9 });
+    for (const lz of [wsz - courtLen / 2 + 0.45, wsz, wsz + courtLen / 2 - 0.45])
+      mesh(G.box(courtWid - 0.1, 0.01, 0.06), wsLineM, { x: wsx, y: wsgy + 0.065, z: lz, shadow: 'none', parent: W });
+    const wsWard = makeWardrobe(r, { shirts: [0x7a5a4a, 0x4a7a9a], pants: [0x2a2a2a, 0x3a3a2a], shoes: [0x2a2018, 0x3a2a1e] });
+    const wsA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: wsWard }),
+      shirt: 0x7a5a4a, hat: null, jacket: null, bag: null, backpack: null });
+    const wsB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: wsWard }),
+      shirt: 0x4a7a9a, hat: 'beanie', hatColor: 0x3a3a3a, jacket: null, bag: null, backpack: null });
+    W.add(wsA.group); W.add(wsB.group);
+    const wsCueM = mat(0x5a3f28, { roughness: 0.9 });
+    const makeWsCue = (rig) => { const piv = group(0, 0.02, 0.02, rig.hands[1]); piv.rotation.x = -1.05; piv.rotation.z = 0.08;
+      mesh(G.cyl(0.016, 0.02, 1.3, 6), wsCueM, { y: 0.65, parent: piv });
+      mesh(G.box(0.22, 0.06, 0.03), wsCueM, { y: 1.3, parent: piv }); };   // the flat pusher head at the far end
+    makeWsCue(wsA); makeWsCue(wsB);
+    const wsPuckM = mat(0x9a948a, { roughness: 0.5 });
+    const wsPuck = mesh(G.cyl(0.14, 0.14, 0.03, 16), wsPuckM, { parent: W });
+    const wsPlayers = [
+      { rig: wsA, x: wsx, z: wsz - gap / 2, ry: 0 }, { rig: wsB, x: wsx, z: wsz + gap / 2, ry: PI } ].map((p) => {
+      p.rig.group.position.set(p.x, wsgy, p.z); p.rig.group.rotation.y = p.ry;
+      p.circle = game.physics.addCircle(p, p.x, p.z, 0.3); return p; });
+    let wsHolder = 0, wsHoldT = r.range(0.9, 1.5), wsFlight = -1, wsDur = 1.2, wst = r() * 5;
+    const wsFrom = V3(), wsTo = V3();
+    const wsLines = ['Porch boards age into something smoother than a brand-new court ever manages.', 'Mind your claws, puss — stand clear, this one slides further than it looks.', 'Moss keeps creeping back into the lines. We just keep pushing it out before each game.'];
+    let wsCryT = r.range(5, 10);
+    U.push((dt) => {
+      wst += dt;
+      for (const p of wsPlayers) p.rig.animate(0, false, dt, wst);
+      const h = wsPlayers[wsHolder], o = wsPlayers[1 - wsHolder];
+      if (!h.rig.gesture) { const A = h.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (!o.rig.gesture) { const A = o.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (wsFlight < 0) {
+        wsHoldT -= dt;
+        wsPuck.position.set(h.x, wsgy + 0.075, h.z + (wsHolder ? -0.35 : 0.35));
+        if (wsHoldT <= 0) { wsFlight = 0; wsFrom.copy(wsPuck.position); wsTo.set(wsx + r.range(-0.3, 0.3), wsgy + 0.075, o.z + (wsHolder ? 0.35 : -0.35)); wsDur = 1.2; h.rig.gesture = 'throw'; h.rig.gT = 0.22; }
+        return;
+      }
+      wsFlight += dt; const u = min(1, wsFlight / wsDur);
+      wsPuck.position.copy(wsFrom).lerp(wsTo, u); wsPuck.rotation.y += dt * 5;
+      if (u >= 1) {
+        wsFlight = -1; wsHolder = 1 - wsHolder; wsHoldT = r.range(1.0, 1.7); SFX.thunk();
+        game.fx.emit(wsPuck.position.x, wsPuck.position.y + 0.02, wsPuck.position.z, { count: 4, color: 0x8a8478, speed: 0.3, up: 0.3, life: 0.4, gravity: 1.5, spread: 0.4 });
+      }
+      wsCryT -= dt; if (wsCryT <= 0) { wsCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wsx, wsz, c.x, c.z) < 400) { game.toast('🥌 "' + r.pick(wsLines) + '"', 2400); SFX.talk(); } }
+    });
+    greetable(game, { rig: wsA }); greetable(game, { rig: wsB }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

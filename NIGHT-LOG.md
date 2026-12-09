@@ -46465,3 +46465,50 @@ anywhere; a before/after `git stash` comparison showed only Robot City's own fri
 no Playwright), so whether the neon lines actually read against the metal deck is unverified — the
 usual caveat every round like this carries. `Shuffleboard` has now reached five of the seven worlds;
 only Whisper Woods and the Neighborhood are still without one.
+
+## Round 1694 — Whisper Woods gets a shuffleboard court too
+
+Sunny Shore, Victorian, Frosty Peak, Candy Land and Robot City all have a shuffleboard court by now;
+this round gives Whisper Woods the sixth, leaving only the Neighborhood without one. Every earlier
+court borrowed somewhere flat and built-up to stand on — a boardwalk, a drawing-room floor, bare
+mountain ice, a factory deck. This wood has none of those lying around, so it borrows the one thing
+it does have plenty of instead: an old homestead porch, its boards pulled up and laid flat across a
+quiet clearing. **Two players in muddy boots now stand at either end of a long weathered-plank court
+tucked well out past the fairy ring, sliding a smooth stone puck back and forth and pushing it off
+the moment it reaches them.** *"Porch boards age into something smoother than a brand-new court ever
+manages."* *"Mind your claws, puss — stand clear, this one slides further than it looks."* *"Moss
+keeps creeping back into the lines. We just keep pushing it out before each game."* Saying hello to
+either one is the usual kind of friend, Whisper Woods' own count rising from 230 to 232.
+
+No new controller: the same held-then-released shape every earlier court already uses, built inline
+again rather than as a new `55-npcs.js` controller, running north-south this time rather than the
+east-west every inland court (Victorian, Frosty Peak, Robot City) has used, since the clearest open
+ground this wood actually offered ran that way.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` called directly, then 3600 settling frames so every
+deer, fox, hare, owl, duck, busker and vendor had settled) swept a 2 m grid of the open forest floor
+from radius 15 to 90 against `game.zones.blocked()` and all 724 of this wood's own physics boxes
+(knee-to-head band only), 189 physics circles and every settled NPC, checking the whole 7 x 2 m
+footprint in both orientations, then refined on a half-metre grid around the best candidate.
+`(-58, 48)`, court running north-south, came back clearest by a wide margin: every corner and the
+centre at least 18.85 m from the nearest box, circle or NPC, at radius 75.3 — out past the radius
+(58) where `forestRegion()`'s own procedural fill takes over, but, as several props built this far
+out already established, that fill's own physics boxes are all built once at world-build time
+regardless of visibility, so this probe's post-settle sweep already saw every one of them. A further
+4200 simulated frames (70 s) found no wanderer passing closer than 22.8 m throughout. Ground there
+(`ground0`) rolls gently between 0.70 and 0.98 across the footprint, so the court sits at the centre
+reading (0.92) the same way every other terrain-following prop in this file accepts a little rise or
+sink at its own edges rather than demanding dead-flat ground. Shirt colours 0x7a5a4a and 0x4a7a9a
+checked against every other shirt colour already drawn anywhere in this file — no clash either way.
+
+Built dead last of everything this wood adds, right after the jigsaw table and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all checks `ok`, 0 console warnings, no FAIL anywhere; a before/after `git stash` comparison
+showed only Whisper Woods' own friend total moved (230 → 232), every other world held steady. No
+visual check was possible in this environment (no browser, no Playwright), so whether the
+north-south orientation and the weathered-plank recolour actually read clearly against the forest
+floor is unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached
+six of the seven worlds; only the Neighborhood is still without one.
