@@ -9469,6 +9469,23 @@ function makeHeightChart(r = rnd) {
   for (const rot of [0, PI / 2]) mesh(G.box(0.07, 0.012, 0.012), mark, { x: 0.13, y: topY + 0.1, z: 0.011, rz: rot, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A pair of owl eyes peering out of a dark knothole carved into a tree trunk: a shallow hollow disc,
+ * two amber eyes with dark pupils, and a pair of small ear-tuft notches above them. Fully static — no
+ * `userData.update` — since nothing about a knothole needs to move; the eyes just watch.
+ */
+function makeOwlKnot(r = rnd) {
+  const g = new THREE.Group();
+  const hole = mat(0x120c08, { roughness: 1 }), tuft = mat(0x1e140c, { roughness: 0.95 });
+  const eyeM = mat(0xe8b23d, { roughness: 0.5, emissive: 0x3a2000, emissiveIntensity: 0.25 }), pupilM = mat(0x0c0804, { roughness: 0.6 });
+  mesh(G.cyl(0.17, 0.19, 0.05, 14), hole, { z: -0.01, rx: PI / 2, shadow: 'none', parent: g });
+  for (const s of [-1, 1]) {
+    mesh(G.sphere(0.045, 8, 6), eyeM, { x: s * 0.06, y: 0.02, z: 0.015, shadow: 'none', parent: g });
+    mesh(G.sphere(0.018, 6, 5), pupilM, { x: s * 0.06, y: 0.02, z: 0.05, shadow: 'none', parent: g });
+    mesh(G.cone(0.05, 0.1, 6), tuft, { x: s * 0.09, y: 0.11, rz: s * 0.5, shadow: 'none', parent: g });
+  }
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
@@ -50519,8 +50536,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -50670,6 +50687,29 @@ function buildForest(game, entry) {
       '⭐ A small carved mark sits beside the top notch. Whoever reached it first made sure everyone would know.',
       '🪵 The bark has grown back around the oldest cut almost all the way. Nobody has measured anything down there in years.'];
     game.addInteractable({ obj: chartTree, radius: 2.0, label: () => 'Look at the height chart', onUse: () => { SFX.click(); game.toast(rnd.pick(chartLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher and the height chart above claimed five of
+  // the twelve inner-ring trees; the one at (-12, 30) was the roomiest of the remaining seven by a wide
+  // margin in a headless sweep (nearest other physics box 5.7 m clear, nearest physics circle 10.4 m
+  // clear, no NPC ever closer than 10.2 m across 4200 sampled frames), so it gets the sixth decoration:
+  // **a pair of owl eyes peering out of a knothole**, carved straight into the bark rather than hung or
+  // nailed on like the others. These woods already have owls flitting through the canopy; this one
+  // never actually leaves its hole.
+  //
+  // New prop `makeOwlKnot()` (62-props-nature.js, right before `makeMushroom()`): fully static, no
+  // `userData.update`, same as the notice, the fairy door and the height chart — a shallow dark disc for
+  // the hollow, two amber eyes with dark pupils, two small ear-tuft cones above them. Same mounting
+  // trick every other trunk-mounted decoration in this file uses: `owlTree` is the exact group the
+  // `inner` loop above already built, captured without an extra draw from this world's own seeded `r`;
+  // offset outward along local +z by this tree's own rolled radius (`userData.col[0] / 2.2`) plus a
+  // little clearance, mounted at `y: 2.6` — above head height, below the canopy, where an actual
+  // knothole would plausibly sit. No new physics box: the trunk's own box (`treeAt`'s `w * 0.7`
+  // half-extent, up to 9 m tall) already covers it.
+  { const owR = owlTree.userData.col[0] / 2.2, standoff = owR + 0.02;
+    const owl = makeOwlKnot(r); owl.position.set(0, 2.6, standoff); owlTree.add(owl);
+    const owlLines = ['🦉 Two amber eyes, unblinking, watching from the dark of the hole. The rest of the owl stays put.',
+      '🦉 The cat chirrups up at it. Nothing chirrups back.',
+      '🕳️ Just a knothole and a trick of the light — probably. The eyes track the cat anyway.'];
+    game.addInteractable({ obj: owlTree, radius: 2.4, label: () => 'Look at the knothole', onUse: () => { SFX.click(); game.toast(rnd.pick(owlLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never

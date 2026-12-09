@@ -46643,3 +46643,26 @@ around the 2.0 m interactable radius. `node test/run.mjs` ran clean, exit 0, 277
 warnings. No visual check was possible in this environment (no browser, no Playwright), so whether the
 notches actually read as a height chart rather than a blur of marks on bark from a normal walking
 distance is unverified — the usual caveat every round like this carries.
+
+## Round 1700 — a knothole in Whisper Woods gets a pair of eyes
+
+Five of the twelve inner-ring trees now carry a notice, a fairy door, a stuck kite, a dreamcatcher and a
+height chart, leaving seven still bare. **One of the seven, at (-12, 30), now has an owl carved straight
+into its own bark**: a shallow dark knothole with two amber eyes and dark pupils peering out, and a
+small ear-tuft notch above each one. These woods already have owls flitting through the canopy
+elsewhere; this one never actually leaves its hole. Looking gives one of three lines, including *"Two
+amber eyes, unblinking, watching from the dark of the hole. The rest of the owl stays put."*
+
+New prop `makeOwlKnot()` (`62-props-nature.js`, right before `makeMushroom()`): fully static, no
+`userData.update`, same as the notice, the fairy door and the height chart. Mounted the same way every
+other trunk decoration in this file is — a child of the exact tree group the inner-ring loop already
+built, offset outward by that tree's own rolled trunk radius, no new physics box since the trunk's own
+already covers it. A headless probe (`game.travel(6, 'from-hub')` through its own portal-fade timer,
+3600 settling frames, then a further 4200 simulated frames sampling every NPC every sixth frame) checked
+all seven remaining bare trees against every physics box, physics circle and wandering NPC in the wood:
+(-12, 30) came back clearest by a wide margin — nearest other box 5.7 m clear, nearest physics circle
+10.4 m clear, no NPC ever closer than 10.2 m — so a 2.4 m interactable radius sits with plenty of room on
+every side. `node test/run.mjs` ran clean, exit 0, every check `ok`, no console warnings. No visual
+check was possible in this environment (no browser, no Playwright), so whether the eyes actually read as
+an owl rather than two blobs on bark from a normal walking distance is unverified, the usual caveat every
+round like this carries.

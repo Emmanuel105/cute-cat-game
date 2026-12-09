@@ -849,6 +849,23 @@ function makeHeightChart(r = rnd) {
   for (const rot of [0, PI / 2]) mesh(G.box(0.07, 0.012, 0.012), mark, { x: 0.13, y: topY + 0.1, z: 0.011, rz: rot, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A pair of owl eyes peering out of a dark knothole carved into a tree trunk: a shallow hollow disc,
+ * two amber eyes with dark pupils, and a pair of small ear-tuft notches above them. Fully static — no
+ * `userData.update` — since nothing about a knothole needs to move; the eyes just watch.
+ */
+function makeOwlKnot(r = rnd) {
+  const g = new THREE.Group();
+  const hole = mat(0x120c08, { roughness: 1 }), tuft = mat(0x1e140c, { roughness: 0.95 });
+  const eyeM = mat(0xe8b23d, { roughness: 0.5, emissive: 0x3a2000, emissiveIntensity: 0.25 }), pupilM = mat(0x0c0804, { roughness: 0.6 });
+  mesh(G.cyl(0.17, 0.19, 0.05, 14), hole, { z: -0.01, rx: PI / 2, shadow: 'none', parent: g });
+  for (const s of [-1, 1]) {
+    mesh(G.sphere(0.045, 8, 6), eyeM, { x: s * 0.06, y: 0.02, z: 0.015, shadow: 'none', parent: g });
+    mesh(G.sphere(0.018, 6, 5), pupilM, { x: s * 0.06, y: 0.02, z: 0.05, shadow: 'none', parent: g });
+    mesh(G.cone(0.05, 0.1, 6), tuft, { x: s * 0.09, y: 0.11, rz: s * 0.5, shadow: 'none', parent: g });
+  }
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;

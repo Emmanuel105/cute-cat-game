@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -420,6 +420,29 @@ function buildForest(game, entry) {
       '⭐ A small carved mark sits beside the top notch. Whoever reached it first made sure everyone would know.',
       '🪵 The bark has grown back around the oldest cut almost all the way. Nobody has measured anything down there in years.'];
     game.addInteractable({ obj: chartTree, radius: 2.0, label: () => 'Look at the height chart', onUse: () => { SFX.click(); game.toast(rnd.pick(chartLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher and the height chart above claimed five of
+  // the twelve inner-ring trees; the one at (-12, 30) was the roomiest of the remaining seven by a wide
+  // margin in a headless sweep (nearest other physics box 5.7 m clear, nearest physics circle 10.4 m
+  // clear, no NPC ever closer than 10.2 m across 4200 sampled frames), so it gets the sixth decoration:
+  // **a pair of owl eyes peering out of a knothole**, carved straight into the bark rather than hung or
+  // nailed on like the others. These woods already have owls flitting through the canopy; this one
+  // never actually leaves its hole.
+  //
+  // New prop `makeOwlKnot()` (62-props-nature.js, right before `makeMushroom()`): fully static, no
+  // `userData.update`, same as the notice, the fairy door and the height chart — a shallow dark disc for
+  // the hollow, two amber eyes with dark pupils, two small ear-tuft cones above them. Same mounting
+  // trick every other trunk-mounted decoration in this file uses: `owlTree` is the exact group the
+  // `inner` loop above already built, captured without an extra draw from this world's own seeded `r`;
+  // offset outward along local +z by this tree's own rolled radius (`userData.col[0] / 2.2`) plus a
+  // little clearance, mounted at `y: 2.6` — above head height, below the canopy, where an actual
+  // knothole would plausibly sit. No new physics box: the trunk's own box (`treeAt`'s `w * 0.7`
+  // half-extent, up to 9 m tall) already covers it.
+  { const owR = owlTree.userData.col[0] / 2.2, standoff = owR + 0.02;
+    const owl = makeOwlKnot(r); owl.position.set(0, 2.6, standoff); owlTree.add(owl);
+    const owlLines = ['🦉 Two amber eyes, unblinking, watching from the dark of the hole. The rest of the owl stays put.',
+      '🦉 The cat chirrups up at it. Nothing chirrups back.',
+      '🕳️ Just a knothole and a trick of the light — probably. The eyes track the cat anyway.'];
+    game.addInteractable({ obj: owlTree, radius: 2.4, label: () => 'Look at the knothole', onUse: () => { SFX.click(); game.toast(rnd.pick(owlLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never
