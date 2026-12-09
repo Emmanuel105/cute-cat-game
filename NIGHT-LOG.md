@@ -46336,3 +46336,53 @@ exactly steady. No visual check was possible in this environment (no browser, no
 whether the rotated court and cue actually read clearly rather than clipping through an arm at the new
 angle is unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached
 two of the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1691 — Frosty Peak gets a shuffleboard court too
+
+Sunny Shore and Victorian both have a shuffleboard court; nowhere else does. It looks odd to picture
+on a mountain at first, but ice shuffleboard (curling's tamer cousin) is if anything the more natural
+home for the game than a boardwalk — a long, smooth, deliberately flat lane with a puck slid rather
+than thrown is exactly what bare mountain ice already looks like. **Two bundled-up players now stand
+at either end of a painted plank court on a quiet stretch of open snowfield east of the village,
+sliding a puck back and forth and pushing it off the moment it reaches them with a long cue** — the
+identical held-then-released shape both earlier courts already use. *"Bare ice, no rink needed — the
+mountain built this lane for free."* *"Mind your claws, puss — stand clear, this one slides further
+than it looks."* *"Lost count of the score an hour ago. Cold does that to a person."* Saying hello to
+either one is the usual kind of friend, Frosty Peak's own count rising from 205 to 207.
+
+No new controller: built entirely inline in `73-world-snow.js`, reusing the exact plank-court, cue and
+puck code the beach and Victorian versions already worked out, running east-west like Victorian's own
+rather than north-south like the shore's, with the terrain-aware `game.physics.ground0()` standing in
+for the flat towns' plain `y=0` since this mountain's snowfield rolls gently everywhere.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` called directly, then 3600 settling frames so every
+reindeer, hare, arctic fox, penguin, yeti and wandering villager had settled) swept a 1 m grid of the
+open snowfield from radius 24 to 56 — short of the radius (58) where `snowRegion()`'s own procedural
+fill takes over — against `game.zones.blocked()` and every one of this mountain's own physics boxes
+(knee-to-head band) and physics circles, checking the whole 7 x 2 m footprint in both orientations.
+`(52, -19)`, court running east-west, came back clearest among the candidates with real margin: every
+corner and the centre at least 3.2 m from the nearest box or circle, at radius 55.4 — east of the
+little yeti-cub burrow mound and the face-paint board, both already built, and well past the busker
+cluster and table games further into the village. A further 4200 simulated frames (70 s) found no
+wanderer passing closer than 4.5 m throughout, the roomiest margin of any candidate this probe found.
+Ground there (`ground0`) is gently rolling rather than flat — about 0.21 to 0.44 m across the
+footprint — so the court sits at the centre reading (0.41) the same way every other terrain-following
+prop in this file accepts a little rise or sink at its own edges rather than demanding dead-flat
+ground. Shirt colours 0x4a6a9a and 0x9a5a3a checked against every other shirt colour already drawn
+anywhere in this file — no clash either way.
+
+Built dead last of everything this mountain adds, right after the jigsaw table and right before the
+squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own
+shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean on repeated runs:
+exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere — a couple of other runs showed the
+suite's own pre-existing, previously-documented flake around the Robot City robot's real-timer portal
+wait (unrelated to this change; it reproduces identically on the unmodified tree too, confirmed by
+diffing results with and without this round's code). A before/after comparison via `git stash` showed
+only Frosty Peak's own friend total moved (205 → 207), every other world's count held exactly steady.
+No visual check was possible in this environment (no browser, no Playwright), so whether the court
+and cold-weather wardrobe actually read clearly against the open snowfield, or whether standing this
+close to the yeti cub's burrow feels like clutter rather than the same clearing spreading, is
+unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached three of
+the seven worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
