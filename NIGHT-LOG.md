@@ -46155,3 +46155,48 @@ possible in this environment (no browser, no Playwright), so whether the recolou
 reads as a skyline rather than a stripe pattern, and whether brushed metal looks right standing next
 to this city's chrome and neon, is unverified — the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1687 — Candy Land gets a jigsaw puzzle too, with the gingerbread cottage on the box
+
+The jigsaw reached Victorian (round 1685, a sky-and-field scene) and Robot City (round 1686, the
+skyline) as "the one table pastime that needs no one else to play it, which makes it the one that
+travels anywhere." This round gives Candy Land its own, with the local twist: the picture on the tray
+is this land's own gingerbread cottage (`makeGingerCottage()`, 68-regions.js, the landmark hiding out
+past the procedural fill), in that rig's own two colours — cookie-brown walls over a darker roof-brown,
+with one white tile standing in for a dab of icing. **A woman in a caramel-brown apron now sits alone
+at a small round table on the open grass, hunched over a two-thirds-finished cottage laid out tile by
+tile on a tray, a dozen loose tiles scattered on the tabletop beside it.** *"Every gumdrop in this land
+comes two of a kind. Pieces don't — you'd think somebody would've noticed by now."* *"Mind your claws,
+puss — knock one into the fondant and it's gone for good."* *"Box says it's the cottage. I built the
+real one, out past the candy canes — this one's harder."* Saying hello to her is the usual kind of
+friend, Candy Land's own count rising from 193 to 194.
+
+No new controller: the same plain `Sitter` every table game in this file already uses, seated on a
+`makeIceStool()` again. The table is recoloured rather than rebuilt — a glossy gumdrop-pink enamel top
+and post instead of birch or brushed metal, holding a dark chocolate-brown tray. The "finished"
+two-thirds of the tray is the grid of small flat tiles the Victorian and Robot City trays both already
+use, and the loose dozen beside it are nudged a few degrees off true so they read as a scatter rather
+than a second, smaller grid.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` called directly, then 3600 settling frames) swept a 2 m
+grid of the open sweet-lands from radius 10 to 88 — short of the radius (92) where `candyRegion()`'s
+own procedural fill takes over — against `game.zones.blocked()` and all 1834 of this land's own
+physics boxes, 184 physics circles and 173 NPC positions, refined on a half-metre grid, then re-checked
+over a further 4200 frames (70 s) tracking the closest anyone ever came. (-7.5, -87.5) held up clean
+both ways: 10.3 m from the nearest box or circle and 10.7 m from the nearest soul at the snapshot,
+still 10.5 m from the closest anyone came across the full 70 s window, about 6.7 m from the real
+spiderweb at (-14, -86) — close enough to read as the same quiet patch of grass without the two props
+sitting on top of each other (the spiderweb carries no physics box of its own, so this probe's own
+sweep never saw it, but 6.7 m between two small props is plenty). Ground is flat there, so the table
+sits at the same height as the other two. Shirt colour 0x9a6a3a checked against every shirt colour
+already drawn anywhere in this file — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere. A before/after comparison via `git stash` showed only Candy Land's own
+friend total moved (193 → 194), every other world's count held exactly steady. No visual check was
+possible in this environment (no browser, no Playwright), so whether the recoloured tray actually
+reads as the gingerbread cottage rather than a stripe pattern is unverified — the usual caveat every
+round like this carries. `Jigsaw` has now reached three of the seven worlds; Sunny Shore, Frosty Peak,
+Whisper Woods and the Neighborhood are still without one. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

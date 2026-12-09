@@ -24434,6 +24434,89 @@ function buildCandyLand(game, entry) {
     const derelictLines = ['🍬 "Hasn\'t turned in years. Whatever\'s stuck between those hooks isn\'t taffy anymore — it\'s rock."', '🔧 "Crank\'s rusted clean solid. Somebody gave up trying to free it a long while back."', '😼 "Puss, that\'s not a scratching post. Though it might survive the attempt better than most."'];
     game.addInteractable({ obj: derelict, radius: 3.6, label: () => 'Look at the broken taffy machine', onUse: () => { SFX.click(); game.toast(rnd.pick(derelictLines), 3000); } }); }
 
+  // Victorian got the game's first jigsaw (round 1685), Robot City its own with the local twist of the
+  // skyline (round 1686) — "the one table pastime that needs no one else to play it, which makes it
+  // the one that travels anywhere." This round gives Candy Land its own, with the obvious local
+  // picture: the gingerbread cottage (`makeGingerCottage()`, 68-regions.js) that already stands
+  // somewhere out past this land's own procedural fill, picked out in the same two colours that rig
+  // already uses — cookie-brown walls (0xc27b3a) over a darker roof-brown (0x8a4a2a) — with one white
+  // icing tile (0xfffdf7) standing in for a frosting trim. **A woman in a caramel-brown apron now sits
+  // alone at a small round table on the open grass, hunched over a two-thirds-finished cottage laid out
+  // tile by tile on a tray, a dozen loose tiles scattered on the tabletop beside it.** *"Every gumdrop
+  // in this land comes two of a kind. Pieces don't — you'd think somebody would've noticed by now."*
+  // *"Mind your claws, puss — knock one into the fondant and it's gone for good."* *"Box says it's the
+  // cottage. I built the real one, out past the candy canes — this one's harder."* Saying hello to her
+  // is the usual kind of friend, Candy Land's own count rising by one.
+  //
+  // No new controller: the same plain `Sitter` every table game in this file already uses, seated on a
+  // `makeIceStool()` again — nothing to do with ice here either, just the stool this file already has
+  // on hand. The table itself is recoloured for this land rather than rebuilt: a glossy gumdrop-pink
+  // enamel top and post instead of birch or brushed metal, holding a dark chocolate-brown tray instead
+  // of varnished wood or dark polymer. The "finished" two-thirds of the tray is a grid of small flat
+  // tiles, cookie-brown over roof-brown, with one white tile standing in for a dab of icing; the
+  // unfinished third is bare tray floor, and the loose dozen beside it are each nudged a few degrees
+  // off true so they read as a scatter rather than a second, smaller grid — the exact same trick the
+  // Victorian and Robot City trays both already use.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` called directly, then 3600 settling frames so
+  // every gingerbread man, cone seller, busker and squirrel had settled) swept a 2 m grid of the open
+  // sweet-lands from radius 10 to 88 — short of the radius (92) where `candyRegion()`'s own procedural
+  // fill takes over — rejecting anywhere `game.zones.blocked()` claims, scored against all 1834 of
+  // this land's own physics boxes (knee-to-head band only), 184 physics circles and all 173 NPC
+  // positions at the settle snapshot, refined on a half-metre grid, then re-checked over a further
+  // independent 4200-frame (70 s) window tracking the closest any of them ever came. (-7.5, -87.5) held
+  // up under both: 10.3 m from the nearest box or circle and 10.7 m from the nearest soul at the settle
+  // snapshot, still 10.5 m from the closest anyone came across the full 70 s window, at radius 87.8 from
+  // this land's own origin — about 6.7 m from the real spiderweb at (-14, -86), close enough to read as
+  // the same quiet patch of grass without the two props sitting on top of each other (the spiderweb
+  // carries no physics box of its own, so this probe's own box/circle sweep never saw it, but a 6.7 m
+  // gap between two small props is plenty). Ground is flat there (this land's own floor is one
+  // `flatPlane`), so the table sits at the same table height as the other two.
+  //
+  // Shirt colour 0x9a6a3a checked against every `shirt:`/`shirts: [0x` literal already drawn anywhere
+  // in this file first — no clash.
+  //
+  // Built dead last of everything this land adds, right after the derelict taffy machine above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this land's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it (the derelict taffy machine
+  // itself draws nothing from any `r()` sequence, so its own place in the file doesn't matter either
+  // way). `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0
+  // console warnings, no FAIL anywhere. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the recoloured tray actually reads as a cottage rather than a stripe
+  // pattern is unverified — the usual caveat every round like this carries. `Jigsaw` has now reached
+  // three of the seven worlds; Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood are still
+  // without one.
+  { const tx = -7.5, tz = -87.5, topY = 0.68, trayW = 0.46, trayD = 0.32;
+    const enamel = mat(0xff8fc2, { roughness: 0.35, metalness: 0.1 });
+    const table = group(tx, 0, tz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), enamel, { y: topY, parent: table });
+    mesh(G.cyl(0.03, 0.03, topY, 8), enamel, { y: topY / 2, parent: table });
+    const trayChoc = mat(0x3a2416, { roughness: 0.5 });
+    mesh(G.box(trayW, 0.03, trayD), trayChoc, { y: topY + 0.05, parent: table });
+    const cookieM = mat(0xc27b3a, { roughness: 0.75 }), roofM = mat(0x8a4a2a, { roughness: 0.7 }), icingM = mat(0xfffdf7, { roughness: 0.35 }), bareM = mat(0x2a180f, { roughness: 0.8 });
+    const cols = 9, rows = 6, doneCols = 6, cellW = trayW / cols, cellD = trayD / rows, trayTopY = topY + 0.05 + 0.018;
+    for (let gx = 0; gx < cols; gx++) for (let gz = 0; gz < rows; gz++) {
+      const px = -trayW / 2 + cellW * (gx + 0.5), pz = -trayD / 2 + cellD * (gz + 0.5);
+      let m = bareM;
+      if (gx < doneCols) m = gz < rows / 2 ? cookieM : roofM;
+      if (gx === doneCols - 2 && gz === rows - 2) m = icingM;
+      mesh(G.box(cellW * 0.92, 0.012, cellD * 0.92), m, { x: px, y: trayTopY, z: pz, parent: table });
+    }
+    const pile = [[cookieM, 0.1, 0.18], [roofM, 0.16, 0.2], [cookieM, 0.07, 0.22], [roofM, 0.13, 0.17], [cookieM, 0.19, 0.15], [roofM, 0.09, 0.14], [cookieM, 0.15, 0.24], [roofM, 0.2, 0.19], [cookieM, 0.11, 0.21], [roofM, 0.17, 0.16], [cookieM, 0.08, 0.16], [roofM, 0.21, 0.22]];
+    for (const [m, lx, lz] of pile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: topY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: table });
+    P.addBox(tx, topY / 2, tz, 0.58, topY, 0.58, { cam: false });
+    const seatX = tx, seatZ = tz + 0.7, seatRy = atan2(tx - seatX, tz - seatZ);
+    place(game, U, makeIceStool(), seatX, seatZ, seatRy + PI);
+    const puzzlerWard = makeWardrobe(r, { shirts: [0x9a6a3a], pants: [0x3a3327, 0x2a2420] });
+    const puzzler = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.35), wardrobe: puzzlerWard }),
+      hat: null, jacket: null, bag: null, cane: false, glasses: r.chance(0.4) });
+    W.add(puzzler.group);
+    game.npcs.push(new Sitter(game, puzzler, { x: seatX, z: seatZ, ry: seatRy, seat: 0.33,
+      cries: ["Every gumdrop in this land comes two of a kind. Pieces don't — you'd think somebody would've noticed by now.", 'Mind your claws, puss — knock one into the fondant and it\'s gone for good.', "Box says it's the cottage. I built the real one, out past the candy canes — this one's harder."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
