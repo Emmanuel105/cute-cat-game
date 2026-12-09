@@ -45930,3 +45930,46 @@ whether standing this close to the tambourine player reads as the same patch spr
 clutter, is unverified — the usual caveat. `Recorder` has now reached five of seven worlds; Frosty
 Peak and Whisper Woods alone still have none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1682 — Frosty Peak gets a recorder player too
+
+Sixth stop for `Recorder` (55-npcs.js, round 1677): Frosty Peak, standing a short way off from the
+banjo picker and tambourine player rather than starting a new busking patch of her own. **A woman
+now pipes quietly to herself on the open snowfield a few metres off from the other two buskers, a
+slim wooden recorder held diagonally from her lips, breath showing in the cold same as theirs.**
+*"Only instrument up here simple enough not to freeze shut."* *"Mind your claws, puss — three holes,
+not air vents."* *"The other two keep the beat. I just try not to need my fingers to feel anything."*
+Saying hello to her makes her the usual kind of friend too, this mountain's own friend total rising
+from 203 to 204.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new. A headless probe
+(a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(5, 'from-hub')`, 3600 settling frames so every penguin, reindeer, skater, the face
+painter, the banjo picker and the tambourine player had all settled, then a ring search around the
+tambourine player's own (3.5, 32.80) from radius 4 to 16 m, rejecting anywhere
+`game.zones.blocked()` claims, scored against this mountain's own physics boxes (knee-to-head band),
+physics circles and every NPC position, refined on a quarter-metre grid and re-checked over a
+further 4200 frames for anyone wandering back into range) found (0, 28.9) clearest among the spots
+still close to the cluster: 5.3 m from the nearest box, circle or wandering soul throughout, 5.2 m
+from the tambourine player and 10.86 m from the banjo picker, at radius 28.9 from the mountain's own
+origin — well short of the radius (58) where `snowRegion()`'s own procedural fill takes over. Ground
+is flat there (`ground0` = 0), so no terrain work was needed. Shirt colour 0x4a7a9a checked against
+every shirt colour already drawn on this mountain — no clash.
+
+Hit the same bug the Victorian, Sunny Shore and Frosty Peak's own tambourine round already paid for:
+the first draft wrote the facing angle as `atan2(tbx - rpx, tbz - rpz)`, but `tbx`/`tbz` are `const`s
+block-scoped inside the tambourine player's own `{ }` a few statements above and not visible once
+that block closes — the bundle threw `ReferenceError: tbx is not defined` at load time the first
+time the test ran. Fixed by writing the tambourine player's coordinates as literals (3.5, 32.80) in
+the new `atan2` call instead. Learned the usual lesson too: `blinkT0`/`idleT0`/`sway0` frozen the
+`1e6`/`1e6`/`0` way, and no `cries` handed to `Recorder` itself, since its own cry-reset draws off
+the *shared* global `rnd()` sequence; the toast instead runs off a local `U.push` timer keyed to this
+mountain's own seeded `r()`, with `t0` drawn from that same local `r()` too.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, `world 5:
+204 to meet` confirmed directly (up from 203), no FAIL anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the recorder reads clearly against open snow next
+to the other two buskers is unverified — the usual caveat. `Recorder` has now reached six of seven
+worlds; only Whisper Woods still has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

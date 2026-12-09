@@ -49235,6 +49235,58 @@ function buildSnowVillage(game, entry) {
     let tambCryT6 = r.range(9, 16);
     U.push((dt) => { tambCryT6 -= dt; if (tambCryT6 <= 0) { tambCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines6) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Recorder` (55-npcs.js, round 1677) has now reached the Neighborhood, Candy Land, Robot City,
+  // Victorian and Sunny Shore; this round gives Frosty Peak its sixth, standing a short way off from
+  // the banjo picker and tambourine player above rather than starting a new busking patch of her own.
+  // **A woman now pipes quietly to herself on the open snowfield a few metres off from the other two
+  // buskers, a slim wooden recorder held diagonally from her lips, breath showing in the cold same as
+  // theirs.** *"Only instrument up here simple enough not to freeze shut."* *"Mind your claws, puss
+  // — three holes, not air vents."* *"The other two keep the beat. I just try not to need my fingers
+  // to feel anything."* Saying hello to her makes her the usual kind of friend too.
+  //
+  // No new controller: `Recorder` does the whole figure end to end, including its own 0.35 m physics
+  // circle and its own `greetable()` call — only the wardrobe and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')`, 3600 simulated frames so every penguin,
+  // reindeer, skater, the face painter, the banjo picker and the tambourine player above had all
+  // settled, then a ring search around the tambourine player's own (3.5, 32.80) from radius 4 to 16 m,
+  // rejecting anywhere `game.zones.blocked()` claims, scored against this mountain's own physics
+  // boxes (knee-to-head band), physics circles and every NPC position, refined on a quarter-metre
+  // grid and re-checked over a further 4200 frames for anyone wandering back into range) found (0,
+  // 28.9) clearest among the spots still close to the cluster: 5.3 m from the nearest box, circle or
+  // wandering soul throughout, 5.2 m from the tambourine player and 10.86 m from the banjo picker, at
+  // radius 28.9 from the mountain's own origin — well short of the radius (58) where `snowRegion()`'s
+  // own procedural fill takes over. Ground is flat there (`ground0` = 0), so no terrain work was
+  // needed. Shirt colour 0x4a7a9a checked against every shirt colour already drawn on this mountain
+  // above first — no clash.
+  //
+  // Learned the same lesson every busker on this mountain already paid for: `blinkT0`/`idleT0`/
+  // `sway0` frozen the usual `1e6`/`1e6`/`0` way, and no `cries` handed to `Recorder` itself, since its
+  // own cry-reset draws off the *shared* global `rnd()` sequence; the toast instead runs off a local
+  // `U.push` timer keyed to this mountain's own seeded `r()`, with `t0` drawn from that same local
+  // `r()` too.
+  //
+  // Built dead last of everything this mountain adds so far, right after the tambourine player above
+  // and right before `spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the recorder reads clearly against open snow next to the other two buskers is unverified — the
+  // usual caveat. `Recorder` has now reached six of seven worlds; only Whisper Woods still has none.
+  { const rpx = 0, rpz = 28.9, rpry = atan2(3.5 - rpx, 32.80 - rpz);
+    const recWard = makeWardrobe(r, { shirts: [0x4a7a9a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const recorder6 = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.25), wardrobe: recWard }),
+      hat: 'beanie', hatColor: 0x4a7a9a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(recorder6.group);
+    game.npcs.push(new Recorder(game, recorder6, { x: rpx, z: rpz, ry: rpry, t0: r() * 10 }));
+    const recLines6 = ['Only instrument up here simple enough not to freeze shut.', 'Mind your claws, puss — three holes, not air vents.', 'The other two keep the beat. I just try not to need my fingers to feel anything.'];
+    let recCryT6 = r.range(9, 16);
+    U.push((dt) => { recCryT6 -= dt; if (recCryT6 <= 0) { recCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rpx, rpz, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines6) + '"', 2400); SFX.talk(); } } }); }
+
   // Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike and
   // Victorian's mutoscope have all picked up a broken or abandoned twin by now; this mountain never
   // did. **A kid's sled now lies abandoned nose-down in a snowdrift far up the open mountainside,
