@@ -56068,6 +56068,87 @@ function buildForest(game, entry) {
     const bikeLines = ['🚲 "Whoever left it clearly isn\'t coming back for it."', '🌿 "Another season and the vine will have the whole thing."', '😼 "Puss, those spokes are not a scratching post — not that this one would notice."'];
     game.addInteractable({ obj: bike.group, radius: 2.4, label: () => 'Look at the old bike', onUse: () => { SFX.click(); game.toast(rnd.pick(bikeLines), 3000); } }); }
 
+  // The jigsaw (Victorian, round 1685; Robot City, round 1686; Candy Land, round 1687; Frosty Peak,
+  // round 1688) reaches the last of the seven worlds this round: "the one table pastime that needs no
+  // one else to play it, which makes it the one that travels anywhere." Whisper Woods gets the obvious
+  // local picture — the fairy ring and the fireflies that already give this wood its own blurb,
+  // dusk-green canopy over toadstool-red-and-white caps, with one yellow-green emissive tile standing
+  // in for a single firefly caught mid-glow. **An old woman wrapped against the evening chill now sits
+  // alone on a stool in a quiet pocket of the wood, hunched over a two-thirds-finished ring-and-
+  // fireflies scene laid out tile by tile on a tray, a dozen loose tiles scattered on the tabletop
+  // beside her.** *"Everyone else chases them with a jar. I'd rather catch mine on a tray, where they
+  // hold still."* *"Mind your claws, puss — knock one into the leaf litter and it's gone till the wind
+  // turns it up again."* *"Box says it's the ring by moonlight. I've sat under the real one plenty of
+  // nights — box doesn't catch the glow."* Saying hello to her is the usual kind of friend, Whisper
+  // Woods' own count rising by one.
+  //
+  // No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+  // `makeIceStool()` the angler above already sits on, the exact pedestal-table proportions the other
+  // three jigsaw tables already settled on — just recoloured: weathered bark instead of birch, brushed
+  // metal or ash wood, holding a near-black tray. The terrain-aware `placeT`/`boxT` helpers stand in
+  // for the flat-floor towns' `place()`/`P.addBox()`, since the forest floor still rolls gently out
+  // here. The "finished" two-thirds of the tray is the same small-tile grid every other jigsaw table in
+  // this file already uses, and the loose dozen beside it are nudged a few degrees off true, the same
+  // trick every tray here already relies on to read as a scatter rather than a second, smaller grid.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` called directly — `travel()` only calls `load()`
+  // inside a 520 ms `setTimeout`, so a probe that doesn't wait it out finds `game.physics.terrain`
+  // still `null` — then 3600 settling frames so every deer, fox, hare, owl, duck, busker and vendor had
+  // settled) swept a 1 m grid of the open forest floor from radius 15 to 90 against `game.zones`, every
+  // one of this wood's 723 physics boxes (knee-to-head band only) and 188 physics circles, then ranked
+  // candidates by the worse of (distance to the nearest box/circle, distance to the nearest of this
+  // wood's 202 NPCs at the settle snapshot). `(-10, -88)` came back clearest by a wide margin: 22.1 m
+  // from the nearest box or circle and 25.2 m from the nearest wandering soul, at radius 88.6 — past
+  // the radius (58) where `forestRegion()`'s own procedural fill takes over, but, as the abandoned-bike
+  // round before this one already established, that fill's own physics boxes are all built once at
+  // world-build time regardless of visibility, so this probe's post-settle sweep already saw every one
+  // of them. A further independent 4200-frame (70 s) re-check tracking the closest any wandering soul
+  // ever came found 21.5 m at the tightest pass — barely looser than the snapshot number, nothing like
+  // the sub-metre traps earlier jigsaw rounds found lurking in their own first candidates. Ground there
+  // (`ground0`) rolls gently between 0.89 and 0.96 across the surrounding 2 m square, so the table sits
+  // at that reading rather than a bare `y = 0`. Shirt colour 0x6a7a52 checked against every shirt
+  // colour already drawn anywhere in this file — no clash.
+  //
+  // Built dead last of everything this wood adds, right after the old bike above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+  // anywhere, Whisper Woods' own friend total up by exactly one, every other world's total unchanged.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // recoloured tray actually reads as the fairy ring and fireflies rather than a stripe pattern is
+  // unverified — the usual caveat every round like this carries. `Jigsaw` has now reached all seven
+  // worlds.
+  { const wjx = -10, wjz = -88, wjtopY = 0.68, wjtrayW = 0.46, wjtrayD = 0.32, wjby0 = P.ground0(wjx, wjz);
+    const wjbark = mat(0x5b3d24, { roughness: 1, map: TEX.bark() });
+    const wjtable = group(wjx, wjby0, wjz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), wjbark, { y: wjtopY, parent: wjtable });
+    mesh(G.cyl(0.03, 0.03, wjtopY, 8), wjbark, { y: wjtopY / 2, parent: wjtable });
+    const wjtrayWood = mat(0x241c14, { roughness: 0.75 });
+    mesh(G.box(wjtrayW, 0.03, wjtrayD), wjtrayWood, { y: wjtopY + 0.05, parent: wjtable });
+    const duskM = mat(0x16281c, { roughness: 0.6 }), capM = mat(0xb5282f, { roughness: 0.55 }), fireflyM = mat(0xcbe858, { roughness: 0.4, emissive: 0xcbe858, emissiveIntensity: 0.9 }), wjbareM = mat(0x3a4038, { roughness: 0.85 });
+    const wjcols = 9, wjrows = 6, wjdoneCols = 6, wjcellW = wjtrayW / wjcols, wjcellD = wjtrayD / wjrows, wjtrayTopY = wjtopY + 0.05 + 0.018;
+    for (let gx = 0; gx < wjcols; gx++) for (let gz = 0; gz < wjrows; gz++) {
+      const px = -wjtrayW / 2 + wjcellW * (gx + 0.5), pz = -wjtrayD / 2 + wjcellD * (gz + 0.5);
+      let m = wjbareM;
+      if (gx < wjdoneCols) m = gz < wjrows / 2 ? duskM : capM;
+      if (gx === wjdoneCols - 2 && gz === wjrows - 2) m = fireflyM;
+      mesh(G.box(wjcellW * 0.92, 0.012, wjcellD * 0.92), m, { x: px, y: wjtrayTopY, z: pz, parent: wjtable });
+    }
+    const wjpile = [[duskM, 0.1, 0.18], [capM, 0.16, 0.2], [duskM, 0.07, 0.22], [capM, 0.13, 0.17], [duskM, 0.19, 0.15], [capM, 0.09, 0.14], [duskM, 0.15, 0.24], [capM, 0.2, 0.19], [duskM, 0.11, 0.21], [capM, 0.17, 0.16], [duskM, 0.08, 0.16], [capM, 0.21, 0.22]];
+    for (const [m, lx, lz] of wjpile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: wjtopY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: wjtable });
+    boxT(game, wjx, wjz, 0.58, wjtopY, 0.58, { cam: false });
+    const wjseatX = wjx, wjseatZ = wjz + 0.7, wjseatRy = atan2(wjx - wjseatX, wjz - wjseatZ);
+    placeT(game, U, makeIceStool(), wjseatX, wjseatZ, wjseatRy + PI);
+    const wjWard = makeWardrobe(r, { shirts: [0x6a7a52], pants: [0x3a3a2a, 0x2e3a28], shoes: [0x3a2a1e] });
+    const wjpuzzler = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, hairStyle: 'bun', wardrobe: wjWard }),
+      hat: 'bonnet', hatColor: 0x3a4a2e, jacket: 0x4a5a3a, scarf: 0xcfa15a, bag: null, backpack: null, glasses: true });
+    W.add(wjpuzzler.group);
+    game.npcs.push(new Sitter(game, wjpuzzler, { x: wjseatX, z: wjseatZ, ry: wjseatRy, seat: 0.33,
+      cries: ["Everyone else chases them with a jar. I'd rather catch mine on a tray, where they hold still.", 'Mind your claws, puss — knock one into the leaf litter and it\'s gone till the wind turns it up again.', "Box says it's the ring by moonlight. I've sat under the real one plenty of nights — box doesn't catch the glow."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

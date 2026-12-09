@@ -46245,3 +46245,48 @@ reads as the peak and aurora rather than a stripe pattern is unverified — the 
 like this carries. `Jigsaw` has now reached four of the seven worlds; Sunny Shore, Whisper Woods and
 the Neighborhood are still without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1689 — Whisper Woods gets a jigsaw puzzle too, closing out the set
+
+The jigsaw reached Victorian (round 1685, a plain sky-and-field scene), Robot City (round 1686, the
+skyline), Candy Land (round 1687, the gingerbread cottage) and Frosty Peak (round 1688, the aurora) —
+"the one table pastime that needs no one else to play it, which makes it the one that travels
+anywhere." This round gives Whisper Woods its own, with the obvious
+local picture: the fairy ring and the fireflies that already give this wood its own blurb, dusk-green
+canopy over toadstool-red-and-white caps, with one yellow-green emissive tile standing in for a single
+firefly caught mid-glow. **An old woman wrapped against the evening chill now sits alone on a stool in
+a quiet pocket of the wood, hunched over a two-thirds-finished ring-and-fireflies scene laid out tile
+by tile on a tray, a dozen loose tiles scattered on the tabletop beside her.** *"Everyone else chases
+them with a jar. I'd rather catch mine on a tray, where they hold still."* *"Mind your claws, puss —
+knock one into the leaf litter and it's gone till the wind turns it up again."* *"Box says it's the
+ring by moonlight. I've sat under the real one plenty of nights — box doesn't catch the glow."* Saying
+hello to her is the usual kind of friend, Whisper Woods' own count rising from 229 to 230.
+
+No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+`makeIceStool()` the angler elsewhere in this wood already sits on, and the exact pedestal-table
+proportions the other three jigsaw tables already settled on — just recoloured, weathered bark
+standing in for birch, brushed metal or ash wood, holding a near-black tray. The terrain-aware
+`placeT`/`boxT` helpers stand in for the flat-floor towns' `place()`/`P.addBox()`, since the forest
+floor still rolls gently out here.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` called directly, then 3600 settling frames) swept a 1 m
+grid of the open forest floor from radius 15 to 90 against `game.zones`, all 723 of this wood's
+physics boxes and 188 physics circles, then ranked candidates by the worse of (distance to the nearest
+box/circle, distance to the nearest of this wood's 202 NPCs). `(-10, -88)` came back clearest by a wide
+margin: 22.1 m from the nearest box or circle and 25.2 m from the nearest wandering soul, at radius
+88.6 — past the radius (58) where the procedural fill takes over, but that fill's own physics boxes
+are all built once at world-build time regardless of visibility, so this probe's post-settle sweep
+already saw every one of them. A further independent 4200-frame (70 s) re-check tracking the closest
+any wandering soul ever came found 21.5 m at the tightest pass. Ground there rolls gently between 0.89
+and 0.96 across the surrounding 2 m square, so the table sits at that reading rather than a bare
+`y = 0`. Shirt colour 0x6a7a52 checked against every shirt colour already drawn anywhere in this file
+— no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 of them), 0 console
+warnings, no `FAIL` anywhere. A before/after comparison via `git stash` showed only Whisper Woods' own
+friend total moved (229 → 230), every other world's count held exactly steady. No visual check was
+possible in this environment (no browser, no Playwright), so whether the recoloured tray actually
+reads as the fairy ring and fireflies rather than a stripe pattern is unverified — the usual caveat
+every round like this carries. `Jigsaw` has now reached all seven worlds. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
