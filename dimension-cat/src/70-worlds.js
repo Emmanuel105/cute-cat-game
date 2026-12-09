@@ -26874,6 +26874,60 @@ function buildVictorian(game, entry) {
     let recCryT4 = r.range(9, 16);
     U.push((dt) => { recCryT4 -= dt; if (recCryT4 <= 0) { recCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx4, rcz4, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines4) + '"', 2400); SFX.talk(); } } }); }
 
+  // Victorian is period-correct for this one: the jigsaw was an English invention of the 1760s and a
+  // Victorian parlour staple by the time this town is set in, yet after dominoes, draughts, chess,
+  // checkers, cards and mancala already spread between the other six worlds, nobody in this whole
+  // game had ever actually sat down with one — the one table pastime that needs no one else to play
+  // it. An old woman now sits alone at a small round table, hunched over a shallow wooden tray, a
+  // two-thirds-finished scene of sky and field laid out in front of her and a loose scatter of
+  // unplaced pieces beside it on the bare tabletop. No new controller: a plain `Sitter`, the same one
+  // every other table game in this file already uses, seated on a `makeIceStool()` — reused for the
+  // usual reason, nothing to do with ice here either. The "finished" two-thirds of the tray is a grid
+  // of small flat tiles in a plain sky-over-field palette, with one red roof-coloured tile standing in
+  // for a cottage; the unfinished third is bare tray floor, and the dozen loose tiles beside it are
+  // each nudged a few degrees off true so they read as a scatter rather than a second, smaller grid.
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` called directly, then 3600 settling frames so
+  // every soul in town had settled) swept the quiet green south of the market square against
+  // `zones.blocked()` and every one of the town's own 588 physics boxes and 213 physics circles
+  // (knee-to-head band only): (28, -34) came back clear by 7.96 m of the nearest box or circle, at
+  // radius 44.0 from the town's own origin, well clear of the market square's own keep-out circle at
+  // (0,-34,17). A further 4200 simulated frames (70 s) found no wanderer passing closer than 8.54 m
+  // throughout. Ground here is flat — Victorian never uses terrain height — so the table sits at a
+  // plain y=0.
+  // Built dead last of everything this town adds, right after the fourth recorder player above and
+  // right before the squirrel below, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const tx = 28, tz = -34, topY = 0.68, trayW = 0.46, trayD = 0.32;
+    const wood = mat(0x5a3a22, { roughness: 0.85, map: TEX.planks(22, 18) });
+    const table = group(tx, 0, tz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), wood, { y: topY, parent: table });
+    mesh(G.cyl(0.03, 0.03, topY, 8), wood, { y: topY / 2, parent: table });
+    const trayWood = mat(0x8a6a44, { roughness: 0.8, map: TEX.planks(18, 14) });
+    mesh(G.box(trayW, 0.03, trayD), trayWood, { y: topY + 0.05, parent: table });
+    const skyM = mat(0x8ab4d8, { roughness: 0.6 }), fieldM = mat(0x6a8a4a, { roughness: 0.7 }), roofM = mat(0xaa4433, { roughness: 0.6 }), bareM = mat(0x5a4530, { roughness: 0.8 });
+    const cols = 9, rows = 6, doneCols = 6, cellW = trayW / cols, cellD = trayD / rows, trayTopY = topY + 0.05 + 0.018;
+    for (let gx = 0; gx < cols; gx++) for (let gz = 0; gz < rows; gz++) {
+      const px = -trayW / 2 + cellW * (gx + 0.5), pz = -trayD / 2 + cellD * (gz + 0.5);
+      let m = bareM;
+      if (gx < doneCols) m = gz < rows / 2 ? skyM : fieldM;
+      if (gx === doneCols - 2 && gz === rows - 2) m = roofM;
+      mesh(G.box(cellW * 0.92, 0.012, cellD * 0.92), m, { x: px, y: trayTopY, z: pz, parent: table });
+    }
+    const pile = [[skyM, 0.1, 0.18], [fieldM, 0.16, 0.2], [skyM, 0.07, 0.22], [fieldM, 0.13, 0.17], [skyM, 0.19, 0.15], [fieldM, 0.09, 0.14], [skyM, 0.15, 0.24], [fieldM, 0.2, 0.19], [skyM, 0.11, 0.21], [fieldM, 0.17, 0.16], [skyM, 0.08, 0.16], [fieldM, 0.21, 0.22]];
+    for (const [m, lx, lz] of pile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: topY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: table });
+    P.addBox(tx, topY / 2, tz, 0.58, topY, 0.58, { cam: false });
+    const seatX = tx, seatZ = tz + 0.7, seatRy = atan2(tx - seatX, tz - seatZ);
+    place(game, U, makeIceStool(), seatX, seatZ, seatRy + PI);
+    const puzzlerWard = makeWardrobe(r, { shirts: [0x7a5a8a], pants: [0x3a3327] });
+    const puzzler = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: puzzlerWard }),
+      hat: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    W.add(puzzler.group);
+    game.npcs.push(new Sitter(game, puzzler, { x: seatX, z: seatZ, ry: seatRy, seat: 0.33,
+      cries: ["The sky's always the hardest part. Blue upon blue upon blue.", 'Mind your paws, puss — knock one under the dresser and the whole thing is undone.', "Four hundred pieces, and I swear off it every winter. Every winter."] }));
+  }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);

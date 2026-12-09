@@ -46067,3 +46067,51 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 reads as a pole rather than clipping oddly through the arm, and whether the puck's slide reads clearly
 against the plank court, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1685 — Victorian gets a jigsaw puzzle
+
+Every world already has a two-player table game — Victorian's own draughts board since round 354,
+then checkers, cards, chess, mancala and dominoes spread the rest across the other five — but the
+jigsaw, an actual English invention of the 1760s and a Victorian parlour staple by the time this town
+is set in, had never once shown up anywhere in the game, and it's the one table pastime that needs no
+one else to play it. **An old woman now sits alone at a small round table south of the market square,
+hunched over a shallow wooden tray — two-thirds of a plain sky-and-field scene pieced together, one
+red tile standing in for a cottage roof, and a dozen loose pieces scattered on the bare tabletop beside
+it.** *"The sky's always the hardest part. Blue upon blue upon blue."* *"Mind your paws, puss — knock
+one under the dresser and the whole thing is undone."* *"Four hundred pieces, and I swear off it every
+winter. Every winter."* Saying hello to her is the usual kind of friend, Victorian's own count rising
+from 243 to 244.
+
+No new controller: a plain `Sitter`, the same pairing every other table game in this file already
+uses, seated on a `makeIceStool()` — reused for the usual reason, nothing to do with ice here either.
+The table is a plain birch cylinder; the tray on top is a grid of small flat tiles, sky-blue over
+field-green for the finished two-thirds, one roof-red tile standing in for a cottage, bare board for
+the rest, and a loose dozen tiles beside it on the tabletop each nudged a few degrees off true so they
+read as a scatter rather than a second, smaller grid. Nothing animates, so nothing needed
+`userData.update` or a `U` list entry — the same way the chess and dominoes tables sit still too.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` called directly, then 3600 settling frames so every
+soul in town had settled) swept the quiet green south of the market square against `zones.blocked()`
+and every one of the town's own 588 physics boxes and 213 physics circles (knee-to-head band only):
+(28, -34) came back clear by 7.96 m of the nearest box or circle, at radius 44.0 from the town's own
+origin, well clear of the market square's own keep-out circle at (0,-34,17). A further 4200 simulated
+frames (70 s) found no wanderer passing closer than 8.54 m throughout. Ground there is flat — Victorian
+never uses terrain height — so the table sits at a plain y=0. Built dead last of everything this town
+adds, right after the fourth recorder player and right before the squirrel, so `makeHuman()`/
+`randomPerson()`'s draws off this town's own shared `r()` sequence disturbed no earlier pick. Shirt
+colour 0x7a5a8a checked against every other shirt colour already drawn anywhere in this file — no
+clash.
+
+`node dimension-cat/test/run.mjs` passed clean on six separate runs out of seven total; the one
+failure ("Robot City: Look at the Ferris wheel" / "the robot is a friend now" / "the robot hopped") is
+the same pre-existing wall-clock timing flake earlier rounds (e.g. round 1538, round 1580) already
+documented in a part of the game this round never touched — confirmed again this round by running the
+unmodified tree (`git stash`) three times clean, then this round's own diff four more times clean, with
+only the one isolated failure anywhere across all seven runs. A direct before/after comparison via
+`git stash` showed only Victorian's own "to meet" count moved, 243 to 244, every other world's count
+held exactly steady. No visual check was possible in this environment (no browser, no Playwright), so
+whether the tiled sky-and-field scene actually reads as a jigsaw rather than a patchwork quilt, and
+whether the loose pieces read as a scatter rather than a second mat, is unverified — the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
