@@ -55530,6 +55530,70 @@ function buildForest(game, entry) {
     let tambCryT7 = r.range(9, 16);
     U.push((dt) => { tambCryT7 -= dt; if (tambCryT7 <= 0) { tambCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(tbx, tbz, c.x, c.z) < 400) { game.toast('🪘 "' + r.pick(tambLines7) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Recorder` (55-npcs.js, round 1677) has now reached the Neighborhood, Candy Land, Robot City,
+  // Victorian, Sunny Shore and Frosty Peak; this round gives Whisper Woods the seventh and last,
+  // closing out the set the same way `Banjo` and `Tambourine` already have. **A woman now pipes
+  // quietly to herself on the forest floor between the banjo picker and the tambourine player, a slim
+  // wooden recorder held diagonally from her lips.** *"Three holes and a breath — simplest voice in
+  // these woods, next to the owls."* *"Mind your claws, puss — three holes, not knot-holes in a
+  // tree."* *"No band out here either. Just me and whatever's listening from the branches."* Saying
+  // hello to her makes her the usual kind of friend too.
+  //
+  // No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its
+  // own 0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` called directly rather than `game.travel()`, for
+  // the same reason every forest probe since round 1647 has — `travel()` only calls `load()` inside a
+  // 520 ms `setTimeout`, and a probe that doesn't wait it out finds `game.physics.terrain` still
+  // `null` — then 3600 simulated frames so every deer, fox, hare, owl, every busker and vendor, the
+  // banjo picker and the tambourine player above had all settled, then a ring search around the
+  // tambourine player's own (-24.89, 32.33) from radius 4 to 16 m, rejecting anywhere
+  // `game.zones.blocked()` claims, scored against all 477 of this wood's own physics boxes
+  // (knee-to-head band only), 187 physics circles and 201 NPC positions, refined on a quarter-metre
+  // grid) found (-16.69, 28.28) clearest among the spots still close to the cluster: 3.93 m from the
+  // nearest box, circle or NPC, 9.15 m from the tambourine player and 6.47 m from the banjo picker, at
+  // radius 32.84 from the wood's own origin — well short of the radius (58) where `forestRegion()`'s
+  // own procedural fill takes over. A further 4200 frames (70 s) found nobody wandering any closer
+  // than that same 3.93 m. Ground there rolls very gently (`ground0` runs about 1.334-1.350 across the
+  // surrounding metre), well inside what the controller's own ground lookup already handles. Shirt
+  // colour 0x5a7a9a checked against every shirt colour already drawn in this wood above first, and
+  // against every other recorder player's own shirt colour across the six other worlds — no clash
+  // either way.
+  //
+  // Learned the same lesson every busker in this wood already paid for: `blinkT0`/`idleT0`/`sway0`
+  // frozen the usual `1e6`/`1e6`/`0` way, and no `cries` handed to `Recorder` itself, since its own
+  // cry-reset draws off the *shared* global `rnd()` sequence; the toast instead runs off a local
+  // `U.push` timer keyed to this wood's own seeded `r()`, with `t0` drawn from that same local `r()`
+  // too. Wrote the facing angle off the banjo picker's own literal coordinates
+  // (`atan2(-22.75 - rcx7, 26 - rcz7)`) rather than reusing `bjx`/`bjz`, which are `const`s
+  // block-scoped inside that picker's own `{ }` well above and throw `ReferenceError` once that block
+  // closes — the same trap every recorder and tambourine round before this one already paid for.
+  //
+  // Built dead last of everything this wood adds, right after the tambourine player above and right
+  // before the Ferris wheel below (which draws nothing from this wood's own shared `r()` sequence, so
+  // its own order makes no difference), and well before `spawnBySquirrel()`'s own squirrel, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere, Whisper Woods' own friend total up by exactly one, every other world's own total
+  // unchanged. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the recorder reads clearly between the other two buskers on dappled forest floor is
+  // unverified — the usual caveat. `Recorder` has now reached all seven worlds, closing out the set
+  // `Banjo` and `Tambourine` already closed.
+  { const rcx7 = -16.69, rcz7 = 28.28, rcry7 = atan2(-22.75 - rcx7, 26 - rcz7);
+    const recWard7 = makeWardrobe(r, { shirts: [0x5a7a9a], pants: [0x3a3327, 0x2a2420], shoes: [0x3a2a1e, 0x1e2020] });
+    const recPlayer7 = makeHuman({ ...randomPerson(r, { female: r.chance(0.35), child: false, elder: r.chance(0.3), wardrobe: recWard7 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, coat: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(recPlayer7.group);
+    game.npcs.push(new Recorder(game, recPlayer7, { x: rcx7, z: rcz7, ry: rcry7, t0: r() * 10 }));
+    const recLines7 = ['Three holes and a breath — simplest voice in these woods, next to the owls.', 'Mind your claws, puss — three holes, not knot-holes in a tree.', "No band out here either. Just me and whatever's listening from the branches."];
+    let recCryT7 = r.range(9, 16);
+    U.push((dt) => { recCryT7 -= dt; if (recCryT7 <= 0) { recCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx7, rcz7, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines7) + '"', 2400); SFX.talk(); } } }); }
+
   // Sunny Shore, Candy Land, Robot City, Victorian and Frosty Peak all have a Ferris wheel of their
   // own by now; Whisper Woods was the last world without one. **A Ferris wheel now turns in a quiet
   // clearing east of the glade, its eight bright gondolas swinging gently level as the wheel carries

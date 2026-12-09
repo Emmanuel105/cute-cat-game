@@ -45973,3 +45973,55 @@ environment (no browser, no Playwright), so whether the recorder reads clearly a
 to the other two buskers is unverified — the usual caveat. `Recorder` has now reached six of seven
 worlds; only Whisper Woods still has none. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1683 — Whisper Woods gets a recorder player too, closing out the set
+
+Seventh and last stop for `Recorder` (55-npcs.js, round 1677): Whisper Woods, which had been the
+one world still without one since round 1682 called it out by name. **A woman now pipes quietly to
+herself on the forest floor between the banjo picker and the tambourine player, a slim wooden
+recorder held diagonally from her lips.** *"Three holes and a breath — simplest voice in these
+woods, next to the owls."* *"Mind your claws, puss — three holes, not knot-holes in a tree."* *"No
+band out here either. Just me and whatever's listening from the branches."* Saying hello to her
+makes her the usual kind of friend too.
+
+No new code beyond the figure itself: `Recorder` does the whole thing end to end, including its own
+0.35 m physics circle and `greetable()` call — only the wardrobe and lines are new, same as every
+other stop this busker has made. A headless probe (a scratch script on the same stub-three harness
+`test/run.mjs` itself uses: `game.start('new')`, `game.load(6, 'from-hub')` called directly rather
+than `game.travel()`, since `travel()` only calls `load()` inside a 520 ms `setTimeout` and a probe
+that doesn't wait it out finds `game.physics.terrain` still `null`, then 3600 settling frames so
+every deer, fox, hare, owl, every busker and vendor, the banjo picker and the tambourine player had
+all settled, then a ring search around the tambourine player's own (-24.89, 32.33) from radius 4 to
+16 m, rejecting anywhere `game.zones.blocked()` claims, scored against all 477 of this wood's own
+physics boxes (knee-to-head band only), 187 physics circles and 201 NPC positions, refined on a
+quarter-metre grid) found (-16.69, 28.28) clearest among the spots still close to the cluster: 3.93
+m from the nearest box, circle or NPC, holding at that same 3.93 m across a further 4200 frames (70
+s) of wanderers passing through — 9.15 m from the tambourine player and 6.47 m from the banjo
+picker, at radius 32.84 from the wood's own origin, well short of the radius (58) where
+`forestRegion()`'s own procedural fill takes over. Ground there rolls very gently (`ground0` runs
+about 1.334-1.350 across the surrounding metre), well inside what the controller's own ground lookup
+already handles. Shirt colour 0x5a7a9a checked against every shirt colour already drawn in this
+wood, and against every other recorder player's own shirt colour across the six other worlds — no
+clash either way.
+
+Learned the same lessons every busker in this wood already paid for: `blinkT0`/`idleT0`/`sway0`
+frozen the usual `1e6`/`1e6`/`0` way, no `cries` handed to `Recorder` itself since its own cry-reset
+draws off the *shared* global `rnd()` sequence (the toast runs off a local `U.push` timer keyed to
+this wood's own seeded `r()` instead, with `t0` drawn from that same local `r()` too), and the
+facing angle written off the banjo picker's own literal coordinates rather than reusing `bjx`/`bjz`,
+which are `const`s block-scoped inside that picker's own `{ }` well above and throw `ReferenceError`
+once that block closes. Built right after the tambourine player and well before
+`spawnBySquirrel()`'s own squirrel, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+have shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, all checks `ok`, 0 console
+warnings, no FAIL anywhere, Whisper Woods' own friend total up by exactly one, every other world's
+own total unchanged. Two other runs in this same session did show the Robot City Ferris-wheel/
+friend-making flake round 1681 already traced to `game.loop()`'s own wall-clock `Clock.getDelta()` —
+confirmed again this round by stashing the change entirely and seeing the identical flake on the
+unmodified code too, so it is definitely not this round's doing. No visual check was possible in
+this environment (no browser, no Playwright), so whether the recorder reads clearly between the
+other two buskers on dappled forest floor is unverified — the usual caveat. `Recorder` has now
+reached all seven worlds, closing out the set `Banjo` and `Tambourine` already closed. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
