@@ -24901,7 +24901,15 @@ function buildRobotCity(game, entry) {
     const signLines = ['🟢 "CHARGE. Mostly for the statue cleaner\'s own trolley, these days."', '🟢 "Still humming, same green glow it\'s always had."', '🟢 "The pylon out back is the only thing that ever answers it."'];
     game.addInteractable({ obj: signAnchor, radius: 1.5, label: () => 'Look up at the sign', onUse: () => { SFX.click(); game.toast(rnd.pick(signLines), 3000); } }); }
   for (const [x, z] of [[-44, 10], [-56, 22], [-32, 34], [44, 26], [56, 8]]) { mesh(G.cyl(0.1, 0.14, 6, 8), mat(0x5a6470, { metalness: 0.8, roughness: 0.35 }), { x, y: 3, z, parent: W }); mesh(G.box(0.6, 0.3, 0.4), glowMat(0xe8f4ff, 2), { x, y: 6, z, shadow: 'none', parent: W }); pointLight(0xcfe6ff, 60, 22, x, 5.6, z, W); P.addBox(x, 3, z, 0.3, 6, 0.3, { cam: false }); }
-  for (const [x, z] of [[-24, 40], [30, 44], [-52, -10], [58, -18]]) { const rig = makeRobot(); W.add(rig.group); game.npcs.push(new Wanderer(game, rig, { x, z, speed: r.range(0.5, 0.8), leash: 12, r: 0.42, height: 1.9, idle: [1.5, 4] })); }
+  // The first of these four used to wander a 12 m leash from (-24, 40) — only 4.6 m from where the
+  // Ferris wheel (-25, 35.5) landed several rounds later, well inside the reach where its own 2.1 m
+  // greet circle and the wheel's 4.2 m look circle overlap. The robot could wander right up against
+  // the wheel and swallow its own greet prompt under "Look at the Ferris wheel" — intermittent in
+  // play (and in this suite, since the test places the cat wherever the robot currently stands).
+  // Moved to (-50, -43), a quiet south-west corner of the factory floor 82 m from the wheel, clear
+  // of every other fixture and every other robot's own territory by a wide margin (probed the same
+  // way every placement in this file is: settled frames, then checked against every box and NPC).
+  for (const [x, z] of [[-50, -43], [30, 44], [-52, -10], [58, -18]]) { const rig = makeRobot(); W.add(rig.group); game.npcs.push(new Wanderer(game, rig, { x, z, speed: r.range(0.5, 0.8), leash: 12, r: 0.42, height: 1.9, idle: [1.5, 4] })); }
   for (const [x, z] of [[-46, 34], [40, 36], [54, -30], [-40, -40]]) { mesh(G.cyl(0.5, 0.5, 1.2, 14), mat(0x2f6f9f, { metalness: 0.6, roughness: 0.4 }), { x, y: 0.6, z, parent: W }); P.addBox(x, 0.6, z, 1, 1.2, 1, { cam: false }); }
   // factory floor
   { const cA = makeConveyor(game, -12, -6, 14, 1), cB = makeConveyor(game, 12, -6, 14, -1); U.push(cA.userData.update, cB.userData.update);

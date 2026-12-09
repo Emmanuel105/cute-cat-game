@@ -46512,3 +46512,32 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 north-south orientation and the weathered-plank recolour actually read clearly against the forest
 floor is unverified — the usual caveat every round like this carries. `Shuffleboard` has now reached
 six of the seven worlds; only the Neighborhood is still without one.
+
+## Round 1695 — a wandering robot gets out from under the Ferris wheel's shadow
+
+`node test/run.mjs` started failing on and off after round 1693 (Robot City's own Ferris wheel):
+roughly one run in six, the Robot City friend check came back `Robot City: Look at the Ferris wheel`
+instead of the expected `Beep hello`, and the next two checks (friend count, hop height) failed right
+behind it. Bisecting round by round found the actual cause three rounds further back than the test
+started flaking: when Robot City got its own Ferris wheel, nobody checked it against the four
+wandering factory robots already strolling that floor, and the first of them — home at (-24, 40),
+leash 12 m — turned out to have its home spot only 4.6 m from the wheel at (-25, 35.5). Its own greet
+circle (2.1 m) and the wheel's look circle (4.2 m) overlap well inside that gap, so whenever the robot
+wandered toward the wheel, `game.nearest` (pure nearest-distance, no priority between the two) would
+sometimes pick the wheel's "Look at the Ferris wheel" prompt right out from under the robot's own
+"Beep hello" — not just in the test, but in ordinary play any time a cat walked up to that robot while
+it happened to be near the wheel.
+
+**That robot's wander patch has moved to (-50, -43), a quiet south-west corner of the factory floor
+82 m from the wheel** — far past the ~18 m of separation its own 12 m leash plus both circles' radii
+would need to ever bring the two in range of each other again, and a comfortable 33+ m from every
+other robot's own territory so nothing crowds. A headless probe (the same `game.start('new')` /
+`game.load(2, 'from-hub')` / 3600-settle harness every round like this uses) swept the factory floor's
+radius 30–70 band against every physics box and every settled NPC and found the new spot clear by
+6.3 m on all sides. `node test/run.mjs` ran clean eight times in a row afterward (it had failed roughly
+once every six beforehand), so the fix holds; no visual check was possible in this environment, but
+this one is a pure coordinate change with no new mesh, so there isn't much left to see wrong.
+
+Nothing else changed this round — the whole budget went to tracking down and fixing this flake rather
+than adding something new, on the theory that a test suite nobody can trust is worse than a world with
+one fewer prop.
