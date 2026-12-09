@@ -46753,3 +46753,34 @@ got a smaller 1.2 m interactable radius rather than the usual 1.8-2.4 m. `node t
 exit 0, every check `ok`, no console warnings. No visual check was possible in this environment (no
 browser, no Playwright), so whether the shelves actually read as fungus rather than three brown lumps on
 bark from a normal walking distance is unverified — the usual caveat every round like this carries.
+
+## Round 1704 — a sprig of mistletoe on the tenth Whisper Woods tree
+
+Nine of the twelve inner-ring trees already carried a notice, a fairy door, a stuck kite, a
+dreamcatcher, a height chart, an owl knot, a carved heart, a tire swing and a fungus shelf, leaving
+three bare: (-30, -10), (30, 22) and (0, 34). **One of the three, at (-30, -10), now has a sprig of
+mistletoe tied to its bark with a faded ribbon** — three pairs of small twisted leaves along a short
+stem, pale berries clustered at the tip, and a bow holding the whole thing to the trunk above head
+height. Looking at it gives one of three lines, including *"A sprig of mistletoe, tied to the bark with
+a ribbon gone pale with weather. Somebody up here is already thinking about midwinter."*
+
+New prop `makeMistletoe()` (`62-props-nature.js`, right after `makeFungusShelf()`): fully static, no
+`userData.update`. Mounted the usual way every trunk decoration in this file uses: a child of the exact
+tree group the inner-ring loop already built, offset outward by that tree's own rolled trunk radius, no
+new physics box since the trunk's own already covers it.
+
+A headless probe (the same `game.travel(6, 'from-hub')`-waited, settling-plus-sampled-frames method the
+last several rounds have used, this time checked against every registered interactable too) ruled out
+two of the three remaining trees: (30, 22) has a wandering camper passing within 0.13 m, and (0, 34) has
+a physics circle only 0.23 m clear. (-30, -10) came back clean on both counts — nearest physics box
+5.71 m clear, nearest physics circle 5.21 m clear, no wandering NPC ever closer than 5.51 m — with one
+caveat: `friendlyOwl` already perches 1.8 m off this same trunk, so its 3.4 m greet radius reaches the
+same spot. That's not a new situation — (12, 32), decorated with the carved heart back in round 1701,
+has shared its tree with `thirdOwl` the whole time without any trouble, since the game's own
+nearest-interactable check always favours whichever point the cat stands closest to, and a trunk
+decoration sits dead on the bark while the owl's point sits off to the side. `node test/run.mjs` ran
+clean, exit 0, 277 checks `ok`, no console warnings. No visual check was possible in this environment
+(no browser, no Playwright), so whether the sprig reads as mistletoe rather than a dark smudge on bark
+from a normal walking distance is unverified — the usual caveat every round like this carries. Two
+inner-ring trees now remain bare: (30, 22) and (0, 34), both genuinely awkward spots rather than simply
+unclaimed.

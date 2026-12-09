@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null, mistleTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; if (x === -30 && z === -10) mistleTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -533,6 +533,40 @@ function buildForest(game, entry) {
       '🌳 No two shelves quite the same brown. The bark underneath has gone soft around every one of them.',
       '🐾 The cat gives the lowest shelf a sniff and a nudge. It holds — this bark has years of growing left in it yet.'];
     game.addInteractable({ obj: fungusTree, radius: 1.2, label: () => 'Look at the fungus shelf', onUse: () => { SFX.click(); game.toast(rnd.pick(fungusLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart, the owl knot, the carved
+  // heart, the tire swing and the fungus shelf above claimed nine of the twelve inner-ring trees,
+  // leaving three bare: (-30, -10), (30, 22) and (0, 34). A headless probe (`game.start('new')`,
+  // `game.travel(6, 'from-hub')` waited out through its own real portal-fade timer, then 3600 settling
+  // frames and a further 4200 simulated frames sampling every physics box, physics circle and wandering
+  // NPC — this time also against every registered `addInteractable`, since the three leftovers turned
+  // out to need it) ruled out two outright: (30, 22) has a wandering camper passing within 0.13 m, and
+  // (0, 34) has a physics circle only 0.23 m clear. (-30, -10) came back clean on both of those —
+  // nearest other physics box 5.71 m clear, nearest physics circle 5.21 m clear, no wandering NPC ever
+  // closer than 5.51 m — with only one caveat: its own trunk is also where `friendlyOwl` perches
+  // (round 1, `[-30, -10, 0]` in the owl trio below), so its 3.4 m greet radius reaches the same spot.
+  // That isn't new: (12, 32), decorated with the carved heart back in round 1701, has carried `thirdOwl`
+  // the whole time without issue — the game's own nearest-interactable check (`dist2`, pure X/Z) always
+  // favours whichever point the cat is actually closest to, and a tree-mounted decoration sits dead on
+  // the trunk while the owl's own point sits 1.8 m off to the side, so the two don't fight for the same
+  // footing. **A sprig of mistletoe, tied to the bark with a faded ribbon, hangs from this one now** —
+  // timed for the season outside this run's own clock, since nobody in these woods has gotten around to
+  // hanging any yet.
+  //
+  // New prop `makeMistletoe()` (`62-props-nature.js`, right after `makeFungusShelf()`): three pairs of
+  // flattened, slightly twisted leaves along a short woody stem, three pale berries clustered at the
+  // tip, and a ribbon tied in a loop with a small bow above it — fully static, no `userData.update`,
+  // same as the notice, the fairy door, the height chart, the owl knot, the carved heart and the fungus
+  // shelf. Mounted the usual way every trunk decoration in this file uses: a child of the exact tree
+  // group the `inner` loop above already built, offset outward along local +z by this tree's own
+  // rolled radius (`userData.col[0] / 2.2`) plus a little clearance, at `y: 2.1` — above head height,
+  // where someone would have had to reach up on tiptoe or a low branch to tie it. No new physics box:
+  // the trunk's own box (`treeAt`'s `w * 0.7` half-extent, up to 9 m tall) already covers it.
+  { const mR = mistleTree.userData.col[0] / 2.2, standoff = mR + 0.02;
+    const mistletoe = makeMistletoe(r); mistletoe.position.set(0, 2.1, standoff); mistleTree.add(mistletoe);
+    const mistleLines = ['🌿 A sprig of mistletoe, tied to the bark with a ribbon gone pale with weather. Somebody up here is already thinking about midwinter.',
+      '🎀 The knot is still holding, whatever the ribbon looks like now. Whoever tied it meant for it to stay.',
+      '🐾 The cat gives the white berries a sniff and decides against them. Wise cat.'];
+    game.addInteractable({ obj: mistleTree, radius: 1.8, label: () => 'Look at the mistletoe', onUse: () => { SFX.click(); game.toast(rnd.pick(mistleLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never

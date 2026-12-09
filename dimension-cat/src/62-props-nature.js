@@ -917,6 +917,24 @@ function makeFungusShelf(r = rnd) {
   for (const [y, rad, x, m] of shelves) mesh(G.dome(rad, 10, 6), m, { x, y, rx: PI / 2, ry: r.range(-0.25, 0.25), sx: 1.35, sy: 0.55, sz: 0.75, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A sprig of mistletoe tied to the bark with a ribbon: three pairs of flattened, slightly twisted
+ * leaves along a short woody stem, three pale berries clustered at the tip, and a ribbon loop with a
+ * small bow holding it to the trunk. Fully static, no `userData.update`, same as the notice, the
+ * height chart and the fungus shelf above.
+ */
+function makeMistletoe(r = rnd) {
+  const g = new THREE.Group();
+  const stemM = mat(0x5a4530, { roughness: 0.9 }), leafM = mat(r.pick([0x5a7a3a, 0x4e6f34, 0x6a8a46]), { roughness: 0.85 });
+  const berryM = mat(0xe8e4d0, { roughness: 0.4 }), ribbonM = mat(0xb43030, { roughness: 0.6 });
+  mesh(G.cyl(0.012, 0.016, 0.22, 5), stemM, { y: -0.02, shadow: 'none', parent: g });
+  const pairs = [[-0.09, 0], [-0.01, 0.015], [0.07, -0.01]];
+  for (const [y, xOff] of pairs) for (const s of [-1, 1]) mesh(G.sphere(0.055, 7, 6), leafM, { x: s * (0.07 + xOff), y, sx: 0.5, sy: 1.5, sz: 0.22, ry: s * 0.3, rz: s * 0.15, shadow: 'none', parent: g });
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; mesh(G.sphere(0.028, 7, 6), berryM, { x: cos(a) * 0.045, y: 0.13, z: sin(a) * 0.045, shadow: 'none', parent: g }); }
+  noInk(mesh(G.torus(0.05, 0.012, 5, 10), ribbonM, { y: 0.19, rx: PI / 2, shadow: 'none', parent: g }));
+  for (const s of [-1, 1]) mesh(G.box(0.06, 0.05, 0.012), ribbonM, { x: s * 0.035, y: 0.19, rz: s * 0.6, shadow: 'none', parent: g });
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
