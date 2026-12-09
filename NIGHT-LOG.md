@@ -46541,3 +46541,32 @@ this one is a pure coordinate change with no new mesh, so there isn't much left 
 Nothing else changed this round — the whole budget went to tracking down and fixing this flake rather
 than adding something new, on the theory that a test suite nobody can trust is worse than a world with
 one fewer prop.
+
+## Round 1696 — the Neighborhood finally gets its own shuffleboard court
+
+Sunny Shore, Victorian, Frosty Peak, Candy Land, Robot City and Whisper Woods all had a shuffleboard
+court; the Neighborhood — the one world that never got one — closes out the set. **Two neighbours
+slide a puck back and forth along a painted plank court tucked into a quiet gap in the street's own
+fairground belt**, near the magician and the banjo picker: a cue held a moment, slid across, caught by
+the other side, slid back, same shape every other `Shuffleboard` in this game already uses, built
+entirely inline with no new controller class.
+
+Finding the spot was the easy part — a headless probe (`game.start('new')`, 3600 settling frames, then
+a further 4200 simulated frames tracking every NPC) swept the whole street against all 353 of its own
+physics boxes and found most of the open ground from radius 20 to 70 already claimed by sack race, tug
+of war, horseshoes and the rest; `(48.2, -49.5)` came back clearest, 6.27 m clear on every side and
+never closer throughout the extra sweep.
+
+The real trouble showed up in `test/run.mjs` itself, a continent away from the court: a painter by the
+pond, built thousands of lines earlier, started failing an arm-angle check that used to pass. Both new
+players call `rig.animate()` every frame like any other standing person, and that function's idle
+branch rolls a fresh gesture off the *shared* `rnd()` sequence every time its own timer runs out — no
+matter whether that timer started from this street's own seeded `r` or not. Two more rigs idling
+through fifty seconds of simulated play meant two more clocks stealing draws from the same sequence
+everything else on the street reads its timing off, and it bumped the painter's own idle roll one slot
+over. The fix already existed a few thousand lines up, at the fairground's own ring-toss watcher:
+`idleT0: 1e6, blinkT0: 1e6` on both players, so `rig.animate()`'s idle-gesture pick and blink-reset
+never fire at all. `node test/run.mjs` ran clean four times straight afterward (it failed every time
+before the fix); no visual check was possible in this environment, so whether the court actually reads
+well tucked among the fairground acts is unverified, same caveat every round like this carries.
+`Shuffleboard` has now reached all seven worlds.

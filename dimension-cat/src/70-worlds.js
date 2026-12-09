@@ -7394,6 +7394,105 @@ function buildNeighborhood(game, entry) {
     W.add(recPlayer.group);
     game.npcs.push(new Recorder(game, recPlayer, { x: rcx, z: rcz, ry: rcry, t0: 3.1 })); }
 
+  // Sunny Shore, Victorian, Frosty Peak, Candy Land, Robot City and Whisper Woods all have a
+  // shuffleboard court by now; the Neighborhood, the one world that never got one, closes out the
+  // set. Two neighbours slide a puck back and forth along a painted plank court, same shape every
+  // other `Shuffleboard` in this game already uses (built entirely inline, no new controller — a cue
+  // held a moment, slid across, held by the other side, slid back, no arc since the puck never leaves
+  // the deck) but with the extra care every build on this street needs: the Neighborhood is the one
+  // world every test travel starts from, so nothing here may draw from the shared global `rnd()`
+  // sequence, at build time or at runtime, the same lesson the sprinkler's own comment above already
+  // paid for (an earlier version of that spray used `rnd.chance()` to gate a particle emit and flaked
+  // a Victorian timing check two runs in three).
+  //
+  // The first version of this court actually hit that exact trap, caught by `test/run.mjs` itself
+  // rather than a probe: both players called `rig.animate()` every frame, same as any other standing
+  // person, and `rig.animate()`'s own idle branch re-rolls a fresh gesture off `rnd.pick(...)` — and
+  // reseeds the timer off `rnd.range(...)` — every time `idleT` counts down past zero, *regardless*
+  // of whether `idleT` itself started from this street's own seeded `r` or the shared sequence. Two
+  // more rigs idling through 50 real seconds of simulated play means two more clocks quietly stealing
+  // draws out of the same shared sequence everything else on this street reads its own timing off,
+  // and it showed up a continent away from the court itself: the painter by the pond rolled a
+  // different idle gesture than before at the exact frame the test pins her pose down, failing "a
+  // painter at her easel by the pond, two daubs in" on an arm angle that used to clear -0.5 and no
+  // longer did. The fix already lives at the fairground's own ring-toss watcher a few thousand lines
+  // up (`rig.idleT = 1e6; rig.blinkT = 1e6;`): both shuffleboard players get the same `idleT0: 1e6,
+  // blinkT0: 1e6` instead, so `rig.animate()`'s own idle-gesture pick and blink-reset never fire at
+  // all, no matter how long the test runs. Everything else here still only ever draws off this
+  // street's own seeded `r` — the puck's hold/flight timers and the occasional spoken line below —
+  // never `rnd()`; and there is no dust-puff on the exchange the beach's own court throws up, since
+  // `game.fx.emit` draws from shared `rnd()` on every single call.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, cyclist, busker and fairground act
+  // above had all settled, then a further 4200 simulated frames (70 s) sampling every NPC's own
+  // position every frame) swept a 2 m grid of the whole street (rejecting anywhere `game.zones.blocked()`
+  // claims, same as every road and path already must stay clear) against all 353 of this street's own
+  // physics boxes (knee-to-head band only) and every settled NPC, then refined on a half-metre grid
+  // checking the whole 7 x 2 m footprint at once. The street's fairground belt (sack race, tug of war,
+  // horseshoes, hula hoop and the rest) fills most of the open ground from radius 20 out to 70, so
+  // nowhere out there came back anywhere near as clear as the beach's own empty dune did; `(48.2, -49.5)`
+  // — a quiet gap between the magician, the two fairground wanderers and the banjo picker — won out at
+  // 6.27 m clear of the nearest box or settled NPC on every side, and the further 4200-frame sweep found
+  // nothing ever passing closer than that throughout. Ground there (`P.ground0`) is the flat 0 every
+  // other reading on this street already gets.
+  //
+  // Shirt colours 0xaa4433 and 0x336699 checked against every other shirt colour already drawn on this
+  // street above — no clash either way; neither player is pushed onto `game.npcs`, the same choice
+  // every other inline toss-game pair in this game already makes, so the "no two neighbours wear the
+  // same shirt" check (which only scans `game.npcs`) never even sees them.
+  //
+  // Built dead last of everything this street adds, right before `makeDayNight()`, for the usual
+  // reason: a fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const scx = 48.2, scz = -49.5, courtLen = 7, courtWid = 2.0, gap = 5.2;
+    const sgy = game.physics.ground0(scx, scz);
+    const plankM = mat(0xc99a5c, { roughness: 0.85, map: TEX.planks(22, 60) });
+    mesh(G.box(courtWid, 0.06, courtLen), plankM, { x: scx, y: sgy + 0.03, z: scz, shadow: 'receive', parent: W });
+    const lineM = mat(0xf2ece0, { roughness: 0.9 });
+    for (const lz of [scz - courtLen / 2 + 0.45, scz, scz + courtLen / 2 - 0.45])
+      mesh(G.box(courtWid - 0.1, 0.01, 0.06), lineM, { x: scx, y: sgy + 0.065, z: lz, shadow: 'none', parent: W });
+    const shuffWard = makeWardrobe(r, { shirts: [0xaa4433, 0x336699], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const shuffA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0xaa4433, hat: 'cap', hatColor: 0x4a3a2a, jacket: null, backpack: null, bag: null,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    const shuffB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0x336699, hat: null, jacket: null, backpack: null, bag: null,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(shuffA.group); W.add(shuffB.group);
+    const cueM = mat(0x6b4a2a, { roughness: 0.85 });
+    const makeCue = (rig) => { const piv = group(0, 0.02, 0.02, rig.hands[1]); piv.rotation.x = -1.05; piv.rotation.z = 0.08;
+      mesh(G.cyl(0.016, 0.02, 1.3, 6), cueM, { y: 0.65, parent: piv });
+      mesh(G.box(0.22, 0.06, 0.03), cueM, { y: 1.3, parent: piv }); };   // the flat pusher head at the far end
+    makeCue(shuffA); makeCue(shuffB);
+    const puckM = mat(0xe0d8c4, { roughness: 0.6 });
+    const puck = mesh(G.cyl(0.14, 0.14, 0.03, 16), puckM, { parent: W });
+    const players = [
+      { rig: shuffA, x: scx, z: scz - gap / 2 }, { rig: shuffB, x: scx, z: scz + gap / 2 } ].map((p, i) => {
+      p.rig.group.position.set(p.x, sgy, p.z); p.rig.group.rotation.y = i ? PI : 0;
+      p.circle = game.physics.addCircle(p, p.x, p.z, 0.3); return p; });
+    let holder = 0, holdT = r.range(0.9, 1.5), flight = -1, dur = 1.2, t = r() * 5;
+    const from = V3(), to = V3();
+    const shuffLines = ['Two feet past the line and it still counts — mind the house rules.', 'Careful, puss — stand clear, this one slides further than it looks.', "Lost count of the score an hour ago. Keeps it friendly that way."];
+    let shuffCryT = r.range(5, 10);
+    U.push((dt) => {
+      t += dt;
+      for (const p of players) p.rig.animate(0, false, dt, t);
+      const h = players[holder], o = players[1 - holder];
+      if (!h.rig.gesture) { const A = h.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (!o.rig.gesture) { const A = o.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (flight < 0) {
+        holdT -= dt;
+        puck.position.set(h.x, sgy + 0.075, h.z + (holder ? -0.35 : 0.35));
+        if (holdT <= 0) { flight = 0; from.copy(puck.position); to.set(scx + r.range(-0.3, 0.3), sgy + 0.075, o.z + (holder ? 0.35 : -0.35)); dur = 1.2; h.rig.gesture = 'throw'; h.rig.gT = 0.22; }
+        return;
+      }
+      flight += dt; const u = min(1, flight / dur);
+      puck.position.copy(from).lerp(to, u); puck.rotation.y += dt * 5;
+      if (u >= 1) { flight = -1; holder = 1 - holder; holdT = r.range(1.0, 1.7); SFX.thunk(); }
+      shuffCryT -= dt; if (shuffCryT <= 0) { shuffCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(scx, scz, c.x, c.z) < 400) { game.toast('🥌 "' + r.pick(shuffLines) + '"', 2400); SFX.click(); } }
+    });
+    greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
