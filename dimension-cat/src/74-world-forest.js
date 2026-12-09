@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -391,6 +391,35 @@ function buildForest(game, entry) {
       '🪶 Three feathers, same colours as the fairy ring\'s own glow. Probably not a coincidence.',
       '🕸️ The threads have gone a little slack, but the knot\'s still holding.'];
     game.addInteractable({ obj: dreamTree, radius: 1.8, label: () => 'Look at the dreamcatcher', onUse: () => { SFX.click(); game.toast(rnd.pick(dreamLines), 3000); } }); }
+  // the notice, the fairy door, the kite and the dreamcatcher above claimed four of the twelve
+  // inner-ring trees; the one at (-28, 12), the nearest of the remaining eight to the treehouse itself
+  // (10.2 m off, against 17 m or more for every other candidate), was still bare. **A kids' height
+  // chart is scored into its trunk now** — a weathered plank with five notches climbing it and a tiny
+  // carved mark beside the top one — the treehouse gang's own record of who has grown the most since
+  // whoever started it first reached up with a knife.
+  //
+  // New prop `makeHeightChart()` (62-props-nature.js, right before `makeMushroom()`): fully static, no
+  // `userData.update`, since nothing on a carved plank needs to move. Same mounting trick the notice,
+  // the fairy door and the dreamcatcher all use: `chartTree` is the exact group the `inner` loop above
+  // already built, captured without an extra draw from this world's own seeded `r`; offset outward
+  // along local +z by this tree's own rolled radius (`userData.col[0] / 2.2`) plus a little clearance,
+  // mounted low enough (`y: 0.9`, chart centre) that its five notches run from knee to chest height —
+  // the same range an actual child would have been measured at. No new physics box: the trunk's own
+  // box (`treeAt`'s `w * 0.7` half-extent, up to 9 m) already covers it, same as every other
+  // trunk-mounted decoration in this file.
+  //
+  // A headless probe (`game.travel(6, 'from-hub')` waited out through its own portal-fade timer, then
+  // 3600 settling frames and a further 4200 simulated frames sampling every NPC's own position every
+  // sixth frame) checked this exact spot against every one of these woods' own physics boxes, physics
+  // circles and wandering NPCs: the nearest other box stayed 5.89 m clear, the nearest physics circle
+  // 4.49 m clear and no NPC ever came closer than 4.84 m (a wandering camper) throughout the sweep — a
+  // 2.0 m interactable radius here leaves ample clearance on every side.
+  { const chR = chartTree.userData.col[0] / 2.2, standoff = chR + 0.03;
+    const chart = makeHeightChart(r); chart.position.set(0, 0.9, standoff); chartTree.add(chart);
+    const chartLines = ['📏 Five notches, each one a little higher than the last. The newest looks only a season old.',
+      '⭐ A small carved mark sits beside the top notch. Whoever reached it first made sure everyone would know.',
+      '🪵 The bark has grown back around the oldest cut almost all the way. Nobody has measured anything down there in years.'];
+    game.addInteractable({ obj: chartTree, radius: 2.0, label: () => 'Look at the height chart', onUse: () => { SFX.click(); game.toast(rnd.pick(chartLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never

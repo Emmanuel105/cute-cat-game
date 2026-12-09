@@ -46620,3 +46620,26 @@ the 1.6 m interactable radius, and confirmed open ground rather than a path by `
 visual check was possible in this environment (no browser, no Playwright), so whether the bird actually
 reads as a bird at normal walking distance, rather than a lumpy silhouette on a roofline, is unverified
 — the usual caveat every round like this carries.
+
+## Round 1699 — the treehouse gang's own height chart
+
+Four of Whisper Woods' twelve inner-ring trees already carry something nailed, carved or snagged into
+their bark — a notice, a fairy door, a stuck kite, a dreamcatcher — leaving eight still bare. **One of
+the remaining eight, the closest to the treehouse itself, now has a kids' height chart scored into its
+trunk**: a weathered plank with five notches climbing from knee to chest height and a small carved mark
+beside the top one. Looking at it gives one of three lines, including *"A small carved mark sits beside
+the top notch. Whoever reached it first made sure everyone would know."*
+
+New prop `makeHeightChart()` (`62-props-nature.js`, right before `makeMushroom()`): fully static, no
+`userData.update`, built from a handful of boxes — a plank, five notch marks, two crossed marks for the
+carved star — and mounted the same way the notice, the fairy door and the dreamcatcher already are: a
+child of the exact tree group the inner-ring loop built, offset outward by that tree's own rolled trunk
+radius, no new mesh needing its own physics box since the trunk's own already covers it. A headless
+probe (`game.travel(6, 'from-hub')` through its own portal-fade timer, 3600 settling frames, then a
+further 4200 simulated frames sampling every NPC every sixth frame) checked the spot, (-28, 12), against
+every physics box, physics circle and wandering NPC in the wood: the nearest other box stayed 5.89 m
+clear, the nearest physics circle 4.49 m clear and no NPC ever closer than 4.84 m, comfortable room
+around the 2.0 m interactable radius. `node test/run.mjs` ran clean, exit 0, 277 checks `ok`, no console
+warnings. No visual check was possible in this environment (no browser, no Playwright), so whether the
+notches actually read as a height chart rather than a blur of marks on bark from a normal walking
+distance is unverified — the usual caveat every round like this carries.

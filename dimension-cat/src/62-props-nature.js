@@ -834,6 +834,21 @@ function makeDreamcatcher(r = rnd) {
   };
   return g;
 }
+/**
+ * A kids' height chart scored into a tree trunk: a weathered plank with a row of notches cut at
+ * rising heights and a small carved mark beside the tallest one. Static — no `userData.update`, unlike
+ * the fairy door's neighbour decorations above, since nothing on it needs to move.
+ */
+function makeHeightChart(r = rnd) {
+  const g = new THREE.Group();
+  const wood = mat(0x5a3a22, { roughness: 0.95 }), notch = mat(0x2a1c10, { roughness: 0.85 }), mark = mat(0xd8c060, { roughness: 0.55 });
+  mesh(G.box(0.28, 0.9, 0.016), wood, { shadow: 'none', parent: g });
+  const heights = [-0.36, -0.2, -0.02, 0.16, 0.34];
+  for (let i = 0; i < heights.length; i++) mesh(G.box(0.22 - i * 0.018, 0.012, 0.02), notch, { y: heights[i], z: 0.01, shadow: 'none', parent: g });
+  const topY = heights[heights.length - 1];
+  for (const rot of [0, PI / 2]) mesh(G.box(0.07, 0.012, 0.012), mark, { x: 0.13, y: topY + 0.1, z: 0.011, rz: rot, shadow: 'none', parent: g });
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
