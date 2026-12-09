@@ -30569,6 +30569,82 @@ function buildRobotCity(game, entry) {
     let recCryT3 = r.range(9, 16);
     U.push((dt) => { recCryT3 -= dt; if (recCryT3 <= 0) { recCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx3, rcz3, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines3) + '"', 2400); SFX.talk(); } } }); }
 
+  // Victorian got the game's first jigsaw (round 1685, an old woman alone with a sky-and-field
+  // scene) — the one table pastime that needs no one else to play it, which makes it the one that
+  // travels anywhere. This round gives Robot City its own, with the obvious local twist: the picture
+  // on this tray isn't a borrowed country scene, it's the skyline itself, picked out in night-navy
+  // and tower-grey with one lit pink square standing in for a rooftop beacon — the exact kind of
+  // thing a unit on break could just as well see by lifting her head, except the puzzle box doesn't
+  // move around or hum. **An off-duty mechanic sits alone on a stool in a quiet stretch of open
+  // floor, hunched over a two-thirds-finished skyline laid out tile by tile on a tray, a dozen loose
+  // tiles scattered on the tabletop beside it.** *"Doesn't fit on any screen I've got. Some things
+  // you still lay out by hand."* *"Mind your paws, puss — knock one under the belt housing and it's
+  // gone for a week."* *"Box says it's the skyline. Didn't need the box to tell me that — I can see
+  // the real thing from this stool."* Saying hello to her is the usual kind of friend, Robot City's
+  // own count rising by one.
+  //
+  // No new controller: the same plain `Sitter` every table game in this file already uses, seated on
+  // a `makeIceStool()` again — nothing to do with ice here either, just the stool this file already
+  // has on hand. The table itself is recoloured for this city rather than rebuilt: brushed metal top
+  // and legs instead of birch, and a dark polymer tray instead of varnished wood. The "finished"
+  // two-thirds of the tray is a grid of small flat tiles, night-navy over tower-grey, with one pink
+  // tile standing in for a lit window; the unfinished third is bare tray floor, and the loose dozen
+  // beside it are each nudged a few degrees off true so they read as a scatter rather than a second,
+  // smaller grid — the exact same trick the Victorian tray used. Nothing animates, so nothing needed
+  // `userData.update` or a `U` list entry.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')`, then 3600 settling frames so every wandering,
+  // patrolling and dancing robot and human on this floor had moved through its own loop at least
+  // once) swept a 2 m grid of the open floor from radius 10 to 88 — short of the radius (98) where
+  // `robotRegion()`'s own procedural fill takes over — rejecting anywhere `game.zones.blocked()`
+  // claims, scored against all of this city's own 1234 physics boxes (knee-to-head band only) and 198
+  // physics circles, refined on a half-metre grid, then re-checked by itself over a further
+  // independent 4200-frame (70 s) window tracking the closest any of the city's 187 NPCs ever came.
+  // The first few candidates by raw clearance all turned out to sit on a path a wanderer actually
+  // walks — (-18, 46) looked clear at the settle snapshot but a soul came within 0.26 m of it over
+  // the following 70 s, and its two neighbours fared worse still (0.00 m and 1.14 m) — exactly the
+  // trap the snapshot-only version of this check would have missed. (61, 70) held up under both: 10.8
+  // m from the nearest box or circle, 11.2 m from the nearest NPC at the settle snapshot, and still
+  // 11.2 m from the closest any of them ever came across the full 70 s re-check, at radius 92.8 from
+  // this city's own origin. Ground there is flat (`ground0` = 0, this city's whole floor being one
+  // `flatPlane`), so the table sits at the same table height as the Victorian one. Shirt colour
+  // 0x8a5a7a checked against every `shirt:`/`shirts: [0x` literal already drawn anywhere in this file
+  // first — no clash.
+  //
+  // Built right after the fourth recorder player above and right before `spawnBySquirrel()`'s own
+  // call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared
+  // `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it.
+  { const tx = 61, tz = 70, topY = 0.68, trayW = 0.46, trayD = 0.32;
+    const metal = mat(0x4a5058, { roughness: 0.4, metalness: 0.6 });
+    const table = group(tx, 0, tz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), metal, { y: topY, parent: table });
+    mesh(G.cyl(0.03, 0.03, topY, 8), metal, { y: topY / 2, parent: table });
+    const trayPoly = mat(0x23262e, { roughness: 0.6, metalness: 0.2 });
+    mesh(G.box(trayW, 0.03, trayD), trayPoly, { y: topY + 0.05, parent: table });
+    const skyM = mat(0x1a2340, { roughness: 0.55 }), towerM = mat(0x4a4f58, { roughness: 0.5, metalness: 0.3 }), beaconM = mat(0xff2d95, { roughness: 0.4, emissive: 0xff2d95, emissiveIntensity: 0.8 }), bareM = mat(0x1a1c22, { roughness: 0.8 });
+    const cols = 9, rows = 6, doneCols = 6, cellW = trayW / cols, cellD = trayD / rows, trayTopY = topY + 0.05 + 0.018;
+    for (let gx = 0; gx < cols; gx++) for (let gz = 0; gz < rows; gz++) {
+      const px = -trayW / 2 + cellW * (gx + 0.5), pz = -trayD / 2 + cellD * (gz + 0.5);
+      let m = bareM;
+      if (gx < doneCols) m = gz < rows / 2 ? skyM : towerM;
+      if (gx === doneCols - 2 && gz === rows - 2) m = beaconM;
+      mesh(G.box(cellW * 0.92, 0.012, cellD * 0.92), m, { x: px, y: trayTopY, z: pz, parent: table });
+    }
+    const pile = [[skyM, 0.1, 0.18], [towerM, 0.16, 0.2], [skyM, 0.07, 0.22], [towerM, 0.13, 0.17], [skyM, 0.19, 0.15], [towerM, 0.09, 0.14], [skyM, 0.15, 0.24], [towerM, 0.2, 0.19], [skyM, 0.11, 0.21], [towerM, 0.17, 0.16], [skyM, 0.08, 0.16], [towerM, 0.21, 0.22]];
+    for (const [m, lx, lz] of pile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: topY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: table });
+    P.addBox(tx, topY / 2, tz, 0.58, topY, 0.58, { cam: false });
+    const seatX = tx, seatZ = tz + 0.7, seatRy = atan2(tx - seatX, tz - seatZ);
+    place(game, U, makeIceStool(), seatX, seatZ, seatRy + PI);
+    const puzzlerWard = makeWardrobe(r, { shirts: [0x8a5a7a], pants: [0x2a2a30, 0x3a3a3a] });
+    const puzzler = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: puzzlerWard }),
+      hat: null, jacket: null, bag: null, cane: false, glasses: r.chance(0.5) });
+    W.add(puzzler.group);
+    game.npcs.push(new Sitter(game, puzzler, { x: seatX, z: seatZ, ry: seatRy, seat: 0.33,
+      cries: ['Doesn\'t fit on any screen I\'ve got. Some things you still lay out by hand.', 'Mind your paws, puss — knock one under the belt housing and it\'s gone for a week.', 'Box says it\'s the skyline. Didn\'t need the box to tell me that — I can see the real thing from this stool.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

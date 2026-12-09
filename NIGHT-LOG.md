@@ -46115,3 +46115,43 @@ whether the tiled sky-and-field scene actually reads as a jigsaw rather than a p
 whether the loose pieces read as a scatter rather than a second mat, is unverified — the usual caveat
 every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1686 — Robot City gets a jigsaw puzzle too, with a local twist
+
+The jigsaw debuted in Victorian last round as the one table pastime that needs no one else to play
+it, which makes it the one that travels anywhere. **An off-duty mechanic now sits alone on a stool in
+a quiet stretch of open factory floor, hunched over a two-thirds-finished skyline laid out tile by
+tile on a tray — night-navy over tower-grey, with one lit pink square standing in for a rooftop
+beacon — a dozen loose tiles scattered on the tabletop beside it.** *"Doesn't fit on any screen I've
+got. Some things you still lay out by hand."* *"Mind your paws, puss — knock one under the belt
+housing and it's gone for a week."* *"Box says it's the skyline. Didn't need the box to tell me that
+— I can see the real thing from this stool."* Saying hello to her is the usual kind of friend, Robot
+City's own count rising from 202 to 203.
+
+No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+`makeIceStool()`. The table is recoloured rather than rebuilt — brushed metal top and legs instead of
+birch, a dark polymer tray instead of varnished wood — and the picture it holds is the city's own
+skyline instead of a borrowed sky-and-field scene, the one change that actually fits the room: a unit
+on break could just as well see the real thing by lifting her head.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames, then a 2 m grid of the open
+floor from radius 10 to 88 — short of the radius (98) where `robotRegion()`'s own procedural fill
+takes over — against all 1234 of this city's own physics boxes and 198 physics circles) turned up a
+real trap: the top few candidates by raw clearance at the settle snapshot, clustered around (-18, 46),
+looked clean but sat on ground a wanderer actually crosses — a further independent 4200-frame (70 s)
+re-check found a soul passing within 0.26 m of one and 0.00 m of its very next-door neighbour.
+Widening the re-check to the whole shortlist instead of just the winner caught it. (61, 70) held up
+clean both ways: 10.8 m from the nearest box or circle and 11.2 m from the nearest soul at the
+snapshot, still 11.2 m from the closest anyone ever came across the full 70 s window, at radius 92.8
+from this city's own origin. Ground there is flat (`ground0` = 0, this city's whole floor being one
+`flatPlane`). Shirt colour 0x8a5a7a checked against every shirt colour already drawn in this file — no
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere. A before/after comparison via `git stash` showed only Robot City's own
+friend total moved (202 → 203), every other world's count held exactly steady. No visual check was
+possible in this environment (no browser, no Playwright), so whether the recoloured tray actually
+reads as a skyline rather than a stripe pattern, and whether brushed metal looks right standing next
+to this city's chrome and neon, is unverified — the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
