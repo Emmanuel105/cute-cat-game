@@ -1588,6 +1588,26 @@ function makeFireHydrant() {
   mesh(G.cyl(0.05, 0.05, 0.09, 10), chrome, { z: 0.155, y: 0.42, rx: PI / 2, shadow: 'none', parent: g });
   return g;
 }
+/** A hand-whittled birdhouse on its own post: a gable roof, a round entrance, a dowel perch, and one small bird sitting on the ridge. Purely static — no new keep-out radius beyond the post itself. */
+function makeBirdhouse() {
+  const g = new THREE.Group(), post = mat(0x6b5440, { roughness: 0.9 }), wood = mat(0x9a7a4a, { roughness: 0.85 }),
+    roof = mat(0x5a4a38, { roughness: 0.8 }), hole = mat(0x2a2018, { roughness: 1 });
+  const postH = 0.85, houseY = postH + 0.11, roofY = postH + 0.22;
+  mesh(G.cyl(0.035, 0.04, postH, 8), post, { y: postH / 2, shadow: 'both', parent: g });
+  mesh(G.box(0.26, 0.22, 0.22), wood, { y: houseY, parent: g });
+  mesh(G.gable(0.3, 0.14, 0.26), roof, { y: roofY, parent: g });
+  mesh(G.cyl(0.028, 0.028, 0.012, 10), hole, { y: houseY + 0.02, z: 0.111, rx: PI / 2, shadow: 'none', parent: g });
+  noInk(mesh(G.cyl(0.008, 0.008, 0.09, 6), post, { y: houseY - 0.03, z: 0.15, rx: PI / 2, shadow: 'none', parent: g }));
+  // the bird: a plump body, a small head, a cone beak, a wedge tail — perched off-centre on the ridge
+  const feather = mat(0x6b5a46, { roughness: 0.9 }), belly = mat(0xe8dcc0, { roughness: 0.85 }), beak = mat(0x3a2a1a, { roughness: 0.6 });
+  const bird = group(0.08, roofY + 0.07, -0.02, g); bird.rotation.y = -0.5;
+  mesh(G.sphere(0.06, 10, 8), feather, { sy: 0.85, parent: bird });
+  mesh(G.sphere(0.045, 10, 8), belly, { y: -0.02, z: 0.03, sy: 0.8, sz: 0.7, parent: bird });
+  mesh(G.sphere(0.035, 8, 6), feather, { y: 0.045, z: 0.055, parent: bird });
+  mesh(G.cone(0.015, 0.03, 6), beak, { y: 0.045, z: 0.09, rx: PI / 2, shadow: 'none', parent: bird });
+  mesh(G.cone(0.03, 0.09, 6), feather, { y: 0.0, z: -0.075, rx: -PI / 2.3, sx: 0.5, shadow: 'none', parent: bird });
+  return g;
+}
 /**
  * A backyard clothesline: two T-posts strung with a line, three items of washing pegged along it
  * (a shirt, a pair of trousers, a flat bedsheet) swaying gently as if a breeze keeps catching them.

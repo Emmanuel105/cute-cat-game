@@ -6305,6 +6305,32 @@ function buildNeighborhood(game, entry) {
     place(game, U, makeBench(), wcx, wcz, wcry); P.addBox(wcx, 0.4, wcz, 1.9, 0.8, 0.6, { cam: false });
     game.npcs.push(new Whittler(game, neighCarver, { x: wcx, z: wcz, ry: wcry, seat: 0.48 })); }
 
+  // The carver's own line has always been "Birdhouses, mostly. Street's short on birdhouses." — and
+  // until now the street never actually had one to show for it. **One of his finished birdhouses now
+  // stands on its own post a few steps north of his bench**, gable roof, round hole, a dowel perch
+  // below it, and a small bird already perched on the ridge sizing the place up.
+  //
+  // New prop `makeBirdhouse()` (60-props.js, right after `makeFireHydrant()`): a post, a box house, a
+  // `G.gable()` roof (the same geometry helper the treehouse's own roof uses), a dark disc for the hole
+  // and a thin dowel perch, plus one small static bird (body, head, cone beak, wedge tail) sitting
+  // off-centre on the ridge. Nothing animates, and `bakeDeep()` only ever runs on `fillRing()`'s own
+  // procedural outer country (never on this hand-built core), so no `userData.update` or `userData.keep`
+  // is needed either way. No new physics box, the same choice this street's own mailboxes already made:
+  // thin post, easy to step through, not worth a collider.
+  //
+  // A headless probe (`game.loop()` 3600 times to settle the street, then 4200 more sampling every
+  // NPC's own position every tenth frame) swept a ring of candidate spots around the carver's own bench
+  // at (-82, -22) against every physics box, physics circle and sampled NPC position: (-82, -19), 3 m
+  // due north, came back clearest among the close-in spots at 2.7 m clear on every side, well past the
+  // 1.6 m interactable radius below, and `game.zones.blocked()` confirms it is open ground, not a path.
+  // Rotated 180° (`ry = PI`) so the hole and the bird both face back toward the bench.
+  { const bhx = -82, bhz = -19;
+    const birdhouse = place(game, U, makeBirdhouse(), bhx, bhz, PI);
+    const birdhouseLines = ['🪹 "Finally," the old man says without looking up. "Something to keep that chisel honest."',
+      '🐦 A little bird has already found the perch — whether it moved in or is just being nosy is hard to say.',
+      '🔨 The paint on the roof is barely dry. He must have finished this one just this morning.'];
+    game.addInteractable({ obj: birdhouse, radius: 1.6, label: () => 'Look at the birdhouse', onUse: () => { SFX.click(); game.toast(rnd.pick(birdhouseLines), 3000); } }); }
+
   // Round 1503's own log entry claimed "all seven worlds now have their own accordion player,
   // closing out the series started in round 1491" — but a check through every `new Accordion(`
   // call site in this file and the other three world files turns up only six: Whisper Woods

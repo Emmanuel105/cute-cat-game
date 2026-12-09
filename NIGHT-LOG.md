@@ -46596,3 +46596,27 @@ physics box means no new way to block a road or path either. No visual check was
 environment (no browser, no Playwright), so whether the hoop actually reads as a dreamcatcher rather
 than a blur of twig and thread from a normal walking distance is unverified, the usual caveat every
 round like this carries.
+
+## Round 1698 — the Neighborhood's whittler finally gets a birdhouse to show for it
+
+The old carver on his bench past the gondola path has always had the same line — *"Birdhouses,
+mostly. Street's short on birdhouses."* — and until now the street never actually had one to point at.
+**One of his finished birdhouses now stands on its own post a few steps north of his bench**: a gable
+roof, a round entrance, a dowel perch below it, and a small bird already sitting on the ridge sizing
+the place up. Looking at it gives one of three lines, including *"Finally," the old man says without
+looking up. "Something to keep that chisel honest."*
+
+New prop `makeBirdhouse()` (`60-props.js`, right after `makeFireHydrant()`): a post, a box house, a
+`G.gable()` roof (the same helper the treehouse's own roof uses), a dark disc for the hole, a thin
+dowel perch, and one small static bird built from a few primitives — body, head, cone beak, wedge tail
+— perched off-centre on the ridge. Nothing animates and nothing draws from `rnd()`, so it costs no
+later draw anywhere else in the build; no physics box either, the same call this street's own mailboxes
+already made (thin post, not worth a collider). A headless probe (`game.loop()` 3600 times to settle
+the street, then 4200 more sampling every NPC's own position every tenth frame) swept a ring of spots
+around the carver's own bench at (-82, -22): (-82, -19), 3 m due north, came back clearest among the
+close-in candidates at 2.7 m clear of the nearest physics box, circle or sampled NPC, comfortably past
+the 1.6 m interactable radius, and confirmed open ground rather than a path by `game.zones.blocked()`.
+`node test/run.mjs` ran clean three times in a row, exit 0, every check `ok`, no console warnings. No
+visual check was possible in this environment (no browser, no Playwright), so whether the bird actually
+reads as a bird at normal walking distance, rather than a lumpy silhouette on a roofline, is unverified
+— the usual caveat every round like this carries.

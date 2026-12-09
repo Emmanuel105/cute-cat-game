@@ -7871,6 +7871,26 @@ function makeFireHydrant() {
   mesh(G.cyl(0.05, 0.05, 0.09, 10), chrome, { z: 0.155, y: 0.42, rx: PI / 2, shadow: 'none', parent: g });
   return g;
 }
+/** A hand-whittled birdhouse on its own post: a gable roof, a round entrance, a dowel perch, and one small bird sitting on the ridge. Purely static — no new keep-out radius beyond the post itself. */
+function makeBirdhouse() {
+  const g = new THREE.Group(), post = mat(0x6b5440, { roughness: 0.9 }), wood = mat(0x9a7a4a, { roughness: 0.85 }),
+    roof = mat(0x5a4a38, { roughness: 0.8 }), hole = mat(0x2a2018, { roughness: 1 });
+  const postH = 0.85, houseY = postH + 0.11, roofY = postH + 0.22;
+  mesh(G.cyl(0.035, 0.04, postH, 8), post, { y: postH / 2, shadow: 'both', parent: g });
+  mesh(G.box(0.26, 0.22, 0.22), wood, { y: houseY, parent: g });
+  mesh(G.gable(0.3, 0.14, 0.26), roof, { y: roofY, parent: g });
+  mesh(G.cyl(0.028, 0.028, 0.012, 10), hole, { y: houseY + 0.02, z: 0.111, rx: PI / 2, shadow: 'none', parent: g });
+  noInk(mesh(G.cyl(0.008, 0.008, 0.09, 6), post, { y: houseY - 0.03, z: 0.15, rx: PI / 2, shadow: 'none', parent: g }));
+  // the bird: a plump body, a small head, a cone beak, a wedge tail — perched off-centre on the ridge
+  const feather = mat(0x6b5a46, { roughness: 0.9 }), belly = mat(0xe8dcc0, { roughness: 0.85 }), beak = mat(0x3a2a1a, { roughness: 0.6 });
+  const bird = group(0.08, roofY + 0.07, -0.02, g); bird.rotation.y = -0.5;
+  mesh(G.sphere(0.06, 10, 8), feather, { sy: 0.85, parent: bird });
+  mesh(G.sphere(0.045, 10, 8), belly, { y: -0.02, z: 0.03, sy: 0.8, sz: 0.7, parent: bird });
+  mesh(G.sphere(0.035, 8, 6), feather, { y: 0.045, z: 0.055, parent: bird });
+  mesh(G.cone(0.015, 0.03, 6), beak, { y: 0.045, z: 0.09, rx: PI / 2, shadow: 'none', parent: bird });
+  mesh(G.cone(0.03, 0.09, 6), feather, { y: 0.0, z: -0.075, rx: -PI / 2.3, sx: 0.5, shadow: 'none', parent: bird });
+  return g;
+}
 /**
  * A backyard clothesline: two T-posts strung with a line, three items of washing pegged along it
  * (a shirt, a pair of trousers, a flat bedsheet) swaying gently as if a breeze keeps catching them.
@@ -17080,6 +17100,32 @@ function buildNeighborhood(game, entry) {
     W.add(neighCarver.group);
     place(game, U, makeBench(), wcx, wcz, wcry); P.addBox(wcx, 0.4, wcz, 1.9, 0.8, 0.6, { cam: false });
     game.npcs.push(new Whittler(game, neighCarver, { x: wcx, z: wcz, ry: wcry, seat: 0.48 })); }
+
+  // The carver's own line has always been "Birdhouses, mostly. Street's short on birdhouses." — and
+  // until now the street never actually had one to show for it. **One of his finished birdhouses now
+  // stands on its own post a few steps north of his bench**, gable roof, round hole, a dowel perch
+  // below it, and a small bird already perched on the ridge sizing the place up.
+  //
+  // New prop `makeBirdhouse()` (60-props.js, right after `makeFireHydrant()`): a post, a box house, a
+  // `G.gable()` roof (the same geometry helper the treehouse's own roof uses), a dark disc for the hole
+  // and a thin dowel perch, plus one small static bird (body, head, cone beak, wedge tail) sitting
+  // off-centre on the ridge. Nothing animates, and `bakeDeep()` only ever runs on `fillRing()`'s own
+  // procedural outer country (never on this hand-built core), so no `userData.update` or `userData.keep`
+  // is needed either way. No new physics box, the same choice this street's own mailboxes already made:
+  // thin post, easy to step through, not worth a collider.
+  //
+  // A headless probe (`game.loop()` 3600 times to settle the street, then 4200 more sampling every
+  // NPC's own position every tenth frame) swept a ring of candidate spots around the carver's own bench
+  // at (-82, -22) against every physics box, physics circle and sampled NPC position: (-82, -19), 3 m
+  // due north, came back clearest among the close-in spots at 2.7 m clear on every side, well past the
+  // 1.6 m interactable radius below, and `game.zones.blocked()` confirms it is open ground, not a path.
+  // Rotated 180° (`ry = PI`) so the hole and the bird both face back toward the bench.
+  { const bhx = -82, bhz = -19;
+    const birdhouse = place(game, U, makeBirdhouse(), bhx, bhz, PI);
+    const birdhouseLines = ['🪹 "Finally," the old man says without looking up. "Something to keep that chisel honest."',
+      '🐦 A little bird has already found the perch — whether it moved in or is just being nosy is hard to say.',
+      '🔨 The paint on the roof is barely dry. He must have finished this one just this morning.'];
+    game.addInteractable({ obj: birdhouse, radius: 1.6, label: () => 'Look at the birdhouse', onUse: () => { SFX.click(); game.toast(rnd.pick(birdhouseLines), 3000); } }); }
 
   // Round 1503's own log entry claimed "all seven worlds now have their own accordion player,
   // closing out the series started in round 1491" — but a check through every `new Accordion(`
