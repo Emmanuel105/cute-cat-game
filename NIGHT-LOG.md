@@ -46200,3 +46200,48 @@ reads as the gingerbread cottage rather than a stripe pattern is unverified — 
 round like this carries. `Jigsaw` has now reached three of the seven worlds; Sunny Shore, Frosty Peak,
 Whisper Woods and the Neighborhood are still without one. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1688 — Frosty Peak gets a jigsaw puzzle too, with the aurora on the box
+
+The jigsaw reached Victorian (round 1685), Robot City (round 1686, the city skyline) and Candy Land
+(round 1687, the gingerbread cottage) as "the one table pastime that needs no one else to play it,
+which makes it the one that travels anywhere." This round gives Frosty Peak its own, with the local
+twist being the picture itself: the peak at night with the aurora over it, the same sight the artist
+elsewhere on this mountain is busy painting. **A man in a thick parka now sits alone at a small round
+table a short way off from the recorder and tambourine players, hunched over a two-thirds-finished
+mountain-and-sky scene laid out tile by tile on a tray, a dozen loose tiles scattered on the tabletop
+beside it.** *"Can't paint it. Can't play a note either. This I can do with cold fingers."* *"Mind
+your claws, puss — knock one into a snowbank and it's gone till spring."* *"Box says it's the aurora.
+I've seen the real one from this exact stool — box doesn't do it justice."* Saying hello to him is the
+usual kind of friend, Frosty Peak's own count rising from 204 to 205.
+
+No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+`makeIceStool()`. The table is recoloured rather than rebuilt — weathered ash-grey wood instead of
+Victorian birch or Robot City's brushed metal, holding a frost-blue-grey tray. The "finished" grid is
+night-indigo over pale mountain-grey, with one aurora-green emissive tile standing in for a flash of
+light over the ridge, and the loose dozen beside it are nudged a few degrees off true, the same trick
+every tray in this file already uses to read as a scatter rather than a second, smaller grid.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` called directly, then 3600 settling frames) swept a
+half-metre grid of the open snowfield from radius 26 to 56 — short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and all 803 of this
+mountain's own physics boxes, 197 physics circles and 185 NPCs. (16, 32) held up clearest: 5.0 m from
+the nearest box or circle at the settle snapshot, 12.5 m from the tambourine player at (3.5, 32.80)
+and 16.3 m from the recorder player at (0, 28.9) — close enough to read as the same clearing without
+sitting on top of either. A further independent 4200-frame (70 s) re-check tracking the closest any
+wandering soul ever came found 3.8 m at the tightest pass — looser than the snapshot number but still
+a clean margin, with none of the 0.00–0.26 m traps the Robot City round before this one found lurking
+in its own first candidates. Ground there (`ground0`) reads about -0.39, so the table sits at that
+height rather than a bare `y = 0`, the same way the abandoned sled a few metres off already does.
+Parka colour 0x5a6a7a checked against every shirt/parka colour already drawn anywhere in this file —
+no clash.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere. A before/after comparison via `git stash` showed only Frosty Peak's own
+friend total moved (204 → 205), every other world's count held exactly steady. No visual check was
+possible in this environment (no browser, no Playwright), so whether the recoloured tray actually
+reads as the peak and aurora rather than a stripe pattern is unverified — the usual caveat every round
+like this carries. `Jigsaw` has now reached four of the seven worlds; Sunny Shore, Whisper Woods and
+the Neighborhood are still without one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

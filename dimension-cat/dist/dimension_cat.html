@@ -49622,6 +49622,83 @@ function buildSnowVillage(game, entry) {
     const sledLines = ['🛷 "However it got stuck, nobody\'s come back to pull it out."', '🧤 "That mitten\'s been frozen to the rail longer than the sled\'s been buried, I\'d wager."', '😼 "Puss, digging it out is not today\'s job. Mind your paws, it\'s cold under there."'];
     game.addInteractable({ obj: sled, radius: 2.4, label: () => 'Look at the abandoned sled', onUse: () => { SFX.click(); game.toast(rnd.pick(sledLines), 3000); } }); }
 
+  // The jigsaw (Victorian, round 1685; Robot City, round 1686; Candy Land, round 1687) reaches Frosty
+  // Peak next: "the one table pastime that needs no one else to play it," which makes it the one that
+  // travels anywhere. This mountain's own twist is the picture itself — the peak at night with the
+  // aurora over it, the same sight the artist elsewhere on this mountain is busy painting. **A man in
+  // a thick parka now sits alone at a small round table a short way off from the buskers, hunched over
+  // a two-thirds-finished mountain-and-sky scene laid out tile by tile on a tray, a dozen loose tiles
+  // scattered on the tabletop beside it.** *"Can't paint it. Can't play a note either. This I can
+  // do with cold fingers."* *"Mind your claws, puss — knock one into a snowbank and it's gone till
+  // spring."* *"Box says it's the aurora. I've seen the real one from this exact stool — box doesn't
+  // do it justice."* Saying hello to him is the usual kind of friend.
+  //
+  // No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+  // `makeIceStool()` — apt here if nowhere else. The table is weathered ash-grey wood rather than
+  // Victorian birch or Robot City's brushed metal, holding a frost-blue-grey tray. The "finished"
+  // two-thirds of the tray is the same small-tile grid the other three trays already use, night-indigo
+  // over pale mountain-grey, with one aurora-green emissive tile standing in for a flash of light low
+  // over the ridge; the loose dozen beside it are nudged a few degrees off true, the same trick every
+  // tray in this file already relies on to read as a scatter rather than a second, smaller grid.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` called directly, then 3600 settling frames so the
+  // sled-run skaters, the buskers and every wandering soul on this mountain had settled) swept a half
+  // metre grid of the open snowfield from radius 26 to 56 — short of the 58 m where `snowRegion()`'s
+  // own procedural fill takes over, and clear of the central village circle both the recorder and
+  // tambourine players above already sit just outside of — rejecting anywhere `game.zones.blocked()`
+  // claims, against all 803 of this mountain's own physics boxes (knee-to-head band only), 197 physics
+  // circles and 185 NPCs. (16, 32) held up clearest: 5.0 m from the nearest box or circle at the settle
+  // snapshot, at radius 35.8 from this mountain's own origin — 12.5 m from the tambourine player at
+  // (3.5, 32.80) and 16.3 m from the recorder player at (0, 28.9), close enough to read as the same
+  // clearing spreading rather than a separate patch. A further independent 4200-frame (70 s) re-check
+  // tracking the closest any of this mountain's wandering souls ever came found 3.8 m at the closest
+  // pass — tighter than the snapshot number but still a clean margin, and nothing like the 0.00–0.26 m
+  // traps the Robot City round before this one found lurking on its own first few candidates. Ground
+  // there (`ground0`) reads about -0.39, so the table sits at that height rather than a bare `y = 0`,
+  // the same way the sled above it already does. Shirt colour (parka) 0x5a6a7a checked against every
+  // shirt/parka colour already drawn anywhere in this file first — no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the sled above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+  // anywhere, Frosty Peak's own friend total up by exactly one, every other world's total unchanged.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // recoloured tray actually reads as the peak and aurora rather than a stripe pattern is unverified —
+  // the usual caveat every round like this carries. `Jigsaw` has now reached four of the seven worlds;
+  // Sunny Shore, Whisper Woods and the Neighborhood are still without one.
+  { const jtx = 16, jtz = 32, jtopY = 0.68, jtrayW = 0.46, jtrayD = 0.32, jby0 = game.physics.ground0(jtx, jtz);
+    const ashWood = mat(0x6a7278, { roughness: 0.85, map: TEX.planks(22, 18) });
+    const jtable = group(jtx, jby0, jtz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), ashWood, { y: jtopY, parent: jtable });
+    mesh(G.cyl(0.03, 0.03, jtopY, 8), ashWood, { y: jtopY / 2, parent: jtable });
+    const jtrayWood = mat(0x4a545e, { roughness: 0.75 });
+    mesh(G.box(jtrayW, 0.03, jtrayD), jtrayWood, { y: jtopY + 0.05, parent: jtable });
+    const nightM = mat(0x1a2440, { roughness: 0.55 }), peakM = mat(0xb8c4d8, { roughness: 0.6 }), auroraM = mat(0x4ad87a, { roughness: 0.4, emissive: 0x4ad87a, emissiveIntensity: 0.8 }), jbareM = mat(0x3a4048, { roughness: 0.8 });
+    const jcols = 9, jrows = 6, jdoneCols = 6, jcellW = jtrayW / jcols, jcellD = jtrayD / jrows, jtrayTopY = jtopY + 0.05 + 0.018;
+    for (let gx = 0; gx < jcols; gx++) for (let gz = 0; gz < jrows; gz++) {
+      const px = -jtrayW / 2 + jcellW * (gx + 0.5), pz = -jtrayD / 2 + jcellD * (gz + 0.5);
+      let m = jbareM;
+      if (gx < jdoneCols) m = gz < jrows / 2 ? nightM : peakM;
+      if (gx === jdoneCols - 2 && gz === jrows - 2) m = auroraM;
+      mesh(G.box(jcellW * 0.92, 0.012, jcellD * 0.92), m, { x: px, y: jtrayTopY, z: pz, parent: jtable });
+    }
+    const jpile = [[nightM, 0.1, 0.18], [peakM, 0.16, 0.2], [nightM, 0.07, 0.22], [peakM, 0.13, 0.17], [nightM, 0.19, 0.15], [peakM, 0.09, 0.14], [nightM, 0.15, 0.24], [peakM, 0.2, 0.19], [nightM, 0.11, 0.21], [peakM, 0.17, 0.16], [nightM, 0.08, 0.16], [peakM, 0.21, 0.22]];
+    for (const [m, lx, lz] of jpile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: jtopY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: jtable });
+    P.addBox(jtx, jby0 + jtopY / 2, jtz, 0.58, jtopY, 0.58, { cam: false });
+    const jseatX = jtx, jseatZ = jtz + 0.7, jseatRy = atan2(jtx - jseatX, jtz - jseatZ);
+    place(game, U, makeIceStool(), jseatX, jseatZ, jseatRy + PI);
+    const jpuzzlerWard = makeWardrobe(r, { shirts: [0x5a6a7a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const jpuzzler = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: jpuzzlerWard }),
+      hat: 'beanie', hatColor: 0x5a6a7a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    W.add(jpuzzler.group);
+    game.npcs.push(new Sitter(game, jpuzzler, { x: jseatX, z: jseatZ, ry: jseatRy, seat: 0.33,
+      cries: ["Can't paint it. Can't play a note either. This I can do with cold fingers.", 'Mind your claws, puss — knock one into a snowbank and it\'s gone till spring.', "Box says it's the aurora. I've seen the real one from this exact stool — box doesn't do it justice."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
