@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -474,6 +474,38 @@ function buildForest(game, entry) {
       '🪓 Whoever cut this never came back to sign it. Or they did, and the bark grew over that part too.',
       '🌳 The cut has gone dark with age, same as the bark around it. Nobody’s saying how long ago this was.'];
     game.addInteractable({ obj: heartTree, radius: 2.2, label: () => 'Look at the carving', onUse: () => { SFX.click(); game.toast(rnd.pick(heartLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart, the owl knot and the
+  // carved heart above claimed seven of the twelve inner-ring trees. A headless probe (`game.start('new')`,
+  // `game.travel(6, 'from-hub')` waited out through its own real `setTimeout` portal-fade, then 3600
+  // settling frames and a further 4200 simulated frames sampling every physics box, physics circle,
+  // wandering NPC and interactable every sixth frame) checked the five still-bare candidates: (-16, -26)
+  // came back clearest on balance — nearest other physics box 4.11 m clear, nearest physics circle
+  // 3.16 m clear, no NPC ever closer than 3.48 m and no other interactable closer than 3.48 m — against
+  // one runner-up with a tighter 2.58 m circle clearance and two others that turned out to sit right on
+  // top of another interactable (0.07 m and 0.55 m clear) once checked properly. **An old tire swing
+  // hangs from this one now**, tied off high on the trunk and swinging slowly on a single rope, the tire
+  // lying flat with a knot showing through its hole — the treehouse gang's own, by the look of how close
+  // it hangs to home.
+  //
+  // New prop `makeTireSwing(ropeLen, r)` (`62-props-nature.js`, right after `makeCarvedHeart()`): a
+  // torus tire with ten tread blocks around its rim, a rope down to a knot through the hole, and its own
+  // `userData.update` swaying the whole rig from the tied-off point at local origin — the same
+  // `pivot.rotation` sway `makeDreamcatcher()` above already uses, mostly on `z` so it swings side to
+  // side along the bark rather than into it. Mounted the usual way every trunk decoration in this file
+  // uses: a child of the exact tree group the `inner` loop above already built, offset outward along
+  // local +z by this tree's own rolled radius (`userData.col[0] / 2.2`) plus a little clearance; the tie-off
+  // point sits at `col[1] * 0.6` (comfortably below this tree's own crown, whatever its randomly rolled
+  // height came out as), with `ropeLen` worked out from that same height so the tire itself hangs at
+  // chest height, `y: 1.1`, for the cat to look up at. No new physics box: the trunk's own box (`treeAt`'s
+  // `w * 0.7` half-extent, up to 9 m tall) already covers the whole rig, same as every other trunk
+  // decoration here.
+  { const swR = swingTree.userData.col[0] / 2.2, standoff = swR + 0.04, swH = swingTree.userData.col[1], anchorY = swH * 0.6, ropeLen = anchorY - 1.1;
+    const tireSwing = makeTireSwing(ropeLen, r); tireSwing.position.set(0, anchorY, standoff); swingTree.add(tireSwing);
+    if (tireSwing.userData.update) U.push(tireSwing.userData.update);
+    const swingLines = ['🛞 An old tire, tied off high and swinging slow. Someone keeps the rope from fraying through.',
+      '🐾 The cat gives it a sniff. It smells like rubber, rope and a hundred muddy shoes.',
+      '🌲 Too high to climb up to from here. Whoever ties it off must come down the other side of the trunk.'];
+    game.addInteractable({ obj: swingTree, radius: 2.2, label: () => 'Look at the tire swing', onUse: () => { SFX.click(); game.toast(rnd.pick(swingLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never

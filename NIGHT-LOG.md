@@ -46696,3 +46696,31 @@ something (0.07 m and 0.23 m clear) once the fade was properly waited out. `node
 exit 0, 277 checks `ok`, no console warnings. No visual check was possible in this environment (no
 browser, no Playwright), so whether the heart and arrow actually read as that rather than a dark blob on
 bark from a normal walking distance is unverified — the usual caveat every round like this carries.
+
+## Round 1702 — a tire swing hangs from the eighth Whisper Woods tree
+
+Seven of the twelve inner-ring trees already carried a notice, a fairy door, a stuck kite, a
+dreamcatcher, a height chart, an owl knot and a carved heart, leaving five still bare. **One of the five,
+at (-16, -26), now has an old tire swing tied off high on its trunk**, hanging and swaying slowly on a
+single rope with the tire lying flat and a knot showing through its own hole — close enough to the
+treehouse that it reads as the same kids' doing as the height chart two rounds back. Looking at it gives
+one of three lines, including *"An old tire, tied off high and swinging slow. Someone keeps the rope
+from fraying through."*
+
+New prop `makeTireSwing(ropeLen, r)` (`62-props-nature.js`, right after `makeCarvedHeart()`): a torus
+tire with ten tread blocks around its rim, a rope down to a knot, and its own `userData.update` swaying
+the rig from the tied-off point — the same `pivot.rotation` sway trick `makeDreamcatcher()` already
+uses, biased toward side-to-side so it doesn't swing into the bark. Mounted the same way every other
+trunk decoration in this file is: a child of the exact tree group the inner-ring loop already built,
+tied off at `col[1] * 0.6` up the trunk (scaled to this one tree's own randomly rolled height) with
+`ropeLen` worked out so the tire itself hangs at a lookable chest height. No new physics box, same as
+every prior trunk decoration — the trunk's own box already covers the whole rig. A headless probe (the
+same `game.travel(6, 'from-hub')`-waited-out, 3600-settling-plus-4200-sampled-frames method the last few
+rounds used, this time also checking distance to every other interactable) swept the five remaining bare
+trees: (-16, -26) came back clearest on balance — nearest other physics box 4.11 m clear, nearest
+physics circle 3.16 m clear, no NPC or other interactable ever closer than 3.48 m — against a runner-up
+with a tighter 2.58 m circle clearance and two others that turned out to sit right on top of another
+interactable (0.07 m and 0.55 m clear). `node test/run.mjs` ran clean, exit 0, 277 checks `ok`, no
+console warnings. No visual check was possible in this environment (no browser, no Playwright), so
+whether the tire actually reads as a hanging tire swing rather than a dark blob on a rope from a normal
+walking distance is unverified — the usual caveat every round like this carries.

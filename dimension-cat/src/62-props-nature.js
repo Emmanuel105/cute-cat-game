@@ -884,6 +884,25 @@ function makeCarvedHeart(r = rnd) {
   for (const s of [-1, 1]) mesh(G.box(0.018, 0.1, 0.01), grooveM, { y: -0.33, x: s * 0.028, rz: s * 0.55, shadow: 'none', parent: arrow });   // fletching
   return g;
 }
+/**
+ * An old tire swing tied to a trunk, hanging by a single rope down to a tire lying flat with a knot
+ * showing through its hole. Self-contained with its own `userData.update`, swaying gently on the world
+ * clock the same way `makeDreamcatcher()` above does — the rope and tire both live under one `pivot`
+ * group so the whole rig swings from the tied-off point at local origin rather than from the tire
+ * itself. `ropeLen` sets how far the tire hangs below that point; the caller works out both from
+ * whichever tree it is mounting to, the same way `makeKite()`'s own caller does.
+ */
+function makeTireSwing(ropeLen, r = rnd) {
+  const g = new THREE.Group(), pivot = group(0, 0, 0, g);
+  const ropeM = mat(0xcfc6a8, { roughness: 0.9 }), tireM = mat(0x161616, { roughness: 0.95 }), treadM = mat(0x0c0c0c, { roughness: 1 });
+  noInk(mesh(G.cyl(0.018, 0.018, ropeLen, 6), ropeM, { y: -ropeLen / 2, shadow: 'none', parent: pivot }));
+  const tire = group(0, -ropeLen, 0, pivot);
+  mesh(G.torus(0.34, 0.12, 8, 16), tireM, { rx: PI / 2, shadow: 'both', parent: tire });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; mesh(G.box(0.05, 0.1, 0.03), treadM, { x: cos(a) * 0.34, z: sin(a) * 0.34, ry: a, shadow: 'none', parent: tire }); }
+  mesh(G.sphere(0.045, 8, 6), ropeM, { y: -0.02, shadow: 'none', parent: tire });   // the knot, showing through the tire's own hole
+  g.userData.update = (dt, t) => { pivot.rotation.z = sin(t * 0.45 + ropeLen) * 0.06; pivot.rotation.x = sin(t * 0.35 + ropeLen * 1.7) * 0.035; };
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
