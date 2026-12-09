@@ -43449,6 +43449,80 @@ function buildBeach(game, entry) {
     let recCryT5 = r.range(9, 16);
     U.push((dt) => { recCryT5 -= dt; if (recCryT5 <= 0) { recCryT5 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx, rcz, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines5) + '"', 2400); SFX.talk(); } } }); }
 
+  // Shuffleboard courts belong on every seaside boardwalk, and this coast — for all its horseshoes,
+  // cornhole, tetherball, badminton and the rest — never had one. Two players now slide a puck back
+  // and forth along a painted plank court on a quiet stretch of dune, each pushing it off with a long
+  // cue the moment it reaches them. No new controller: built entirely inline, the same shape
+  // `Horseshoes` (55-npcs.js) already uses for every other back-and-forth toss game in this game (held
+  // a moment, slid across, held by the other side, slid back) but flattened — no arc, the puck never
+  // leaves the deck — since a shuffleboard puck is pushed, not lobbed.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, then 3600 settling frames so every crab, gull, dolphin,
+  // sunbather and every busker above had all settled) swept a 2 m grid of the dry dune west of the
+  // hand-built heart (`game.zones.blocked()` already rejects any road, path or garden; everything
+  // steeper than an 8 cm rise per metre was rejected too, to keep the court flat) against all 262 of
+  // this coast's own physics boxes and 193 physics circles, then refined on a half-metre grid checking
+  // the whole 7 x 2 m footprint at once. `(-20, 73)` came back clearest: every corner of the court at
+  // least 16.5 m from the nearest box or circle, at radius 75.7 from the world's own origin — past the
+  // radius (58) where `beachRegion()`'s own procedural fill takes over, same as the wrecked rowboat's
+  // own spot further along this coast, which only ever toggles chunk visibility and never adds or
+  // removes a physics box after its one-time build. A further 4200 simulated frames (70 s) found no
+  // wanderer passing closer than 20.7 m throughout. Ground there is a gentle, near-flat 0.728 m
+  // (`ground0`), so the court sits at that reading rather than a bare `y = 0`.
+  //
+  // Shirt colours 0xaa4433 and 0x336699 checked against every other shirt colour already drawn on this
+  // coast above — no clash either way.
+  { const scx = -20, scz = 73, courtLen = 7, courtWid = 2.0, gap = 5.2;
+    const sgy = game.physics.ground0(scx, scz);
+    const plankM = mat(0xc99a5c, { roughness: 0.85, map: TEX.planks(22, 60) });
+    mesh(G.box(courtWid, 0.06, courtLen), plankM, { x: scx, y: sgy + 0.03, z: scz, shadow: 'receive', parent: W });
+    const lineM = mat(0xf2ece0, { roughness: 0.9 });
+    for (const lz of [scz - courtLen / 2 + 0.45, scz, scz + courtLen / 2 - 0.45])
+      mesh(G.box(courtWid - 0.1, 0.01, 0.06), lineM, { x: scx, y: sgy + 0.065, z: lz, shadow: 'none', parent: W });
+    const shuffWard = makeWardrobe(r, { shirts: [0xaa4433, 0x336699], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018, 0x1e2020] });
+    const shuffA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0xaa4433, hat: 'cap', hatColor: 0x4a3a2a, jacket: null, backpack: null, bag: null });
+    const shuffB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: shuffWard }),
+      shirt: 0x336699, hat: null, jacket: null, backpack: null, bag: null });
+    W.add(shuffA.group); W.add(shuffB.group);
+    const cueM = mat(0x6b4a2a, { roughness: 0.85 });
+    const makeCue = (rig) => { const piv = group(0, 0.02, 0.02, rig.hands[1]); piv.rotation.x = -1.05; piv.rotation.z = 0.08;
+      mesh(G.cyl(0.016, 0.02, 1.3, 6), cueM, { y: 0.65, parent: piv });
+      mesh(G.box(0.22, 0.06, 0.03), cueM, { y: 1.3, parent: piv }); };   // the flat pusher head at the far end
+    makeCue(shuffA); makeCue(shuffB);
+    const puckM = mat(0xe0d8c4, { roughness: 0.6 });
+    const puck = mesh(G.cyl(0.14, 0.14, 0.03, 16), puckM, { parent: W });
+    const players = [
+      { rig: shuffA, x: scx, z: scz - gap / 2 }, { rig: shuffB, x: scx, z: scz + gap / 2 } ].map((p, i) => {
+      p.rig.group.position.set(p.x, sgy, p.z); p.rig.group.rotation.y = i ? PI : 0;
+      p.circle = game.physics.addCircle(p, p.x, p.z, 0.3); return p; });
+    let holder = 0, holdT = r.range(0.9, 1.5), flight = -1, dur = 1.2, t = r() * 5;
+    const from = V3(), to = V3();
+    const shuffLines = ['Two feet past the line and it still counts — mind the house rules.', 'Careful, puss — stand clear, this one slides further than it looks.', "Lost count of the score an hour ago. Keeps it friendly that way."];
+    let shuffCryT = r.range(5, 10);
+    U.push((dt) => {
+      t += dt;
+      for (const p of players) p.rig.animate(0, false, dt, t);
+      const h = players[holder], o = players[1 - holder];
+      if (!h.rig.gesture) { const A = h.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (!o.rig.gesture) { const A = o.rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+      if (flight < 0) {
+        holdT -= dt;
+        puck.position.set(h.x, sgy + 0.075, h.z + (holder ? -0.35 : 0.35));
+        if (holdT <= 0) { flight = 0; from.copy(puck.position); to.set(scx + r.range(-0.3, 0.3), sgy + 0.075, o.z + (holder ? 0.35 : -0.35)); dur = 1.2; h.rig.gesture = 'throw'; h.rig.gT = 0.22; }
+        return;
+      }
+      flight += dt; const u = min(1, flight / dur);
+      puck.position.copy(from).lerp(to, u); puck.rotation.y += dt * 5;
+      if (u >= 1) {
+        flight = -1; holder = 1 - holder; holdT = r.range(1.0, 1.7); SFX.thunk();
+        game.fx.emit(puck.position.x, puck.position.y + 0.02, puck.position.z, { count: 4, color: 0xd9c9a0, speed: 0.3, up: 0.3, life: 0.4, gravity: 1.5, spread: 0.4 });
+      }
+      shuffCryT -= dt; if (shuffCryT <= 0) { shuffCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(scx, scz, c.x, c.z) < 400) { game.toast('🥌 "' + r.pick(shuffLines) + '"', 2400); SFX.talk(); } }
+    });
+    greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

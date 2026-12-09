@@ -46025,3 +46025,45 @@ this environment (no browser, no Playwright), so whether the recorder reads clea
 other two buskers on dappled forest floor is unverified — the usual caveat. `Recorder` has now
 reached all seven worlds, closing out the set `Banjo` and `Tambourine` already closed. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1684 — Sunny Shore gets a shuffleboard court
+
+Every seaside boardwalk has one, and this coast — for all its horseshoes, cornhole, tetherball and
+badminton — never had a shuffleboard game. **Two players now stand at either end of a painted plank
+court laid on a quiet stretch of dune, sliding a puck back and forth and pushing it off the moment it
+reaches them with a long wooden cue.** *"Two feet past the line and it still counts — mind the house
+rules."* *"Careful, puss — stand clear, this one slides further than it looks."* *"Lost count of the
+score an hour ago. Keeps it friendly that way."* Saying hello to either one makes them the usual kind
+of friend.
+
+No new controller in `55-npcs.js`: built entirely inline in `72-world-beach.js`, the same
+held-then-released shape `Horseshoes` already uses for every other back-and-forth toss game in this
+game, but flattened — the puck slides at a constant height along the deck rather than arcing, since a
+shuffleboard puck is pushed, not lobbed. The court itself is just a painted plank box with three thin
+baseline/centre lines, no physics box of its own (a 6 cm rise is well under the cat's own 34 cm step
+height, so it needs no collider to be walkable); each player gets the usual 0.3 m physics circle. The
+cue is a `group()` pivot parented to `rig.hands[1]`, the same idiom the pier's own ice-fisherman uses
+for his rod, with a small flat box for the pusher head at the tip.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` called directly, then 3600 settling frames so every
+crab, gull, dolphin, sunbather and every busker already on this coast had settled) swept a 2 m grid of
+the dry dune west of the hand-built heart, rejecting anywhere `game.zones.blocked()` claims and
+anywhere steeper than an 8 cm rise per metre, scored against all 262 of this coast's own physics boxes
+and 193 physics circles, then refined on a half-metre grid checking the whole 7 x 2 m court footprint
+at once. `(-20, 73)` came back clearest: every corner of the court at least 16.5 m from the nearest box
+or circle, at radius 75.7 from the world's own origin — past the radius (58) where `beachRegion()`'s
+own procedural fill takes over, same as the wrecked rowboat further along this coast, which only ever
+toggles chunk visibility and never removes a physics box after its one-time build. A further 4200
+simulated frames (70 s) found no wanderer passing closer than 20.7 m throughout. Ground there is a
+gentle, near-flat 0.728 m (`ground0`), so the court sits at that reading rather than a bare `y = 0`.
+Shirt colours 0xaa4433 and 0x336699 checked against every other shirt colour already drawn on this
+coast — no clash either way.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, and Sunny Shore's own friend total confirmed up by exactly two (209 to
+211, diffed against the unmodified tree via `git stash`), every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the cue actually
+reads as a pole rather than clipping oddly through the arm, and whether the puck's slide reads clearly
+against the plank court, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
