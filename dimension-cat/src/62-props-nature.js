@@ -903,6 +903,20 @@ function makeTireSwing(ropeLen, r = rnd) {
   g.userData.update = (dt, t) => { pivot.rotation.z = sin(t * 0.45 + ropeLen) * 0.06; pivot.rotation.x = sin(t * 0.35 + ropeLen * 1.7) * 0.035; };
   return g;
 }
+/**
+ * A shelf of bracket fungi growing straight out of the bark, stepping up the trunk at slightly
+ * different heights, widths and tilts — three squashed hemispheres (`G.dome()`, the same cap
+ * `makeMushroom()` below already uses, flattened into a shallow fan instead of a full mushroom dome)
+ * in two alternating toadstool-brown tones, since a real cluster never grows perfectly even or
+ * perfectly matched. Fully static, no `userData.update`.
+ */
+function makeFungusShelf(r = rnd) {
+  const g = new THREE.Group();
+  const toneA = mat(0x8a5a32, { roughness: 0.95 }), toneB = mat(0x6e4526, { roughness: 0.95 });
+  const shelves = [[-0.24, 0.16, -0.05, toneA], [0, 0.2, 0.06, toneB], [0.28, 0.14, -0.03, toneA]];
+  for (const [y, rad, x, m] of shelves) mesh(G.dome(rad, 10, 6), m, { x, y, rx: PI / 2, ry: r.range(-0.25, 0.25), sx: 1.35, sy: 0.55, sz: 0.75, shadow: 'none', parent: g });
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;

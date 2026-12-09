@@ -46724,3 +46724,32 @@ interactable (0.07 m and 0.55 m clear). `node test/run.mjs` ran clean, exit 0, 2
 console warnings. No visual check was possible in this environment (no browser, no Playwright), so
 whether the tire actually reads as a hanging tire swing rather than a dark blob on a rope from a normal
 walking distance is unverified — the usual caveat every round like this carries.
+
+## Round 1703 — a shelf of bracket fungi on the ninth Whisper Woods tree
+
+Eight of the twelve inner-ring trees already carried a notice, a fairy door, a stuck kite, a
+dreamcatcher, a height chart, an owl knot, a carved heart and a tire swing, leaving four bare. **One of
+the four, at (22, -30), now has a shelf of bracket fungi growing straight out of its bark** — three
+shelf-shaped caps stepping up the trunk in two alternating browns, like rungs for something smaller than
+the cat. Looking at it gives one of three lines, including *"No two shelves quite the same brown. The
+bark underneath has gone soft around every one of them."*
+
+New prop `makeFungusShelf()` (`62-props-nature.js`, right after `makeTireSwing()`): three squashed
+hemispheres (`G.dome()`, the same cap `makeMushroom()` already uses, flattened into a shallow fan
+instead of a full mushroom dome) at slightly different heights, widths and tilts. Fully static, no
+`userData.update`. Mounted the usual way every trunk decoration in this file uses: a child of the exact
+tree group the inner-ring loop already built, offset outward by that tree's own rolled trunk radius, no
+new physics box since the trunk's own already covers it.
+
+A headless probe (`game.travel(6, 'from-hub')` waited out through its own real portal-fade timer, then
+3600 settling frames and a further 4200 simulated frames sampling every physics box, physics circle,
+wandering NPC and interactable every sixth frame) swept the four remaining bare trees: (22, -30) was the
+only one clean on every measure — nearest other physics box 5.50 m clear, nearest physics circle 3.23 m
+clear, no NPC ever closer than 3.58 m, no other interactable closer than 1.48 m. The other three each
+failed once an NPC's or another interactable's own radius was actually subtracted: one had a wanderer
+passing within 0.10 m, one a physics circle only 0.23 m clear, one sitting 1.60 m inside another
+interactable's radius. Because 1.48 m was tighter than any earlier trunk decoration's margin, this one
+got a smaller 1.2 m interactable radius rather than the usual 1.8-2.4 m. `node test/run.mjs` ran clean,
+exit 0, every check `ok`, no console warnings. No visual check was possible in this environment (no
+browser, no Playwright), so whether the shelves actually read as fungus rather than three brown lumps on
+bark from a normal walking distance is unverified — the usual caveat every round like this carries.

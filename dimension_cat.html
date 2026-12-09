@@ -9523,6 +9523,20 @@ function makeTireSwing(ropeLen, r = rnd) {
   g.userData.update = (dt, t) => { pivot.rotation.z = sin(t * 0.45 + ropeLen) * 0.06; pivot.rotation.x = sin(t * 0.35 + ropeLen * 1.7) * 0.035; };
   return g;
 }
+/**
+ * A shelf of bracket fungi growing straight out of the bark, stepping up the trunk at slightly
+ * different heights, widths and tilts — three squashed hemispheres (`G.dome()`, the same cap
+ * `makeMushroom()` below already uses, flattened into a shallow fan instead of a full mushroom dome)
+ * in two alternating toadstool-brown tones, since a real cluster never grows perfectly even or
+ * perfectly matched. Fully static, no `userData.update`.
+ */
+function makeFungusShelf(r = rnd) {
+  const g = new THREE.Group();
+  const toneA = mat(0x8a5a32, { roughness: 0.95 }), toneB = mat(0x6e4526, { roughness: 0.95 });
+  const shelves = [[-0.24, 0.16, -0.05, toneA], [0, 0.2, 0.06, toneB], [0.28, 0.14, -0.03, toneA]];
+  for (const [y, rad, x, m] of shelves) mesh(G.dome(rad, 10, 6), m, { x, y, rx: PI / 2, ry: r.range(-0.25, 0.25), sx: 1.35, sy: 0.55, sz: 0.75, shadow: 'none', parent: g });
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
@@ -50573,8 +50587,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -50810,6 +50824,33 @@ function buildForest(game, entry) {
       '🐾 The cat gives it a sniff. It smells like rubber, rope and a hundred muddy shoes.',
       '🌲 Too high to climb up to from here. Whoever ties it off must come down the other side of the trunk.'];
     game.addInteractable({ obj: swingTree, radius: 2.2, label: () => 'Look at the tire swing', onUse: () => { SFX.click(); game.toast(rnd.pick(swingLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart, the owl knot, the carved
+  // heart and the tire swing above claimed eight of the twelve inner-ring trees, leaving four bare: (-30,
+  // -10), (30, 22), (22, -30) and (0, 34). A headless probe (`game.start('new')`, `game.travel(6,
+  // 'from-hub')` waited out through its own real portal-fade timer, then 3600 settling frames and a
+  // further 4200 simulated frames sampling every physics box, physics circle, wandering NPC and
+  // interactable every sixth frame) swept all four: (22, -30) came back the only one clean on every
+  // measure — nearest other physics box 5.50 m clear, nearest physics circle 3.23 m clear, no NPC ever
+  // closer than 3.58 m and no other interactable closer than 1.48 m. The other three each failed at
+  // least one check once an NPC or another interactable's own radius was actually accounted for: (30,
+  // 22) had a wanderer passing within 0.10 m, (0, 34) a physics circle only 0.23 m clear, and (-30, -10)
+  // sat 1.60 m inside another interactable's own radius. **A shelf of bracket fungi now grows straight
+  // out of this one's bark**, three shelf-shaped caps stepping up the trunk in two alternating browns.
+  //
+  // New prop `makeFungusShelf()` (62-props-nature.js, right after `makeTireSwing()`): fully static, no
+  // `userData.update`, same mounting trick every other trunk decoration in this file already uses —
+  // `fungusTree` is the exact group the `inner` loop above built, captured without an extra draw from
+  // this world's own seeded `r`; offset outward along local +z by this tree's own rolled radius
+  // (`userData.col[0] / 2.2`) plus a little clearance, mounted at `y: 1.0`. No new physics box: the
+  // trunk's own box (`treeAt`'s `w * 0.7` half-extent, up to 9 m tall) already covers it. The 1.48 m
+  // clearance to the nearest other interactable was the tightest of the eight trees done so far, so this
+  // one gets a smaller 1.2 m radius rather than the 1.8-2.4 m every earlier trunk decoration used.
+  { const fR = fungusTree.userData.col[0] / 2.2, standoff = fR + 0.03;
+    const fungus = makeFungusShelf(r); fungus.position.set(0, 1.0, standoff); fungusTree.add(fungus);
+    const fungusLines = ['🍄 A shelf of bracket fungi, stepped up the bark like rungs for something smaller than the cat.',
+      '🌳 No two shelves quite the same brown. The bark underneath has gone soft around every one of them.',
+      '🐾 The cat gives the lowest shelf a sniff and a nudge. It holds — this bark has years of growing left in it yet.'];
+    game.addInteractable({ obj: fungusTree, radius: 1.2, label: () => 'Look at the fungus shelf', onUse: () => { SFX.click(); game.toast(rnd.pick(fungusLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never
