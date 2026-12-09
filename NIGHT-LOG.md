@@ -46433,3 +46433,35 @@ so whether the north-south orientation and the recoloured planks actually read c
 candy-pink ground is unverified — the usual caveat every round like this carries. `Shuffleboard` has
 now reached four of the seven worlds; Robot City, Whisper Woods and the Neighborhood are still
 without one.
+
+## Round 1693 — Robot City gets a shuffleboard court too
+
+Sunny Shore, Victorian and Frosty Peak all have a shuffleboard court; this round gives Robot City
+the fourth, running east-west like Victorian's and Frosty Peak's own. Same held-then-released puck
+shape every earlier court already uses, but properly reskinned for this floor rather than just
+repainted: a riveted brushed-metal deck (`TEX.metalFloor()`, the same texture this city's own
+walkways use) instead of painted wood, glowing neon-cyan strip lines instead of painted ones, a
+telescoping metal rod instead of a wooden cue, and a dark polymer puck instead of a cream-coloured
+one. **Two players in matching jumpsuits now stand at either end of a long metal court sliding a
+disc back and forth under the neon, pushing it off the moment it reaches them.** *"No wood on this
+whole level, but the game doesn't care what the deck is made of."* *"Lines glow so the night shift
+can see them too. Rest of the city should take the hint."* Saying hello to either one is the usual
+kind of friend, Robot City's own count rising from 203 to 205.
+
+No new controller: the same inline shape every earlier court already uses. A headless probe
+(`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, a 1 m grid of the open floor
+from radius 10 to 90 — short of the radius (98) where `robotRegion()`'s own procedural fill takes
+over — against `game.zones.blocked()` and all 1222 of this city's own physics boxes, 199 circles and
+every settled NPC, refined on a quarter-metre grid capped at radius 92) found `(-59, -70.5)` clearest:
+7.5 m from the nearest box, circle or NPC at radius 91.9, still 7.5 m clear after a further 4200
+simulated frames (70 s) of wandering. Ground here is flat (this city's whole floor is one
+`flatPlane`), so the court sits at a plain y=0. Shirt colours 0x4a7aff and 0xff4a7a checked against
+every shirt colour already drawn in this city — no clash. Built dead last, right after the jigsaw
+table and right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()` draws off
+this city's own shared `r()` sequence and a fresh rig built any earlier would shift every pick above
+it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+anywhere; a before/after `git stash` comparison showed only Robot City's own friend total moved (203
+→ 205), every other world held steady. No visual check was possible in this environment (no browser,
+no Playwright), so whether the neon lines actually read against the metal deck is unverified — the
+usual caveat every round like this carries. `Shuffleboard` has now reached five of the seven worlds;
+only Whisper Woods and the Neighborhood are still without one.
