@@ -47263,3 +47263,31 @@ read clearly against this land's own candy-striped grass is unverified — the u
 round like this carries. Five worlds still owe their own spoons player: Robot City, Victorian, Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1719 — Robot City gets a spoons player too
+
+Third stop on the usual seven-world rollout (Neighborhood → Candy Land → Robot City → Victorian →
+Sunny Shore → Frosty Peak → Whisper Woods) for the busker who's already played the first two.
+**A woman now stands on the open factory floor out past the far edge of downtown, snapping a pair of
+spoons against her open palm**, the same bright two-beats-a-second clack as the other two worlds.
+*"Learned it off my nan. Cheaper than a banjo and twice as loud."* *"Mind your paws, puss — these
+pinch harder than they look."* *"Three spoons in the drawer went missing teaching myself this. Worth
+every one."* Saying hello to her is the usual kind of friend too.
+
+No new controller needed — `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+`makeHuman`/`randomPerson()` wardrobe dropped onto it, the same colours as the Neighborhood's and
+Candy Land's own (shirts 0x4a8acb/0xcb6a4a, pants 0x3a2a2a/0x4a3a3a), checked against every
+`shirt:`/`shirts:`/`pants:` literal already in this city's own build — no clash.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, a 2 m ring
+sweep from radius 20 to 90 — short of the radius (98) where `robotRegion()`'s own procedural fill
+takes over — against every physics box and circle, refined on a half-metre grid, then an independent
+8000-frame (133 s) tracked re-check of every NPC's and the squirrel's own position) found
+(-92.3, -13.2): 9.88 m clear of the nearest box or circle at the settle snapshot, and nobody ever
+wandered closer than 21.26 m across the whole tracked window — well clear of the parts kiosk and
+wind-up-robot kid nearer the city centre. Ground there is flat. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all 277 checks `ok`, 0 console warnings. No visual check was possible in this
+environment (no browser, no Playwright), so whether the spoons read clearly against this city's own
+scrap-metal floor is unverified — the usual caveat every round like this carries. Four worlds still
+owe their own spoons player: Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

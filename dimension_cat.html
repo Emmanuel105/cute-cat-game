@@ -31690,6 +31690,47 @@ function buildRobotCity(game, entry) {
     let wrCryT = r.range(9, 16);
     U.push((dt) => { wrCryT -= dt; if (wrCryT <= 0) { wrCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrx, wrz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Robot City is the third stop on the spoons player's own seven-world rollout (Neighborhood,
+  // round 1717; Candy Land, round 1718). **A woman now stands on the open factory floor out past
+  // the far edge of downtown, snapping a pair of spoons against her open palm**, the same bright
+  // two-beats-a-second clack as both the earlier worlds. *"Learned it off my nan. Cheaper than a
+  // banjo and twice as loud."* *"Mind your paws, puss — these pinch harder than they look."*
+  // *"Three spoons in the drawer went missing teaching myself this. Worth every one."* Saying hello
+  // to her is the usual kind of friend too, this city's own count rising by one.
+  //
+  // No new controller: `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+  // `makeHuman`/`randomPerson()` wardrobe on it, same as the other two stops. Shirt colours
+  // 0x4a8acb/0xcb6a4a and pants 0x3a2a2a/0x4a3a3a checked against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this city's own build — no exact clash (the only near-miss, plain
+  // 0x3a3a3a pants worn elsewhere, isn't this pair's own 0x4a3a3a).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, then a 2 m-per-step ring
+  // sweep from radius 20 to 90 — short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over — against `game.zones.blocked()`, every physics box in the knee-to-head band and
+  // every physics circle, refined on a half-metre grid around the best ring hit, then an independent
+  // 8000-frame (133 s) tracked re-check of every NPC's and the squirrel's own position) found
+  // (-92.3, -13.2) clearest: 9.88 m from the nearest box or circle at the settle snapshot, and no
+  // NPC or the squirrel ever came closer than 21.26 m across the whole tracked window — well clear of
+  // the parts kiosk and wind-up-robot kid at (-18, 45) and everything else this city has placed
+  // nearer the centre. Ground there is flat (`ground0` = 0, this city's whole floor being one
+  // `flatPlane`), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the wind-up robot kid above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the spoons read clearly against this
+  // city's own scrap-metal floor is unverified — the usual caveat every round like this carries.
+  // Four worlds still owe their own spoons player: Victorian, Sunny Shore, Frosty Peak and Whisper
+  // Woods.
+  { const spx = -92.3, spz = -13.2, spry = atan2(0 - spx, 0 - spz);
+    const spoonsWard = makeWardrobe(r, { shirts: [0x4a8acb, 0xcb6a4a], pants: [0x3a2a2a, 0x4a3a3a] });
+    const spoonsPlayer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: spoonsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
+    const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
+    game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
