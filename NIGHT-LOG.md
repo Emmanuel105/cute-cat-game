@@ -47410,3 +47410,37 @@ browser, no Playwright), so whether the spoons read clearly against this wood's 
 unverified — the usual caveat every round like this carries. That closes out the spoons player's own
 seven-world rollout: all seven worlds now have one. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1724 — a leaf raker in Whisper Woods
+
+Every busker instrument (fiddle, harmonica, accordion, banjo, recorder, spoons, barrel organ) and
+pretty much every other vignette type in the roster already had its full run through all seven
+worlds, so this round debuts something genuinely new rather than rolling out an old one. **A woman
+on the forest floor west of the glade rakes a drift of fallen leaves into a loose pile, a few more
+skittering up and tumbling back with every stroke.** *"Sweep it all into one pile and the wind just
+spreads it out again by morning. Still, it's something to do with my hands."* Saying hello to her is
+a new friend, same as everyone else here.
+
+New `Raker` controller (`55-npcs.js`, right after `Chopper`): reuses the same `rig.gesture = 'chop'`
+two-handed downward-stroke idiom `Chopper` and `Mechanic` already rely on, just repurposed for a rake
+instead of an axe or a wrench — a rake head (crossbar plus seven tines) is parented onto
+`rig.hands[0]` the way `Mechanic` parents its wrench, so no new animation state was needed. Each
+stroke throws a few leaf-coloured particles and a short `SFX.noise()` burst rather than a brand new
+hand-rolled sound effect. The pile itself is three overlapping flattened spheres in the same leaf
+colours, built once and left static — it does not grow with every stroke; that's the one corner cut
+on purpose, since an actually-accumulating pile would need its own geometry rebuild each time for no
+real gameplay payoff.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a ring sweep
+from radius 20 to 50 against `game.zones.blocked()` and every physics box and circle, capped at 12 m
+and refined on a half-metre grid, then an independent 8000-frame tracked re-check of every NPC's own
+position) found (-12.24, 34.14): at least 12 m clear of the nearest box or circle — the search cap
+itself, so the real margin is wider — and the nearest NPC, a still one, never closer than 4.02 m
+across the whole tracked window. That's well inside the radius (58) where `forestRegion()`'s own
+procedural fill takes over, and 55 m from the spoons player this wood already has. Ground there sits
+at 1.31, so she stands on the same terrain-aware footing (`ground0`) every other prop in this file
+uses. `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, and
+this wood's own friend count ticked up by one (233 → 234). No visual check was possible in this
+environment (no browser, no Playwright), so whether the rake and the pile actually read against this
+wood's own forest floor is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

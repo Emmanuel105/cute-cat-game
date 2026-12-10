@@ -2175,6 +2175,36 @@ class Chopper {
   }
 }
 
+// ---------------------------------------------------------------- raker: works a long-handled rake over a drift of fallen leaves, a few more skittering up and tumbling back with every stroke
+class Raker {
+  constructor(game, rig, { x, z, ry = 0, colors = [0xc9742e, 0xd9a23a, 0x8a5a2e], cries = null, cryIcon = '🍂' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0; this.rakeT = rnd.range(1.4, 2.2); this.struck = false;
+    this.colors = colors;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const woodM = mat(0x8a5a32, { roughness: 0.8 }), metalM = mat(0x8a8a86, { metalness: 0.4, roughness: 0.5 });
+    const handle = group(0, 0, 0, rig.hands[0]);
+    mesh(G.cyl(0.018, 0.018, 0.9, 8), woodM, { y: 0.42, rx: -0.5, parent: handle });   // the shaft, reaching down and out past the hand
+    const head = group(0, 0.84, -0.42, handle);
+    mesh(G.box(0.26, 0.03, 0.03), metalM, { parent: head });   // the rake's crossbar
+    for (let i = -3; i <= 3; i++) mesh(G.cyl(0.006, 0.006, 0.09, 5), metalM, { x: i * 0.035, y: -0.05, parent: head });   // seven tines
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    if (!rig.gesture) { this.rakeT -= dt; if (this.rakeT <= 0) { rig.gesture = 'chop'; rig.gT = 0; this.struck = false; this.rakeT = rnd.range(1.8, 2.8); } }
+    if (rig.gesture === 'chop' && !this.struck && rig.gT / 1.1 >= 0.55) {   // the tines rake through the drift
+      this.struck = true; SFX.noise({ dur: 0.16, vol: 0.1, filter: 2000, type: 'bandpass' });
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.55, p.y + 0.12, p.z + cos(a) * 0.55, { count: 6, colors: this.colors, speed: 1.0, up: 0.7, life: 0.9, gravity: 3 });
+    }
+    rig.animate(0, false, dt, this.t);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- mechanic: kneels by a wonky robot, wrench in hand — every bolt tightened sparks, and the robot perks upright and beeps before slumping again
 class Mechanic {
   constructor(game, rig, robot, { x, z, ry = 0, cries = null }) {

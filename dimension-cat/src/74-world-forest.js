@@ -6912,6 +6912,55 @@ function buildForest(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // A new face in Whisper Woods' own roster: fallen leaves gather thickest on the forest floor west of
+  // the glade, and nobody had ever done anything about them until now. **A woman rakes a drift of
+  // fallen leaves into a loose pile, a few more skittering up and tumbling back with every stroke.**
+  // *"Sweep it all into one pile and the wind just spreads it out again by morning. Still, it's
+  // something to do with my hands."* Saying hello to her is a new friend, same as everyone else here.
+  //
+  // New `Raker` controller (55-npcs.js, right after `Chopper`): the same `rig.gesture = 'chop'` swing
+  // idiom `Chopper` and `Mechanic` both already use for a two-handed downward stroke, repurposed here
+  // for a rake instead of an axe or a wrench — a rake head (crossbar + seven tines) is built onto
+  // `rig.hands[0]` the same way `Mechanic` parents its wrench, so no new animation state was needed.
+  // Each stroke emits a handful of leaf-coloured particles and a short noise burst (`SFX.noise`
+  // called directly, the same one-off-sound idiom this file's own tidepool and lamplighter already
+  // use) rather than adding an eighth hand-rolled SFX method. The pile ahead of her is three
+  // overlapping flattened spheres in the same three leaf colours, built once and left static — it does
+  // not grow with each stroke, the one simplification made on purpose, since an actually-accumulating
+  // pile would need its own geometry rebuild every stroke for no real gameplay payoff.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a ring sweep from radius 20
+  // to 50 against `game.zones.blocked()` and every physics box and circle, capped at 12 m and refined
+  // on a half-metre grid, then an independent 8000-frame (133 s) tracked re-check of every NPC's own
+  // position) found (-12.24, 34.14): at least 12 m clear of the nearest box or circle (the search cap
+  // itself, so the true margin is wider still) at the settle snapshot, and the nearest NPC — a still,
+  // non-wandering one — never closer than 4.02 m across the whole tracked window. That sits comfortably
+  // inside the radius (58) where `forestRegion()`'s own procedural fill takes over, and 55 m from the
+  // spoons player above at (49.2, 34.2). Ground there (`ground0`) sits at 1.31, so she stands on the
+  // same terrain-aware footing every other prop in this file uses rather than a bare y: 0.
+  //
+  // Wardrobe (shirt 0xa0522d, pants 0x44391f) checked against every `shirt:`/`shirts:`/`pants:` literal
+  // already in this wood's own build — no exact match. Built dead last of everything this wood adds,
+  // right after the spoons player above and right before `spawnBySquirrel()`'s own call, the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the rake and the pile read clearly against this wood's own forest floor is unverified — the
+  // usual caveat every round like this carries.
+  { const rkx = -12.24, rkz = 34.14;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0xc9742e, 0xd9a23a, 0x8a5a2e];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0xa0522d], pants: [0x44391f] });
+    const raker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    const rakerLines = ["Sweep it all into one pile and the wind just spreads it out again by morning. Still, it's something to do with my hands.", 'Mind the pile, puss — that took me the best part of an hour.', 'Every leaf on this path was green a month ago. Funny how that goes.'];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, cries: rakerLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
