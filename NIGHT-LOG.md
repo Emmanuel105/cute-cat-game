@@ -46984,3 +46984,37 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 as a period lending library rather than a modern noticeboard, and whether the six book colours are
 distinguishable against the dark shelf, is unverified — the usual caveat every round like this
 carries.
+
+## Round 1711 — Candy Land gets a swap box too
+
+The Neighborhood's little free library (round 1709) and Victorian's lending box (round 1710) both
+let the cat take something away rather than just look at it; Candy Land, past its lost-lollipop
+notice, never had. **A swap box now stands on its own candy-cane-striped post out on the quiet grass
+past the shuffleboard court** — a gumdrop-pink gable roof over a mint-green shelf, with six tiny
+lollipops of different flavours propped up on sticks where the Neighborhood's box keeps paperbacks
+and Victorian's keeps leather spines. *"Take a lollipop, leave a lollipop — mind, the swirl ones
+never last the week."* *"Puss, that's a swap box, not a scratching post."* *"Someone's left a cherry
+one in place of a lime. Fair trade, if you ask me."*
+
+No new rig and no new controller — just `game.addInteractable`, the same as the lost-lollipop
+notice, and the six shelf items are the same `makeLollipop()` helper every standing lollipop in this
+land already uses for its swirl-face texture, scaled down to shelf size. Built dead last of
+everything this land adds, right after the shuffleboard court and right before
+`spawnBySquirrel()`'s own call, so it draws nothing at all from this land's own shared `r()`
+sequence at build time — only `rnd.pick` on the three toast lines above, and only when the cat
+actually reads the sign.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a 2 m
+grid from radius 20-85 — short of the 92 where `candyRegion()`'s own procedural fill takes over —
+swept against `game.zones.blocked()`, every physics box and circle, and every settled NPC and
+squirrel) found (57, -57) clearest of the candidates tried: 8.38 m from the nearest box, circle, NPC
+or squirrel at the settle snapshot, and a further independent 4200-frame (70 s) re-check tracking the
+closest anyone ever came to that spot held it to 8.66 m clear throughout. Candy Land's floor is flat,
+so the post sits at a plain y=0 like every other fixture in this land.
+
+`node dimension-cat/test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the box reads as a candy swap stand rather than a plain shed, and whether the six tiny lollipops are
+distinguishable from each other at that scale, is unverified — the usual caveat every round like this
+carries. The swap box has now reached three of the seven worlds; Robot City, Sunny Shore, Frosty Peak
+and Whisper Woods are still without one.

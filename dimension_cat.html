@@ -25059,6 +25059,55 @@ function buildCandyLand(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // The Neighborhood (round 1709) and Victorian (round 1710) both have a take-one-leave-one box now;
+  // this round gives Candy Land the third, and the first one themed around candy rather than books.
+  // **A swap box stands on its own candy-cane post out on the quiet grass past the shuffleboard
+  // court** — a gumdrop-pink gable roof over a mint-green shelf, six tiny lollipops of different
+  // flavours propped up on sticks where the other two worlds' boxes keep paperbacks or leather
+  // spines. *"Take a lollipop, leave a lollipop — mind, the swirl ones never last the week."*
+  // *"Puss, that's a swap box, not a scratching post."* *"Someone's left a cherry one in place of a
+  // lime. Fair trade, if you ask me."*
+  //
+  // No new rig, no new controller, nothing greetable — a post, three walls, a shelf and six tiny
+  // `makeLollipop()` calls (the same helper every standing lollipop in this land already uses for
+  // its swirl-face texture), read with `game.addInteractable` exactly the way the lost-lollipop
+  // notice already is. Built dead last of everything this land adds, right after the shuffleboard
+  // court above and right before `spawnBySquirrel()`'s own call, so it draws nothing at all from this
+  // land's own shared `r()` sequence at build time — only `rnd.pick` on the three toast lines above,
+  // and only when the cat actually reads the sign.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a 2 m grid from
+  // radius 20 to 85 — short of the radius (92) where `candyRegion()`'s own procedural fill takes
+  // over — swept against `game.zones.blocked()`, every one of this land's physics boxes (knee-to-
+  // head band), every physics circle and every settled NPC and squirrel) found (57, -57) clearest of
+  // the candidates tried: 8.38 m from the nearest box, circle, NPC or squirrel at the settle
+  // snapshot, and a further independent 4200-frame (70 s) re-check tracking the closest any
+  // wanderer or squirrel ever came to that spot held it to 8.66 m clear throughout — well past the
+  // shuffleboard court at (68, 58) and the sack race at (68.5, 24), the nearest hand-placed things
+  // anywhere near this corner of the land. Ground here is flat, so the post sits at a plain y=0.
+  { const swx = 57, swz = -57, swPostH = 1.0, swWallH = 0.32, swW = 0.36, swD = 0.25;
+    const swRy = atan2(0 - swx, 0 - swz);
+    const swWallM = mat(0xcdeee0, { roughness: 0.75 }), swRoofM = mat(0xff6b81, { roughness: 0.55 }),
+      swShelfM = mat(0x5a3825, { roughness: 0.85 }), swPlaqueM = mat(0xd4af37, { metalness: 0.85, roughness: 0.3 });
+    const swPost = group(swx, 0, swz, W); swPost.rotation.y = swRy;
+    const swStripeM = [mat(0xfdf6ec, { roughness: 0.5 }), mat(0xe8485a, { roughness: 0.5 })];
+    const swSegH = swPostH / 5;
+    for (let i = 0; i < 5; i++) mesh(G.cyl(0.034, 0.034, swSegH, 8), swStripeM[i % 2], { y: swSegH * (i + 0.5), parent: swPost });
+    mesh(G.box(0.1, 0.07, 0.02), swPlaqueM, { y: swPostH * 0.55, z: 0.14, parent: swPost });
+    const swBox = group(0, swPostH, 0, swPost);
+    mesh(G.box(swW - 0.02, 0.02, swD - 0.02), swShelfM, { y: 0.01, parent: swBox });
+    mesh(G.box(swW - 0.02, swWallH - 0.02, 0.02), swWallM, { y: swWallH / 2, z: -(swD / 2 - 0.01), parent: swBox });
+    mesh(G.box(0.02, swWallH - 0.02, swD - 0.02), swWallM, { x: -(swW / 2 - 0.01), y: swWallH / 2, parent: swBox });
+    mesh(G.box(0.02, swWallH - 0.02, swD - 0.02), swWallM, { x: swW / 2 - 0.01, y: swWallH / 2, parent: swBox });
+    mesh(G.gable(swD + 0.04, 0.15, swW + 0.04), swRoofM, { y: swWallH + 0.04, ry: PI / 2, parent: swBox });
+    const swPops = [[345, -0.12], [50, -0.07], [140, -0.02], [210, 0.035], [320, 0.09], [30, 0.135]];
+    for (const [hue, bx] of swPops) { const pop = makeLollipop(0.04, hue, 0.05); pop.position.set(bx, 0.02, 0); pop.rotation.z = (bx > 0 ? 1 : -1) * 0.12; swBox.add(pop); }
+    P.addBox(swx, (swPostH + swWallH) / 2, swz, 0.26, swPostH + swWallH, 0.2, { cam: false });
+    const swLines = ['🍭 "Take a lollipop, leave a lollipop — mind, the swirl ones never last the week."', '😼 "Puss, that\'s a swap box, not a scratching post."', '🍬 "Someone\'s left a cherry one in place of a lime. Fair trade, if you ask me."'];
+    game.addInteractable({ obj: swPost, radius: 1.8, label: () => 'Look at the swap box', onUse: () => { SFX.click(); game.toast(rnd.pick(swLines), 3000); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
