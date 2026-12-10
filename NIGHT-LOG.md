@@ -46949,3 +46949,38 @@ Neighborhood's own friend total held at 192 as expected. No visual check was pos
 environment (no browser, no Playwright), so whether the open-fronted box actually reads as a little
 library rather than a plain shed on a post, and whether the books are visible through the open front
 rather than hidden behind it, is unverified — the usual caveat every round like this carries.
+
+## Round 1710 — Victorian gets a lending box too
+
+The Neighborhood's little free library (round 1709) raised an obvious question: does any other
+world ever let the cat take something away rather than just look at it? Victorian's own terrace,
+past its mutoscopes' penny slot and its jigsaw table's own tray, never had. **A lending box now
+stands on its own cast-iron post out on the green north of the terrace** — three walls and a shelf
+in the town's own dark iron (the same 0x1e2426 every railing and fence here already uses), a little
+slate-grey gable roof matching the clock tower's, a small brass plaque, and six leather-spined
+volumes propped up inside in period colours — claret, bottle green, navy, tan, black, oxblood —
+rather than the Neighborhood box's brighter primaries. *"Take a volume, leave a volume — mind,
+nothing of Mr. Dickens has stayed on that shelf past a week yet."* *"Puss, that is a subscription
+library, not a scratching post."* *"Someone's returned it a chapter further on than they borrowed
+it. Can't fault the honesty."*
+
+No new rig and no new controller — just `game.addInteractable`, the same way the chimney brush and
+the pinwheel already work. Built dead last of everything this town adds, right after the shuffleboard
+court and right before the squirrel, so it draws nothing at all from this town's own seeded `r()`
+sequence — only `rnd.pick` on the three toast lines above, and only when the cat actually reads the
+sign, so there was no shirt-colour or wander-path bookkeeping to redo anywhere else in the file.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m grid restricted to radius 20-82 — short
+of the 88 where `victorianRegion()`'s own procedural fill takes over — swept against
+`game.zones.blocked()`, every physics box and circle, and every settled NPC and squirrel) found
+(-46, 62) clearest of the candidates tried: 8.7 m from the nearest box or circle at the settle
+snapshot, and a further independent 4200-frame (70 s) re-check tracking the closest any wanderer or
+squirrel ever came to that spot held it to 9.05 m clear throughout. Victorian never uses terrain
+height, so the post sits at a plain y=0 like every other flat-ground fixture in this town.
+
+`node test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL anywhere. No
+visual check was possible in this environment (no browser, no Playwright), so whether the box reads
+as a period lending library rather than a modern noticeboard, and whether the six book colours are
+distinguishable against the dark shelf, is unverified — the usual caveat every round like this
+carries.

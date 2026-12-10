@@ -38539,6 +38539,54 @@ function buildVictorian(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // the Neighborhood has had a little free library since round 1710 — a take-a-book, leave-a-book
+  // box out on its own grass — and nothing in this town has ever offered the cat so much as a look
+  // at a free volume, past the mutoscopes' penny slot and the jigsaw table's own tray. A lending
+  // box now stands on its own iron post out on the green north of the terrace, in the same dark
+  // iron (0x1e2426) as every railing and fence this town already uses, with a little slate-grey
+  // gable roof matching the clock tower's own, and six leather-spined volumes propped up inside in
+  // deep period colours (claret, bottle green, navy, tan, black, oxblood) rather than the
+  // Neighborhood box's brighter primaries. *"Take a volume, leave a volume — mind, nothing of Mr.
+  // Dickens has stayed on that shelf past a week yet."* *"Puss, that is a subscription library, not
+  // a scratching post."* *"Someone's returned it a chapter further on than they borrowed it. Can't
+  // fault the honesty."*
+  //
+  // No new rig, no new controller, nothing greetable — a post, three walls, a shelf and six painted
+  // blocks for books, read with `game.addInteractable` exactly the way the chimney brush and the
+  // pinwheel above already are. Built dead last of everything this town adds, right after the
+  // shuffleboard court above and right before the squirrel below, so it draws nothing at all from
+  // this town's own shared `r()` sequence at build time — only `rnd.pick` on the three toast lines
+  // above, and only when the cat actually reads the sign.
+  //
+  // A headless probe (`game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m grid restricted
+  // to radius 20-82 — short of the 88 where `victorianRegion()`'s own procedural fill takes over —
+  // swept against `game.zones.blocked()`, every one of this town's physics boxes and circles and
+  // every settled NPC and squirrel) found (-46, 62) clearest of the candidates tried: 8.7 m from the
+  // nearest box or circle at the settle snapshot, and a further independent 4200-frame (70 s)
+  // re-check tracking the closest any wanderer or squirrel ever came to that spot held it to 9.05 m
+  // clear throughout — well north of the terrace's own last house and short of the procedural fill
+  // radius. Victorian never uses terrain height, so the post sits at a plain y=0 like every other
+  // flat-ground fixture in this town.
+  { const vlx = -46, vlz = 62, vlPostH = 1.0, vlWallH = 0.32, vlW = 0.36, vlD = 0.25;
+    const vlRy = atan2(0 - vlx, 0 - vlz);
+    const vlPostM = mat(0x1e2426, { roughness: 0.55, metalness: 0.5 }), vlWallM = mat(0x2d4a3a, { roughness: 0.8 }),
+      vlRoofM = mat(0x2d3a42, { roughness: 0.75 }), vlShelfM = mat(0x5a4328, { roughness: 0.85 }), vlPlaqueM = mat(0xd4af37, { metalness: 0.85, roughness: 0.3 });
+    const vlPost = group(vlx, 0, vlz, W); vlPost.rotation.y = vlRy;
+    mesh(G.cyl(0.034, 0.04, vlPostH, 8), vlPostM, { y: vlPostH / 2, parent: vlPost });
+    mesh(G.box(0.1, 0.07, 0.02), vlPlaqueM, { y: vlPostH * 0.55, z: 0.14, parent: vlPost });
+    const vlBox = group(0, vlPostH, 0, vlPost);
+    mesh(G.box(vlW - 0.02, 0.02, vlD - 0.02), vlShelfM, { y: 0.01, parent: vlBox });
+    mesh(G.box(vlW - 0.02, vlWallH - 0.02, 0.02), vlWallM, { y: vlWallH / 2, z: -(vlD / 2 - 0.01), parent: vlBox });
+    mesh(G.box(0.02, vlWallH - 0.02, vlD - 0.02), vlWallM, { x: -(vlW / 2 - 0.01), y: vlWallH / 2, parent: vlBox });
+    mesh(G.box(0.02, vlWallH - 0.02, vlD - 0.02), vlWallM, { x: vlW / 2 - 0.01, y: vlWallH / 2, parent: vlBox });
+    mesh(G.gable(vlD + 0.04, 0.15, vlW + 0.04), vlRoofM, { y: vlWallH + 0.04, ry: PI / 2, parent: vlBox });
+    const vlBooks = [[0x6e1f2a, -0.12, 0.11], [0x1e4a34, -0.07, 0.14], [0x1c2c54, -0.02, 0.1], [0x8a6a3a, 0.035, 0.13], [0x18181a, 0.09, 0.11], [0x5a2018, 0.135, 0.145]];
+    for (const [c, bx, bh] of vlBooks) mesh(G.box(0.038, bh, vlD - 0.08), mat(c, { roughness: 0.55 }), { x: bx, y: 0.02 + bh / 2, parent: vlBox });
+    P.addBox(vlx, (vlPostH + vlWallH) / 2, vlz, 0.26, vlPostH + vlWallH, 0.2, { cam: false });
+    const vlLines = ['📚 "Take a volume, leave a volume — mind, nothing of Mr. Dickens has stayed on that shelf past a week yet."', '😼 "Puss, that is a subscription library, not a scratching post."', '📖 "Someone\'s returned it a chapter further on than they borrowed it. Can\'t fault the honesty."'];
+    game.addInteractable({ obj: vlPost, radius: 1.8, label: () => 'Look at the lending box', onUse: () => { SFX.click(); game.toast(rnd.pick(vlLines), 3000); } });
+  }
+
   const sq = new Squirrel(game, -10, -4.5, 'sq-victorian'); game.squirrels.push(sq);
   const C = game.collectibles;
   C.add('fish', 8, 4); C.add('mouse', -16, 5); C.add('yarn', 28, -6); C.add('star', 37, 6); C.add('star', -24, -6); C.add('mouse', -3, 20); C.add('yarn', 2, 19); C.add('fish', -30, 4); C.add('star', 0, -40); C.add('mouse', 56, 4); C.add('yarn', -1.2, 36);
