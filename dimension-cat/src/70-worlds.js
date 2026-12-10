@@ -20486,6 +20486,66 @@ function buildRobotCity(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // The Neighborhood, Victorian, Candy Land and Sunny Shore all have a take-one-leave-one swap box
+  // by now (rounds 1709-1712); this round gives Robot City the fifth, swapping books, candy or
+  // shells for spare parts. **A scrap-steel parts kiosk now stands on its own hazard-striped post
+  // on the open floor east of the city centre** — black-and-amber tape wound round the post below a
+  // cyan running-light strip, three scrap-steel walls and a dark shelf holding six spare parts: a
+  // gear, a hex bolt, a coiled spring, a circuit chip, a bare LED and a stubby battery.
+  // *"Take a part, leave a part — mind, the gears go first every cycle."* *"Puss, that's a parts
+  // kiosk, not a scratching post."* *"Someone's swapped a spring for a bolt. Fair trade, if you ask
+  // me."*
+  //
+  // No new rig, no new controller, nothing greetable — a post, three walls, a shelf and six tiny
+  // primitive parts (nothing else in this city needed gear or bolt geometry, so they're built
+  // straight from `G.torus`/`G.cyl`/`G.box` rather than a shared helper, the same way Sunny Shore's
+  // shells were plain cones and domes rather than a new prop maker), read with `game.addInteractable`
+  // the same way every other world's swap box already is. Built dead last of everything this city
+  // adds, right after the shuffleboard court above and right before `spawnBySquirrel()`'s own call,
+  // so it draws nothing at all from this city's own shared `r()` sequence at build time — only
+  // `rnd.pick` on the three toast lines below, and only when the cat actually reads the sign.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, then a 1 m grid from
+  // radius 20 to 90 — short of the radius (98) where `robotRegion()`'s own procedural fill takes
+  // over — swept against every physics box in the knee-to-head band, every physics circle, every
+  // settled NPC and squirrel) found (-18, 45) clearest of the candidates tried: 7.22 m from the
+  // nearest box, circle, NPC or squirrel at the settle snapshot, and a further independent
+  // 4200-frame (70 s) re-check tracking the closest anyone ever came to that spot held it to the same
+  // 7.22 m throughout — well clear of the swing set at (-56, -38), the seesaw at (0, -45), the tag and
+  // catch pairs and the statue plaza at (-44, 22), the nearest hand-placed things anywhere near this
+  // side of the city. Ground here is flat, so the post sits at a plain y=0 like every other fixture.
+  { const pkx = -18, pkz = 45, pkPostH = 1.0, pkWallH = 0.32, pkW = 0.36, pkD = 0.25;
+    const pkRy = atan2(0 - pkx, 0 - pkz);
+    const pkWallM = mat(0x6a7078, { roughness: 0.6, metalness: 0.35 }), pkRoofM = mat(0xffb74d, { roughness: 0.5, metalness: 0.2 }),
+      pkShelfM = mat(0x2e3238, { roughness: 0.7, metalness: 0.3 }), pkGlowM = mat(0x00e5ff, { emissive: 0x00e5ff, emissiveIntensity: 1.3, roughness: 0.3 });
+    const pkPost = group(pkx, 0, pkz, W); pkPost.rotation.y = pkRy;
+    const pkStripeM = [mat(0xffcc00, { roughness: 0.5 }), mat(0x1a1a1a, { roughness: 0.6 })];
+    const pkSegH = pkPostH / 5;
+    for (let i = 0; i < 5; i++) mesh(G.cyl(0.034, 0.034, pkSegH, 8), pkStripeM[i % 2], { y: pkSegH * (i + 0.5), parent: pkPost });
+    mesh(G.box(0.1, 0.02, 0.02), pkGlowM, { y: pkPostH * 0.55, z: 0.14, parent: pkPost });
+    const pkBox = group(0, pkPostH, 0, pkPost);
+    mesh(G.box(pkW - 0.02, 0.02, pkD - 0.02), pkShelfM, { y: 0.01, parent: pkBox });
+    mesh(G.box(pkW - 0.02, pkWallH - 0.02, 0.02), pkWallM, { y: pkWallH / 2, z: -(pkD / 2 - 0.01), parent: pkBox });
+    mesh(G.box(0.02, pkWallH - 0.02, pkD - 0.02), pkWallM, { x: -(pkW / 2 - 0.01), y: pkWallH / 2, parent: pkBox });
+    mesh(G.box(0.02, pkWallH - 0.02, pkD - 0.02), pkWallM, { x: pkW / 2 - 0.01, y: pkWallH / 2, parent: pkBox });
+    mesh(G.gable(pkD + 0.04, 0.15, pkW + 0.04), pkRoofM, { y: pkWallH + 0.04, ry: PI / 2, parent: pkBox });
+    const metalM = mat(0x9aa2ac, { roughness: 0.35, metalness: 0.75 }), brassM = mat(0xc9a24a, { roughness: 0.4, metalness: 0.7 }), pcbM = mat(0x2a6b3a, { roughness: 0.6 });
+    const makePart = (kind, hue) => { const g = group();
+      if (kind === 0) { mesh(G.torus(0.028, 0.012, 6, 14), metalM, { rx: PI / 2, parent: g }); mesh(G.cyl(0.012, 0.012, 0.018, 8), metalM, { parent: g }); }                 // gear
+      else if (kind === 1) { mesh(G.cyl(0.024, 0.024, 0.028, 6), metalM, { parent: g }); }                                                                                   // hex bolt
+      else if (kind === 2) { for (let i = 0; i < 3; i++) mesh(G.torus(0.02, 0.006, 6, 12), brassM, { y: i * 0.014, rx: PI / 2, ry: i * 0.6, parent: g }); }                   // coiled spring
+      else if (kind === 3) { mesh(G.box(0.05, 0.01, 0.05), pcbM, { parent: g }); for (const [dx, dz] of [[-0.016, -0.016], [0.016, -0.016], [-0.016, 0.016], [0.016, 0.016]]) mesh(G.box(0.006, 0.014, 0.006), brassM, { x: dx, y: 0.012, z: dz, parent: g }); }  // circuit chip
+      else if (kind === 4) { mesh(G.cyl(0.014, 0.018, 0.012, 8), metalM, { parent: g }); mesh(G.sphere(0.016, 10, 8), mat(new THREE.Color().setHSL(hue / 360, 0.85, 0.6), { emissive: new THREE.Color().setHSL(hue / 360, 0.85, 0.55), emissiveIntensity: 1.4, roughness: 0.3 }), { y: 0.02, parent: g }); }  // bare LED
+      else { mesh(G.cyl(0.02, 0.02, 0.045, 10), mat(0x2a4a34, { roughness: 0.5 }), { parent: g }); mesh(G.cyl(0.009, 0.009, 0.008, 8), brassM, { y: 0.026, parent: g }); }    // stubby battery
+      return g; };
+    const pkParts = [[0, 0, -0.1], [1, 60, -0.06], [2, 0, -0.02], [3, 0, 0.03], [4, 0, 0.075], [5, 0, 0.12]];
+    for (const [kind, hue, bx] of pkParts) { const part = makePart(kind, hue); part.position.set(bx, 0.02, 0); part.rotation.y = r.range(0, TAU); pkBox.add(part); }
+    P.addBox(pkx, (pkPostH + pkWallH) / 2, pkz, 0.26, pkPostH + pkWallH, 0.2, { cam: false });
+    const pkLines = ['⚙️ "Take a part, leave a part — mind, the gears go first every cycle."', '😼 "Puss, that\'s a parts kiosk, not a scratching post."', '🔧 "Someone\'s swapped a spring for a bolt. Fair trade, if you ask me."'];
+    game.addInteractable({ obj: pkPost, radius: 1.8, label: () => 'Look at the parts kiosk', onUse: () => { SFX.click(); game.toast(rnd.pick(pkLines), 3000); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

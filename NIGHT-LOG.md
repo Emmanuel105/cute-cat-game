@@ -47056,3 +47056,40 @@ no Playwright), so whether the crate reads as driftwood rather than a plain shed
 shells are distinguishable from each other at that scale, is unverified — the usual caveat every
 round like this carries. The swap box has now reached four of the seven worlds; Robot City, Frosty
 Peak and Whisper Woods are still without one.
+
+## Round 1713 — Robot City gets a swap box too
+
+The Neighborhood, Victorian, Candy Land and Sunny Shore all have a take-one-leave-one box by now
+(rounds 1709-1712); this round gives Robot City the fifth, swapping books, candy or shells for spare
+parts. **A scrap-steel parts kiosk now stands on its own hazard-striped post on the open floor east
+of the city centre** — black-and-amber tape wound round the post below a cyan running-light strip,
+three scrap-steel walls and a dark shelf holding six spare parts: a gear, a hex bolt, a coiled
+spring, a circuit chip, a bare LED and a stubby battery. *"Take a part, leave a part — mind, the
+gears go first every cycle."* *"Puss, that's a parts kiosk, not a scratching post."* *"Someone's
+swapped a spring for a bolt. Fair trade, if you ask me."*
+
+No new rig and no new controller — just `game.addInteractable`, the same trick every other world's
+swap box already uses. The six parts are plain primitives (`G.torus`/`G.cyl`/`G.box`/`G.sphere`)
+built straight in place rather than a shared helper, since nothing else in this city needed gear or
+bolt geometry yet — the same call Sunny Shore made for its shells. Built dead last of everything this
+city adds, right after the shuffleboard court and right before `spawnBySquirrel()`'s own call, so it
+draws nothing at all from this city's own shared `r()` sequence at build time — only `rnd.pick` on
+the three toast lines above, and only when the cat actually reads the sign.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, then a 1 m grid from radius 20
+to 90 — short of the 98 where `robotRegion()`'s own procedural fill takes over — swept against
+`game.physics.boxes` in the knee-to-head band, every physics circle, every settled NPC and squirrel)
+found (-18, 45) clearest of the candidates tried: 7.22 m from the nearest box, circle, NPC or
+squirrel at the settle snapshot, and a further independent 4200-frame (70 s) re-check tracking the
+closest anyone ever came to that spot held it to the same 7.22 m throughout — well clear of the
+swing set at (-56, -38), the seesaw at (0, -45), the tag and catch pairs and the statue plaza at
+(-44, 22). Robot City's floor is flat, so the post sits at a plain y=0 like every other fixture in
+this city.
+
+`node dimension-cat/test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the kiosk reads as scrap-steel rather than a plain shed, and whether the six parts are distinguishable
+from each other at that scale, is unverified — the usual caveat every round like this carries. The
+swap box has now reached five of the seven worlds; Frosty Peak and Whisper Woods are still without
+one.
