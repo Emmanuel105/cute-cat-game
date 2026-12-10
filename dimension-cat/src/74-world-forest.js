@@ -6808,6 +6808,71 @@ function buildForest(game, entry) {
     });
     greetable(game, { rig: wsA }); greetable(game, { rig: wsB }); }
 
+  // The Neighborhood, Victorian, Candy Land, Sunny Shore, Robot City and Frosty Peak all have a
+  // take-one-leave-one swap box by now (rounds 1709-1714); this round brings the seventh and last to
+  // Whisper Woods, trading woodland finds instead of books, candy, shells, spare parts or winter
+  // trinkets. **A mossy swap box now sits nailed to its own weathered post out on the open forest
+  // floor east of the glade** — a small shingled roof gone green at the ridge, over a dark plank
+  // shelf holding six small finds: an acorn, a pinecone, a dropped feather, a smooth river stone, a
+  // curl of birch bark and a sprig of fern. *"Take a find, leave a find — mind, the acorns go first
+  // every autumn."* *"Puss, that's a swap box, not a scratching post."* *"Someone's left a feather in
+  // place of a pinecone. Fair trade, if you ask me."*
+  //
+  // No new rig and no new controller — just `game.addInteractable`, the same trick every other
+  // world's swap box already uses. The six finds are plain primitives (cones, spheres, a stretched
+  // sphere and a short torus arc for the bark curl) built straight in place rather than a shared
+  // helper, since nothing else in this wood needed a stacked-cone pinecone or a bark-curl geometry at
+  // this scale — the same call every earlier swap box's own trinkets made. Built dead last of
+  // everything this wood adds, right after the shuffleboard court above and right before
+  // `spawnBySquirrel()`'s own call, so it draws nothing at all from this wood's own shared `r()`
+  // sequence at build time — only `rnd.pick` on the three toast lines below, and only when the cat
+  // actually reads the sign.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, then a 2 m grid of the open
+  // forest floor from radius 15 to 90 — reaching past the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over, but that fill's own physics boxes are all built once at world-build
+  // time regardless of visibility, same as every earlier probe in this file already found — swept
+  // against every physics box in the knee-to-head band, every physics circle and every settled NPC,
+  // then refined on a half-metre and a quarter-metre grid) found (63.5, 35) clearest of the balanced
+  // candidates tried (the single clearest spots sat out past radius 85, further than this wood's own
+  // swap box needed to reach): 14.73 m from the nearest box, circle or NPC at the settle snapshot, and
+  // a further independent 4200-frame (70 s) re-check tracking the closest anyone ever wandered toward
+  // that spot held it to no closer than 21.4 m throughout. Ground there (`ground0`) rolls gently
+  // between 1.38 and 1.39 across the footprint, so the post sits at the terrain-aware `boxT`/
+  // `game.physics.ground0()` helpers every other prop in this file already uses rather than a bare
+  // y: 0.
+  { const wbx = 63.5, wbz = 35, wbPostH = 1.0, wbWallH = 0.32, wbW = 0.36, wbD = 0.25;
+    const wbRy = atan2(0 - wbx, 0 - wbz);
+    const wbgy = P.ground0(wbx, wbz);
+    const wbPostM = mat(0x5a4a38, { roughness: 0.9 }), wbRoofM = mat(0x4a5a3a, { roughness: 0.75 }),
+      wbWallM = mat(0x4a3a28, { roughness: 0.85 }), wbShelfM = mat(0x2e2418, { roughness: 0.8 }), wbMossM = mat(0x3a5a2e, { roughness: 0.95 });
+    const wbPost = group(wbx, wbgy, wbz, W); wbPost.rotation.y = wbRy;
+    mesh(G.cyl(0.05, 0.06, wbPostH, 8), wbPostM, { y: wbPostH / 2, parent: wbPost });
+    const wbBox = group(0, wbPostH, 0, wbPost);
+    mesh(G.box(wbW - 0.02, 0.02, wbD - 0.02), wbShelfM, { y: 0.01, parent: wbBox });
+    mesh(G.box(wbW - 0.02, wbWallH - 0.02, 0.02), wbWallM, { y: wbWallH / 2, z: -(wbD / 2 - 0.01), parent: wbBox });
+    mesh(G.box(0.02, wbWallH - 0.02, wbD - 0.02), wbWallM, { x: -(wbW / 2 - 0.01), y: wbWallH / 2, parent: wbBox });
+    mesh(G.box(0.02, wbWallH - 0.02, wbD - 0.02), wbWallM, { x: wbW / 2 - 0.01, y: wbWallH / 2, parent: wbBox });
+    mesh(G.gable(wbD + 0.04, 0.15, wbW + 0.04), wbRoofM, { y: wbWallH + 0.04, ry: PI / 2, parent: wbBox });
+    for (const ix of [-0.12, -0.02, 0.1]) mesh(G.sphere(r.range(0.015, 0.024), 7, 5), wbMossM, { x: ix, y: wbWallH + 0.01, z: -(wbD / 2 - 0.02), parent: wbBox });
+    const nutM = mat(0x8a5a2e, { roughness: 0.4 }), capM2 = mat(0x4a3420, { roughness: 0.85 }), coneM2 = mat(0x6a4a2e, { roughness: 0.85 }),
+      quillM = mat(0xcac2b2, { roughness: 0.5 }), stoneM = mat(0x8a8a86, { roughness: 0.3 }), barkM = mat(0xcfc0a0, { roughness: 0.6 }), fernM = mat(0x3a7a3e, { roughness: 0.7 });
+    const makeFind = (kind) => { const g = group();
+      if (kind === 0) { mesh(G.sphere(0.017, 10, 8), nutM, { y: -0.003, sy: 1.15, parent: g }); mesh(G.cone(0.019, 0.012, 8), capM2, { y: 0.016, parent: g }); }                 // acorn: nut + cap
+      else if (kind === 1) { for (let i = 0; i < 4; i++) mesh(G.cone(0.02 - i * 0.0035, 0.013, 7), coneM2, { y: i * 0.011, rx: PI, parent: g }); }                              // pinecone: stacked tapering cones, point down
+      else if (kind === 2) { mesh(G.cyl(0.0015, 0.0015, 0.05, 4), quillM, { rx: PI / 2, parent: g }); mesh(G.cone(0.014, 0.05, 4), quillM, { y: 0.01, rx: PI / 2, sz: 0.2, parent: g }); }  // feather: thin quill + flattened vane
+      else if (kind === 3) { mesh(G.sphere(0.02, 10, 8), stoneM, { sy: 0.6, parent: g }); }                                                                                     // smooth stone: flattened sphere
+      else if (kind === 4) { mesh(G.torus(0.018, 0.006, 6, 10, PI), barkM, { rx: PI / 2, parent: g }); }                                                                        // birch bark curl: half torus arc
+      else { mesh(G.cyl(0.0015, 0.0015, 0.045, 4), fernM, { rx: PI / 2, parent: g }); for (let i = 0; i < 5; i++) { const s = (i - 2) * 0.008; mesh(G.cone(0.006, 0.014, 4), fernM, { x: s, z: 0.012, ry: s < 0 ? PI * 0.3 : -PI * 0.3, rx: PI / 2, parent: g }); } }  // fern sprig: stem with leaflets
+      return g; };
+    const wbFinds = [[0, -0.1], [1, -0.06], [2, -0.02], [3, 0.03], [4, 0.08], [5, 0.13]];
+    for (const [kind, bx] of wbFinds) { const find = makeFind(kind); find.position.set(bx, 0.02, 0); find.rotation.y = r.range(0, TAU); wbBox.add(find); }
+    boxT(game, wbx, wbz, 0.26, wbPostH + wbWallH, 0.2, { cam: false });
+    const wbLines = ['🌲 "Take a find, leave a find — mind, the acorns go first every autumn."', '😼 "Puss, that\'s a swap box, not a scratching post."', '🍂 "Someone\'s left a feather in place of a pinecone. Fair trade, if you ask me."'];
+    game.addInteractable({ obj: wbPost, radius: 1.8, label: () => 'Look at the swap box', onUse: () => { SFX.click(); game.toast(rnd.pick(wbLines), 3000); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

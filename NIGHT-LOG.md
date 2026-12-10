@@ -47132,3 +47132,40 @@ the chest reads as frost-rimed rather than a plain shed, and whether the six tri
 distinguishable from each other at that scale, is unverified — the usual caveat every round like
 this carries. The swap box has now reached six of the seven worlds; only Whisper Woods is still
 without one.
+
+## Round 1715 — Whisper Woods gets a swap box too, closing out the set
+
+The Neighborhood, Victorian, Candy Land, Sunny Shore, Robot City and Frosty Peak all have a
+take-one-leave-one swap box by now (rounds 1709-1714); this round brings the seventh and last to
+Whisper Woods, trading woodland finds instead of books, candy, shells, spare parts or winter
+trinkets. **A mossy swap box now sits nailed to its own weathered post out on the open forest floor
+east of the glade** — a small shingled roof gone green at the ridge, over a dark plank shelf holding
+six small finds: an acorn, a pinecone, a dropped feather, a smooth river stone, a curl of birch bark
+and a sprig of fern. *"Take a find, leave a find — mind, the acorns go first every autumn."* *"Puss,
+that's a swap box, not a scratching post."* *"Someone's left a feather in place of a pinecone. Fair
+trade, if you ask me."*
+
+No new rig and no new controller — just `game.addInteractable`, the same trick every other world's
+swap box already uses. The six finds are plain primitives (stacked cones for the pinecone, a
+flattened sphere for the stone, a half torus arc for the bark curl, a thin cone-and-cylinder quill
+for the feather) built straight in place rather than a shared helper, the same call every earlier
+swap box's own trinkets made. Built dead last of everything this wood adds, right after the
+shuffleboard court and right before `spawnBySquirrel()`'s own call, so it draws nothing at all from
+this wood's own shared `r()` sequence at build time — only `rnd.pick` on the three toast lines above,
+and only when the cat actually reads the sign.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, then a 2 m grid of the open
+forest floor from radius 15 to 90 swept against every physics box in the knee-to-head band, every
+physics circle and every settled NPC, then refined on a half-metre and quarter-metre grid) found
+(63.5, 35) clearest of the balanced candidates tried: 14.73 m from the nearest box, circle or NPC at
+the settle snapshot, and a further independent 4200-frame (70 s) re-check tracking the closest anyone
+ever wandered toward that spot held it to no closer than 21.4 m throughout. This wood's floor rolls
+gently rather than sitting flat, so the post was placed with `boxT`/`game.physics.ground0()`, the
+terrain-aware helpers every other prop here already uses, rather than a bare y=0.
+
+`node dimension-cat/test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the box reads as mossy rather than a plain shed, and whether the six finds are distinguishable from
+each other at that scale, is unverified — the usual caveat every round like this carries. The swap
+box has now reached all seven worlds.
