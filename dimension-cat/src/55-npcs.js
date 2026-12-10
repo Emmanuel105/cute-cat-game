@@ -1538,6 +1538,40 @@ class Recorder {
   }
 }
 
+// ---------------------------------------------------------------- spoons: two tablespoons held bowl-to-bowl in the right hand, snapped rhythmically down against the open left palm
+class Spoons {
+  constructor(game, rig, { x, z, ry = 0, color = 0xd8d8d8, handle = 0x6a4a30, cries = null, cryIcon = '🥄', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bowlM = mat(color, { roughness: 0.3, metalness: 0.6 }), handleM = mat(handle, { roughness: 0.6 });
+    this.spoons = group(0, 0.03, 0.08, rig.hands[1]);
+    this.spoons.rotation.x = -PI / 2 + 0.1;
+    for (const sx of [-0.016, 0.016]) {
+      mesh(G.sphere(0.028, 10, 8), bowlM, { x: sx, y: 0.05, sy: 0.55, sz: 0.75, parent: this.spoons });     // the two bowls, held back to back
+      noInk(mesh(G.cyl(0.011, 0.013, 0.12, 6), handleM, { x: sx, y: -0.04, parent: this.spoons }));          // their handles, gripped in the fist
+    }
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const beat = 0.3, ph = (this.t % beat) / beat, snap = ph < 0.4 ? sin(ph / 0.4 * PI) : 0;
+    this.spoons.rotation.z = -snap * 0.6;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.0 - snap * 0.35, 12, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.3, 10, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.25, 9, dt);     // the clacking hand, snapping down on the beat
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.9, 9, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.1, 9, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.25, 9, dt);                      // the open palm, held up and steady to take the beat
+      rig.spine.rotation.z = damp(rig.spine.rotation.z, snap * 0.05, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.06, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {

@@ -7648,6 +7648,50 @@ function buildNeighborhood(game, entry) {
     game.addInteractable({ obj: llPost, radius: 1.8, label: () => 'Look at the little library', onUse: () => { SFX.click(); game.toast(rnd.pick(llLines), 3000); } });
   }
 
+  // the street's busking roster has a fiddler, an organ grinder, a harmonica player, a squeezebox, a
+  // banjo picker, a tambourine and a recorder by now, but nobody playing spoons — the one instrument
+  // that costs nothing and every kitchen already owns. A neighbour now stands on the quiet lawn south
+  // of the street, a pair of tablespoons held bowl-to-bowl in one fist, snapping them down against the
+  // open palm of the other hand in a quick, bright, two-beats-a-second clack. *"Learned it off my
+  // nan. Cheaper than a banjo and twice as loud."* *"Mind your paws, puss — these pinch harder than
+  // they look."* *"Three spoons in the drawer went missing teaching myself this. Worth every one."*
+  //
+  // New controller `Spoons` (55-npcs.js), built on the same shape every other busker here already
+  // uses — `rig.animate` for the idle sway, `rig.arms[i].sh`/`.el` damped toward a held pose, the
+  // shared `lookAtCat` toast plumbing — just a faster, sharper beat (0.3 s, not the tambourine's
+  // 0.5 s) and a snap instead of a shake. The two spoon bowls are flattened spheres held back to back
+  // (`sy`/`sz` scale on a plain sphere, the same cheap trick the stone-skipper's stone and the jacks
+  // already use); the handles are thin cylinders kept out of the ink pass with `noInk()`, same call
+  // the wind chime's tubes and the zipline's cable already need at that thickness.
+  //
+  // Shirt colours 0x6a3a8a/0x3a8a6a checked against all 183 `shirt:`/`shirts: [0x` literals already
+  // on this street — no clash. Built with no `cries` and an explicit `t0` rather than `Spoons`' own
+  // default `rnd() * 10`: the Neighborhood is world 0, the only world whose build-and-test window
+  // shares a single run of frames with its own behaviour checks, and the painter's easel test (a
+  // fixed 2-frame window checking an exact arm angle) turned out to depend on exactly how many shared
+  // `rnd()` draws had already happened — the same trap round 1012's fiddler hit and fixed the same
+  // way. Giving this busker no `cries` and a literal `t0` removes every `rnd()` call this NPC would
+  // otherwise make at build time, and both the shirt-clash and the painter checks pass again.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 4000 settling frames, then a 3 m grid of the open street out to radius 90
+  // swept against every physics box in the waist-to-chest band and every settled NPC, refined on a
+  // half-metre grid) found (27, -38.5) clearest of the candidates tried: 10.26 m from the nearest box
+  // or neighbour at the settle snapshot, and a further independent 70 s re-check tracking the closest
+  // anyone ever wandered toward that spot held it to no closer than the same 10.26 m throughout —
+  // nothing here roams close enough to matter. Faces back toward the street. Ground there (`ground0`)
+  // reads a plain 0.
+  //
+  // Built dead last of everything this street adds, right after the little free library above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const spx = 27, spz = -38.5, spry = atan2(0 - spx, 0 - spz);
+    const spoonsWard = makeWardrobe(r, { shirts: [0x6a3a8a, 0x3a8a6a], pants: [0x2a2a30, 0x3a3228] });
+    const spoonsPlayer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: spoonsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
+    game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: 0 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

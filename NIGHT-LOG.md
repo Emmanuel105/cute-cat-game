@@ -47205,3 +47205,30 @@ City building clean both `from-prev` and `from-next`. No visual check was possib
 an odd blocky shape, and whether the winding and toppling poses look right on the kid, is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1717 — a spoons player joins the Neighborhood's busking lineup
+
+The street already has a fiddler, an organ grinder, a harmonica player, a squeezebox, a banjo picker,
+a tambourine and a recorder busking by now, but nobody playing spoons — the one instrument that costs
+nothing and every kitchen already owns. **A neighbour now stands on the quiet lawn south of the
+street, a pair of tablespoons held bowl-to-bowl in one fist, snapping them down against the open palm
+of the other hand** in a quick, bright, two-beats-a-second clack.
+
+New controller `Spoons` (55-npcs.js): the same `rig.animate`/damped-arm/`lookAtCat` shape every other
+busker here already uses, just a faster 0.3 s beat and a snap instead of a shake. The two spoon bowls
+are flattened spheres held back to back; the handles are thin cylinders kept out of the ink pass with
+`noInk()`. Built it with no `cries` and an explicit `t0` rather than the usual random one — the
+Neighborhood is world 0, where build and test share a single run, and a first pass with `cries` and a
+random `t0` burned two extra shared `rnd()` draws that shifted a completely unrelated test (the
+painter's easel pose, checked on an exact 2-frame window) and also happened to pick shirt colours two
+other neighbours already wear. Dropping `cries`/`t0` and picking two checked-clear shirt colours fixed
+both — the same trap round 1012's fiddler hit, solved the same way.
+
+A headless probe (`game.start('new')`, 4000 settling frames, a 3 m grid of the open street swept
+against every physics box and every settled NPC, refined to half a metre, then an independent 70 s
+re-check tracking the closest anyone ever wandered) found (27, -38.5) clear by 10.26 m throughout.
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both times, all 277 checks `ok`, 0
+console warnings. No visual check was possible in this environment (no browser, no Playwright), so
+whether the spoons actually read as spoons rather than two odd grey blobs, and whether the clacking
+motion looks right against the open palm, is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
