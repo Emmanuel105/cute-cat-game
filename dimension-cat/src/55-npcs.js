@@ -2177,9 +2177,9 @@ class Chopper {
 
 // ---------------------------------------------------------------- raker: works a long-handled rake over a drift of fallen leaves, a few more skittering up and tumbling back with every stroke
 class Raker {
-  constructor(game, rig, { x, z, ry = 0, colors = [0xc9742e, 0xd9a23a, 0x8a5a2e], cries = null, cryIcon = '🍂' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0; this.rakeT = rnd.range(1.4, 2.2); this.struck = false;
+  constructor(game, rig, { x, z, ry = 0, colors = [0xc9742e, 0xd9a23a, 0x8a5a2e], cries = null, cryIcon = '🍂', t0 = null, rakeT0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0; this.rakeT = rakeT0 ?? rnd.range(1.4, 2.2); this.struck = false;
     this.colors = colors;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const woodM = mat(0x8a5a32, { roughness: 0.8 }), metalM = mat(0x8a8a86, { metalness: 0.4, roughness: 0.5 });

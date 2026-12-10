@@ -47514,3 +47514,39 @@ Neighborhood's own friend total up by one. No visual check was possible in this 
 browser, no Playwright), so whether the rake and the pile read clearly against this street's own grass
 is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1727 — a leaf raker joins Victorian too, and gets his chatter back
+
+Victorian is the third stop for the leaf raker, after Whisper Woods and the Neighborhood. **A man
+now works a long-handled rake over a drift of fallen leaves on the open green south-east of the
+market square**, the same tines-through-a-pile animation as the other two. *"Someone's got to see
+to it. The leaves don't rake themselves, not on this street."* *"Mind your paws, puss — these were
+swept into a pile, not laid out for rolling in."* *"Third time round today. They fall faster than I
+can rake them up."* Saying hello to him is the usual kind of friend too.
+
+Last round's fix for the Sunny Shore kite-height flake was to strip the Neighborhood raker's idle
+chatter entirely (`cries: null`), because `Raker`'s constructor draws its timing fields from the
+*shared* global `rnd()` unconditionally and that extra draw was shifting every later world's random
+sequence by just enough to tip the kite flyer's randomized launch height under the test's threshold.
+That was a patch, not a fix — the next world to want a raker with something to say would hit the
+same wall. So this round gave `Raker` (`dimension-cat/src/55-npcs.js`) the same `t0`/`rakeT0`/`cryT0`
+escape hatch `Spoons` already had: pass a value and that field seeds from it instead of drawing fresh
+from `rnd()`. Victorian's raker feeds all three from this town's own shared `r()` — the same sequence
+`makeHuman()`/`randomPerson()` already draw from — so his construction touches the shared `rnd()` not
+at all, and his chatter is back with no risk to anything built after him. The two existing rakers
+(Whisper Woods, Neighborhood) pass none of the three new options, so they're unaffected and still
+draw from `rnd()` exactly as before.
+
+A headless probe (`game.load(3, 'from-hub')`, 3600 settling frames, a 2 m grid sweep from radius 20
+to 82 — short of the 88 where `victorianRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every physics box, circle and settled NPC or squirrel, refined on a
+half-metre grid, then an independent 8000-frame tracked re-check) found (47, -37.5): 8.66 m clear at
+the settle snapshot, never closer than 9.01 m across the whole tracked window — south-east of the
+market square's own zone circle and clear of every terrace house. Victorian is flat ground, so he and
+the pile sit at y=0 like every other street-level fixture here. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all 277 checks `ok`, 0 console warnings — Sunny Shore's kite flyer included, flying 8.1
+m up with plenty of room over the 4.5 m floor the test checks for. No visual check was possible in
+this environment (no browser, no Playwright), so whether the rake and the pile read clearly against
+this town's own green is unverified — the usual caveat every round like this carries. Sunny Shore and
+Frosty Peak have no autumn trees or leaves of their own to shed, so this is likely the raker's last
+stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

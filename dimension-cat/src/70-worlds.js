@@ -28112,6 +28112,58 @@ function buildVictorian(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // Whisper Woods got a leaf raker (round 1724), then the Neighborhood (round 1726) — a village
+  // street and a forest floor both shed leaves every autumn, and so does the green past this town's
+  // own terrace. **A man now works a long-handled rake over a drift of fallen leaves on the open
+  // green south-east of the market square**, a few more skittering up and tumbling back with every
+  // stroke. Saying hello to him is the usual kind of friend too, this town's own count rising by one.
+  //
+  // `Raker` (55-npcs.js) draws its timing fields (`this.t`, `this.rakeT`, the cry recharge) off the
+  // *shared* global `rnd()` unconditionally — harmless the first time it was built, since nothing built
+  // after it in that run depended on the exact sequence, but the very next round (giving the
+  // Neighborhood, the first world this test suite builds, its own raker) shifted every later world's
+  // build-time random draw by those same few slots, and Sunny Shore's kite flyer came out just under
+  // the height its own test checks for. That round's fix was to drop the raker's idle chatter
+  // (`cries: null`) to shave the shift back under the threshold — which worked, but only by papering
+  // over the real issue rather than fixing it, and the next world to want its own raker would hit the
+  // same wall. `Raker`'s constructor now takes the same `t0`/`rakeT0`/`cryT0` escape hatch `Spoons`
+  // already had: pass a value and that field is seeded from it instead of drawing fresh from `rnd()`.
+  // Feeding all three here from this town's own shared `r()` — the same sequence `makeHuman()` and
+  // `randomPerson()` already draw from a few lines up — means this raker's construction touches the
+  // shared `rnd()` not at all, so his cries are safe to bring back without perturbing a single world
+  // built after this one. The existing callers in Whisper Woods and the Neighborhood pass none of the
+  // three new options, so they keep drawing from `rnd()` exactly as before — no behaviour change there.
+  //
+  // A headless probe (`game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m grid from radius 20
+  // to 82 — short of the 88 where `victorianRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()`, every physics box and circle in the knee-to-head band and every settled
+  // NPC and squirrel, refined on a half-metre grid, then an independent 8000-frame tracked re-check of
+  // the closest any wanderer or squirrel ever came) found (47, -37.5): 8.66 m clear of the nearest box,
+  // circle or NPC at the settle snapshot, and never closer than 9.01 m across the whole tracked window
+  // — well south-east of the market square's own zone circle (centre (0,-34), r17) and clear of every
+  // terrace house (the rows stop at z=±11.5). Victorian never uses terrain height, so he and the pile
+  // sit at a plain y=0 like every other flat-ground fixture in this town.
+  //
+  // Wardrobe (shirt 0xa0522d, pants 0x44391f — the same colours both earlier rakers wear) checked
+  // against every `shirt:`/`shirts:`/`pants:` literal already in this town's own build above: no exact
+  // match. Built dead last of everything this town adds, right after the spoons player above and right
+  // before the final spawn call below. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the rake and the pile read clearly against this town's own green is
+  // unverified — the usual caveat every round like this carries. Sunny Shore and Frosty Peak have no
+  // autumn trees or fallen leaves of their own to rake, so this is likely the last stop for this one.
+  { const rkx = 47, rkz = -37.5;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0xc9742e, 0xd9a23a, 0x8a5a2e];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0xa0522d], pants: [0x44391f] });
+    const raker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    const rakerLines = ["Someone's got to see to it. The leaves don't rake themselves, not on this street.", 'Mind your paws, puss — these were swept into a pile, not laid out for rolling in.', 'Third time round today. They fall faster than I can rake them up.'];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
