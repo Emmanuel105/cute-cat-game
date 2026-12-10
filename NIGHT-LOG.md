@@ -46912,3 +46912,40 @@ FAIL anywhere. No visual check was possible in this environment (no browser, no 
 whether the recoloured tray actually reads as a row of houses rather than a stripe pattern is
 unverified — the usual caveat every round like this carries. `Jigsaw` has now reached all seven
 worlds.
+
+## Round 1709 — a little free library out in the Neighborhood's own grass
+
+Every yard on this street already has a fixture of its own — a sprinkler, a kennel, a birdhouse, a
+garden gnome, a sundial, a rain barrel, a weathervane, a stone birdbath and the rest — but every
+single one of them is strictly look-don't-touch. Nothing on the whole block has ever let a neighbour
+take anything away. **A little free library now stands on its own post out in the open grass toward
+the southern edge of the village**: a small gabled box in the birdhouse's own cream-and-red, open at
+the front instead of walled shut, with half a dozen paperbacks propped up on the inside shelf, spines
+out, no two the same colour or quite the same height. *"Take a book, leave a book. Half that shelf's
+westerns nobody's finished."* *"Mind your claws, puss — that spine won't survive a second owner as it
+is."* *"Someone's slipped a picture book in with the thrillers again. Bless whoever that was."*
+
+No new rig and no new controller — this isn't a person, just a post, three open walls, a shelf and six
+painted blocks standing in for books, read with `game.addInteractable` exactly the way the birdhouse,
+the rain barrel and the sundial already are. Since nothing greetable was added, the Neighborhood's own
+friend count stays exactly where it was (192), and because it draws nothing at all from this street's
+own seeded `r` or the shared `rnd()` sequence at build time (only `rnd.pick` on the three toast lines
+above, and only when the cat actually reads the sign), there was no shirt-colour or idle-timer
+bookkeeping to redo anywhere else on the street — the usual trap every addition to this one world has
+to mind, sidestepped by not needing a person at all this time.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 9000 settling frames so every neighbour, cyclist and puzzler above had already
+settled, then a 4 m grid across the whole street out to `P.setLimit(95)`'s own walk limit, swept
+against `game.zones`, every one of this street's own physics boxes and all of its NPCs at the settle
+snapshot) found the open ground south of the orchard and the birdwatcher's own corner still mostly
+empty. (26, -86) came back clearest of the candidates tried: 16.65 m from the nearest physics box at
+the settle snapshot, and a further independent 4200-frame (70 s) re-check tracking the closest any
+wandering soul ever came to that spot held it to 13.04 m clear throughout. Ground there (`ground0`)
+reads a plain 0, so the post sits flush.
+
+`node test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL anywhere, and the
+Neighborhood's own friend total held at 192 as expected. No visual check was possible in this
+environment (no browser, no Playwright), so whether the open-fronted box actually reads as a little
+library rather than a plain shed on a post, and whether the books are visible through the open front
+rather than hidden behind it, is unverified — the usual caveat every round like this carries.

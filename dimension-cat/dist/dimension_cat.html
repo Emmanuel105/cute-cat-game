@@ -18538,6 +18538,49 @@ function buildNeighborhood(game, entry) {
       cries: ["Every house on the real street is a different colour. Box hasn't caught up — still just the one shade of blue and the one shade of green.", "Mind your claws, puss — knock one into the grass out here and I'm not finding it again.", "Box calls it a cul-de-sac. Can't tell which one — every street in this picture looks like ours."] }));
   }
 
+  // every yard on this street has its own fixture by now — a sprinkler, a kennel, a birdhouse, a
+  // gnome, a sundial, a rain barrel, a weathervane, a birdbath and the rest — but every one of them
+  // is strictly look-don't-touch. Nothing on the whole block has ever let a neighbour take anything
+  // away. A little free library now stands on its own post out in the open grass toward the
+  // southern edge of the village: a small gabled box in the birdhouse's own cream-and-red, open at
+  // the front, with half a dozen paperbacks propped up on the shelf inside, spines out, no two the
+  // same colour or quite the same height. *"Take a book, leave a book. Half that shelf's westerns
+  // nobody's finished."* *"Mind your claws, puss — that spine won't survive a second owner as it
+  // is."* *"Someone's slipped a picture book in with the thrillers again. Bless whoever that was."*
+  //
+  // No new rig, no new controller, nothing greetable — just a post, three open walls, a shelf and
+  // six painted blocks for books, read with `game.addInteractable` exactly the way the birdhouse,
+  // the rain barrel and the sundial already are. Built dead last of everything this street adds, so
+  // it draws nothing at all from this street's own seeded `r` or the shared `rnd()` sequence at
+  // build time — only `rnd.pick` on the three toast lines above, and only when the cat actually
+  // reads the sign.
+  //
+  // A headless probe (`game.start('new')`, 9000 settling frames, then a 4 m grid across the whole
+  // street swept against `game.zones`, every physics box and all of this street's own NPCs at the
+  // settle snapshot, re-checked over a further independent 4200-frame/70 s window tracking the
+  // closest any of them ever came) found (26, -86) clearest of the open ground still left: 16.65 m
+  // from the nearest physics box at the settle snapshot, still 13.04 m from the nearest wandering
+  // soul across the full 70 s re-check. Ground there (`ground0`) reads a plain 0.
+  {
+    const llx = 26, llz = -86, llPostH = 0.95, llWallH = 0.3, llW = 0.34, llD = 0.24;
+    const llRy = atan2(0 - llx, 0 - llz);
+    const llPostM = mat(0x6b4a2a, { roughness: 0.9 }), llWallM = mat(0xf3ead6, { roughness: 0.85 }),
+      llRoofM = mat(0xb5342a, { roughness: 0.7 }), llShelfM = mat(0x8a5a32, { roughness: 0.85 });
+    const llPost = group(llx, 0, llz, W); llPost.rotation.y = llRy;
+    mesh(G.cyl(0.032, 0.038, llPostH, 8), llPostM, { y: llPostH / 2, parent: llPost });
+    const llBox = group(0, llPostH, 0, llPost);
+    mesh(G.box(llW - 0.02, 0.02, llD - 0.02), llShelfM, { y: 0.01, parent: llBox });
+    mesh(G.box(llW - 0.02, llWallH - 0.02, 0.02), llWallM, { y: llWallH / 2, z: -(llD / 2 - 0.01), parent: llBox });
+    mesh(G.box(0.02, llWallH - 0.02, llD - 0.02), llWallM, { x: -(llW / 2 - 0.01), y: llWallH / 2, parent: llBox });
+    mesh(G.box(0.02, llWallH - 0.02, llD - 0.02), llWallM, { x: llW / 2 - 0.01, y: llWallH / 2, parent: llBox });
+    mesh(G.gable(llD + 0.04, 0.14, llW + 0.04), llRoofM, { y: llWallH + 0.04, ry: PI / 2, parent: llBox });
+    const llBooks = [[0xd6455c, -0.12, 0.11], [0x2f9ccf, -0.07, 0.13], [0xf2c744, -0.025, 0.1], [0x5a8a4a, 0.025, 0.14], [0x8a5ac0, 0.075, 0.12], [0xef7d2f, 0.12, 0.1]];
+    for (const [c, bx, bh] of llBooks) mesh(G.box(0.035, bh, llD - 0.08), mat(c, { roughness: 0.6 }), { x: bx, y: 0.02 + bh / 2, parent: llBox });
+    P.addBox(llx, (llPostH + llWallH) / 2, llz, 0.24, llPostH + llWallH, 0.2, { cam: false });
+    const llLines = ['📚 "Take a book, leave a book. Half that shelf\'s westerns nobody\'s finished."', '😼 "Mind your claws, puss — that spine won\'t survive a second owner as it is."', '📖 "Someone\'s slipped a picture book in with the thrillers again. Bless whoever that was."'];
+    game.addInteractable({ obj: llPost, radius: 1.8, label: () => 'Look at the little library', onUse: () => { SFX.click(); game.toast(rnd.pick(llLines), 3000); } });
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
