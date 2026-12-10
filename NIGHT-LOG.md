@@ -46877,3 +46877,38 @@ total unchanged. No visual check was possible in this environment (no browser, n
 whether the recoloured tray actually reads as a lighthouse scene rather than a stripe pattern is
 unverified — the usual caveat every round like this carries. `Jigsaw` has now genuinely reached six of
 the seven worlds; only the Neighborhood is still without one.
+
+## Round 1708 — the Neighborhood finally gets its own jigsaw puzzle, closing out the set
+
+The last gap: six worlds had a jigsaw table, the Neighborhood never did. This round gives the street
+its own, with the obvious local picture — the street itself. **A woman in a slate-blue cardigan now
+sits alone at a small round table out in the quiet field south-west of the street, hunched over a
+two-thirds-finished row-of-houses scene laid out tile by tile on a tray**, flat sky-blue over
+lawn-green with one barn-red tile standing in for a front door. *"Every house on the real street is a
+different colour. Box hasn't caught up — still just the one shade of blue and the one shade of
+green."* *"Mind your claws, puss — knock one into the grass out here and I'm not finding it again."*
+*"Box calls it a cul-de-sac. Can't tell which one — every street in this picture looks like ours."*
+Saying hello to her is the usual kind of friend, the Neighborhood's own count rising by one (191 →
+192).
+
+No new controller: the same plain `Sitter` every other jigsaw puzzler in this game already uses, on
+the same `makeIceStool()`, with a porch-wood table and slate-blue-grey tray instead of birch, metal or
+enamel. Placed at (-82, -78) — a headless probe (`game.start('new')`, 3600 settling frames, then a
+further 4200-frame/70 s re-check) found it 17.6 m clear of the nearest physics box or circle at the
+settle snapshot and still 35.9 m from the nearest wandering soul throughout, well past the ring-dance
+circle at (-78, -35) and the picnic blanket at (-40, -30).
+
+Being the Neighborhood — the one world every test travel starts from — this round tripped two things
+`node test/run.mjs` caught on its own. First, a plain exact headcount in the test file itself,
+`sitters.length === 5`, written back when the park bench pair, the chess players and the comic-book
+kid were the only `Sitter`s this street had; now `=== 6`. Second, the real trap: `Sitter`'s own
+constructor draws two values off the *shared* global `rnd()` sequence (an idle-clock roll and, with
+`cries` given, a first ambient-toast timer), and left as built those two draws shifted some other
+neighbour's wander path downstream just enough that the test's own greeting-prompt check met a
+signpost instead of the neighbour it expected. Bisected the same way every earlier stray-draw fix on
+this street was found, down to a single `rnd()` burn placed right before the `Sitter` is built — after
+which `node test/run.mjs` ran clean twice in a row, exit 0, 277 checks `ok`, 0 console warnings, no
+FAIL anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+whether the recoloured tray actually reads as a row of houses rather than a stripe pattern is
+unverified — the usual caveat every round like this carries. `Jigsaw` has now reached all seven
+worlds.

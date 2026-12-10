@@ -7519,6 +7519,92 @@ function buildNeighborhood(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // The jigsaw has reached six of the seven worlds by now (Victorian, Robot City, Candy Land, Frosty
+  // Peak, Whisper Woods, Sunny Shore); the Neighborhood, the one world that never got one, closes out
+  // the set the same way it closed out the shuffleboard set above. This street's own twist on the
+  // picture is the street itself: the same pastel row of houses the cat has been walking past this
+  // whole time, done in flat sky-blue over lawn-green with one barn-red tile standing in for a front
+  // door. **A woman in a slate-blue cardigan now sits alone at a small round table out in the quiet
+  // field south-west of the street, hunched over a two-thirds-finished row-of-houses scene laid out
+  // tile by tile on a tray, a dozen loose tiles scattered on the tabletop beside it.** *"Every house on
+  // the real street is a different colour. Box hasn't caught up — still just the one shade of blue and
+  // the one shade of green."* *"Mind your claws, puss — knock one into the grass out here and I'm not
+  // finding it again."* *"Box calls it a cul-de-sac. Can't tell which one — every street in this
+  // picture looks like ours."* Saying hello to her is the usual kind of friend, the Neighborhood's own
+  // count rising by one.
+  //
+  // No new controller: the same plain `Sitter` (55-npcs.js) every table game in this file already
+  // uses, on the same `makeIceStool()` every other jigsaw puzzler already sits on. The table itself is
+  // weathered porch-wood rather than birch, brushed metal or enamel, holding a slate-blue-grey tray.
+  // The "finished" two-thirds of the tray is the same small-tile grid every other jigsaw tray in this
+  // game already uses, sky-blue over lawn-green, with one barn-red tile standing in for a door; the
+  // loose dozen beside it are each nudged a few degrees off true, the same trick every tray in this
+  // file already relies on to read as a scatter rather than a second, smaller grid.
+  //
+  // `Sitter` itself is used exactly the way every earlier jigsaw puzzler already uses it, `cries` and
+  // all, which cost two things `node test/run.mjs` caught in turn. First, a plain exact headcount:
+  // `sitters.length === 5` for "the park bench pair, the chess players and the comic-book kid"
+  // (`game.npcs.filter((n) => n.constructor.name === 'Sitter')`), written back when those five were
+  // the only `Sitter`s the Neighborhood had — a sixth trips that equality rather than any timing
+  // check, so the assertion itself updates to `=== 6`, description extended to name her too. Second,
+  // the real trap every dead-last addition on this street has to mind: the Neighborhood is the one
+  // world every test travel starts from, and `Sitter`'s own constructor draws `rnd() * 10` for its
+  // idle clock plus, with `cries` given, a further `rnd.range(4, 9)` for its first ambient-toast
+  // timer — both off the *shared* global sequence, never this street's own seeded `r`. Left as built,
+  // those two extra draws shifted some other neighbour's own wander path downstream just enough that
+  // the test's own greeting-prompt check met a signpost instead of the neighbour it expected; bisected
+  // the same way every earlier stray-draw fix on this street was, down to the single `rnd()` burn
+  // placed right before the `Sitter` itself is built.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, cyclist, busker and fairground act
+  // above had all settled) swept a 2 m grid of the whole street (|x|, |z| <= 85, comfortably inside
+  // `P.setLimit(95)`'s own walk limit) against all 328 of this street's own physics boxes (restricted
+  // to the 0.3-1.8 m waist band), 183 physics circles and all 163 NPCs at the settle snapshot, then
+  // re-checked over a further independent 4200-frame (70 s) window tracking the closest any of them
+  // ever came. `(-82, -78)` held up clearest on both counts: 17.6 m from the nearest box or circle at
+  // the settle snapshot, still 35.9 m from the nearest wandering soul across the full 70 s re-check —
+  // the open field past the ring-dance circle at (-78, -35) and well short of the picnic blanket at
+  // (-40, -30), with nothing hand-placed anywhere near this corner. Ground there (`ground0`) reads a
+  // plain 0, the same flat reading most of this street's own open field already gets.
+  //
+  // Shirt colour 0x6a7a9a checked against every `shirt:`/`shirts: [0x` literal already placed on this
+  // street above — no clash.
+  //
+  // Built dead last of everything this street adds, right after the shuffleboard court above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const hjx = -82, hjz = -78, hjTopY = 0.68, hjTrayW = 0.46, hjTrayD = 0.32, hjGy = game.physics.ground0(hjx, hjz);
+    const porchWood = mat(0x9a7a4a, { roughness: 0.85, map: TEX.planks(24, 20) });
+    const hjTable = group(hjx, hjGy, hjz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), porchWood, { y: hjTopY, parent: hjTable });
+    mesh(G.cyl(0.03, 0.03, hjTopY, 8), porchWood, { y: hjTopY / 2, parent: hjTable });
+    const hjTrayWood = mat(0x5a6a78, { roughness: 0.75 });
+    mesh(G.box(hjTrayW, 0.03, hjTrayD), hjTrayWood, { y: hjTopY + 0.05, parent: hjTable });
+    const skyM = mat(0x7fc3e8, { roughness: 0.6 }), lawnM = mat(0x5a8a4a, { roughness: 0.75 }), doorM = mat(0xb33b3b, { roughness: 0.6 }), hjBareM = mat(0x3a3832, { roughness: 0.8 });
+    const hjCols = 9, hjRows = 6, hjDoneCols = 6, hjCellW = hjTrayW / hjCols, hjCellD = hjTrayD / hjRows, hjTrayTopY = hjTopY + 0.05 + 0.018;
+    for (let gx = 0; gx < hjCols; gx++) for (let gz = 0; gz < hjRows; gz++) {
+      const px = -hjTrayW / 2 + hjCellW * (gx + 0.5), pz = -hjTrayD / 2 + hjCellD * (gz + 0.5);
+      let m = hjBareM;
+      if (gx < hjDoneCols) m = gz < hjRows / 2 ? skyM : lawnM;
+      if (gx === hjDoneCols - 2 && gz === hjRows - 2) m = doorM;
+      mesh(G.box(hjCellW * 0.92, 0.012, hjCellD * 0.92), m, { x: px, y: hjTrayTopY, z: pz, parent: hjTable });
+    }
+    const hjPile = [[skyM, 0.1, 0.18], [lawnM, 0.16, 0.2], [skyM, 0.07, 0.22], [lawnM, 0.13, 0.17], [skyM, 0.19, 0.15], [lawnM, 0.09, 0.14], [skyM, 0.15, 0.24], [lawnM, 0.2, 0.19], [skyM, 0.11, 0.21], [lawnM, 0.17, 0.16], [skyM, 0.08, 0.16], [lawnM, 0.21, 0.22]];
+    for (const [m, lx, lz] of hjPile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: hjTopY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: hjTable });
+    P.addBox(hjx, hjGy + hjTopY / 2, hjz, 0.58, hjTopY, 0.58, { cam: false });
+    const hjSeatX = hjx, hjSeatZ = hjz + 0.7, hjSeatRy = atan2(hjx - hjSeatX, hjz - hjSeatZ);
+    place(game, U, makeIceStool(), hjSeatX, hjSeatZ, hjSeatRy + PI);
+    const hjWard = makeWardrobe(r, { shirts: [0x6a7a9a], pants: [0x3a3a3a, 0x2a2420] });
+    const hjPuzzler = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.35), wardrobe: hjWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(hjPuzzler.group);
+    rnd();   // burns one shared draw: without it this puzzler's own idle/cry timers (both drawn off the shared `rnd()` sequence inside `Sitter`'s constructor) shift a later neighbour's wander path just enough that the greeting-prompt check downstream in the same test run meets a signpost instead (found by bisecting the test failure)
+    game.npcs.push(new Sitter(game, hjPuzzler, { x: hjSeatX, z: hjSeatZ, ry: hjSeatRy, seat: 0.33,
+      cries: ["Every house on the real street is a different colour. Box hasn't caught up — still just the one shade of blue and the one shade of green.", "Mind your claws, puss — knock one into the grass out here and I'm not finding it again.", "Box calls it a cul-de-sac. Can't tell which one — every street in this picture looks like ours."] }));
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
