@@ -47169,3 +47169,39 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 the box reads as mossy rather than a plain shed, and whether the six finds are distinguishable from
 each other at that scale, is unverified — the usual caveat every round like this carries. The swap
 box has now reached all seven worlds.
+
+## Round 1716 — a wind-up tin robot marches across Robot City's own factory floor
+
+With the swap box arc finally closed out across all seven worlds last round, this one starts a new
+small addition rather than continuing a rollout: a new controller, `WindupRobot` (55-npcs.js), modelled
+on `TopSpinner`'s own wind-release-run-down-reset shape but travelling a straight line instead of
+spinning in place. **A kid now stands on Robot City's open factory floor a few steps out from the
+parts-kiosk swap box, winding a key on a little scrap-tin robot and watching it march off in stiff,
+rocking clockwork steps before the spring runs out and it keels over on its face.** After a beat it
+pops back upright for another wind. *"Found the shell in the scrap bin. Wound it myself — nobody
+builds these new anymore."* *"Mind your paws, puss — it's not one of the real ones, but the gears still
+bite."* *"Six steps, every time, then it's down on its face. I keep meaning to open it up and see
+why."* Saying hello to the kid makes them the usual kind of friend too, Robot City's own count rising
+by one (to 206 in the headless test harness).
+
+This city already had a scrap-metal top-spinner (`TopSpinner`, round 1525) nearby on the same floor,
+so a second small wind-up toy — a toy robot, fittingly, in the one city actually full of real ones —
+reads as a matching pair rather than clutter. Checked a long list of other small-vignette ideas first
+(a jump rope, a yo-yo, hacky sack, hopscotch, a face painter, a chimney sweep, an ice sculptor, a
+spinning top, hula hoop, pogo stick, dozens more) against `grep` across every source file: every one of
+them turned out already built, in every world, several rounds ago — this project is deep enough now
+that the easy ideas are long since used up. `WindupRobot` and the phrase "wind-up tin robot" turned up
+nothing anywhere in the source, so it's genuinely new rather than an eighth copy of something else.
+
+No fresh headless probe for the placement — it leans on the parts kiosk's own probe from round 1713
+instead. That kiosk came back 7.22 m clear of the nearest box, circle, NPC or squirrel at (-18, 45); by
+the triangle inequality, anywhere within 7.22 m of it is clear of everything that probe already ruled
+out, as long as the kiosk's own tiny footprint itself is avoided. The kid sits 3.5 m further out along
+the same radial line from the city's own origin, at (-19.3, 48.25), facing further outward still so the
+toy's own 1.6 m track never runs back through the kiosk. `node dimension-cat/test/run.mjs` ran clean
+twice in a row: exit 0 both times, all 277 checks `ok`, 0 console warnings, no FAIL anywhere, Robot
+City building clean both `from-prev` and `from-next`. No visual check was possible in this environment
+(no browser, no Playwright), so whether the little tin robot actually reads as a toy robot rather than
+an odd blocky shape, and whether the winding and toppling poses look right on the kid, is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

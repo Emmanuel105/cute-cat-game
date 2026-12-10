@@ -3600,6 +3600,58 @@ class TopSpinner {
   }
 }
 
+// ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
+class WindupRobot {
+  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry); this.dist = dist;
+    this.tx = x + this.fx * 0.45; this.tz = z + this.fz * 0.45;   // the toy's own home spot, just in front of the kid's knee
+    this.toy = group(this.tx, game.physics.ground0(this.tx, this.tz), this.tz, game.world);
+    const bodyM = mat(hue, { roughness: 0.4, metalness: 0.55 }), trimM = mat(0xdbe1e6, { roughness: 0.4, metalness: 0.6 }), keyM = mat(0xc9a24a, { roughness: 0.4, metalness: 0.7 });
+    mesh(G.box(0.1, 0.11, 0.07), bodyM, { y: 0.075, parent: this.toy });
+    mesh(G.box(0.065, 0.06, 0.06), trimM, { y: 0.16, parent: this.toy });
+    mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: -0.07, y: 0.05, parent: this.toy });
+    mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: 0.07, y: 0.05, parent: this.toy });
+    this.key = mesh(G.box(0.012, 0.012, 0.045), keyM, { y: 0.08, z: -0.058, parent: this.toy });   // sticks out the back, its long axis horizontal — wound by spinning round that axis (rotation.z)
+    this.toy.rotation.y = ry;
+    this.state = 'wind'; this.timer = rnd.range(0.6, 1.1); this.prog = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, P = this.game.physics;
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'wind') {
+      this.timer -= dt;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -1.0, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.12, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 8, dt); }
+      this.key.rotation.z += dt * 16;
+      if (this.timer <= 0) { SFX.click(); this.state = 'march'; this.prog = 0; }
+    } else if (this.state === 'march') {
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.25, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.2, 8, dt); }
+      this.prog = min(this.dist, this.prog + dt * 0.5);
+      const px = this.tx + this.fx * this.prog, pz = this.tz + this.fz * this.prog, rock = (floor(this.t * 9) % 2) ? 1 : -1;
+      this.toy.position.set(px, P.ground0(px, pz), pz); this.toy.rotation.set(0, this.ry, rock * 0.14);
+      if (this.prog >= this.dist) { SFX.thunk(); this.state = 'rundown'; this.timer = 0.8; }
+    } else if (this.state === 'rundown') {
+      this.timer -= dt; const u = 1 - max(0, this.timer) / 0.8;
+      this.toy.rotation.z = sin(this.t * (12 * (1 - u) + 1)) * (1 - u) * 0.16;
+      if (this.timer <= 0) { this.toy.rotation.set(-PI / 2, this.ry, 0); this.state = 'fallen'; this.timer = 1.2; }
+    } else {   // fallen: lying on its face at the far end, waiting before it pops back for another wind
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        SFX.poof(); this.game.fx.emit(this.toy.position.x, this.toy.position.y + 0.05, this.toy.position.z, { count: 6, colors: [0xdbe1e6, 0xc9a24a], speed: 0.6, up: 0.6, life: 0.5, gravity: 2 });
+        this.toy.position.set(this.tx, P.ground0(this.tx, this.tz), this.tz); this.toy.rotation.set(0, this.ry, 0);
+        this.state = 'wind'; this.timer = rnd.range(1.3, 2.0);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- rock balancer: reaches down and stacks a rounded stone on the tower one at a time, pausing between each; once every stone (fixed at four) is up it stands back, the tower leaning a little further off true with every second it holds, until it finally overbalances and every stone drops away its own way, then rebuilds from bare ground — same build-wobble-topple-restart shape as `TopSpinner`, but the growth happens one discrete placement at a time rather than a continuous spin, and the topple scatters rather than keeling over as one piece
 class RockBalancer {
   constructor(game, rig, { x, z, ry = 0, hues = [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cries = null, cryIcon = '🪨' }) {
@@ -31471,6 +31523,45 @@ function buildRobotCity(game, entry) {
     const pkLines = ['⚙️ "Take a part, leave a part — mind, the gears go first every cycle."', '😼 "Puss, that\'s a parts kiosk, not a scratching post."', '🔧 "Someone\'s swapped a spring for a bolt. Fair trade, if you ask me."'];
     game.addInteractable({ obj: pkPost, radius: 1.8, label: () => 'Look at the parts kiosk', onUse: () => { SFX.click(); game.toast(rnd.pick(pkLines), 3000); } });
   }
+
+  // Robot City already has a scrap-metal top-spinner (`TopSpinner`, round 1525, elsewhere on this
+  // floor) flinging a wind-up toy that spins in place; `WindupRobot` (55-npcs.js, new this round) is
+  // the same wind-release-run-down-reset shape but travelling a straight line instead — a little tin
+  // robot that marches off in stiff clockwork steps and keels over on its face once the spring runs
+  // out, then pops back upright for another wind. **A kid now stands on the open factory floor a few
+  // steps out from the parts kiosk above, winding a scrap-tin robot and watching it march off before
+  // it topples over, spring run down.** *"Found the shell in the scrap bin. Wound it myself — nobody
+  // builds these new anymore."* *"Mind your paws, puss — it's not one of the real ones, but the gears
+  // still bite."* *"Six steps, every time, then it's down on its face. I keep meaning to open it up
+  // and see why."* Saying hello to the kid makes them the usual kind of friend too, Robot City's own
+  // count rising by one.
+  //
+  // No fresh headless probe for this spot — it leans on the parts kiosk's own above instead. That
+  // kiosk (round 1713) came back 7.22 m clear of the nearest box, circle, NPC or squirrel at (-18,
+  // 45); by the triangle inequality, anywhere within 7.22 m of it is clear of everything that probe
+  // already ruled out, as long as the kiosk's own small footprint itself is avoided. The kid sits 3.5
+  // m further out along the same radial line from the city's own origin, at (-19.3, 48.25) — at most
+  // 5.1 m from the kiosk at the far end of the toy's own 1.6 m track, at least 1.9 m at the near end,
+  // comfortably inside that 7.22 m bubble and well clear of the kiosk's own 0.26 m by 0.2 m box either
+  // way. Ground here is flat (`ground0` = 0, this city's whole floor being one `flatPlane`), so no
+  // terrain work was needed. The kid faces further out along that same radial line (away from both
+  // the kiosk and the city centre), so the toy's own track never runs back through the kiosk itself.
+  //
+  // Built dead last of everything this city adds, right after the parts kiosk above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No `cries` handed to `WindupRobot` itself,
+  // same reason as the banjo and tambourine above: its own cry-reset draws off the *shared* global
+  // `rnd()` sequence, and this city's own build runs more than once in the same test run, so the toast
+  // instead runs off a local `U.push` timer keyed to this city's own `r()`.
+  { const wrx = -19.3, wrz = 48.25, wrry = atan2(wrx, wrz);
+    const wrWard = makeWardrobe(r, { shirts: [0x8ad1c7, 0xffd54a], pants: [0x2a2a30, 0x3a3a3a] });
+    const wrKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: wrWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wrKid.group);
+    game.npcs.push(new WindupRobot(game, wrKid, { x: wrx, z: wrz, ry: wrry }));
+    const wrLines = ['Found the shell in the scrap bin. Wound it myself — nobody builds these new anymore.', "Mind your paws, puss — it's not one of the real ones, but the gears still bite.", "Six steps, every time, then it's down on its face. I keep meaning to open it up and see why."];
+    let wrCryT = r.range(9, 16);
+    U.push((dt) => { wrCryT -= dt; if (wrCryT <= 0) { wrCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrx, wrz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrLines) + '"', 2400); SFX.talk(); } } }); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

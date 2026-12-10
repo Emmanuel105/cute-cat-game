@@ -1783,6 +1783,58 @@ class TopSpinner {
   }
 }
 
+// ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
+class WindupRobot {
+  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖' }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry); this.dist = dist;
+    this.tx = x + this.fx * 0.45; this.tz = z + this.fz * 0.45;   // the toy's own home spot, just in front of the kid's knee
+    this.toy = group(this.tx, game.physics.ground0(this.tx, this.tz), this.tz, game.world);
+    const bodyM = mat(hue, { roughness: 0.4, metalness: 0.55 }), trimM = mat(0xdbe1e6, { roughness: 0.4, metalness: 0.6 }), keyM = mat(0xc9a24a, { roughness: 0.4, metalness: 0.7 });
+    mesh(G.box(0.1, 0.11, 0.07), bodyM, { y: 0.075, parent: this.toy });
+    mesh(G.box(0.065, 0.06, 0.06), trimM, { y: 0.16, parent: this.toy });
+    mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: -0.07, y: 0.05, parent: this.toy });
+    mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: 0.07, y: 0.05, parent: this.toy });
+    this.key = mesh(G.box(0.012, 0.012, 0.045), keyM, { y: 0.08, z: -0.058, parent: this.toy });   // sticks out the back, its long axis horizontal — wound by spinning round that axis (rotation.z)
+    this.toy.rotation.y = ry;
+    this.state = 'wind'; this.timer = rnd.range(0.6, 1.1); this.prog = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, P = this.game.physics;
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'wind') {
+      this.timer -= dt;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -1.0, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.12, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 8, dt); }
+      this.key.rotation.z += dt * 16;
+      if (this.timer <= 0) { SFX.click(); this.state = 'march'; this.prog = 0; }
+    } else if (this.state === 'march') {
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.25, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.2, 8, dt); }
+      this.prog = min(this.dist, this.prog + dt * 0.5);
+      const px = this.tx + this.fx * this.prog, pz = this.tz + this.fz * this.prog, rock = (floor(this.t * 9) % 2) ? 1 : -1;
+      this.toy.position.set(px, P.ground0(px, pz), pz); this.toy.rotation.set(0, this.ry, rock * 0.14);
+      if (this.prog >= this.dist) { SFX.thunk(); this.state = 'rundown'; this.timer = 0.8; }
+    } else if (this.state === 'rundown') {
+      this.timer -= dt; const u = 1 - max(0, this.timer) / 0.8;
+      this.toy.rotation.z = sin(this.t * (12 * (1 - u) + 1)) * (1 - u) * 0.16;
+      if (this.timer <= 0) { this.toy.rotation.set(-PI / 2, this.ry, 0); this.state = 'fallen'; this.timer = 1.2; }
+    } else {   // fallen: lying on its face at the far end, waiting before it pops back for another wind
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        SFX.poof(); this.game.fx.emit(this.toy.position.x, this.toy.position.y + 0.05, this.toy.position.z, { count: 6, colors: [0xdbe1e6, 0xc9a24a], speed: 0.6, up: 0.6, life: 0.5, gravity: 2 });
+        this.toy.position.set(this.tx, P.ground0(this.tx, this.tz), this.tz); this.toy.rotation.set(0, this.ry, 0);
+        this.state = 'wind'; this.timer = rnd.range(1.3, 2.0);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- rock balancer: reaches down and stacks a rounded stone on the tower one at a time, pausing between each; once every stone (fixed at four) is up it stands back, the tower leaning a little further off true with every second it holds, until it finally overbalances and every stone drops away its own way, then rebuilds from bare ground — same build-wobble-topple-restart shape as `TopSpinner`, but the growth happens one discrete placement at a time rather than a continuous spin, and the topple scatters rather than keeling over as one piece
 class RockBalancer {
   constructor(game, rig, { x, z, ry = 0, hues = [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cries = null, cryIcon = '🪨' }) {
