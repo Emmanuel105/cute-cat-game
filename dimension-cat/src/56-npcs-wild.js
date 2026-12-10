@@ -259,6 +259,33 @@ function makeSparrow(o = {}) {
   return rig;
 }
 
+// ---------------------------------------------------------------- hen (a plump ground bird, three-bump comb and a hanging wattle; pecks the ground when idle, same `Hopper` controller every other small ground critter already uses)
+function makeHen(o = {}) {
+  const g = new THREE.Group(), rig = { group: g, legs: [] };
+  const bodyM = mat(o.body ?? 0xf0e8d6, { roughness: 0.85 }), wingM = mat(o.wing ?? 0xd6c49c, { roughness: 0.8 }),
+    combM = mat(0xcc2f3a, { roughness: 0.5 }), beakM = mat(0xe0a13a, { roughness: 0.5 }), legM = mat(0xdb9a3a, { roughness: 0.6 }), eyeM = mat(0x1a1410, { roughness: 0.6 });
+  const body = group(0, 0.16, 0, g); rig.body = body;
+  mesh(G.bodySphere(14, 10), bodyM, { sx: 0.12, sy: 0.12, sz: 0.17, parent: body });
+  for (const side of [1, -1]) mesh(G.box(0.05, 0.08, 0.12), wingM, { x: side * 0.1, y: -0.01, z: -0.01, parent: body });   // folded wings
+  const tail = group(0, 0.08, -0.14, body);
+  for (const a of [-0.35, -0.12, 0.12, 0.35]) mesh(G.box(0.02, 0.12, 0.012), wingM, { rx: -1.0 + a * 0.6, y: 0.01, shadow: 'none', parent: tail });   // fanned tail, cocked up
+  const head = group(0, 0.13, 0.13, body); rig.head = head;
+  mesh(G.sphere(0.05, 10, 8), bodyM, { parent: head });
+  mesh(G.cone(0.016, 0.05, 6), beakM, { y: -0.005, z: 0.05, rx: PI / 2, shadow: 'none', parent: head });
+  for (const dz of [-0.01, 0.015, 0.04]) mesh(G.sphere(0.017, 6, 6), combM, { y: 0.05, z: dz, shadow: 'none', parent: head });   // comb: three bumps along the crown
+  mesh(G.sphere(0.013, 6, 6), combM, { y: -0.025, z: 0.045, sy: 1.5, shadow: 'none', parent: head });   // wattle, hanging under the beak
+  for (const side of [1, -1]) mesh(G.sphere(0.007, 6, 6), eyeM, { x: side * 0.025, y: 0.012, z: 0.04, shadow: 'none', parent: head });
+  for (const side of [1, -1]) { const leg = group(side * 0.035, -0.12, 0.01, body); mesh(G.cyl(0.007, 0.006, 0.12, 5), legM, { y: -0.06, parent: leg }); rig.legs.push({ leg, side }); }
+  rig.animate = (ph, moving, dt, t = 0) => {
+    for (const L of rig.legs) L.leg.rotation.x = moving ? sin(ph * 6 + L.side * 1.5) * 0.6 : 0;
+    const peck = !moving && sin(t * 1.6) > 0.8;
+    head.rotation.x = peck ? 0.8 : 0;
+    body.position.y = 0.16 - (peck ? 0.025 : 0);
+  };
+  bakeRig(g);
+  return rig;
+}
+
 // ---------------------------------------------------------------- duck (floats on the water, no legs shown — they're paddling under the surface)
 function makeDuck(o = {}) {
   const g = new THREE.Group(), rig = { group: g }, drake = o.drake !== false;

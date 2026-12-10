@@ -7692,6 +7692,69 @@ function buildNeighborhood(game, entry) {
       hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: 0 })); }
 
+  // every yard on this street has a feature of its own by now, and the farmhand sorts apples and the
+  // gardener grows carrots, but nothing in the whole village has ever actually kept livestock. **A
+  // small wooden hen coop now stands in a quiet field on the village's own eastern edge, a ramp
+  // leading up to its round doorway, two hens pecking the grass around it** — one pale, one
+  // red-brown, each dipping its head into an occasional peck and straightening up again. *"Clucks
+  // once, head cocked, then goes straight back to pecking."* *"Not a bird that's ever been impressed
+  // by a cat."* *"Fresh eggs most mornings. Today's isn't one of them."*
+  //
+  // New `makeHen()` (56-npcs-wild.js, built right after the sparrow it's modelled on): a bigger
+  // elongated body, folded box wings and a cocked fan of tail feathers exactly as the sparrow already
+  // builds its own, plus a three-bump comb and a hanging wattle the sparrow never needed. Both hens
+  // stand at a fixed spot rather than wandering (the same footing the birdhouse's own sparrow and the
+  // scarecrow's tenant above both already stand on, and the mole's own hitch-and-sink a few lines up):
+  // their `rig.animate()` runs off the world clock `t` alone inside a plain `U.push`, each given a
+  // different fixed phase offset so the two don't peck in lockstep, drawing nothing at all from the
+  // shared `rnd()` sequence, ever. That matters more here than almost anywhere else in this game: this
+  // street is the one world whose build-and-test window shares a single unbroken run of simulated
+  // frames with its own behaviour checks, and the spoons player's own comment a few lines up already
+  // explains why a bare `Hopper` (which draws fresh `rnd()` every time its own idle timer lapses, not
+  // just once at build time) was worth avoiding rather than chasing down after the fact.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the tai chi elder, the toaster and
+  // the spoons player above had all settled) swept the open field east of the farmhand's own orchard
+  // (30 ≤ x ≤ 75, 25 ≤ z ≤ 75, radius capped at 85 to stay inside `P.setLimit(95)`'s own walkable
+  // edge, rejecting anywhere `game.zones.blocked()` claims) against every one of this street's own
+  // physics boxes, circles and NPC positions, then refined on a half-metre grid: (76.5, 34) came back
+  // clearest — 10.19 m clear of the nearest box, circle or wandering soul alike, at radius 83.7 from
+  // the world's own origin. Ground is flat there (`ground0` = 0, unchanged across a half-metre
+  // square), so neither the coop nor its ramp needed any terrain work; both hens stand within a metre
+  // of the coop's own centre, well inside that clearance.
+  //
+  // Built dead last of everything this street adds, right after the spoons player above and right
+  // before `makeDayNight()`, for the usual reason, though for once it isn't `makeHuman()`/
+  // `randomPerson()` doing the drawing — there is no person here at all, just the same care not to
+  // draw from the shared `rnd()` sequence the spoons player's own comment already spells out.
+  {
+    const hcx = 76.5, hcz = 34, hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0xcf9a5a, { roughness: 0.85 }), roofM = mat(0x8a3a2a, { roughness: 0.75 }), darkM = mat(0x241a14, { roughness: 0.9 }), rampM = mat(0x9a7248, { roughness: 0.9 });
+    const coop = group(hcx, 0, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });   // a dark round doorway, low in the front wall
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    P.addBox(hcx, wallH / 2, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, head cocked, then goes straight back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat."', '🥚 "Fresh eggs most mornings. Today\'s isn\'t one of them."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, 0, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const henAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, 0, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));   // a fixed phase offset so the two hens don't peck in lockstep
+    const henBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

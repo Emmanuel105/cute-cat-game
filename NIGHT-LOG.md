@@ -47444,3 +47444,41 @@ this wood's own friend count ticked up by one (233 → 234). No visual check was
 environment (no browser, no Playwright), so whether the rake and the pile actually read against this
 wood's own forest floor is unverified — the usual caveat. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1725 — a hen coop in the Neighborhood
+
+Looked hard for a gap in the roster before building this: nearly every busker instrument, hand craft,
+table game, broken-machine twin and "someone sitting with a book" vignette this game has has already
+reached all seven worlds, several times over. But no world has ever actually kept livestock. **A
+small wooden hen coop now stands in a quiet field on the village's own eastern edge, a ramp leading
+up to its round doorway, two hens pecking the grass around it** — one pale, one red-brown, each
+dipping its head into an occasional peck and straightening back up. *"Clucks once, head cocked, then
+goes straight back to pecking."* *"Not a bird that's ever been impressed by a cat."* *"Fresh eggs most
+mornings. Today's isn't one of them."* Saying hello to either hen makes it the usual kind of friend
+too.
+
+New `makeHen()` (`dimension-cat/src/56-npcs-wild.js`, built right next to the sparrow it borrows its
+shape from): a bigger elongated body, folded box wings and a cocked fan of tail feathers, plus a
+three-bump comb and a hanging wattle the sparrow never needed. Both hens stand at a fixed spot near
+the coop rather than wandering — the same footing the birdhouse's own sparrow and the scarecrow's
+tenant already stand on — with `rig.animate()` run off the world clock alone inside a plain `U.push`,
+each given a different fixed phase so they don't peck in lockstep. That was a deliberate choice, not
+just the easy one: a first pass gave each hen a real `Hopper` (the controller every other small ground
+critter already uses for its own random hops) and it broke the painter's own easel test — the
+Neighborhood is the one world whose build-and-test window shares a single unbroken run of simulated
+frames with its own behaviour checks, and `Hopper` draws fresh `rnd()` every time its own idle timer
+lapses, not just once at build time, so two more of them nudged a fixed-frame check a few hundred
+frames later. Swapping to a static, clock-driven peck (the same zero-draw guarantee the mole and the
+spoons player's own comment already lean on) fixed it outright rather than papering over it with a
+compensating draw.
+
+A headless probe (`game.start('new')`, 3600 settling frames, then a grid sweep of the open field east
+of the farmhand's own orchard, capped at radius 85 to stay inside `P.setLimit(95)`'s own walkable
+edge, against every physics box, circle and NPC position, refined on a half-metre grid) found (76.5,
+34): 10.19 m clear of the nearest box, circle or wandering soul. Ground there is flat (`ground0` = 0),
+so neither the coop nor its ramp needed any terrain work. `node dimension-cat/test/run.mjs` ran clean
+on the second attempt: exit 0, all 277 checks `ok`, 0 console warnings, no FAIL anywhere, and the
+Neighborhood's own friend total up by two. No visual check was possible in this environment (no
+browser, no Playwright), so whether the coop and the two hens actually read clearly against the grass
+is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
