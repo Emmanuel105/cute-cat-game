@@ -44320,6 +44320,87 @@ function buildBeach(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // The jigsaw (Victorian, round 1685; Robot City, round 1686; Candy Land, round 1687; Frosty Peak,
+  // round 1688; Whisper Woods, round 1689) was logged as having "reached all seven worlds" at the end
+  // of that run, but a grep for `jigsaw`/`Jigsaw` across every `src/*.js` file just now turns up only
+  // those five builders — Sunny Shore and the Neighborhood were never actually given one, so that old
+  // count was simply wrong. This round gives Sunny Shore its own: "the one table pastime that needs no
+  // one else to play it, which makes it the one that travels anywhere." The obvious local picture is
+  // the lighthouse at sunset — this coast's own postcard view — sunset-orange sky over sea-blue water,
+  // with one amber tile standing in for the beacon's reflection on the water. **A sun-hatted day-
+  // tripper now sits on a stool out in the dune grass, hunched over a two-thirds-finished lighthouse
+  // scene laid out tile by tile on a tray, a dozen loose tiles scattered on the tabletop beside him.**
+  // *"Got the sky and the sea pinned down. The tower's the slow part — it's the same beige three
+  // hundred times."* *"Mind your paws, puss — the wind already took one piece today, I'm not chasing a
+  // second into the dunes."* *"Box says it's dusk. I've watched that beam go round every night this
+  // week — box doesn't catch the sweep."* Saying hello to him is the usual kind of friend, Sunny
+  // Shore's own count rising by one.
+  //
+  // No new controller: the same plain `Sitter` every table game in this file already uses, on the same
+  // `makeIceStool()` the net-mender, knitter and beachcomber above already sit on — a fourth reuse here,
+  // same footprint, same `seat: 0.3`-ish top height, so no new physics box beyond the table's own. The
+  // table itself is recoloured rather than rebuilt: sun-bleached driftwood for the top and post instead
+  // of birch, brushed metal, ash or bark, holding a darker weathered-driftwood tray. The "finished"
+  // two-thirds of the tray is the exact same small-tile grid every other jigsaw table in this file
+  // already uses, sky over sea rather than two other colours, and the loose dozen beside it are nudged
+  // a few degrees off true, the same trick every tray here already relies on to read as a scatter
+  // rather than a second, smaller grid. `placeT`/`boxT` stand in for the flat-floor towns' own
+  // `place()`/`P.addBox()`, since this coast's own dune ground still rolls gently.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` called directly — `travel()` only calls `load()`
+  // inside a 520 ms `setTimeout`, so a probe that doesn't wait it out finds `game.physics.terrain`
+  // still `null` — then 3600 settling frames so every crab, gull, surfer, kite, both race pairs and the
+  // shuffleboard pair above had settled) swept a 2 m grid of the open dune ground from radius 15 to 56
+  // against `game.zones.blocked()`, this coast's own 262 physics boxes (knee-to-head band only, 150 of
+  // them) and 195 physics circles, then ranked candidates by the worse of (distance to the nearest
+  // box/circle, distance to the nearest of this coast's own 191 NPCs). `(-44, 34)` came back clearest:
+  // 6.86 m from the nearest box, 5.75 m from the nearest circle, at radius 55.6 — just inside the
+  // radius (58) where `beachRegion()`'s own procedural fill takes over. A further independent
+  // 4200-frame (70 s) re-check tracking the closest any wandering soul ever came found 6.08 m at the
+  // tightest pass. Ground there (`ground0`) rolls gently between 0.52 and 0.58 across the surrounding
+  // 2 m square, so the table sits at that reading rather than a bare `y = 0`. Shirt colour 0x5a6a4a
+  // checked against every shirt colour already drawn anywhere in this file — no clash.
+  //
+  // Built dead last of everything this coast adds, right after the shuffleboard court above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no FAIL
+  // anywhere, Sunny Shore's own friend total up by exactly one, every other world's total unchanged. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the
+  // recoloured tray actually reads as a lighthouse scene rather than a stripe pattern is unverified —
+  // the usual caveat every round like this carries. `Jigsaw` has now reached six of the seven worlds;
+  // only the Neighborhood is still without one.
+  { const sjx = -44, sjz = 34, sjtopY = 0.68, sjtrayW = 0.46, sjtrayD = 0.32, sjby0 = P.ground0(sjx, sjz);
+    const sjwood = mat(0xcbb48a, { roughness: 0.95 });
+    const sjtable = group(sjx, sjby0, sjz, W);
+    mesh(G.cyl(0.28, 0.28, 0.04, 16), sjwood, { y: sjtopY, parent: sjtable });
+    mesh(G.cyl(0.03, 0.03, sjtopY, 8), sjwood, { y: sjtopY / 2, parent: sjtable });
+    const sjtrayWood = mat(0x6b5a42, { roughness: 0.7 });
+    mesh(G.box(sjtrayW, 0.03, sjtrayD), sjtrayWood, { y: sjtopY + 0.05, parent: sjtable });
+    const skyM = mat(0xff9a52, { roughness: 0.55 }), seaM = mat(0x2f6fd6, { roughness: 0.5 }), beaconM = mat(0xffe27a, { roughness: 0.4, emissive: 0xffe27a, emissiveIntensity: 0.9 }), sjbareM = mat(0x3a2a1c, { roughness: 0.8 });
+    const sjcols = 9, sjrows = 6, sjdoneCols = 6, sjcellW = sjtrayW / sjcols, sjcellD = sjtrayD / sjrows, sjtrayTopY = sjtopY + 0.05 + 0.018;
+    for (let gx = 0; gx < sjcols; gx++) for (let gz = 0; gz < sjrows; gz++) {
+      const px = -sjtrayW / 2 + sjcellW * (gx + 0.5), pz = -sjtrayD / 2 + sjcellD * (gz + 0.5);
+      let m = sjbareM;
+      if (gx < sjdoneCols) m = gz < sjrows / 2 ? skyM : seaM;
+      if (gx === sjdoneCols - 2 && gz === sjrows - 2) m = beaconM;
+      mesh(G.box(sjcellW * 0.92, 0.012, sjcellD * 0.92), m, { x: px, y: sjtrayTopY, z: pz, parent: sjtable });
+    }
+    const sjpile = [[skyM, 0.1, 0.18], [seaM, 0.16, 0.2], [skyM, 0.07, 0.22], [seaM, 0.13, 0.17], [skyM, 0.19, 0.15], [seaM, 0.09, 0.14], [skyM, 0.15, 0.24], [seaM, 0.2, 0.19], [skyM, 0.11, 0.21], [seaM, 0.17, 0.16], [skyM, 0.08, 0.16], [seaM, 0.21, 0.22]];
+    for (const [m, lx, lz] of sjpile) mesh(G.box(0.03, 0.012, 0.03), m, { x: lx, y: sjtopY + 0.026, z: lz, ry: r.range(-0.5, 0.5), parent: sjtable });
+    boxT(game, sjx, sjz, 0.58, sjtopY, 0.58, { cam: false });
+    const sjseatX = sjx, sjseatZ = sjz + 0.7, sjseatRy = atan2(sjx - sjseatX, sjz - sjseatZ);
+    placeT(game, U, makeIceStool(), sjseatX, sjseatZ, sjseatRy + PI);
+    const sjWard = makeWardrobe(r, { shirts: [0x5a6a4a], pants: [0x3a3a2a, 0x4a3a2a], shoes: [0x3a2a1e] });
+    const sjpuzzler = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: sjWard }),
+      hat: 'sunhat', hatColor: 0xd9c9a8, shorts: true, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(sjpuzzler.group);
+    game.npcs.push(new Sitter(game, sjpuzzler, { x: sjseatX, z: sjseatZ, ry: sjseatRy, seat: 0.33,
+      cries: ["Got the sky and the sea pinned down. The tower's the slow part — it's the same beige three hundred times.", "Mind your paws, puss — the wind already took one piece today, I'm not chasing a second into the dunes.", "Box says it's dusk. I've watched that beam go round every night this week — box doesn't catch the sweep."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

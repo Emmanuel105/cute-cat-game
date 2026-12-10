@@ -46846,3 +46846,34 @@ unverified — the usual caveat every round like this carries, though this one a
 2 m height-clearance argument is sound on paper but was never actually seen rendered. All twelve
 inner-ring trees in Whisper Woods now carry a decoration, closing out a series that ran from round 1697
 to here.
+
+## Round 1707 — Sunny Shore gets a jigsaw puzzle too, fixing a miscount
+
+Round 1689's log claimed "`Jigsaw` has now reached all seven worlds," but that was wrong: a plain
+`grep -n "jigsaw" src/*.js` just now turns up builders for only five of them — Victorian (1685), Robot
+City (1686), Candy Land (1687), Frosty Peak (1688) and Whisper Woods (1689) itself. Sunny Shore and the
+Neighborhood were never actually given one. This round gives Sunny Shore its own, with the obvious
+local picture: **a sun-hatted day-tripper now sits on a stool out in the dune grass, hunched over a
+two-thirds-finished lighthouse-at-sunset scene laid out tile by tile on a tray** — sunset-orange sky
+over sea-blue water, one amber tile standing in for the beacon's reflection on the water, a dozen loose
+tiles scattered beside him. *"Got the sky and the sea pinned down. The tower's the slow part — it's
+the same beige three hundred times."* *"Mind your paws, puss — the wind already took one piece today,
+I'm not chasing a second into the dunes."* *"Box says it's dusk. I've watched that beam go round every
+night this week — box doesn't catch the sweep."* Saying hello to him is the usual kind of friend,
+Sunny Shore's own count rising from 211 to 212.
+
+No new controller or prop: the same `Sitter` and recoloured jigsaw-table code every other world's
+table already uses, on the same `makeIceStool()` this coast's own net-mender, knitter and beachcomber
+already sit on. A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` called directly,
+3600 settling frames, then a 2 m grid swept from radius 15 to 56 against `game.zones`, all 262 physics
+boxes, 195 circles and 191 NPCs) found `(-44, 34)` clearest — 6.86 m from the nearest box, 5.75 m from
+the nearest circle, still 6.08 m from the closest any wanderer came over a further 70 s window. Ground
+there rolls gently between 0.52 and 0.58, so the table sits at that reading. Shirt colour 0x5a6a4a
+checked against every shirt colour already drawn in this file — no clash.
+
+`node test/run.mjs` ran clean, exit 0, every check `ok`, 0 console warnings, Sunny Shore's own friend
+total up by exactly one (211 → 212, checked with a `git stash` before/after), every other world's
+total unchanged. No visual check was possible in this environment (no browser, no Playwright), so
+whether the recoloured tray actually reads as a lighthouse scene rather than a stripe pattern is
+unverified — the usual caveat every round like this carries. `Jigsaw` has now genuinely reached six of
+the seven worlds; only the Neighborhood is still without one.
