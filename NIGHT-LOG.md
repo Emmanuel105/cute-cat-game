@@ -47291,3 +47291,35 @@ environment (no browser, no Playwright), so whether the spoons read clearly agai
 scrap-metal floor is unverified — the usual caveat every round like this carries. Four worlds still
 owe their own spoons player: Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1720 — Victorian gets a spoons player too
+
+Fourth stop on the usual seven-world rollout (Neighborhood → Candy Land → Robot City → Victorian →
+Sunny Shore → Frosty Peak → Whisper Woods) for the busker who's already played the first three.
+**A woman now stands on the open green past the terrace's own western end, where the cobbles give
+out and the grass just keeps going, snapping a pair of spoons against her open palm**, the same
+bright two-beats-a-second clack as the other three worlds. *"Learned it off my nan. Cheaper than a
+banjo and twice as loud."* *"Mind your paws, puss — these pinch harder than they look."* *"Three
+spoons in the drawer went missing teaching myself this. Worth every one."* Saying hello to her is
+the usual kind of friend too.
+
+No new controller needed — `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+`makeHuman`/`randomPerson()` wardrobe dropped onto it, the same shirt/pants pair every other stop on
+this trip has worn (shirts 0x4a8acb/0xcb6a4a, pants 0x3a2a2a/0x4a3a3a), checked against every
+`shirt:`/`shirts:`/`pants:` literal already in this town's own build — no exact clash among well
+over a hundred wardrobe entries.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a ring sweep
+from radius 20 to 82 — short of the radius (88) where `victorianRegion()`'s own procedural fill takes
+over — against `game.zones.blocked()` and every physics box in the knee-to-head band, refined on a
+half-metre grid, then an independent 8000-frame (133 s) tracked re-check of every NPC's and the
+squirrel's own position) found (-19.5, 62.4): 9.27 m clear of the nearest box at the settle snapshot,
+a figure the tracked window never beat down — nobody ever wandered any closer across the whole
+window. That puts her north of the terrace's last house and well clear of the lending box at
+(-46, 62). Victorian never uses terrain height, so she sits at a plain y=0 like every other flat-
+ground fixture in this town. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings. No visual check was possible in this environment (no browser, no
+Playwright), so whether the spoons read clearly against this town's own cobbles-and-green is
+unverified — the usual caveat every round like this carries. Three worlds still owe their own spoons
+player: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

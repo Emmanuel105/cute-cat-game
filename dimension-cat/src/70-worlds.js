@@ -27953,6 +27953,46 @@ function buildVictorian(game, entry) {
   C.add('catnip', -62, -17);
   game.fx.setAmbient({ count: 60, radius: 16, colors: [0xffe082, 0xffd54a, 0xfff3b0], rise: 0.05, drift: 0.35, life: 5, height: 2.4, yMin: 0.4 });
   makeDayNight(game, U, W);
+
+  // Victorian is the fourth stop on the spoons player's own seven-world rollout (Neighborhood, round
+  // 1717; Candy Land, round 1718; Robot City, round 1719). **A woman now stands on the open green
+  // past the terrace's own western end, where the cobbled town gives out and the grass just keeps
+  // going, snapping a pair of spoons against her open palm**, the same bright two-beats-a-second
+  // clack as all three earlier worlds. *"Learned it off my nan. Cheaper than a banjo and twice as
+  // loud."* *"Mind your paws, puss — these pinch harder than they look."* *"Three spoons in the
+  // drawer went missing teaching myself this. Worth every one."* Saying hello to her is the usual
+  // kind of friend too, this town's own count rising by one.
+  //
+  // No new controller: `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+  // `makeHuman`/`randomPerson()` wardrobe on it, the same shirt/pants pair as the other three stops
+  // (0x4a8acb/0xcb6a4a, 0x3a2a2a/0x4a3a3a) — checked against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this town's own build, no exact match.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself runs on: `game.start('new')`,
+  // `game.load(3, 'from-hub')`, 3600 settling frames, then a ring sweep from radius 20 to 82 — short
+  // of the 88 where `victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+  // and every physics box in the knee-to-head band, refined on a half-metre grid, then an independent
+  // 8000-frame (133 s) tracked re-check of every NPC's and the squirrel's own position) found
+  // (-19.5, 62.4) clearest: 9.27 m from the nearest box at the settle snapshot, a figure the tracked
+  // window never beat down — nobody ever wandered closer than that. That puts her north of the
+  // terrace's last house, well clear of the lending box at (-46, 62) and short of the procedural fill
+  // radius. Victorian never uses terrain height, so she sits at a plain y=0 like every other
+  // flat-ground fixture in this town.
+  //
+  // Built dead last of everything this town adds, right before the final spawn call below, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the spoons read clearly against this town's own cobbles-and-green is unverified — the
+  // usual caveat every round like this carries. Three worlds still owe their own spoons player: Sunny
+  // Shore, Frosty Peak and Whisper Woods.
+  { const spx = -19.5, spz = 62.4, spry = atan2(0 - spx, 0 - spz);
+    const spoonsWard = makeWardrobe(r, { shirts: [0x4a8acb, 0xcb6a4a], pants: [0x3a2a2a, 0x4a3a3a] });
+    const spoonsPlayer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: spoonsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
+    const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
+    game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
