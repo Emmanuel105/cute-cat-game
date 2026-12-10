@@ -47550,3 +47550,28 @@ this environment (no browser, no Playwright), so whether the rake and the pile r
 this town's own green is unverified — the usual caveat every round like this carries. Sunny Shore and
 Frosty Peak have no autumn trees or leaves of their own to shed, so this is likely the raker's last
 stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1728 — Victorian gets its own hare
+
+`makeHare()` (55-npcs.js) was already quietly living in three worlds — the Neighborhood's vegetable
+patch, Frosty Peak's snowfield, Whisper Woods' clearing — wrapped in the shy-hop `Hopper` controller,
+but nobody had ever given Victorian's own open green one. **A hare now keeps to the quiet grass south
+of the market square, freezing and bolting a short hop away whenever the cat gets too close.** No new
+rig and no new controller: the same `makeHare()` shape and `Hopper` the other three worlds already
+use, on one more home point. Like every other ambient `Hopper` creature in the game, it never called
+`greetable()` on its own, so it gets the usual fix: `game.namedFriend('hare')` plus a tracked
+`game.addInteractable` so saying hello counts as a friend, same as its three cousins.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a 2 m grid
+from radius 15 to 85 against `game.zones.blocked()`, every physics box and circle and every settled
+NPC's and squirrel's own position, refined to a 1 m grid, then an independent 8000-frame tracked
+re-check) found (-19, -59): 8.30 m clear at the settle snapshot, never closer than 8.15 m across the
+whole tracked window — well south of the market square's own zone circle (centre (0,-34), r17) and
+short of the radius-88 procedural fill cutoff. `node dimension-cat/test/run.mjs` ran clean: exit 0,
+all 277 checks `ok`, 0 console warnings, Victorian's own friend total up by one. `Hopper`'s constructor
+draws from the *shared* global `rnd()`, same as the pigeons, doves, dragonflies and bees already built
+earlier in this town's own build, so three more draws cost nothing the test doesn't already account
+for once run clean — no `FAIL` anywhere confirmed it. No visual check was possible in this environment
+(no browser, no Playwright), so whether the hare reads clearly against this town's own grass is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

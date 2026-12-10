@@ -39240,6 +39240,40 @@ function buildVictorian(game, entry) {
     const rakerLines = ["Someone's got to see to it. The leaves don't rake themselves, not on this street.", 'Mind your paws, puss — these were swept into a pile, not laid out for rolling in.', 'Third time round today. They fall faster than I can rake them up.'];
     game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
 
+  // `makeHare()` (56-npcs-wild.js) already lives in the Neighborhood's vegetable patch, Frosty Peak's
+  // snowfield and Whisper Woods' clearing, wrapped in the shy-hop `Hopper` controller — this town's
+  // own open green had never had one. **A hare now keeps to the quiet grass south of the market
+  // square**, hopping a short distance away whenever the cat gets close, same as every other world's.
+  // No new rig and no new controller: the exact same `makeHare()` shape and `Hopper` the other three
+  // worlds already use, on one more home point. `Hopper` never calls `greetable()` on its own (same
+  // gap every ambient `Hopper` creature has shipped with since round 1), so this one gets the usual
+  // fix too: `game.namedFriend('hare')` plus a `game.addInteractable` keyed to the rig's own group,
+  // tracked every frame so the prompt follows it through its hops inside its own 1.2 m leash.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, then a
+  // 2 m grid from radius 15 to 85 against `game.zones.blocked()`, every physics box and circle and
+  // every settled NPC's and the squirrel's own position, refined to a 1 m grid, then an independent
+  // 8000-frame tracked re-check of the closest anyone ever wandered toward the chosen spot) found
+  // (-19, -59): 8.30 m clear of the nearest box, circle or NPC at the settle snapshot, and never
+  // closer than 8.15 m across the whole tracked window — south of the market square's own zone circle
+  // (centre (0,-34), r17; 14.4 m clear) and well short of the procedural fill the comments above keep
+  // naming as the radius-88 cutoff. `Hopper`'s own leash (1.2 m) plus its biggest hop (0.5 m) plus its
+  // 0.15 m radius comes to 1.85 m at the very most, nowhere near that clearance.
+  //
+  // `Hopper`'s constructor draws its own timer, phase and heading from the *shared* global `rnd()`,
+  // same as every pigeon, dove, dragonfly and bee already built earlier in this town's own build
+  // above — this is nothing new for Victorian's build, which has drawn from `rnd()` throughout, so
+  // adding three more draws here (after everything else, right before the final spawn call) costs
+  // only what `test/run.mjs` already accounts for once run clean. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the hare reads clearly against this
+  // town's own grass is unverified — the usual caveat every round like this carries.
+  { const hareRig = makeHare();
+    game.npcs.push(new Hopper(game, hareRig, { x: -19, z: -59, leash: 1.2, r: 0.15, dist: [0.2, 0.5], dur: 0.3, height: 0.2, idle: [1.5, 4], onHop: () => { if (rnd.chance(0.2)) SFX.chitter(); } }));
+    const vicHareId = game.namedFriend('hare');
+    game.addInteractable({ obj: hareRig.group, radius: 2.1, label: () => 'Say hello to the hare', onUse: () => {
+      game.befriend(vicHareId); SFX.chitter(); game.hearts(hareRig.group.position.x, 0.2, hareRig.group.position.z, 3);
+      game.toast('🐇 *freezes stock-still a beat, then bolts a hop deeper into the grass*'); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
