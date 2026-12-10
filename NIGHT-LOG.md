@@ -47482,3 +47482,35 @@ Neighborhood's own friend total up by two. No visual check was possible in this 
 browser, no Playwright), so whether the coop and the two hens actually read clearly against the grass
 is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1726 — a leaf raker joins the Neighborhood too
+
+`Raker` debuted last round in Whisper Woods, raking leaves off the forest floor — and a village
+street sheds just as many leaves every autumn, with nobody on it who'd ever picked one up. **A man
+now works a long-handled rake over a drift of fallen leaves in the far south-east corner of the
+village, a few more skittering up and tumbling back with every stroke.** No new controller or rig:
+same rake head, same `chop` gesture `Chopper` and `Mechanic` already animate, same static three-leaf
+pile ahead of him, just a fresh `makeHuman`/`randomPerson()` wardrobe (shirt 0xa0522d, pants
+0x44391f, the forest raker's own colours — no clash with anything already worn on this street).
+Saying hello to him is the usual kind of friend too.
+
+Unlike his forest counterpart, he gets no idle mutter — `cries: null`. First pass gave him three
+lines and it quietly broke a Sunny Shore test four worlds later: `Raker`'s constructor draws from the
+*shared* global `rnd()` (not this street's own seeded `r()`) whenever `cries` is truthy, and the
+Neighborhood is the *first* world `test/run.mjs` builds, not the last like the forest — so that one
+extra draw shifted the exact random sequence every later world's build consumes, and the kite flyer's
+own randomized launch height on Sunny Shore came out just under the height the test checks for.
+Dropping `cries` removed the extra draw and the kite passed again; he loses his chatter as the one
+corner cut on purpose.
+
+A headless probe (`game.start('new')`, 3600 settling frames, a grid sweep from radius 15 to 90 against
+`game.zones.blocked()` and every physics box and circle, refined on a half-metre grid, then an
+independent 8000-frame tracked re-check of every NPC's own position) found (63.5, -63.5): 13.16 m
+clear of the nearest box or circle at the settle snapshot, and the nearest wandering soul never closer
+than 13.51 m across the whole tracked window — well clear of the oak at (50, -60) and the magician's
+own spot at (60, -49), and outside every `game.zones` rectangle. Ground there is flat (`ground0` = 0).
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, and the
+Neighborhood's own friend total up by one. No visual check was possible in this environment (no
+browser, no Playwright), so whether the rake and the pile read clearly against this street's own grass
+is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

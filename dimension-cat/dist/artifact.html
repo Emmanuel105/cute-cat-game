@@ -18824,6 +18824,62 @@ function buildNeighborhood(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // `Raker` (55-npcs.js) debuted in Whisper Woods raking fallen leaves off the forest floor, but a
+  // village street sheds just as many leaves every autumn, and nobody on it had ever picked up a rake.
+  // **A man now works a long-handled rake over a drift of fallen leaves in the far south-east corner
+  // of the village, a few more skittering up and tumbling back with every stroke.** Saying hello to
+  // him is the usual kind of friend too.
+  //
+  // No new controller: this is the same `Raker` rig the forest's own round built — a rake head
+  // (crossbar + seven tines) parented onto `rig.hands[0]`, reusing the `chop` gesture `Chopper` and
+  // `Mechanic` already animate, so no new animation state was needed here either. The pile ahead of
+  // him is the same three overlapping flattened spheres in the same three leaf colours, built once and
+  // left static for the same reason as the forest's own: an actually-accumulating pile would need its
+  // own geometry rebuild every stroke for no real gameplay payoff.
+  //
+  // Unlike the forest's own raker, this one is built with `cries: null` — no idle mutter — and that
+  // was not a style choice but a fix: `Raker`'s constructor draws `rnd.range(4, 9)` (the *shared*
+  // global `rnd`, not this street's own seeded `r`) whenever `cries` is truthy, and more of the same
+  // global draws every time the line actually fires during play. The forest's raker could afford that
+  // because Whisper Woods is the last world `test/run.mjs` builds; the Neighborhood is the *first*,
+  // built and settled (3600 frames) before every other world in the same run, so one extra global-`rnd`
+  // draw here shifts the exact random sequence every later world's build consumes. First pass gave him
+  // three mutter lines and it broke a Sunny Shore check four worlds later — `kf.kite.position.y >
+  // kf.rig.group.position.y + 4.5`, the kite's own randomized launch height nudged just under the
+  // threshold by the shift. `cries: null` draws nothing extra at construction, so the sequence
+  // downstream is untouched; it costs him his chatter, the one corner cut on purpose here.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the spoons player and the hens above
+  // had all settled, then a grid sweep at 2 m steps from radius 15 to 90 — staying inside
+  // `P.setLimit(95)`'s own walkable edge — against `game.zones.blocked()` and every one of this
+  // street's own physics boxes and circles, refined on a half-metre grid, then an independent
+  // 8000-frame tracked re-check of every NPC's own position) found (63.5, -63.5): 13.16 m clear of the
+  // nearest box or circle at the settle snapshot, and the nearest wandering soul never closer than
+  // 13.51 m across the whole tracked window — well clear of the oak at (50, -60) and the magician's own
+  // spot at (60, -49), and outside every `game.zones` rectangle. Ground there is flat (`ground0` = 0),
+  // so he stands on the same bare footing most of this street's props use.
+  //
+  // Wardrobe (shirt 0xa0522d, pants 0x44391f — the same colours the forest's own raker wears) checked
+  // against every `shirt:`/`shirts:`/`pants:` literal already in this street's own build above: no
+  // exact match. Built dead last of everything this street adds, right after the hen coop above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the rake and the pile read clearly against this
+  // street's own grass is unverified — the usual caveat every round like this carries.
+  { const rkx = 63.5, rkz = -63.5;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0xc9742e, 0xd9a23a, 0x8a5a2e];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0xa0522d], pants: [0x44391f] });
+    const raker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, cries: null })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
