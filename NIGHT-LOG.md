@@ -47352,3 +47352,33 @@ environment (no browser, no Playwright), so whether the spoons read clearly agai
 sand is unverified — the usual caveat every round like this carries. Two worlds still owe their own
 spoons player: Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1722 — Frosty Peak gets a spoons player too
+
+Sixth stop on the usual seven-world rollout (Neighborhood → Candy Land → Robot City → Victorian →
+Sunny Shore → Frosty Peak → Whisper Woods) for the busker who's already played the first five.
+**A woman now stands on the open snowfield east of the main slopes, snapping a pair of spoons
+against her open palm**, the same bright two-beats-a-second clack as the other five worlds.
+*"Learned it off my nan. Cheaper than a banjo and twice as loud."* *"Mind your paws, puss — these
+pinch harder than they look."* *"Three spoons in the drawer went missing teaching myself this.
+Worth every one."* Saying hello to her is the usual kind of friend too.
+
+No new controller needed — `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+`makeHuman`/`randomPerson()` wardrobe dropped onto it, the same colours as the other five stops
+(shirts 0x4a8acb/0xcb6a4a, pants 0x3a2a2a/0x4a3a3a), checked against every `shirt:`/`shirts:`/
+`pants:` literal already in this mountain's own build — no clash among well over a hundred wardrobe
+entries.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, a 2 m ring
+sweep from radius 20 to 56 — short of the radius (58) where `snowRegion()`'s own procedural fill
+takes over — against every physics box in the knee-to-head band and every physics circle, refined on
+a half-metre grid staying inside radius 55, then an independent 8000-frame (133 s) tracked re-check
+of every NPC's and the squirrel's own position) found (34.2, -29.1): 5.39 m clear of the nearest box
+or circle at the settle snapshot, and nobody ever wandered closer than 5.50 m across the whole
+tracked window — that includes the search-and-rescue watcher's own post nearby at (41.4, -30.1),
+7.3 m off. Ground there rolls only 2 cm over a half-metre square, flat enough to need no terrain
+help beyond `Spoons`' own `game.physics.ground0()` call. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all checks `ok`, 0 console warnings. No visual check was possible in this environment
+(no browser, no Playwright), so whether the spoons read clearly against this mountain's own snow is
+unverified — the usual caveat every round like this carries. One world still owes its own spoons
+player: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
