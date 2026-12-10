@@ -46814,3 +46814,35 @@ a ladder rather than four dark smudges on bark from a normal walking distance is
 they end up visually crowded by whatever sits 0.23 m from the trunk is likewise unchecked — the usual
 caveats every round like this carries. One inner-ring tree now remains bare: (30, 22), where a wandering
 camper's own path is the obstacle rather than a fixed prop.
+
+## Round 1706 — a stick nest closes out the Whisper Woods dozen
+
+(30, 22) was the last of the twelve inner-ring trees still bare, ruled out back in round 1704 for "a
+wandering camper passing within 0.13 m" and left alone since. A proper headless probe this round
+(`game.start('new')`, `game.travel(6, 'from-hub')`, this time actually waited out through the real 520 ms
+`setTimeout` the portal fade runs on rather than a short guess — skipping that had been quietly handing
+every earlier check a stale, pre-travel world) confirmed the 0.13 m number was real, but the culprit
+wasn't a camper at all: one of the twelve forest butterflies (`Flyer`, home `cx≈28.0, cz≈20.1, r≈2.46`)
+swings that close to this tree's exact (x, z) at one point on its circuit — and only there, and only
+within its own flight band, `h: r.range(0.7, 2)`, never above 2 m. **A woven stick nest is wedged against
+the bark well above that band now**, at head height and a bit more, two small pale eggs resting in the
+hollow of it — clear of the butterfly on both distance and height at once. It also happens to be the
+exact tree `watchedOwl` perches 1.8 m off from, so the nest reads as exactly whose home that owl has been
+sitting beside the whole time. Looking at it gives one of three lines, including *"Whoever keeps watch
+from just along this same trunk, this is probably why."*
+
+New prop `makeNest()` (`62-props-nature.js`, right before `makeMushroom()`): a flattened torus for the
+rim, sixteen loose twig ends poking out around it at random angles and tilts so it doesn't read as a
+smooth donut, a dark sunken hollow in the middle and two small pale eggs. Fully static, no
+`userData.update`. Mounted the usual way every trunk decoration in this file uses: a child of `nestTree`,
+the exact group the inner-ring loop already built, offset outward along local +z by this tree's own
+rolled radius plus a little clearance, at `y: 2.8` — the highest of the twelve, for the height clearance
+rather than for looks. No new physics box, since the trunk's own already covers it. Given this tree's own
+record as the tightest margin of the twelve, its interactable got the smallest radius of the whole set,
+1.0 m rather than the usual 1.2-2.4 m. `node test/run.mjs` ran clean, exit 0, 277 checks `ok`, no console
+warnings. No visual check was possible in this environment (no browser, no Playwright), so whether the
+nest reads as twigs and eggs rather than a brown blob on bark from a normal walking distance is
+unverified — the usual caveat every round like this carries, though this one also carries a second: the
+2 m height-clearance argument is sound on paper but was never actually seen rendered. All twelve
+inner-ring trees in Whisper Woods now carry a decoration, closing out a series that ran from round 1697
+to here.

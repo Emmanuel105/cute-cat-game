@@ -955,6 +955,22 @@ function makeTrunkLadder(r = rnd) {
   }
   return g;
 }
+/**
+ * A woven stick nest wedged against the bark: a flattened torus for the bulk of it, a shaggy ring of
+ * loose twig ends poking out around the rim so it doesn't read as a smooth donut, a dark sunken hollow
+ * in the middle and two small pale eggs resting in it. Fully static, no `userData.update`, same as the
+ * notice, the height chart, the owl knot, the fungus shelf, the mistletoe and the trunk ladder above.
+ */
+function makeNest(r = rnd) {
+  const g = new THREE.Group();
+  const twigA = mat(0x6e5636, { roughness: 0.92 }), twigB = mat(0x5a4428, { roughness: 0.92 }), eggM = mat(0xe8dfc2, { roughness: 0.5 });
+  mesh(G.torus(0.26, 0.09, 7, 16), twigA, { sy: 0.55, shadow: 'none', parent: g });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + r.range(-0.1, 0.1), rad = r.range(0.22, 0.32), tilt = r.range(-0.3, 0.3);
+    mesh(G.cyl(0.012, 0.016, r.range(0.14, 0.22), 5), i % 2 ? twigA : twigB, { x: cos(a) * rad, y: r.range(-0.02, 0.05), z: sin(a) * rad, rx: PI / 2 + tilt, ry: a, shadow: 'none', parent: g }); }
+  mesh(G.cyl(0.16, 0.19, 0.05, 10), mat(0x2a2015, { roughness: 1 }), { y: 0.01, shadow: 'none', parent: g });
+  for (const [x, z] of [[-0.05, 0.03], [0.05, -0.02]]) mesh(G.sphere(0.045, 8, 6), eggM, { x, y: 0.05, z, sy: 0.85, shadow: 'none', parent: g });
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;

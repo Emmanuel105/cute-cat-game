@@ -269,8 +269,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null, mistleTree = null, ladderTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; if (x === -30 && z === -10) mistleTree = t; if (x === 0 && z === 34) ladderTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null, mistleTree = null, ladderTree = null, nestTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; if (x === -30 && z === -10) mistleTree = t; if (x === 0 && z === 34) ladderTree = t; if (x === 30 && z === 22) nestTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -593,6 +593,38 @@ function buildForest(game, entry) {
       '🔨 The nail heads have gone dark with weather, but every rung still holds when the cat gives it a push.',
       '🐾 The cat eyes the lowest rung. Climbing it on four paws would be showing off, so it doesn’t.'];
     game.addInteractable({ obj: ladderTree, radius: 1.3, label: () => 'Look at the ladder rungs', onUse: () => { SFX.click(); game.toast(rnd.pick(ladderLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart, the owl knot, the carved
+  // heart, the tire swing, the fungus shelf, the mistletoe and the trunk ladder above claimed eleven of
+  // the twelve inner-ring trees, leaving only (30, 22) — the one round 1704 ruled out for "a wandering
+  // camper passing within 0.13 m" and round 1705 then declined to re-examine. A fresh headless probe this
+  // round (`game.start('new')`, `game.travel(6, 'from-hub')` actually waited out through the real 520 ms
+  // `setTimeout` the portal fade uses — the earlier write-up's own number was right, but the culprit
+  // wasn't a camper at all) found the true obstacle: one of the twelve forest butterflies (`Flyer`,
+  // `cx≈28.0, cz≈20.1, r≈2.46`) orbits close enough to swing within 0.13 m of this tree's exact (x, z) at
+  // one point on its circuit — but only at that one angle, and only within its own flight band, `h:
+  // r.range(0.7, 2)`, so never above 2 m. **A woven stick nest is wedged against the bark well above that
+  // band now**, at `y: 2.8`, comfortably clear of the butterfly on both counts at once — the same kind of
+  // margin the owl knot and the mistletoe already bank on, just measured in height instead of ground
+  // distance. Fittingly, this is also the one tree in the ring `watchedOwl` (round 1, the second of the
+  // three owls below) perches 1.8 m off from — the nest reads as exactly whose home that owl has been
+  // sitting beside the whole time.
+  //
+  // New prop `makeNest()` (`62-props-nature.js`, right before `makeMushroom()`): a flattened torus for
+  // the rim's bulk, sixteen loose twig ends poking out around it at random angles so it doesn't read as a
+  // smooth donut, a dark sunken hollow in the middle and two small pale eggs resting in it. Fully static,
+  // no `userData.update`. Mounted the usual way every trunk decoration in this file uses: a child of
+  // `nestTree`, the exact group the `inner` loop above built, offset outward along local +z by this
+  // tree's own rolled radius (`userData.col[0] / 2.2`) plus a little clearance. Given this tree's own
+  // record of the tightest margin of the twelve, the interactable gets the smallest radius of the set,
+  // 1.0 m rather than the usual 1.2-2.4 m — small enough that a butterfly's own fleeting "Say hello"
+  // prompt, on the rare pass where it actually reaches this close, still can't crowd it out. No new
+  // physics box: the trunk's own box (`treeAt`'s `w * 0.7` half-extent, up to 9 m tall) already covers it.
+  { const nR = nestTree.userData.col[0] / 2.2, standoff = nR + 0.02;
+    const nest = makeNest(r); nest.position.set(0, 2.8, standoff); nestTree.add(nest);
+    const nestLines = ['🪹 A woven stick nest, wedged tight against the bark, two pale eggs resting in the hollow of it.',
+      '🦉 Whoever keeps watch from just along this same trunk, this is probably why.',
+      '🐾 The cat looks up at it for a long moment, then thinks better of climbing.'];
+    game.addInteractable({ obj: nestTree, radius: 1.0, label: () => 'Look at the nest', onUse: () => { SFX.click(); game.toast(rnd.pick(nestLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never
