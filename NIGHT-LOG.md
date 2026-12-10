@@ -47018,3 +47018,41 @@ the box reads as a candy swap stand rather than a plain shed, and whether the si
 distinguishable from each other at that scale, is unverified — the usual caveat every round like this
 carries. The swap box has now reached three of the seven worlds; Robot City, Sunny Shore, Frosty Peak
 and Whisper Woods are still without one.
+
+## Round 1712 — Sunny Shore gets a swap box too
+
+The Neighborhood, Victorian and Candy Land all have a take-one-leave-one box by now (rounds
+1709-1711), but nothing on the whole coast had ever let the cat carry something away. **A driftwood
+swap crate now stands on its own weathered post out on the open dune south-west of the pier** —
+three salt-bleached grey planks and a sun-faded slate-blue gable roof, a couple of loose rope wraps
+around the post, over a shelf of six beachcombed shells, no two the same shape or colour. *"Take a
+shell, leave a shell — mind, the spiral ones go first every time."* *"Puss, that's a swap crate, not
+a scratching post."* *"Someone's left a sand dollar in place of a conch. Fair trade, if you ask
+me."*
+
+No new rig and no new controller — just `game.addInteractable`, the same trick the sandcastle and
+the swim-flag notice already use on this coast. The shells are plain cones and flattened domes rather
+than a new helper, since nothing else on this coast needed shell geometry yet. Built dead last of
+everything this coast adds, right after the lighthouse jigsaw table and right before
+`spawnBySquirrel()`'s own call, so it draws nothing at all from this coast's own shared `r()`
+sequence at build time — only `rnd.pick` on the three toast lines above, and only when the cat
+actually reads the sign.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a 1 m grid of the dry
+dune ground — x < 10, west of the shoreline where the sand turns to sea, radius 15-56, short of the
+58 where `beachRegion()`'s own procedural fill takes over — swept against every physics box and
+circle) found (-9, -31) clearest of the candidates that held up over time: 4.71 m from the nearest
+box or circle at the settle snapshot, and a further independent 4200-frame (70 s) re-check tracking
+the closest anyone ever wandered toward that spot held it to the same 4.71 m throughout — several
+other candidates nearer the pier looked clear at the settle snapshot but dropped to under 1 m once a
+wandering sunbather or crab was tracked through a full cycle, so the continuous re-check mattered more
+than usual this round. `placeT`/`boxT` put the crate on the real dune slope rather than a flat y=0.
+
+`node test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL anywhere; a
+before/after `git stash` comparison showed Sunny Shore's own friend total unchanged at 212 and the
+world still 99% walkable either way. No visual check was possible in this environment (no browser,
+no Playwright), so whether the crate reads as driftwood rather than a plain shed, and whether the six
+shells are distinguishable from each other at that scale, is unverified — the usual caveat every
+round like this carries. The swap box has now reached four of the seven worlds; Robot City, Frosty
+Peak and Whisper Woods are still without one.

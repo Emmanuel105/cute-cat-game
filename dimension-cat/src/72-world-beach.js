@@ -5967,6 +5967,61 @@ function buildBeach(game, entry) {
     game.npcs.push(new Sitter(game, sjpuzzler, { x: sjseatX, z: sjseatZ, ry: sjseatRy, seat: 0.33,
       cries: ["Got the sky and the sea pinned down. The tower's the slow part — it's the same beige three hundred times.", "Mind your paws, puss — the wind already took one piece today, I'm not chasing a second into the dunes.", "Box says it's dusk. I've watched that beam go round every night this week — box doesn't catch the sweep."] })); }
 
+  // The Neighborhood (round 1709), Victorian (round 1710) and Candy Land (round 1711) all have a
+  // take-one-leave-one box by now, but nothing on this whole coast has ever let the cat carry
+  // something away rather than just look at it. **A driftwood swap crate now stands on its own
+  // weathered post out on the open dune south-west of the pier** — three salt-bleached grey planks
+  // and a sun-faded slate-blue gable roof over a shelf of six beachcombed shells, no two the same
+  // shape or colour. *"Take a shell, leave a shell — mind, the spiral ones go first every time."*
+  // *"Puss, that's a swap crate, not a scratching post."* *"Someone's left a sand dollar in place of
+  // a conch. Fair trade, if you ask me."*
+  //
+  // No new rig and no new controller — just `game.addInteractable`, the same as the sandcastle and
+  // the swim-flag notice above. The shells are plain cones and flattened spheres, not a new helper,
+  // since nothing else on this coast needed one yet. Built dead last of everything this coast adds,
+  // right after the jigsaw table above and right before `spawnBySquirrel()`'s own call, so it draws
+  // nothing at all from this coast's own shared `r()` sequence at build time — only `rnd.pick` on the
+  // three toast lines above, and only when the cat actually reads the sign.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a 1 m grid of the dry
+  // dune ground (x < 10, west of the shoreline, radius 15-56 — short of the 58 where `beachRegion()`'s
+  // own procedural fill takes over) swept against every physics box and circle) found (-9, -31)
+  // clearest of the candidates that held up: 4.71 m from the nearest box or circle at the settle
+  // snapshot, and a further independent 4200-frame (70 s) re-check tracking the closest anyone ever
+  // wandered toward that spot held it to the same 4.71 m throughout — nobody ever strays that far
+  // down the dune. `placeT`/`boxT` put it on the real dune slope rather than a flat y=0.
+  {
+    const dsx = -9, dsz = -31, dsPostH = 1.0, dsWallH = 0.32, dsW = 0.36, dsD = 0.25;
+    const dsRy = atan2(0 - dsx, 0 - dsz);
+    const dsWoodM = mat(0xaa9a82, { roughness: 0.92 }), dsRoofM = mat(0x7a95a0, { roughness: 0.6 }),
+      dsShelfM = mat(0x8a7558, { roughness: 0.88 }), dsRopeM = mat(0xc9ad7a, { roughness: 0.8 });
+    const dsPost = group();
+    mesh(G.cyl(0.034, 0.04, dsPostH, 8), dsWoodM, { y: dsPostH / 2, parent: dsPost });
+    mesh(G.torus(0.045, 0.012, 6, 16), dsRopeM, { y: dsPostH * 0.35, rx: PI / 2, parent: dsPost });
+    mesh(G.torus(0.045, 0.012, 6, 16), dsRopeM, { y: dsPostH * 0.6, rx: PI / 2, parent: dsPost });
+    const dsBox = group(0, dsPostH, 0, dsPost);
+    mesh(G.box(dsW - 0.02, 0.02, dsD - 0.02), dsShelfM, { y: 0.01, parent: dsBox });
+    mesh(G.box(dsW - 0.02, dsWallH - 0.02, 0.02), dsWoodM, { y: dsWallH / 2, z: -(dsD / 2 - 0.01), parent: dsBox });
+    mesh(G.box(0.02, dsWallH - 0.02, dsD - 0.02), dsWoodM, { x: -(dsW / 2 - 0.01), y: dsWallH / 2, parent: dsBox });
+    mesh(G.box(0.02, dsWallH - 0.02, dsD - 0.02), dsWoodM, { x: dsW / 2 - 0.01, y: dsWallH / 2, parent: dsBox });
+    mesh(G.gable(dsD + 0.04, 0.15, dsW + 0.04), dsRoofM, { y: dsWallH + 0.04, ry: PI / 2, parent: dsBox });
+    const dsShells = [
+      [0xf3ead6, -0.12, 'dome', 0.034], [0xd9b98a, -0.07, 'cone', 0.03], [0xe89a8a, -0.02, 'dome', 0.03],
+      [0xf6c9b0, 0.035, 'cone', 0.032], [0xc6a8d6, 0.09, 'dome', 0.03], [0xaee0cf, 0.135, 'cone', 0.03],
+    ];
+    for (const [c, bx, kind, s] of dsShells) {
+      const shM = mat(c, { roughness: 0.55 });
+      const sh = kind === 'dome' ? mesh(G.dome(s, 10, 6), shM, { x: bx, y: 0.02, z: -s * 0.3, parent: dsBox })
+        : mesh(G.cone(s * 0.65, s * 1.3, 8), shM, { x: bx, y: 0.02 + s * 0.5, z: -s * 0.3, parent: dsBox });
+      sh.rotation.z = (bx > 0 ? 1 : -1) * 0.1;
+    }
+    boxT(game, dsx, dsz, 0.26, dsPostH + dsWallH, 0.2, { cam: false });
+    placeT(game, U, dsPost, dsx, dsz, dsRy);
+    const dsLines = ['🐚 "Take a shell, leave a shell — mind, the spiral ones go first every time."', '😼 "Puss, that\'s a swap crate, not a scratching post."', '🏖️ "Someone\'s left a sand dollar in place of a conch. Fair trade, if you ask me."'];
+    game.addInteractable({ obj: dsPost, radius: 1.8, label: () => 'Look at the swap crate', onUse: () => { SFX.click(); game.toast(rnd.pick(dsLines), 3000); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
