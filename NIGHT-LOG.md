@@ -47232,3 +47232,34 @@ console warnings. No visual check was possible in this environment (no browser, 
 whether the spoons actually read as spoons rather than two odd grey blobs, and whether the clacking
 motion looks right against the open palm, is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1718 — Candy Land gets a spoons player too
+
+Second stop on the usual seven-world rollout (Neighborhood → Candy Land → Robot City → Victorian →
+Sunny Shore → Frosty Peak → Whisper Woods) for last round's new busker. **A woman now stands on the
+open grass past the south-west fringe of the lollipop forest, snapping a pair of spoons against her
+open palm**, the same quick two-beats-a-second clack as the Neighborhood's own. *"Learned it off my
+nan. Cheaper than a banjo and twice as loud."* *"Mind your paws, puss — these pinch harder than they
+look."* *"Three spoons in the drawer went missing teaching myself this. Worth every one."* Saying
+hello to her is the usual kind of friend too.
+
+No new controller needed — `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+`makeHuman`/`randomPerson()` wardrobe dropped onto it, the same as every other instrument that's
+already made this same trip. Shirt colours 0x4a8acb/0xcb6a4a and pants 0x3a2a2a/0x4a3a3a checked
+against every `shirt:`/`shirts:`/`pants:` literal already on this land's own build — no clash.
+
+Placement needed more care than usual: a first headless probe (`game.start('new')`,
+`game.load(1, 'from-hub')`, 3600 settling frames, a 2 m grid from radius 20–85 against
+`game.zones.blocked()` and every physics box) found (48, 37.5) clearest at the settle snapshot — 9 m
+clear of everything. But a follow-up check tracking every NPC's actual position across a further
+8000-frame (133 s) window caught the trap: that spot sat well inside a nearby wanderer's own 10 m
+leash, and the wanderer walked within 9 cm of it later in the same window. Re-ran the sweep cross-
+checked against that full tracked window instead of a single snapshot and got (-59, -55): 8.41 m
+clear of the nearest box or wandering soul throughout, at radius 80.8 from the land's own origin,
+short of the radius (92) where `candyRegion()`'s own procedural fill takes over. Ground there is
+flat. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings.
+No visual check was possible in this environment (no browser, no Playwright), so whether the spoons
+read clearly against this land's own candy-striped grass is unverified — the usual caveat every
+round like this carries. Five worlds still owe their own spoons player: Robot City, Victorian, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

@@ -14219,6 +14219,48 @@ function buildCandyLand(game, entry) {
     game.addInteractable({ obj: swPost, radius: 1.8, label: () => 'Look at the swap box', onUse: () => { SFX.click(); game.toast(rnd.pick(swLines), 3000); } });
   }
 
+  // The Neighborhood got a spoons player last round (`Spoons`, 55-npcs.js) — this land is the second
+  // stop on the usual seven-world rollout (Neighborhood → Candy Land → Robot City → Victorian →
+  // Sunny Shore → Frosty Peak → Whisper Woods, the same order the recorder player travelled).
+  // **A woman now stands on the open grass past the lollipop forest's own south-west fringe, a pair
+  // of spoons clacking in one fist against the open palm of the other**, two beats a second, same
+  // bright snap as the Neighborhood's own. *"Learned it off my nan. Cheaper than a banjo and twice
+  // as loud."* *"Mind your paws, puss — these pinch harder than they look."* *"Three spoons in the
+  // drawer went missing teaching myself this. Worth every one."* Saying hello to her is the usual
+  // kind of friend too, this land's own count rising by one.
+  //
+  // No new controller: `Spoons` already does the whole rig, just dropped in here with its own
+  // `makeHuman`/`randomPerson()` wardrobe, the same as every other instrument that has already made
+  // this same seven-world trip. Shirt colours 0x4a8acb/0xcb6a4a and pants 0x3a2a2a/0x4a3a3a checked
+  // against every `shirt:`/`shirts:`/`pants:` literal already on this land's own build — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a 2 m grid from
+  // radius 20 to 85 swept against `game.zones.blocked()` and every one of this land's physics boxes
+  // (knee-to-head band), refined on a half-metre grid, *and* cross-checked against every NPC's and
+  // the squirrel's own position sampled every other frame across a further 8000-frame (133 s)
+  // window — the first pass alone was misleading: a settle-snapshot clearance of 9 m at (48, 37.5)
+  // turned out to sit well inside a nearby wanderer's own 10 m leash, who walked within 9 cm of it
+  // later in that same window) found (-59, -55) clearest once wanderers' full roaming range was
+  // accounted for: 8.41 m clear of the nearest box throughout the whole tracked window, at radius
+  // 80.8 from the land's own origin — short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over. Ground there (`ground0`) reads a plain 0.
+  //
+  // Built dead last of everything this land adds, right after the swap box above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the spoons read clearly against this
+  // land's own candy-striped grass is unverified — the usual caveat every round like this carries.
+  // Five worlds still owe their own spoons player: Robot City, Victorian, Sunny Shore, Frosty Peak
+  // and Whisper Woods.
+  { const spx = -59, spz = -55, spry = atan2(0 - spx, 0 - spz);
+    const spoonsWard = makeWardrobe(r, { shirts: [0x4a8acb, 0xcb6a4a], pants: [0x3a2a2a, 0x4a3a3a] });
+    const spoonsPlayer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: spoonsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
+    const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
+    game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
