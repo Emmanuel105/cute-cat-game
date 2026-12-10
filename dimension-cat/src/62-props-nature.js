@@ -935,6 +935,26 @@ function makeMistletoe(r = rnd) {
   for (const s of [-1, 1]) mesh(G.box(0.06, 0.05, 0.012), ribbonM, { x: s * 0.035, y: 0.19, rz: s * 0.6, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A short row of wooden rungs nailed straight into the bark, each one a scrap of batten pinned at both
+ * ends with a dark nail head, climbing in slightly uneven steps the way a hand-nailed ladder always
+ * does — whoever wanted up this tree couldn't be bothered with rope, or didn't have any to spare. Four
+ * short cylinders (`G.cyl()`), each with a sphere nail head at either end, their length and tilt rolled
+ * per rung so no two sit quite level. Fully static, no `userData.update`, same as the notice, the
+ * height chart and the fungus shelf above.
+ */
+function makeTrunkLadder(r = rnd) {
+  const g = new THREE.Group();
+  const rungM = mat(0x4a3420, { roughness: 0.92 }), nailM = mat(0x232323, { roughness: 0.4, metalness: 0.25 });
+  let y = 0.1;
+  for (let i = 0; i < 4; i++) {
+    const len = r.range(0.26, 0.32), tilt = r.range(-0.08, 0.08);
+    mesh(G.cyl(0.022, 0.025, len, 7), rungM, { y, rz: PI / 2 + tilt, shadow: 'none', parent: g });
+    for (const s of [-1, 1]) mesh(G.sphere(0.02, 6, 5), nailM, { x: s * len / 2, y, z: 0.022, shadow: 'none', parent: g });
+    y += r.range(0.3, 0.38);
+  }
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;

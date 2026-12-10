@@ -46784,3 +46784,33 @@ clean, exit 0, 277 checks `ok`, no console warnings. No visual check was possibl
 from a normal walking distance is unverified — the usual caveat every round like this carries. Two
 inner-ring trees now remain bare: (30, 22) and (0, 34), both genuinely awkward spots rather than simply
 unclaimed.
+
+## Round 1705 — a ladder nailed up the eleventh Whisper Woods tree
+
+Ten of the twelve inner-ring trees already carried a notice, a fairy door, a stuck kite, a
+dreamcatcher, a height chart, an owl knot, a carved heart, a tire swing, a fungus shelf and a sprig of
+mistletoe, leaving two bare: (30, 22) and (0, 34). Round 1704's probe had ruled both out — (30, 22) for
+a wandering camper passing within 0.13 m of the trunk, (0, 34) for a physics circle only 0.23 m clear —
+but that second number is a collision-geometry measurement, not a decoration-clearance one: nothing
+about a static prop with no new physics box of its own is actually blocked by a nearby circle, the same
+reasoning that already let the fungus shelf and the mistletoe go up on trees with their own tight
+margins. **(0, 34) now has four wooden rungs nailed straight into its bark**, climbing from boot height
+toward the lowest branches — a hand-nailed ladder, no rope in sight. Looking at it gives one of three
+lines, including *"Four rungs nailed straight into the bark, no rope in sight. Somebody wanted up this
+one badly."*
+
+New prop `makeTrunkLadder()` (`62-props-nature.js`, right before `makeMushroom()`): four short cylinder
+rungs, each pinned by a sphere nail head at both ends, their length and tilt rolled per rung so the row
+reads as hand-nailed rather than machined. Fully static, no `userData.update`. Mounted the usual way
+every trunk decoration in this file uses: a child of `ladderTree`, the exact group the inner-ring loop
+already built, offset outward along local +z by this tree's own rolled trunk radius plus a little
+clearance, no new physics box since the trunk's own already covers it. Given the tighter margin this
+tree is already on record with, the interactable got a more cautious 1.3 m radius rather than the
+1.8-2.4 m most earlier trunk decorations used — no fresh headless probe was run this round, since the
+only number against this spot (the 0.23 m physics-circle clearance) doesn't bear on whether a
+trunk-mounted prop fits. `node test/run.mjs` ran clean, exit 0, 277 checks `ok`, no console warnings. No
+visual check was possible in this environment (no browser, no Playwright), so whether the rungs read as
+a ladder rather than four dark smudges on bark from a normal walking distance is unverified, and whether
+they end up visually crowded by whatever sits 0.23 m from the trunk is likewise unchecked — the usual
+caveats every round like this carries. One inner-ring tree now remains bare: (30, 22), where a wandering
+camper's own path is the obstacle rather than a fixed prop.

@@ -9548,6 +9548,26 @@ function makeMistletoe(r = rnd) {
   for (const s of [-1, 1]) mesh(G.box(0.06, 0.05, 0.012), ribbonM, { x: s * 0.035, y: 0.19, rz: s * 0.6, shadow: 'none', parent: g });
   return g;
 }
+/**
+ * A short row of wooden rungs nailed straight into the bark, each one a scrap of batten pinned at both
+ * ends with a dark nail head, climbing in slightly uneven steps the way a hand-nailed ladder always
+ * does — whoever wanted up this tree couldn't be bothered with rope, or didn't have any to spare. Four
+ * short cylinders (`G.cyl()`), each with a sphere nail head at either end, their length and tilt rolled
+ * per rung so no two sit quite level. Fully static, no `userData.update`, same as the notice, the
+ * height chart and the fungus shelf above.
+ */
+function makeTrunkLadder(r = rnd) {
+  const g = new THREE.Group();
+  const rungM = mat(0x4a3420, { roughness: 0.92 }), nailM = mat(0x232323, { roughness: 0.4, metalness: 0.25 });
+  let y = 0.1;
+  for (let i = 0; i < 4; i++) {
+    const len = r.range(0.26, 0.32), tilt = r.range(-0.08, 0.08);
+    mesh(G.cyl(0.022, 0.025, len, 7), rungM, { y, rz: PI / 2 + tilt, shadow: 'none', parent: g });
+    for (const s of [-1, 1]) mesh(G.sphere(0.02, 6, 5), nailM, { x: s * len / 2, y, z: 0.022, shadow: 'none', parent: g });
+    y += r.range(0.3, 0.38);
+  }
+  return g;
+}
 function makeMushroom(size = 1, hue = 0, r = rnd, glow = false) {
   const g = new THREE.Group(), stem = mat(0xf3e9d8, { roughness: 0.9 }), cap = glow ? glowMat(new THREE.Color().setHSL(hue / 360, 0.8, 0.55), 0.6, { map: TEX.mushroom(hue), roughness: 0.5 }) : mat(0xffffff, { roughness: 0.55, map: TEX.mushroom(hue) });
   const h = size * 1.3;
@@ -50598,8 +50618,8 @@ function buildForest(game, entry) {
   // trees: a ring at the edge and scattered giants
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + r.range(-0.06, 0.06), d = r.range(40, 54); treeAt(cos(a) * d, sin(a) * d, { simple: true }); }
   const inner = [[-30, -10], [-28, 12], [-12, 30], [12, 32], [30, 22], [34, -12], [22, -30], [-6, -34], [-34, -30], [26, 4], [-16, -26], [0, 34]];
-  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null, mistleTree = null;
-  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; if (x === -30 && z === -10) mistleTree = t; }
+  let noticeTree = null, doorTree = null, kiteTree = null, dreamTree = null, chartTree = null, owlTree = null, heartTree = null, swingTree = null, fungusTree = null, mistleTree = null, ladderTree = null;
+  for (const [x, z] of inner) { const t = treeAt(x, z, { lanterns: r.chance(0.5) }); if (x === 26 && z === 4) noticeTree = t; if (x === -6 && z === -34) doorTree = t; if (x === 34 && z === -12) kiteTree = t; if (x === -34 && z === -30) dreamTree = t; if (x === -28 && z === 12) chartTree = t; if (x === -12 && z === 30) owlTree = t; if (x === 12 && z === 32) heartTree = t; if (x === -16 && z === -26) swingTree = t; if (x === 22 && z === -30) fungusTree = t; if (x === -30 && z === -10) mistleTree = t; if (x === 0 && z === 34) ladderTree = t; }
   // the Neighborhood's park lamp (round 462), one of Robot City's towers (round 463) and a Victorian
   // lamp post (round 464) have all carried a stapled notice by now, but nobody had ever nailed anything
   // to one of these woods' own trees. The inner-ring tree at (26, 4) now carries one: a weathered
@@ -50896,6 +50916,32 @@ function buildForest(game, entry) {
       '🎀 The knot is still holding, whatever the ribbon looks like now. Whoever tied it meant for it to stay.',
       '🐾 The cat gives the white berries a sniff and decides against them. Wise cat.'];
     game.addInteractable({ obj: mistleTree, radius: 1.8, label: () => 'Look at the mistletoe', onUse: () => { SFX.click(); game.toast(rnd.pick(mistleLines), 3000); } }); }
+  // the notice, the fairy door, the kite, the dreamcatcher, the height chart, the owl knot, the carved
+  // heart, the tire swing, the fungus shelf and the mistletoe above claimed ten of the twelve inner-ring
+  // trees, leaving two bare: (30, 22) and (0, 34). The last headless probe (round 1704) found (30, 22)
+  // had a wandering camper passing within 0.13 m of the trunk — tight enough that anything standing off
+  // the bark would get walked through on every lap — while (0, 34) only failed on a physics circle
+  // being 0.23 m clear, no NPC or interactable involved. That is a collision-geometry number, not a
+  // decoration-clearance one: nothing about it stops a trunk-mounted prop with no new physics box of its
+  // own, the same reasoning that let the fungus shelf and the mistletoe go up on trees with their own
+  // tight margins elsewhere. **A row of four wooden rungs is now nailed straight up this one's bark**,
+  // climbing from boot height toward the lowest branches — a hand-nailed ladder, no rope in sight.
+  //
+  // New prop `makeTrunkLadder()` (`62-props-nature.js`, right before `makeMushroom()`): four short
+  // cylinder rungs, each pinned by a sphere nail head at both ends, their length and tilt rolled per
+  // rung so the row reads as hand-nailed rather than machined. Fully static, no `userData.update`,
+  // mounted the usual way every trunk decoration in this file uses: a child of `ladderTree`, the exact
+  // group the `inner` loop above built, offset outward along local +z by this tree's own rolled radius
+  // (`userData.col[0] / 2.2`) plus a little clearance. Given the tighter margin this tree is already on
+  // record with, the interactable gets a more cautious 1.3 m radius rather than the 1.8-2.4 m most
+  // earlier trunk decorations used. No new physics box: the trunk's own box (`treeAt`'s `w * 0.7`
+  // half-extent, up to 9 m tall) already covers it.
+  { const lR = ladderTree.userData.col[0] / 2.2, standoff = lR + 0.03;
+    const ladder = makeTrunkLadder(r); ladder.position.set(0, 0, standoff); ladderTree.add(ladder);
+    const ladderLines = ['🪜 Four rungs nailed straight into the bark, no rope in sight. Somebody wanted up this one badly.',
+      '🔨 The nail heads have gone dark with weather, but every rung still holds when the cat gives it a push.',
+      '🐾 The cat eyes the lowest rung. Climbing it on four paws would be showing off, so it doesn’t.'];
+    game.addInteractable({ obj: ladderTree, radius: 1.3, label: () => 'Look at the ladder rungs', onUse: () => { SFX.click(); game.toast(rnd.pick(ladderLines), 3000); } }); }
   const treehouse = makeTreehouse(game, -18, 14, r);
   // the Neighborhood's porch, Victorian's terrace, Candy Land's cottage, Frosty Peak's cabin and Sunny
   // Shore's third beach hut all have a napping stray cat tucked somewhere by now — the treehouse never
