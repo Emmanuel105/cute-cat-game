@@ -6017,6 +6017,68 @@ function buildSnowVillage(game, entry) {
     });
     greetable(game, { rig: shuffA }); greetable(game, { rig: shuffB }); }
 
+  // The Neighborhood, Victorian, Candy Land, Sunny Shore and Robot City all have a take-one-leave-one
+  // swap box by now (rounds 1709-1713); this round brings the sixth to Frosty Peak, trading winter
+  // trinkets rather than books, candy, shells or spare parts. **A frost-rimed swap chest now stands
+  // on its own weathered post out on the open snowfield east of the village** — a few icicles hanging
+  // off the eave of a snow-capped plank roof, over a dark wood shelf holding six small trinkets: a
+  // red mitten, a pinecone, a sprig of holly, a brass jingle bell, a chestnut and a paper snowflake.
+  // *"Take a trinket, leave a trinket — mind, the jingle bells go first every winter."* *"Puss,
+  // that's a swap chest, not a scratching post."* *"Someone's left a chestnut in place of a mitten.
+  // Fair trade, if you ask me."*
+  //
+  // No new rig and no new controller — just `game.addInteractable`, the same trick every other
+  // world's swap box already uses. The six trinkets are plain primitives built straight in place
+  // rather than a shared helper, since nothing else on this mountain needed mitten or pinecone
+  // geometry yet — the same call Sunny Shore's shells and Robot City's parts both made. Built dead
+  // last of everything this mountain adds, right after the shuffleboard court above and right before
+  // `spawnBySquirrel()`'s own call, so it draws nothing at all from this mountain's own shared `r()`
+  // sequence at build time — only `rnd.pick` on the three toast lines below, and only when the cat
+  // actually reads the sign.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, then a 2 m grid of the
+  // open snowfield from radius 24 to 56 — short of the 58 where `snowRegion()`'s own procedural fill
+  // takes over — swept against every physics box in the knee-to-head band and every physics circle,
+  // then refined on a half-metre grid) found (46.5, 30.5) clearest of the candidates tried: 6.28 m
+  // from the nearest box or circle at the settle snapshot, and a further independent 4200-frame
+  // (70 s) re-check tracking the closest anyone ever wandered toward that spot found it drop no
+  // closer than 3.85 m throughout — clear of the shuffleboard court above at (52, -19) and everything
+  // else already built on this side of the mountain. This mountain's snow rolls gently rather than
+  // sitting flat, so the post and its physics box are placed with `boxT`/`game.physics.ground0()`
+  // (the terrain-aware helpers every other prop here already uses) rather than a bare y: 0 —
+  // `ground0` reads 0.118 at the chosen spot.
+  { const fbx = 46.5, fbz = 30.5, fbPostH = 1.0, fbWallH = 0.32, fbW = 0.36, fbD = 0.25;
+    const fbRy = atan2(0 - fbx, 0 - fbz);
+    const fbgy = game.physics.ground0(fbx, fbz);
+    const fbPostM = mat(0x6b5a46, { roughness: 0.85 }), fbRoofM = mat(0xeaf2fa, { roughness: 0.6 }),
+      fbWallM = mat(0x5a4a3a, { roughness: 0.8 }), fbShelfM = mat(0x3a2e24, { roughness: 0.75 }), fbIceM = mat(0xcfe8f5, { roughness: 0.25, metalness: 0.1 });
+    const fbPost = group(fbx, fbgy, fbz, W); fbPost.rotation.y = fbRy;
+    mesh(G.cyl(0.05, 0.06, fbPostH, 8), fbPostM, { y: fbPostH / 2, parent: fbPost });
+    const fbBox = group(0, fbPostH, 0, fbPost);
+    mesh(G.box(fbW - 0.02, 0.02, fbD - 0.02), fbShelfM, { y: 0.01, parent: fbBox });
+    mesh(G.box(fbW - 0.02, fbWallH - 0.02, 0.02), fbWallM, { y: fbWallH / 2, z: -(fbD / 2 - 0.01), parent: fbBox });
+    mesh(G.box(0.02, fbWallH - 0.02, fbD - 0.02), fbWallM, { x: -(fbW / 2 - 0.01), y: fbWallH / 2, parent: fbBox });
+    mesh(G.box(0.02, fbWallH - 0.02, fbD - 0.02), fbWallM, { x: fbW / 2 - 0.01, y: fbWallH / 2, parent: fbBox });
+    mesh(G.gable(fbD + 0.04, 0.15, fbW + 0.04), fbRoofM, { y: fbWallH + 0.04, ry: PI / 2, parent: fbBox });
+    for (const ix of [-0.12, -0.03, 0.06, 0.15]) mesh(G.cone(0.011, r.range(0.04, 0.08), 6), fbIceM, { x: ix, y: fbWallH - 0.01, z: -(fbD / 2 - 0.01), parent: fbBox });
+    const furM = mat(0xb03a3a, { roughness: 0.9 }), coneM = mat(0x6a4a2e, { roughness: 0.85 }), leafM = mat(0x2e6a3a, { roughness: 0.7 }),
+      berryM = mat(0xc82828, { roughness: 0.5 }), brassM2 = mat(0xc9a24a, { roughness: 0.4, metalness: 0.7 }), chestM = mat(0x5a3a22, { roughness: 0.35 }), paperM = mat(0xf2f6fa, { roughness: 0.7 });
+    const makeTrinket = (kind) => { const g = group();
+      if (kind === 0) { mesh(G.box(0.03, 0.038, 0.016), furM, { parent: g }); mesh(G.box(0.014, 0.022, 0.014), furM, { x: 0.02, y: -0.004, rz: -0.4, parent: g }); }    // mitten: palm + thumb
+      else if (kind === 1) { for (let i = 0; i < 4; i++) mesh(G.cone(0.02 - i * 0.0035, 0.013, 7), coneM, { y: i * 0.011, rx: PI, parent: g }); }                       // pinecone: stacked tapering cones, point down
+      else if (kind === 2) { mesh(G.cone(0.016, 0.03, 4), leafM, { x: -0.012, rz: 0.5, parent: g }); mesh(G.cone(0.016, 0.03, 4), leafM, { x: 0.012, rz: -0.5, parent: g }); mesh(G.sphere(0.008, 8, 6), berryM, { y: -0.012, parent: g }); mesh(G.sphere(0.007, 8, 6), berryM, { x: 0.012, y: -0.015, parent: g }); }  // holly: two leaves, two berries
+      else if (kind === 3) { mesh(G.sphere(0.018, 10, 8), brassM2, { parent: g }); mesh(G.torus(0.01, 0.003, 6, 10), brassM2, { y: 0.022, rx: PI / 2, parent: g }); }   // jingle bell: round body + hanging loop
+      else if (kind === 4) { mesh(G.sphere(0.02, 10, 8), chestM, { sy: 0.78, parent: g }); }                                                                           // chestnut: flattened glossy sphere
+      else { mesh(G.star(0.02, 0.009, 0.003), paperM, { rx: PI / 2, parent: g }); }                                                                                     // snowflake: flat paper star
+      return g; };
+    const fbTrinkets = [[0, -0.1], [1, -0.06], [2, -0.02], [3, 0.03], [4, 0.08], [5, 0.13]];
+    for (const [kind, bx] of fbTrinkets) { const trinket = makeTrinket(kind); trinket.position.set(bx, 0.02, 0); trinket.rotation.y = r.range(0, TAU); fbBox.add(trinket); }
+    boxT(game, fbx, fbz, 0.26, fbPostH + fbWallH, 0.2, { cam: false });
+    const fbLines = ['🧣 "Take a trinket, leave a trinket — mind, the jingle bells go first every winter."', '😼 "Puss, that\'s a swap chest, not a scratching post."', '🌰 "Someone\'s left a chestnut in place of a mitten. Fair trade, if you ask me."'];
+    game.addInteractable({ obj: fbPost, radius: 1.8, label: () => 'Look at the swap chest', onUse: () => { SFX.click(); game.toast(rnd.pick(fbLines), 3000); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

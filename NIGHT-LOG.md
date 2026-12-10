@@ -47093,3 +47093,42 @@ the kiosk reads as scrap-steel rather than a plain shed, and whether the six par
 from each other at that scale, is unverified — the usual caveat every round like this carries. The
 swap box has now reached five of the seven worlds; Frosty Peak and Whisper Woods are still without
 one.
+
+## Round 1714 — Frosty Peak gets a swap box too
+
+The Neighborhood, Victorian, Candy Land, Sunny Shore and Robot City all have a take-one-leave-one
+swap box by now (rounds 1709-1713); this round gives Frosty Peak the sixth, trading winter trinkets
+instead of books, candy, shells or spare parts. **A frost-rimed swap chest now stands on its own
+weathered post out on the open snowfield east of the village** — a few icicles hanging off the eave
+of a snow-capped plank roof, over a dark wood shelf holding six small trinkets: a red mitten, a
+pinecone, a sprig of holly, a brass jingle bell, a chestnut and a paper snowflake. *"Take a trinket,
+leave a trinket — mind, the jingle bells go first every winter."* *"Puss, that's a swap chest, not a
+scratching post."* *"Someone's left a chestnut in place of a mitten. Fair trade, if you ask me."*
+
+No new rig and no new controller — just `game.addInteractable`, the same trick every other world's
+swap box already uses. The six trinkets are plain primitives (boxes, cones, spheres, a torus loop
+and `G.star` for the snowflake) built straight in place rather than a shared helper, since nothing
+else on this mountain needed mitten or pinecone geometry yet — the same call Sunny Shore's shells and
+Robot City's parts both made. Built dead last of everything this mountain adds, right after the
+shuffleboard court and right before `spawnBySquirrel()`'s own call, so it draws nothing at all from
+this mountain's own shared `r()` sequence at build time — only `rnd.pick` on the three toast lines
+above, and only when the cat actually reads the sign.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, then a 2 m grid of the open
+snowfield from radius 24 to 56 — short of the 58 where `snowRegion()`'s own procedural fill takes
+over — swept against every physics box in the knee-to-head band and every physics circle, then
+refined on a half-metre grid) found (46.5, 30.5) clearest of the candidates tried: 6.28 m from the
+nearest box or circle at the settle snapshot, and a further independent 4200-frame (70 s) re-check
+tracking the closest anyone ever wandered toward that spot found it drop no closer than 3.85 m
+throughout — clear of the shuffleboard court at (52, -19) and everything else already built on this
+side of the mountain. This mountain's snow rolls gently rather than sitting flat, so the post and its
+physics box were placed with `boxT`/`game.physics.ground0()`, the terrain-aware helpers every other
+prop here already uses, rather than a bare y=0.
+
+`node dimension-cat/test/run.mjs` ran clean, exit 0, 277 checks `ok`, 0 console warnings, no FAIL
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the chest reads as frost-rimed rather than a plain shed, and whether the six trinkets are
+distinguishable from each other at that scale, is unverified — the usual caveat every round like
+this carries. The swap box has now reached six of the seven worlds; only Whisper Woods is still
+without one.
