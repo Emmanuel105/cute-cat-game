@@ -47382,3 +47382,31 @@ clean: exit 0, all checks `ok`, 0 console warnings. No visual check was possible
 (no browser, no Playwright), so whether the spoons read clearly against this mountain's own snow is
 unverified — the usual caveat every round like this carries. One world still owes its own spoons
 player: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1723 — Whisper Woods gets a spoons player too, closing out the set
+
+Seventh and last stop on the spoons player's own rollout (Neighborhood → Candy Land → Robot City →
+Victorian → Sunny Shore → Frosty Peak → Whisper Woods). **A woman now stands on the open forest
+floor east of the glade, snapping a pair of spoons against her open palm**, the same bright
+two-beats-a-second clack as all six earlier worlds. *"Learned it off my nan. Cheaper than a banjo
+and twice as loud."* *"Mind your paws, puss — these pinch harder than they look."* *"Three spoons in
+the drawer went missing teaching myself this. Worth every one."* Saying hello to her is the usual
+kind of friend too.
+
+No new controller needed — `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+`makeHuman`/`randomPerson()` wardrobe on it, the same colours as the other six stops (shirts
+0x4a8acb/0xcb6a4a, pants 0x3a2a2a/0x4a3a3a), checked against every `shirt:`/`shirts:`/`pants:`
+literal already in this wood's own build — no clash.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a ring
+sweep from radius 20 to 58 — the radius where `forestRegion()`'s own procedural fill takes over —
+against `game.zones.blocked()`, every physics box and circle, refined on a half-metre grid, then an
+independent 8000-frame (133 s) tracked re-check of every NPC's own position) found (49.2, 34.2): 9.92
+m clear of the nearest box, circle or NPC at the settle snapshot, and nobody ever wandered closer
+across the whole tracked window — well clear of the swap box at (63.5, 35), 14.3 m off, and the
+shuffleboard court at (-58, 48) across the glade. `node dimension-cat/test/run.mjs` ran clean: exit
+0, all 277 checks `ok`, 0 console warnings. No visual check was possible in this environment (no
+browser, no Playwright), so whether the spoons read clearly against this wood's own forest floor is
+unverified — the usual caveat every round like this carries. That closes out the spoons player's own
+seven-world rollout: all seven worlds now have one. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

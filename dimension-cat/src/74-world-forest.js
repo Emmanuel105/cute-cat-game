@@ -6873,6 +6873,45 @@ function buildForest(game, entry) {
     game.addInteractable({ obj: wbPost, radius: 1.8, label: () => 'Look at the swap box', onUse: () => { SFX.click(); game.toast(rnd.pick(wbLines), 3000); } });
   }
 
+  // Whisper Woods is the seventh and last stop on the spoons player's own rollout (Neighborhood,
+  // round 1717; Candy Land, round 1718; Robot City, round 1719; Victorian, round 1720; Sunny Shore,
+  // round 1721; Frosty Peak, round 1722). **A woman now stands on the open forest floor east of the
+  // glade, snapping a pair of spoons against her open palm**, the same bright two-beats-a-second
+  // clack as all six earlier worlds. *"Learned it off my nan. Cheaper than a banjo and twice as
+  // loud."* *"Mind your paws, puss — these pinch harder than they look."* *"Three spoons in the
+  // drawer went missing teaching myself this. Worth every one."* Saying hello to her is the usual
+  // kind of friend too, this wood's own count rising by one.
+  //
+  // No new controller: `Spoons` (55-npcs.js) already does the whole rig; this is just a fresh
+  // `makeHuman`/`randomPerson()` wardrobe on it, the same shirt/pants pair as the other six stops
+  // (0x4a8acb/0xcb6a4a, 0x3a2a2a/0x4a3a3a) — checked against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this wood's own build, no exact match.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a ring sweep from radius
+  // 20 to 58 — the radius where `forestRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()`, every physics box in the knee-to-head band and every physics circle,
+  // refined on a half-metre grid, then an independent 8000-frame (133 s) tracked re-check of every
+  // NPC's and the squirrel's own position) found (49.2, 34.2): 9.92 m clear of the nearest box,
+  // circle or NPC at the settle snapshot, and nobody ever wandered closer than that across the whole
+  // tracked window — well clear of the swap box at (63.5, 35), 14.3 m off, and the shuffleboard
+  // court at (-58, 48), far across the glade. Ground there (`ground0`) sits at 1.10, so she stands
+  // on the same terrain-aware footing every other prop in this file uses rather than a bare y: 0.
+  //
+  // Built dead last of everything this wood adds, right after the swap box above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the spoons read clearly against this
+  // wood's own forest floor is unverified — the usual caveat every round like this carries. That
+  // closes out the spoons player's own seven-world rollout.
+  { const spx = 49.2, spz = 34.2, spry = atan2(0 - spx, 0 - spz);
+    const spoonsWard = makeWardrobe(r, { shirts: [0x4a8acb, 0xcb6a4a], pants: [0x3a2a2a, 0x4a3a3a] });
+    const spoonsPlayer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: spoonsWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(spoonsPlayer.group);
+    const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
+    game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
