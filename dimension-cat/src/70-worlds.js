@@ -14477,6 +14477,64 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Patroller(game, skater, { points: [[25, -25], [40, -25]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
       cries: ['Sugar-dusted and smooth — best skating in the whole land.', "Careful, puss — icing sugar's slicker than it looks.", "Post to post, never further. Mum's rule, not mine."] })); }
 
+  // Sunny Shore's crabs, Robot City's scrap-bugs and Whisper Woods' snails have all had a race of
+  // their own by now (rounds 1737, 1738, 1742) — the lone gumdrop beetle scuttling the north lawn
+  // here (round-ish, ambient at (1, 42), a `Hopper` with its own `game.namedFriend`) never got any
+  // company either. **Two more gumdrop beetles now sprint a short two-lane dash on the open
+  // sweet-grass south-west of the river, turning at a finish post and holding position until the
+  // next heat, while a gingerbread-cottage kid cheers from the side.** *"Go on, go on — fastest
+  // shells in the whole patch!"* *"Nobody's ever actually timed one. We just like cheering."*
+  // *"Mind your paws, puss — these two don't swerve for anybody."* Saying hello to the kid is the
+  // usual kind of friend; the two racers, like the scrap-bugs and crabs before them, don't count —
+  // same gap `Patroller`'s own `greetable()` call always hits on a rig with none of
+  // `.look`/`.robot`/`.cookie`, so it quietly no-ops rather than making a beetle a friend.
+  //
+  // No new rig or controller: both racers are a plain `makeGumdropBeetle()` (56-npcs-wild.js, the
+  // same family the ambient one at (1, 42) already uses, recoloured away from both that one's
+  // 0xff4fa0 and the roof beetle's 0x8ee6a8), driven by `Patroller` (55-npcs.js) with two points and
+  // `loop: false` — walk to one end, turn, pause, walk back, the identical shuttle the crab and
+  // scrap-bug races both already run. Only the kid, a plain `Charger`, becomes a friend here. The
+  // two posts (candy-cane red-and-white at the start, green-and-white at the finish) are new,
+  // undecorated, reskinned from the scrap-bug race's own steel-and-tape posts for this land's
+  // palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the
+  // open sweet-grass against `game.zones.blocked()` and every physics box, circle and NPC, refined
+  // to a 1 m grid, then a further 6000-frame tracked re-check of every NPC's own position) found the
+  // whole race rectangle clear throughout: the tightest hand-placed point held 5.90 m from the
+  // nearest box at the settle snapshot and nobody ever wandered closer than 6.91 m across the whole
+  // tracked window (a `Knitter` passing well wide) — radius 48.6 from the land's own origin,
+  // comfortably short of the 92 where `candyRegion()`'s own procedural fill takes over, clear of the
+  // `Charger` at (-37, -20.5), the `Knitter` at (-48, -32) and the `StoneSkipper`/`Wanderer` pair at
+  // (-34, -40)/(-31.8, -39.4). Ground there (`ground0`) reads a plain 0, this land's whole floor
+  // being one flat plane outside the chocolate river, so no terrain work was needed.
+  { const laneX0 = -41, laneX1 = -37, laneZa = -29.4, laneZb = -28.6, kidX = -39, kidZ = -32.5;
+    const kidRy = atan2(laneX0 + (laneX1 - laneX0) / 2 - kidX, (laneZa + laneZb) / 2 - kidZ);
+    const postM = mat(0xf2ead8, { roughness: 0.6 }), startM = mat(0xe8384f, { roughness: 0.6 }), finishM = mat(0x4caf7d, { roughness: 0.6 });
+    const makeCandyFlag = (flagM) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.03, 0.036, 0.52, 8), postM, { y: 0.26, parent: g });
+      const flag = group(0, 0.44, 0, g);
+      mesh(G.box(0.16, 0.1, 0.012), flagM, { x: 0.09, shadow: 'none', parent: flag });
+      mesh(G.box(0.08, 0.1, 0.014), mat(0xffffff, { roughness: 0.6 }), { x: 0.17, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.4) * 0.2; };
+      return g;
+    };
+    place(game, U, makeCandyFlag(startM), laneX0 - 0.6, (laneZa + laneZb) / 2, 0, 0); P.addBox(laneX0 - 0.6, 0.26, (laneZa + laneZb) / 2, 0.12, 0.52, 0.12, { cam: false });
+    place(game, U, makeCandyFlag(finishM), laneX1 + 0.6, (laneZa + laneZb) / 2, 0, 0); P.addBox(laneX1 + 0.6, 0.26, (laneZa + laneZb) / 2, 0.12, 0.52, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0xff7fb0, 0x7fd7ff] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ['Go on, go on — fastest shells in the whole patch!', "Nobody's ever actually timed one. We just like cheering.", "Mind your paws, puss — these two don't swerve for anybody."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: kidRy, t0: r() * 10, cries: raceLines, cryT0: r.range(9, 16) }));
+
+    const racerA = makeGumdropBeetle(0xc9a0ff); W.add(racerA.group);
+    const racerB = makeGumdropBeetle(0xffe066); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.4, pause: [0.4, 0.9], r: 0.15, height: 0.1 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.1, pause: [0.3, 1.1], r: 0.15, height: 0.1 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

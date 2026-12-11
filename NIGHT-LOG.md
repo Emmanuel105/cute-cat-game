@@ -48070,3 +48070,46 @@ clearly — two snails barely crawling against the forest floor, the posts' penn
 glance — is unverified, the usual caveat every round like this carries. This is the third race in the
 game, after the crab race and the scrap-bug race; Victorian's hare and Candy Land's wildlife remain
 without one of their own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1743 — Candy Land's gumdrop beetles get a race of their own
+
+Last round's own entry named Candy Land's wildlife as the one race still owed, alongside Victorian's
+hare — the land's lone gumdrop beetle has scuttled the north lawn, ambient and friendless, since long
+before the crab, scrap-bug and snail races all got their turn. **Two more gumdrop beetles now sprint a
+short two-lane dash on the open sweet-grass south-west of the river, turning at a finish post and
+holding position until the next heat, while a gingerbread-cottage kid cheers from the side.** *"Go on,
+go on — fastest shells in the whole patch!"* *"Nobody's ever actually timed one. We just like
+cheering."* *"Mind your paws, puss — these two don't swerve for anybody."* Saying hello to the kid is
+the usual kind of friend; the two racers themselves don't count, same gap every race's own pair has
+had since the crab race set the pattern.
+
+No new rig or controller: both racers are a plain `makeGumdropBeetle()` (56-npcs-wild.js, the same
+family the ambient one at (1, 42) already uses), recoloured lavender and lemon to stay clear of both
+that one's pink shell and the candy-roof beetle's mint one, driven by `Patroller` (55-npcs.js) exactly
+the way the crab and scrap-bug races use it — walk to one end, turn, pause, walk back. Only the kid, a
+plain `Charger`, becomes a friend; `Patroller`'s own `greetable()` call quietly no-ops on a beetle rig
+same as it does on a crab or a scrap-bug. The two posts (candy-cane red-and-white at the start, green-
+and-white at the finish) are new, reskinned from the scrap-bug race's own steel-and-tape posts for this
+land's palette.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the open
+sweet-grass against `game.zones.blocked()` and every physics box, circle and NPC, refined to a 1 m
+grid, then a further 6000-frame tracked re-check of every NPC's own position) found the open ground
+south-west of the chocolate river — between the Charger at (-37, -20.5), the Knitter at (-48, -32) and
+the StoneSkipper/Wanderer pair further south — the clearest spot going. The chosen rectangle (x=-41
+to -37, z=-29.4 to -28.6, posts at x=-41.6/-36.4) held 5.90 m clear of the nearest box at the settle
+snapshot and never closer than 6.91 m to any soul across the whole tracked window (a Knitter passing
+well wide) — radius 48.6 from the land's own origin, comfortably short of the radius-92 hand-off to
+`candyRegion()`'s own procedural fill. Ground there (`ground0`) reads a plain 0, this land's whole
+floor being one flat plane outside the river, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0 every time, all 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, Candy Land's own friend count the only number that moved
+(200 → 201). No visual check was possible in this environment (no browser, no Playwright), so whether
+lavender and lemon shells actually read as two distinct racers against this land's own sweet-grass is
+unverified, the usual caveat every round like this carries. This is the fourth race in the game, after
+the crab, scrap-bug and snail races; Victorian's hare is now the only ambient creature named in an
+earlier round's own write-up still without one of its own. This sandbox's local `main` branch ref was
+stale on arrival (fast-forwarded to `origin/main` before anything was built, with no uncommitted work
+on the stale ref to lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
