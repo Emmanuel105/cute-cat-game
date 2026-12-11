@@ -47877,3 +47877,38 @@ extra levelling.
 whether the race actually reads clearly at a glance — two crabs sprinting rather than ambling, the
 pennants readable against the sand — is unverified, the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1738 — Robot City's scrap-bugs get a race of their own
+
+Sunny Shore's crab colony got a race last round (1737) — the only race this game had ever run.
+Robot City's own scrap-bug, ambient wildlife hopping on its own tiny leash since round-ish, never got
+any company, let alone a contest. **Two more scrap-bugs now sprint a short two-lane dash on the quiet
+concrete north of downtown, turning at a finish post and holding until the next heat, while an
+off-shift maintenance kid leans against a crate and calls it.** *"Go on, go on — that's a new record,
+probably!"* *"Nobody's ever actually timed one. We just like saying it."* *"Mind your paws, puss —
+these two don't swerve for anybody."* Saying hello to the kid is the usual kind of friend, this city's
+own count rising from 209 to 210 — the two racers themselves don't count, same gap every other
+scrap-bug and crab in this file already has.
+
+No new rig or controller: both racers are a plain `makeScrapBug()` (56-npcs-wild.js, the same family
+the ambient one at (34, 11) already uses), driven by `Patroller` (55-npcs.js) exactly the way the crab
+race used it — walk to one end, turn, pause, walk back. The two posts (steel stake, caution-tape
+pennant at the start, plain green at the finish) are new, undecorated, reskinned from the beach race's
+driftwood posts for this city's own palette.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames, a grid sweep
+of the open concrete north of downtown against `game.zones.blocked()` and every physics box and
+circle, refined to a half-metre grid, then an independent 6000-frame tracked re-check of every NPC's
+own position) found the whole race rectangle clear throughout: the tightest hand-placed point, the
+finish post at (10.6, 70), held 4.15 m from the nearest box at the settle snapshot, and nobody ever
+wandered closer than 3.51 m across the whole tracked window (a `Wanderer` passing well wide) — radius
+70.5 from downtown, clear of the parts kiosk, the hen coop and every patrol beat this build places
+nearer the centre.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+whether the race actually reads clearly against this city's own scrap-metal floor is unverified, the
+usual caveat every round like this carries. This session also found the local `main` branch ref was
+stale (several rounds behind `origin/main`, which already held round 1737) — HEAD was correct and
+matched `origin/main`, so `main` was simply fast-forwarded to it before this round's commit; nothing
+was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

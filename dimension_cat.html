@@ -32046,6 +32046,62 @@ function buildRobotCity(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // Sunny Shore's crab colony got a race of its own back in round 1737 (two `makeCrab()` rigs on a
+  // `Patroller` shuttle, a kid cheering from the side) — the only race this game has ever run. Robot
+  // City's own scrap-bug (round-ish: ambient wildlife at (34, 11), a `Hopper` scuttle, no friend of its
+  // own) never got any company, let alone a contest. **Two more scrap-bugs now sprint a short two-lane
+  // dash on the quiet concrete north of downtown, turning at a finish post and holding position until
+  // the next heat, while an off-shift maintenance kid leans against a crate and calls it.** *"Go on,
+  // go on — that's a new record, probably!"* *"Nobody's ever actually timed one. We just like saying
+  // it."* *"Mind your paws, puss — these two don't swerve for anybody."*
+  //
+  // No new rig or controller: both racers are a plain `makeScrapBug()` (56-npcs-wild.js, the same
+  // family the ambient one at (34, 11) already uses), driven by `Patroller` (55-npcs.js) with two
+  // points and `loop: false` — it walks to one end, turns on arrival, pauses a beat, and heads straight
+  // back, same shuttle the crabs run. `Patroller`'s own constructor calls `greetable()` on each racer,
+  // but a scrap-bug's rig carries none of `.look`/`.robot`/`.cookie`, so it quietly no-ops rather than
+  // becoming a friend — same gap the ambient scrap-bug's own fix (`game.namedFriend` + a tracked
+  // `addInteractable`) only patched for that one creature, not this family in general. Only the kid, a
+  // plain `Charger`, becomes a friend here. The two posts (a steel stake with a caution-tape pennant at
+  // the start, plain green at the finish) are new, undecorated, reskinned from the beach race's own
+  // driftwood posts for this city's own palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames, a grid sweep of the open
+  // concrete north of downtown against `game.zones.blocked()` and every physics box and circle, refined
+  // to a half-metre grid, then an independent 6000-frame tracked re-check of every NPC's own position)
+  // found the whole 4 m-by-1.6 m race rectangle clear throughout: the tightest hand-placed point, the
+  // finish post at (10.6, 70), held 4.15 m from the nearest box at the settle snapshot, and nobody ever
+  // wandered closer than 3.51 m across the whole tracked window (a `Wanderer` passing well wide) —
+  // radius 70.5 from downtown, clear of the parts kiosk and wind-up robot kid at (-18, 45), the hen
+  // coop at (-32.5, 78) and every patrol beat and ring this build places nearer the centre. Ground there
+  // sits at 0 (this city's whole floor is one `flatPlane`), so no terrain work was needed.
+  { const laneX0 = 6.0, laneX1 = 10.0, laneZa = 69.6, laneZb = 70.4, kidX = 8, kidZ = 73;
+    const kidRy = atan2(8 - kidX, 70 - kidZ);
+    const postM = mat(0x8a8f96, { metalness: 0.6, roughness: 0.4 }), tapeM = mat(0xf2c14e, { roughness: 0.7 }), tapeM2 = mat(0x1a1a1a, { roughness: 0.7 }), finishTapeM = mat(0x2e9e6e, { roughness: 0.6, metalness: 0.2 });
+    const makeRaceFlag = (flagM, flagM2) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.03, 0.036, 0.52, 8), postM, { y: 0.26, parent: g });
+      const flag = group(0, 0.44, 0, g);
+      mesh(G.box(0.16, 0.1, 0.012), flagM, { x: 0.09, shadow: 'none', parent: flag });
+      if (flagM2) mesh(G.box(0.08, 0.1, 0.014), flagM2, { x: 0.17, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.4) * 0.2; };
+      return g;
+    };
+    place(game, U, makeRaceFlag(tapeM, tapeM2), laneX0 - 0.6, (laneZa + laneZb) / 2, 0, 0); P.addBox(laneX0 - 0.6, 0.26, (laneZa + laneZb) / 2, 0.12, 0.52, 0.12, { cam: false });
+    place(game, U, makeRaceFlag(finishTapeM, null), laneX1 + 0.6, (laneZa + laneZb) / 2, 0, 0); P.addBox(laneX1 + 0.6, 0.26, (laneZa + laneZb) / 2, 0.12, 0.52, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0xcbb04a, 0x4a9ecb] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ["Go on, go on — that's a new record, probably!", "Nobody's ever actually timed one. We just like saying it.", "Mind your paws, puss — these two don't swerve for anybody."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: kidRy, t0: r() * 10, cries: raceLines, cryT0: r.range(9, 16) }));
+
+    const racerA = makeScrapBug(0x6b7480); W.add(racerA.group);
+    const racerB = makeScrapBug(0x8a4a3a); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.4, pause: [0.4, 0.9], r: 0.15, height: 0.1 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.1, pause: [0.3, 1.1], r: 0.15, height: 0.1 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
