@@ -31917,6 +31917,68 @@ function buildRobotCity(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // the Neighborhood (round 1725) and Victorian (round 1729) both keep hens out back by now; nobody
+  // ever expected livestock on a factory floor, but a flock turned up anyway, roosting in a dented
+  // shipping crate out past the edge of downtown. **A small scrap-metal coop — a salvaged crate with
+  // a corrugated lid bolted on, a steel grate for a ramp — stands in a quiet corner of the yard, two
+  // hens pecking at the scattered washers and loose bolts around it** — one pale, one red-brown, the
+  // same pair every other world's coop keeps. *"Clucks once, eyes the scrap pile, then goes back to
+  // pecking."* *"Not a bird that's ever been impressed by a cat — or a forklift."* *"Lays in a
+  // foam-lined parts crate. Today's crate is empty."* Saying hello to either hen is the usual kind of
+  // friend too.
+  //
+  // Reuses `makeHen()` (56-npcs-wild.js) unchanged and the Neighborhood/Victorian coop's own geometry,
+  // just reskinned: brushed steel walls and a rust-tin roof instead of painted wood, a dark metal grate
+  // instead of a wooden ramp, and three rivet studs along the front wall for a scrap-built read. Both
+  // hens stand at a fixed spot and peck off the world clock alone (`rig.animate(0, false, dt, t)`
+  // inside a plain `U.push`, phases 0 and 3.3 so they don't peck in lockstep) rather than wandering or
+  // hopping — the same zero-`rnd()`-draw choice the other two coops settled on, though this city's own
+  // build already draws from the shared `rnd()` freely elsewhere (the wind-up robot kid above), so that
+  // particular risk doesn't actually apply here either; the clock-driven peck is simplest regardless.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames, a 2 m grid sweep from
+  // radius 10 to 88 — short of the radius (98) where `robotRegion()`'s own procedural fill takes over
+  // — against `game.zones.blocked()`, all 1236 physics boxes and 203 circles, refined on a half-metre
+  // grid around the best hit, then an independent 4200-frame (70 s) tracked re-check of every NPC's
+  // own position) found (-32.5, 78) clearest: 7.52 m clear of the nearest box, 7.61 m of the nearest
+  // circle at the settle snapshot, and nobody ever wandered closer than 7.91 m across the whole
+  // tracked window — radius 84.8 from the city's own origin, well clear of everything else this build
+  // places nearer the centre. Ground there is flat (`ground0` = 0, this city's whole floor being one
+  // `flatPlane`), so neither the coop nor its ramp needed any terrain work.
+  //
+  // Built dead last of everything this city adds, right after the spoons player above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason, though for once it isn't
+  // `makeHuman()`/`randomPerson()` doing the drawing — there is no person here at all, just the same
+  // care not to draw from the shared `rnd()` sequence the other two coops already settled on.
+  {
+    const hcx = -32.5, hcz = 78, hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0x6a7078, { metalness: 0.55, roughness: 0.4 }), roofM = mat(0x8a4a2a, { metalness: 0.2, roughness: 0.6 }), darkM = mat(0x1a1a1a, { roughness: 0.8 }), rampM = mat(0x4a5058, { metalness: 0.5, roughness: 0.45 }), rivetM = mat(0x3a3e44, { metalness: 0.7, roughness: 0.3 });
+    const coop = group(hcx, 0, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });   // a dark round doorway, low in the front wall
+    for (const dx of [-0.16, 0, 0.16]) noInk(mesh(G.sphere(0.018, 6, 6), rivetM, { x: dx, y: wallH - 0.08, z: cd / 2 + 0.01, shadow: 'none', parent: coop }));   // a row of rivet studs along the front wall
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    P.addBox(hcx, wallH / 2, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, eyes the scrap pile, then goes back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat — or a forklift."', '🥚 "Lays in a foam-lined parts crate. Today\'s crate is empty."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, 0, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const henAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, 0, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));   // a fixed phase offset so the two hens don't peck in lockstep
+    const henBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(henBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

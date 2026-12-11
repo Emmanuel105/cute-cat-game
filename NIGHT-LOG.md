@@ -47669,3 +47669,40 @@ like this carries; the geometry reasoning (half-cylinder opening wide at `z: 1.6
 disc centred at `z: 2.3`) says it should sit just clear of the ice, but static reading of the mesh
 math is as far as this round's own verification goes. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1732 — Robot City gets a hen coop too, with a scrap-metal twist
+
+The Neighborhood (round 1725) and Victorian (round 1729) both keep hens out back by now; no other
+world ever got one of its own, and a factory floor is about the last place anyone'd expect to find
+livestock. **A small scrap-metal coop — a salvaged crate with a corrugated lid bolted on, a steel
+grate for a ramp — now sits in a quiet corner of the yard, two hens pecking at the scattered washers
+and bolts around it.** *"Clucks once, eyes the scrap pile, then goes back to pecking."* *"Not a bird
+that's ever been impressed by a cat — or a forklift."* *"Lays in a foam-lined parts crate. Today's
+crate is empty."* Saying hello to either hen is the usual kind of friend too.
+
+Reuses `makeHen()` (`56-npcs-wild.js`) unchanged and the other two worlds' own coop geometry, just
+reskinned: brushed steel walls and a rust-tin roof instead of painted wood, a dark metal grate
+instead of a wooden ramp, and three small rivet studs along the front wall for a scrap-built read.
+Both hens peck off the world clock alone (`rig.animate(0, false, dt, t)` inside a plain `U.push`,
+phases 0 and 3.3 so they don't peck in lockstep) rather than wandering — the same zero-`rnd()`-draw
+choice the other two coops settled on, carried over here as the simplest option even though this
+city's own build already draws from the shared `rnd()` freely elsewhere (the wind-up robot kid), so
+the original risk doesn't actually apply.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames, a 2 m grid
+sweep from radius 10 to 88 — short of the radius (98) where `robotRegion()`'s own procedural fill
+takes over — against `game.zones.blocked()`, all 1236 physics boxes and 203 circles, refined on a
+half-metre grid, then an independent 4200-frame (70 s) tracked re-check of every NPC's own position)
+found (-32.5, 78): 7.52 m clear of the nearest box, 7.61 m of the nearest circle at the settle
+snapshot, and nobody ever wandered closer than 7.91 m across the whole tracked window — radius 84.8
+from the city's own origin, well clear of everything else this build places nearer the centre.
+Ground there is flat (`ground0` = 0, this city's floor being one `flatPlane`), so neither the coop
+nor its ramp needed any terrain work.
+
+`node dimension-cat/test/run.mjs` ran clean twice over: exit 0, every check `ok`, 0 console warnings,
+no `FAIL` anywhere, Robot City's own friend total up by two (207 → 209). No visual check was possible
+in this environment (no browser, no Playwright), so whether the scrap coop and its two hens actually
+read clearly against this city's own metal floor is unverified — the usual caveat every round like
+this carries. Candy Land is now the only world without its own hen coop; whether sugar-and-gingerbread
+terrain can plausibly host one is a question for whoever picks this up next. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
