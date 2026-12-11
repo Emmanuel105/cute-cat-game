@@ -602,6 +602,16 @@ function makeIgloo() {
   mesh(tunnel, ice, { y: 0, z: 1.6, rz: PI / 2, parent: g });
   mesh(G.cyl(0.55, 0.55, 0.1, 12), mat(0x1a2230), { y: 0.1, z: 2.3, rx: PI / 2, shadow: 'none', parent: g });
   g.userData.light = pointLight(0x9fe8ff, 4, 5, 0, 0.6, 1.4, g);
+  // a breath of steam curling out of the tunnel mouth — the same drifting-sprite trick makeCocoaMug()
+  // uses, driven by the world clock `t` alone (never `rnd()`, so building a second igloo never shifts
+  // any later draw), with each sprite's own fixed phase offset so the two don't rise in lockstep.
+  const wisps = [-0.12, 0.12].map((x0, i) => ({ s: glowSprite(0xdfeffc, 0.16, 0.4, g), x0, ph: i * 0.9 }));
+  for (const w of wisps) w.s.position.set(w.x0, 0.35, 2.4);
+  g.userData.update = (dt, t) => { for (const w of wisps) {
+    const k = (sin(t * 0.5 + w.ph) + 1) / 2;
+    w.s.position.set(w.x0 + sin(t * 0.8 + w.ph) * 0.02, 0.35 + k * 0.4, 2.4 + k * 0.1);
+    w.s.material.opacity = 0.4 * (1 - k);
+  } };
   return g;
 }
 function makeSnowman(r = rnd) {

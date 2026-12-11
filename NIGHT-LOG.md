@@ -47640,3 +47640,32 @@ this coast's own dune grass is unverified — the usual caveat every round like 
 Land and Robot City still owe nothing here: neither has grass or snow of its own for a hare to live
 in, so the set likely ends at five worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1731 — the igloos breathe
+
+Both of Frosty Peak's igloos (`makeIgloo()`, `62-props-nature.js`) have had a blue gem lamp glowing in
+their tunnel mouth and a "somehow warmer in there than out here" toast since this world was first
+built, but the tunnel mouth itself has stood dead air the whole time. **A thin wisp of steam now
+curls up out of each igloo's tunnel mouth**, drifting up and fading on a loop, the same trick
+`makeCocoaMug()` already uses for the cocoa's own steam — two small glow sprites rising and thinning
+in a sine loop, out of phase with each other so they don't puff in lockstep.
+
+No new mesh geometry, no physics box, no interactable, no NPC: this is two `glowSprite()` calls
+parented to the igloo's own group, positioned at the tunnel's own dark doorway disc (`y: 0.35, z:
+2.4`, just past the `y: 0.1, z: 2.3` collar mesh already there) and animated purely off the world
+clock `t` in a `userData.update` closure — zero `rnd()` draws, so adding this never shifts any later
+world's own draw order, the trap a couple of earlier rounds' logs warned about. `placeT()` already
+registers any prop's `userData.update` into the world's `U` list on its own (`place()` in
+`70-worlds.js`), so both igloos pick the wisps up automatically; nothing needed changing in
+`73-world-snow.js` itself. Since the igloo group now carries `userData.update`, `bakeDeep()`'s own
+"frozen" check skips merging its meshes into the static batch — the same trade every other animated
+prop here (`makeCampfire()`, `makeSnowman()`, `makeCocoaMug()`) already makes, not a new cost.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings — no
+friend count changes, since this adds nothing greetable. No visual check was possible in this
+environment (no browser, no Playwright), so whether the wisp actually clears the tunnel's own
+half-pipe roof without poking through it is unverified — the usual caveat every purely cosmetic round
+like this carries; the geometry reasoning (half-cylinder opening wide at `z: 1.6` to `2.35`, collar
+disc centred at `z: 2.3`) says it should sit just clear of the ice, but static reading of the mesh
+math is as far as this round's own verification goes. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
