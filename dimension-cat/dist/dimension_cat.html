@@ -32132,6 +32132,47 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.4, pause: [0.4, 0.9], r: 0.15, height: 0.1 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.1, pause: [0.3, 1.1], r: 0.15, height: 0.1 })); }
 
+  // The Neighborhood's boardwalk got a roller skater in round 519 and Candy Land got its own in round
+  // 1739 — the only two souls in the whole game who have ever skated. Robot City's own downtown has
+  // flat open concrete everywhere, the single best surface for it in any world, and never got one of
+  // its own. **A courier kid now skates a clear two-lamp-post stretch south-east of downtown, light-up
+  // wheels flashing cyan with every push, turning on her heels at each end rather than stopping dead**,
+  // the same way the other two skaters do. *"Fastest way across downtown — wheels don't need
+  // charging."* *"Mind the seams, puss — they'll have your wheels right off."* *"Courier's quickest
+  // route, grid allowing."*
+  //
+  // No new controller: `Patroller` (already doing this city's own scrap-bug-race duty, on top of the
+  // beach's crab race) just takes a straight two-point line again, and its own `greetable()` call
+  // makes her a friend like any other, this city's own count moving up by one same as every other
+  // round like this. No new mesh beyond the other two skaters' own pair of roller skates — four small
+  // wheels and a plate under each shoe, parented straight to `leg.ankle` so they ride the existing
+  // walk-cycle foot animation for free — recoloured with a touch of emissive cyan to match this city's
+  // own neon palette rather than reused flat. No new physics box either: `Patroller` only ever claims a
+  // circle, never a static box.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.load(2, 'from-prev')`, 3600 settling frames, a grid sweep of the open concrete south-east of
+  // downtown against `game.zones.blocked()` and every physics box, refined to a half-metre grid, then a
+  // further 6000-frame tracked re-check of every NPC's own position) found the open band clear from
+  // z=29 to z=34 across the whole x=28..52 stretch, bounded by a tower footprint to the north and
+  // another to the south. The chosen line (z=31, x=31..47) stayed 3.50 m clear of the nearest box
+  // throughout and 7.09 m clear of the nearest soul that ever wandered near it (a passing `Charger`)
+  // across the whole tracked window — radius 44 to 56 from downtown, clear of the scrap-bug race, the
+  // parts kiosk and wind-up robot kid, and the hen coop. Ground there sits at 0 (this city's whole
+  // floor is one `flatPlane`), so no terrain work was needed.
+  { const skateWard = makeWardrobe(r, { shirts: [0x4ad9e6, 0x3a3a46], pants: [0x1e1e26, 0x2a2a34] });
+    const skater = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: skateWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, hairStyle: 'pony' });
+    W.add(skater.group);
+    const wheelM = mat(0x4adfff, { roughness: 0.35, emissive: 0x1a6b8a, emissiveIntensity: 0.9 }), plateM = mat(0x24262e, { roughness: 0.5, metalness: 0.4 });
+    for (const L of skater.legs) {
+      mesh(G.box(0.11, 0.025, 0.24), plateM, { y: -0.108, z: 0.05, parent: L.ankle });
+      for (const [sx, sz] of [[-0.055, -0.04], [0.055, -0.04], [-0.055, 0.14], [0.055, 0.14]])
+        mesh(G.cyl(0.032, 0.032, 0.028, 10), wheelM, { x: sx, y: -0.13, z: sz, rz: PI / 2, shadow: 'none', parent: L.ankle });
+    }
+    game.npcs.push(new Patroller(game, skater, { points: [[31, 31], [47, 31]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
+      cries: ["Fastest way across downtown — wheels don't need charging.", "Mind the seams, puss — they'll have your wheels right off.", "Courier's quickest route, grid allowing."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

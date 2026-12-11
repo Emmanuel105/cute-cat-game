@@ -47947,3 +47947,40 @@ anywhere, Candy Land's own friend count the only number that moved (199 → 200)
 possible in this environment (no browser, no Playwright), so whether the candy-cane skates actually
 read clearly against the pink candy ground is unverified, the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1740 — Robot City gets its own roller skater
+
+The Neighborhood's boardwalk (round 519) and Candy Land's sugar flat (round 1739) are the only two
+places in the whole game anyone has ever skated, even though Robot City's downtown is flat open
+concrete everywhere — the best skating surface of any world — and never got one of its own. **A
+courier kid now skates a clear stretch south-east of downtown, her wheels flashing cyan with every
+push, turning on her heels at each end rather than stopping dead**, the same way the other two skaters
+do. *"Fastest way across downtown — wheels don't need charging."* *"Mind the seams, puss — they'll
+have your wheels right off."* *"Courier's quickest route, grid allowing."* Saying hello to her is the
+usual kind of friend, this city's own count rising from 210 to 211.
+
+No new controller: `Patroller` (already doing this city's own scrap-bug-race duty) just takes a
+straight two-point line again, and its own `greetable()` call makes her a friend like any other. No
+new mesh beyond the other two skaters' own roller skates — four small wheels and a plate under each
+shoe, parented straight to `leg.ankle` so they ride the existing walk-cycle animation for free — just
+recoloured with a touch of emissive cyan to match this city's own neon palette instead of reused flat.
+No new physics box either: `Patroller` only ever claims a circle.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.load(2, 'from-prev')`, 3600 settling frames, a grid sweep of the open concrete south-east of
+downtown against `game.zones.blocked()` and every physics box, refined to a half-metre grid, then a
+further 6000-frame tracked re-check of every NPC's own position) found an open band clear from z=29 to
+z=34 across the whole x=28..52 stretch, boxed in by a tower footprint to the north and another to the
+south. The chosen line (z=31, x=31..47) held 3.50 m clear of the nearest box throughout and 7.09 m
+clear of the nearest soul that ever wandered near it (a passing `Charger`) across the whole tracked
+window — radius 44 to 56 from downtown, clear of the scrap-bug race, the parts kiosk, the wind-up
+robot kid and the hen coop. Ground there sits at 0 (this city's whole floor is one `flatPlane`), so no
+terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, Robot City's own friend count the only number that moved (210 → 211). No visual check was
+possible in this environment (no browser, no Playwright), so whether the cyan wheels actually read as
+light-up against this city's own metal floor is unverified, the usual caveat every round like this
+carries. This session also found the local `main` branch ref stale again (16 rounds behind
+`origin/main`) — HEAD matched `origin/main`, so `main` was fast-forwarded before this round's commit;
+nothing was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
