@@ -25800,6 +25800,56 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Scooterer(game, kick3Kid, makeScooter(r.pick([0xff6fb5, 0x7fe0ff, 0xffd54a])), { a: [-26, -84], b: [-16, -84], speed: 2.2, t0: r() * 10,
       cries: ['Told you — three cupcake hills and back, no hands!', "Mind the gumdrops, puss — they'll have your wheels off same as hers.", "Fastest scoot in the whole sweet-lands, and nobody's timing it but you."] })); }
 
+  // Round 1751's own closing line left Candy Land as the only world without a `Raker` of its own,
+  // suggesting sugar dust or sprinkles next — every other land sheds something the wind piles up
+  // overnight (leaves, seaweed, scrap filings) and this one is no different: the sprinkle shakers over
+  // on the gumdrop-cottage roofs never quite empty into the jars below. **A groundskeeper now works a
+  // long-handled rake over a drift of spilled sprinkles and sugar dust on the open sweet-grass east of
+  // downtown, a few bright flecks skittering free of every stroke** — same motion as every other
+  // world's own raker. *"Sweeps itself right back under the gumdrop bushes by morning — sugar's worse
+  // than snow for that."* *"Mind your paws, puss — sprinkles stick worse than they look, you'll be
+  // picking them out of your fur all week."* *"Furthest I've swept up out here: a whole gumdrop, still
+  // good. Didn't touch it. Rules are rules."* Saying hello to him is the usual kind of friend too, this
+  // land's own count rising by one.
+  //
+  // No new rig or controller: the exact same `Raker` (55-npcs.js) the other five worlds already use,
+  // leaning on the `colors`/`cryIcon` options Robot City's own sweeper (round 1751) already proved out
+  // — swapped to sugar-dust white/pink/yellow (`0xfff6ee`/`0xffb3d9`/`0xffe066`) and 🍬 instead of 🔩 —
+  // plus the `t0`/`rakeT0`/`cryT0` escape hatch, fed from this land's own seeded `r()`, so his
+  // construction touches the shared global `rnd()` not at all.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle
+  // race, both scooter kids, the hen coop and every wandering soul had settled, then a 2 m grid sweep
+  // from radius -85 to 85 on each axis — short of the 92 where `candyRegion()`'s own procedural fill
+  // takes over, and clear of the chocolate river band at z≈-18 — against `game.zones.blocked()`, every
+  // physics box and circle, and 6000 further frames of every NPC's own tracked position, refined on a
+  // half-metre grid) found (48, -71) clearest: 10.66 m clear of the nearest box, circle or wandering
+  // soul at the settle snapshot, and never closer than 10.66 m across the whole tracked window either —
+  // radius 85.7 from the land's own origin, well clear of the gumdrop-beetle race, both scooter kids'
+  // own runs and the chocolate river. Ground there (`ground0`) reads a plain 0, this land's whole floor
+  // being one flat plane outside the river, so no terrain work was needed.
+  //
+  // Wardrobe (shirt 0xd9798a, pants 0x4a5a7a) checked against every single-colour `shirts:`/`pants:`
+  // literal already in this file: no exact match on either. Built dead last of everything this land
+  // adds, right after the second scooter kid above and right before `spawnBySquirrel()`'s own call, the
+  // same tail-end spot every round like this uses. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the recoloured pile reads as sugar dust and sprinkles rather
+  // than leaves is unverified — the usual caveat every round like this carries. Every world now has a
+  // raker of its own.
+  { const rkx = 48, rkz = -71;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0xfff6ee, 0xffb3d9, 0xffe066];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0xd9798a], pants: [0x4a5a7a] });
+    const raker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    const rakerLines = ["Sweeps itself right back under the gumdrop bushes by morning — sugar's worse than snow for that.", "Mind your paws, puss — sprinkles stick worse than they look, you'll be picking them out of your fur all week.", "Furthest I've swept up out here: a whole gumdrop, still good. Didn't touch it. Rules are rules."];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🍬', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

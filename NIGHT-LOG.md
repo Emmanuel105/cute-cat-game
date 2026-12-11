@@ -48431,3 +48431,42 @@ rake and sweeper read clearly against this city's own neon-lit concrete, is unve
 caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy. Candy Land is now the only world left without a raker of its own — sugar dust or sprinkles,
 whichever round picks it up next.
+
+
+## Round 1752 — Candy Land gets its own sprinkle sweeper, closing out the set
+
+Round 1751's own closing line left Candy Land as the only world without a `Raker` of its own, and
+guessed right about what it would be sweeping: sugar dust and sprinkles, not leaves. **A groundskeeper
+now works a long-handled rake over a drift of spilled sprinkles and sugar dust on the open sweet-grass
+east of downtown, a few bright flecks skittering free of every stroke** — the same motion every other
+world's own raker already uses. *"Sweeps itself right back under the gumdrop bushes by morning —
+sugar's worse than snow for that."* *"Mind your paws, puss — sprinkles stick worse than they look,
+you'll be picking them out of your fur all week."* *"Furthest I've swept up out here: a whole gumdrop,
+still good. Didn't touch it. Rules are rules."* Saying hello to him is the usual kind of friend too,
+this land's own count rising by one. Every one of the seven worlds now has a raker of its own.
+
+No new rig or controller: the exact same `Raker` (55-npcs.js) the other five worlds already use,
+leaning on the `colors`/`cryIcon` options Robot City's own sweeper (round 1751) already proved out —
+swapped to sugar-dust white/pink/yellow (`0xfff6ee`/`0xffb3d9`/`0xffe066`) and 🍬 instead of 🔩 — plus
+the `t0`/`rakeT0`/`cryT0` escape hatch, fed from this land's own seeded `r()`, so his construction
+touches the shared global `rnd()` not at all.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle race,
+both scooter kids, the hen coop and every wandering soul had settled, then a 2 m grid sweep from
+radius -85 to 85 on each axis — short of the 92 where `candyRegion()`'s own procedural fill takes over,
+and clear of the chocolate river band at z≈-18 — against `game.zones.blocked()`, every physics box and
+circle, plus 6000 further frames of every NPC's own tracked position sampled every quarter second,
+refined on a half-metre grid) found (48, -71) clearest: 10.66 m clear of the nearest box, circle or
+wandering soul at the settle snapshot, and never closer than 10.66 m across the whole tracked window
+either — radius 85.7 from the land's own origin, well clear of the gumdrop-beetle race, both scooter
+kids' own runs and the river. Ground there (`ground0`) reads a plain 0, this land's whole floor being
+one flat plane outside the river, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics
+box count unchanged at 357 (a circle collider, not a box). Wardrobe (shirt 0xd9798a, pants 0x4a5a7a)
+checked against every single-colour `shirts:`/`pants:` literal already in this file: no exact match on
+either. No visual check was possible in this environment (no browser, no Playwright), so whether the
+recoloured pile reads as sugar dust and sprinkles rather than leaves is unverified — the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
