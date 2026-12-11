@@ -47575,3 +47575,35 @@ for once run clean — no `FAIL` anywhere confirmed it. No visual check was poss
 (no browser, no Playwright), so whether the hare reads clearly against this town's own grass is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1729 — Victorian gets a hen coop too
+
+The Neighborhood's own hen coop (round 1725) was this game's first livestock, but no other world
+had ever kept any of its own — and a terrace street like Victorian's would certainly have kept hens
+out back. **A small wooden hen coop now stands on the open green past the edge of town, a ramp
+leading up to its round doorway, two hens pecking the grass around it** — one pale, one red-brown,
+the same pair the Neighborhood already has. *"Clucks once, head cocked, then goes straight back to
+pecking."* *"Not a bird that's ever been impressed by a cat."* *"Fresh eggs most mornings. Today's
+isn't one of them."* Saying hello to either hen makes it the usual kind of friend too.
+
+Reuses `makeHen()` (`dimension-cat/src/56-npcs-wild.js`) and copies the Neighborhood's own coop
+geometry wholesale (it was a one-off `{ }` block there, not a function, so there was nothing to call
+into from here). Both hens stand at a fixed spot and peck off the world clock alone (`rig.animate(0,
+false, dt, t)` inside a plain `U.push`, phases 0 and 3.3 so they don't peck in lockstep) rather than
+wandering, the same zero-`rnd()`-draw choice the Neighborhood settled on after `Hopper` broke a
+fixed-frame check there — Victorian's own build draws from the shared `rnd()` freely elsewhere (the
+doves, the pigeons), so that particular risk doesn't apply here, but the clock-driven peck was
+simplest either way and costs nothing.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a 0.5 m grid
+sweep of the open green south-west of town, radius capped at 87 to stay short of the 88 where
+`victorianRegion()`'s own procedural fill takes over, against `game.zones.blocked()`, every physics
+box and circle and every settled NPC's own position) found (40.5, -76.5): 10.66 m clear of the
+nearest box, circle or wandering soul, at radius 86.6 from the world's own origin — inside the
+hand-built town, clear of the leaf raker (47, -37.5), the hare (-19, -59) and everything else this
+build places. Ground there is flat (`ground0` = 0), so neither the coop nor its ramp needed any
+terrain work. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console
+warnings, Victorian's own friend total up by two (now 251 to meet). No visual check was possible in
+this environment (no browser, no Playwright), so whether the coop and the two hens actually read
+clearly against this town's own grass is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

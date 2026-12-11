@@ -28198,6 +28198,60 @@ function buildVictorian(game, entry) {
       game.befriend(vicHareId); SFX.chitter(); game.hearts(hareRig.group.position.x, 0.2, hareRig.group.position.z, 3);
       game.toast('🐇 *freezes stock-still a beat, then bolts a hop deeper into the grass*'); } }); }
 
+  // the Neighborhood's own hen coop (round 1725) was the first livestock this game ever kept, but no
+  // other world has ever had one of its own — and a terrace street like this one would absolutely
+  // have kept hens out back, same as any Victorian row of houses. **A small wooden hen coop now
+  // stands on the open green past the edge of town, a ramp leading up to its round doorway, two hens
+  // pecking the grass around it** — one pale, one red-brown, just like the Neighborhood's own pair.
+  // *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird that's ever been
+  // impressed by a cat."* *"Fresh eggs most mornings. Today's isn't one of them."* Saying hello to
+  // either hen makes it the usual kind of friend too.
+  //
+  // Reuses `makeHen()` (56-npcs-wild.js) and the exact same coop geometry the Neighborhood's build
+  // already lays out, copied rather than factored into a shared helper (the Neighborhood's own coop is
+  // a one-off `{ }` block, not a function, so there was nothing to call from here). Both hens stand at
+  // a fixed spot and peck off the world clock alone (`rig.animate(0, false, dt, t)` inside a plain
+  // `U.push`, phases 0 and 3.3 so they don't peck in lockstep) rather than wandering or hopping, the
+  // same zero-`rnd()`-draw choice the Neighborhood's own coop settled on after `Hopper` broke a
+  // fixed-frame check there — Victorian's own build has drawn from the shared `rnd()` freely elsewhere
+  // in this file (the doves, the pigeons above), so that particular risk doesn't apply here, but the
+  // clock-driven peck is simplest either way and costs nothing.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a 0.5 m
+  // grid sweep of the open green south-west of the town, radius capped at 87 to stay short of the 88
+  // where `victorianRegion()`'s own procedural fill takes over, against `game.zones.blocked()`, every
+  // physics box and circle and every settled NPC's own position) found (40.5, -76.5): 10.66 m clear of
+  // the nearest box, circle or wandering soul, at radius 86.6 from the world's own origin — inside the
+  // hand-built town, clear of the leaf raker (47, -37.5), the hare (-19, -59) and everything else this
+  // build places. Ground there is flat (`ground0` = 0), so neither the coop nor its ramp needed any
+  // terrain work.
+  {
+    const hcx = 40.5, hcz = -76.5, hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0xcf9a5a, { roughness: 0.85 }), roofM = mat(0x8a3a2a, { roughness: 0.75 }), darkM = mat(0x241a14, { roughness: 0.9 }), rampM = mat(0x9a7248, { roughness: 0.9 });
+    const coop = group(hcx, 0, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    P.addBox(hcx, wallH / 2, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, head cocked, then goes straight back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat."', '🥚 "Fresh eggs most mornings. Today\'s isn\'t one of them."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, 0, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const vicHenAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(vicHenAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, 0, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));
+    const vicHenBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(vicHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
