@@ -47842,3 +47842,38 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 the shell-trimmed roof actually reads clearly against this coast's own sand is unverified — the usual
 caveat every round like this carries. All seven worlds now have their own hen coop; this particular
 set is closed out. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1737 — Sunny Shore holds a crab race
+
+With every reskin series this file had open now closed out (hen coops across all seven worlds, table
+games in every one, hares, spoons players and the rest), this round went looking for something this
+coast's own six-strong crab colony had never done: race. **Two crabs now sprint flat-out along a
+short marked lane on the open dry sand north of the pier, turning smartly at a driftwood post at each
+end, while a kid cheers them on from the side.** *"Go, go, go! Come on, red shell!"* *"Every single
+race ends in a dead heat. Every time."* *"Mind your paws, puss — you're not racing today."* Saying
+hello to the kid is the usual kind of friend too, this coast's own count rising from 216 to 217 — the
+two racers themselves don't count, same as every other crab on this beach.
+
+No new rig or controller: both racers are a plain `makeCrab()` (56-npcs-wild.js, the same geometry the
+colony already uses), just driven by `Patroller` (55-npcs.js, normally a human patrol route) with two
+points and `loop: false` instead of `Wanderer`'s own random amble, so each one walks to an end, turns,
+pauses a beat and sprints straight back. `Patroller` calls `greetable()` on construction, but a crab's
+rig has none of `.look`/`.robot`/`.cookie`, so it quietly no-ops rather than becoming a friend, the
+same gap every other crab in this file already has. The two posts (a driftwood stake with a small
+cloth pennant, chequered at the start and plain red at the finish) are new, undecorated, and built
+directly in this file since nothing else on this coast needed one yet.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, a 2 m grid
+sweep of the dry sand north of the pier and short of the kite flyer's own post, against every physics
+box and circle, refined to a half-metre grid, then an independent 4000-frame tracked re-check of every
+NPC's own position) found the whole lane clear: the tightest spot, the start post at (19, -48.4), held
+3.63 m from the nearest box (the kite flyer's post) at the settle snapshot, and nobody ever wandered
+closer across the tracked window either. Ground across the 3 m lane rises gently from 0.53 m to
+0.61 m, smooth enough for `placeT`/`boxT` and `Patroller`'s own `ground0()` call to handle without any
+extra levelling.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+whether the race actually reads clearly at a glance — two crabs sprinting rather than ambling, the
+pennants readable against the sand — is unverified, the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

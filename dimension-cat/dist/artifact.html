@@ -45627,6 +45627,60 @@ function buildBeach(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(shoreHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // This coast's own six-strong crab colony has scuttled the sand since round 1, pure background the
+  // whole time — nobody ever raced them. A kid now runs an impromptu crab race on the open dry sand
+  // north of the pier: two racers shuttle flat-out along a short marked lane between a driftwood
+  // starting post and a matching finish post, turning smartly at each end, while she cheers from the
+  // side.
+  //
+  // No new rig or controller: both racers are a plain `makeCrab()` (56-npcs-wild.js, the same colony
+  // already uses), just driven by `Patroller` (55-npcs.js) with two points and `loop: false` instead of
+  // `Wanderer`'s own random amble — `Patroller` walks to one end, turns on arrival (`atEnd` flips
+  // `this.dir`), pauses a beat, and heads straight back. `Patroller` calls `greetable()` on
+  // construction the same way `Lamplighter` already does, but a crab's rig has none of
+  // `.look`/`.robot`/`.cookie`, so (same as every other crab in this file) it quietly no-ops rather
+  // than becoming a friend — only the cheering kid, a plain `Charger`, does that. The two posts are a
+  // new, undecorated pair of driftwood stakes with a small cloth pennant apiece (chequered black and
+  // white at the start, plain red at the finish), built directly here since nothing else on this coast
+  // needed one yet.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the dry
+  // sand north of the pier and short of the kite flyer's own post (radius 40-54, well short of the 58
+  // where `beachRegion()`'s own fill takes over) against every physics box and circle, refined to a
+  // half-metre grid, then an independent 4000-frame tracked re-check of every NPC's own position) found
+  // the lane clear throughout: the tightest spot, the start post at (19, -48.4), still held 3.63 m from
+  // the nearest box (the kite flyer's own post, off to the south-west) at the settle snapshot, and
+  // nobody ever wandered closer across the tracked window either. Ground across the whole 3 m lane
+  // rises gently from 0.53 m to 0.61 m, smooth enough that `placeT`/`boxT` alone (no extra levelling)
+  // sit both posts and both lanes properly, and `Patroller`'s own `game.physics.ground0()` call keeps
+  // each racer glued to it as it goes.
+  { const laneZ0 = -48, laneZ1 = -45, laneAx = 18.6, laneBx = 19.4, kidX = 20.6, kidZ = -46.5;
+    const kidRy = atan2(19 - kidX, (laneZ0 + laneZ1) / 2 - kidZ);
+    const postM = mat(0x8a7558, { roughness: 0.9 }), startFlagM = mat(0xe8e2d4, { roughness: 0.75 }), startFlagM2 = mat(0x1a1a1a, { roughness: 0.75 }), finishFlagM = mat(0xd62839, { roughness: 0.75 });
+    const makeRaceFlag = (flagM, flagM2) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.028, 0.034, 0.5, 6), postM, { y: 0.25, parent: g });
+      const flag = group(0, 0.42, 0, g);
+      mesh(G.box(0.16, 0.1, 0.012), flagM, { x: 0.09, shadow: 'none', parent: flag });
+      if (flagM2) mesh(G.box(0.08, 0.1, 0.014), flagM2, { x: 0.17, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.4) * 0.2; };
+      return g;
+    };
+    placeT(game, U, makeRaceFlag(startFlagM, startFlagM2), 19, laneZ0 - 0.4, 0); boxT(game, 19, laneZ0 - 0.4, 0.12, 0.5, 0.12, { cam: false });
+    placeT(game, U, makeRaceFlag(finishFlagM, null), 19, laneZ1 + 0.4, 0); boxT(game, 19, laneZ1 + 0.4, 0.12, 0.5, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0xffd54a, 0x7fd7ff] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ["Go, go, go! Come on, red shell!", "Every single race ends in a dead heat. Every time.", "Mind your paws, puss — you're not racing today."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: kidRy, t0: r() * 10, cries: raceLines, cryT0: r.range(9, 16) }));
+
+    const racerA = makeCrab(0xe8492b); W.add(racerA.group);
+    const racerB = makeCrab(0x2e9e6e); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.6, pause: [0.4, 0.9], r: 0.25, height: 0.5 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.3, pause: [0.3, 1.1], r: 0.25, height: 0.5 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
