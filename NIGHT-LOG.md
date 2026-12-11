@@ -48392,3 +48392,42 @@ No new controller: the exact same `Raker` the other three worlds use, leaning on
 A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a coarse grid sweep by radius 20-56 — short of the 58 where `beachRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every physics box, circle and settled NPC/squirrel position, refined on a half-metre grid, then an independent 4000-frame tracked re-check) found (-16.6, 45.5): 4.71 m clear of the nearest box, circle or wandering soul at the settle snapshot, and never closer than 5.23 m across the whole tracked window — well clear of the hen coop (-33.5, 25.5) and the crab race (around (19, -47)), on the dry dune (ground0 ≈ 0.27-0.29, under 3 cm of variation across a 0.3 m square there). Wardrobe (shirt 0x4a6a7a, pants 0x33404a) checked against every single-colour `shirts:` literal already in this file: no exact match.
 
 `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, physics box count unchanged at 357 (a circle collider, not a box), and Sunny Shore's own friend total confirmed up by exactly one (217 to 218, diffed against the unmodified tree via `git stash`). No visual check was possible in this environment (no browser, no Playwright), so whether a recoloured pile reads as seaweed rather than leaves, and whether raking motion looks at home over loose sand, is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Robot City and Candy Land still have no raker of their own, whichever round picks this up next has two worlds to choose from (scrap filings for the former, maybe sugar dust or sprinkles for the latter).
+
+## Round 1751 — Robot City gets its own scrap-filings sweeper
+
+Round 1750's own closing line left two worlds without a `Raker` of their own, suggesting scrap
+filings for Robot City — the lathes and grinders that keep this grid running shed metal shavings the
+same way a village street sheds leaves or a tideline sheds seaweed. **A sweeper now works a
+long-handled rake over a drift of scrap filings on the quiet concrete south-west of downtown, a few
+bright flecks skittering free of every stroke**, same motion as every other world's own rakers.
+*"Sweeps itself into every corner of this grid — rake it up today, it's back by tomorrow's shift
+change."* *"Mind your paws on that, puss — filings bite worse than they look."* *"Smelter's never once
+thanked me for it. Robots don't notice a clean floor."* Saying hello to him is the usual kind of
+friend too, this city's own count rising from 212 to 213.
+
+No new rig or controller: the exact same `Raker` (55-npcs.js) the other four worlds already use,
+leaning on the `colors`/`cryIcon` options the beachcomber (round 1750) already proved out — swapped to
+scrap steel/rust (`0x9aa3ad`/`0xc8cdd4`/`0x5a4a3a`, plus a touch of metalness on the pile) and 🔩
+instead of 🌿 — plus the `t0`/`rakeT0`/`cryT0` escape hatch, fed from this city's own seeded `r()`, so
+his construction touches the shared global `rnd()` not at all.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so the scrap-bug race, the
+skater, the second scooter kid, the hen coop and every wandering soul had settled, then a 2 m grid
+sweep from radius 15 to 82 — short of the 98 where `robotRegion()`'s own procedural fill takes over —
+against `game.zones.blocked()`, every physics box and circle and every settled NPC's own position,
+refined on a quarter-metre grid, then an independent 6000-frame tracked re-check) found (-26.5, -74)
+clearest: 7.35 m clear of the nearest box, circle or wandering soul at the settle snapshot, and never
+closer than 7.35 m across the whole tracked window — radius 78.6 from downtown, well clear of the
+scrap-bug race, the skater's stretch, the second scooter kid, the hen coop and the parts kiosk. Ground
+there is a plain 0 (this city's whole floor is one `flatPlane`), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both times, 277 checks `ok`, 0
+console warnings, no `FAIL` anywhere, physics box count unchanged at 357 (a circle collider, not a
+box), and Robot City's own friend total confirmed up by exactly one (212 to 213, diffed against the
+unmodified tree via `git stash`). No visual check was possible in this environment (no browser, no
+Playwright), so whether the recoloured pile reads as metal filings rather than leaves, and whether the
+rake and sweeper read clearly against this city's own neon-lit concrete, is unverified — the usual
+caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy. Candy Land is now the only world left without a raker of its own — sugar dust or sprinkles,
+whichever round picks it up next.

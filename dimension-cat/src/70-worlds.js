@@ -21318,6 +21318,56 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Scooterer(game, kick2Kid, makeScooter(r.pick([0xff6f3c, 0x3fae9a, 0x4ad9e6])), { a: [-43, 91], b: [-37, 91], speed: 2.3, t0: r() * 10,
       cries: ['Smoothest concrete in the whole grid — may as well use it.', 'No hands! ...well, one hand.', "Three good kicks and you're just coasting. Has to be a law of physics."] })); }
 
+  // `Raker` (55-npcs.js) has reached the Neighborhood, Victorian and Whisper Woods raking leaves and
+  // Sunny Shore raking seaweed (round 1750) — that round's own log left two worlds still without one,
+  // Robot City among them, suggesting scrap filings for whichever round picked it up next. This city's
+  // whole floor is bare concrete with no leaves or tideline to shed, but a grid that runs lathes and
+  // grinders sheds metal shavings instead. **A sweeper now works a long-handled rake over a drift of
+  // scrap filings on the quiet concrete south-west of downtown, a few bright flecks skittering free of
+  // every stroke**, same motion as every other world's own. *"Sweeps itself into every corner of this
+  // grid — rake it up today, it's back by tomorrow's shift change."* *"Mind your paws on that, puss —
+  // filings bite worse than they look."* *"Smelter's never once thanked me for it. Robots don't notice
+  // a clean floor."* Saying hello to him is the usual kind of friend too, this city's own count rising
+  // by one.
+  //
+  // No new controller or rig: the exact same `Raker` the other four worlds use, leaning on the
+  // `colors`/`cryIcon` options Sunny Shore's beachcomber (round 1750) already proved out — swapped from
+  // seaweed green/brown to scrap steel/rust (`0x9aa3ad`/`0xc8cdd4`/`0x5a4a3a`) and from 🌿 to 🔩 — plus
+  // the `t0`/`rakeT0`/`cryT0` escape hatch fed from this city's own seeded `r()`, so his construction
+  // touches the shared global `rnd()` not at all.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so the scrap-bug race, the
+  // skater, the second scooter kid, the hen coop and every wandering soul had settled, then a 2 m grid
+  // sweep from radius 15 to 82 — short of the 98 where `robotRegion()`'s own procedural fill takes over
+  // — against `game.zones.blocked()`, every physics box and circle and every settled NPC's own
+  // position, refined on a quarter-metre grid, then an independent 6000-frame tracked re-check) found
+  // (-26.5, -74) clearest: 7.35 m clear of the nearest box, circle or wandering soul at the settle
+  // snapshot, and never closer than 7.35 m across the whole tracked window either — radius 78.6 from
+  // downtown, well clear of the scrap-bug race, the skater's stretch, the second scooter kid, the hen
+  // coop and the parts kiosk, all of which sit nearer the centre or along other compass points. Ground
+  // there is a plain 0 (this city's whole floor is one `flatPlane`), so no terrain work was needed.
+  //
+  // Wardrobe (shirt 0x8a7a4a, pants 0x3a3a40) checked against every single-colour `shirts:`/`pants:`
+  // literal already in this file: no exact match on the shirt. Built dead last of everything this city
+  // adds, right after the second scooter kid above and right before `spawnBySquirrel()`'s own call, the
+  // same tail-end spot every round like this uses. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the recoloured pile reads as metal filings rather than leaves is
+  // unverified — the usual caveat every round like this carries. Candy Land is now the only world left
+  // without a raker of its own.
+  { const rkx = -26.5, rkz = -74;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0x9aa3ad, 0xc8cdd4, 0x5a4a3a];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9, metalness: 0.3 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0x8a7a4a], pants: [0x3a3a40] });
+    const raker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    const rakerLines = ["Sweeps itself into every corner of this grid — rake it up today, it's back by tomorrow's shift change.", 'Mind your paws on that, puss — filings bite worse than they look.', "Smelter's never once thanked me for it. Robots don't notice a clean floor."];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🔩', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
