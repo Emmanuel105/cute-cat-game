@@ -45387,6 +45387,41 @@ function buildBeach(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // `makeHare()` (56-npcs-wild.js) already keeps to the Neighborhood's vegetable patch, Frosty
+  // Peak's snowfield, Whisper Woods' clearing and Victorian's own green, wrapped in the shy-hop
+  // `Hopper` controller every time — this coast's own dune grass, out past the palms, never had one.
+  // **A hare now keeps to the quiet dune grass north-west of the huts**, bolting a short hop away
+  // whenever the cat gets close, same as its four cousins. No new rig and no new controller, and
+  // `Hopper` never calls `greetable()` on its own (the same gap every ambient `Hopper` creature has
+  // shipped with since round 1), so it gets the usual fix: `game.namedFriend('hare')` plus a tracked
+  // `game.addInteractable` keyed to the rig's own group.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, a 2 m
+  // grid sweep of the dune field (radius 15-56, short of `beachRegion()`'s own fill cutoff) against
+  // `game.zones.blocked()` and every physics box and circle, then a 3000-frame tracked pass over the
+  // best candidates to rule out a wandering sunbather or vendor passing close, refined to a half-metre
+  // grid, then an independent 8000-frame tracked re-check) found (-36, 44): 5.30 m clear of the
+  // nearest box or circle at the settle snapshot, and nobody — human, crab, turtle, seagull or the
+  // squirrel — ever wandered closer than 7.62 m across the whole tracked window. `Hopper`'s own leash
+  // (1.2 m) plus its biggest hop (0.5 m) plus its 0.15 m radius comes to 1.85 m at the very most,
+  // nowhere near that clearance. Ground there (0.64 m, the dune's own gentle rise) is smooth, so the
+  // hare settles on it the same way every other `Hopper` creature here already does, through
+  // `game.physics.ground0()` alone.
+  //
+  // `Hopper`'s constructor draws its own timer, phase and heading from the *shared* global `rnd()`,
+  // same as this coast's crabs, turtles, seagulls and sandpipers already do throughout this build —
+  // nothing new for a build that has drawn from `rnd()` freely from the start. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the hare reads clearly
+  // against this coast's own dune grass is unverified — the usual caveat every round like this
+  // carries. Two worlds still owe their own hare: Candy Land and Robot City, though neither has grass
+  // or snow of its own for one to live in.
+  { const hareRig = makeHare();
+    game.npcs.push(new Hopper(game, hareRig, { x: -36, z: 44, leash: 1.2, r: 0.15, dist: [0.2, 0.5], dur: 0.3, height: 0.2, idle: [1.5, 4], onHop: () => { if (rnd.chance(0.2)) SFX.chitter(); } }));
+    const shoreHareId = game.namedFriend('hare');
+    game.addInteractable({ obj: hareRig.group, radius: 2.1, label: () => 'Say hello to the hare', onUse: () => {
+      game.befriend(shoreHareId); SFX.chitter(); game.hearts(hareRig.group.position.x, 0.2, hareRig.group.position.z, 3);
+      game.toast('🐇 *freezes stock-still a beat, then bolts a hop deeper into the dune grass*'); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

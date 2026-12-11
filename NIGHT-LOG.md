@@ -47607,3 +47607,36 @@ warnings, Victorian's own friend total up by two (now 251 to meet). No visual ch
 this environment (no browser, no Playwright), so whether the coop and the two hens actually read
 clearly against this town's own grass is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1730 — Sunny Shore gets its own hare
+
+`makeHare()` (`56-npcs-wild.js`) was already living in the Neighborhood's vegetable patch, Frosty
+Peak's snowfield, Whisper Woods' clearing and Victorian's own green, wrapped in the shy-hop `Hopper`
+controller every time — this coast's own dune grass, out past the eighteen standing palms, never had
+one. **A hare now keeps to the quiet dune grass north-west of the huts, bolting a short hop away
+whenever the cat gets close.** No new rig and no new controller: the same `makeHare()` shape and
+`Hopper` the other four worlds already use. `Hopper` never calls `greetable()` on its own, so it gets
+the usual fix: `game.namedFriend('hare')` plus a tracked `game.addInteractable`. *"🐇 freezes
+stock-still a beat, then bolts a hop deeper into the dune grass."*
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, a 2 m grid
+sweep of the dune field, radius 15 to 56 to stay short of `beachRegion()`'s own fill cutoff, against
+`game.zones.blocked()` and every physics box and circle) turned up a cluttered patch — eighteen palms
+and their driftwood keep the dune field's own best clearance down to about 5 m, nowhere near as roomy
+as the other four worlds' hare spots. A second pass tracked the top candidates for 3000 frames (50 s)
+to rule out a wandering sunbather or vendor passing close, then refined the winner to a half-metre
+grid and ran an independent 8000-frame (133 s) tracked re-check. (-36, 44) came out best: 5.30 m clear
+of the nearest box or circle at the settle snapshot, and nobody — human, crab, turtle, seagull or the
+squirrel — ever wandered closer than 7.62 m across the whole tracked window, comfortably past
+`Hopper`'s own worst-case reach of 1.85 m (1.2 m leash + 0.5 m hop + 0.15 m radius). Ground there
+(0.64 m, the dune's own gentle rise) is smooth, so the hare settles on it through
+`game.physics.ground0()` alone, same as every other `Hopper` creature here. `Hopper`'s constructor
+draws its timer, phase and heading from the *shared* global `rnd()`, same as this coast's crabs,
+turtles, seagulls and sandpipers already do — nothing new for a build that has drawn from `rnd()`
+freely from the start. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0
+console warnings, Sunny Shore's own friend total up by one (now 214 to meet). No visual check was
+possible in this environment (no browser, no Playwright), so whether the hare reads clearly against
+this coast's own dune grass is unverified — the usual caveat every round like this carries. Candy
+Land and Robot City still owe nothing here: neither has grass or snow of its own for a hare to live
+in, so the set likely ends at five worlds. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
