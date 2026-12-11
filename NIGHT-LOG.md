@@ -47984,3 +47984,49 @@ light-up against this city's own metal floor is unverified, the usual caveat eve
 carries. This session also found the local `main` branch ref stale again (16 rounds behind
 `origin/main`) — HEAD matched `origin/main`, so `main` was fast-forwarded before this round's commit;
 nothing was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1741 — Victorian gets its own roller skater too
+
+Round 519 gave the Neighborhood's boardwalk a roller skater, round 1739 gave Candy Land one and round
+1740 gave Robot City one — three worlds skating, four still without. Victorian turns out to be the
+best-fitting of the four left over: Sunny Shore, Frosty Peak and Whisper Woods are all open terrain
+with no real flat built surface, while the quad roller skate was an actual Victorian invention
+(patented 1863), so a street urchin skating a stretch of green past the terrace houses is right in
+period. **A girl in battered old-fashioned roller skates now glides a clear run along the grass north
+of the west terrace, turning on her heels at each end rather than stopping dead**, the same way the
+other three skaters do. *"Four wheels and a prayer — Da built these himself."* *"Mind your tail, puss
+— these things don't stop on a whisker."* *"Fence post to fence post, same as always. Furthest I'm
+allowed."* Saying hello to her is the usual kind of friend too, this town's own count rising from 251
+to 252.
+
+No new controller: `Patroller` (already doing this town's own bobby-on-the-beat patrol) just takes a
+straight two-point line again, and its own `greetable()` call makes her a friend like any other. No
+new mesh beyond the other three skaters' own pair of roller skates — four small wheels and a dark
+plate under each shoe, parented straight to `leg.ankle` so they ride the existing walk-cycle foot
+animation for free — recoloured plain wood-and-iron instead of the other three's bright plastic hues,
+to read as an 1863 pair rather than a modern one. No new physics box either: `Patroller` only ever
+claims a circle.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the whole
+hand-built town against `game.zones.blocked()` and every physics box, refined to a 1 m grid for every
+15 m line either axis-aligned orientation could make, then a further 6000-frame tracked re-check of
+every one of this town's own NPCs) found the open grass just past the west terrace's own fence line
+(the houses end at x=-58, z=±11.5; the row's own fences reach to z=±15) the clearest anywhere in town.
+The chosen line (z=16, x=-84..-69) came back 6.70 m clear of the nearest box (that west terrace's own
+fence corner) at the settle snapshot and never closer than 7.00 m to any soul across the whole tracked
+window (the nearest fixed NPC, a `RopeCoiler` at (-70, 23)) — radius 70.8 to 85.5 from the town's own
+origin, comfortably short of the radius-88 hand-off to `victorianRegion()`'s own procedural fill.
+Ground there (`ground0`) reads a plain 0, this town's whole floor being one flat plane outside the
+canal and the market square fountain, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, Victorian's own friend count the only number that moved (251 → 252). No visual check
+was possible in this environment (no browser, no Playwright), so whether the plain wood-and-iron
+skates actually read clearly against this town's own green grass is unverified, the usual caveat every
+round like this carries. Sunny Shore, Frosty Peak and Whisper Woods remain the only three worlds
+without their own roller skater, and are likely to stay that way given none of the three has Victorian
+or Robot City's flat built surface. This session also found the local `main` branch ref stale again
+(17 rounds behind `origin/main`) — HEAD matched `origin/main`, so `main` was fast-forwarded before this
+round's commit; nothing was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

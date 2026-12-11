@@ -39587,6 +39587,52 @@ function buildVictorian(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(vicHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // round 519 gave the Neighborhood's boardwalk a roller skater, round 1739 gave Candy Land one and
+  // round 1740 gave Robot City one — three worlds skating, four still without. Victorian is actually
+  // the best-fitting of the four left (Sunny Shore, Frosty Peak and Whisper Woods are all open-air
+  // terrain worlds with no flat built surface to speak of): the quad roller skate was a real Victorian
+  // invention (patented 1863), so a street urchin skating a stretch of green past the terrace houses
+  // isn't out of period at all. **A girl in battered old-fashioned roller skates now glides a clear
+  // run along the grass north of the west terrace, turning on her heels at each end rather than
+  // stopping dead**, the same way the other three skaters do. *"Four wheels and a prayer — Da built
+  // these himself."* *"Mind your tail, puss — these things don't stop on a whisker."* *"Fence post to
+  // fence post, same as always. Furthest I'm allowed."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // No new controller: `Patroller` (already doing this town's own bobby-on-the-beat patrol) just
+  // takes a straight two-point line again, and its own `greetable()` call makes her a friend like any
+  // other. No new mesh beyond the other three skaters' own pair of roller skates — four small wheels
+  // and a dark plate under each shoe, parented straight to `leg.ankle` so they ride the existing
+  // walk-cycle foot animation for free — recoloured plain wood-and-iron instead of the other three's
+  // bright plastic hues, to match an 1863 pair rather than a modern one. No new physics box either:
+  // `Patroller` only ever claims a circle, never a static box.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the
+  // whole hand-built town against `game.zones.blocked()` and every physics box, refined to a 1 m grid
+  // for every 15 m line both axis-aligned orientations could make, then a further 6000-frame tracked
+  // re-check of every one of this town's own NPCs) found the stretch of open grass just past the west
+  // terrace's own fence line (the houses end at x=-58, z=±11.5; the row's own iron fences reach to
+  // z=±15) the clearest anywhere in town: the line z=16, x=-84..-69 came back 6.70 m clear of the
+  // nearest box (that west terrace's own fence corner) at the settle snapshot and never closer than
+  // 7.00 m to any soul across the whole tracked window (the nearest fixed NPC, a `RopeCoiler` at
+  // (-70, 23)) — radius 70.8 to 85.5 from the town's own origin, comfortably short of the radius-88
+  // hand-off to `victorianRegion()`'s own procedural fill. Ground there (`ground0`) reads a plain 0,
+  // this town's whole floor being one flat plane outside the canal and the market square fountain, so
+  // no terrain work was needed.
+  { const skateWard = makeWardrobe(r, { shirts: [0x7a5a3a, 0x4a6a4a], pants: [0x2a2a2a, 0x3a2e24] });
+    const skater = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: skateWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, hairStyle: 'pony' });
+    W.add(skater.group);
+    const wheelM = mat(0x8a7048, { roughness: 0.6 }), plateM = mat(0x3a3028, { roughness: 0.7 });
+    for (const L of skater.legs) {
+      mesh(G.box(0.11, 0.025, 0.24), plateM, { y: -0.108, z: 0.05, parent: L.ankle });
+      for (const [sx, sz] of [[-0.055, -0.04], [0.055, -0.04], [-0.055, 0.14], [0.055, 0.14]])
+        mesh(G.cyl(0.032, 0.032, 0.028, 10), wheelM, { x: sx, y: -0.13, z: sz, rz: PI / 2, shadow: 'none', parent: L.ankle });
+    }
+    game.npcs.push(new Patroller(game, skater, { points: [[-84, 16], [-69, 16]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
+      cries: ['Four wheels and a prayer — Da built these himself.', "Mind your tail, puss — these things don't stop on a whisker.", "Fence post to fence post, same as always. Furthest I'm allowed."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
