@@ -48295,3 +48295,48 @@ caveat every round like this carries. This sandbox's local `main` branch ref was
 arrival (HEAD detached, `main` 21 commits behind `origin/main`), fast-forwarded with `git reset --hard
 origin/main` before anything was touched, no uncommitted work on the stale ref to lose. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1748 — the Neighborhood's scooter kid gets her ride too, and nearly broke the chat
+
+`makeScooter()` builds the low deck-and-fork prop the boy south of the street kneels beside,
+tightening its wobbly back wheel — Robot City (round 1746) and Victorian (round 1747) have since each
+given their own kneeling kid a second, riding counterpart, but the Neighborhood's own and Candy Land's
+never got one. **A second kid now kick-scoots the open field a few metres north of the kneeling boy's
+own spot and back, one foot planted on the deck, the other kicking off the grass, both wheels spinning
+under her.** Saying hello to her is the usual kind of friend, the Neighborhood's own count rising from
+197 to 198.
+
+No new controller: the exact same `Scooterer` (55-npcs.js) Robot City's and Victorian's own kids
+already use, fed from this street's own seeded `r()` for both `t0` and the wardrobe rolls, so the
+kid's own construction draws nothing from the shared global `rnd()` and disturbs no later world's own
+build. Built dead last of everything this street adds, right after the ventriloquist (round 1745) and
+right before `makeDayNight()`.
+
+Unlike the other two, she carries no dialogue. A first pass gave her the same kind of `cries` Robot
+City's and Victorian's own riders have, and it broke `test/run.mjs`'s "two neighbours chat, facing
+each other, taking turns" check — not through anything geometric, but because `Scooterer.update()`
+draws from the *shared* global `rnd()` every time she reaches an end of her run (a fresh pause) and,
+with `cries` set, again every 9-16 s for the next line. The Neighborhood is the one world
+`test/run.mjs` settles for tens of simulated seconds before checking a timing-sensitive thing built
+earlier (`Talkers`' own turn-taking, driven by that same shared sequence) — Robot City and Victorian
+have no such check in the suite, so their own riders' dialogue never tripped it. Dropping `cries` cut
+her shared draws down to just the once-per-leg pause roll, which leaves the chat test passing; she
+rides quietly instead. Worth remembering for the next world that still needs one: giving a `Scooterer`
+(or anything else that draws from the shared `rnd()` on a recurring timer) dialogue in the Neighborhood
+specifically carries this risk, where it may not elsewhere.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the hens, the raker and the ventriloquist
+had all settled, sampling every NPC's own position every quarter second, then a 1 m grid sweep of the
+open field against `game.zones.blocked()` and every physics box and circle) found a ten-metre line at
+z=-48, x=-4 to 6, clear throughout: the worst point on it held 5.35 m from the nearest box or circle
+(the kneeling boy's own scooter, 6 m south), on this street's own flat ground (`ground0` = 0 there),
+well inside `P.setLimit(95)`'s own walkable edge and clear of every zone. `node dimension-cat/test/run.mjs`
+ran clean three times in a row once `cries` came out: exit 0 every time, every check `ok`, 0 console
+warnings, no `FAIL` anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the kick-push leg reads as pushing off the grass, rather than just swinging, is
+unverified — the usual caveat every round like this carries. This sandbox's local `main` branch ref
+was again stale on arrival (HEAD detached, pointing at the latest commit, but the `main` ref itself 24
+commits behind `origin/main`), fast-forwarded with `git branch -f main` to the commit HEAD already sat
+on before anything was touched, no uncommitted work on the stale ref to lose. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

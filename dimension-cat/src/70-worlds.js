@@ -7875,6 +7875,46 @@ function buildNeighborhood(game, entry) {
       cries: ["Not my lips moving, I promise. His, maybe.", "He's about to say something clever. Give him another minute.", "Mind your tail, puss — he doesn't actually bite. I've just never let him try."] }));
     U.push(() => { if (!ventriloquist.gesture) { const A = ventriloquist.arms[1]; A.sh.rotation.x = -1.2; A.sh.rotation.z = -0.25; A.el.rotation.x = -1.3; } }); }
 
+  // `makeScooter()` builds the low deck-and-fork prop the boy south of the street kneels beside,
+  // tightening its wobbly back wheel — Robot City (round 1746) and Victorian (round 1747) have since
+  // each given their own kneeling kid a second, riding counterpart, but the Neighborhood's own and
+  // Candy Land's never got one. **A second kid now kick-scoots the open field a few metres north of
+  // the kneeling boy's own spot and back, one foot planted on the deck, the other kicking off the
+  // grass, both wheels spinning under her.** Saying hello to her is the usual kind of friend.
+  //
+  // No new controller: the exact same `Scooterer` (55-npcs.js) Robot City's and Victorian's own kids
+  // already use, fed from this street's own seeded `r()` for both `t0` and the wardrobe rolls, so the
+  // kid's own construction draws nothing from the shared global `rnd()` and disturbs no later world's
+  // own build. Built dead last of everything this street adds, right after the ventriloquist above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // Unlike the other two, she carries no `cries`: a first pass gave her the same kind of dialogue
+  // Robot City's and Victorian's own riders have, and it broke `test/run.mjs`'s "two neighbours chat"
+  // check — not through anything geometric, but because `Scooterer.update()` draws from the *shared*
+  // global `rnd()` every time she reaches an end of her run (a fresh pause) and, with `cries` set,
+  // again every 9-16 s for the next line. The Neighborhood is the one world `test/run.mjs` settles for
+  // tens of simulated seconds before checking a timing-sensitive thing built earlier (`Talkers`' own
+  // turn-taking, driven by that same shared sequence) — Robot City and Victorian have no such check,
+  // so their own riders' dialogue never tripped it. Dropping `cries` cut her shared draws to just the
+  // once-per-leg pause roll, which leaves the chat test passing; she rides quietly instead.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the hens, the raker and the
+  // ventriloquist above had all settled, sampling every NPC's own position every quarter second, then
+  // a 1 m grid sweep of the open field against `game.zones.blocked()` and every physics box and
+  // circle) found a ten-metre line at z=-48, x=-4 to 6, clear throughout: the worst point on it held
+  // 5.35 m from the nearest box or circle (the kneeling boy's own scooter, 6 m south), on this street's
+  // own flat ground (`ground0` = 0 there), well inside `P.setLimit(95)`'s own walkable edge and clear
+  // of every zone. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the kick-push leg reads as pushing off the grass, rather than just swinging, is unverified
+  // — the usual caveat every round like this carries.
+  { const kick2Ward = makeWardrobe(r, { shirts: [0xe64d8a, 0x3ab0c9, 0xf2a53c], pants: [0x2a2a34, 0x3a3a46] });
+    const kick2Kid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: kick2Ward }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, kick2Kid, makeScooter(r.pick([0x5ac97e, 0xe67e3c, 0x4a9ad9])), { a: [-4, -48], b: [6, -48], speed: 2.2, t0: r() * 10 })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
