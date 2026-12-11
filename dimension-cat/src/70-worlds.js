@@ -28612,6 +28612,63 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Patroller(game, skater, { points: [[-84, 16], [-69, 16]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
       cries: ['Four wheels and a prayer — Da built these himself.', "Mind your tail, puss — these things don't stop on a whisker.", "Fence post to fence post, same as always. Furthest I'm allowed."] })); }
 
+  // Victorian's own lone hare has kept to the quiet grass south of the market square since round 1744
+  // (-19, -59), shy and solitary exactly like every other world's own ambient hare — the last ambient
+  // creature any earlier round's write-up has named as still owed a race of its own, now that Sunny
+  // Shore's crabs, Robot City's scrap-bugs, Whisper Woods' snails and Candy Land's beetles have all had
+  // theirs. Unlike every one of those four, a hare race can actually be about speed. **Two more hares
+  // now sprint flat-out down a short marked lane on the open green south-west of town, turning at a
+  // post and holding until the next heat, while a stable boy calls the line.** *"Tuppence on the grey
+  // one — he's never lost yet."* *"Mind your paws, puss — these two don't run, they vanish."* *"Only
+  // thing in this town faster is the costermonger's cart, and that's downhill."* Saying hello to him is
+  // the usual kind of friend; the two racers don't count, same gap the lone hare above and every other
+  // ambient critter in this build already has.
+  //
+  // No new rig or controller: both racers are the exact same `makeQuadruped()` shape `makeHare()`
+  // (56-npcs-wild.js) itself wraps — `makeHare()` takes no colour argument of its own, so this calls
+  // `makeQuadruped()` directly with its own fixed options, just two coats of its own — driven by
+  // `Patroller` (55-npcs.js) exactly the way the crab, scrap-bug, snail and beetle races all use it,
+  // just with `speed` turned up instead of down: a hare is the one animal in this game actually
+  // supposed to be fast. `Patroller` calls `greetable()` on construction, but a `makeQuadruped()` rig
+  // carries none of `.look`/`.robot`/`.cookie`, so it quietly no-ops, same gap every racing critter in
+  // this file already has. The two posts (navy pennant at the start, red at the finish, both swaying on
+  // the world clock `t` alone) are new, adapted from the other three races' own posts for this town's
+  // palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, then a further 6000-frame
+  // tracked re-check of every NPC's own position against a short list of candidate lanes south-west of
+  // town) found x=-14..-4, z=-73.4/-72.6 the clearest open ground nearby: 11.19 m from the nearest
+  // static box at the settle snapshot and never closer than 4.56 m to any wandering soul across the
+  // whole tracked window (a passing `Wanderer`, well wide of the lane itself) — south of the market
+  // square (centred (0,-34), radius 17), clear of the frisbee thrower and his own watcher ((-26,-76)
+  // and (-28.5,-76.25)) and the lone hare above ((-19,-59)), at radius 74 from the town's own origin,
+  // comfortably short of the radius-88 hand-off to `victorianRegion()`'s own procedural fill. Ground
+  // there (`ground0`) reads a plain 0, this town's whole floor being one flat plane outside the canal
+  // and the market square fountain, so no terrain work was needed.
+  { const laneX0 = -14, laneX1 = -4, laneZa = -73.4, laneZb = -72.6, laneZmid = (laneZa + laneZb) / 2, kidX = -9, kidZ = -70.8;
+    const postM = mat(0x4a3a2a, { roughness: 0.88 }), startFlagM = mat(0x2a3a5e, { roughness: 0.75 }), finishFlagM = mat(0xa0291f, { roughness: 0.75 });
+    const makeRaceFlag = (flagM) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.026, 0.032, 0.46, 6), postM, { y: 0.23, parent: g });
+      const flag = group(0, 0.4, 0, g);
+      mesh(G.box(0.15, 0.09, 0.012), flagM, { x: 0.08, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.2) * 0.2; };
+      return g;
+    };
+    place(game, U, makeRaceFlag(startFlagM), laneX0 - 0.7, laneZmid); P.addBox(laneX0 - 0.7, 0.23, laneZmid, 0.12, 0.46, 0.12, { cam: false });
+    place(game, U, makeRaceFlag(finishFlagM), laneX1 + 0.7, laneZmid); P.addBox(laneX1 + 0.7, 0.23, laneZmid, 0.12, 0.46, 0.12, { cam: false });
+
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: vicWard }),
+      hat: r.chance(0.5) ? 'cap' : null, hatColor: 0x3a3327, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ["Tuppence on the grey one — he's never lost yet.", "Mind your paws, puss — these two don't run, they vanish.", "Only thing in this town faster is the costermonger's cart, and that's downhill."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: atan2(0, laneZmid - kidZ), cries: raceLines, cryIcon: '🐇' }));
+
+    const racerA = makeQuadruped({ color: 0xb5784a, color2: 0x8a5a36, belly: 0xffffff, ears: 'big', tail: 'stub', bodyY: 0.2, length: 0.3, scale: 0.55, wag: 2 }); W.add(racerA.group);
+    const racerB = makeQuadruped({ color: 0x7a7a7a, color2: 0x5c5c5c, belly: 0xffffff, ears: 'big', tail: 'stub', bodyY: 0.2, length: 0.3, scale: 0.55, wag: 2 }); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.8, pause: [0.3, 0.9], r: 0.18, height: 0.3 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.5, pause: [0.3, 1.0], r: 0.18, height: 0.3 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

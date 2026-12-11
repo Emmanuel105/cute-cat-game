@@ -48113,3 +48113,47 @@ the crab, scrap-bug and snail races; Victorian's hare is now the only ambient cr
 earlier round's own write-up still without one of its own. This sandbox's local `main` branch ref was
 stale on arrival (fast-forwarded to `origin/main` before anything was built, with no uncommitted work
 on the stale ref to lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1744 — Victorian's hare gets a race too, and this one's actually about speed
+
+Last round's own entry named Victorian's lone hare — ambient on the quiet grass south of the market
+square since round 1 — as the only creature any earlier round had flagged for a race and never given
+one, after the crab, scrap-bug, snail and beetle races. All four of those were jokes about *slowness*;
+a hare is the one animal in this game that's actually supposed to be quick. **Two more hares now
+sprint flat-out down a short marked lane on the open green south-west of town, turning at a post and
+holding until the next heat, while a stable boy calls the line.** *"Tuppence on the grey one — he's
+never lost yet."* *"Mind your paws, puss — these two don't run, they vanish."* *"Only thing in this
+town faster is the costermonger's cart, and that's downhill."* Saying hello to him is the usual kind of
+friend, this town's own count rising from 252 to 253 — the two racers don't count, same gap the lone
+hare above and every other ambient critter in this build already has.
+
+No new rig or controller: `makeHare()` (56-npcs-wild.js) takes no colour of its own, so both racers
+call the `makeQuadruped()` shape it wraps directly, with two coats of their own (tawny brown, slate
+grey) instead, driven by `Patroller` (55-npcs.js) exactly the way the crab, scrap-bug, snail and beetle
+races all use it — just with `speed` turned up (2.5-2.8) instead of down, the first of these five races
+to actually run fast. `Patroller` calls `greetable()` on construction, but a `makeQuadruped()` rig
+carries none of `.look`/`.robot`/`.cookie`, so it quietly no-ops same as every other racing critter.
+Only the stable boy, a plain `Charger`, becomes a friend. The two posts (navy pennant at the start, red
+at the finish) are new, adapted from the other three races' own posts for this town's palette.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, then a further 6000-frame
+tracked re-check of every NPC's own position against a short list of candidate lanes south-west of
+town) found x=-14..-4, z=-73.4/-72.6 the clearest open ground nearby: 11.19 m from the nearest static
+box at the settle snapshot and never closer than 4.56 m to any wandering soul across the whole tracked
+window (a passing `Wanderer`, well wide of the lane itself) — south of the market square (centred
+(0,-34), radius 17), clear of the frisbee thrower and his own watcher and the lone hare above, at
+radius 74 from the town's own origin, comfortably short of the radius-88 hand-off to
+`victorianRegion()`'s own procedural fill. Ground there (`ground0`) reads a plain 0, this town's whole
+floor being one flat plane outside the canal and the market square fountain, so no terrain work was
+needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, Victorian's own friend count the only number that moved (252 → 253). No visual check was
+possible in this environment (no browser, no Playwright), so whether the hares actually read as
+sprinting rather than just walking fast is unverified, the usual caveat every round like this carries.
+This is the fifth race in the game, and the first where the animal involved is actually built for
+speed; every ambient creature any earlier round's write-up has named as still owed a race now has one.
+This sandbox's local `main` branch ref was stale on arrival too (fast-forwarded to `origin/main` with
+`git branch -f main HEAD` before anything was committed, with no uncommitted work on the stale ref to
+lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
