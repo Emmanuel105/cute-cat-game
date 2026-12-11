@@ -59097,6 +59097,64 @@ function buildForest(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(woodsHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // Sunny Shore's crab colony (round 1737) and Robot City's scrap-bugs (round 1738) have both had a
+  // race of their own; this wood's lone fern-patch snail (built long before either) never got any
+  // company, let alone a contest — and a snail race is the one race that can't possibly be about
+  // speed. **Two more snails now race flat-out (for a snail) down a short marked lane on open forest
+  // floor east of the fairy ring, turning at a post and holding until the next heat, while a boy
+  // commentates as if it's a photo finish.** *"And... they're moving! Definitely moving!"* *"Could be
+  // another twenty minutes before we know who's ahead."* *"Mind your paws, puss — give them the lane,
+  // they've earned it."* Saying hello to him is the usual kind of friend; the two racers don't count,
+  // same gap the fern-patch snail and every other ambient critter in this file already has.
+  //
+  // No new rig or controller: both racers are a plain `makeSnail()` (56-npcs-wild.js, the same rig the
+  // fern-patch snail already uses), driven by `Patroller` (55-npcs.js) exactly the way the crab and
+  // scrap-bug races use it — walk to one end, turn, pause, walk back — just with `speed` turned down
+  // instead of up. `Patroller` calls `greetable()` on construction, but `makeSnail()`'s rig carries
+  // none of `.look`/`.robot`/`.cookie`, so it quietly no-ops. The two posts (a bark-brown stake with a
+  // small leaf-green pennant at the start, a red one at the finish, both swaying on the world clock `t`
+  // alone) are new, undecorated, adapted from the beach race's own driftwood posts for this wood's
+  // palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the
+  // whole wood east of the fairy ring against every physics box, refined to collecting every NPC's own
+  // position every other frame over a further 4000-frame tracked window, then scored against that
+  // whole sampled cloud) found the courier's own 8x8 patrol loop (built above, centred (6, -31))
+  // filled the first spot this round tried; a clearing further east at (40-46, 9-12.4) came back the
+  // best open ground in the whole wood — every hand-placed point held at least 6.6 m from the nearest
+  // sampled NPC position across the tracked window and 7+ m from the nearest static box — radius 41-48
+  // from the hollow oak, comfortably short of the 58 where `forestRegion()`'s own procedural fill takes
+  // over. Ground across the whole clearing sits a flat 1.21-1.29 m, smooth enough for `placeT`/`boxT`
+  // and `Patroller`'s own `ground0()` call to handle without any extra levelling.
+  //
+  // Built dead last of everything this wood adds, right after the hen coop above: `makeHuman()` and
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and anything
+  // built earlier would have had its own timing-sensitive pick shifted by it.
+  { const laneAz = 11.6, laneBz = 12.4, laneX0 = 40, laneX1 = 46, kidX = 43, kidZ = 9;
+    const postM = mat(0x5a4328, { roughness: 0.88 }), startFlagM = mat(0x3a6a3a, { roughness: 0.75 }), finishFlagM = mat(0xb5342e, { roughness: 0.75 });
+    const makeRaceFlag = (flagM) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.026, 0.032, 0.46, 6), postM, { y: 0.23, parent: g });
+      const flag = group(0, 0.4, 0, g);
+      mesh(G.box(0.15, 0.09, 0.012), flagM, { x: 0.08, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.2) * 0.2; };
+      return g;
+    };
+    placeT(game, U, makeRaceFlag(startFlagM), laneX0 - 0.7, 12, 0); boxT(game, laneX0 - 0.7, 12, 0.12, 0.46, 0.12, { cam: false });
+    placeT(game, U, makeRaceFlag(finishFlagM), laneX1 + 0.7, 12, 0); boxT(game, laneX1 + 0.7, 12, 0.12, 0.46, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0x8a5a3a, 0x5a7a4a] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ["And... they're moving! Definitely moving!", 'Could be another twenty minutes before we know who\'s ahead.', "Mind your paws, puss — give them the lane, they've earned it."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: atan2(0, (laneAz + laneBz) / 2 - kidZ), cries: raceLines, cryIcon: '🐌' }));
+
+    const racerA = makeSnail(0xd9742e); W.add(racerA.group);
+    const racerB = makeSnail(0x5a8a6a); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneAz], [laneX1, laneAz]], speed: 0.16, pause: [0.5, 1.2], r: 0.12, height: 0.3 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneBz], [laneX1, laneBz]], speed: 0.14, pause: [0.4, 1.3], r: 0.12, height: 0.3 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -48030,3 +48030,43 @@ or Robot City's flat built surface. This session also found the local `main` bra
 (17 rounds behind `origin/main`) — HEAD matched `origin/main`, so `main` was fast-forwarded before this
 round's commit; nothing was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1742 — Whisper Woods holds a snail race
+
+Sunny Shore's crab colony (round 1737) and Robot City's scrap-bugs (round 1738) have both had a race
+of their own; this wood's lone fern-patch snail, ambient since long before either, never got any
+company, let alone a contest — and a snail race is the one race that can't possibly be about speed.
+**Two more snails now race flat-out (for a snail) down a short marked lane on open forest floor east
+of the fairy ring, turning at a post and holding until the next heat, while a boy commentates as if
+it's a photo finish.** *"And... they're moving! Definitely moving!"* *"Could be another twenty minutes
+before we know who's ahead."* *"Mind your paws, puss — give them the lane, they've earned it."* Saying
+hello to him is the usual kind of friend, this wood's own count rising from 236 to 237 — the two
+racers themselves don't count, same gap the fern-patch snail and every other ambient critter in this
+file already has.
+
+No new rig or controller: both racers are a plain `makeSnail()` (56-npcs-wild.js, the same rig the
+fern-patch snail already uses), driven by `Patroller` (55-npcs.js) exactly the way the crab and
+scrap-bug races use it — walk to one end, turn, pause, walk back — just with `speed` turned down
+instead of up. `Patroller` calls `greetable()` on construction, but `makeSnail()`'s rig carries none
+of `.look`/`.robot`/`.cookie`, so it quietly no-ops. The two posts (a bark-brown stake with a small
+leaf-green pennant at the start, a red one at the finish, swaying on the world clock `t` alone) are
+new, undecorated, adapted from the beach race's own driftwood posts for this wood's palette.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the whole
+wood against every physics box, then a further 4000-frame tracked window collecting every NPC's own
+position every other frame) found the courier's own 8x8 patrol loop (centred (6, -31)) filled the
+first spot this round tried; a clearing further east at (40-46, 9-12.4) came back the best open
+ground in the whole wood — every hand-placed point held at least 6.6 m from the nearest sampled NPC
+position across the tracked window and 7+ m from the nearest static box — radius 41-48 from the
+hollow oak, comfortably short of the 58 where `forestRegion()`'s own procedural fill takes over.
+Ground across the whole clearing sits a flat 1.21-1.29 m, smooth enough for `placeT`/`boxT` and
+`Patroller`'s own `ground0()` call to handle without any extra levelling.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, Whisper Woods' own friend count the only number that moved (236 → 237). No visual
+check was possible in this environment (no browser, no Playwright), so whether the race actually reads
+clearly — two snails barely crawling against the forest floor, the posts' pennants legible at a
+glance — is unverified, the usual caveat every round like this carries. This is the third race in the
+game, after the crab race and the scrap-bug race; Victorian's hare and Candy Land's wildlife remain
+without one of their own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
