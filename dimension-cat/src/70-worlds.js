@@ -14639,6 +14639,40 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.4, pause: [0.4, 0.9], r: 0.15, height: 0.1 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.1, pause: [0.3, 1.1], r: 0.15, height: 0.1 })); }
 
+  // `makeScooter()` builds the low deck-and-fork prop every "kid kneeling to tighten a wobbly bolt"
+  // vignette parks — the Neighborhood's (round 207), Robot City's (round 1746), Victorian's (round
+  // 1747) and this land's own (a few hundred lines up) — and the Neighborhood, Robot City and
+  // Victorian have each since given their own kneeling kid a second, riding counterpart (rounds 1746-
+  // 1748); Candy Land's own never got one. **A second kid now kick-scoots the open sweet-grass east of
+  // the kneeling girl's own patch and back, one foot planted on the deck, the other kicking off the
+  // ground, both wheels spinning under her.** *"Told you — three cupcake hills and back, no hands!"*
+  // *"Mind the gumdrops, puss — they'll have your wheels off same as hers."* *"Fastest scoot in the
+  // whole sweet-lands, and nobody's timing it but you."* Saying hello to her is the usual kind of
+  // friend.
+  //
+  // No new controller: the exact same `Scooterer` (55-npcs.js) the other three worlds' own riders
+  // already use, fed from this land's own seeded `r()` for both `t0` and the wardrobe rolls, so the
+  // kid's own construction draws nothing from the shared global `rnd()` beyond the one per-world
+  // startup draw every other world's own rider already makes, and disturbs no later world's own build.
+  // Built dead last in `buildCandyLand`, right after the gumdrop-beetle race and right before
+  // `spawnBySquirrel()`, the same tail-end spot the other three worlds' own riders sit in.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so every gingerbread man,
+  // dancer, racer and wandering soul had settled, then 6000 more frames sampling every NPC's own
+  // position every quarter second, then a 2 m grid sweep against `game.zones.blocked()`, every physics
+  // box and every sampled soul) found a ten-metre line at z=-84, x=-26 to -16 the clearest run nearby:
+  // 6.47 m clear of the nearest box throughout and at least 4 m from the nearest wandering soul,
+  // radius 85.5-87.9 from the land's own origin, short of the radius (92) where `candyRegion`'s own
+  // procedural fill takes over, and clear of the chocolate river (a flat band at z=-18, nowhere near
+  // z=-84). Ground there (`ground0`) reads a plain 0, this land's whole floor being one flat plane
+  // outside the river, so no terrain work was needed.
+  { const kick3Ward = makeWardrobe(r, { shirts: [0xff6fb5, 0x8a5acf, 0x7fe0ff], pants: [0xfff3b0, 0xb9fbc0] });
+    const kick3Kid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: kick3Ward }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, kick3Kid, makeScooter(r.pick([0xff6fb5, 0x7fe0ff, 0xffd54a])), { a: [-26, -84], b: [-16, -84], speed: 2.2, t0: r() * 10,
+      cries: ['Told you — three cupcake hills and back, no hands!', "Mind the gumdrops, puss — they'll have your wheels off same as hers.", "Fastest scoot in the whole sweet-lands, and nobody's timing it but you."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -48340,3 +48340,45 @@ was again stale on arrival (HEAD detached, pointing at the latest commit, but th
 commits behind `origin/main`), fast-forwarded with `git branch -f main` to the commit HEAD already sat
 on before anything was touched, no uncommitted work on the stale ref to lose. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1749 — Candy Land's scooter kid gets her ride too, closing out the set
+
+The Neighborhood (round 1748), Robot City (round 1746) and Victorian (round 1747)
+have each since given their own kneeling "tightening a wobbly scooter bolt" kid a second, riding
+counterpart; Candy Land's own kneeling girl, out past the candy-cane ring since round 207-ish, never
+got hers. Searching every `new Scooterer(` call in the whole build confirmed it: three worlds covered,
+one left. **A second kid now kick-scoots the open sweet-grass east of the kneeling girl's own patch and
+back, one foot planted on the deck, the other kicking off the ground, both wheels spinning under her.**
+*"Told you — three cupcake hills and back, no hands!"* *"Mind the gumdrops, puss — they'll have your
+wheels off same as hers."* *"Fastest scoot in the whole sweet-lands, and nobody's timing it but you."*
+Saying hello to her is the usual kind of friend.
+
+No new controller: the exact same `Scooterer` (55-npcs.js) the other three worlds' own riders already
+use, fed from this land's own seeded `r()` for both `t0` and the wardrobe rolls, so the kid's own
+construction draws nothing extra from the shared global `rnd()` beyond the one per-world startup draw
+every other world's own rider already makes. Built dead last in `buildCandyLand` (70-worlds.js), right
+after the gumdrop-beetle race and right before `spawnBySquirrel()`, the same tail-end spot the other
+three worlds' own riders sit in.
+
+Unlike the Neighborhood's own copy (round 1748), this one keeps its dialogue: Candy Land's own
+in-world checks (the three guards marching in step, the gingerbread men circling the lollipop) check
+deterministic motion, not a random turn-count drawn from the shared `rnd()` sequence the way the
+Neighborhood's `Talkers` turn-taking check does, so there's no equivalent flake to dodge here.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so every gingerbread man,
+dancer, racer and wandering soul had settled, then 6000 more frames sampling every NPC's own position
+every quarter second, then a 2 m grid sweep against every physics box and every sampled soul) found a
+ten-metre line at z=-84, x=-26 to -16 the clearest run nearby: 6.47 m clear of the nearest box
+throughout and at least 4 m from the nearest wandering soul, radius 85.5-87.9 from the land's own
+origin, short of the radius (92) where `candyRegion()`'s own procedural fill takes over, and clear of
+the chocolate river (a flat band at z=-18, nowhere near z=-84). Ground there (`ground0`) reads a plain
+0, this land's whole floor being one flat plane outside the river, so no terrain work was needed.
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both times, 277 checks `ok`, 0
+console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the kick-push leg reads as pushing off the sweet-grass, rather than just
+swinging, is unverified — the usual caveat every round like this carries. This sandbox's local `main`
+branch ref was stale on arrival (HEAD detached at the latest commit, `main` 2 commits behind
+`origin/main`), fast-forwarded with `git branch -f main` before anything was touched, no uncommitted
+work on the stale ref to lose. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
