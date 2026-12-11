@@ -2531,10 +2531,14 @@ function greet(game, rig) {
 
 // ---------------------------------------------------------------- sitter: parked on a bench, watching the world go by
 class Sitter {
-  /** `seat` is the bench's seat height; the rig is lowered so its hips land on it and its shins hang down in front. */
-  constructor(game, rig, { x, z, ry, seat = 0.48, side = 0, cries = null, cryIcon = '💬' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.side = side; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  /** `seat` is the bench's seat height; the rig is lowered so its hips land on it and its shins hang down in front.
+   * `t0`/`cryT0` seed the phase and the first cry countdown from a caller-supplied value instead of the shared
+   * global `rnd()` — the same escape hatch `Raker` already has, for a Sitter built into the first world
+   * `test/run.mjs` settles (the Neighborhood), where an extra global draw shifts every timing-sensitive check
+   * built after it in the same run. */
+  constructor(game, rig, { x, z, ry, seat = 0.48, side = 0, cries = null, cryIcon = '💬', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.side = side; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
     this.circle = game.physics.addCircle(this, x, z, 0.3);
     greetable(game, this);
@@ -18896,6 +18900,70 @@ function buildNeighborhood(game, entry) {
     const raker = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
       hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
     game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, cries: null })); }
+
+  // After 1,744 rounds of jugglers, magicians, mimes and organ grinders, a search of every `class`
+  // in 55-npcs.js and every "ventriloquist"/"dummy" string in this whole game and its own night log
+  // turned up nothing: no world has ever had a ventriloquist act. One now sits on a folding stool in
+  // a quiet back corner of the village, a dummy propped on one knee, its hinged jaw clacking open and
+  // shut on its own steady beat while the performer's own face never moves at all — which costs
+  // nothing new to fake, since no human rig in this game has ever animated a mouth either way.
+  //
+  // No new controller: `Sitter` (55-npcs.js), the exact seated-craftsman shape the watchmaker, the
+  // cobbler and the coachman already use, calls `greetable()` itself, so the performer becomes a
+  // friend the usual way. The one-off arm override (hand[1] bent back to prop the dummy up) is the
+  // same `!rig.gesture`-guarded one-time pose those three characters already lean on. The dummy itself
+  // is new geometry — a painted-wood head, a stub body in a dark little suit, a red bow tie, and a
+  // separate lower jaw hinged at the chin — animated purely off the world clock `t` in a plain
+  // `U.push`, never this street's own seeded `r()`, so nothing built after it shifts.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the hens and the raker above had
+  // all settled, then a 3 m grid sweep from radius 20 to 83 — inside `P.setLimit(95)`'s own walkable
+  // edge — against `game.zones.blocked()` and every physics box, circle and settled NPC, refined to a
+  // half-metre grid, then an independent 6000-frame tracked re-check) found (-41, -75.5): 10.14 m
+  // clear of the nearest box or circle at the settle snapshot, never closer than 10.49 m to any
+  // wandering soul across the whole tracked window — clear of every `game.zones` rectangle, at radius
+  // 85.9 from the village's own origin. Ground there is flat (`ground0` = 0), so the stool needed no
+  // terrain work.
+  //
+  // Built dead last of everything this street adds, right after the raker above and right before
+  // `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's
+  // own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the dummy actually reads as sitting on the knee rather than
+  // floating beside it is unverified — the usual caveat every round like this carries.
+  { const vx = -41, vz = -75.5, vry = atan2(-vx, -vz);
+    const vfx = sin(vry), vfz = cos(vry), vrx = cos(vry), vrz = -sin(vry);   // forward / right basis for the knee offset
+    const ventStool = group(vx, 0, vz, W);
+    mesh(G.cyl(0.16, 0.16, 0.03, 14), mat(0x5a3a1f, { roughness: 0.85 }), { y: 0.405, shadow: 'both', parent: ventStool });
+    mesh(G.cyl(0.09, 0.065, 0.39, 10), mat(0x3a2a1a, { roughness: 0.8 }), { y: 0.195, shadow: 'both', parent: ventStool });
+    P.addBox(vx, 0.21, vz, 0.28, 0.42, 0.28, { cam: false });
+
+    const ventWard = makeWardrobe(r, { shirts: [0x2a2a34], pants: [0x1e1e24], shoes: [0x1a1410] });
+    const ventriloquist = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: ventWard }),
+      jacket: true, hat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) }); W.add(ventriloquist.group);
+
+    const ddx = vx + vrx * 0.22 + vfx * 0.1, ddz = vz + vrz * 0.22 + vfz * 0.1;
+    const dummy = group(ddx, 0.56, ddz, W); dummy.rotation.y = vry;
+    const woodM = mat(0xe8c49a, { roughness: 0.6 }), suitM = mat(0x24242e, { roughness: 0.7 }), tieM = mat(0x9a1a1a, { roughness: 0.6 }), eyeM = mat(0x1a1410, { roughness: 0.5 }), hatM = mat(0x16161a, { roughness: 0.55 });
+    mesh(G.box(0.15, 0.26, 0.11), suitM, { y: 0.13, shadow: 'both', parent: dummy });                                     // stub body, sitting upright on the knee
+    mesh(G.box(0.05, 0.05, 0.02), tieM, { y: 0.24, z: 0.06, shadow: 'none', parent: dummy });                             // bow tie
+    const dHead = group(0, 0.33, 0, dummy);
+    mesh(G.sphere(0.085, 12, 10), woodM, { shadow: 'both', parent: dHead });
+    mesh(G.sphere(0.012, 6, 6), eyeM, { x: -0.03, y: 0.015, z: 0.075, shadow: 'none', parent: dHead });
+    mesh(G.sphere(0.012, 6, 6), eyeM, { x: 0.03, y: 0.015, z: 0.075, shadow: 'none', parent: dHead });
+    mesh(G.cyl(0.075, 0.09, 0.03, 14), hatM, { y: 0.075, shadow: 'none', parent: dHead });                                // bowler brim
+    mesh(G.cyl(0.055, 0.06, 0.07, 14), hatM, { y: 0.115, shadow: 'none', parent: dHead });                                // bowler crown
+    const dJaw = group(0, -0.015, 0.06, dHead);
+    mesh(G.box(0.07, 0.025, 0.05), woodM, { y: -0.012, z: 0.015, shadow: 'none', parent: dJaw });
+    for (const [sx, sz] of [[-0.05, 0], [0.05, 0]]) {
+      const arm = group(sx, 0.2, sz, dummy); arm.rotation.x = -0.3;
+      mesh(G.cyl(0.018, 0.016, 0.16, 8), suitM, { y: -0.08, shadow: 'both', parent: arm }); }
+    U.push((dt, t) => { dJaw.rotation.x = max(0, sin(t * 3.0)) * 0.5; });
+
+    game.npcs.push(new Sitter(game, ventriloquist, { x: vx, z: vz, ry: vry, seat: 0.42, t0: r() * 10, cryT0: r.range(4, 9),
+      cries: ["Not my lips moving, I promise. His, maybe.", "He's about to say something clever. Give him another minute.", "Mind your tail, puss — he doesn't actually bite. I've just never let him try."] }));
+    U.push(() => { if (!ventriloquist.gesture) { const A = ventriloquist.arms[1]; A.sh.rotation.x = -1.2; A.sh.rotation.z = -0.25; A.el.rotation.x = -1.3; } }); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

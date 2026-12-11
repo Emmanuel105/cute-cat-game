@@ -48157,3 +48157,63 @@ speed; every ambient creature any earlier round's write-up has named as still ow
 This sandbox's local `main` branch ref was stale on arrival too (fast-forwarded to `origin/main` with
 `git branch -f main HEAD` before anything was committed, with no uncommitted work on the stale ref to
 lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1745 — the Neighborhood gets its first ventriloquist
+
+Round 1744's own entry closed out the wildlife-race run by name: every slow or fast ambient creature
+any earlier round had flagged now has one. Rather than stretch that vein further, a fresh search
+across every `class` in `55-npcs.js` and every "ventriloquist"/"dummy" string in this whole game and
+its own 1,744-round log turned up nothing: no world has ever had one. **A performer now sits on a
+folding stool in a quiet back corner of the village, a dummy propped on one knee, its hinged jaw
+clacking open and shut on its own steady beat** — the one mouth actually moving in the whole scene,
+since no human rig in this game has ever animated lips either way, which makes the classic trick free
+to fake. *"Not my lips moving, I promise. His, maybe."* *"He's about to say something clever. Give
+him another minute."* *"Mind your tail, puss — he doesn't actually bite. I've just never let him
+try."* Saying hello to him is the usual kind of friend, this street's own count rising from 196 to
+197.
+
+No new controller: `Sitter` (55-npcs.js) — the same seated-craftsman shape the watchmaker, the
+cobbler and the coachman already use — calls `greetable()` itself, so the performer is a friend the
+usual way, and the one-off arm override (hand[1] bent back to prop the dummy up, guarded by
+`!rig.gesture`) is the same one-time pose those three characters already lean on. The dummy itself is
+new: a painted-wood head, a bowler hat, a stub body in a dark little suit with a red bow tie, and a
+separate lower jaw hinged at the chin, animated purely off the world clock `t` in a plain `U.push` —
+never this street's own seeded `r()`, let alone the shared global `rnd()`.
+
+That last part took two tries. `Sitter`'s own constructor draws `rnd() * 10` for its idle phase
+unconditionally, and another `rnd.range(4, 9)` for the first cry countdown whenever `cries` is
+truthy — both off the *shared* global `rnd`, not this street's own seeded `r()`. The Neighborhood is
+the first world `test/run.mjs` builds, so any extra draw here shifts the exact sequence every later
+check in the same run consumes, the same trap the leaf raker's own round (1726) hit over the
+westbound cyclist's pedalling check: a 2-second window that should have shown the hip swinging by more
+than 0.05 radians came back at 0.049, just under the line, purely because the extra draws nudged which
+phase of the pedal stroke the window landed on. Giving `Raker` a `t0`/`cryT0` escape hatch (round
+1727) fixed that round's own version of this; `Sitter` had never needed one before because nothing
+had added a seventh instance to this particular street. It has one now: `Sitter` takes the same
+`t0`/`cryT0` pair, seeding from a caller-supplied value instead of `rnd()` when given one, with every
+one of its fifty-odd other callers across the whole game unaffected since none of them pass it. The
+ventriloquist feeds both from this street's own shared `r()` sequence — the same one
+`makeHuman()`/`randomPerson()` already draw from — so his construction touches the shared `rnd()` not
+at all, and the cyclist check passed clean once that landed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the hens and the raker had all settled,
+then a 3 m grid sweep from radius 20 to 83 — inside `P.setLimit(95)`'s own walkable edge — against
+`game.zones.blocked()` and every physics box, circle and settled NPC, refined to a half-metre grid,
+then an independent 6000-frame tracked re-check) found (-41, -75.5): 10.14 m clear of the nearest box
+or circle at the settle snapshot, never closer than 10.49 m to any wandering soul across the whole
+tracked window — clear of every `game.zones` rectangle, at radius 85.9 from the village's own origin.
+Ground there is flat (`ground0` = 0), so the stool needed no terrain work.
+
+Built dead last of everything this street adds, right after the leaf raker and right before
+`makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own
+shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean three times in a
+row: exit 0 every time, all 277 checks `ok` (one description updated — six sitters became seven), 0
+console warnings, no `FAIL` anywhere, the Neighborhood's own friend count the only number that moved
+(196 → 197). No visual check was possible in this environment (no browser, no Playwright), so whether
+the dummy actually reads as sitting on the knee, rather than floating beside it, or whether its jaw
+clack is even visible at this scale, is unverified — the usual caveat every round like this carries.
+This sandbox's local `main` branch ref was stale on arrival again (21 commits behind `origin/main`,
+fast-forwarded with `git branch -f main HEAD` before anything was committed, no uncommitted work on
+the stale ref to lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
