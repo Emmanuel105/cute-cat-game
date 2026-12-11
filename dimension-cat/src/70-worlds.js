@@ -14380,6 +14380,73 @@ function buildCandyLand(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // The Neighborhood, Victorian and Robot City all keep hens by now (rounds 1725, 1729, 1732) — Candy
+  // Land was the one world those earlier logs flagged as left out, on the grounds that nobody had
+  // checked whether sugar-and-gingerbread terrain could plausibly host a coop. It can: **a small
+  // gingerbread-and-icing hen coop now stands on the open grass east of the lollipop groves, a
+  // candy-cane-striped ramp leading up to its round doorway, a row of gumdrops iced along the front
+  // wall, two hens pecking the ground around it** — one pale, one red-brown, same pair as the other
+  // three coops. *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird
+  // that's ever been impressed by a cat."* *"Lays eggs dusted in icing sugar. Today's isn't one of
+  // them."* Saying hello to either hen is the usual kind of friend too.
+  //
+  // Reuses `makeHen()` (56-npcs-wild.js) unchanged and the other three coops' own geometry, just
+  // reskinned for this land: gingerbread-dough walls and a white-icing roof (the same two colours the
+  // gingerbread cottage's own baking tray already uses), a candy-cane-striped ramp (`TEX.candyCane()`,
+  // the same stripe map every other sweet in this land already wears) in place of the plain wooden
+  // one, and three small gumdrop studs along the front wall in place of Robot City's rivets. Both
+  // hens stand at a fixed spot and peck off the world clock alone (`rig.animate(0, false, dt, t)`
+  // inside a plain `U.push`, phases 0 and 3.3 so they don't peck in lockstep) rather than wandering —
+  // the same zero-`rnd()`-draw choice the other three coops settled on, carried over here even though
+  // this land's own build draws from the shared `r()` sequence freely elsewhere, for the same reason
+  // the Robot City log already gave: simplest regardless, and the original risk doesn't actually apply.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a 3 m grid from radius
+  // 20 to 88 — short of the radius (92) where `candyRegion()`'s own procedural fill takes over —
+  // against `game.zones.blocked()`, every physics box, every physics circle and every settled NPC's
+  // and squirrel's own position, refined on a half-metre grid around the best hits, then an
+  // independent 4200-frame (70 s) tracked re-check of every wanderer's and squirrel's own position)
+  // found (48, 37.5) clearest among the low-radius candidates: 9.01 m clear of the nearest box, circle
+  // or settled soul at the snapshot, radius 60.9 from the land's own origin — well short of the 92 m
+  // hand-off and clear of the hoop at (-37, 36)/(-33, 32) and the fountain at (58, 68) — and nobody
+  // ever wandered closer than 5.14 m across the whole tracked window, comfortably past this coop's own
+  // footprint and the hens' own 2 m greet radius. Ground there (`ground0`) reads a plain 0, Candy
+  // Land's own floor being flat here same as everywhere else in the hand-built core, so neither the
+  // coop nor its ramp needed any terrain work.
+  //
+  // Built dead last of everything this land adds, right after the spoons player above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason, though for once it isn't
+  // `makeHuman()`/`randomPerson()` doing the drawing — there is no person here at all, just the same
+  // care not to draw from the shared `r()` sequence the spoons player's own comment already explains.
+  {
+    const hcx = 48, hcz = 37.5, hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0xc27b3a, { roughness: 0.85 }), roofM = mat(0xfffdf7, { roughness: 0.35 }), darkM = mat(0x241a14, { roughness: 0.9 }), rampM = mat(0xffffff, { roughness: 0.4, map: TEX.candyCane() }), gumM = [mat(0xff6fb5, { roughness: 0.4 }), mat(0x7fd7ff, { roughness: 0.4 }), mat(0xffd54a, { roughness: 0.4 })];
+    const coop = group(hcx, 0, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });   // a dark round doorway, low in the front wall
+    gumM.forEach((m, i) => noInk(mesh(G.sphere(0.022, 6, 6), m, { x: (i - 1) * 0.16, y: wallH - 0.08, z: cd / 2 + 0.012, shadow: 'none', parent: coop })));   // a row of iced gumdrops along the front wall
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    P.addBox(hcx, wallH / 2, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, head cocked, then goes straight back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat."', '🥚 "Lays eggs dusted in icing sugar. Today\'s isn\'t one of them."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, 0, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const candyHenAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(candyHenAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, 0, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));   // a fixed phase offset so the two hens don't peck in lockstep
+    const candyHenBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(candyHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

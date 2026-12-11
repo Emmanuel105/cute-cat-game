@@ -47706,3 +47706,35 @@ read clearly against this city's own metal floor is unverified — the usual cav
 this carries. Candy Land is now the only world without its own hen coop; whether sugar-and-gingerbread
 terrain can plausibly host one is a question for whoever picks this up next. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1733 — Candy Land gets its own hen coop, closing out the set
+
+The Neighborhood, Victorian and Robot City all picked up a hen coop over the last three rounds, and
+the last entry flagged Candy Land as the one world nobody had checked — sugar-and-gingerbread terrain
+isn't the obvious place to keep livestock. It turns out fine. **A small gingerbread-and-icing hen
+coop now stands on the open grass east of the lollipop groves, a candy-cane-striped ramp leading up
+to its round doorway, a row of iced gumdrops along the front wall, two hens pecking the ground
+around it.** *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird that's
+ever been impressed by a cat."* *"Lays eggs dusted in icing sugar. Today's isn't one of them."*
+Saying hello to either hen is the usual kind of friend too — this land's own total now 199.
+
+Reuses `makeHen()` unchanged and the other three coops' own geometry, just reskinned for the sweets:
+gingerbread-dough walls and white-icing roof (the same two colours the gingerbread cottage's own
+baking tray already wears), a candy-cane-striped ramp (`TEX.candyCane()`, the stripe map every other
+sweet in this land already wears) instead of plain wood, and three gumdrop studs along the front
+wall instead of Robot City's rivets. Both hens peck off the world clock alone, zero `rnd()` draws at
+build time, same footing as the other three coops.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` uses: `game.start`,
+`game.load(1, 'from-hub')`, 3600 settling frames, a 3 m grid from radius 20–88 — short of the 92 m
+hand-off to `candyRegion()`'s own procedural fill — against `game.zones.blocked()`, every physics box
+and circle and every settled NPC's and squirrel's own position, refined on a half-metre grid, then an
+independent 4200-frame (70 s) tracked re-check) found (48, 37.5): 9.01 m clear at the snapshot, radius
+60.9 from the land's own origin, clear of the hoop and the chocolate fountain, and nobody ever
+wandered closer than 5.14 m across the whole tracked window. Ground there is flat. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the icing-and-candy-cane reskin actually reads clearly against this land's own grass is unverified —
+the usual caveat every round like this carries. All four tagged worlds now have their own hen coop;
+Sunny Shore, Frosty Peak and Whisper Woods still owe theirs, if their own terrain can plausibly host
+one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
