@@ -47807,3 +47807,38 @@ in this environment (no browser, no Playwright), so whether the icicle-trimmed r
 clearly against this mountain's own snow is unverified — the usual caveat every round like this
 carries. Sunny Shore is now the only world still owing its own hen coop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1736 — Sunny Shore gets its own hen coop, closing out the set
+
+Six worlds already had their own hen coop — the Neighborhood, Victorian, Robot City, Candy Land,
+Whisper Woods and Frosty Peak — and the last entry flagged this coast as the only one still owing
+theirs. It gets the last one. **A small weathered hen coop now stands on the dry dune south-west of
+the huts, driftwood-grey plank walls under a sun-faded slate-blue gable roof, three bleached shells
+tucked along the ridge, a short plank ramp leading up to its round doorway, two hens pecking the sand
+around it.** *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird that's
+ever been impressed by a cat."* *"Lays an egg most mornings, tucked under the straw. Today's isn't
+one of them."* Saying hello to either hen is the usual kind of friend too, this coast's own count
+rising by two (214 → 216).
+
+Reuses `makeHen()` (56-npcs-wild.js) unchanged and the same coop geometry every earlier coop already
+lays out, reskinned for the beach: driftwood-grey plank walls and a sun-faded slate-blue roof — the
+same two colours this coast's own driftwood swap crate already wears — with three small bleached
+shells (that crate's own dome shape and two of its shell colours) sitting along the ridge instead of
+a bare apex, icicles or moss. Both hens peck off the world clock alone, zero `rnd()` draws at build
+time, same footing as every earlier coop.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, a 2 m grid
+sweep of the dry dune from radius 15 to 56 — short of the 58 where `beachRegion()`'s own procedural
+fill takes over — against `game.zones.blocked()` and every physics box and circle, refined on a
+half-metre grid, then an independent 8000-frame tracked re-check of every NPC's and the squirrel's
+own position) found (-33.5, 25.5): 5.12 m clear of the nearest box or circle (a small rock) at the
+settle snapshot, radius 42.1 from the coast's own origin, clear of the swap crate, spoons player and
+hare built earlier in this file. The closest anyone ever wandered across the whole tracked window was
+5.41 m (a `Playmates` kid passing nearby). Ground there sits at 0.428, so the coop sits on
+`game.physics.ground0()` the same way every other prop in this file does.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the shell-trimmed roof actually reads clearly against this coast's own sand is unverified — the usual
+caveat every round like this carries. All seven worlds now have their own hen coop; this particular
+set is closed out. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

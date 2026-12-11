@@ -6094,6 +6094,72 @@ function buildBeach(game, entry) {
       game.befriend(shoreHareId); SFX.chitter(); game.hearts(hareRig.group.position.x, 0.2, hareRig.group.position.z, 3);
       game.toast('🐇 *freezes stock-still a beat, then bolts a hop deeper into the dune grass*'); } }); }
 
+  // Six worlds have their own hen coop by now — the Neighborhood (round 1725), Victorian (1729),
+  // Robot City (1732), Candy Land (1733), Whisper Woods (1734) and Frosty Peak (1735) — and the last
+  // entry flagged this coast as the only one still owing theirs. This closes out the set. **A small
+  // weathered hen coop now stands on the dry dune south-west of the huts, driftwood-grey plank walls
+  // under a sun-faded slate-blue gable roof, three bleached shells tucked along the ridge, a short
+  // plank ramp leading up to its round doorway, two hens pecking the sand around it.** *"Clucks once,
+  // head cocked, then goes straight back to pecking."* *"Not a bird that's ever been impressed by a
+  // cat."* *"Lays an egg most mornings, tucked under the straw. Today's isn't one of them."* Saying
+  // hello to either hen is the usual kind of friend too, this coast's own count rising by two.
+  //
+  // Reuses `makeHen()` (56-npcs-wild.js) unchanged and the same coop geometry every earlier coop
+  // already lays out, reskinned for the beach: driftwood-grey plank walls (`0xaa9a82`, the swap
+  // crate's own wood colour above) under a sun-faded slate-blue roof (`0x7a95a0`, that same crate's
+  // own roof colour), with three small bleached shells (that crate's own dome shape and two of its six
+  // shell colours) sitting along the ridge instead of a bare apex, icicles or moss. Both hens peck off
+  // the world clock alone (`rig.animate(0, false, dt, t)` inside a plain `U.push`, phases 0 and 3.3 so
+  // they don't peck in lockstep) rather than wandering, the same zero-`rnd()`-draw choice every
+  // earlier coop settled on — the shell sizes below draw from this coast's own seeded `r()` instead,
+  // harmless this late since nothing else in this file reads `r()` after this block.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the dry
+  // dune from radius 15 to 56 — short of the 58 where `beachRegion()`'s own procedural fill takes over
+  // — against `game.zones.blocked()` and every physics box and circle in the knee-to-head band,
+  // refined on a half-metre grid, then an independent 8000-frame (133 s) tracked re-check of every
+  // NPC's and the squirrel's own position) found (-33.5, 25.5): 5.12 m clear of the nearest box or
+  // circle (a small rock at (-39, 26)) at the settle snapshot, radius 42.1 from the coast's own
+  // origin, clear of the swap crate, spoons player and hare built above. Across the whole tracked
+  // window the closest anyone ever wandered was 5.41 m (`Playmates` passing near (-30.5, 21)). Ground
+  // there (`ground0` = 0.428) is the dune's own gentle rise, so the coop and ramp sit on it through
+  // `P.ground0()` the same way every other prop in this file does, rather than a bare y: 0.
+  //
+  // Built dead last of everything this coast adds, right after the hare above and right before
+  // `spawnBySquirrel()`'s own call, keeping to this file's own convention of finishing with the newest
+  // addition. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the shell-trimmed roof actually reads clearly against this coast's own sand is unverified
+  // — the usual caveat every round like this carries. All seven worlds now have their own hen coop.
+  { const hcx = -33.5, hcz = 25.5, hcgy = P.ground0(hcx, hcz), hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0xaa9a82, { roughness: 0.92 }), roofM = mat(0x7a95a0, { roughness: 0.6 }), darkM = mat(0x241a14, { roughness: 0.9 }), rampM = mat(0x8a7558, { roughness: 0.9 });
+    const shellMs = [mat(0xf3ead6, { roughness: 0.55 }), mat(0xe89a8a, { roughness: 0.55 }), mat(0xf3ead6, { roughness: 0.55 })];
+    const coop = group(hcx, hcgy, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });
+    const shellX = [-0.14, 0, 0.14];
+    for (let i = 0; i < 3; i++) mesh(G.dome(r.range(0.028, 0.04), 8, 5), shellMs[i], { x: shellX[i], y: wallH + 0.09, parent: coop });
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    boxT(game, hcx, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, head cocked, then goes straight back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat."', '🥚 "Lays an egg most mornings, tucked under the straw. Today\'s isn\'t one of them."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, hcgy, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const shoreHenAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(shoreHenAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, hcgy, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));
+    const shoreHenBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(shoreHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
