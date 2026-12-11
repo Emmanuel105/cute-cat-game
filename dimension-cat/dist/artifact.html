@@ -25526,6 +25526,36 @@ function buildCandyLand(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(candyHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // round 519 gave the Neighborhood's boardwalk a roller skater and nothing else in the game has
+  // skated since, even though the sugar-dusted flat south of the chocolate river — between the two
+  // small lamp posts marking the bank at x=4 and x=22 — has sat open and empty the whole time. A
+  // girl in candy-cane coloured skates now glides the clear run past the second post, turning on
+  // her heels at each end rather than stopping dead, the same way the boardwalk girl does.
+  // No new controller: `Patroller` (already doing the Neighborhood's own crab-race duty by way of
+  // the beach and Robot City's scrap-bug race) just takes a straight two-point line again, and its
+  // own `greetable()` call makes her a friend like any other. No new mesh beyond the boardwalk
+  // girl's own pair of roller skates — four small wheels and a plate under each shoe, parented
+  // straight to `leg.ankle` so they ride the existing walk-cycle foot animation for free. No new
+  // physics box either: `Patroller` only ever claims a circle, never a static box.
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-prev')`, 3600 settling frames, a
+  // grid sweep of the open ground south of the river against `game.zones.blocked()` and every
+  // physics box, refined to a half-metre grid, then a further 6000-frame tracked re-check of every
+  // NPC's own position) found the chosen line (z=-25, x=25..40) clear throughout: 2.91 m from the
+  // nearest box (the second bank post at x=22) and 3.50 m from the nearest soul that ever wandered
+  // near it (a passing `Wanderer`), ground flat at y=0 along the whole stretch.
+  { const skateWard = makeWardrobe(r, { shirts: [0xff3b47, 0x7fd7ff], pants: [0xfff6ee, 0xffe3a0] });
+    const skater = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: skateWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, hairStyle: 'pony' });
+    W.add(skater.group);
+    const wheelM = mat(0xfff3b0, { roughness: 0.35 }), plateM = mat(0x2a2a2a, { roughness: 0.6 });
+    for (const L of skater.legs) {
+      mesh(G.box(0.11, 0.025, 0.24), plateM, { y: -0.108, z: 0.05, parent: L.ankle });
+      for (const [sx, sz] of [[-0.055, -0.04], [0.055, -0.04], [-0.055, 0.14], [0.055, 0.14]])
+        mesh(G.cyl(0.032, 0.032, 0.028, 10), wheelM, { x: sx, y: -0.13, z: sz, rz: PI / 2, shadow: 'none', parent: L.ankle });
+    }
+    game.npcs.push(new Patroller(game, skater, { points: [[25, -25], [40, -25]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
+      cries: ['Sugar-dusted and smooth — best skating in the whole land.', "Careful, puss — icing sugar's slicker than it looks.", "Post to post, never further. Mum's rule, not mine."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

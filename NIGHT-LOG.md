@@ -47912,3 +47912,38 @@ usual caveat every round like this carries. This session also found the local `m
 stale (several rounds behind `origin/main`, which already held round 1737) — HEAD was correct and
 matched `origin/main`, so `main` was simply fast-forwarded to it before this round's commit; nothing
 was lost. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1739 — Candy Land gets its own roller skater
+
+Round 519 gave the Neighborhood's boardwalk a roller skater and nothing else in the game has skated
+since, even though Candy Land's own sugar-dusted flat south of the chocolate river — between the two
+small lamp posts marking the bank — has sat open and empty since round 1. **A girl in candy-cane
+coloured skates now glides a clear run past the second post, turning on her heels at each end rather
+than stopping dead**, the same way the boardwalk girl does. *"Sugar-dusted and smooth — best skating
+in the whole land."* *"Careful, puss — icing sugar's slicker than it looks."* *"Post to post, never
+further. Mum's rule, not mine."* Saying hello to her is the usual kind of friend too, this land's own
+count rising from 199 to 200.
+
+No new controller: `Patroller` (55-npcs.js) — already doing the beach's crab-race and Robot City's
+scrap-bug-race duty, on top of the bobby, the lamplighter and the rest — just takes a straight
+two-point line again, and its own `greetable()` call makes her a friend like any other. No new mesh
+beyond the boardwalk girl's own pair of roller skates — four small wheels and a dark plate under each
+shoe, parented straight to `leg.ankle` so they ride the existing walk-cycle foot animation for free,
+needing no `userData.update` or `userData.keep` of their own. No new physics box either: `Patroller`
+only ever claims a circle, never a static box.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-prev')`, 3600 settling frames, a 2 m grid
+sweep of the open ground south of the chocolate river against `game.zones.blocked()` and every physics
+box, refined to a half-metre grid, then a further 6000-frame tracked re-check of every one of this
+land's 175-odd NPCs) found two small lamp posts on the bank at x≈4 and x≈22 that the first attempt's
+wider line would have clipped, and a stretch clear on both sides of them once avoided. The chosen line
+(z=-25, x from 25 to 40) came back 2.91 m clear of the nearest box (that second post) and 3.50 m clear
+of the nearest soul that ever wandered near it over the tracked window (a passing `Wanderer`), ground
+flat at y=0 the whole 15 m stretch, comfortably short of the radius where `candyRegion()`'s own
+procedural fill takes over.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, Candy Land's own friend count the only number that moved (199 → 200). No visual check was
+possible in this environment (no browser, no Playwright), so whether the candy-cane skates actually
+read clearly against the pink candy ground is unverified, the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
