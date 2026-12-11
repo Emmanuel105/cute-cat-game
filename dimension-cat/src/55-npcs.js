@@ -3469,3 +3469,39 @@ class RockingHorseKid {
   }
 }
 
+// ---------------------------------------------------------------- scooterer: a kid kick-scooting a short strip and back — one foot planted on the deck, the other kicking off the ground in a steady push-glide cycle — the scooter's own two wheels (`makeScooter()`'s `userData.wheels`) spinning with it. Same back-and-forth shape as `Unicyclist`, but a kick rather than a pedal: nothing here is cranked in a circle, the push leg just swings back and forward.
+class Scooterer {
+  constructor(game, rig, scoot, { a, b, speed = 2.4, pause = [1, 2.2], t0 = null, cries = null, cryIcon = '🛴' }) {
+    this.game = game; this.rig = rig; this.scoot = scoot; this.a = a; this.b = b; this.speed = speed; this.pauseRange = pause;
+    this.k = 0; this.dir = 1; this.wait = rnd.range(...pause); this.t = t0 ?? rnd() * 10;
+    this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    game.world.add(scoot);
+    rig.group.position.set(0.015, 0.1 - 0.9 * rig.k, 0.02); scoot.add(rig.group);
+    this.x = a[0]; this.z = a[1]; this.circle = game.physics.addCircle(this, this.x, this.z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const [ax, az] = this.a, [bx, bz] = this.b, dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), heading = atan2(dx, dz);
+    if (this.wait > 0) this.wait -= dt;
+    else {
+      this.k += this.dir * this.speed * dt / L;
+      if (this.k >= 1) { this.k = 1; this.dir = -1; this.wait = rnd.range(...this.pauseRange); }
+      else if (this.k <= 0) { this.k = 0; this.dir = 1; this.wait = rnd.range(...this.pauseRange); }
+    }
+    const x = ax + dx * this.k, z = az + dz * this.k, y = this.game.physics.ground0(x, z);
+    this.x = x; this.z = z; this.circle.x = x; this.circle.z = z;
+    this.scoot.position.set(x, y, z); this.scoot.rotation.y = this.dir >= 0 ? heading : heading + PI;
+    const rolling = this.wait > 0 ? 0 : this.speed * 2.2;
+    for (const w of this.scoot.userData.wheels) w.rotation.x += this.dir * rolling * dt;
+    const rig = this.rig, kickPh = this.wait > 0 ? -PI / 2 : (this.t * 4.2) % (PI * 2), kick = this.wait > 0 ? 0 : max(0, sin(kickPh));
+    rig.animate(0, false, dt, this.t);
+    rig.legs[0].hip.rotation.x = -0.3; rig.legs[0].knee.rotation.x = 0.4; rig.legs[0].ankle.rotation.x = -0.1;          // front foot, planted on the deck
+    rig.legs[1].hip.rotation.x = -0.1 - kick * 0.75; rig.legs[1].knee.rotation.x = 0.2 + kick * 0.95; rig.legs[1].ankle.rotation.x = 0.1 + kick * 0.2;   // back foot, sweeping from under the deck to a push behind it
+    if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.95, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 8, dt); A.sh.rotation.z = (A === rig.arms[0] ? 1 : -1) * 0.2; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.14, 6, dt); rig.body.position.y = 0;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+

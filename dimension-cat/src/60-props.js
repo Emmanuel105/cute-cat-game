@@ -1229,16 +1229,17 @@ function makeSynthCoffeeCup() {
   g.userData.update = (dt, t) => { for (const w of wisps) { const k = (sin(t * 0.6 + w.ph) + 1) / 2; w.s.position.set(sin(t * 0.9 + w.ph) * 0.02, w.y0 + k * 0.1, 0); w.s.material.opacity = 0.3 * (1 - k); } };
   return g;
 }
-/** A kick scooter: a low deck, two small wheels and a T-handlebar on a fork. Faces +z, standing in place. */
+/** A kick scooter: a low deck, two small wheels and a T-handlebar on a fork. Faces +z, standing in place. Each wheel is its own child group, not a direct mesh — same shape `makeBike()`'s own wheels use — so `userData.wheels` (two of them, rear then front) can be spun independently by whoever rides it, without disturbing the four existing "kid kneeling to fix it" call sites, which never look past the group `place()` already takes. */
 function makeScooter(color = 0x2f6fd6) {
   const g = new THREE.Group(), frame = mat(color, { roughness: 0.4, metalness: 0.3 }), deckM = mat(0x2a2a2a, { roughness: 0.75 }), wheelM = mat(0x1e1a18, { roughness: 0.8 }), gripM = mat(0x3a3a3a, { roughness: 0.6 });
   mesh(G.box(0.16, 0.03, 0.56), deckM, { y: 0.1, z: -0.02, parent: g });
-  mesh(G.cyl(0.065, 0.065, 0.03, 12), wheelM, { y: 0.065, z: -0.26, rz: PI / 2, parent: g });
+  const rearWheel = group(0, 0.065, -0.26, g); mesh(G.cyl(0.065, 0.065, 0.03, 12), wheelM, { rz: PI / 2, parent: rearWheel });
   const fork = group(0, 0, 0.26, g);
-  mesh(G.cyl(0.065, 0.065, 0.03, 12), wheelM, { y: 0.065, rz: PI / 2, parent: fork });
+  const frontWheel = group(0, 0.065, 0, fork); mesh(G.cyl(0.065, 0.065, 0.03, 12), wheelM, { rz: PI / 2, parent: frontWheel });
   mesh(G.cyl(0.018, 0.018, 0.75, 6), frame, { y: 0.4, parent: fork });
   mesh(G.cyl(0.014, 0.014, 0.42, 6), frame, { y: 0.78, rz: PI / 2, parent: fork });
   for (const s of [-1, 1]) mesh(G.cyl(0.02, 0.02, 0.06, 8), gripM, { x: s * 0.2, y: 0.78, rz: PI / 2, parent: fork });
+  g.userData.wheels = [rearWheel, frontWheel];
   return g;
 }
 /** A skateboard: a flat deck on two trucks of four wheels, lying on the ground. Faces +z. */

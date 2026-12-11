@@ -48217,3 +48217,45 @@ clack is even visible at this scale, is unverified — the usual caveat every ro
 This sandbox's local `main` branch ref was stale on arrival again (21 commits behind `origin/main`,
 fast-forwarded with `git branch -f main HEAD` before anything was committed, no uncommitted work on
 the stale ref to lose). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1746 — the scooter finally gets ridden
+
+Four worlds — the Neighborhood, Candy Land, Robot City and Victorian — have each had a kid kneeling
+beside a kick scooter, tightening a wobbly bolt, since early in this log. Searching every
+`makeScooter(` call and every controller built around it turned up nothing else: in 1,745 rounds, the
+scooter itself has never once actually been ridden. **A second kid now kick-scoots a clear stretch of
+Robot City's downtown concrete and back, one foot planted on the deck, the other kicking off the
+ground in a steady push-glide, both wheels spinning under her.** *"Smoothest concrete in the whole
+grid — may as well use it."* *"No hands! ...well, one hand."* *"Three good kicks and you're just
+coasting. Has to be a law of physics."* Saying hello to her is the usual kind of friend, Robot City's
+own count rising from 211 to 212.
+
+New controller `Scooterer` (55-npcs.js), built right after `Unicyclist` and `RockingHorseKid`: same
+back-and-forth-between-two-points shape `Unicyclist` already uses, but a kick instead of a crank — one
+leg stays bent, planted on the deck, the other sweeps back and forward off the ground in a push cycle
+timed purely off the world clock `t`, never a draw it needs unconditionally. It takes the same `t0`
+escape hatch `Raker` (round 1727) and `Sitter` (round 1745) added for the identical reason — built near
+the tail of a street's own additions, where an extra unconditional draw off the shared global `rnd()`
+would shift every later world's own sequence — fed here from Robot City's own seeded `r()`, so this
+kid's construction draws nothing from the shared sequence at all.
+
+`makeScooter()` (60-props.js) changed too, but only internally: its rear and front wheel, each a bare
+mesh before, are now their own small child group — the same shape `makeBike()`'s wheels already use —
+so a rider can spin them independently, exposed as `g.userData.wheels`. The function's own return value
+never changed (still the bare group `place()` always took), so the four existing "kneeling beside a
+parked one" scenes needed no edits at all; the new wheel groups sit at the exact same world position
+their old bare meshes did, so nothing about how a parked scooter looks has changed either.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so the race, the skater, every
+patrol and every wandering soul had all settled, then a 2 m grid sweep of the open concrete against
+`game.zones.blocked()` and every physics box and circle) found a ten-metre line at z=91, x=-45 to -35,
+clear throughout: the worst point on it held 17.7 m from the nearest box or circle — radius 97-100 from
+downtown, on this city's own flat floor (`ground0` = 0 there, this whole street being one
+`flatPlane`), past the scrap-bug race, the kneeling scooter kid, the kite flyer and the skater's own
+stretch, clear of every zone. The chosen run, from (-43, 91) to (-37, 91), sits well inside that clear
+stretch. `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both times, every check
+`ok`, 0 console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+browser, no Playwright), so whether the kick-push leg actually reads as pushing off the ground, rather
+than just swinging, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

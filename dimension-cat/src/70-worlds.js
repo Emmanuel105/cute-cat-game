@@ -21209,6 +21209,41 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Patroller(game, skater, { points: [[31, 31], [47, 31]], speed: 1.7, pause: [0.3, 0.6], height: 1.3,
       cries: ["Fastest way across downtown — wheels don't need charging.", "Mind the seams, puss — they'll have your wheels right off.", "Courier's quickest route, grid allowing."] })); }
 
+  // `makeScooter()` builds the low deck-and-fork prop behind the Neighborhood's, Candy Land's, this
+  // city's own and Victorian's "kid kneeling to tighten a wobbly bolt" vignette — four of them across
+  // the game, every one parked. Searching every `new .*Scooter\b` and every `makeScooter(` call in this
+  // whole build turns up nothing else: the scooter itself has never once actually been ridden. **A
+  // second kid now kick-scoots a clear stretch of downtown concrete north-west of the race track and
+  // back, one foot planted on the deck, the other kicking off the ground in a steady push-glide, both
+  // wheels spinning under her.** *"Smoothest concrete in the whole grid — may as well use it."* *"No
+  // hands! ...well, one hand."* *"Three good kicks and you're just coasting. Has to be a law of
+  // physics."*
+  //
+  // New controller `Scooterer` (55-npcs.js), modelled on `Unicyclist`'s own back-and-forth shape but a
+  // kick instead of a crank: one leg stays bent, planted on the deck; the other sweeps back and forward
+  // off the ground in a push cycle timed off the world clock `t`, never a draw it needs to make
+  // unconditionally — it takes the same `t0` escape hatch `Raker` (round 1727) and `Sitter` (round
+  // 1745) added for exactly this reason, fed here from this street's own seeded `r()` so the scooter
+  // kid's own construction draws nothing from the shared global `rnd()` and disturbs no later world's
+  // own build. `makeScooter()` itself gained a `userData.wheels` pair — its rear and front wheel, each
+  // now its own small child group rather than a bare mesh, the same shape `makeBike()`'s wheels already
+  // use — so a rider can spin them; the four existing "kneeling beside a parked one" scenes never look
+  // past the group `place()` already takes, so every one of them is untouched.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so the race, the skater,
+  // every patrol and every wandering soul had all settled, then a 2 m grid sweep of the open concrete
+  // against `game.zones.blocked()` and every physics box and circle) found a ten-metre line at z=91,
+  // x=-45 to -35, clear throughout: the worst point on it held 17.7 m from the nearest box or circle —
+  // radius 97-100 from downtown, on this city's own flat floor (`ground0` = 0 there, this whole street
+  // being one `flatPlane`), past the scrap-bug race, the kneeling scooter kid, the kite flyer and the
+  // skater's own stretch, clear of every zone.
+  { const kick2Ward = makeWardrobe(r, { shirts: [0xff9a3c, 0x7a5ad6, 0x4ad9e6], pants: [0x2a2a34, 0x3a3a46] });
+    const kick2Kid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: kick2Ward }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, kick2Kid, makeScooter(r.pick([0xff6f3c, 0x3fae9a, 0x4ad9e6])), { a: [-43, 91], b: [-37, 91], speed: 2.3, t0: r() * 10,
+      cries: ['Smoothest concrete in the whole grid — may as well use it.', 'No hands! ...well, one hand.', "Three good kicks and you're just coasting. Has to be a law of physics."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
