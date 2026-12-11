@@ -48259,3 +48259,39 @@ stretch. `node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both
 browser, no Playwright), so whether the kick-push leg actually reads as pushing off the ground, rather
 than just swinging, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1747 — Victorian's scooter kid finally gets her ride too
+
+Victorian's own kneeling scooter kid, west of the catch pair since round 332, has had a line of
+dialogue promising "Good as new. Right round the square, no hands, easy." for over a thousand rounds
+and never once actually gone round the square. Round 1746 gave Robot City's own kneeling kid a second,
+riding counterpart; searching every `new Scooterer(` call in the whole build turned up only that one.
+**A second kid now kick-scoots the quiet cobblestone square north-east of downtown and back, one foot
+planted on the deck, the other kicking off the stone, both wheels spinning under her.** *"Told you —
+right round the square, no hands."* *"Mind the cobbles, puss — they'll have your wheels off same as
+mine."* *"Grandest scooter run in six streets, this. Shame nobody's watching but a cat."* Saying hello
+to her is the usual kind of friend, Victorian's own count rising from 253 to 254.
+
+No new controller: the exact same `Scooterer` (55-npcs.js) Robot City's own kid already uses, fed from
+this town's own seeded `r()` for both `t0` and the wardrobe rolls, so the kid's own construction draws
+nothing from the shared global `rnd()` and disturbs no later world's own build. Built dead last in
+`buildVictorian` (70-worlds.js), right after the pony-and-greyhound race and right before
+`spawnBySquirrel()`, the same tail-end spot Robot City's own copy sits in and for the same reason.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every urchin, dancer, hare
+and game had settled, then 6000 more frames sampling every NPC's own position every quarter second,
+then a 2–3 m grid sweep and a straight-line search against `game.zones.blocked()`, every physics box
+and every sampled soul) found a 10 m line at z=37, x=47 to 57 the clearest run under a radius-72
+cutoff: 6.24 m clear throughout, past the terraces and the hare race, inside the radius-145 cobble disc
+and well short of the radius-88 hand-off to `victorianRegion()`'s own procedural fill. Ground there
+(`ground0`) reads a plain 0, this town's whole floor being one flat plane outside the canal and the
+market fountain, so no terrain work was needed. `node dimension-cat/test/run.mjs` ran clean twice in a
+row: exit 0 both times, 277 checks `ok`, 0 console warnings, no `FAIL` anywhere — only the Victorian
+friend count and a few frame-timing numbers (kite height, ball passes) moved between runs, same as
+always. No visual check was possible in this environment (no browser, no Playwright), so whether the
+kick-push leg reads as pushing off the cobbles, rather than just swinging, is unverified — the usual
+caveat every round like this carries. This sandbox's local `main` branch ref was again stale on
+arrival (HEAD detached, `main` 21 commits behind `origin/main`), fast-forwarded with `git reset --hard
+origin/main` before anything was touched, no uncommitted work on the stale ref to lose. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

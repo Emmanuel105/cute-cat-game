@@ -39895,6 +39895,37 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneZa], [laneX1, laneZa]], speed: 2.8, pause: [0.3, 0.9], r: 0.18, height: 0.3 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneZb], [laneX1, laneZb]], speed: 2.5, pause: [0.3, 1.0], r: 0.18, height: 0.3 })); }
 
+  // the scooter kid west of the catch pair has been promising "right round the square, no hands,
+  // easy" since round 332 — Robot City's own kid (round 1746) is the only one of the five that has
+  // ever actually ridden hers. This town has its own stretch of clear cobblestone out past the
+  // terraces to make good on the line: **a second kid now kick-scoots the quiet square north-east of
+  // downtown and back, one foot on the deck, the other kicking off the stone.** *"Told you — right
+  // round the square, no hands."* *"Mind the cobbles, puss — they'll have your wheels off same as
+  // mine."* *"Grandest scooter run in six streets, this. Shame nobody's watching but a cat."*
+  //
+  // No new controller: the exact same `Scooterer` (55-npcs.js) Robot City's own kick-scooting kid
+  // already uses, fed from this town's own seeded `r()` for both `t0` and the wardrobe rolls so it
+  // draws nothing from the shared global `rnd()` and disturbs no later world's own build — this block
+  // sits last in `buildVictorian`, right before `spawnBySquirrel()`, for the same reason every other
+  // tail-end addition in this file does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every urchin, dancer,
+  // hare and game had settled, then 6000 more frames sampling every NPC's own position every quarter
+  // second, then a 2-3 m grid sweep and a line search against `game.zones.blocked()`, every physics
+  // box and every sampled soul) found a 10 m line at z=37, x=47 to 57, the clearest straight run under
+  // this probe's own radius-72 cutoff: 6.24 m clear throughout, past the terraces and the hare race,
+  // inside the radius-145 cobble disc and well short of the radius-88 hand-off to
+  // `victorianRegion()`'s own procedural fill. Ground there (`ground0`) reads a plain 0, this town's
+  // floor being one flat plane outside the canal and the market fountain, so no terrain work was
+  // needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings,
+  // no `FAIL` anywhere.
+  { const kick3Ward = makeWardrobe(r, { shirts: [0x5a7a9a, 0xb06a3a, 0x7a9a5a], pants: [0x2a2a34, 0x3a3327] });
+    const kick3Kid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: kick3Ward }),
+      hat: null, jacket: null, coat: false, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, kick3Kid, makeScooter(r.pick([0x3a7aa8, 0xa84a3a, 0x5a9a6a])), { a: [47, 37], b: [57, 37], speed: 2.1, t0: r() * 10,
+      cries: ['Told you — right round the square, no hands.', "Mind the cobbles, puss — they'll have your wheels off same as mine.", "Grandest scooter run in six streets, this. Shame nobody's watching but a cat."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
