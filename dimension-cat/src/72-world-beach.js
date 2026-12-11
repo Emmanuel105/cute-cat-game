@@ -6214,6 +6214,43 @@ function buildBeach(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.6, pause: [0.4, 0.9], r: 0.25, height: 0.5 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.3, pause: [0.3, 1.1], r: 0.25, height: 0.5 })); }
 
+  // `Raker` (55-npcs.js) has reached the Neighborhood, Victorian and Whisper Woods by round 1727, each
+  // one raking fallen leaves — and that last round's own log entry wrote this coast off for good
+  // ("Sunny Shore and Frosty Peak have no autumn trees or fallen leaves of their own to rake"), which
+  // is true of leaves specifically but overlooks what every real beach actually grows overnight: a
+  // tideline of washed-up seaweed and driftwood litter. **A groundskeeper now works a long-handled
+  // rake over a drift of tangled seaweed and bits of driftwood on the open dune north-west of the
+  // crab race**, raking it into a loose pile that a few strands skitter free of with every stroke.
+  // Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: the same `Raker` the other three worlds use, with its `colors` option (added
+  // for exactly this kind of reuse) swapped from autumn orange/brown to seaweed green/brown, its
+  // `cryIcon` swapped from the default 🍂 to 🌿, and its `t0`/`rakeT0`/`cryT0` options fed from this
+  // coast's own seeded `r()` so the cries are safe to carry without perturbing the shared `rnd()`
+  // sequence (the exact fix round 1727's own log entry describes). The pile itself reuses the
+  // Victorian raker's own three-sphere stack, recoloured.
+  //
+  // A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a 2°
+  // grid sweep by radius 20-56 — short of the 58 where `beachRegion()`'s own fill takes over — against
+  // `game.zones.blocked()`, every physics box and circle and every settled NPC's and the squirrel's
+  // own position, refined on a half-metre grid, then an independent 4000-frame tracked re-check) found
+  // (-16.6, 45.5): 4.71 m clear of the nearest box, circle or wandering soul at the settle snapshot,
+  // and never closer than 5.23 m across the whole tracked window — well clear of the hen coop (-33.5,
+  // 25.5) and the crab race (around (19, -47)), on the dry dune (ground0 ≈ 0.27-0.29, under 3 cm of
+  // variation across a 0.3 m square there).
+  { const rkx = -16.6, rkz = 45.5;
+    const pileX = rkx - 0.7, pileZ = rkz + 0.4;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0x4a5c3a, 0x6b7a4a, 0x8a6a4a];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const rakerWard = makeWardrobe(r, { shirts: [0x4a6a7a], pants: [0x33404a] });
+    const raker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: rakerWard }),
+      hat: null, scarf: null, jacket: null, coat: false, bag: null, backpack: null, glasses: false }); W.add(raker.group);
+    const rakerLines = ['Comes in with the tide every night, and I rake it right back out every morning.', "Mind your paws, puss — tangle a claw in that and you'll be picking it out all week.", "Furthest I've found washed up here: a boot. Just the one. Never did find its pair."];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🌿', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
