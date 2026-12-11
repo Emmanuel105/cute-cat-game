@@ -47773,3 +47773,37 @@ environment (no browser, no Playwright), so whether the coop and its mossy roof 
 clearly against this wood's own forest floor is unverified — the usual caveat every round like this
 carries. Sunny Shore and Frosty Peak still owe their own hen coop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1735 — Frosty Peak gets a hen coop too
+
+Five worlds have their own hen coop by now — the Neighborhood, Victorian, Robot City, Candy Land and
+Whisper Woods — and the last entry flagged this mountain and Sunny Shore as the two still owing
+theirs. This one gets the first of the two. **A small weathered hen coop now stands on the open
+snowfield west of the village, a snow-capped plank roof with a row of icicles hanging off its eave,
+over dark wood walls and a short plank ramp leading up to its round doorway, two hens pecking the
+snow around it.** *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird
+that's ever been impressed by a cat."* *"Lays an egg most mornings, snug under the straw. Today's
+isn't one of them."* Saying hello to either hen is the usual kind of friend too, this mountain's own
+total now 210.
+
+Reuses `makeHen()` (56-npcs-wild.js) unchanged and the same coop geometry every earlier coop already
+lays out, reskinned for the snow: dark plank walls and a snow-white roof (the swap chest's own two
+colours, built earlier in this same file), with three small icicles (that chest's own ice colour and
+cone shape) along the front eave instead of a bare apex. Both hens peck off the world clock alone,
+zero `rnd()` draws at build time, same footing as every earlier coop.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, a 2 m grid
+sweep of the open snowfield from radius 20 to 56 against `game.zones.blocked()` and every physics box
+and circle, refined on a half-metre grid, then an independent 8000-frame tracked re-check of every
+NPC's own position) found (-17, 28): 5.99 m clear at the settle snapshot, radius 32.76 from the
+mountain's own origin, clear of the shuffleboard court, swap chest and spoons player built earlier in
+this file. The closest any grounded NPC ever wandered across the whole tracked window was 5.69 m (a
+`Wanderer` passing nearby); the only closer pass belonged to one of the six snow birds on their own
+high circuit overhead, 18 m up in the air, so it never actually comes near the coop.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, Frosty Peak's own friend total up by two (208 → 210). No visual check was possible
+in this environment (no browser, no Playwright), so whether the icicle-trimmed roof actually reads
+clearly against this mountain's own snow is unverified — the usual caveat every round like this
+carries. Sunny Shore is now the only world still owing its own hen coop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

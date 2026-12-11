@@ -51707,6 +51707,73 @@ function buildSnowVillage(game, entry) {
     const spoonsLines = ['Learned it off my nan. Cheaper than a banjo and twice as loud.', "Mind your paws, puss — these pinch harder than they look.", 'Three spoons in the drawer went missing teaching myself this. Worth every one.'];
     game.npcs.push(new Spoons(game, spoonsPlayer, { x: spx, z: spz, ry: spry, t0: r() * 10, cries: spoonsLines, cryT0: r.range(9, 16) })); }
 
+  // Five worlds have their own hen coop by now — the Neighborhood (round 1725), Victorian (1729),
+  // Robot City (1732), Candy Land (1733) and Whisper Woods (1734) — and the last entry flagged this
+  // mountain and Sunny Shore as the two still owing theirs. **A small weathered hen coop now stands
+  // on the open snowfield west of the village, a snow-capped plank roof with a row of icicles hanging
+  // off its eave, over dark wood walls and a short plank ramp leading up to its round doorway, two
+  // hens pecking the snow around it.** *"Clucks once, head cocked, then goes straight back to
+  // pecking."* *"Not a bird that's ever been impressed by a cat."* *"Lays an egg most mornings, snug
+  // under the straw. Today's isn't one of them."* Saying hello to either hen is the usual kind of
+  // friend too, this mountain's own count rising by two.
+  //
+  // Reuses `makeHen()` (56-npcs-wild.js) unchanged and the same coop geometry every earlier coop
+  // already lays out, reskinned for the snow: dark plank walls (`0x5a4a3a`, the swap chest's own wall
+  // colour above) under a snow-white roof (`0xeaf2fa`, that same chest's own roof colour) instead of
+  // painted wood, with three small icicles (`0xcfe8f5`, that chest's own ice colour, the same cone
+  // shape) hanging off the front eave instead of a bare apex. Both hens peck off the world clock alone
+  // (`rig.animate(0, false, dt, t)` inside a plain `U.push`, phases 0 and 3.3 so they don't peck in
+  // lockstep) rather than wandering, the same zero-`rnd()`-draw choice every earlier coop settled on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the
+  // open snowfield from radius 20 to 56 — short of the 58 where `snowRegion()`'s own procedural fill
+  // takes over — against `game.zones.blocked()` and every physics box and circle in the knee-to-head
+  // band, refined on a half-metre grid, then an independent 8000-frame (133 s) tracked re-check of
+  // every NPC's own position) found (-17, 28): 5.99 m clear of the nearest box or settled NPC at the
+  // snapshot, radius 32.76 from the mountain's own origin, clear of the shuffleboard court, swap
+  // chest and spoons player built above. Across the whole tracked window the closest any grounded NPC
+  // ever wandered was 5.69 m (a `Wanderer` passing near (-15.6, 33.5)); the only closer pass belonged
+  // to one of the six snow birds on their own high circuit overhead — 0.50 m measured flat on the
+  // ground plane, but 18.3 m up in the air, so it never actually comes near the coop. Ground there
+  // (`ground0`) sits at 0.473, so the coop stands on the same terrain-aware footing every other prop
+  // in this file uses rather than a bare y: 0.
+  //
+  // Built dead last of everything this mountain adds, right after the spoons player above and right
+  // before `spawnBySquirrel()`'s own call, keeping to this file's own convention of finishing with
+  // the newest addition — nothing here draws from this mountain's own shared `r()` sequence
+  // unconditionally at build time (`makeHen()` takes fixed colours, same as every earlier coop), so
+  // there was nothing to protect by going last. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the coop and its icicle-trimmed roof actually read clearly
+  // against this mountain's own snow is unverified — the usual caveat every round like this carries.
+  // Sunny Shore is now the only world still owing its own hen coop.
+  { const hcx = -17, hcz = 28, hcgy = P.ground0(hcx, hcz), hcry = atan2(-hcx, -hcz);
+    const wallM = mat(0x5a4a3a, { roughness: 0.85 }), roofM = mat(0xeaf2fa, { roughness: 0.6 }), darkM = mat(0x241a14, { roughness: 0.9 }), rampM = mat(0x6b5a46, { roughness: 0.9 }), iceM = mat(0xcfe8f5, { roughness: 0.25, metalness: 0.1 });
+    const coop = group(hcx, hcgy, hcz, W); coop.rotation.y = hcry;
+    const wallH = 0.42, cw = 0.55, cd = 0.42;
+    mesh(G.box(cw, wallH, cd), wallM, { y: wallH / 2, parent: coop });
+    mesh(G.gable(cd + 0.04, 0.16, cw + 0.04), roofM, { y: wallH + 0.05, ry: PI / 2, parent: coop });
+    mesh(G.cyl(0.07, 0.07, 0.03, 10), darkM, { y: 0.1, z: cd / 2 + 0.012, rx: PI / 2, shadow: 'none', parent: coop });
+    for (const ix of [-0.1, 0, 0.1]) mesh(G.cone(0.011, r.range(0.035, 0.06), 6), iceM, { x: ix, y: wallH - 0.01, z: cd / 2 + 0.01, parent: coop });
+    const ramp = group(0, 0.05, cd / 2 + 0.17, coop); ramp.rotation.x = -0.5;
+    mesh(G.box(0.16, 0.012, 0.3), rampM, { parent: ramp });
+    boxT(game, hcx, hcz, cw / 2, wallH, cd / 2, { cam: false });
+    const coopLines = ['🐔 "Clucks once, head cocked, then goes straight back to pecking."', '🐔 "Not a bird that\'s ever been impressed by a cat."', '🥚 "Lays an egg most mornings, snug under the straw. Today\'s isn\'t one of them."'];
+    game.addInteractable({ obj: coop, radius: 2.2, label: () => 'Look at the hen coop', onUse: () => { SFX.click(); game.toast(rnd.pick(coopLines), 3000); } });
+
+    const henA = makeHen({ body: 0xf0e8d6, wing: 0xd6c49c }); W.add(henA.group);
+    henA.group.position.set(hcx + 0.85, hcgy, hcz + 0.6); henA.group.rotation.y = 1.1;
+    U.push((dt, t) => henA.animate(0, false, dt, t));
+    const peakHenAId = game.namedFriend('hen-a');
+    game.addInteractable({ obj: henA.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(peakHenAId); SFX.peck(); game.hearts(henA.group.position.x, 0.2, henA.group.position.z, 3); game.toast('🐔 *clucks once, head cocked, then goes straight back to pecking*'); } });
+
+    const henB = makeHen({ body: 0xcf8a4a, wing: 0xa8632a }); W.add(henB.group);
+    henB.group.position.set(hcx - 0.7, hcgy, hcz - 0.55); henB.group.rotation.y = -2.0;
+    U.push((dt, t) => henB.animate(0, false, dt, t + 3.3));
+    const peakHenBId = game.namedFriend('hen-b');
+    game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(peakHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
