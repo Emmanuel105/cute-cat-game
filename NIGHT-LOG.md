@@ -47738,3 +47738,38 @@ the icing-and-candy-cane reskin actually reads clearly against this land's own g
 the usual caveat every round like this carries. All four tagged worlds now have their own hen coop;
 Sunny Shore, Frosty Peak and Whisper Woods still owe theirs, if their own terrain can plausibly host
 one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1734 — Whisper Woods gets a hen coop too
+
+The Neighborhood, Victorian, Robot City and Candy Land all have their own hen coop by now, and the
+last entry flagged the three terrain worlds — Sunny Shore, Frosty Peak and Whisper Woods — as the
+ones still owing theirs. This wood gets the first of the three. **A small weathered hen coop now
+stands tucked against the tree line south of the glade, a moss-green shingled roof over dark plank
+walls, a short plank ramp leading up to its round doorway, two hens pecking the leaf litter around
+it.** *"Clucks once, head cocked, then goes straight back to pecking."* *"Not a bird that's ever
+been impressed by a cat."* *"Lays an egg most mornings, tucked under the moss. Today's isn't one of
+them."* Saying hello to either hen is the usual kind of friend too.
+
+Reuses `makeHen()` (56-npcs-wild.js) unchanged and the same coop geometry the other four worlds'
+builds already lay out, reskinned for the forest floor: dark weathered-plank walls and a moss-green
+shingled roof (the same colours this wood's own swap box already wears), with two small moss tufts
+along the roof ridge. Both hens peck off the world clock alone, zero `rnd()` draws at build time,
+same footing as the other four coops. Unlike the flat worlds that already had one, this wood's
+floor is sculpted terrain, so the coop and both hens sit on `game.physics.ground0()` rather than a
+bare `y: 0`.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames, a grid
+sweep of the hand-built floor against `game.zones.blocked()` and every physics box, circle and
+settled NPC, refined on a half-metre grid, then an independent 8000-frame tracked re-check) found
+(-11, -54): 7.25 m clear at the settle snapshot, radius 55.1 from the glade's own origin — short of
+the 58 where the procedural fill takes over. The closest anyone ever wandered across the whole
+tracked window was 4.25 m (a `Wanderer` passing on its own patrol loop nearby) — tighter than most
+of this file's own margins, but still well clear of the coop's own footprint and either hen's 2 m
+greet radius.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, Whisper Woods' own friend total up by two. No visual check was possible in this
+environment (no browser, no Playwright), so whether the coop and its mossy roof actually read
+clearly against this wood's own forest floor is unverified — the usual caveat every round like this
+carries. Sunny Shore and Frosty Peak still owe their own hen coop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
