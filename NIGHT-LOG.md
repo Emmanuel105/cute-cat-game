@@ -48627,3 +48627,31 @@ possible in this environment (no browser, no Playwright), so whether the little 
 clearly against this town's own green, and whether a windup toy looks at home outside Robot City's
 factory floor, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1756 — the Neighborhood finally gets its own potter
+
+Candy Land, Robot City, Victorian, Sunny Shore and Whisper Woods have all picked up a potter at her
+kick wheel over the last few hundred rounds — but the one world all five of those reskins actually
+started from, the Neighborhood itself, never got one of its own. **A potter now sits cross-legged at
+her own kick wheel on the open grass past the beach gate, a lump of wet clay rising taller between her
+palms before it's lifted away and a fresh one dropped to begin again**, a small shelf of three
+already-glazed pots propped beside her. *"Started as a way to use up the clay from digging out the park
+pond. Haven't stopped since."* *"Mind your tail, puss — that wheel doesn't know a cat from a lump of
+clay."* *"Every mug on next door's own shelf came off this exact wheel."* Saying hello to her is the
+usual kind of friend, the village's own count rising from 199 to 200.
+
+No new controller or geometry: the exact same `Sitter`, wheel, splash tray and glazed shelf the other
+five potters already use, just a fresh terracotta wardrobe. `t0`/`cryT0` are seeded from this street's
+own `r()` rather than the shared global `rnd()` the other five draw on unconditionally — the Neighborhood
+is the one world `test/run.mjs` settles first, so an extra global draw here would have shifted every
+later world's own call to it.
+
+A headless probe (`game.start('new')`, 3600 settling frames, then a coarse 2 m sweep of the open village
+against every zone and physics box, refined to a half-metre grid, then a 6000-frame tracked re-check)
+found (81.5, 42) clearest: 7.83 m from the nearest box, never closer than 21 m to any wandering soul,
+at radius 91.7 — just inside the 95 m limit, past the beach gate. `node test/run.mjs` needed one small
+update: the "sitters all have bent knees" check expected exactly 7 and now expects 8. All 277 checks
+pass clean, exit 0, no console warnings. No visual check was possible in this environment (no browser,
+no Playwright), so whether the wheel and shelf read clearly against the grass out there is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Every world now has its own potter.

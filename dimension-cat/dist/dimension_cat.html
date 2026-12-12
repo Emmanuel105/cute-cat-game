@@ -19102,6 +19102,82 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.6, pause: [0.4, 0.9], r: 0.18, height: 0.3 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.3, pause: [0.3, 1.1], r: 0.18, height: 0.3 })); }
 
+  // Candy Land (1354), Robot City (1363), Victorian, Sunny Shore (1360) and Whisper Woods (1362) have
+  // all picked up a potter at her kick wheel, a lump of clay rising and falling between her palms as
+  // the wheel spins underneath — but the one world all five of those reskins started from, the
+  // Neighborhood itself, never got one of its own. **A potter now sits cross-legged at her own kick
+  // wheel on the open grass past the beach gate, a lump of wet clay rising taller between her palms
+  // before it's lifted away and a fresh one dropped to begin again**, a small shelf of three
+  // already-glazed pots propped beside her. *"Started as a way to use up the clay from digging out the
+  // park pond. Haven't stopped since."* *"Mind your tail, puss — that wheel doesn't know a cat from a
+  // lump of clay."* *"Every mug on next door's own shelf came off this exact wheel."* Saying hello to
+  // her makes her the usual kind of friend too, the Neighborhood's own count rising by one.
+  //
+  // No new controller or geometry: the exact same `Sitter` (55-npcs.js), wheel, splash tray and glazed
+  // shelf every one of those five other potters already uses, just a fresh terracotta-and-clay-dust
+  // wardrobe (`neighPotWard`) not spoken for by anything above. The wheel-head spin and the rising clay
+  // are both driven only by the world clock `t`, same as the other five, so they cost no `rnd()` draw
+  // and carry no per-frame state of their own. `t0`/`cryT0` are seeded from this street's own `r()`
+  // rather than left to the shared global `rnd()` the other five potters draw on unconditionally —
+  // the Neighborhood is the one world `test/run.mjs` settles first, so an extra global draw here would
+  // shift every later world's own call to it, the same escape hatch the race kid above and the
+  // ventriloquist a few rounds back both already lean on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the raker, the ventriloquist, the
+  // scooter kids and the squirrel race above had all settled, then a coarse 2 m sweep of the open
+  // village (radius 15-92, inside `P.setLimit(95)`'s own walkable edge) against every `game.zones`
+  // rectangle, every physics box in the knee-to-head band and every settled NPC's own position,
+  // refined to a half-metre grid, then an independent 6000-frame tracked re-check) found (81.5, 42)
+  // clearest: 7.83 m from the nearest box at the settle snapshot, and never closer than 21.0 m to any
+  // wandering soul across the whole tracked window — past the beach gate at (78, 22) and clear of
+  // every zone rectangle, at radius 91.7 from the village's own origin, just inside the 95 m limit.
+  // Ground there (`ground0`) reads a plain 0, so the wheel and shelf needed no terrain work.
+  //
+  // Built dead last of everything this street adds, right after the squirrel race above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const potX = 81.5, potZ = 42, potRy = PI;
+    const neighPotWard = makeWardrobe(r, { shirts: [0x8a6a52, 0x6a5240], pants: [0x3a2e28] });
+    const potter = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: neighPotWard }),
+      pants: 0x1e1e24, apron: 0xc9a66a, sleeves: true, hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false, build: 'stout' });
+    W.add(potter.group);
+    const woodM = mat(0x5a3a1f, { roughness: 0.88 }), darkM = mat(0x2a2420, { roughness: 0.6 }), trayM = mat(0x8a8782, { roughness: 0.75, metalness: 0.2 }), clayM = mat(0x9c6a42, { roughness: 0.95 }), potM = mat(0xb9765a, { roughness: 0.5, metalness: 0.1 });
+    const stool = group(potX, 0, potZ, W);
+    mesh(G.cyl(0.18, 0.18, 0.03, 14), woodM, { y: 0.405, shadow: 'both', parent: stool });
+    mesh(G.cyl(0.1, 0.07, 0.39, 10), darkM, { y: 0.195, shadow: 'both', parent: stool });
+    P.addBox(potX, 0.21, potZ, 0.3, 0.42, 0.3, { cam: false });
+    const wx = potX, wz = potZ - 0.55;
+    const wheel = group(wx, 0, wz, W); wheel.rotation.y = potRy;
+    mesh(G.cyl(0.06, 0.08, 0.34, 10), woodM, { y: 0.17, shadow: 'both', parent: wheel });   // the post
+    mesh(G.cyl(0.26, 0.28, 0.05, 20), trayM, { y: 0.36, shadow: 'both', parent: wheel });   // the splash tray
+    const head = group(0, 0.4, 0, wheel);
+    mesh(G.cyl(0.22, 0.22, 0.03, 20), darkM, { parent: head });   // the wheel-head
+    const clay = mesh(G.cone(0.09, 0.2, 10), clayM, { y: 0.1, parent: head });
+    P.addBox(wx, 0.2, wz, 0.56, 0.4, 0.56, { cam: false });
+    const shelfX = potX - 0.75, shelfZ = potZ;
+    const shelf = group(shelfX, 0, shelfZ, W); shelf.rotation.y = potRy;
+    mesh(G.box(0.6, 0.04, 0.22), woodM, { y: 0.5, shadow: 'both', parent: shelf });
+    for (const [dx3, potH, potR2] of [[-0.18, 0.16, 0.07], [0, 0.2, 0.08], [0.18, 0.14, 0.065]]) {
+      const pot = group(dx3, 0.52, 0, shelf);
+      mesh(G.cyl(potR2, potR2 * 0.75, potH, 12), potM, { y: potH / 2, shadow: 'both', parent: pot });
+      mesh(G.cyl(potR2 * 0.4, potR2 * 0.5, potH * 0.25, 10), potM, { y: potH + potH * 0.1, parent: pot });   // the neck
+    }
+    P.addBox(shelfX, 0.26, shelfZ, 0.6, 0.52, 0.22, { cam: false });
+    game.npcs.push(new Sitter(game, potter, { x: potX, z: potZ, ry: potRy, seat: 0.42, t0: r() * 10, cryT0: r.range(4, 9),
+      cries: ['🏺 "Started as a way to use up the clay from digging out the park pond. Haven\'t stopped since."', '🏺 "Mind your tail, puss — that wheel doesn\'t know a cat from a lump of clay."', '🏺 "Every mug on next door\'s own shelf came off this exact wheel."'] }));
+    U.push((dt, t) => {
+      head.rotation.y = t * 4.2;
+      const cyc = 5.0, growT = 4.6, ph = t % cyc;
+      let k;
+      if (ph < growT) { const p = ph / growT; k = p * p * (3 - 2 * p); }
+      else { const p = (ph - growT) / (cyc - growT); k = 1 - p * p * (3 - 2 * p); }
+      const s = 0.4 + 0.75 * k;
+      clay.scale.y = s; clay.position.y = 0.015 + 0.1 * s;
+      if (!potter.gesture) { const A = potter.arms[0], B = potter.arms[1]; A.sh.rotation.x = -1.0; A.sh.rotation.z = 0.3; A.el.rotation.x = -1.3; B.sh.rotation.x = -1.0; B.sh.rotation.z = -0.3; B.el.rotation.x = -1.3; }
+    }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
