@@ -1823,8 +1823,8 @@ class TopSpinner {
 
 // ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
 class WindupRobot {
-  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖', t0 = null, windT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
@@ -1838,7 +1838,7 @@ class WindupRobot {
     mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: 0.07, y: 0.05, parent: this.toy });
     this.key = mesh(G.box(0.012, 0.012, 0.045), keyM, { y: 0.08, z: -0.058, parent: this.toy });   // sticks out the back, its long axis horizontal — wound by spinning round that axis (rotation.z)
     this.toy.rotation.y = ry;
-    this.state = 'wind'; this.timer = rnd.range(0.6, 1.1); this.prog = 0;
+    this.state = 'wind'; this.timer = windT0 ?? rnd.range(0.6, 1.1); this.prog = 0;
     this.circle = game.physics.addCircle(this, x, z, 0.35);
     greetable(game, this);
   }

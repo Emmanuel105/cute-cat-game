@@ -3640,8 +3640,8 @@ class TopSpinner {
 
 // ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
 class WindupRobot {
-  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
+  constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖', t0 = null, windT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
@@ -3655,7 +3655,7 @@ class WindupRobot {
     mesh(G.box(0.022, 0.065, 0.045), bodyM, { x: 0.07, y: 0.05, parent: this.toy });
     this.key = mesh(G.box(0.012, 0.012, 0.045), keyM, { y: 0.08, z: -0.058, parent: this.toy });   // sticks out the back, its long axis horizontal — wound by spinning round that axis (rotation.z)
     this.toy.rotation.y = ry;
-    this.state = 'wind'; this.timer = rnd.range(0.6, 1.1); this.prog = 0;
+    this.state = 'wind'; this.timer = windT0 ?? rnd.range(0.6, 1.1); this.prog = 0;
     this.circle = game.physics.addCircle(this, x, z, 0.35);
     greetable(game, this);
   }
@@ -40152,6 +40152,55 @@ function buildVictorian(game, entry) {
       hat: null, jacket: null, coat: false, scarf: null, bag: null, backpack: null, glasses: false });
     game.npcs.push(new Scooterer(game, kick3Kid, makeScooter(r.pick([0x3a7aa8, 0xa84a3a, 0x5a9a6a])), { a: [47, 37], b: [57, 37], speed: 2.1, t0: r() * 10,
       cries: ['Told you — right round the square, no hands.', "Mind the cobbles, puss — they'll have your wheels off same as mine.", "Grandest scooter run in six streets, this. Shame nobody's watching but a cat."] })); }
+
+  // Robot City's factory floor has had a kid winding a scrap-tin `WindupRobot` (55-npcs.js, round
+  // 1719) ever since, the only world ever to use it — but clockwork automata are a genuinely
+  // Victorian novelty (the first mass-produced tin windup toys hit English shop windows in the
+  // 1860s), so a street kid here winding one up is at least as period-true as that city's own scrap
+  // bin find. **A boy now kneels on the open green north of the terrace, winding the key on a little
+  // tin robot toy, letting it march off six stiff clockwork steps before it keels over on its face and
+  // waits to be wound again.** *"Tuppence at the toyshop on the corner. Best tuppence I've spent."*
+  // *"Mind your paws, puss — it's only tin, but the key still nips."* *"Six steps, then down on its
+  // nose, same as every time. I don't think it's broken — I think that's just how far the spring goes."*
+  // Saying hello to him makes him the usual kind of friend too, this town's own count rising by one.
+  //
+  // `WindupRobot` draws `this.t` (and, this round, `this.timer`, its own wind-up countdown) off the
+  // *shared* global `rnd()` unconditionally — harmless for Robot City's own lone instance, since
+  // nothing built after it in that run depended on the exact sequence, but this town is built well
+  // before Sunny Shore, Frosty Peak and Whisper Woods in the same test run, so an unseeded second
+  // instance here would shift every one of their own random draws, the same class of bug round 1724's
+  // own fix caught for `Raker`. `WindupRobot`'s constructor now takes the same `t0`/`windT0` escape
+  // hatch `Raker` already has: pass a value and that field is seeded from it instead of drawing fresh
+  // from `rnd()`. Both are fed here from this town's own shared `r()`, so this toy's construction
+  // touches the shared `rnd()` not at all; Robot City's own existing call passes neither, so it keeps
+  // drawing from `rnd()` exactly as before — no behaviour change there. No `cries` handed to it either,
+  // same reason as the spoons and raker above: the cry-reset timer still draws off the shared `rnd()`
+  // on every reset during play, so the toast instead runs off a local `U.push` timer keyed to this
+  // town's own `r()`, same trick the Robot City instance already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m ring sweep from
+  // radius 20 to 82 — short of the 88 where `victorianRegion()`'s own procedural fill takes over —
+  // against `game.zones.blocked()`, every physics box and circle in the knee-to-head band and every
+  // settled NPC's own position, refined to a half-metre grid, then an independent 8000-frame tracked
+  // re-check of the closest anyone ever wandered toward the chosen spot) found (5, 68) clearest: 8.28 m
+  // from the nearest box, circle or NPC at the settle snapshot, and never closer than 8.05 m across the
+  // whole tracked window. Facing -PI/4 (south-east, away from the terrace) keeps the toy's own 1.6 m
+  // track inside that same clearance the whole way: 8.29 m clear at the toy's own home spot and 7.50 m
+  // clear at the far end of its run, both comfortably past the circle's own 0.35 m radius and the
+  // toy's own 1.6 m travel. Victorian never uses terrain height, so the boy and his toy sit at a plain
+  // y=0 like every other flat-ground fixture in this town. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the little tin robot reads clearly against
+  // this town's own green, and whether a windup toy looks at home outside Robot City's factory floor,
+  // is unverified — the usual caveat every round like this carries.
+  { const wrVx = 5, wrVz = 68, wrVry = -PI / 4;
+    const wrVWard = makeWardrobe(r, { shirts: [0x6a8fae, 0xb08a4a], pants: [0x2e2a24, 0x3a3327] });
+    const wrVKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: wrVWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wrVKid.group);
+    game.npcs.push(new WindupRobot(game, wrVKid, { x: wrVx, z: wrVz, ry: wrVry, hue: 0x3a5a8a, t0: r() * 10, windT0: r.range(0.6, 1.1) }));
+    const wrVLines = ['Tuppence at the toyshop on the corner. Best tuppence I\'ve spent.', "Mind your paws, puss — it's only tin, but the key still nips.", "Six steps, then down on its nose, same as every time. I don't think it's broken — I think that's just how far the spring goes."];
+    let wrVCryT = r.range(9, 16);
+    U.push((dt) => { wrVCryT -= dt; if (wrVCryT <= 0) { wrVCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrVx, wrVz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrVLines) + '"', 2400); SFX.talk(); } } }); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

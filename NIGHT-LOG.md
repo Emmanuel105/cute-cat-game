@@ -48578,3 +48578,52 @@ scurry, and whether the two new coats read clearly enough as "not the real squir
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. Every ambient critter in this file that an earlier round's own write-up has ever
 named as still owed a race now has one.
+
+## Round 1755 — Victorian gets a windup toy robot of its own
+
+Robot City's factory floor has had a kid winding a scrap-tin `WindupRobot` (55-npcs.js, round 1719)
+ever since, the only world ever to use it — but mass-produced clockwork tin toys are a genuinely
+Victorian novelty (English shop windows had them by the 1860s), so a street kid winding one up here is
+at least as period-true as that city's own scrap-bin find. **A boy now kneels on the open green north
+of the terrace, winding the key on a little tin robot toy, letting it march off six stiff clockwork
+steps before it keels over on its face and waits to be wound again.** *"Tuppence at the toyshop on the
+corner. Best tuppence I've spent."* *"Mind your paws, puss — it's only tin, but the key still nips."*
+*"Six steps, then down on its nose, same as every time. I don't think it's broken — I think that's
+just how far the spring goes."* Saying hello to him makes him the usual kind of friend too, this
+town's own count rising from 254 to 255.
+
+`WindupRobot` drew its own `this.t` and wind-up countdown off the *shared* global `rnd()`
+unconditionally — harmless for Robot City's own lone instance, since nothing built after it in that
+run depended on the exact sequence, but Victorian is built well before Sunny Shore, Frosty Peak and
+Whisper Woods in the same test run, so an unseeded second instance here would have shifted every one
+of their own random draws, the same class of bug round 1724's own fix caught for `Raker`. `WindupRobot`
+now takes the same `t0`/`windT0` escape hatch `Raker` already has (both new options in this round):
+pass a value and that field is seeded from it instead of drawing fresh from `rnd()`. Both are fed here
+from Victorian's own shared `r()`, so this toy's construction touches the shared `rnd()` not at all;
+Robot City's own existing call passes neither, so it keeps drawing from `rnd()` exactly as before — no
+behaviour change there. No `cries` handed to it either, same reason as the spoons and raker: the
+cry-reset timer still draws off the shared `rnd()` on every reset during play, so the toast runs off a
+local `U.push` timer keyed to Victorian's own `r()`, the same trick Robot City's own instance already
+uses.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m ring sweep from
+radius 20 to 82 — short of the 88 where `victorianRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()`, every physics box and circle in the knee-to-head band and every settled NPC's
+own position, refined to a half-metre grid, then an independent 8000-frame tracked re-check of the
+closest anyone ever wandered toward the chosen spot) found (5, 68) clearest: 8.28 m from the nearest
+box, circle or NPC at the settle snapshot, and never closer than 8.05 m across the whole tracked
+window. Facing -PI/4 (south-east, away from the terrace) keeps the toy's own 1.6 m track inside that
+same clearance the whole way: 8.29 m clear at the toy's own home spot and 7.50 m clear at the far end
+of its run.
+
+This sandbox's local `main` ref was stale on arrival again (the same recurring issue round 1744 and
+1754 both flagged): detached from `origin/main`, several commits behind, fixed with `git branch -f
+main HEAD` after a fetch confirmed `origin/main` had already caught up to the detached commit, with no
+uncommitted work on the stale ref to lose. `node dimension-cat/test/run.mjs` ran clean: exit 0, all
+checks `ok`, 0 console warnings, no `FAIL` anywhere, and Victorian's own friend total confirmed up by
+exactly one (254 to 255, diffed against the unmodified tree via `git stash`). No visual check was
+possible in this environment (no browser, no Playwright), so whether the little tin robot reads
+clearly against this town's own green, and whether a windup toy looks at home outside Robot City's
+factory floor, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
