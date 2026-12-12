@@ -48760,3 +48760,38 @@ against the unmodified tree via `git stash`). No visual check was possible in th
 browser, no Playwright), so whether riding slightly uphill at a constant speed reads oddly, or
 whether the kick-push leg reads as pushing off snow, is unverified — the usual caveat every round
 like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1760 — Whisper Woods' scooter kid finally gets her ride too, closing out the set
+
+Whisper Woods' own kneeling scooter kid (tightening her back wheel, promising "good as new,
+straight down the path, no hands") was the last of the seven worlds still missing the second half of
+that scene — the Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak all
+already pair their kneeling kid with a second, riding `Scooterer`. **A boy now rides a scooter back
+and forth along the forest floor just north of the notice-board tree**, kicking off with one foot and
+coasting the rest. *"Three good kicks and you're coasting — same in the woods as anywhere else."*
+*"Mind your tail, puss — these wheels don't know dirt from pavement."* *"Furthest I've gone without a
+wobble: past the notice tree and back, twice."* Same `Scooterer` controller (55-npcs.js) every other
+world's rider already uses, no new mechanism — built with plain `makeHuman`/`randomPerson` rather than
+a wardrobe helper, since nothing else in these woods dresses its children against the cold. Saying
+hello to him is the usual kind of friend. This closes the scooter-kid set across all seven worlds.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses, since this sandbox has no
+browser) built the real Whisper Woods (`game.travel(6, 'from-hub')`, 3600 settling frames), sampled
+every NPC's and the squirrel's own position every quarter second over 30 simulated seconds, then
+swept the forest floor for clear 8 m lines (radius 3-48, clear of `game.zones`, short of the radius
+(58) where `forestRegion`'s own fill takes over) against those samples and every physics box and
+circle: x=22 to 30 at z=10 came back clearest, 3.65 m from the nearest box, circle or wandering soul
+at its worst point — the notice tree (26, 4) 6 m off to one side, clear throughout. Ground dips
+gently across it (1.03 m down to 0.90 m and back up to 1.09 m), the same slope `Scooterer.update()`
+already follows every frame through its own `ground0()` lookup. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere, and Whisper Woods' own
+friend total confirmed up by exactly one (237 to 238, diffed against the unmodified tree via `git
+stash`). No visual check was possible in this environment (no browser, no Playwright), so whether the
+kick-push leg reads as pushing off dirt rather than pavement is unverified — the usual caveat every
+round like this carries.
+
+This sandbox's local `main` ref was also stale on arrival (the same recurring issue many earlier
+rounds have flagged): `git fetch` showed `origin/main` had actually moved on past the locally cached
+ref, and the detached `HEAD` matched it exactly once fetched, with no uncommitted work to lose —
+fixed with `git branch -f main HEAD` and a checkout. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

@@ -54543,6 +54543,36 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, scooterKid, { x: kx, z: kz, ry,
       cries: ['Wobbly bolt again - nearly got it.', "Careful, puss — mind your tail, this spins.", "Good as new. Straight down the path, no hands."] })); }
 
+  // Whisper Woods' own kneeling scooter kid (just above, tightening her back wheel) promises "Good
+  // as new. Straight down the path, no hands" — a promise the Neighborhood, Candy Land, Robot City,
+  // Victorian, Sunny Shore and Frosty Peak have all made good on already, each pairing their own
+  // kneeling scene with a second, riding `Scooterer` (55-npcs.js) parked well away from it. Whisper
+  // Woods was the only world left without that second rider — this closes the scooter-kid set across
+  // all seven. **A boy now rides a scooter back and forth along the forest floor just north of the
+  // notice-board tree**, kicking off with one foot and coasting the rest. *"Three good kicks and
+  // you're coasting — same in the woods as anywhere else."* *"Mind your tail, puss — these wheels
+  // don't know dirt from pavement."* *"Furthest I've gone without a wobble: past the notice tree and
+  // back, twice."* Same `Scooterer` pairing every other world's own rider already uses — no new
+  // controller — built with plain `makeHuman`/`randomPerson` rather than a `kid()` wardrobe helper,
+  // since nothing else in these woods dresses its children against the cold.
+  //
+  // A headless probe (written against the same stub-three test harness `test/run.mjs` uses, since
+  // this sandbox has no browser) built the real Whisper Woods (`game.travel(6, 'from-hub')`, 3600
+  // settling frames), sampled every NPC's and the squirrel's own position every quarter second over 30
+  // simulated seconds (so no wandering deer, fox or flying fairy mid-leash could slip past unnoticed),
+  // then swept the forest floor for clear 8 m lines (radius 3-48, clear of `game.zones`, short of the
+  // radius (58) where `forestRegion`'s own fill takes over) against both those samples and every
+  // physics box and circle: x=22 to 30 at z=10 came back clearest, 3.65 m from the nearest box, circle
+  // or wandering soul at its worst point along the whole line — the notice tree (26, 4) 6 m off to one
+  // side, clear throughout. Ground dips gently across it (1.03 m down to 0.90 m and back up to
+  // 1.09 m), the same slope `Scooterer.update()` already follows every frame through its own
+  // `ground0()` lookup, same as every other NPC in these woods. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the kick-push leg reads as pushing off dirt
+  // rather than pavement is unverified — the usual caveat every round like this carries.
+  { const rideKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, rideKid, makeScooter(r.pick([0x5ac8e0, 0xe67e3c, 0x8a5acf, 0xa8ff9a])), { a: [22, 10], b: [30, 10], speed: 2.1, t0: r() * 10,
+      cries: ["Three good kicks and you're coasting — same in the woods as anywhere else.", "Mind your tail, puss — these wheels don't know dirt from pavement.", "Furthest I've gone without a wobble: past the notice tree and back, twice."] })); }
+
   // the Neighborhood, Robot City, Victorian, Candy Land, Sunny Shore and Frosty Peak all have a kid
   // chalking a row of hopscotch squares by now (`Kneeler` + six colour-coded `G.plane` decals) —
   // Whisper Woods was the last of the seven without one. A girl now kneels on the forest floor deep in
