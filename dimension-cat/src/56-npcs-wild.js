@@ -1031,10 +1031,11 @@ function makeBat(o = {}) {
 
 // ---------------------------------------------------------------- Flyer controller: loops around a centre in the air
 class Flyer {
-  /** o: {cx, cz, r, h, speed, bob, wobble, phase, cw} */
+  /** o: {cx, cz, r, h, speed, bob, wobble, phase, cw, t0} — t0 seeds the bob/animate clock from a caller's own
+   * seeded `r()` instead of the shared global `rnd()`, the same escape hatch `WindupRobot`/`Raker` already take */
   constructor(game, rig, o) {
     this.game = game; this.rig = rig; this.cx = o.cx; this.cz = o.cz; this.r = o.r ?? 8; this.h = o.h ?? 6; this.speed = o.speed ?? 3; this.bob = o.bob ?? 0.6; this.wobble = o.wobble ?? 0;
-    this.a = o.phase ?? rnd() * TAU; this.dir = o.cw === false ? -1 : 1; this.t = rnd() * 10; this.rx = o.rx ?? this.r; this.rz = o.rz ?? this.r;
+    this.a = o.phase ?? rnd() * TAU; this.dir = o.cw === false ? -1 : 1; this.t = o.t0 ?? rnd() * 10; this.rx = o.rx ?? this.r; this.rz = o.rz ?? this.r;
     rig.phase = this.a;
     game.world.add(rig.group);
     this.update(0);

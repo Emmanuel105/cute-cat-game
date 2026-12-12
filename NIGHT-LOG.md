@@ -48655,3 +48655,33 @@ pass clean, exit 0, no console warnings. No visual check was possible in this en
 no Playwright), so whether the wheel and shelf read clearly against the grass out there is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. Every world now has its own potter.
+
+## Round 1757 — a quiet RNG latent bug closed in `Flyer`
+
+Not a new vignette this round, but a bug fix: rounds 1724 and 1755 both found and fixed the same class
+of latent desync, once in `Raker` and once in `WindupRobot` — a controller drawing its own initial
+animation phase straight off the *shared* global `rnd()` sequence in its constructor, with no way for
+a caller to seed it from the world's own local `r()` instead. `Flyer` (56-npcs-wild.js), the controller
+behind every butterfly, firefly, bee, seagull, crow, dove, dragonfly, bat and fairy in the game, had
+the exact same hole: `this.t = rnd() * 10` with no override at all, even though its sibling field
+`this.a` (the orbit's starting angle) already falls back through an `o.phase` option. `Flyer` is
+instantiated 25 times across all seven worlds, making it the single most-reused controller still
+carrying this bug — any future round giving one of those flyers its own quirk (a cry, a named friend,
+anything that reads `rnd()` again at build time) would have shifted every world built after it in the
+same test run, exactly the failure mode round 1725's own note describes hitting with `Hopper`.
+
+The fix is the same escape hatch both earlier fixes used: `this.t = o.t0 ?? rnd() * 10;`, with a
+`t0` option documented in the class's own doc comment. No call site passes `t0` yet — all 25 existing
+flyers keep drawing from the shared `rnd()` exactly as before, so this round changes no visible
+behaviour anywhere; it just gives a future round the same hatch `Raker` and `WindupRobot` already have,
+should it ever need to add a cry, a named friend, or any other per-flyer `rnd()` draw to one of them
+without risking every later world's own sequence.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row before the change and three times
+after: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere, physics box count
+unchanged at 362, and the small frame-count jitter in the render counter (confirmed, via `git stash`,
+to vary run-to-run by a similar margin even on the unmodified tree) is unrelated timing noise, not a
+behaviour change. No visual check was possible in this environment (no browser, no Playwright), but
+this round touches no mesh, no physics box and no animation path, only an unused constructor
+parameter, so there is nothing to see differently. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
