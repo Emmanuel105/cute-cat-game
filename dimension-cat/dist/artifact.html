@@ -60204,6 +60204,42 @@ function buildForest(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneX0, laneAz], [laneX1, laneAz]], speed: 0.16, pause: [0.5, 1.2], r: 0.12, height: 0.3 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneX0, laneBz], [laneX1, laneBz]], speed: 0.14, pause: [0.4, 1.3], r: 0.12, height: 0.3 })); }
 
+  // Robot City, Victorian, the Neighborhood, Candy Land, Sunny Shore and Frosty Peak all have a kid
+  // winding up a little tin `WindupRobot` (55-npcs.js) by now; Whisper Woods was the one world still
+  // missing its own copy. **A boy sits cross-legged on open forest floor east of the hollow oak,
+  // winding the key on a little tin robot and letting it march six stiff clockwork steps before it
+  // keels onto its nose, waiting to be wound again.** *"Found it half-buried under the roots — older
+  // than me, Mum says."* *"Mind your paws, puss — the key sticks something fierce once the damp gets
+  // into it."* *"Six steps then flat on its face, same as always. The fairies never seem to mind the
+  // racket."* Painted amber-bronze (0x9a6a2e), distinct from every other world's own copy
+  // (scrap-red default, burnt-orange, gold, blue, teal, mossy green). Shirt colour 0xc9823a checked
+  // against every `shirt:`/`shirts:` literal this wood already draws from, above — no clash.
+  //
+  // Same `WindupRobot` controller (55-npcs.js) every other copy already uses, no new mechanism;
+  // `t0`/`windT0` both seeded from this wood's own `r()`, so construction touches the shared `rnd()`
+  // not at all — and, the same reason every other copy of this toy skips it, no `cries` handed to the
+  // controller itself, since its own cry-reset timer still draws off the shared `rnd()` on every reset
+  // during play; the toast instead runs off a local `U.push` timer keyed to this wood's own `r()`.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')`, 3600 settling frames, then an 8000-frame tracked window sampling every
+  // NPC's own position every quarter second) swept a 2 m grid from radius 10 to 55 — short of the 58
+  // where `forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every
+  // physics box and circle, then checked 16 headings at each of the best candidates along the toy's
+  // own 1.6 m march against both the static obstacles and every sampled NPC position. (38, 32) came
+  // back best: 4.87 m clear at the tightest point along the whole march, radius 49.7 from the hollow
+  // oak, facing 3π/8 to run along the flattest line through that patch — ground rises only 0.042 m
+  // across the toy's own march (`ground0` 0.556 to 0.598). No visual check was possible in this
+  // environment (no browser, no Playwright), so whether a tin toy on bare forest floor reads clearly
+  // out here is unverified — the usual caveat every round like this carries, but every one of the
+  // seven worlds now has its own copy of this toy.
+  { const wrWx = 38, wrWz = 32, wrWry = 3 * PI / 8;
+    const wrWKid = makeHuman({ ...randomPerson(r, { female: false, child: true }), shirt: 0xc9823a, pants: 0x3a4a3a, shoes: 0x3a2a1e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(wrWKid.group);
+    game.npcs.push(new WindupRobot(game, wrWKid, { x: wrWx, z: wrWz, ry: wrWry, hue: 0x9a6a2e, t0: r() * 10, windT0: r.range(0.6, 1.1) }));
+    const wrWLines = ['Found it half-buried under the roots — older than me, Mum says.', 'Mind your paws, puss — the key sticks something fierce once the damp gets into it.', 'Six steps then flat on its face, same as always. The fairies never seem to mind the racket.'];
+    let wrWCryT = r.range(9, 16);
+    U.push((dt) => { wrWCryT -= dt; if (wrWCryT <= 0) { wrWCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrWx, wrWz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrWLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

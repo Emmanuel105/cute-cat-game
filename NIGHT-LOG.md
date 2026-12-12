@@ -49002,3 +49002,34 @@ unverified — the usual caveat every round like this carries, and Whisper Woods
 left without this toy. This sandbox's local `main` ref was stale on arrival again (one commit behind
 `origin/main`, this time only detached rather than diverged), fixed with `git branch -f main HEAD` and
 a checkout before starting. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1767 — Whisper Woods gets a windup toy robot too, closing out the set
+
+Robot City, Victorian, the Neighborhood, Candy Land, Sunny Shore and Frosty Peak all had a kid
+winding up a little tin `WindupRobot` by now — Whisper Woods was the one world left without one.
+**A boy now sits cross-legged on open forest floor east of the hollow oak, winding the key on a
+little tin robot and letting it march six stiff clockwork steps before it keels onto its nose,
+waiting to be wound again.** *"Found it half-buried under the roots — older than me, Mum says."*
+*"Mind your paws, puss — the key sticks something fierce once the damp gets into it."* *"Six steps
+then flat on its face, same as always. The fairies never seem to mind the racket."* Painted
+amber-bronze, distinct from every other world's own copy (scrap-red default, burnt-orange, gold,
+blue, teal, mossy green).
+
+Same `WindupRobot` controller, no new mechanism; `t0`/`windT0` seeded off this wood's own `r()` so
+construction never touches the shared `rnd()`, and — same reason every other copy of this toy skips
+it — no `cries` handed to the controller itself, since its cry-reset timer still draws off the shared
+`rnd()` on every reset during play; the toast runs off a local `U.push` timer instead.
+
+A headless probe (the stub-three harness `test/run.mjs` uses: settle, then an 8000-frame tracked
+window sampling every NPC's position) swept a 2 m grid from radius 10 to 55 against every zone, box
+and circle, then checked 16 headings at the best candidates along the toy's own 1.6 m march against
+both the static clutter and every sampled NPC position. (38, 32) came back best: 4.87 m clear at the
+tightest point, ground rising only 0.042 m across the whole march. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere, Whisper Woods' own
+friend total confirmed up by exactly one (238 to 239, diffed against the unmodified tree via `git
+stash`). No visual check was possible in this environment (no browser, no Playwright), so whether a
+tin toy on bare forest floor reads clearly out here is unverified — the usual caveat every round like
+this carries, but every one of the seven worlds now has its own copy of this toy. This sandbox's
+local `main` ref was behind `origin/main` in the tracking cache on arrival (a stale fetch, not an
+actual divergence — confirmed with `git ls-remote origin main`), fixed with a plain `git fetch` before
+starting. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
