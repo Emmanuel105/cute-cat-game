@@ -48721,3 +48721,42 @@ exactly one (218 to 219, diffed against the unmodified tree via `git stash`). No
 possible in this environment (no browser, no Playwright), so whether the kick-push leg reads as
 pushing off sand rather than pavement is unverified — the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+
+## Round 1759 — Frosty Peak's scooter kid finally gets her ride too
+
+Frosty Peak's own kneeling scooter kid (round 1758's sibling scene) tightens his back wheel with a
+promise: *"Good as new. Straight down the slope, no hands."* The Neighborhood, Candy Land, Robot
+City, Victorian and now Sunny Shore have all made good on that promise already, each pairing their
+own kneeling scene with a second, riding `Scooterer` parked well away from it — Frosty Peak and
+Whisper Woods were the only two worlds left without one. **A girl now rides a scooter back and forth
+across the open snowfield south-west of the village**, kicking off with one foot and coasting the
+rest. *"Three good kicks and you're coasting — same up here as anywhere else."* *"Mind your tail,
+puss — these wheels don't know snow from pavement."* *"Furthest I've gone without a wobble: there and
+back, twice. Cold doesn't slow me down any."* Same `Scooterer` controller (55-npcs.js) every other
+world's rider already uses, no new mechanism — built with the same `kid()` wardrobe helper every
+other child in this file draws from, so she keeps her coat and beanie against the cold rather than
+the other worlds' bare-headed riders. Saying hello to her is the usual kind of friend, Frosty Peak's
+own count rising from 211 to 212. Whisper Woods is now the only world left without a riding scooter
+kid of its own.
+
+A headless probe (`game.travel(5, 'from-hub')`, 3600 settling frames, then 30 more simulated seconds
+sampling every NPC's and the squirrel's own position every half-second, then a 3 m grid sweep of the
+open snow — radius 20-53, short of the radius (58) where `snowRegion()`'s own fill takes over —
+against those samples and every physics box and circle, refined to 1 m along the best lines it
+turned up) found an 8 m line at z=-26, x=-45 to -37 clearest: 3.79 m from the nearest box at its
+worst point, never closer than 6.26 m to any wandering soul across the whole window — tighter margins
+than most worlds' own riders get (this mountain alone now carries over 800 physics colliders), but
+clear throughout. Ground rises gently along the line (0.77 m to 1.19 m), the same slope
+`Scooterer.update()` already follows every frame through its own `ground0()` lookup, same as every
+other NPC on this mountain.
+
+This sandbox's local `main` ref was detached again on arrival (the same recurring issue several
+earlier rounds have flagged): pointing at the exact same commit `origin/main` already had after a
+fetch, with no uncommitted work to lose, fixed with `git branch -f main HEAD` and a checkout.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, and Frosty Peak's own friend total confirmed up by exactly one (211 to 212, diffed
+against the unmodified tree via `git stash`). No visual check was possible in this environment (no
+browser, no Playwright), so whether riding slightly uphill at a constant speed reads oddly, or
+whether the kick-push leg reads as pushing off snow, is unverified — the usual caveat every round
+like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -1065,6 +1065,33 @@ function buildSnowVillage(game, entry) {
     boxT(game, sx, sz, 0.3, 0.8, 0.6, { cam: false });
     game.npcs.push(new Kneeler(game, kid(r.chance(0.5)), { x: kx, z: kz, ry,
       cries: ['Wobbly bolt again - nearly got it.', "Careful, puss — mind your tail, this spins.", 'Good as new. Straight down the slope, no hands.'] })); }
+  // Frosty Peak's own kneeling scooter kid (just above, tightening his back wheel) promises "Good as
+  // new. Straight down the slope, no hands" — a promise the Neighborhood, Candy Land, Robot City,
+  // Victorian and Sunny Shore have all made good on already, each pairing their own kneeling scene
+  // with a second, riding `Scooterer` (55-npcs.js) parked well away from it. Frosty Peak is the next
+  // of the two worlds still missing that second rider (Whisper Woods is now the only one left).
+  // **A girl now rides a scooter back and forth across the open snowfield south-west of the
+  // village**, kicking off with one foot and coasting the rest. Same `Scooterer` pairing every other
+  // world's own rider already uses — no new controller — and the plain `kid()` wardrobe helper every
+  // other child in this file draws from, so she keeps her coat and beanie against the cold rather
+  // than the other worlds' bare-headed riders. *"Three good kicks and you're coasting — same up here
+  // as anywhere else."* *"Mind your tail, puss — these wheels don't know snow from pavement."*
+  // *"Furthest I've gone without a wobble: there and back, twice. Cold doesn't slow me down any."*
+  //
+  // A headless probe (`game.travel(5, 'from-hub')`, 3600 settling frames, then 30 more simulated
+  // seconds sampling every NPC's and the squirrel's own position every half-second, then a 3 m grid
+  // sweep of the open snow (radius 20-53, short of the radius (58) where snowRegion's own fill takes
+  // over) against both those samples and every physics box and circle, refined to 1 m along the best
+  // lines it turned up) found an 8 m line at z=-26, x=-45 to -37 clearest: 3.79 m from the nearest box
+  // at its worst point, never closer than 6.26 m to any wandering soul across the whole 30 simulated
+  // seconds — tighter margins than most worlds' own riders get (this mountain alone now carries over
+  // 800 physics colliders), but clear throughout. Ground rises gently along the line (0.77 m to
+  // 1.19 m), the same slope `Scooterer.update()` already follows every frame through its own
+  // `ground0()` lookup, same as every other NPC on this mountain. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether riding slightly uphill reads oddly at a
+  // constant speed is unverified — the usual caveat every round like this carries.
+  { game.npcs.push(new Scooterer(game, kid(r.chance(0.5)), makeScooter(r.pick([0x5ac8e0, 0xe67e3c, 0x8a5acf])), { a: [-45, -26], b: [-37, -26], speed: 2.1, t0: r() * 10,
+      cries: ["Three good kicks and you're coasting — same up here as anywhere else.", "Mind your tail, puss — these wheels don't know snow from pavement.", "Furthest I've gone without a wobble: there and back, twice. Cold doesn't slow me down any."] })); }
   // the Neighborhood, Robot City, Victorian, Candy Land and Sunny Shore all have a kid chalking a row
   // of hopscotch squares by now (`Kneeler` + six colour-coded `G.plane` decals) — Frosty Peak and
   // Whisper Woods are the only two worlds left without one. A child now kneels on the open snowfield
