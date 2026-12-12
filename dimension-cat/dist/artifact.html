@@ -46660,6 +46660,46 @@ function buildBeach(game, entry) {
     game.npcs.push(new Scooterer(game, rideKid, makeScooter(r.pick([0x3fae9a, 0xe67e3c, 0x6a8fd6])), { a: [47, -31], b: [47, -23], speed: 2.1, t0: r() * 10,
       cries: ["Three good kicks and you're just coasting — same as everywhere else, turns out.", "Mind your tail, puss — these wheels don't know sand from boardwalk.", "Furthest I've gone without touching down: past the horseshoe pit and back. Nobody's timing it."] })); }
 
+  // the Neighborhood, Candy Land, Robot City and Victorian all have a kid winding up a little tin
+  // `WindupRobot` (55-npcs.js) by now; Sunny Shore never got one. A beach holiday is at least as
+  // plausible a place to find a forgotten clockwork toy as a scrap bin or a toffee patch, so **a boy
+  // kneels in the dune grass and winds the key on a little tin robot, sending it marching off a few
+  // stiff clockwork steps before it keels over onto its nose, spring run down, waiting to be wound
+  // again.** *"Found it buried in the sand — tide must've washed it up."* *"Mind your paws, puss — the
+  // key's rusted stiff, pinches worse than it used to."* *"Six steps then down on its nose, sand or no
+  // sand."* Saying hello to him is the usual kind of friend too, this coast's own count rising by one.
+  //
+  // Same `WindupRobot` controller every other copy already uses, painted beach-chrome (`0x4a90a4`)
+  // rather than Robot City's scrap-red, Victorian's enamel blue, the Neighborhood's burnt-orange or
+  // Candy Land's caramel-gold. `t0`/`windT0` are seeded from this coast's own `r()` rather than the
+  // shared global `rnd()` (the same escape hatch round 1727 added), and no `cries` are handed to the
+  // constructor either — `WindupRobot`'s own `cryT` always draws off the *shared* `rnd()` regardless of
+  // any seeded `t0`, the exact trap Candy Land's own copy sidesteps — so the cry runs off a local
+  // `U.push` timer keyed to this coast's own `r()` instead, same as every other talking prop on this
+  // beach already does.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then a
+  // further 8000-frame tracked window sampling every NPC's and the squirrel's own position every
+  // quarter second, then a 2 m grid sweep against `game.zones.blocked()` and every physics box and
+  // circle, refined to a half-metre grid and checked against the tracked samples too) found (-27, 49)
+  // clearest: 5.48 m from the nearest thing out there (a physics circle at (-22, 46), the bubble
+  // blower's own greet circle), at radius 55.95 from the origin — short of the 58 where `beachRegion()`'s
+  // own procedural fill takes over. Ground there (`ground0` ≈ 0.577, the same flat dune terrace several
+  // other spots on this coast already sit on) varies under 1.5 cm across a 0.6 m square, so no terrain
+  // work was needed. Facing due north (`ry = 0`, straight out into open dune, away from that circle)
+  // keeps the toy's own 1.6 m track clear the whole way: 5.72 m at its home spot, narrowing to nothing
+  // worse than that along the run. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether a tin toy half-sunk in dune grass reads clearly out here is unverified — the
+  // usual caveat every round like this carries.
+  { const wrx = -27, wrz = 49, wrry = 0;
+    const wrWard = makeWardrobe(r, { shirts: [0xc96a3a, 0x3a7fae], pants: [0x2a3a2a, 0x3a2a1e] });
+    const wrKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: wrWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wrKid.group);
+    game.npcs.push(new WindupRobot(game, wrKid, { x: wrx, z: wrz, ry: wrry, hue: 0x4a90a4, t0: r() * 10, windT0: r.range(0.6, 1.1) }));
+    const wrLines = ["Found it buried in the sand — tide must've washed it up.", "Mind your paws, puss — the key's rusted stiff, pinches worse than it used to.", 'Six steps then down on its nose, sand or no sand.'];
+    let wrCryT = r.range(9, 16);
+    U.push((dt) => { wrCryT -= dt; if (wrCryT <= 0) { wrCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrx, wrz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

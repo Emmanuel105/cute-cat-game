@@ -48943,3 +48943,28 @@ differently. This sandbox's local `main` ref was stale on arrival again (the sam
 several earlier rounds have flagged): detached from `origin/main`, one commit behind after a fetch,
 with no uncommitted work on the stale ref to lose, fixed with `git branch -f main HEAD` and a checkout.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1765 — Sunny Shore gets a windup toy robot too
+
+The Neighborhood, Candy Land, Robot City and Victorian all had a kid kneeling in the sand (or scrap,
+or toffee) winding up a little tin `WindupRobot`; Sunny Shore was the one world left without one. A
+boy now kneels in the dune grass well inland of the bubble blower, winding the key and sending it
+marching off a few stiff steps before it keels over onto its nose, waiting to be wound again. *"Found
+it buried in the sand — tide must've washed it up."* *"Mind your paws, puss — the key's rusted stiff,
+pinches worse than it used to."* Painted beach-chrome rather than scrap-red, enamel blue, burnt-orange
+or caramel-gold, same `WindupRobot` controller as every other copy, no new mechanism.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then an
+8000-frame tracked window sampling every NPC's own position, then a grid sweep against
+`game.zones.blocked()` and every physics box and circle) found (-27, 49) clearest: 5.48 m from the
+nearest thing out there (the bubble blower's own greet circle), at radius 55.95 — short of the 58
+where `beachRegion()`'s procedural fill takes over, on the same flat dune terrace (ground0 ≈ 0.577)
+several other spots on this coast already sit on. Facing due north keeps the toy's own 1.6 m track
+clear the whole way (5.72 m at worst). `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277
+checks `ok`, 0 console warnings, no `FAIL` anywhere, Sunny Shore's own friend total confirmed up by
+exactly one (219 to 220, diffed against the unmodified tree via `git stash`). No visual check was
+possible in this environment (no browser, no Playwright), so whether a tin toy half-sunk in dune grass
+reads clearly out here is unverified — the usual caveat every round like this carries. This sandbox's
+local `main` ref was stale on arrival again (detached, one commit behind `origin/main`), fixed with
+`git branch -f main HEAD` and a checkout before starting. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
