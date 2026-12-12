@@ -48795,3 +48795,38 @@ rounds have flagged): `git fetch` showed `origin/main` had actually moved on pas
 ref, and the detached `HEAD` matched it exactly once fetched, with no uncommitted work to lose —
 fixed with `git branch -f main HEAD` and a checkout. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 1761 — Frosty Peak gets its own raker, closing out the set
+
+Six of the seven worlds already had their own `Raker` (55-npcs.js) raking a little pile into shape —
+a beachcomber on the tideline, a filings-sweeper in Robot City, a sprinkle-sweeper in Candy Land,
+plain leaf-rakers in the Neighborhood, Victorian and Whisper Woods — and Frosty Peak was the one
+world still without. Snow itself didn't fit the job (the mountain already has a shoveler banking
+fresh powder off a cabin's doorstep), so this one rakes something that actually belongs out on the
+open snowfield rather than by the cabins: **a bundled-up villager hauls a bucket of ash and spent
+cinders out past the village to dump and rake into the snow**, well clear of anywhere anyone sleeps.
+*"Carry the ash out here to dump it — leave it by the cabins and it melts a hole clean through to the
+rock."* *"Mind your paws, puss — cinders stay warm longer than you'd think, even out here."*
+*"Furthest I've hauled a bucket this winter: all the way out here and back, twice a day."* Same
+`Raker` controller every other world's own rake already uses, no new mechanism — just a dark
+ash-grey/charcoal/ember-brown pile standing in for the usual leaf colours, so it doesn't just read as
+another snowdrift. Saying hello to her is the usual kind of friend, Frosty Peak's own count rising
+from 212 to 213. This closes the raker set across all seven worlds.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses, since this sandbox has no
+browser) built the real Frosty Peak (`game.travel(5, 'from-hub')`, 3600 settling frames), sampled
+every NPC's own position every quarter second over 30 simulated seconds, then swept the open
+snowfield for clear ground (radius 20-48, clear of `game.zones`, well short of the radius (58) where
+`snowRegion()`'s own fill takes over) against those samples and every physics box and circle: (14,
+-27.9) came back clearest, 4.75 m from the nearest box or circle at the settle snapshot, and never
+closer than 5.10 m to any wandering soul across the whole tracked window — well south of the pond,
+the hen coop (-17, 28) and the reindeer race lane, and nowhere near the pinecone gatherer at (14, 27)
+this spot mirrors in x. Ground dips gently there (`ground0` 0.18-0.28 m across a square around it),
+the same footing every other prop in this file stands on. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere, and Frosty Peak's own
+friend total confirmed up by exactly one (212 to 213, diffed against the unmodified tree via `git
+stash`). No visual check was possible in this environment (no browser, no Playwright), so whether
+the ash pile reads clearly against the snow, or whether dark cinders look odd sitting loose on white
+ground, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

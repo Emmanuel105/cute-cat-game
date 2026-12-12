@@ -52858,6 +52858,52 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.4, pause: [0.4, 0.9], r: 0.45, height: 1.4 }));
     game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.1, pause: [0.3, 1.1], r: 0.45, height: 1.4 })); }
 
+  // Raker (55-npcs.js) has reached every world but this one by now: a beachcomber on Sunny Shore
+  // (round 1740), a filings-sweeper in Robot City, a sprinkle-sweeper in Candy Land, and plain
+  // leaf-rakers in the Neighborhood, Victorian and Whisper Woods. The mountain's own answer: ash and
+  // spent cinders don't go in a bin by the cabins — swept out to the open snowfield to dump instead,
+  // since a hot pile left too close melts straight down to bare rock and leaves a hole for someone's
+  // boot to find overnight. **A bundled-up villager now rakes a little heap of ash and cinders into
+  // the snow**, well clear of the village. *"Carry the ash out here to dump it — leave it by the
+  // cabins and it melts a hole clean through to the rock."* *"Mind your paws, puss — cinders stay
+  // warm longer than you'd think, even out here."* *"Furthest I've hauled a bucket this winter: all
+  // the way out here and back, twice a day."* Same `Raker` controller every other world's own rake
+  // already uses, no new mechanism — a dark ash-grey/charcoal/ember-brown pile in place of the usual
+  // leaf colours, so it doesn't read as just another snowdrift. Saying hello to her is the usual kind
+  // of friend, closing out the set across all seven worlds.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` uses, since this sandbox has no
+  // browser) built the real Frosty Peak (`game.travel(5, 'from-hub')`, 3600 settling frames), sampled
+  // every NPC's own position every quarter second over 30 simulated seconds, then swept the open
+  // snowfield for clear ground (radius 20-48, clear of `game.zones`, well short of the radius (58)
+  // where `snowRegion()`'s own fill takes over) against those samples and every physics box and
+  // circle: (14, -27.9) came back clearest, 4.75 m from the nearest box or circle at the settle
+  // snapshot, and never closer than 5.10 m to any wandering soul across the whole tracked window —
+  // well south of the pond, the hen coop (-17, 28) and the reindeer race lane, and far from the
+  // pinecone gatherer (14, 27) this spot mirrors in x. Ground dips gently there (`ground0` 0.18-0.28
+  // m across a square around it), the same footing every other prop in this file stands on.
+  //
+  // Wardrobe (shirt 0x4a7a3a, pants 0x2a2a2a/0x3a3a3a) checked against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this mountain's own build above: no exact match. Built dead last of
+  // everything this mountain adds, right after the reindeer race above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the rake and the ash pile read clearly
+  // against the snow is unverified — the usual caveat every round like this carries.
+  { const rkx = 14, rkz = -27.9;
+    const pileX = rkx + 0.75, pileZ = rkz - 0.35;
+    const pile = group(pileX, P.ground0(pileX, pileZ), pileZ, W);
+    const pileCols = [0x3a3a3a, 0x2a2a2a, 0x5a4a3a];
+    for (let i = 0; i < 3; i++) { const col = pileCols[i % pileCols.length], s = 0.26 - i * 0.04;
+      mesh(G.sphere(s, 10, 8), mat(col, { roughness: 0.9 }), { x: (i - 1) * 0.1, y: s * 0.4, z: (i - 1) * 0.06, sy: 0.4, shadow: 'both', parent: pile }); }
+    const rkry = atan2(pileX - rkx, pileZ - rkz);
+    const ashWard = makeWardrobe(r, { shirts: [0x4a7a3a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const raker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: ashWard }),
+      hat: 'beanie', hatColor: 0x4a5a6a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a }); W.add(raker.group);
+    const rakerLines = ['Carry the ash out here to dump it — leave it by the cabins and it melts a hole clean through to the rock.', 'Mind your paws, puss — cinders stay warm longer than you\'d think, even out here.', "Furthest I've hauled a bucket this winter: all the way out here and back, twice a day."];
+    game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🪣', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
