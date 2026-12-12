@@ -1873,6 +1873,77 @@ class WindupRobot {
   }
 }
 
+// ---------------------------------------------------------------- slinger: a kid stands put, taking aim with a slingshot at a pinecone balanced on a stump a short distance off — a quiet pause to nock it, a half-second draw pulling the pebble back along the aim line (the elastic, one stretched cylinder from the fork to wherever the pebble is, follows it the whole way, the same trick a kite's own line or a sled's own tow-rope already use), then the release: the pebble arcs over to the stump, the pinecone tips off and lies a moment, and both reset for another shot. No projectile ever actually leaves a hand bone position — same cheat the solo basketball shooter's own arc already uses — and no physics box of its own: the stump is small, static scenery exactly like the rest of this file's handheld-sized props.
+class Slinger {
+  constructor(game, rig, { x, z, ry = 0, dist = 1.3, cries = null, cryIcon = '🎯', t0 = null, timer0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.tx = x + this.fx * dist; this.tz = z + this.fz * dist;
+    const tBase = game.physics.ground0(this.tx, this.tz);
+    const stumpM = mat(0x6a4a2e, { roughness: 0.9 }), ringM = mat(0x8a6a44, { roughness: 0.9 });
+    this.stump = group(this.tx, tBase, this.tz, game.world);
+    mesh(G.cyl(0.14, 0.16, 0.3, 10), stumpM, { y: 0.15, parent: this.stump });
+    mesh(G.cyl(0.145, 0.145, 0.015, 10), ringM, { y: 0.3, parent: this.stump });   // the cut top, a shade lighter
+    this.cone = makePinecone(0.55); this.cone.rotation.z = 0; this.cone.position.set(0, 0.33, 0); this.stump.add(this.cone);   // stood upright, undoing the fallen prop's own tipped-on-its-side rotation
+    const forkM = mat(0x5a4328, { roughness: 0.85 });
+    const fork = group(0, 0, 0.08, rig.hands[0]); fork.rotation.x = -0.3;
+    mesh(G.cyl(0.012, 0.012, 0.16, 6), forkM, { y: -0.08, parent: fork });
+    mesh(G.cyl(0.009, 0.009, 0.1, 6), forkM, { x: -0.045, y: 0.05, rz: 0.5, parent: fork });
+    mesh(G.cyl(0.009, 0.009, 0.1, 6), forkM, { x: 0.045, y: 0.05, rz: -0.5, parent: fork });
+    this.tip = group(0, 0.1, 0, fork);   // where the two prongs meet — the elastic's near anchor
+    this.band = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.004, 0.004, 1, 4), mat(0x3a3a3a, { roughness: 0.7 }), { rx: PI / 2, shadow: 'none', parent: this.band }));
+    this.pebble = mesh(G.sphere(0.035, 8, 6), mat(0x8a8a8a, { roughness: 0.8 }), { shadow: 'none' }); game.world.add(this.pebble);
+    this.tipWorld = V3(); this.from = V3(); this.to = V3();
+    this.state = 'aim'; this.timer = timer0 ?? rnd.range(0.8, 1.3); this.drawT = 0; this.drawDur = 0.4; this.flight = 0; this.flyDur = 0.3; this.topple = 0; this.wait = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  band2(a, b) { this.band.position.copy(a).lerp(b, 0.5); this.band.lookAt(b); this.band.scale.set(1, 1, max(0.01, a.distanceTo(b))); }
+  update(dt) {
+    this.t += dt; const rig = this.rig, P = this.game.physics;
+    rig.animate(0, false, dt, this.t);
+    this.tip.getWorldPosition(this.tipWorld);
+    if (this.state === 'aim') {
+      if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.0, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === rig.arms[0] ? 1 : -1) * 0.18, 8, dt); }
+      this.pebble.position.copy(this.tipWorld);
+      this.band.visible = true; this.band2(this.tipWorld, this.tipWorld);
+      this.timer -= dt;
+      if (this.timer <= 0) { this.state = 'draw'; this.drawT = 0; }
+    } else if (this.state === 'draw') {
+      this.drawT += dt; const u = min(1, this.drawT / this.drawDur);
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.5 - u * 0.5, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.18 - u * 0.25, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.3 - u * 0.4, 9, dt); }
+      this.pebble.position.set(this.tipWorld.x - this.fx * 0.3 * u, this.tipWorld.y + 0.1 * u, this.tipWorld.z - this.fz * 0.3 * u);
+      this.band.visible = true; this.band2(this.tipWorld, this.pebble.position);
+      if (u >= 1) { SFX.click(); this.state = 'fly'; this.flight = 0; this.from.copy(this.pebble.position); this.to.set(this.tx, P.ground0(this.tx, this.tz) + 0.33 + 0.12, this.tz); this.band.visible = false; }
+    } else if (this.state === 'fly') {
+      this.flight += dt; const u = min(1, this.flight / this.flyDur);
+      this.pebble.position.copy(this.from).lerp(this.to, u); this.pebble.position.y += sin(u * PI) * 0.15;
+      this.pebble.rotation.x += dt * 10;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.3, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.1, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 10, dt); const B = rig.arms[0]; B.sh.rotation.x = damp(B.sh.rotation.x, -0.6, 8, dt); }
+      if (u >= 1) { SFX.thunk(); this.pebble.visible = false; this.state = 'hit'; this.topple = 0; this.wait = rnd.range(1.3, 2.0); }
+    } else if (this.state === 'hit') {   // the cone tips off the stump, lies a moment, then pops back upright for another shot
+      this.topple = min(1, this.topple + dt / 0.3);
+      this.cone.rotation.x = this.topple * (PI / 2.4); this.cone.position.z = this.topple * 0.12;
+      if (this.topple >= 1) {
+        this.wait -= dt;
+        if (this.wait <= 0) {
+          SFX.poof(); this.game.fx.emit(this.tx, P.ground0(this.tx, this.tz) + 0.35, this.tz, { count: 5, colors: [0x6b4a2e, 0x8a6a44], speed: 0.5, up: 0.5, life: 0.4, gravity: 3 });
+          this.cone.rotation.x = 0; this.cone.position.z = 0; this.pebble.visible = true;
+          this.state = 'aim'; this.timer = rnd.range(0.8, 1.3);
+        }
+      }
+    } else {   // the 'idle' `greetable()` forces mid-cycle: normalize back to a safe resting pose rather than replaying whatever animation was interrupted
+      this.cone.rotation.x = 0; this.cone.position.z = 0; this.pebble.visible = true; this.band.visible = true; this.band2(this.tipWorld, this.tipWorld);
+      this.state = 'aim'; this.timer = rnd.range(0.8, 1.3); this.topple = 0; this.wait = 0;
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- rock balancer: reaches down and stacks a rounded stone on the tower one at a time, pausing between each; once every stone (fixed at four) is up it stands back, the tower leaning a little further off true with every second it holds, until it finally overbalances and every stone drops away its own way, then rebuilds from bare ground — same build-wobble-topple-restart shape as `TopSpinner`, but the growth happens one discrete placement at a time rather than a continuous spin, and the topple scatters rather than keeling over as one piece
 class RockBalancer {
   constructor(game, rig, { x, z, ry = 0, hues = [0x8a929c, 0x767d86, 0x9aa0a8, 0x6e7680], cries = null, cryIcon = '🪨' }) {

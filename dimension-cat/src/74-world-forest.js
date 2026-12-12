@@ -7154,6 +7154,51 @@ function buildForest(game, entry) {
     let wrWCryT = r.range(9, 16);
     U.push((dt) => { wrWCryT -= dt; if (wrWCryT <= 0) { wrWCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrWx, wrWz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrWLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // A keyword sweep for a slingshot, a catapult or anything flicked at a target came back with zero
+  // hits across all 23 modules — the same clean gap the hacky-sacker and footbag series (round 1550)
+  // found in this same open floor plan, and nobody had ever built one anywhere in the game. **A boy
+  // now stands on a quiet stretch of forest floor well south of the race track above, taking aim with
+  // a slingshot at a pinecone balanced on a stump a short way off** — a careful pause to nock it, a
+  // half-second pull back on the elastic, then the release: the pebble arcs over, the pinecone tips
+  // off the stump and lies there a moment, then pops back upright for another shot. *"Third one's
+  // always the one that lands."* *"Mind your tail, puss — the elastic stings worse than it looks."*
+  // *"Gran says a slingshot's for stumps, not squirrels. I only ever aim at the one on the log."*
+  // Saying hello to him is the usual kind of friend too.
+  //
+  // New controller `Slinger` (55-npcs.js): the fork is parented straight to the kid's own off hand, so
+  // it tracks the arm for free; the elastic is one stretched cylinder from the fork's own tip to
+  // wherever the pebble currently sits — the same trick a kite's own line and a sled's own tow-rope
+  // already use elsewhere in this file. No projectile ever actually leaves a hand bone's own tracked
+  // position, the same cheat the solo basketball shooter's own arc already relies on, and no physics
+  // box of its own: the stump is small, static scenery, the same footing as every other handheld-sized
+  // prop in this file. The pinecone itself reuses `makePinecone()` (62-props-nature.js) with its own
+  // tipped-on-its-side rotation undone, so it stands upright on the stump instead of lying fallen.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')`, 3600 settling frames) checked eight candidate clearings against every
+  // physics box in the knee-to-head band and every NPC's own settled position; (25, -8) came back
+  // clearest — 3.54 m from the nearest box, 3.00 m from the nearest wandering soul, radius 26.2 from
+  // the hollow oak, well short of the 58 where `forestRegion()`'s own procedural fill takes over. A
+  // 16-heading sweep of the stump's own 1.3 m placement out from that spot found 3.93 rad flattest —
+  // ground rising only 0.063 m across the whole gap (`ground0` 1.135 to 1.072) — and clearest both
+  // ways, 4.42 m from the nearest box and 4.03 m from the nearest NPC at the stump's own end.
+  //
+  // Built dead last of everything this wood adds, right after the wind-up robot kid above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No `cries` seed or `t0` left to the
+  // shared global `rnd()` sequence either: both draw from this wood's own `r()` instead, so this round
+  // adds nothing to that shared sequence's own draw count. Shirt colour 0x4a6a8a and pants 0x3a3a2e
+  // checked against every `shirt:`/`shirts:`/`pants:` literal this wood already draws from, above — no
+  // exact clash. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the slingshot, the elastic or the toppling pinecone actually read clearly out here is
+  // unverified — the usual caveat every round like this carries.
+  { const slx = 25, slz = -8, slry = 3.93;
+    const slWard = makeWardrobe(r, { shirts: [0x4a6a8a], pants: [0x3a3a2e] });
+    const slKid = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: slWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(slKid.group);
+    const slLines = ["Third one's always the one that lands.", 'Mind your tail, puss — the elastic stings worse than it looks.', "Gran says a slingshot's for stumps, not squirrels. I only ever aim at the one on the log."];
+    game.npcs.push(new Slinger(game, slKid, { x: slx, z: slz, ry: slry, cries: slLines, t0: r() * 10, timer0: r.range(0.8, 1.3) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

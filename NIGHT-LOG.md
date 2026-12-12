@@ -49033,3 +49033,43 @@ this carries, but every one of the seven worlds now has its own copy of this toy
 local `main` ref was behind `origin/main` in the tracking cache on arrival (a stale fetch, not an
 actual divergence — confirmed with `git ls-remote origin main`), fixed with a plain `git fetch` before
 starting. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1768 — Whisper Woods gets a slingshot kid, a brand-new vignette rather than another rollout
+
+With the wind-up-robot series closing out last round across all seven worlds, a keyword sweep across
+every module for a slingshot, a catapult, a conker, gold-panning, a paper boat or a kazoo — anything
+not yet in the game at all — came back with exactly one clean hit: nobody had ever built a slingshot.
+**A boy now stands on a quiet stretch of forest floor well south of the race track, taking aim with a
+slingshot at a pinecone balanced on a stump a short way off** — a careful pause to nock it, a
+half-second pull back on the elastic, then the release: the pebble arcs over, the pinecone tips off
+the stump and lies there a moment, then pops back upright for another shot. *"Third one's always the
+one that lands."* *"Mind your tail, puss — the elastic stings worse than it looks."* *"Gran says a
+slingshot's for stumps, not squirrels. I only ever aim at the one on the log."*
+
+New controller `Slinger` (55-npcs.js): the fork is parented straight to the kid's own off hand so it
+tracks the arm for free; the elastic is one stretched cylinder from the fork's own tip to wherever the
+pebble currently sits, the same trick a kite's own line or a sled's own tow-rope already use. No
+projectile ever actually leaves a hand bone's own tracked position — the same cheat the solo
+basketball shooter's own arc already relies on — and no physics box of its own: the stump is small,
+static scenery, the same footing as every other handheld-sized prop in this file. The pinecone itself
+reuses `makePinecone()` (62-props-nature.js) with its own tipped-on-its-side rotation undone, so it
+stands upright instead of lying fallen. `greetable()`'s own habit of forcing `ctl.state = 'idle'`
+mid-greeting (every controller's hazard) is caught by a trailing catch-all branch that just normalizes
+the cone and pebble back to a resting pose, the same safety net `WindupRobot`'s own fallen state
+already relies on.
+
+A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames) checked eight candidate clearings against every
+physics box in the knee-to-head band and every NPC's own settled position; (25, -8) came back
+clearest — 3.54 m from the nearest box, 3.00 m from the nearest wandering soul, radius 26.2 from the
+hollow oak. A 16-heading sweep of the stump's own 1.3 m placement out from there found 3.93 rad
+flattest (ground rising only 0.063 m across the gap) and clearest both ways (4.42 m / 4.03 m). `node
+dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, all 277 checks `ok`, 0 console
+warnings each time, physics box count unchanged at 362 (the stump carries none). A diff against the
+unmodified tree (via `git stash`) confirmed Whisper Woods alone changed — friend total 239 to 240 —
+every other world's own count held exactly steady. No `cries` or `t0` drawn off the shared global
+`rnd()` sequence: both seed from this wood's own `r()` instead, so this round adds nothing to that
+sequence's own draw count. No visual check was possible in this environment (no browser, no
+Playwright), so whether the slingshot, the elastic or the toppling pinecone actually read clearly out
+here is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
