@@ -49334,3 +49334,27 @@ actually reads clearly against this coast's own sand, this quiet far south end, 
 usual caveat every round like this carries. All seven worlds now have their own slingshot kid, closing
 out the set that started in Whisper Woods back in round 1768. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1776 — Hopper gets its own t0/timer0/heading0 escape hatch, the next biggest gap in that series
+
+Picked up the latent-RNG-desync cleanup rounds 1757, 1764 and 1769 started on `Flyer`, `Kneeler` and
+`Patroller`, after this round's own keyword sweep for a fresh vignette (slingshot, catapult, conker,
+gold-panning, croquet, curling, cornhole, quoits, Punch and Judy, bagatelle — the usual list) came back
+empty every time; this game has had 1,775 rounds to fill in the obvious gaps, and by now it has. Counted
+real instantiations of every controller still missing the override and found **`Hopper`** (56-npcs-wild.js)
+— the generic random-hop controller behind every frog, bunny and small critter in the game — at 23 real
+uses, comfortably ahead of the next contender (`Chopper`, 15) and the highest total left in the series.
+
+Added `t0`, `timer0` and `heading0` as optional fields on the options object, each falling back to the
+exact `rnd()` call it replaces when not supplied — `this.timer`, `this.t` (the animation clock) and the
+starting facing. Zero visible behaviour change tonight: every existing call site still gets its three
+values off the shared global `rnd()` exactly as before. A future round can now give a hopping critter a
+clock seeded off its own world's seeded `r()` instead, the same freedom `WindupRobot`, `Flyer`, `Kneeler`,
+`Raker`, `Vendor`, `Charger` and `Patroller` already have, without risking a shift in some other world's
+own `rnd()` draw count the way adding a plain new critter next to an existing one always has.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

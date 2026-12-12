@@ -1055,10 +1055,12 @@ class Flyer {
 
 // ---------------------------------------------------------------- Hopper controller: random hops (frogs, bunnies, small critters)
 class Hopper {
+  /** o.t0/o.timer0/o.heading0 seed the clock, the idle countdown and the facing from a caller's own
+   * seeded `r()` instead of the shared global `rnd()`, the same escape hatch `WindupRobot`/`Flyer` already take. */
   constructor(game, rig, o) {
     this.game = game; this.rig = rig; this.x = o.x; this.z = o.z; this.hx = o.x; this.hz = o.z; this.leash = o.leash ?? 5; this.r = o.r ?? 0.2;
     this.dist = o.dist ?? [0.4, 1.0]; this.dur = o.dur ?? 0.4; this.height = o.height ?? 0.3; this.idle = o.idle ?? [0.8, 3]; this.shy = o.shy ?? true; this.onHop = o.onHop || null;
-    this.state = 'idle'; this.timer = rnd.range(0.2, 2); this.t = rnd() * 10; this.hop = null; this.heading = rnd() * TAU;
+    this.state = 'idle'; this.timer = o.timer0 ?? rnd.range(0.2, 2); this.t = o.t0 ?? rnd() * 10; this.hop = null; this.heading = o.heading0 ?? rnd() * TAU;
     this.circle = game.physics.addCircle(this, o.x, o.z, this.r);
     rig.group.position.set(o.x, game.physics.ground0(o.x, o.z), o.z); rig.group.rotation.y = this.heading; game.world.add(rig.group);
   }
