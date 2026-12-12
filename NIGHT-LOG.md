@@ -49102,3 +49102,32 @@ for placement was needed. No visual check was possible in this environment (no b
 Playwright), but there's nothing to see here either: every patrolling character still walks the exact
 route and clock it always has. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1770 — Frosty Peak gets a slingshot kid too
+
+Rolled out round 1768's slingshot vignette (`Slinger` in `55-npcs.js`) to its second world. **A kid
+stands on the open snow between the fire and the reindeer patch, taking aim with a slingshot at a
+pinecone balanced on a stump a short distance off** — nock, half-second draw, release, the pinecone
+tips over and rights itself for another go, same mechanism Whisper Woods already uses, no changes to
+the controller itself. *"Knock it off before it freezes solid — easier now than in a week."* *"Mind
+your tail, puss — the elastic's stiff as anything in this cold."* *"Third shot's always my best, once
+my fingers warm up."*
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`, 300 settling frames) checked
+clearance against every physics box and every settled NPC position across the open ground between the
+campfire and the reindeer patch; (2, 22) came back clearest — 5.70 m from the nearest box, 5.39 m from
+the nearest other soul. A 16-heading sweep of the stump's own 1.3 m placement out from there found
+5.11 rad flattest (ground rising only 0.017 m across the gap) and clearest both ways (5.77 m / 5.52 m),
+landing the stump at (0.8, 22.5). `Slinger` still draws its own `cryT` straight off the shared global
+`rnd()` with no override — it never got the `t0`/`phase0`/`cryT0` escape hatch round 1769 gave
+`Patroller` — so, same workaround the windup robot a few rounds back already uses, no `cries` are
+handed to the controller itself; the toast instead runs off a local `U.push` timer keyed to this
+mountain's own `r()`, so construction adds nothing to that shared sequence's draw count.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (the stump carries none, matching the first copy).
+Frosty Peak's friend total went from 214 to 215; every other world's count held steady. No visual
+check was possible in this environment (no browser, no Playwright), so whether the slingshot, the
+elastic or the toppling pinecone actually reads clearly against the snow out here is unverified — the
+usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
