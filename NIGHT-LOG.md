@@ -48968,3 +48968,37 @@ reads clearly out here is unverified — the usual caveat every round like this 
 local `main` ref was stale on arrival again (detached, one commit behind `origin/main`), fixed with
 `git branch -f main HEAD` and a checkout before starting. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1766 — Frosty Peak gets a windup toy robot too
+
+Robot City, Victorian, the Neighborhood, Candy Land and Sunny Shore all have a kid winding up a
+little tin `WindupRobot` by now — round 1765's own write-up overclaimed that Sunny Shore closed the
+set, but Frosty Peak and Whisper Woods were both still missing one. Frosty Peak gets the next copy:
+**a girl now kneels on the open snow east of the pines, winding the key on a little tin robot and
+letting it march six stiff clockwork steps before it keels onto its nose, waiting to be wound again.**
+*"Mama sent it up the mountain with me — keeps me company while she minds the stall."* *"Mind your
+paws, puss — the key sticks something awful once the frost gets into it."* Painted a mossy tin-green,
+distinct from every other world's own copy (scrap-red, orange, gold, blue, teal). Unlike those five —
+all warm enough for the kid winding the toy to go bare-headed on purpose — Frosty Peak's own kids never
+go bare-headed, so this one uses the same bundled coat/beanie/scarf `kid()` factory every other child
+in this mountain already shares, rather than copying the others' bare-kid wardrobe. Same `WindupRobot`
+controller, no new mechanism; `t0`/`windT0` seeded from this mountain's own `r()` so construction never
+touches the shared `rnd()`, and — same reason the raker above it skips it — no `cries` handed to the
+controller itself, since its cry-reset timer still draws off the shared `rnd()` on every reset during
+play; the toast instead runs off a local `U.push` timer keyed to this mountain's own `r()`.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses — `game.start('new')`,
+`game.load(5, 'from-hub')`, 3600 settling frames, then an 8000-frame tracked window sampling every
+NPC's own position every quarter second) swept a half-metre grid from radius 18 to 46 — short of the
+58 where `snowRegion()`'s own fill takes over — against `game.zones.blocked()`, every physics box and
+circle, and every sampled NPC position, then re-ranked everything with 3.5 m or more of clearance by
+flattest footing. (29.25, 30.75) came back flattest: 4.01 m clear at the settle snapshot, never closer
+than 2.72 m across the toy's own 1.6 m march at its far end, on ground that barely rises 0.01 m across
+the whole run. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console
+warnings, no `FAIL` anywhere, Frosty Peak's own friend total confirmed up by exactly one (213 to 214,
+diffed against the unmodified tree via `git stash`). No visual check was possible in this environment
+(no browser, no Playwright), so whether a tin toy half-buried in snow reads clearly out here is
+unverified — the usual caveat every round like this carries, and Whisper Woods is still the one world
+left without this toy. This sandbox's local `main` ref was stale on arrival again (one commit behind
+`origin/main`, this time only detached rather than diverged), fixed with `git branch -f main HEAD` and
+a checkout before starting. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

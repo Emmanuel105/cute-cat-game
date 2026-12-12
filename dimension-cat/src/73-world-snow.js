@@ -6320,6 +6320,44 @@ function buildSnowVillage(game, entry) {
     const rakerLines = ['Carry the ash out here to dump it — leave it by the cabins and it melts a hole clean through to the rock.', 'Mind your paws, puss — cinders stay warm longer than you\'d think, even out here.', "Furthest I've hauled a bucket this winter: all the way out here and back, twice a day."];
     game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🪣', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
 
+  // Every world with a WindupRobot kid so far — Robot City (round 1719), Victorian (1755), the
+  // Neighborhood (1762), Candy Land (1763) and Sunny Shore (1765) — is warm enough that the kid
+  // winding it goes bare-headed on purpose (hat: null, coat: false, scarf: null). Frosty Peak's own
+  // kids never go bare-headed: every one of them, the two wanderers, the snowball-fighters, both
+  // snowman-kneelers, all use the same bundled coat/beanie/scarf `kid()` factory above, so a bare-kid
+  // copy here would look wrong on sight even unverified. **A girl kneels on the open snow east of the
+  // pines, winding a little tin robot's key and letting it march six stiff clockwork steps before it
+  // keels onto its nose, waiting to be wound again.** *"Mama sent it up the mountain with me — keeps
+  // me company while she minds the stall."* *"Mind your paws, puss — the key sticks something awful
+  // once the frost gets into it."* *"Down on its nose every time, same six steps. I don't mind. It's
+  // still my favourite."* Painted a mossy tin-green, distinct from every other world's own copy
+  // (scrap-red default, burnt-orange, gold, blue, teal). Same `WindupRobot` controller (55-npcs.js)
+  // every other copy already uses, no new mechanism; `t0`/`windT0` both seeded from this mountain's
+  // own `r()`, so construction touches the shared `rnd()` not at all — and, same reason the raker
+  // above skips it, no `cries` handed to the controller either, since its own cry-reset timer still
+  // draws off the shared `rnd()` on every reset during play; the toast instead runs off a local
+  // `U.push` timer keyed to this mountain's own `r()`.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')`, 3600 settling frames, then an 8000-frame tracked window sampling
+  // every NPC's own position every quarter second) swept a half-metre grid from radius 18 to 46 —
+  // short of the 58 where `snowRegion()`'s own fill takes over — against `game.zones.blocked()`,
+  // every physics box and circle, and every sampled NPC position, then re-ranked everything with 3.5
+  // m or more of clearance by flattest footing. (29.25, 30.75) came back flattest of those: 4.01 m
+  // clear at the settle snapshot, never closer than 2.72 m across the toy's own 1.6 m march at its
+  // far end — comfortably past the 0.35 m greet circle and the toy's own footprint — on ground that
+  // barely rises 0.01 m across the whole run (`ground0` 0.26-0.27 throughout). Facing -PI/4 keeps the
+  // toy's run along the flattest line through that patch; every other heading nearby dips or climbs
+  // faster. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // a tin toy half-buried in snow reads clearly out here is unverified — the usual caveat every round
+  // like this carries.
+  { const wrFx = 29.25, wrFz = 30.75, wrFry = -PI / 4;
+    const wrFKid = kid(true);
+    game.npcs.push(new WindupRobot(game, wrFKid, { x: wrFx, z: wrFz, ry: wrFry, hue: 0x3a7a4a, t0: r() * 10, windT0: r.range(0.6, 1.1) }));
+    const wrFLines = ['Mama sent it up the mountain with me — keeps me company while she minds the stall.', "Mind your paws, puss — the key sticks something awful once the frost gets into it.", "Down on its nose every time, same six steps. I don't mind. It's still my favourite."];
+    let wrFCryT = r.range(9, 16);
+    U.push((dt) => { wrFCryT -= dt; if (wrFCryT <= 0) { wrFCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrFx, wrFz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrFLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
