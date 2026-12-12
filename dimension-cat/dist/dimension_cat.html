@@ -2897,12 +2897,17 @@ class RingDance {
 
 // ---------------------------------------------------------------- patroller: walks a fixed route there and back, pausing at the ends
 class Patroller {
-  constructor(game, rig, { points, speed = 0.9, pause = [1.5, 4], r = 0.32, height = 1.8, cries = null, cryIcon = '\ud83d\udcac', pauseAll = false, loop = false, onArrive = null }) {
+  /** points, speed, pause, r, height, cries, cryIcon, pauseAll, loop, onArrive, plus t0/phase0/cryT0 \u2014 seed the
+   * walk clock, animation phase and first cry countdown from a caller's own seeded `r()` instead of the shared
+   * global `rnd()`, the same escape hatch `WindupRobot`/`Raker`/`Kneeler` already take. Unset, behaviour is
+   * unchanged: all three still fall back to `rnd()`. StiltWalker, TightropeWalker and Lamplighter all pass
+   * their own `o` straight through, so they pick this up for free. */
+  constructor(game, rig, { points, speed = 0.9, pause = [1.5, 4], r = 0.32, height = 1.8, cries = null, cryIcon = '\ud83d\udcac', pauseAll = false, loop = false, onArrive = null, t0 = null, phase0 = null, cryT0 = null }) {
     this.game = game; this.rig = rig; this.points = points; this.speed = speed; this.pauseRange = pause; this.r = r; this.height = height;
     this.pauseAll = pauseAll; this.loop = loop; this.onArrive = onArrive;   // pauseAll: stop at every point, not just the ends; loop: go round rather than back
-    this.i = 0; this.dir = 1; this.x = points[0][0]; this.z = points[0][1]; this.phase = rnd() * TAU; this.t = rnd() * 10; this.wait = 0;
+    this.i = 0; this.dir = 1; this.x = points[0][0]; this.z = points[0][1]; this.phase = phase0 ?? rnd() * TAU; this.t = t0 ?? rnd() * 10; this.wait = 0;
     this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'walk'; this.timer = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = rnd.range(5, 10);
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cryT0 ?? rnd.range(5, 10);
     this.circle = game.physics.addCircle(this, this.x, this.z, r);
     rig.group.position.set(this.x, game.physics.ground0(this.x, this.z), this.z);
     greetable(game, this);

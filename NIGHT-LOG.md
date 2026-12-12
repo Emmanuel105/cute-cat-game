@@ -49073,3 +49073,32 @@ sequence's own draw count. No visual check was possible in this environment (no 
 Playwright), so whether the slingshot, the elastic or the toppling pinecone actually read clearly out
 here is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1769 — Patroller gets its own t0/phase0/cryT0 escape hatch, closing the biggest remaining gap in this series
+
+With the fresh-vignette well running dry after 1,768 rounds of jugglers, ventriloquists and slingshot
+kids, this round went back to the latent-RNG-desync cleanup that rounds 1767 and 1768 started on
+`Flyer` and `Kneeler`. A sweep of every `cries`/`cryIcon` controller in `55-npcs.js` for one still
+missing the `t0 ?? rnd() * 10` override already added to `Raker`, `WindupRobot`, `Flyer`, `Kneeler`,
+`Vendor` and `Charger` turned up **`Patroller`** — the walk-a-fixed-route controller behind the
+Victorian bobby, the woods hiker, and (through subclassing) `StiltWalker`, `TightropeWalker` and
+`Lamplighter`. It drew its animation phase, its walk clock and its first cry countdown straight off
+the shared global `rnd()` at construction with zero override, and at 32 real instantiations across
+every world it was by a wide margin the most-reused controller still carrying the hole — more than
+double the next contender.
+
+Added `t0`, `phase0` and `cryT0` as optional constructor fields, each falling back to the exact
+`rnd()` call it's replacing when not supplied, so this changes no visible behaviour anywhere tonight.
+`StiltWalker`, `TightropeWalker` and `Lamplighter` all forward their own options object straight into
+`super()`, so all three inherit the escape hatch for free with no changes of their own. A future round
+can now give a patrolling bobby, hiker or lamplighter a clock seeded off its own world's seeded `r()`
+instead of risking a shift in every later world's shared `rnd()` sequence — the same problem that kept
+turning up every time a new controller was slotted in next to an existing one.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed
+tonight — this round touched one constructor's own signature and nothing else, so no headless probe
+for placement was needed. No visual check was possible in this environment (no browser, no
+Playwright), but there's nothing to see here either: every patrolling character still walks the exact
+route and clock it always has. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
