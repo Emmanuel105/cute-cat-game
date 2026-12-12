@@ -19302,6 +19302,40 @@ function buildNeighborhood(game, entry) {
     let wrNCryT = r.range(9, 16);
     U.push((dt) => { wrNCryT -= dt; if (wrNCryT <= 0) { wrNCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrNx, wrNz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrNLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Slinger` (55-npcs.js, round 1768's own Whisper Woods addition, rolled out to Frosty Peak in round
+  // 1770) makes its third stop here. The village has yards and fence lines everywhere but no stump of
+  // its own yet — Slinger builds one itself, a small static prop with no physics box, so no existing
+  // stump needed claiming.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the raker, the squirrel race, the
+  // potter and the windup robot kid above had all settled, then a 2 m grid sweep of the open village
+  // from radius 8 to 75 — well inside the 95 m limit, this street having no procedural outer-country
+  // fill of its own to run past — against `game.zones.blocked()` and every physics box, refined to a
+  // half-metre grid and cross-checked against every NPC's own settled position, then a further
+  // 6000-frame tracked re-check) found (50.5, -22) clearest: 9.19 m clear of the nearest box or
+  // wandering soul throughout. A 16-heading sweep of the stump's own 1.3 m placement out from there
+  // found 3π/8 flattest (no measurable rise at all across the gap) and clearest both ways (9.06 m /
+  // 9.29 m), landing the stump at (51.7, -21.5).
+  //
+  // Slinger's own `cryT` still draws off the shared global `rnd()` with no override (unlike the
+  // escape hatch round 1769 gave `Patroller`), and the Neighborhood is the one world `test/run.mjs`
+  // settles first, so an unseeded draw here would shift every later world's own random picks — same
+  // workaround the windup robot above already uses: no `cries` are handed to the controller; the toast
+  // instead runs off a local `U.push` timer keyed to this street's own `r()`, so this round adds
+  // nothing to that shared sequence's draw count. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the slingshot or the toppling pinecone reads clearly against
+  // this street's own lawns is unverified — the usual caveat every round like this carries. Four
+  // worlds still owe their own slingshot kid: Candy Land, Robot City, Victorian and Sunny Shore.
+  { const slx = 50.5, slz = -22, slry = 3 * PI / 8;
+    const slWard = makeWardrobe(r, { shirts: [0x7a9a5a, 0x5a4a7a], pants: [0x2a3a2a, 0x3a2a30] });
+    const slKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: slWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(slKid.group);
+    game.npcs.push(new Slinger(game, slKid, { x: slx, z: slz, ry: slry, t0: r() * 10, timer0: r.range(0.8, 1.3) }));
+    const slLines = ["Third one's always the one that lands.", "Mind your tail, puss — the elastic stings worse than it looks.", "Dad says a slingshot's for stumps, not squirrels. I only ever aim at the one on the log."];
+    let slCryT = r.range(4, 9);
+    U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

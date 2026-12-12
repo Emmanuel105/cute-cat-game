@@ -49131,3 +49131,39 @@ check was possible in this environment (no browser, no Playwright), so whether t
 elastic or the toppling pinecone actually reads clearly against the snow out here is unverified — the
 usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1771 — the Neighborhood gets a slingshot kid too
+
+Third stop for `Slinger` (55-npcs.js, debuted in Whisper Woods round 1768, rolled out to Frosty Peak
+round 1770). **A kid now stands on the open lawn in the east of the village, taking aim with a
+slingshot at a pinecone balanced on a stump a short distance off** — nock, half-second draw, release,
+the pinecone tips over and rights itself for another go, same mechanism the other two worlds already
+use. *"Third one's always the one that lands."* *"Mind your tail, puss — the elastic stings worse
+than it looks."* *"Dad says a slingshot's for stumps, not squirrels. I only ever aim at the one on
+the log."* Saying hello to them is the usual kind of friend too, the village's own count rising by
+one (201 to 202).
+
+No new controller or mesh: `Slinger` builds its own small stump and pinecone target, with no physics
+box of its own, so nothing existing needed claiming. Its own `cryT` still draws off the shared global
+`rnd()` with no override, and the Neighborhood is the one world `test/run.mjs` settles first — so, the
+same workaround the windup robot kid (round 1759-ish) already uses here, no `cries` are handed to the
+constructor; the toast instead runs off a local `U.push` timer keyed to this street's own `r()`,
+adding nothing to that shared sequence's draw count.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the raker, the squirrel race, the
+potter and the windup robot kid had all settled, then a 2 m grid sweep of the open village from
+radius 8 to 75 against `game.zones.blocked()` and every physics box, refined to a half-metre grid and
+cross-checked against every NPC's own settled position, then a further 6000-frame tracked re-check)
+found (50.5, -22) clearest: 9.19 m clear of the nearest box or wandering soul throughout. A
+16-heading sweep of the stump's own 1.3 m placement out from there found 3π/8 flattest (no
+measurable rise across the gap) and clearest both ways (9.06 m / 9.29 m), landing the stump at
+(51.7, -21.5).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, physics box count unchanged at 362 (the stump carries none). No visual check was
+possible in this environment (no browser, no Playwright), so whether the slingshot, the elastic or the
+toppling pinecone actually reads clearly against this street's own lawns is unverified — the usual
+caveat every round like this carries. Four worlds still owe their own slingshot kid: Candy Land,
+Robot City, Victorian and Sunny Shore. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
