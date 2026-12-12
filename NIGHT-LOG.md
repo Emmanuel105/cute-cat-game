@@ -48869,3 +48869,44 @@ browser, no Playwright), so whether a burnt-orange tin toy reads clearly against
 a windup robot looks at home outside Robot City's factory floor or Victorian's green, is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 1763 — Candy Land gets a windup toy robot too
+
+The Neighborhood, Robot City and Victorian all have a kid winding up a little tin `WindupRobot`
+(55-npcs.js) by now — a scrap-bin find, a tuppenny toyshop buy, a dusty attic rediscovery — but Candy
+Land, the one world with no ordinary household to raid an attic from, never got one. A toy half-buried
+in a toffee patch is at least as plausible a find in these sweet-lands as a scrap-bin one is in Robot
+City. **A girl now kneels in the open meadow west of the castle lane, winding the key on a little tin
+robot and sending it marching off six stiff clockwork steps before it keels over onto its nose, spring
+run down, waiting to be wound again.** *"Dug it out of the toffee patch — tin doesn't melt, lucky for
+me."* *"Mind your paws, puss — the key's got a sugar crust on it now, but it still nips just the
+same."* *"Six steps then down on its nose, toffee patch or no toffee patch."* Saying hello to her is
+the usual kind of friend too, this land's own count rising from 203 to 204.
+
+Same `WindupRobot` controller every other copy already uses, no new mechanism — just a fresh wardrobe
+and a caramel-gold paint job (`0xe0a83a`) rather than Robot City's scrap-red, Victorian's enamel blue or
+the Neighborhood's burnt-orange. `t0`/`windT0` are seeded from this land's own `r()` rather than the
+shared global `rnd()` (Candy Land is built well before Robot City, Victorian and the three terrain
+worlds in the same test run, so an unseeded draw here would shift every one of their own random picks);
+no `cries` handed to the constructor either, same reason the raker just above it uses a local `U.push`
+timer keyed to this land's own `r()` instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle race,
+both scooter kids, the raker and every wandering soul had all settled, then a coarse ring sweep (radius
+25-85, short of the 92 where `candyRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()` and every physics box and circle, refined on a half-metre grid over the clearest
+patch found, with every NPC's own position sampled every quarter second across a further 30 simulated
+seconds) found (-53, 4) clearest: 8.37 m from the nearest box or circle (a terrace house corner near the
+birder at (-53, 13), 9 m north), and never closer than 9 m to any wandering soul across the whole
+tracked window — well clear of the chocolate river, the west wafer bridge and the birder's own spot.
+Facing north-east, away from that terrace corner, keeps the toy's own 1.6 m track clear the whole way:
+8.34 m at its home spot and 7.34 m at the far end of its run. Ground there reads a plain 0, this land's
+floor being one flat plane outside the river, so no terrain work was needed. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, and Candy Land's own friend total confirmed up by exactly one (203 to 204, diffed against the
+unmodified tree via `git stash`). No visual check was possible in this environment (no browser, no
+Playwright), so whether a caramel-gold tin toy reads clearly against this land's own pink ground, or
+whether a windup robot looks at home out here at all, is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

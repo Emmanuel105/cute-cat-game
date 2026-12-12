@@ -26027,6 +26027,56 @@ function buildCandyLand(game, entry) {
     const rakerLines = ["Sweeps itself right back under the gumdrop bushes by morning — sugar's worse than snow for that.", "Mind your paws, puss — sprinkles stick worse than they look, you'll be picking them out of your fur all week.", "Furthest I've swept up out here: a whole gumdrop, still good. Didn't touch it. Rules are rules."];
     game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🍬', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
 
+  // the Neighborhood, Robot City and Victorian all have a kid winding up a little tin `WindupRobot`
+  // (55-npcs.js) by now — a scrap-bin find, a tuppenny toyshop buy, a dusty attic rediscovery — but
+  // Candy Land, the one world with no ordinary household to raid an attic from, never got one. A toy
+  // half-buried in a toffee patch is at least as plausible a find in these sweet-lands as a scrap-bin
+  // one is in Robot City: **a girl kneels in the open meadow west of the castle lane, winding the key
+  // on a little tin robot and sending it marching off six stiff clockwork steps before it keels over
+  // onto its nose, spring run down, waiting to be wound again.** *"Dug it out of the toffee patch —
+  // tin doesn't melt, lucky for me."* *"Mind your paws, puss — the key's got a sugar crust on it now,
+  // but it still nips just the same."* *"Six steps then down on its nose, toffee patch or no toffee
+  // patch."* Saying hello to her is the usual kind of friend too, this land's own count rising by one.
+  //
+  // Same `WindupRobot` controller every other copy already uses, no new mechanism — just a fresh
+  // wardrobe and a caramel-gold paint job (`0xe0a83a`) rather than Robot City's scrap-red, Victorian's
+  // enamel blue or the Neighborhood's burnt-orange. `t0`/`windT0` are seeded from this land's own `r()`
+  // rather than the shared global `rnd()`, the same escape hatch every other copy after Robot City's
+  // own first one already uses (Candy Land is built well before Robot City, Victorian and the three
+  // terrain worlds in the same test run, so an unseeded draw here would shift every one of their own
+  // random picks); no `cries` handed to the constructor either, same reason the raker just above uses
+  // a local `U.push` timer keyed to this land's own `r()` instead of the shared one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle
+  // race, both scooter kids, the raker above and every wandering soul had all settled, then a coarse
+  // ring sweep (radius 25-85, short of the 92 where `candyRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()` and every physics box and circle, refined on a half-metre grid over
+  // the clearest patch found, with every NPC's own position sampled every quarter second across a
+  // further 30 simulated seconds) found (-53, 4) clearest: 8.37 m from the nearest box or circle (a
+  // terrace house corner near the birder at (-53, 13), who sits 9 m north), and never closer than 9 m
+  // to any wandering soul across the whole tracked window — well clear of the chocolate river (z≈-18),
+  // the west wafer bridge and the beachcomber-watcher spot at (-53, 20). Facing `PI/4` (north-east, away
+  // from that terrace corner) keeps the toy's own 1.6 m track clear the whole way: 8.34 m at the toy's
+  // own home spot and 7.34 m at the far end of its run. Ground there (`ground0`) reads a plain 0, this
+  // land's whole floor being one flat plane outside the river, so no terrain work was needed.
+  //
+  // Wardrobe (shirts 0x7fd9c9/0xffb8dd, pants 0x4a3f5c/0x5c4a3f) checked against every single-colour
+  // `shirts:`/`pants:` literal already in this file: no exact match on either pair. Built dead last of
+  // everything this land adds, right after the raker above and right before `spawnBySquirrel()`'s own
+  // call, the same tail-end spot every round like this uses. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether a caramel-gold tin toy reads clearly against
+  // this land's own pink ground, or whether a windup robot looks at home out here at all, is unverified
+  // — the usual caveat every round like this carries.
+  { const wrCx = -53, wrCz = 4, wrCry = PI / 4;
+    const wrCWard = makeWardrobe(r, { shirts: [0x7fd9c9, 0xffb8dd], pants: [0x4a3f5c, 0x5c4a3f] });
+    const wrCKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: wrCWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wrCKid.group);
+    game.npcs.push(new WindupRobot(game, wrCKid, { x: wrCx, z: wrCz, ry: wrCry, hue: 0xe0a83a, t0: r() * 10, windT0: r.range(0.6, 1.1) }));
+    const wrCLines = ["Dug it out of the toffee patch — tin doesn't melt, lucky for me.", "Mind your paws, puss — the key's got a sugar crust on it now, but it still nips just the same.", 'Six steps then down on its nose, toffee patch or no toffee patch.'];
+    let wrCCryT = r.range(9, 16);
+    U.push((dt) => { wrCCryT -= dt; if (wrCCryT <= 0) { wrCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wrCx, wrCz, c.x, c.z) < 400) { game.toast('🤖 "' + r.pick(wrCLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
