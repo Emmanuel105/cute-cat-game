@@ -49244,3 +49244,44 @@ environment (no browser, no Playwright), so whether the slingshot, the elastic o
 actually reads clearly against this city's own metal floor, out past the skyline, is unverified — the
 usual caveat every round like this carries. Two worlds still owe their own slingshot kid: Victorian and
 Sunny Shore. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1774 — Victorian gets a slingshot kid too
+
+Sixth stop for `Slinger` (55-npcs.js, debuted in Whisper Woods round 1768, rolled out to Frosty Peak
+round 1770, the Neighborhood round 1771, Candy Land round 1772 and Robot City round 1773). **A kid now
+stands on the far green north of the terrace, well past the windup-robot boy, taking aim with a
+slingshot at a pinecone balanced on a stump a short distance north** — nock, half-second draw, release,
+the pinecone tips over and rights itself for another go, same mechanism the other five worlds already
+use. *"Furthest green in town — nobody minds a stray pebble out here."* *"Mind your tail, puss — the
+elastic snaps back harder than it looks."* *"Three shots a minute, give or take. Nobody's timed me
+properly yet."* Saying hello to them is the usual kind of friend too, Victorian's own count rising by
+one (255 to 256).
+
+No new controller or mesh: `Slinger` builds its own small stump and pinecone target, with no physics
+box of its own, so nothing hand-placed needed claiming, and Victorian never uses terrain height
+(`ground0` reads a flat 0 everywhere short of the hills `victorianRegion()`'s own procedural fill adds
+past radius 88), so no terrain work either. A headless probe (the same stub-three harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames so the windup boy,
+every wanderer, sitter and talker in the square had all settled, then a 2 m grid sweep from -86 to 86 on
+both axes, radius 20 to 84 — short of the 88 where `victorianRegion()`'s own procedural fill takes over
+— against `game.zones.blocked()`, every physics box and circle and every settled NPC's own position)
+found (-1, 83.5) clearest: 8.40 m from the nearest box, circle or settled NPC, refined on a half-metre
+grid, then checked with an independent 8000-frame tracked re-check that never found anyone closer than
+9.12 m. A 16-heading sweep of the stump's own 1.3 m placement found due north (`ry = 0`, facing away
+from downtown) clearest both ways, with no measurable rise either side, landing the stump at (-1, 84.8).
+
+Slinger's own `cryT` still draws off the shared global `rnd()` with no override, so — same workaround
+every stop but Whisper Woods' own debut already uses — no `cries` were handed to the constructor; the
+toast instead runs off a local `U.push` timer keyed to this town's own seeded `r()`, adding nothing to
+that shared sequence's draw count. Wardrobe (shirts 0x4a7a9a/0x9a5a2a, pants 0x2a2a3a/0x36302a) checked
+against every single-colour `shirts:`/`pants:` literal already in this file: no exact match on either
+pair.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (the stump carries none, same as every other world's own).
+Victorian's own friend total confirmed up by exactly one (255 to 256, diffed against the unmodified tree
+via `git stash`), every other world's count held steady. No visual check was possible in this
+environment (no browser, no Playwright), so whether the slingshot, the elastic or the toppling pinecone
+actually reads clearly against this town's own green, this far out past the terrace, is unverified — the
+usual caveat every round like this carries. Sunny Shore is now the only world left without a slingshot
+kid of its own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
