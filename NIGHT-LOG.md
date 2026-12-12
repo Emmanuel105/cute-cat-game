@@ -48830,3 +48830,42 @@ stash`). No visual check was possible in this environment (no browser, no Playwr
 the ash pile reads clearly against the snow, or whether dark cinders look odd sitting loose on white
 ground, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1762 — the Neighborhood gets a windup toy robot too
+
+Robot City (round 1719) and Victorian (round 1755) both have a kid winding a scrap-tin `WindupRobot`
+(55-npcs.js) and watching it march off before it keels over, spring run down — Robot City's a
+scrap-bin find, Victorian's a tuppenny toyshop buy, and an old tin toy turning up in an ordinary back
+garden is at least as plausible as either: plenty of real attics still have one from a parent's or
+grandparent's own childhood. **A boy now kneels on the open lawn, winding the key on an old tin robot
+and sending it marching off six stiff clockwork steps before it topples onto its face, spring run
+down, waiting to be wound again.** *"Found it boxed up in the attic — my dad's, I think, judging by
+the dust."* *"Mind your paws, puss — the key still pinches, even through fur."* *"Six steps then down
+on its nose, same as always. Grandad says it's done that since he was my age."* Saying hello to him
+makes him the usual kind of friend too, the village's own count rising from 200 to 201.
+
+Same `WindupRobot` controller every other copy already uses, no new mechanism — just a fresh
+wardrobe and a different paint job, burnt-orange rather than Robot City's scrap-red or Victorian's
+enamel blue. `t0`/`windT0` are seeded from this street's own `r()` rather than the shared global
+`rnd()`, the same escape hatch Victorian's own copy added in round 1755 (the Neighborhood is the one
+world `test/run.mjs` settles first, so an unseeded draw here would shift every later world's own
+random picks); no `cries` handed to the constructor either, same reason the potter above and the
+race kid before it both use a local `U.push` timer keyed to this street's own `r()` instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the raker, the ventriloquist, the
+scooter kids, the squirrel race and the potter had all settled, then a 2 m sweep of the open village
+(radius 15-84) against `game.zones.blocked()`, every physics box and circle in the knee-to-head band
+and every settled NPC's own position sampled every quarter second over 30 simulated seconds, refined
+to a half-metre grid) found (-49.5, 66) clearest: 9.69 m from the nearest box or circle at the settle
+snapshot, and never closer than 10.05 m to any wandering soul across the whole tracked window — 10.5 m
+clear of the chess watcher's own lead at (-60, 66) and well wide of the dart-throwing kid at (-31,
+63), at radius 82.5 from the village's own origin, well inside the 95 m limit. Ground there
+(`ground0`) reads a plain 0, so the toy's own short track needed no terrain work. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, and the Neighborhood's own friend total confirmed up by exactly one (200 to 201, diffed
+against the unmodified tree via `git stash`). No visual check was possible in this environment (no
+browser, no Playwright), so whether a burnt-orange tin toy reads clearly against the lawn, or whether
+a windup robot looks at home outside Robot City's factory floor or Victorian's green, is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
