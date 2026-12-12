@@ -49167,3 +49167,38 @@ toppling pinecone actually reads clearly against this street's own lawns is unve
 caveat every round like this carries. Four worlds still owe their own slingshot kid: Candy Land,
 Robot City, Victorian and Sunny Shore. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1772 — Candy Land gets a slingshot kid too
+
+Fourth stop for `Slinger` (55-npcs.js, debuted in Whisper Woods round 1768, rolled out to Frosty Peak
+round 1770 and the Neighborhood round 1771). **A kid now stands on the open pink ground south-west of
+the lollipop fields, taking aim with a slingshot at a pinecone balanced on a stump a short distance
+off** — nock, half-second draw, release, the pinecone tips over and rights itself for another go, same
+mechanism the other three worlds already use. *"A direct hit on a stump of toffee, if you can believe
+that."* *"Mind your tail, puss — the elastic's stickier than it looks, this close to the toffee
+patch."* *"Third shot's always the one that counts. First two are just for luck."* Saying hello to them
+is the usual kind of friend too, Candy Land's own count rising by one (204 to 205).
+
+No new controller or mesh: `Slinger` builds its own small stump and pinecone target, with no physics
+box of its own, so nothing hand-placed needed claiming, and Candy Land's floor is one flat `flatPlane`
+outside the chocolate river band, so no terrain work either. A headless probe (the same stub-three
+harness `test/run.mjs` itself uses: `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling
+frames so the river anglers, both wafer-bridge toasts, the windup toy robot and every wandering soul
+had settled, then a 2 m grid sweep from -50 to 50 on both axes — short of the candy-cane-forest ring
+that starts at radius 56 — against `game.zones.blocked()` and every physics box) found (-16, -38)
+clearest: 7.95 m from the nearest box, 8.06 m from the nearest other soul (a hopping hare leashed to
+only 1.6 m from its own home 8 m further south). A 16-heading sweep of the stump's own 1.3 m placement
+found due west (`-PI/2`) clearest both ways (7.76 m / 8.01 m), with no measurable rise — `ground0`
+reads a flat 0 everywhere out here — landing the stump at (-17.3, -38).
+
+Slinger's own `cryT` still draws off the shared global `rnd()` with no override, so — same workaround
+every stop but Whisper Woods' own debut already uses — no `cries` were handed to the constructor; the
+toast instead runs off a local `U.push` timer keyed to this land's own `r()`, adding nothing to that
+shared sequence's draw count.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (the stump carries none). No visual check was possible in
+this environment (no browser, no Playwright), so whether the slingshot, the elastic or the toppling
+pinecone reads clearly against this land's own pink ground is unverified — the usual caveat every round
+like this carries. Three worlds still owe their own slingshot kid: Robot City, Victorian and Sunny
+Shore. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
