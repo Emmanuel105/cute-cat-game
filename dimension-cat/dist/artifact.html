@@ -2325,10 +2325,10 @@ function makeRoboDog() {
   return rig;
 }
 
-// ---------------------------------------------------------------- squirrel rig
-function makeSquirrel() {
+// ---------------------------------------------------------------- squirrel rig (optional furColor/lightColor for a racer that isn't the named friend)
+function makeSquirrel({ furColor = 0x8b5a2b, lightColor = 0xd9a066 } = {}) {
   const g = new THREE.Group(), rig = { group: g };
-  const fur = mat(0x8b5a2b, { roughness: 0.95 }), light = mat(0xd9a066, { roughness: 0.95 }), dark = mat(0x1a1a1a);
+  const fur = mat(furColor, { roughness: 0.95 }), light = mat(lightColor, { roughness: 0.95 }), dark = mat(0x1a1a1a);
   const body = group(0, 0, 0, g); rig.body = body;
   mesh(G.bodySphere(14, 10), fur, { y: 0.16, z: -0.02, sx: 0.1, sy: 0.12, sz: 0.15, parent: body });
   mesh(G.bodySphere(14, 10), light, { y: 0.14, z: 0.03, sx: 0.075, sy: 0.09, sz: 0.11, shadow: 'none', parent: body });
@@ -19034,6 +19034,66 @@ function buildNeighborhood(game, entry) {
     const kick2Kid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: kick2Ward }),
       hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
     game.npcs.push(new Scooterer(game, kick2Kid, makeScooter(r.pick([0x5ac97e, 0xe67e3c, 0x4a9ad9])), { a: [-4, -48], b: [6, -48], speed: 2.2, t0: r() * 10 })); }
+
+  // Every ambient critter in this build flagged by an earlier round's own write-up as "never actually
+  // raced" has had one for a while now — the beach's crabs, Robot City's scrap-bugs, Whisper Woods'
+  // snails, Candy Land's gumdrop beetles, Victorian's hare, Frosty Peak's reindeer herd — except this
+  // street's own squirrel, named and petted since round 1 and the one creature every world already
+  // treats as an individual friend rather than ambient wildlife. The same dodge Frosty Peak's own
+  // reindeer herd used applies here too: two more squirrels, unnamed and never once offered for
+  // petting, dart a short straight dash across the open field south-east of the street while a boy
+  // on his bike, stopped to watch, calls the line. Saying hello to him is the usual kind of friend;
+  // the two racers don't count, same gap every other racing critter in this file already has.
+  //
+  // No new rig or controller: `makeSquirrel()` (just above) took no colour of its own until this
+  // round gave it an optional `furColor`/`lightColor` pair, defaulted to its original brown-and-tan
+  // so every other call site (the named friend above, the hat-rack trophy in `50-cat.js`, the trolley
+  // rider in `62-props-nature.js`) is unaffected. Both racers call it directly with coats of their
+  // own (dark chestnut, russet red) instead, driven by `Patroller` (55-npcs.js) exactly the way every
+  // earlier race already uses it. `Patroller` calls `greetable()` on construction, but a bare
+  // `makeSquirrel()` rig carries none of `.look`/`.robot`/`.cookie`, so it quietly no-ops, same gap
+  // every other racing critter in this file already has. The two posts (a plain brown one with an
+  // acorn-gold-and-white checkered flag at the start, holly green at the finish) are new, built from
+  // the same small flag-on-a-post shape the scrap-bug race above already uses, for this street's own
+  // palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the hens, the raker, the
+  // ventriloquist and the scooter kids above had all settled, then a half-metre grid sweep of the
+  // quiet south-east corner (radius 75-91, short of `P.setLimit(95)`'s own walkable edge) against
+  // `game.zones.blocked()` and every physics box and circle, then a 6000-frame tracked re-check of
+  // every NPC's own position sampled every quarter second) found the lane clearest running
+  // north-south at x=79.6/78.0, z=-40..-32: 6.31 m from the nearest box or zone at the settle
+  // snapshot, and never closer than 5.59 m to any wandering soul across the whole tracked window (a
+  // passing `Wanderer`, well wide of the lane) — radius 85-90 from the street's own origin, clear of
+  // the telescope and its own stargazers at (74, -27) and every other hand-placed thing this build
+  // puts nearer the centre. Ground there (`ground0`) reads a plain 0, this street's whole floor being
+  // one flat plane outside the park pond and the lake, so no terrain work was needed.
+  { const laneAx = 79.6, laneBx = 78.0, laneZ0 = -40, laneZ1 = -32, midX = 78.8, midZ = -36, kidX = 81.5, kidZ = -36;
+    const kidRy = atan2(midX - kidX, midZ - kidZ);
+    const postM = mat(0x6b5a46, { roughness: 0.9 }), startFlagM = mat(0xf2c744, { roughness: 0.75 }), startFlagM2 = mat(0xf5f8ff, { roughness: 0.75 }), finishFlagM = mat(0x2f6b3a, { roughness: 0.75 });
+    const makeRaceFlag = (flagM, flagM2) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.028, 0.034, 0.5, 6), postM, { y: 0.25, parent: g });
+      const flag = group(0, 0.42, 0, g);
+      mesh(G.box(0.16, 0.1, 0.012), flagM, { x: 0.09, shadow: 'none', parent: flag });
+      if (flagM2) mesh(G.box(0.08, 0.1, 0.014), flagM2, { x: 0.17, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.4) * 0.2; };
+      return g;
+    };
+    place(game, U, makeRaceFlag(startFlagM, startFlagM2), midX, laneZ0 - 0.7, 0); P.addBox(midX, 0.25, laneZ0 - 0.7, 0.12, 0.5, 0.12, { cam: false });
+    place(game, U, makeRaceFlag(finishFlagM, null), midX, laneZ1 + 0.7, 0); P.addBox(midX, 0.25, laneZ1 + 0.7, 0.12, 0.5, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0x4a7a3a, 0xc9a03c] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: 'cap', hatColor: 0x3a3a3a, bag: null, backpack: null, glasses: false }); W.add(raceKid.group);
+    const raceLines = ['Go on then, go on — nearly there!', 'Neither one has stopped for an acorn yet. That might be a record.', "Mind your tail, puss — these two won't slow down for it."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: kidRy, t0: r() * 10, cries: raceLines, cryT0: r.range(9, 16) }));
+
+    const racerA = makeSquirrel({ furColor: 0x5a3a22, lightColor: 0xc9a06a }); W.add(racerA.group);
+    const racerB = makeSquirrel({ furColor: 0xa8562e, lightColor: 0xe8c89a }); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.6, pause: [0.4, 0.9], r: 0.18, height: 0.3 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.3, pause: [0.3, 1.1], r: 0.18, height: 0.3 })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

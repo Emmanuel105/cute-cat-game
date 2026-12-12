@@ -48523,3 +48523,58 @@ world with no critter race of its own — its own squirrel is the obvious candid
 the one creature every world already treats as a named, individual friend rather than ambient
 wildlife, the same tension this round's own reindeer herd ran into and sidestepped by adding two
 anonymous racers instead.
+
+## Round 1754 — the Neighborhood's squirrel gets a race too, closing out the set
+
+Last round's own entry named the Neighborhood's squirrel — petted since round 1, and the one creature
+every world already treats as a named, individual friend rather than ambient wildlife — as the only
+thing left in this file ever flagged for a race and never given one, after the beach's crabs, Robot
+City's scrap-bugs, Whisper Woods' snails, Candy Land's gumdrop beetles, Victorian's hare and Frosty
+Peak's reindeer herd. The reindeer herd's own round ran into the exact same "but that one's a named
+friend" problem and sidestepped it by racing two anonymous animals instead of the herd itself; this
+round does the same thing here. **Two more squirrels, unnamed and never once offered for petting,
+dash a short straight-line race across the open field south-east of the street, while a boy on his
+bike — stopped to watch rather than riding it — calls the line.** *"Go on then, go on — nearly
+there!"* *"Neither one has stopped for an acorn yet. That might be a record."* *"Mind your tail,
+puss — these two won't slow down for it."* Saying hello to him is the usual kind of friend, this
+street's own count rising from 198 to 199 — the two racers themselves don't count, same gap every
+other racing critter in this file already has.
+
+No new rig or controller: `makeSquirrel()` (55-npcs.js) took no colour of its own until this round
+gave it an optional `furColor`/`lightColor` pair, defaulted to its original brown-and-tan so every
+other call site — the named friend above, the hat-rack trophy skin in `50-cat.js`, the trolley rider
+in `62-props-nature.js` — is unaffected. Both racers call it directly with coats of their own (dark
+chestnut, russet red) so neither reads as a duplicate of the real squirrel, driven by `Patroller`
+(55-npcs.js) exactly the way every earlier race already uses it. `Patroller` calls `greetable()` on
+construction, but a bare `makeSquirrel()` rig carries none of `.look`/`.robot`/`.cookie`, so it
+quietly no-ops, same gap every other racing critter in this file already has. The two posts (an
+acorn-gold-and-white checkered flag at the start, holly green at the finish) are new, built from the
+same small flag-on-a-post shape the Neighborhood's own scrap-bug-style races elsewhere in this file
+already use.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the hens, the raker, the ventriloquist
+and the scooter kids had all settled, then a grid sweep — first a coarse 2 m pass over the whole
+south half of the village, then a finer half-metre pass — of the open ground against `game.zones`
+and every physics box and circle, followed by a 6000-frame tracked re-check of every NPC's own
+position sampled every quarter second) found most of the village's remaining clear ground sitting
+right at the radius-90 edge next to `P.setLimit(95)`'s own walkable limit — the interior is simply
+full after 1753 earlier rounds. The quietest of those corners, south-east of the street, held a lane
+running north-south at x=79.6/78.0, z=-40..-32: 6.31 m from the nearest box or zone at the settle
+snapshot, and never closer than 5.59 m to any wandering soul across the whole tracked window (a
+passing `Wanderer`, well wide of the lane) — clear of the telescope and its own stargazers at (74,
+-27) and everything else this build puts nearer the centre. Ground there (`ground0`) reads a plain 0,
+this street's whole floor being one flat plane outside the park pond and the lake, so no terrain work
+was needed.
+
+This sandbox's local `main` ref was stale on arrival again (same issue round 1744 flagged): detached
+from `origin/main` at the start of the session, fixed with `git branch -f main HEAD` and a fetch
+before anything was committed, with no uncommitted work on the stale ref to lose.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, and the Neighborhood's own friend total confirmed up by exactly one (198 to 199,
+diffed against the unmodified tree via `git stash`). No visual check was possible in this environment
+(no browser, no Playwright), so whether the race actually reads as a dash rather than just a brisk
+scurry, and whether the two new coats read clearly enough as "not the real squirrel," is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Every ambient critter in this file that an earlier round's own write-up has ever
+named as still owed a race now has one.

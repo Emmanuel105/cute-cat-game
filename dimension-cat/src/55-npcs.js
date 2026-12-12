@@ -508,10 +508,10 @@ function makeRoboDog() {
   return rig;
 }
 
-// ---------------------------------------------------------------- squirrel rig
-function makeSquirrel() {
+// ---------------------------------------------------------------- squirrel rig (optional furColor/lightColor for a racer that isn't the named friend)
+function makeSquirrel({ furColor = 0x8b5a2b, lightColor = 0xd9a066 } = {}) {
   const g = new THREE.Group(), rig = { group: g };
-  const fur = mat(0x8b5a2b, { roughness: 0.95 }), light = mat(0xd9a066, { roughness: 0.95 }), dark = mat(0x1a1a1a);
+  const fur = mat(furColor, { roughness: 0.95 }), light = mat(lightColor, { roughness: 0.95 }), dark = mat(0x1a1a1a);
   const body = group(0, 0, 0, g); rig.body = body;
   mesh(G.bodySphere(14, 10), fur, { y: 0.16, z: -0.02, sx: 0.1, sy: 0.12, sz: 0.15, parent: body });
   mesh(G.bodySphere(14, 10), light, { y: 0.14, z: 0.03, sx: 0.075, sy: 0.09, sz: 0.11, shadow: 'none', parent: body });
