@@ -52564,6 +52564,68 @@ function buildSnowVillage(game, entry) {
     game.addInteractable({ obj: henB.group, radius: 2.0, label: () => 'Say hello to the hen', onUse: () => { game.befriend(peakHenBId); SFX.peck(); game.hearts(henB.group.position.x, 0.2, henB.group.position.z, 3); game.toast('🐔 *clucks indignantly and scuttles off a few steps*'); } });
   }
 
+  // Every other ambient colony flagged in this log as "never actually raced" has had its turn —
+  // the beach's crabs (round 1737), Robot City's scrap-bugs (1738), Whisper Woods' snails (1742),
+  // Candy Land's gumdrop beetles (1743) and Victorian's hare (1744) — but this mountain's own herd,
+  // three named deer (Dasher, Copper, Blitzen) grazing by the keeper's fire since round 274, never
+  // got one either. **Two more deer, neither collared nor named so nobody mistakes them for the
+  // herd, now sprint a short lane on the open snowfield north-east of the hen coop, turning at a post
+  // at each end, while a boy in a knitted hat calls the line.** *"Go, go, go — look at 'em go!"*
+  // *"Every single heat's a dead heat. Judges just flip a coin."* *"Mind your paws, puss — these two
+  // don't swerve for antlers, rocks, or anything else."* Saying hello to the boy is the usual kind of
+  // friend too, this mountain's own count rising by one — the two racers themselves don't count, same
+  // gap every other racing critter in this file already has.
+  //
+  // No new rig or controller: both racers call `makeQuadruped()` (56-npcs-wild.js) directly with the
+  // same shape `makeDeer()` wraps (antlers, big ears, stub tail, hooves) but two coats of their own
+  // (dark brown, pale tan) and no `collar`, the same "bypass the named wrapper" trick the Victorian
+  // hare race used for `makeHare()`. Driven by `Patroller` (55-npcs.js) exactly the way every earlier
+  // race already uses it — walk to one end, turn, pause, walk back — with the herd's own `Wanderer`
+  // `r`/`height` (0.45 / 1.4) carried over so a racing deer collides the same size as a grazing one.
+  // `Patroller` calls `greetable()` on construction, but a `makeQuadruped()` rig carries none of
+  // `.look`/`.robot`/`.cookie`, so it quietly no-ops, same as every other racing critter in this file.
+  // The two posts (holly-green-and-white checkered flag at the start, plain red at the finish) are
+  // new, adapted from the other races' own posts for this mountain's own palette.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, then a 2 m grid sweep of
+  // the open snowfield at radius 30-55 — short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over — against `game.zones.blocked()` and every physics box and circle,
+  // refined with a directional search around the clearest points, then a 5000-frame tracked re-check
+  // of every NPC's own position, flying snow birds excluded since all six circle 14-22 m up) found
+  // the lane clearest running north-south at x=-5.0/-5.6, z=31..39: 3.16 m from the nearest box,
+  // circle or settled NPC at the snapshot, and never closer than 3.26 m to any grounded NPC across
+  // the whole tracked window (a passing `Wanderer` and the stationary parts vendor, both well wide of
+  // the lane) — radius 35-41 from the village, clear of the hen coop at (-17, 28) and the reindeer
+  // herd's own wander ranges. Ground across the lane rises gently from 0.64 m to 0.92 m, smooth
+  // enough for `placeT`/`boxT` and `Patroller`'s own `ground0()` call to handle without any extra
+  // levelling.
+  { const laneZ0 = 31, laneZ1 = 39, laneAx = -5.0, laneBx = -5.6, midX = -5.3, midZ = 35, kidX = -3, kidZ = 35;
+    const kidRy = atan2(midX - kidX, midZ - kidZ);
+    const postM = mat(0x7a6a52, { roughness: 0.9 }), startFlagM = mat(0xf5f8ff, { roughness: 0.75 }), startFlagM2 = mat(0x2f6b3a, { roughness: 0.75 }), finishFlagM = mat(0xb33a3a, { roughness: 0.75 });
+    const makeRaceFlag = (flagM, flagM2) => {
+      const g = new THREE.Group();
+      mesh(G.cyl(0.028, 0.034, 0.5, 6), postM, { y: 0.25, parent: g });
+      const flag = group(0, 0.42, 0, g);
+      mesh(G.box(0.16, 0.1, 0.012), flagM, { x: 0.09, shadow: 'none', parent: flag });
+      if (flagM2) mesh(G.box(0.08, 0.1, 0.014), flagM2, { x: 0.17, shadow: 'none', parent: flag });
+      g.userData.update = (dt, t) => { flag.rotation.y = 0.5 + sin(t * 2.4) * 0.2; };
+      return g;
+    };
+    placeT(game, U, makeRaceFlag(startFlagM, startFlagM2), midX, laneZ0 - 0.7, 0); boxT(game, midX, laneZ0 - 0.7, 0.12, 0.5, 0.12, { cam: false });
+    placeT(game, U, makeRaceFlag(finishFlagM, null), midX, laneZ1 + 0.7, 0); boxT(game, midX, laneZ1 + 0.7, 0.12, 0.5, 0.12, { cam: false });
+
+    const raceWard = makeWardrobe(r, { shirts: [0x7a4a8a, 0x4a9a6a] });
+    const raceKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: raceWard }),
+      hat: 'beanie', hatColor: 0x6a4a8a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a }); W.add(raceKid.group);
+    const raceLines = ["Go, go, go — look at 'em go!", "Every single heat's a dead heat. Judges just flip a coin.", "Mind your paws, puss — these two don't swerve for antlers, rocks, or anything else."];
+    game.npcs.push(new Charger(game, raceKid, { x: kidX, z: kidZ, ry: kidRy, cries: raceLines }));
+
+    const racerA = makeQuadruped({ color: 0x5a3f22, color2: 0xe8d7b8, belly: 0xe8d7b8, ears: 'big', tail: 'stub', antlers: true, hooves: true, grazes: true, bodyY: 0.62, length: 0.75, neck: 0.12, scale: 1.05, wag: 2 }); W.add(racerA.group);
+    const racerB = makeQuadruped({ color: 0xc9a06a, color2: 0xe8d7b8, belly: 0xe8d7b8, ears: 'big', tail: 'stub', antlers: true, hooves: true, grazes: true, bodyY: 0.62, length: 0.75, neck: 0.12, scale: 1.05, wag: 2 }); W.add(racerB.group);
+    game.npcs.push(new Patroller(game, racerA, { points: [[laneAx, laneZ0], [laneAx, laneZ1]], speed: 2.4, pause: [0.4, 0.9], r: 0.45, height: 1.4 }));
+    game.npcs.push(new Patroller(game, racerB, { points: [[laneBx, laneZ0], [laneBx, laneZ1]], speed: 2.1, pause: [0.3, 1.1], r: 0.45, height: 1.4 })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

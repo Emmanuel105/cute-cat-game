@@ -48470,3 +48470,56 @@ either. No visual check was possible in this environment (no browser, no Playwri
 recoloured pile reads as sugar dust and sprinkles rather than leaves is unverified — the usual caveat
 every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1753 — Frosty Peak's reindeer herd gets a race too
+
+Five ambient colonies in this log had already been flagged, one round at a time, as "never actually
+raced" and given one: the beach's crabs (1737), Robot City's scrap-bugs (1738), Whisper Woods' snails
+(1742), Candy Land's gumdrop beetles (1743) and Victorian's hare (1744). Frosty Peak's own three-deer
+herd — Dasher, Copper and Blitzen, named and grazing by the keeper's fire since round 274 — never got
+one, probably because racing the named ones felt wrong. **Two more deer, unnamed and uncollared so
+nobody mistakes them for the herd, now sprint a short lane on the open snowfield north-east of the
+hen coop, turning at a post at each end while a boy in a knitted purple hat calls the line.** *"Go, go,
+go — look at 'em go!"* *"Every single heat's a dead heat. Judges just flip a coin."* *"Mind your paws,
+puss — these two don't swerve for antlers, rocks, or anything else."* Saying hello to the boy is the
+usual kind of friend too, this mountain's own count rising from 210 to 211 — the two racers themselves
+don't count, same gap every other racing critter in this file already has.
+
+No new rig or controller: both racers call `makeQuadruped()` (56-npcs-wild.js) directly with the same
+shape `makeDeer()` wraps (antlers, big ears, stub tail, hooves, grazing idle) but two coats of their
+own (dark brown, pale tan) and no `collar` — the same "bypass the named wrapper" trick the Victorian
+hare race used on `makeHare()` — driven by `Patroller` (55-npcs.js) exactly the way every earlier race
+already uses it, with the herd's own `Wanderer` `r`/`height` (0.45 / 1.4) carried over so a racing deer
+collides at the same size as a grazing one. `Patroller` calls `greetable()` on construction, but a
+`makeQuadruped()` rig carries none of `.look`/`.robot`/`.cookie`, so it quietly no-ops, same gap every
+other racing critter in this file already has. The two posts (holly-green-and-white checkered flag at
+the start, plain red at the finish) are new, adapted from the other races' own posts for this
+mountain's own palette. The watching boy's wardrobe shirt colours (`0x7a4a8a`/`0x4a9a6a`) were checked
+against every `shirts:` literal already in this file first — the obvious first pick collided exactly
+with the spoons player's own (`0x4a8acb`/`0xcb6a4a`) and was swapped out before anything got built.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames, a 2 m grid sweep of the open
+snowfield at radius 30-55 — short of the radius (58) where `snowRegion()`'s own procedural fill takes
+over — against `game.zones.blocked()` and every physics box and circle, refined with a directional
+search around the clearest points for an 8 m lane with room either side, then a 5000-frame tracked
+re-check of every NPC's own position, the six flying snow birds excluded since they all circle 14-22 m
+up and never actually come near the ground) found the lane clearest running north-south at
+x=-5.0/-5.6, z=31..39: 3.16 m from the nearest box, circle or settled NPC at the snapshot, and never
+closer than 3.26 m to any grounded NPC across the whole tracked window (a passing `Wanderer` and the
+stationary parts vendor, both well wide of the lane) — radius 35-41 from the village, clear of the hen
+coop at (-17, 28) and the reindeer herd's own wander ranges. Ground across the lane rises gently from
+0.64 m to 0.92 m, smooth enough for `placeT`/`boxT` and `Patroller`'s own `ground0()` call to handle
+without any extra levelling.
+
+`node dimension-cat/test/run.mjs` ran clean twice in a row: exit 0 both times, all 277 checks `ok`, 0
+console warnings, no `FAIL` anywhere, and Frosty Peak's own friend total confirmed up by exactly one
+(210 to 211, diffed against the unmodified tree via `git stash`). No visual check was possible in this
+environment (no browser, no Playwright), so whether the race actually reads as a sprint rather than a
+walk, and whether the new deer look enough like the herd's own three without actually being mistaken
+for Dasher, Copper or Blitzen, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. The Neighborhood is now the only
+world with no critter race of its own — its own squirrel is the obvious candidate, though it's also
+the one creature every world already treats as a named, individual friend rather than ambient
+wildlife, the same tension this round's own reindeer herd ran into and sidestepped by adding two
+anonymous racers instead.
