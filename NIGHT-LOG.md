@@ -49285,3 +49285,52 @@ environment (no browser, no Playwright), so whether the slingshot, the elastic o
 actually reads clearly against this town's own green, this far out past the terrace, is unverified — the
 usual caveat every round like this carries. Sunny Shore is now the only world left without a slingshot
 kid of its own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1775 — Sunny Shore gets a slingshot kid too, closing out the set
+
+Seventh and last stop for `Slinger` (55-npcs.js, debuted in Whisper Woods round 1768, rolled out to
+Frosty Peak round 1770, the Neighborhood round 1771, Candy Land round 1772, Robot City round 1773 and
+Victorian round 1774). **A kid now stands on a quiet stretch of open dune south of the fish-and-chips
+stand, taking aim with a slingshot at a pinecone balanced on a stump a short distance north** —
+nock, half-second draw, release, the pinecone tips over and rights itself for another go, same
+mechanism every other world already uses. *"Quiet end of the beach, past the chip stand — nobody
+minds a stray pebble out here."* *"Mind your tail, puss — the elastic snaps back harder with sand in
+the works."* *"Three shots a minute, give or take. Nobody's ever timed me out here."* Saying hello to
+them is the usual kind of friend too, Sunny Shore's own count rising by one (220 to 221).
+
+No new controller or mesh, same as every other stop. This coast turned out to be the most crowded of
+the seven by now — six earlier rounds' worth of vendors, racers, riders and wild animals have filled
+most of the open sand — so the first probe (a careless one: a fixed 200 ms delay standing in for
+`game.travel()`'s own async fade, instead of polling `game.worldIndex` the way `test/run.mjs` itself
+does) silently never left the Neighborhood and scored a dozen candidates against the wrong world's own
+geometry entirely, several of which sat on roads or straight out at sea. Redone properly (`game.start
+('new')`, `game.travel(4, 'from-hub')` polled frame by frame until `worldIndex` actually read 4, 3600
+settling frames, a 1 m grid sweep from radius 15 to 56 — short of the 58 where `beachRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()`, all 267 physics boxes, 204 circles, every
+settled NPC among 200 and every interactable's own radius, refined on a half-metre grid, then an
+independent 8000-frame tracked re-check) found only a handful of spots this coast still has free, the
+best of them (10.5, -55): 6.58 m from the nearest wandering soul across the whole tracked window (the
+fish-and-chips stand's own `Vendor` circle at (4, -54) sat closest at the settle snapshot, 6.23 m off),
+at radius 55.99 from the world's own origin — a tighter margin to the hand-off than most earlier worlds'
+own spots, simply because there was less room left to work with. A 4-heading check of the stump's own
+1.3 m placement found due north (`ry = 0`, nudging the target back toward the origin rather than
+further past it) clearest at 5.89 m and safest on radius (54.73), over the 6.89 m south would have given
+but 2.5 m closer to the 58 m cutoff. Ground there (`ground0` = 0.901) is flat dune, under 1 cm of rise
+across the stump's own span.
+
+Slinger's own `cryT` still draws off the shared global `rnd()` with no override, so — same workaround
+every stop but Whisper Woods' own debut already uses — no `cries` were handed to the constructor; the
+toast instead runs off a local `U.push` timer keyed to this coast's own seeded `r()`, adding nothing to
+that shared sequence's draw count. Wardrobe (shirts 0x4ca6c9/0xe0973e, pants 0x2a3a4a/0x3a2a24) checked
+against every single-colour `shirts:`/`pants:` literal already in this file: no exact match on either
+pair.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (the stump carries none, same as every other world's own).
+Sunny Shore's own friend total confirmed up by exactly one (220 to 221, diffed against the unmodified
+tree via `git stash`), every other world's count held steady. No visual check was possible in this
+environment (no browser, no Playwright), so whether the slingshot, the elastic or the toppling pinecone
+actually reads clearly against this coast's own sand, this quiet far south end, is unverified — the
+usual caveat every round like this carries. All seven worlds now have their own slingshot kid, closing
+out the set that started in Whisper Woods back in round 1768. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
