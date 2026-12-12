@@ -48685,3 +48685,39 @@ behaviour change. No visual check was possible in this environment (no browser, 
 this round touches no mesh, no physics box and no animation path, only an unused constructor
 parameter, so there is nothing to see differently. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1758 — Sunny Shore's scooter kid finally gets her ride too, closing out the set
+
+The kneeling girl on Sunny Shore's dune sand has been tightening her scooter's back wheel for a
+while now, ending on a promise: *"Good as new. Right down the boardwalk, no hands, easy."* The
+Neighborhood, Candy Land, Robot City and Victorian all paired their own kneeling scooter scene with a
+second kid actually riding one, parked well away from the first; Sunny Shore never got that second
+rider. **A boy now rides a scooter back and forth across the open dune sand west of the horseshoe
+pit**, kicking off with one foot and coasting the rest. *"Three good kicks and you're just coasting —
+same as everywhere else, turns out."* *"Mind your tail, puss — these wheels don't know sand from
+boardwalk."* *"Furthest I've gone without touching down: past the horseshoe pit and back. Nobody's
+timing it."* Same `Scooterer` controller (55-npcs.js) the other four worlds already use, no new
+mechanism — only a fresh wardrobe and a line clear of the dune sand's own props instead of a flat
+floor. Saying hello to him is the usual kind of friend, Sunny Shore's own count rising from 218 to
+219. Frosty Peak and Whisper Woods still have no riding scooter kid of their own, so this one doesn't
+quite close the set across every world — only across the four that already had the kneeling scene
+paired this way.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then 6000
+more sampling every NPC's own position every quarter second, then a 1 m grid line search against
+`game.zones.blocked()` and every physics box and circle) found a clear 8 m line at x=47, z=-31 to -23:
+never closer than 5.94 m to the nearest box, circle or sampled soul anywhere along it — the horseshoe
+pit (54, -30.5) 7.8 m off one end, the big pot stirrer (40, -32.5) 8.9 m off the other — at radius 54,
+short of the radius (58) where `beachRegion()`'s own procedural fill takes over. Ground there
+(`ground0`) reads a plain 0, flat dune sand with no slope under it, same as the four other worlds'
+own riders already use.
+
+This sandbox's local `main` ref was stale on arrival again (the same recurring issue several earlier
+rounds have flagged): detached from `origin/main` but pointing at the exact same commit `origin/main`
+already had after a fetch, with no uncommitted work on the stale ref to lose, fixed with `git branch
+-f main HEAD` and a checkout. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, and Sunny Shore's own friend total confirmed up by
+exactly one (218 to 219, diffed against the unmodified tree via `git stash`). No visual check was
+possible in this environment (no browser, no Playwright), so whether the kick-push leg reads as
+pushing off sand rather than pavement is unverified — the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

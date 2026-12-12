@@ -6251,6 +6251,32 @@ function buildBeach(game, entry) {
     const rakerLines = ['Comes in with the tide every night, and I rake it right back out every morning.', "Mind your paws, puss — tangle a claw in that and you'll be picking it out all week.", "Furthest I've found washed up here: a boot. Just the one. Never did find its pair."];
     game.npcs.push(new Raker(game, raker, { x: rkx, z: rkz, ry: rkry, colors: pileCols, cryIcon: '🌿', cries: rakerLines, t0: r() * 10, rakeT0: r.range(1.4, 2.2), cryT0: r.range(9, 16) })); }
 
+  // Sunny Shore's own kneeling scooter kid (above, tightening her back wheel) promises "Right down
+  // the boardwalk, no hands, easy" — a promise the Neighborhood, Candy Land, Robot City and Victorian
+  // all already made good on, each pairing their own kneeling scene with a second, riding `Scooterer`
+  // (55-npcs.js) parked well away from it. Sunny Shore never got that second rider. **A boy now rides
+  // a scooter back and forth across the open dune sand west of the horseshoe pit**, kicking off with
+  // one foot and coasting the rest of the way. *"Three good kicks and you're just coasting — same as
+  // everywhere else, turns out."* *"Mind your tail, puss — these wheels don't know sand from
+  // boardwalk."* *"Furthest I've gone without touching down: past the horseshoe pit and back. Nobody's
+  // timing it."*
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then
+  // 6000 more sampling every NPC's own position every quarter second, then a 1 m grid line search
+  // against `game.zones.blocked()` and every physics box and circle) found a clear 8 m line at x=47,
+  // z=-31 to -23: never closer than 5.94 m to the nearest box, circle or sampled soul anywhere along
+  // it — the horseshoe pit (54, -30.5) is 7.8 m off one end, the big pot stirrer (40, -32.5) 8.9 m off
+  // the other — at radius 54, short of the radius (58) where `beachRegion()`'s own procedural fill
+  // takes over. Ground there (`ground0`) reads a plain 0, flat dune sand with no slope under it, same
+  // as the four other worlds' own riders already use. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the kick-push leg reads as pushing off sand
+  // rather than pavement is unverified — the usual caveat every round like this carries.
+  { const rideWard = makeWardrobe(r, { shirts: [0x3fae9a, 0xe6a23c, 0x6a8fd6], pants: [0x2a3a4a, 0x4a3a2a] });
+    const rideKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rideWard }),
+      hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    game.npcs.push(new Scooterer(game, rideKid, makeScooter(r.pick([0x3fae9a, 0xe67e3c, 0x6a8fd6])), { a: [47, -31], b: [47, -23], speed: 2.1, t0: r() * 10,
+      cries: ["Three good kicks and you're just coasting — same as everywhere else, turns out.", "Mind your tail, puss — these wheels don't know sand from boardwalk.", "Furthest I've gone without touching down: past the horseshoe pit and back. Nobody's timing it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
