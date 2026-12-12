@@ -48910,3 +48910,36 @@ unmodified tree via `git stash`). No visual check was possible in this environme
 Playwright), so whether a caramel-gold tin toy reads clearly against this land's own pink ground, or
 whether a windup robot looks at home out here at all, is unverified — the usual caveat every round like
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1764 — a quiet RNG latent bug closed in `Kneeler`
+
+Not a new vignette this round, but the same bug fix rounds 1724, 1755 and 1757 already made for
+`Raker`, `WindupRobot` and `Flyer`: a controller drawing its own initial animation phase straight off
+the *shared* global `rnd()` sequence in its constructor, with no way for a caller to seed it from the
+world's own local `r()` instead. `Kneeler` (55-npcs.js) — the sandcastle-patter, the chimney sweep, the
+shoeshine boy and every other kneeling vignette in the game — had the exact same hole, and worse than
+any of the three already fixed: it is instantiated 94 times across all seven worlds (`Flyer`, the
+previous worst offender, is only 25), making it by far the single most-reused controller still
+carrying this bug. It also draws twice unconditionally — `this.t` and, whenever `cries` is passed,
+`this.cryT` too — so any future round giving one more kneeling vignette a cry, a named friend, or any
+other per-instance `rnd()` draw at build time would have risked shifting every world built after it in
+the same test run, exactly the failure mode `Raker`'s and `Flyer`'s own write-ups describe.
+
+The fix is the same escape hatch the other three already use: `this.t = t0 ?? rnd() * 10;` and
+`this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;`, with `t0` and `cryT0` added as new optional
+constructor fields (both defaulting to `null`, falling through to the exact draws it always made).
+No call site passes either yet — all 94 existing kneelers keep drawing from the shared `rnd()` exactly
+as before, so this round changes no visible behaviour anywhere; it just gives a future round the same
+hatch `Raker`, `WindupRobot` and `Flyer` already have, should it ever need one.
+
+`node dimension-cat/test/run.mjs` ran clean, twice in a row, before the change and after: exit 0, all
+277 checks `ok` both times, 0 console warnings, no `FAIL` anywhere, physics box count unchanged at 362.
+A third run (diffed against the unmodified tree via `git stash`) confirmed the only differences between
+runs are the same small frame-count/physics-settle jitter several earlier rounds have already flagged
+as unrelated timing noise, not a behaviour change — present on the unmodified tree too. No visual check
+was possible in this environment (no browser, no Playwright), but this round touches no mesh, no
+physics box and no animation path, only two unused constructor parameters, so there is nothing to see
+differently. This sandbox's local `main` ref was stale on arrival again (the same recurring issue
+several earlier rounds have flagged): detached from `origin/main`, one commit behind after a fetch,
+with no uncommitted work on the stale ref to lose, fixed with `git branch -f main HEAD` and a checkout.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
