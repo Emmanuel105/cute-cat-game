@@ -49380,3 +49380,29 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1778 — Follower gets its own t0 escape hatch, the next biggest gap in that series
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776 and 1777 already covered
+`Flyer`, `Kneeler`, `Patroller`, `Hopper` and `Chopper`), after a fresh sweep for a brand-new vignette
+turned up nothing: a check through the usual list (juggler, chess, dominoes, hopscotch, lemonade stand,
+bird feeder, wind chime, scarecrow, caricature artist, metal detector, dog walker, jogger, whittler)
+found every one of them already in the game, most for years of rounds now. Counted real instantiations
+of every controller still missing the override and found **`Follower`** (56-npcs-wild.js) — the
+generic lead-the-leader controller behind every dog-walker's dog and every world's own trailing squirrel
+— at 9 real uses (one of them `DogWalker`'s own internal copy), the next highest total left after
+`Chopper`'s 15, ahead of `OrganGrinder` (8) and `Accordion` (7).
+
+Added `t0` as an optional field on the options object, falling back to the exact `rnd()` call it
+replaces (`this.t = rnd() * 10`) when not supplied, matching the pattern `WindupRobot`, `Flyer`,
+`Kneeler`, `Raker`, `Vendor`, `Charger`, `Patroller`, `Hopper` and `Chopper` already use. Zero visible
+behaviour change tonight: every existing call site, `DogWalker`'s included, still gets its animation
+clock off the shared global `rnd()` exactly as before. A future round can now give a trailing dog or
+squirrel a clock seeded off its own world's seeded `r()` instead, without risking a shift in some other
+world's own `rnd()` draw count.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

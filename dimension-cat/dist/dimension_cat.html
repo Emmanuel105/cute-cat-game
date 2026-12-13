@@ -6532,7 +6532,10 @@ class Follower {
   constructor(game, rig, o) {
     this.game = game; this.rig = rig; this.x = o.x; this.z = o.z; this.r = o.r ?? 0.35; this.speed = o.speed ?? 2.4; this.range = o.range ?? 9; this.keep = o.keep ?? 1.6;
     this.target = o.target ?? null;    // () => {x, z}; the cat when not given
-    this.phase = 0; this.t = rnd() * 10; this.wander = new Wanderer(game, rig, { ...o, r: this.r });
+    // t0 falls back to the exact rnd() call it replaces when not supplied, matching the override already
+    // on WindupRobot/Flyer/Kneeler/Raker/Vendor/Charger/Patroller/Hopper/Chopper: every existing call site
+    // (DogWalker's own Follower among them) still draws its clock off the shared global rnd() unchanged.
+    this.phase = 0; this.t = o.t0 ?? rnd() * 10; this.wander = new Wanderer(game, rig, { ...o, r: this.r });
     this.circle = this.wander.circle; this.barkT = 0; this.sfx = o.sfx || null; this.happy = false;
   }
   update(dt) {
