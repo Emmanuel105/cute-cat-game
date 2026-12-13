@@ -2710,9 +2710,12 @@ class Forager {
 
 // ---------------------------------------------------------------- birder: binoculars in hand, watching the trees, glasses raised every so often
 class Birder {
-  constructor(game, rig, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '🦉'; this.cryT = rnd.range(4, 9); this.raised = false; this.raiseT = rnd.range(3, 6); this.reach = 0;
+  // `t0`/`cryT0`/`raiseT0` seed the pose clock, first cry and first binocular-raise from a caller-supplied
+  // value instead of the shared global `rnd()` sequence, the same escape hatch this series has given
+  // Tetherball, Mechanic, Vendor, KiteFlyer, Magician, Swinger and Seesaw. No current call site uses them.
+  constructor(game, rig, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null, raiseT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '🦉'; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0; this.raised = false; this.raiseT = raiseT0 ?? rnd.range(3, 6); this.reach = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const black = mat(0x2a2a2a, { roughness: 0.6 });
     const bino = group(0, 0.16, 0.1, rig.hands[0]); bino.rotation.x = -0.3;

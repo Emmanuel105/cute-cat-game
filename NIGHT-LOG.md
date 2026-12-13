@@ -49837,3 +49837,28 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1796 — Birder gets its own t0/cryT0/raiseT0 escape hatch, and a free latent-draw tidy-up
+
+Round 1795 closed out the Swinger/Seesaw pair, but a fresh search through `55-npcs.js` for classes that
+take a `cries` option yet still draw every one of their startup timers unconditionally off the shared
+`rnd()` turned up `Birder` — the binoculars-and-owl-feathers birdwatcher used once in every one of the
+seven worlds. It drew its pose clock (`t`), its first cry countdown (`cryT`) and its first
+binoculars-raise countdown (`raiseT`) all with no way to override any of them, the same shape of gap as
+Tetherball, Mechanic, Vendor, KiteFlyer, Magician, Swinger and Seesaw before it.
+
+Added `t0`, `cryT0` and `raiseT0` as optional constructor fields, the same recipe this series has used
+throughout: `t0 ?? rnd() * 10`, `cryT0 ?? rnd.range(4, 9)` and `raiseT0 ?? rnd.range(3, 6)` replace the
+three unconditional draws. One genuine fix rode along for free: `cryT` used to draw from `rnd()`
+regardless of whether `cries` was even set, unlike every sibling class in this file, which only spends a
+cry-timer draw when it actually has something to say; it's now `cries ? (cryT0 ?? rnd.range(4, 9)) : 0`,
+matching the rest of the file. Zero visible behaviour change tonight either way: all seven `new
+Birder(...)` call sites already pass `cries` (a robin-watcher, a gull-counter, a penguin-spotter, an
+owl-listener...), so the draw still happens at every one of them in exactly the same order as before —
+only a birdwatcher built *without* `cries` would ever have noticed the old bug, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
