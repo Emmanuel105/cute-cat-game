@@ -4790,11 +4790,15 @@ class Archer {
 // of swinging it, for whatever's balanced in that hand. Both default to the exact old hop behaviour, so
 // every existing `SackRace` call site (four sack races) is untouched.
 class SackRace {
-  constructor(game, rigA, rigB, { x, z, ry = 0, length = 5, gap = 1.1, cries = null, cryIcon = '🛍️', gait = 'hop', holdArm = null }) {
-    this.game = game; this.x = x; this.z = z; this.length = length; this.t = rnd() * 10; this.gait = gait; this.holdArm = holdArm;
+  /** t0/cryT0 seed the animation clock and the first cry countdown from a caller-supplied value instead
+   * of the shared global `rnd()` sequence, the same spare-the-sequence trick `Chopper`/`Washer`/
+   * `OrganGrinder`/`Follower` already take, so a future round can give a sack race its own clock without
+   * shifting any other world's own `rnd()` draw count. */
+  constructor(game, rigA, rigB, { x, z, ry = 0, length = 5, gap = 1.1, cries = null, cryIcon = '🛍️', gait = 'hop', holdArm = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.x = x; this.z = z; this.length = length; this.t = t0 ?? rnd() * 10; this.gait = gait; this.holdArm = holdArm;
     this.fx = sin(ry); this.fz = cos(ry); this.ry = ry;
     const sx = cos(ry), sz = -sin(ry);
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
     this.racers = [rigA, rigB].map((rig, i) => {
       const side = i ? 1 : -1, bx = x + side * (gap / 2) * sx, bz = z + side * (gap / 2) * sz;
       const ctl = { game, rig, bx, bz, x: bx, z: bz, look: 0, lookW: 0, prog: rnd.range(0, length), dir: rnd.chance(0.5) ? 1 : -1, hop: rnd() * 0.5, speed: rnd.range(0.82, 1.18), circle: game.physics.addCircle(this, bx, bz, 0.32) };

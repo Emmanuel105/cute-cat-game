@@ -49460,3 +49460,28 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1781 — SackRace gets its own t0/cryT0 escape hatch, the biggest gap left in that series
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776, 1777, 1778, 1779 and 1780
+already covered `Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer` and
+`OrganGrinder`). This time the real-instantiation count turned up a bigger fish than any of those: every
+earlier round had effectively been counting single-rig controllers only, and `SackRace` (55-npcs.js) —
+the two-rig foot race that runs a paired "sack race" and "egg-and-spoon race" in every single world,
+once each — had been sitting at 14 real uses the whole time, second only to `Chopper`'s 15 and well
+ahead of `Accordion`/`Forager` (9 apiece) which the last couple of rounds had been working down toward.
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces (`this.t = rnd() * 10` and the cry countdown `rnd.range(5, 10)`) when not supplied,
+matching the pattern `Chopper`, `Follower`, `Washer` and `OrganGrinder` already use. Left the two racers'
+own per-racer draws (`prog`, `dir`, `hop`, `speed`) alone, same as the series has done throughout for a
+controller's secondary rolls — only the shared clock and cry timer get the override, since those are the
+two values a caller might actually want to seed off its own world's `r()`. Zero visible behaviour change
+tonight: every existing `new SackRace(...)` call site, all fourteen of them across all seven worlds,
+still gets its clock and cry countdown off the shared global `rnd()` exactly as before.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
