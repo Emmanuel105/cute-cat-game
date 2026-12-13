@@ -2377,9 +2377,9 @@ class Grinder {
 
 // ---------------------------------------------------------------- organ grinder: a barrel organ on its own leg stands beside the player, one arm turning a crank in a steady circle while the other steadies the cabinet
 class OrganGrinder {
-  constructor(game, rig, organ, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🎶' }) {
-    this.game = game; this.rig = rig; this.organ = organ; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, organ, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.organ = organ; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const ox = x + cos(ry) * 0.55 * side, oz = z - sin(ry) * 0.55 * side;

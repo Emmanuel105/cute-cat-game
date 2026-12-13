@@ -49435,3 +49435,28 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1780 — OrganGrinder gets its own t0/cryT0 escape hatch, the next biggest gap in that series
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776, 1777, 1778 and 1779
+already covered `Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower` and `Washer`), after
+another fresh-vignette sweep (beekeeper, ice-cream cart, kite repair, chalk artist, sandcastle judge,
+tide-pool life, rope-toss game) found nothing new — Sunny Shore alone already has a reacting tide pool
+with an anemone, a starfish, a seahorse and a comb jelly, and every world already has beekeeping
+somewhere in its own country fill. Counted real instantiations of every controller still missing the
+override and found **`OrganGrinder`** (55-npcs.js) — the street-organ crank-turner standing beside its
+own organ or mutoscope in every world's own town square — tied at 9 real uses with `Forager` and
+`Accordion`, the next highest total left after `Washer`'s 10.
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces when not supplied, matching the pattern `Chopper`, `Follower` and `Washer` already use.
+Zero visible behaviour change tonight: every existing `new OrganGrinder(...)` call site, across all
+seven worlds, still gets its animation clock and first-cry countdown off the shared global `rnd()`
+exactly as before. A future round can now give a crank-turner a clock seeded off its own world's seeded
+`r()` instead, without risking a shift in some other world's own `rnd()` draw count.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
