@@ -2814,8 +2814,8 @@ class Swinger {
 
 // ---------------------------------------------------------------- seesaw: two children tipping a plank up and down, facing each other across the fulcrum
 class Seesaw {
-  constructor(game, rigA, rigB, seesaw, { x, z, ry = 0 }) {
-    this.game = game; this.x = x; this.z = z; this.t = rnd() * 4; this.cryT = rnd.range(5, 10);
+  constructor(game, rigA, rigB, seesaw, { x, z, ry = 0, t0, cryT0 }) {
+    this.game = game; this.x = x; this.z = z; this.t = t0 ?? rnd() * 4; this.cryT = cryT0 ?? rnd.range(5, 10);
     this.pivot = seesaw.userData.pivot; this.arm = seesaw.userData.armLen; this.rig = rigA;   // sanity checks look at npc.rig
     const localY = seesaw.userData.seatY - this.pivot.position.y - 0.9 * rigA.k + 0.05;
     this.ctls = [rigA, rigB].map((rig, i) => {

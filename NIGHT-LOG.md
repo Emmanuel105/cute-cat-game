@@ -49817,3 +49817,23 @@ cleanest safe win left on hand tonight.
 count unchanged at 362. No NPC, friend count or world content changed tonight — this round touched one
 constructor's own signature and nothing else, so no headless placement probe was needed and no visual
 check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1795 — Seesaw gets its own t0/cryT0 escape hatch, closing the playground pair
+
+Round 1794 named `Seesaw` (the two kids tipping the plank) as the obvious next one for the escape-hatch
+series, having the identical gap it had just fixed on `Swinger`: it hardcodes its own one-line shout
+("Up... and down!") and draws both its animation clock and its first-shout countdown unconditionally
+off the shared `rnd()`, with no way to override either. Used once per world across all seven worlds.
+
+Added `t0` and `cryT0` as optional constructor fields, the same recipe this series has used throughout:
+`t0 ?? rnd() * 4` and `cryT0 ?? rnd.range(5, 10)` replace the two unconditional draws, drawn in the same
+order as before. Zero visible behaviour change tonight: none of the seven `new Seesaw(...)` call sites
+pass `t0` or `cryT0`, so every seesaw pair still draws its tip clock and first "Up... and down!" off the
+shared `rnd()` exactly as before. With this, the Swinger/Seesaw playground pair both have their escape
+hatch, alongside Tetherball, Mechanic, Vendor, KiteFlyer and Magician from the rounds before.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
