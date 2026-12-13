@@ -49862,3 +49862,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1797 — Fiddler gets its own t0/cryT0 escape hatch
+
+Carrying on the series from the last several rounds, a fresh pass through `55-npcs.js` for classes that
+take a `cries` option but still draw every one of their startup timers unconditionally off the shared
+`rnd()` turned up `Fiddler` — the violinist sawing away with a cupped bow arm, used once in each of
+seven worlds (Neighborhood, Candy Land, Robot City, Victorian, Shore, Peak and Woods). Unlike its recent
+siblings it had no `t0`/`cryT0` fields at all: both its pose clock (`t`) and its first cry countdown
+(`cryT`) were hardcoded draws with no way to override either.
+
+Added `t0` and `cryT0` as optional constructor fields, the same recipe as Tetherball, Mechanic, Vendor,
+KiteFlyer, Magician, Swinger, Seesaw and Birder before it: `t0 ?? rnd() * 10` and `cryT0 ?? rnd.range(4,
+9)` replace the two unconditional draws, in the same order as before. Zero visible behaviour change
+tonight: none of the seven `new Fiddler(...)` call sites across the worlds pass `t0` or `cryT0`, so every
+fiddler still draws its bowing clock and first cry off the shared `rnd()` sequence exactly as before —
+only a fiddler built with an explicit seed would ever notice the difference, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
