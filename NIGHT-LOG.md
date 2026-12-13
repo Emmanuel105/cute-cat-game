@@ -49933,3 +49933,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1800 — YoYoer gets its own t0/cryT0 escape hatch
+
+Continuing the series, a pass through `55-npcs.js` turned up `YoYoer` — the kid walking a yo-yo up and
+down its string, used once in each of the seven worlds. Its pose clock (`t`) was a hardcoded `rnd() * 10`
+draw with no way to override it, and while its first cry countdown (`cryT`) was already correctly
+conditional on `cries` being set (no wasted draw for a yo-yo kid built without lines, unlike some of its
+older neighbours before this series reached them), there was still no way to seed that countdown either.
+
+Added `t0` and `cryT0` as optional constructor fields, the same recipe as Tetherball, Mechanic, Vendor,
+KiteFlyer, Magician, Swinger, Seesaw, Birder, Fiddler, CatsCradle and CrossingGuard before it: `t0 ??
+rnd() * 10` replaces the unconditional draw, and `cryT` becomes `cries ? (cryT0 ?? rnd.range(4, 9)) : 0`
+— same shape, now overridable. Zero visible behaviour change tonight: none of the seven `new YoYoer(...)`
+call sites across the worlds pass `t0` or `cryT0`, so every yo-yo kid still draws its pose clock and
+first cry off the shared `rnd()` sequence in exactly the same order as before — only a YoYoer built with
+an explicit seed would ever notice the difference, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
