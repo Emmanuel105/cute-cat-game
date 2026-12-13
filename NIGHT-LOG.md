@@ -49507,3 +49507,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1783 — Forager gets its own t0/cryT0 escape hatch, closing out the tied-at-9 pair
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776, 1777, 1778, 1779, 1780,
+1781 and 1782 already covered `Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`,
+`OrganGrinder`, `SackRace` and `Accordion`). Last round left `Forager` and `Accordion` tied at 9 real
+uses as the next pair to work down; with `Accordion` done, `Forager` — the kneeling mushroom-picker
+working a patch of ground in every world's own wild country — was the one left.
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces (`this.t = rnd() * 10` and the cry countdown `rnd.range(4, 9)`) when not supplied,
+matching the unconditional-`cryT0` form `Washer` already uses (Forager's cry countdown, like Washer's,
+is drawn every time regardless of whether `cries` was passed, so the override follows the same shape
+rather than `OrganGrinder`/`Accordion`'s cries-gated one). Zero visible behaviour change tonight: every
+existing `new Forager(...)` call site, across all seven worlds, still gets its kneeling-pick clock and
+first-cry countdown off the shared global `rnd()` exactly as before.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
