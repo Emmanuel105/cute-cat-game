@@ -49907,3 +49907,29 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1799 — CrossingGuard gets its own t0/cryT0/raiseT0 escape hatch, and the same free cry-timer fix as Birder
+
+Continuing the series, a pass through `55-npcs.js` right next to last round's `Birder` turned up its
+neighbour `CrossingGuard` — the lollipop-sign attendant standing watch at a road crossing in every one of
+the seven worlds. It had the exact same shape of gap Birder had before this round: its pose clock (`t`),
+first cry countdown (`cryT`) and first stop-sign-raise countdown (`raiseT`) were all hardcoded draws off
+the shared `rnd()` with no way to override any of them, and `cryT` drew regardless of whether `cries` was
+even set, unlike the rest of the file.
+
+Added `t0`, `cryT0` and `raiseT0` as optional constructor fields, the same recipe as Tetherball,
+Mechanic, Vendor, KiteFlyer, Magician, Swinger, Seesaw, Birder, Fiddler and CatsCradle before it: `t0 ??
+rnd() * 10` and `raiseT0 ?? rnd.range(4, 7)` replace two of the three unconditional draws outright, and
+`cryT` becomes `cries ? (cryT0 ?? rnd.range(4, 9)) : 0` — the same free fix Birder got last round, so a
+crossing guard built without `cries` no longer spends a wasted draw on a line it will never say. Zero
+visible behaviour change tonight either way: all seven `new CrossingGuard(...)` call sites across the
+worlds already pass `cries` (thirty years on the corner, not a scratch; mind the toffee drips; wheels
+don't swerve for cats...), so every one of them still draws its pose clock, first cry and first raise off
+the shared `rnd()` sequence in exactly the same order as before — only a crossing guard built without
+`cries`, or with an explicit seed, would ever notice either change, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
