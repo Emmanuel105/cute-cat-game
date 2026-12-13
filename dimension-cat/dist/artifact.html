@@ -3400,9 +3400,11 @@ class Spoons {
 
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
-  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  // t0/cryT0 seed the sway clock and first cry countdown from a caller-supplied value instead of the shared
+  // global rnd() sequence, the same escape hatch every sibling controller in this file carries.
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🧵', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const stringM = mat(0xece4d0, { roughness: 0.75 });
     this.strands = [0, 1, 2, 3].map(() => { const g = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.0035, 0.0035, 1, 4), stringM, { rx: PI / 2, shadow: 'none', parent: g })); return g; });
