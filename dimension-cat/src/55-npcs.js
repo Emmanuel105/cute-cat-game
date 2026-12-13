@@ -1194,9 +1194,9 @@ class Lamplighter extends Patroller {
 
 // ---------------------------------------------------------------- sunbather: flat on their back on a towel, hands behind the head
 class Sunbather {
-  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '💬' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '💬', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     rig.group.rotation.order = 'YXZ'; rig.group.rotation.y = ry; rig.group.rotation.x = -PI / 2;   // lying face up, head away from the origin
     rig.group.position.set(x, game.physics.ground0(x, z) + 0.15, z);
     this.circle = game.physics.addCircle(this, x, z, 0.5);

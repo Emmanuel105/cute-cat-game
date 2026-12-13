@@ -49554,3 +49554,36 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1785 — Sunbather gets its own t0/cryT0 escape hatch, next in that tied-at-8 group
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776–1784 already covered
+`Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`, `OrganGrinder`, `SackRace`,
+`Accordion`, `Forager` and `Painter`). Re-counting last round's leftover five turned up a wrinkle: one
+of last round's eight-way counts for `Harmonica` and `DaisyChainer` was actually only seven real call
+sites each, the eighth "match" being a comment in `70-worlds.js` that just lists controller class names
+inside an escaped grep pattern, not a real instantiation. And `BallGame`, despite having eight genuine
+call sites, turns out not to need this treatment at all: both of its players draw their own `t: rnd() *
+5` independently at construction, exactly the kind of per-entity secondary roll this series has left
+alone throughout (same reasoning as `SackRace`'s own racers and `RingDance`'s own dancers) — there is no
+single shared clock of `BallGame`'s own left to override. `RingDance` has one real candidate field
+(`cryT`, cries-gated) but no `this.t = rnd() * N` of its own to go with it. `Sunbather` — the person
+lying on a towel in every one of the seven worlds, hands behind the head, catching the sun — has both
+the classic `this.t = rnd() * 10` clock and a cries-gated `cryT`, the same two-field shape `Accordion`
+and `OrganGrinder` already carry, so it was the cleanest pick of what is left.
+
+Added `t0` and `cryT0` as optional fields on the options object. `t0 ?? rnd() * 10` replaces the
+unconditional clock draw; `cryT0` only applies inside the existing `cries ?` gate, so a caller that
+never passes `cries` still gets `cryT = 0` exactly as before, and a caller that does pass `cries` without
+`cryT0` still draws `rnd.range(4, 9)` same as always. Zero visible behaviour change tonight: all eight
+existing `new Sunbather(...)` call sites, across every world, still get their sunbathing clock and
+first-cry countdown off the shared global `rnd()` exactly as before. `RingDance` is the one real
+candidate left over from this round's recount (a `cryT0`-only fix, since it has no clock field to pair
+it with); `Harmonica` and `DaisyChainer` sit at seven genuine uses each, one shy of the pack, for
+whenever they come up next.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
