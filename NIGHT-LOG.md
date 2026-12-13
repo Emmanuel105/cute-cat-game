@@ -49768,3 +49768,26 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1793 — Magician gets its own t0/cryT0/vanishT0 escape hatch, closing round 1790's list
+
+Round 1791 named `Magician` as the last of round 1790's own list still drawing unconditionally off the
+shared `rnd()` at construction — the top-hatted figure in all seven worlds, sweeping a wand while a coin
+blinks in and out of its other hand. It drew three values with no way to override any of them: the
+shared `this.t = rnd() * 10` animation clock, `this.cryT = cries ? rnd.range(4, 9) : 0` (gated like
+Tetherball's own, not unconditional like Mechanic's and KiteFlyer's), and `this.vanishT = rnd.range(1.5,
+3)`, the countdown to the coin's next vanish-or-reappear, drawn unconditionally regardless of `cries`.
+
+Added `t0`, `cryT0` and `vanishT0` as optional constructor fields, same recipe as Tetherball's gated
+`cryT0`: `t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, and `vanishT0 ?? rnd.range(1.5,
+3)` replace the three unconditional draws, all still drawn in exactly the same order regardless of
+whether `cries` is set. Zero visible behaviour change tonight: none of the seven `new Magician(...)` call
+sites (one per world) pass `t0`, `cryT0` or `vanishT0`, so every magician still draws its clock, cry timer
+and vanish timer off the shared `rnd()` exactly as before. This closes out round 1790's own list —
+`Tetherball`, `Mechanic`, `Vendor`, `KiteFlyer` and now `Magician` all have their own escape hatch.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
