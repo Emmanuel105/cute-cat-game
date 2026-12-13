@@ -49406,3 +49406,32 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1779 — Washer gets its own t0/cryT0 escape hatch, the next biggest gap in that series
+
+Another fresh-vignette sweep (seesaw, sandcastle, surfer, kayak, lighthouse, carousel, ferris wheel,
+trampoline, hammock, treehouse, zipline, beekeeping, greenhouse, garden gnome, birdbath, sundial,
+fortune teller, puppet show, basketball, tennis, hopscotch, dominoes, chess, lemonade stand, mailbox,
+newspaper, skateboard, igloo, snowman, curling, cornhole, quoits, Punch and Judy) turned up nothing new
+again — every single one of those is already somewhere in this game's seven worlds, most laid down
+rounds ago. So this round went back to counting real instantiations of every controller still missing
+the `t0`-style override the series has been adding since round 1757 (`Flyer`, `Kneeler`, `Patroller`,
+`Hopper`, `Chopper`, `Follower` so far, on top of `WindupRobot`/`Raker`/`Vendor`/`Charger` from earlier
+still, and `Wanderer`/`Sitter` which already had it from the start) — this time checking `StiltWalker`,
+`TightropeWalker` and `Lamplighter` too, since all three turned out to already inherit it for free
+through `Patroller`'s own constructor. The actual gap: **`Washer`** (55-npcs.js) — the sponge-in-hand
+car-washing figure parked beside driveways across the game — at 10 real uses, just ahead of
+`OrganGrinder`, `Forager` and `Accordion` (9 apiece).
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces when not supplied, matching the pattern `Chopper`, `Hopper` and `Follower` already use.
+Zero visible behaviour change tonight: every existing `new Washer(...)` call site still gets its
+animation clock and first-cry countdown off the shared global `rnd()` exactly as before. A future round
+can now give a car-washer a clock seeded off its own world's seeded `r()` instead, without risking a
+shift in some other world's own `rnd()` draw count.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

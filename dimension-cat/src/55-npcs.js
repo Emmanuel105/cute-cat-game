@@ -3083,9 +3083,12 @@ class Photographer {
 
 // ---------------------------------------------------------------- washer: stands beside the parked car, sponge in hand, working a slow side-to-side scrub
 class Washer {
-  constructor(game, rig, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
-    this.cries = cries; this.cryIcon = '🧽'; this.cryT = rnd.range(4, 9);
+  /** `t0`/`cryT0` seed the animation clock and first cry countdown from a caller's own seeded `r()` instead of
+   * the shared global `rnd()`, the same escape hatch `Chopper`/`Hopper`/`Follower` already take. Unset,
+   * behaviour is unchanged: both still fall back to `rnd()`. */
+  constructor(game, rig, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
+    this.cries = cries; this.cryIcon = '🧽'; this.cryT = cryT0 ?? rnd.range(4, 9);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     mesh(G.box(0.1, 0.07, 0.1), mat(0xf2c744, { roughness: 0.9 }), { y: 0.05, z: 0.07, parent: rig.hands[0] });   // the sponge
     this.circle = game.physics.addCircle(this, x, z, 0.35);
