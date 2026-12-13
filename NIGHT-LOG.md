@@ -49641,3 +49641,31 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1788 — Harmonica gets its own t0/cryT0 escape hatch, closing out the latent-RNG-desync series
+
+Closed out the latent-RNG-desync cleanup series that ran rounds 1757, 1764, 1769 and 1776–1787
+(`Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`, `OrganGrinder`, `SackRace`,
+`Accordion`, `Forager`, `Painter`, `Sunbather`, `RingDance` and `DaisyChainer`). `Harmonica` was the one
+candidate left over — the street busker playing a harmonica on a bench or plaza corner, present in all
+seven worlds (Neighborhood's street fair, Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods; a stray `Fiddler(\|new Harmonica(\|...` string inside a comment at `70-worlds.js:7168`
+doesn't count as an eighth call site). It carries the exact classic two-field shape `Accordion` and
+`Sunbather` already got: a `this.t = rnd() * 10` sway clock and a cries-gated `cryT` countdown, both
+drawn unconditionally from the shared global `rnd()` at construction.
+
+Added `t0` and `cryT0` as optional fields on the options object: `t0 ?? rnd() * 10` replaces the
+unconditional clock draw, and `cryT0` only applies inside the existing `cries ?` gate, so a caller that
+never passes `cries` still gets `cryT = 0` exactly as before, and one that passes `cries` without
+`cryT0` still draws `rnd.range(4, 9)` same as always. Zero visible behaviour change tonight: all seven
+existing `new Harmonica(...)` call sites, across every world, still get their sway clock and first-cry
+countdown off the shared global `rnd()` exactly as before. With `Harmonica` done, every multi-world
+vignette controller this series set out to check now has an explicit override hook for its own latent
+RNG draws — useful groundwork if a future round ever wants to reorder a world's construction calls
+without shifting every other prop's seed downstream.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
