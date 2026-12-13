@@ -49613,3 +49613,31 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1787 — DaisyChainer gets its own t0/cryT0/pickT0 escape hatch
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776–1786 already covered
+`Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`, `OrganGrinder`, `SackRace`,
+`Accordion`, `Forager`, `Painter`, `Sunbather` and `RingDance`). Last round's recount left `Harmonica`
+and `DaisyChainer` as the two real candidates still untouched, each with seven genuine call sites — a
+re-check this round confirmed both already sit in all seven worlds (Neighborhood, Candy Land, Robot
+City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods), so "seven" was never a gap to fill, just the
+full set under a different count than the earlier eight-with-a-comment tally. Picked `DaisyChainer` —
+the girl threading daisies onto a chain on a garden bench, pier bench, hearth or stump in every world —
+since it carries three latent-RNG fields rather than the usual two: the classic `this.t = rnd() * 10`
+clock, a cries-gated `cryT`, and its own picking-cycle timer `this.pickT = rnd.range(1.6, 2.6)`, the same
+three-field shape `Chopper` (round 1782) already got all three overrides for.
+
+Added `t0`, `cryT0` and `pickT0` as optional fields on the options object: `t0 ?? rnd() * 10` replaces
+the clock draw, `cryT0` only applies inside the existing `cries ?` gate exactly as the rest of the series
+does it, and `pickT0 ?? rnd.range(1.6, 2.6)` replaces the unconditional draw for the next reach-and-pick
+cycle. Zero visible behaviour change tonight: all seven existing `new DaisyChainer(...)` call sites,
+across every world, still get their threading clock, first-cry countdown and first pick timer off the
+shared global `rnd()` exactly as before. `Harmonica` is the one real candidate left from this group —
+same classic two-field shape as `Accordion`/`Sunbather`, for whenever it comes up next.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

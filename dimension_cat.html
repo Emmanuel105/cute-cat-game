@@ -4354,11 +4354,11 @@ class Whittler {
 
 // ---------------------------------------------------------------- daisy chainer: seated, one hand reaches down for a fresh daisy every couple of seconds and threads it onto the chain held in the other — until she loses count, when it scatters in a puff of petals and starts again from nothing
 class DaisyChainer {
-  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, hues = [0.0, 0.58, 0.9, 0.95], cries = null, cryIcon = '🌼' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, hues = [0.0, 0.58, 0.9, 0.95], cries = null, cryIcon = '🌼', t0 = null, cryT0 = null, pickT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.hues = hues; this.count = 0; this.max = 5; this.pickT = rnd.range(1.6, 2.6); this.reach = 0; this.picked = false;
+    this.hues = hues; this.count = 0; this.max = 5; this.pickT = pickT0 ?? rnd.range(1.6, 2.6); this.reach = 0; this.picked = false;
     rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
     const chain = group(0, 0.03, 0.12, rig.hands[side > 0 ? 0 : 1]); chain.rotation.x = -0.9;   // the chain drapes from the steady hand, same trick Knitter's needles ride the working one
     this.flowers = [];
