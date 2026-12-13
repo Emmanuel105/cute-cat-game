@@ -49358,3 +49358,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1777 — Chopper gets its own t0/cryT0/chopT0 escape hatch, the next biggest gap in that series
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769 and 1776 already covered
+`Flyer`, `Kneeler`, `Patroller` and `Hopper`), picking up exactly where round 1776's own count left off:
+**`Chopper`** (55-npcs.js) — the woodcutter controller behind every log-splitting, kindling-chopping
+figure in the game — sat at 15 real uses, the next highest total left after `Hopper`'s 23, and still
+drew its animation clock, first-cry countdown and first-chop countdown straight off the shared global
+`rnd()` with no way for a caller to override any of them.
+
+Added `t0`, `cryT0` and `chopT0` as optional fields on the options object, each falling back to the exact `rnd()` call it replaces when not
+supplied, matching the pattern `WindupRobot`, `Flyer`, `Kneeler`, `Raker`, `Vendor`, `Charger`,
+`Patroller` and `Hopper` already use. Zero visible behaviour change tonight: every existing call site
+still gets its three values off the shared global `rnd()` exactly as before. A future round can now give
+a woodcutter a clock seeded off its own world's seeded `r()` instead, without risking a shift in some
+other world's own `rnd()` draw count the way adding a plain new NPC next to an existing one always has.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

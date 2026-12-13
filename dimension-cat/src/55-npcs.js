@@ -2233,9 +2233,14 @@ class SnowballRoller {
 
 // ---------------------------------------------------------------- chopper: stands over a log with an axe and splits it, again and again
 class Chopper {
-  constructor(game, rig, { x, z, ry = 0, cries = null, sfx = () => SFX.thunk(), colors = [0xd9b27a, 0x8a5a32], cryIcon = '\ud83e\ude93' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = rnd.range(4, 9); this.chopT = rnd.range(1, 2); this.chops = 0; this.struck = false;
+  /** t0/cryT0/chopT0 seed the animation clock, the first cry countdown and the first chop countdown
+   * from a caller-supplied value instead of the shared global `rnd()` sequence, the same spare-the-sequence
+   * trick every other controller in this series (WindupRobot, Flyer, Kneeler, Raker, Vendor, Charger,
+   * Patroller, Hopper) already uses, so a future round can give a woodcutter a clock seeded off its own
+   * world's seeded `r()` without shifting any other world's own `rnd()` draw count. */
+  constructor(game, rig, { x, z, ry = 0, cries = null, sfx = () => SFX.thunk(), colors = [0xd9b27a, 0x8a5a32], cryIcon = '\ud83e\ude93', t0 = null, cryT0 = null, chopT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cryT0 ?? rnd.range(4, 9); this.chopT = chopT0 ?? rnd.range(1, 2); this.chops = 0; this.struck = false;
     this.sfx = sfx; this.colors = colors;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.circle = game.physics.addCircle(this, x, z, 0.35);
