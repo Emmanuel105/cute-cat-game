@@ -49529,3 +49529,28 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1784 — Painter gets its own t0/cryT0 escape hatch, next in a tied-at-8 group
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776–1783 already covered
+`Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`, `OrganGrinder`, `SackRace`,
+`Accordion` and `Forager`). With last round's tied-at-9 pair both done, a fresh count of real
+instantiations turned up a six-way tie at 8 apiece: `BallGame`, `RingDance`, `Sunbather`, `Harmonica`,
+`DaisyChainer` and `Painter` — the easel-and-brush artist who stands painting at a canvas in every one
+of the seven worlds (one call site per world, plus a caricaturist in Victorian who shares the same
+class, for eight total). Picked `Painter` first out of the six.
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces (`this.t = rnd() * 10` and the cry countdown `rnd.range(4, 9)`) when not supplied,
+matching the unconditional-`cryT0` form `Forager` and `Washer` already use — Painter's cry countdown,
+like theirs, is drawn every time the constructor runs, whether or not `cries` was actually passed in.
+Zero visible behaviour change tonight: all eight existing `new Painter(...)` call sites, across every
+world, still get their daubing clock and first-cry countdown off the shared global `rnd()` exactly as
+before. `BallGame`, `RingDance`, `Sunbather`, `Harmonica` and `DaisyChainer` are the five left in this
+tied-at-8 group for future rounds.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

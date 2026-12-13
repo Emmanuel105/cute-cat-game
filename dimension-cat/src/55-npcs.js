@@ -3016,9 +3016,9 @@ class SackRace {
 
 // ---------------------------------------------------------------- painter: at an easel, brush in one hand, palette in the other, the picture filling in as the cat watches
 class Painter {
-  constructor(game, rig, easel, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.easel = easel; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
-    this.cries = cries; this.cryIcon = '\ud83c\udfa8'; this.cryT = rnd.range(4, 9); this.progress = 0; this.done = 0;
+  constructor(game, rig, easel, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.easel = easel; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
+    this.cries = cries; this.cryIcon = '\ud83c\udfa8'; this.cryT = cryT0 ?? rnd.range(4, 9); this.progress = 0; this.done = 0;
     easel.position.set(x + sin(ry) * 0.9, game.physics.ground0(x + sin(ry) * 0.9, z + cos(ry) * 0.9), z + cos(ry) * 0.9); easel.rotation.y = ry + PI; game.world.add(easel);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     mesh(G.cyl(0.012, 0.012, 0.3, 5), mat(0x5a3a1a), { y: 0.1, z: 0.04, rx: 0.5, parent: rig.hands[0] });                    // the brush
