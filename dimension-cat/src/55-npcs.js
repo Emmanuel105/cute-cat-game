@@ -2292,9 +2292,9 @@ class Raker {
 
 // ---------------------------------------------------------------- mechanic: kneels by a wonky robot, wrench in hand — every bolt tightened sparks, and the robot perks upright and beeps before slumping again
 class Mechanic {
-  constructor(game, rig, robot, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.robot = robot; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '🔧'; this.cryT = rnd.range(4, 9); this.turnT = rnd.range(2.6, 4); this.struck = false; this.perk = 0;
+  constructor(game, rig, robot, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.robot = robot; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '🔧'; this.cryT = cryT0 ?? rnd.range(4, 9); this.turnT = rnd.range(2.6, 4); this.struck = false; this.perk = 0;
     rig.group.rotation.y = ry;
     rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing
     const steel = mat(0x9aa3ad, { metalness: 0.8, roughness: 0.3 });

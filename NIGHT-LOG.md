@@ -49722,3 +49722,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1791 — Mechanic gets its own t0/cryT0 escape hatch
+
+Round 1790's own wider check of `55-npcs.js` named `Mechanic` as one of the controllers still drawing
+unconditionally off the shared `rnd()` at construction — the kneeling figure in Robot City's garage,
+wrench in hand, striking a robot patient on a timer while it cries out "SYSTEMS... NOMINAL?" between
+hits. It drew two values with no way to override either: the shared `this.t = rnd() * 10` animation
+clock and `this.cryT = rnd.range(4, 9)`, the latter drawn unconditionally even at the one call site that
+passes no `cries` array at all (unlike Tetherball's own gated version, this one never checked for one).
+
+Added `t0` and `cryT0` as optional constructor fields: `t0 ?? rnd() * 10` and `cryT0 ?? rnd.range(4, 9)`
+replace the two unconditional draws, both still drawn in exactly the same order regardless of whether
+`cries` is set, matching the original's own behaviour exactly rather than adding a new gate that would
+have shifted every later `rnd()` draw downstream. Zero visible behaviour change tonight: Robot City's
+one `new Mechanic(...)` call site still draws its clock and cry timer off the shared `rnd()` exactly as
+before. `Vendor`, `KiteFlyer`, `Magician` and the rest of round 1790's own list are still untouched.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
