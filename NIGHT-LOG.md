@@ -49744,3 +49744,27 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1792 — KiteFlyer gets its own t0/cryT0 escape hatch
+
+Round 1791 named `Vendor`, `KiteFlyer` and `Magician` as the rest of round 1790's own list, still
+drawing unconditionally off the shared `rnd()`. Checking them tonight found `Vendor` already done (its
+`t0`/`cryT0` fields were added some round back without the log entry naming it) — so this round took
+`KiteFlyer` instead: the figure on the beach, in Candy Land, Robot City, the Victorian town, Frosty Peak
+and Whisper Woods standing with both hands on a line while a kite swoops a lazy figure-of-eight
+overhead. It drew two values with no override: the shared `this.t = rnd() * 10` animation clock and
+`this.cryT = rnd.range(4, 9)`, the latter drawn unconditionally at every one of its seven call sites even
+the six that pass no `cries` array at all — the same shape of non-gated draw `Mechanic` had.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as Mechanic's own: `t0 != null ? t0 :
+rnd() * 10` and `cryT0 != null ? cryT0 : rnd.range(4, 9)` replace the two unconditional draws, drawn in
+the same order regardless of whether `cries` is set, so nothing about the existing behaviour moves.
+Zero visible change tonight: none of the seven `new KiteFlyer(...)` call sites pass `t0` or `cryT0`, so
+every kite flyer still draws its clock and cry timer off the shared `rnd()` exactly as before. `Magician`
+is the one name left from round 1790's own list.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

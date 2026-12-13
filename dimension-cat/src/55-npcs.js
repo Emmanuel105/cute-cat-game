@@ -2102,9 +2102,9 @@ class Vendor {
 
 // ---------------------------------------------------------------- kite flyer: stands with both hands on the line while the kite swoops about overhead
 class KiteFlyer {
-  constructor(game, rig, kite, { x, z, wind = [0.6, 0.8], cries = null }) {
-    this.game = game; this.rig = rig; this.kite = kite; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '\ud83e\ude81'; this.cryT = rnd.range(4, 9);
+  constructor(game, rig, kite, { x, z, wind = [0.6, 0.8], cries = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.kite = kite; this.x = x; this.z = z; this.t = t0 != null ? t0 : rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '\ud83e\ude81'; this.cryT = cryT0 != null ? cryT0 : rnd.range(4, 9);
     const wl = Math.hypot(wind[0], wind[1]) || 1; this.wx = wind[0] / wl; this.wz = wind[1] / wl;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = atan2(this.wx, this.wz);   // facing downwind, where the kite is
     game.world.add(kite);
