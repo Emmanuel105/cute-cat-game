@@ -49669,3 +49669,27 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1789 — the Neighborhood finally grows something tall
+
+Every front yard on this street has grown flowers for ages — `makeFlowers`'s own instanced rosettes,
+all ankle height — but nothing on the whole street ever grew tall, the one flower gardens are actually
+known for. **A small stand of sunflowers now grows wild on the open ground behind the back row of
+houses, past the fences**, as if a packet of seed blew loose from somebody's garden years ago and
+nobody ever cleared it out. Three flowers, hand-placed at fixed heights and lean angles rather than
+drawn from the world's own seeded RNG — no person, no controller, nothing that could shift any later
+pick in this build, same reasoning the garden gnome and the scarecrow already rely on for standing
+completely still. *"Nobody planted these on purpose. They just came up, one summer, and stayed."*
+*"Puss sniffs one. It sniffs back with nothing but pollen."*
+
+No new reusable prop function — built inline in `70-worlds.js`, same as the gnome and the sundial
+before it. A headless probe (`game.start('new')`, 1800 simulated frames to let every Neighborhood soul
+settle, then a 2 m grid out to radius 90 against every physics box, zone and settled NPC) put the patch
+at (-56, 52): 8.4 m from the nearest box and 8.6 m from the nearest wandering soul, well clear of the
+back fence line and nowhere near the lake or the vegetable patch. No physics box either — like every
+other flower bed in the game, the cat can walk straight through it. Not a new friend: just a "Look at
+the sunflowers" prompt, the same flavour-text pattern as the gnome and the spiderweb.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, physics box
+count unchanged at 362 (no new box), friend count unchanged at 202 to meet in the Neighborhood (no new
+friend). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

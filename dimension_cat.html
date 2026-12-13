@@ -12995,6 +12995,33 @@ function buildNeighborhood(game, entry) {
       mesh(G.sphere(r.range(0.06, 0.1), 6, 5), mat(r.pick(leafColors), { roughness: 0.9 }), { x: lx + cos(a) * d, y: 0.04 + r.range(0, 0.05), z: lz + sin(a) * d, sy: 0.55, shadow: 'none', parent: W }); }
     game.npcs.push(new Washer(game, raker, { x: rx, z: rz, ry: atan2(lx - rx, lz - rz),
       cries: ['One more pile before lunch.', "Careful, puss — don't scatter it!", 'These leaves just keep coming down.'] })); }
+  // every front yard on this street grows flowers in neat little beds (`makeFlowers`'s own instanced
+  // rosettes, all ankle height), but nothing on the whole street ever grew tall — the one flower gardens
+  // are actually famous for, standing head and shoulders over everything else, never showed up here. A
+  // small stand of sunflowers now grows wild on the open ground behind the back row of houses, past the
+  // fences, as if a packet of seed blew loose from somebody's garden years ago. No person, no controller,
+  // no draw on this world's own seeded `r` — exact positions, hardcoded, the same reasoning the garden
+  // gnome and the scarecrow above already give for standing completely still.
+  // A headless probe (`game.start('new')`, 1800 simulated frames so every Neighborhood soul had settled,
+  // then a 2 m grid out to radius 90 swept against every physics box, every zone and every settled NPC's
+  // own position) found (-56, 52) clearest of all: 8.4 m from the nearest box and 8.6 m from the nearest
+  // wandering soul, well past the back fence line of the houses at (-63, 28) and (-45, 28) and nowhere
+  // near the lake or the vegetable patch.
+  { const patch = group(-56, 0, 52, W);
+    const stemM = mat(0x4a8a3a, { roughness: 0.9 }), leafM = mat(0x5a9a3a, { roughness: 0.9 }),
+      petalM = mat(0xffd54a, { roughness: 0.7, side: THREE.DoubleSide }), seedM = mat(0x5a3a1e, { roughness: 0.85 });
+    const flowers = [[-0.4, 0.3, 1.05, 0, 0.15], [0.35, -0.25, 1.3, 0.7, -0.1], [0.05, 0.55, 1.15, -0.6, 0.2]];
+    for (const [dx, dz, h, ry2, lean] of flowers) {
+      const stem = group(dx, 0, dz, patch); stem.rotation.y = ry2; stem.rotation.z = lean;
+      mesh(G.cyl(0.028, 0.038, h, 7), stemM, { y: h / 2, shadow: 'both', parent: stem });
+      for (const [lx2, ly2] of [[-0.09, h * 0.45], [0.1, h * 0.62]]) mesh(G.sphere(0.11, 7, 6), leafM, { x: lx2, y: ly2, sx: 1.6, sy: 0.4, sz: 1, ry: lx2 < 0 ? 0.5 : -0.5, shadow: 'none', parent: stem });
+      const head = group(0, h, 0.02, stem); head.rotation.x = -0.35;
+      mesh(G.rosette(13, 0.22, 0.05), petalM, { parent: head });
+      mesh(G.cyl(0.13, 0.13, 0.03, 12), seedM, { y: 0.008, shadow: 'none', parent: head });
+    }
+    const sunflowerLines = ['🌻 "Nobody planted these on purpose. They just came up, one summer, and stayed."', '🌻 "Taller than the fence by midsummer, every single year."', '😼 "Puss sniffs one. It sniffs back with nothing but pollen."'];
+    game.addInteractable({ obj: patch, radius: 2.2, label: () => 'Look at the sunflowers', onUse: () => { SFX.click(); game.toast(rnd.pick(sunflowerLines), 3000); } });
+  }
   // a vegetable patch in the quiet backyard behind the house at x=18 — Forager already does duty as the
   // mushroom-pickers in Whisper Woods, Sunny Shore and Frosty Peak, but the Neighborhood's own gardens
   // only ever grew flowers; this is its first row of carrots (own small wardrobe, not the street's shared
