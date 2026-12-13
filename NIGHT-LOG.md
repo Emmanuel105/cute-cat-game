@@ -49485,3 +49485,25 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1782 — Accordion gets its own t0/cryT0 escape hatch, next in that series
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776, 1777, 1778, 1779, 1780
+and 1781 already covered `Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`,
+`OrganGrinder` and `SackRace`). Re-counted real instantiations of every controller still missing the
+override: `Accordion` and `Forager` were tied at 9 uses, the next highest total left after `SackRace`'s
+14. Picked `Accordion` — the street musician squeezing a bellows box between both hands, breathing wider
+and narrower on a slow cycle in every world's own town square.
+
+Added `t0` and `cryT0` as optional fields on the options object, each falling back to the exact `rnd()`
+call it replaces (`this.t = rnd() * 10` and the cry countdown `rnd.range(4, 9)`) when not supplied,
+matching the pattern the rest of the series already uses. Zero visible behaviour change tonight: every
+existing `new Accordion(...)` call site, across all seven worlds, still gets its breathing clock and
+first-cry countdown off the shared global `rnd()` exactly as before. `Forager` is the one controller left
+in this tied-at-9 pair for a future round.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

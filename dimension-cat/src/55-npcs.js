@@ -1411,9 +1411,9 @@ class Harmonica {
 
 // ---------------------------------------------------------------- accordion: a bellows box squeezed between both hands, a treble end strapped to one and a bass end to the other, breathing wider and narrower on a slow cycle
 class Accordion {
-  constructor(game, rig, { x, z, ry = 0, color = 0x6a2a2a, keyColor = 0xe8e2d0, cries = null, cryIcon = '🪗' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, color = 0x6a2a2a, keyColor = 0xe8e2d0, cries = null, cryIcon = '🪗', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const bodyM = mat(color, { roughness: 0.5 }), keyM = mat(keyColor, { roughness: 0.6 }), foldM = mat(0x2a2420, { roughness: 0.8 });
