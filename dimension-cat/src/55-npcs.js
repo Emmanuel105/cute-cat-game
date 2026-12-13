@@ -964,8 +964,8 @@ class Tetherball {
 
 // ---------------------------------------------------------------- swinger: a child on the park swing, legs kicking at the top of each arc
 class Swinger {
-  constructor(game, rig, swingSet, { x, z, ry = 0 }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 3; this.cryT = rnd.range(4, 8);
+  constructor(game, rig, swingSet, { x, z, ry = 0, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 3; this.cryT = cryT0 ?? rnd.range(4, 8);
     this.pivot = swingSet.userData.pivot; this.boost = 0;   // boost: pushed by the cat, fades over ten seconds or so
     // seated on the seat: hips at seat height, so the rig's origin goes 0.9 k below it
     rig.group.position.set(0, -(swingSet.userData.pivot.position.y - swingSet.userData.seatY) - 0.9 * rig.k + 0.04, 0.02);

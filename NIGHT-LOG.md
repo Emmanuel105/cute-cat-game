@@ -49791,3 +49791,29 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1794 — Swinger gets its own t0/cryT0 escape hatch
+
+Round 1793 closed round 1790's own list, but a wider look at `55-npcs.js` for the same shape of bug
+turned up a pair that series had skipped entirely: `Swinger` (the child on the park swing) and `Seesaw`
+(the two kids tipping the plank) don't take a `cries`/`cryIcon` option at all — each hardcodes its own
+one-line shout ("Wheee!", "Up... and down!") and draws both its animation clock and its first-shout
+countdown unconditionally off the shared `rnd()`, with no way to override either. This round took
+`Swinger`, the simpler of the two, used once in every one of the seven worlds' playgrounds.
+
+Added `t0` and `cryT0` as optional constructor fields, the same recipe every round in this series has
+used: `t0 ?? rnd() * 3` and `cryT0 ?? rnd.range(4, 8)` replace the two unconditional draws, drawn in the
+same order as before. Zero visible behaviour change tonight: none of the seven `new Swinger(...)` call
+sites pass `t0` or `cryT0`, so every swing kid still draws its clock and first "Wheee!" off the shared
+`rnd()` exactly as before. `Seesaw` has the identical gap and is the obvious next one for this series.
+
+A broader search for a genuinely new vignette came up empty first: the usual candidates (a sandcastle
+kid, a sand sculptor, a spinning pinwheel, an animated weathervane) all turned out to already exist
+somewhere in the game, and every one of the Neighborhood's sixteen house yards already has a hand-placed
+fixture of its own — this is a very full game after 1793 rounds. The escape-hatch series was the
+cleanest safe win left on hand tonight.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, physics box
+count unchanged at 362. No NPC, friend count or world content changed tonight — this round touched one
+constructor's own signature and nothing else, so no headless placement probe was needed and no visual
+check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
