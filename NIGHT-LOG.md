@@ -49587,3 +49587,29 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1786 — RingDance gets its own cryT0 escape hatch, closing out the tied-at-8 group
+
+Continued the latent-RNG-desync cleanup series (rounds 1757, 1764, 1769, 1776–1785 already covered
+`Flyer`, `Kneeler`, `Patroller`, `Hopper`, `Chopper`, `Follower`, `Washer`, `OrganGrinder`, `SackRace`,
+`Accordion`, `Forager`, `Painter` and `Sunbather`). Last round's recount left `RingDance` as the one
+real candidate out of the original tied-at-8 group — the ring of kids, gingerbread men, robots, fairies
+and dancers that circles a point and reverses direction every few seconds in every one of the seven
+worlds (eight real `new RingDance(...)` call sites total, one per world plus a second ring in the
+Neighborhood's park). Unlike `Sunbather`/`Accordion`/`OrganGrinder`, `RingDance` has no `this.t = rnd() *
+N` clock of its own — `this.t` just starts at 0 — so there was only the cries-gated `cryT` field to give
+an override to, the same `RingDance`/`Harmonica`-shape as `Washer` and `Forager`'s cry countdown.
+
+Added `cryT0` as an optional field on the options object: `this.cryT = cries ? (cryT0 ?? rnd.range(4,
+9)) : 0` replaces the unconditional ternary, so a caller that never passes `cries` still gets `cryT = 0`
+exactly as before, and one that passes `cries` without `cryT0` still draws `rnd.range(4, 9)` same as
+always. Zero visible behaviour change tonight: all eight existing `new RingDance(...)` call sites, across
+every world, still get their first-cry countdown off the shared global `rnd()` exactly as before. That
+closes out the original tied-at-8 group (`BallGame` needed no fix, having no shared clock of its own;
+`Harmonica` and `DaisyChainer` sit one shy at seven genuine uses each, for whenever they come up next).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
