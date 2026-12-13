@@ -49693,3 +49693,32 @@ the sunflowers" prompt, the same flavour-text pattern as the gnome and the spide
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, physics box
 count unchanged at 362 (no new box), friend count unchanged at 202 to meet in the Neighborhood (no new
 friend). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1790 — Tetherball gets its own t0/hitT0/cryT0 escape hatch
+
+Rounds 1757, 1764, 1769 and 1776–1788 worked through a list of multi-world vignette controllers that
+draw straight off the shared global `rnd()` at construction with no way to override the draw, and the
+last of those rounds called the series closed. It wasn't: that list only ever covered the handful of
+controllers sharing one particular two- or three-field shape (`Accordion`'s and `Chopper`'s own), and a
+wider check of `55-npcs.js` this round turned up a long tail of others built exactly the same
+unconditional way — `Tetherball` among them, present in all seven worlds (two kids either side of a
+pole, trading hits on a ball on a rope). It draws three values at construction with no hook for any of
+them: the shared `this.t = rnd() * 10` animation clock, `this.hitT = rnd.range(1.4, 2.2)` for the next
+direction-reversing hit, and, only when a `cries` array is actually passed, `this.cryT = rnd.range(5,
+10)` for the first toast countdown.
+
+Added `t0`, `hitT0` and `cryT0` as optional constructor fields: `t0 ?? rnd() * 10` and `hitT0 ?? rnd.range(1.4,
+2.2)` replace the two unconditional draws, and `cryT0` only ever applies inside the existing `cries ?`
+gate, so a call site with no `cries` still gets `cryT = 0` exactly as before. Zero visible behaviour
+change tonight: all seven existing `new Tetherball(...)` call sites still draw their clock, hit timer
+and first-cry countdown off the shared `rnd()` exactly as before, in exactly the same order. The wider
+check also turned up dozens more controllers in the same file sharing the identical unconditional
+`this.t = rnd() * 10` / `cryT = cries ? rnd.range(4, 9) : 0` pair (`Mechanic`, `Vendor`, `KiteFlyer`,
+`Magician` and plenty besides) — a much bigger remaining list than the five-round-old log entry
+suggested, left for whichever future round wants the next one.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
