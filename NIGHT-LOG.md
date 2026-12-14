@@ -49979,3 +49979,30 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1802 — IceFisher gets its own t0/cryT0 escape hatch, and the same free cry-timer fix as Birder and CrossingGuard
+
+Continuing the series, a pass through `55-npcs.js` turned up `IceFisher` — the rod-and-stool angler
+used once in every one of the seven worlds (the Neighborhood's lake jetty, Candy Land's chocolate
+river, Robot City's drain-fishing technician, Victorian's canal, plus Sunny Shore's pier, Frosty Peak's
+ice hole and Whisper Woods' pond under their own controllers). Its pose clock (`t`) was a hardcoded
+`rnd() * 10` draw with no way to override it, and its first cry countdown (`cryT`) was worse: `rnd.range(5,
+10)` drawn unconditionally even though `cries` defaults to `null` and the constructor never checked it —
+the exact same latent bug Birder and CrossingGuard turned out to have a few rounds back, just never
+triggered because every angler built so far happens to pass `cries`.
+
+Added `t0` and `cryT0` as optional constructor fields: `t0 ?? rnd() * 10` replaces the first draw, and
+`cryT` becomes `cries ? (cryT0 ?? rnd.range(5, 10)) : 0` — same recipe as Tetherball, Mechanic, Swinger,
+Birder, Fiddler, CatsCradle, CrossingGuard and the rest of this series, plus the free fix for an angler
+built without lines. Zero visible behaviour change tonight: all four `new IceFisher(...)` call sites
+across the worlds already pass `cries` ("Not a bite all morning."; "Fourth bolt down there this week.";
+"Caught a boot once. Best catch all month." among them), and none passes `t0` or `cryT0`, so every
+angler still draws its pose clock and first cry off the shared `rnd()` sequence in exactly the same
+order as before — only an IceFisher built without `cries`, or with an explicit seed, would ever notice
+either change, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
