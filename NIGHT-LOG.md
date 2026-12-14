@@ -50236,3 +50236,31 @@ a caller that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49470). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1811 — PaperPlaneKid gets its own t0/cryT0 escape hatch
+
+Before touching any game code, a quick survey of `55-npcs.js` for how much runway the determinism
+series still has: well over a dozen controllers — `PaperPlaneKid`, `TopSpinner`, `RockBalancer`,
+`PogoHopper`, `Sledder`, `SnowballRoller`, `Grinder`, `OrganGrinder`, `Stirrer`, `Knitter`, `Whittler`,
+`MarshmallowToaster`, `RopeCoiler`, `Marchers`, `Talkers`, `TugOfWar`, `Archer`, `Washer`, `Mime`,
+`Baller`, `HackySacker`, `BugCatcher`, `Squirrel`, `RoboDog`, the vehicle classes, `Unicyclist`,
+`RockingHorseKid` — still draw their pose clock straight off the shared global `rnd()` sequence
+unconditionally at construction time, so the series isn't close to running dry. Also checked for a
+genuinely fresh vignette first (the way round 1806's kazoo turned up): a sweep for unused playground
+games found marbles, jacks, hopscotch, checkers and dominoes already placed in every one of the seven
+worlds, so there was no clean new-content hit tonight. Picked up the mechanical series again, in file
+order, starting with the next untouched class.
+
+`PaperPlaneKid` — the paper-dart thrower used in the Neighborhood (two spots), Candy Land, Robot
+City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods (one call site per world) — still drew
+`this.t` (the wind-up-and-throw clock) and `this.cryT` (the first toast's countdown) unconditionally.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the two dozen-plus others
+already converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the
+seven existing `new PaperPlaneKid(...)` call sites passes either new field, so every paper-dart
+thrower in the game still draws its clocks off the shared `rnd()` sequence in the same order as
+before — only a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49370). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

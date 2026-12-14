@@ -1779,9 +1779,9 @@ class StoneSkipper {
 
 // ---------------------------------------------------------------- paper plane kid: folds and flings a paper dart on a sidearm throw, same `from`/`to`/lerp-with-a-sine-arc` idiom `StoneSkipper` already uses, just one long gliding arc instead of three shrinking hops, and landing on open grass rather than water — it tumbles to a stop and is folded away rather than sinking
 class PaperPlaneKid {
-  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🛩️' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🛩️', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.fx = sin(ry); this.fz = cos(ry);
