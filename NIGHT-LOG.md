@@ -50170,3 +50170,28 @@ difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49482). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1808 — HulaHooper gets its own t0/cryT0 escape hatch
+
+First, a stuck-pipe check carried over from round 1806: this sandbox again started with the local
+`main` branch ref one commit behind `origin/main` (and, this time, 35 commits behind what `git log`
+on the detached `HEAD` actually showed — alarming until a `git fetch origin main` confirmed `origin`
+was genuinely sitting at the same commit as `HEAD`, so the gap was just a stale local ref, not lost
+work). `git checkout -B main HEAD` pointed `main` at the real tip before touching any game code.
+
+Back to the long-running determinism series: a sweep of `55-npcs.js` for controllers still drawing
+their pose clock straight off the shared global `rnd()` sequence at construction time turned up
+`HulaHooper` — the hoop-spinner used in the Neighborhood, Candy Land, Robot City, the Victorian
+street, Sunny Shore, Frosty Peak and Whisper Woods (six call sites in `70-worlds.js` plus one each in
+the three terrain-world builders) — which still drew `this.t` (the hoop's own spin clock) and
+`this.cryT` (the first toast's countdown) unconditionally.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as two dozen others already
+converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven
+existing `new HulaHooper(...)` call sites passes either new field, so every hoop-spinner in the game
+still draws its clocks off the shared `rnd()` sequence in the same order as before — only a caller
+that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49354). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
