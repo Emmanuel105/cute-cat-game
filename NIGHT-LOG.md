@@ -50195,3 +50195,21 @@ that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49354). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1809 — FrisbeePlayer gets its own t0/cryT0 escape hatch
+
+Continuing the determinism series: a sweep of `55-npcs.js` for controllers still drawing their pose
+clock straight off the shared global `rnd()` sequence at construction time turned up `FrisbeePlayer`
+— the disc-tosser used across the Neighborhood (two spots), Candy Land, Robot City, Sunny Shore,
+Frosty Peak and Whisper Woods — which still drew `this.t` (the float-and-catch clock) and `this.cryT`
+(the first toast's countdown) unconditionally.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the two dozen-plus others
+already converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of
+the seven existing `new FrisbeePlayer(...)` call sites passes either new field, so every disc-tosser
+in the game still draws its clocks off the shared `rnd()` sequence in the same order as before — only
+a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49314). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
