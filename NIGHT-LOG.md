@@ -50475,3 +50475,28 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `Stirrer`, `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`,
 `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`,
 `RockingHorseKid`, `Scooterer`.
+
+## Round 1821 — Stirrer gets its missing t0/cryT0/dripT0 escape hatches
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Continued working the
+backlog from the last several rounds — the worlds are already saturated with hand-placed detail,
+so the latent `rnd()`-at-construction gap remains the cleanest testable fix on offer.
+
+**Stirrer** — the cauldron-side figure turning a long spoon in a steady circle while the other hand
+steadies the rim (fudge in Candy Land, chowder on the beach, cocoa at Frosty Peak, chili and coolant
+and a laundry boiler elsewhere) — turned out to need three escape hatches: its pose clock (`this.t`),
+its `cryT` (the first toast's countdown) and its `dripT` (the gap between each shower of drips off
+the spoon) all drew unconditionally from the shared `rnd()` sequence at construction time. Added
+`t0`, `cryT0` and `dripT0` as optional constructor fields, same recipe as the others: `t = t0 ?? rnd()
+* 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `dripT = dripT0 ?? rnd.range(1.6, 2.6)`. None
+of the seven existing `new Stirrer(...)` call sites (one per cauldron-ish prop across six worlds)
+passes any of the three, so every stirrer in the game still draws its clocks off the shared `rnd()`
+sequence in the same order as before — only a caller that explicitly seeds them would see a
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49306). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`,
+`Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
+`Scooterer`.

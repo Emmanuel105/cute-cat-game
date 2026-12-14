@@ -2449,11 +2449,11 @@ class OrganGrinder {
 
 // ---------------------------------------------------------------- stirrer: a cauldron of fudge stands beside the player, one arm turning a long spoon through it in a steady circle while the other steadies the rim
 class Stirrer {
-  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426 }) {
-    this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426, t0, cryT0, dripT0 }) {
+    this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.dripColors = dripColors;
-    this.look = 0; this.lookW = 0; this.dripT = rnd.range(1.6, 2.6);
+    this.look = 0; this.lookW = 0; this.dripT = dripT0 ?? rnd.range(1.6, 2.6);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const cx = x + cos(ry) * 0.55 * side, cz = z - sin(ry) * 0.55 * side;
     this.cx = cx; this.cz = cz; this.cy = game.physics.ground0(cx, cz);
