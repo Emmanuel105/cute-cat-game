@@ -50334,3 +50334,25 @@ a caller that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49318). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1815 — TaiChi gets its missing cryT0 escape hatch
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Surveyed the roster in
+`55-npcs.js` and `56-npcs-wild.js` again for a fresh vignette — the worlds are already dense with
+hand-placed detail and no clean new-character gap jumped out — so a quick script scanned every class
+for `this.cryT = ...` without a matching `cryT0` override, the same latent gap found in `WindupRobot`
+a few rounds back. Turned up 23 classes still missing it (`Wanderer`, `TaiChi`, `Slinger`,
+`PogoHopper`, `PinataSwinger`, `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
+`MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
+`HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`).
+
+**TaiChi** — the person doing slow weight-shifting tai chi in every world — was a half-finished
+conversion like `WindupRobot`: it already has `t0` for its pose clock but its `cryT` (the first
+toast's countdown) still drew unconditionally from the shared `rnd()` sequence. Added the matching
+`cryT0` constructor field: `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. No existing `new TaiChi(...)`
+call site passes `cries` at all, so this is purely latent — nothing visible changes tonight.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49274). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. The
+22-class backlog above is noted for future rounds.
