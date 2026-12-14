@@ -50377,3 +50377,26 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `PogoHopper`, `PinataSwinger`, `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
 `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
 `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1817 — PogoHopper gets its missing t0/cryT0 escape hatches
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Worked the backlog from
+the last two rounds again — the worlds are already dense with hand-placed detail, so the latent
+`rnd()`-at-construction gap remains the cleanest testable fix on offer.
+
+**PogoHopper** — the kid bouncing on a pogo stick in every world — turned out to be worse off than
+the others on the list: it was missing *both* escape hatches, not just `cryT0`. Its pose clock
+(`this.t`, driving the bounce cycle) and its `cryT` (the first toast's countdown) both drew
+unconditionally from the shared `rnd()` sequence at construction time. Added `t0` and `cryT0` as
+optional constructor fields, same recipe as the others: `t = t0 ?? rnd() * cycle`, `cryT = cries ?
+(cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven existing `new PogoHopper(...)` call sites passes
+either new field, so every pogo kid in the game still draws its clocks off the shared `rnd()`
+sequence in the same order as before — only a caller that explicitly seeds them would see a
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49330). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `PinataSwinger`, `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
+`MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
+`HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
