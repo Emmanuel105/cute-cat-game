@@ -50285,3 +50285,25 @@ caller that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49378). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1813 — WindupRobot's escape hatch gets its missing piece
+
+Orientation first (fresh clone, `main` pointed to the right commit this time — no detached-HEAD cleanup
+needed). Swept `55-npcs.js` again for the determinism series: the usual grep for `t0`/`cryT0` markers
+had a case-sensitivity bug (`grep "t0"` silently misses `cryT0` — capital `T`) that made several
+already-done classes look untouched; fixed the sweep with a case-insensitive check before trusting it.
+
+That turned up something better than another blank class: `WindupRobot` — the wind-up toy-soldier kid
+in every world (Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper
+Woods) — already has its `t0`/`windT0` escape hatches from an earlier round, but its third clock,
+`this.cryT` (the first toast's countdown), was still left drawing from the shared `rnd()` sequence
+unconditionally: `this.cryT = cries ? rnd.range(4, 9) : 0`, no override possible. A half-finished
+conversion, not a fresh one.
+
+Added the missing `cryT0` constructor field, same recipe as everywhere else: `cryT = cries ? (cryT0 ??
+rnd.range(4, 9)) : 0`. None of the seven `new WindupRobot(...)` call sites in the source currently
+pass `cries` at all, so this is purely latent — nothing visible changes until a caller supplies both.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49262). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
