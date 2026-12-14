@@ -50356,3 +50356,24 @@ call site passes `cries` at all, so this is purely latent — nothing visible ch
 anywhere, physics box count unchanged at 362 (renders: 49274). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. The
 22-class backlog above is noted for future rounds.
+
+## Round 1816 — Slinger gets its missing cryT0 escape hatch
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Checked the backlog from
+last round class by class rather than trusting the list at face value — `Wanderer` turned out to
+already have an equivalent override under a different name (`cryT = o.cryT ?? rnd.range(4, 9)`, set
+directly rather than through a separate `cryT0` field), so it wasn't really missing anything. The
+rest of the list checked out as genuine gaps.
+
+**Slinger** — the kid taking aim with a slingshot at a pinecone on a stump — already took `t0` and
+`timer0` to seed its pose clock and shot timer, but its `cryT` (the first toast's countdown) still
+drew unconditionally from the shared `rnd()` sequence. Added the matching `cryT0` constructor field:
+`cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. No existing `new Slinger(...)` call site passes
+`cries` at all, so this is purely latent — nothing visible changes tonight.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49346). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `PogoHopper`, `PinataSwinger`, `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
+`MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
+`HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
