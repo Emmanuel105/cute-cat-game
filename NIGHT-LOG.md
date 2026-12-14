@@ -50213,3 +50213,26 @@ a caller that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49314). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1810 — StoneSkipper gets its own t0/cryT0 escape hatch
+
+First, the usual stuck-pipe check: this sandbox again started with the local `main` ref detached from
+`HEAD` rather than pointing at it, though `git fetch origin main` confirmed `origin` and `HEAD` were
+genuinely at the same commit — just a stale local branch pointer, no lost work. `git checkout -B main
+HEAD` fixed it before touching any game code.
+
+Continuing the determinism series: a sweep of `55-npcs.js` for controllers still drawing their pose
+clock straight off the shared global `rnd()` sequence at construction time turned up `StoneSkipper` —
+the stone-skimmer used by the water's edge in Neighborhood, Candy Land, Robot City, the Victorian
+street, Sunny Shore, Frosty Peak and Whisper Woods (one call site per world) — which still drew
+`this.t` (the three-hop skip clock) and `this.cryT` (the first toast's countdown) unconditionally.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the two dozen-plus others
+already converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of
+the seven existing `new StoneSkipper(...)` call sites passes either new field, so every stone-skimmer
+in the game still draws its clocks off the shared `rnd()` sequence in the same order as before — only
+a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49470). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
