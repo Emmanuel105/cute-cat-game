@@ -50148,3 +50148,25 @@ steady. No visual check was possible in this environment (no browser, no Playwri
 kazoo, the bell or the head-wobble actually reads clearly against the forest floor is unverified — the
 usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1807 — JumpRoper gets its own t0/a0/cryT0 escape hatch
+
+Back to the long-running determinism series: every per-world controller in `55-npcs.js` that draws its
+pose clock, cry countdown (or some other home-grown phase) straight off the shared global `rnd()`
+sequence at construction time is gradually getting optional constructor overrides, so a caller who
+wants a reproducible build can seed those clocks explicitly instead. A sweep of every class still
+missing the pattern turned up `JumpRoper` — the rope-skipper used in all seven worlds (two in the
+Neighborhood, one each in Candy Land, Robot City, the Victorian street, Sunny Shore, Frosty Peak and
+Whisper Woods) — which still drew `this.t` (the hop clock) and `this.a` (the rope's own spin phase)
+unconditionally, on top of the usual `cries ? rnd.range(4, 9) : 0` for the first toast.
+
+Added `t0`, `a0` and `cryT0` as optional constructor fields, same recipe as `YoYoer`, `BubbleBlower`
+and the two dozen others already converted: `t = t0 ?? rnd() * 10`, `a = a0 ?? rnd() * PI`, `cryT =
+cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven existing `new JumpRoper(...)` call sites
+passes the new fields, so every rope-skipper in the game still draws its clocks off the shared `rnd()`
+sequence in the same order as before — only a caller that explicitly seeds them would notice a
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49482). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

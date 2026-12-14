@@ -3464,9 +3464,12 @@ class CatsCradle {
 
 // ---------------------------------------------------------------- jump-roper: a thin rod pivots through the hips like a propeller, hands loosely gripping its ends, and the whole body hops clear each time it sweeps underfoot
 class JumpRoper {
-  constructor(game, rig, color, { x, z, ry = 0, speed = 3.2, cries = null, cryIcon = '➰' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.a = rnd() * PI; this.speed = speed;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  // t0/a0/cryT0 seed the hop clock, the rope's spin phase and the first cry countdown from a
+  // caller-supplied value instead of the shared global rnd() sequence, the same escape hatch every
+  // sibling controller in this file carries.
+  constructor(game, rig, color, { x, z, ry = 0, speed = 3.2, cries = null, cryIcon = '➰', t0 = null, a0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.a = a0 ?? rnd() * PI; this.speed = speed;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const k = rig.k, h = 0.85 * k;
