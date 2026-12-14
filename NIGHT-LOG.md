@@ -49955,3 +49955,27 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1801 — BubbleBlower gets its own cryT0 escape hatch, closing the one gap left in the file's musicians-and-players run
+
+Continuing the series, a pass through `55-npcs.js` right after last round's `YoYoer` turned up
+`BubbleBlower` — the kid with a wand and a loop, blowing a slow drift of soap bubbles, used once in each
+of the seven worlds. Unlike its immediate neighbours in the file (`Fiddler`, `Harmonica`, `Accordion`,
+`Banjo`, `Tambourine`, `Recorder`, `Spoons`, `CatsCradle`, all already carrying the full pair), it had
+only ever gotten half the fix: its pose clock (`t`) already took an optional `t0`, but its first cry
+countdown (`cryT`) was still a hardcoded `cries ? rnd.range(4, 9) : 0` with no way to seed that half.
+
+Added `cryT0` as a fourth optional constructor field, the same recipe as every sibling controller in
+this file: `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0` replaces the unconditional draw. Zero visible
+behaviour change tonight: six of the seven `new BubbleBlower(...)` call sites across the worlds pass
+`cries` (bubblegum works better than soap round here; mind your claws, pop one too close and you'll
+smell of soap for a week; reckon I'd blow one bigger than my own head if the wind ever died down...) and
+the seventh doesn't, but none of the seven passes `cryT0`, so every bubble-blowing kid still draws its
+first cry off the shared `rnd()` sequence in exactly the same order as before — only a BubbleBlower built
+with an explicit seed would ever notice the difference, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No NPC, friend count or world content changed tonight —
+this round touched one constructor's own signature and nothing else, so no headless placement probe was
+needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
