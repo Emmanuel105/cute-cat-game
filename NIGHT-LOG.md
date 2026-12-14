@@ -50500,3 +50500,28 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`,
 `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
 `Scooterer`.
+
+## Round 1822 — Knitter gets its missing t0/cryT0/rowT0/period0 escape hatches
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Continued working the
+backlog from the last several rounds — the worlds are already saturated with hand-placed detail, so
+the latent `rnd()`-at-construction gap remains the cleanest testable fix on offer.
+
+**Knitter** — the figure working a pair of needles with a scarf growing stitch by stitch beneath
+them, casting off in a fresh colour and a puff of fluff once the strip gets long enough — turned out
+to need four escape hatches: its pose clock (`this.t`), its `cryT` (the first toast's countdown),
+its `rowT` (how far into the current scarf strip it already is) and its `period` (how long a strip
+takes to finish before casting off) all drew unconditionally from the shared `rnd()` sequence at
+construction time. Added `t0`, `cryT0`, `rowT0` and `period0` as optional constructor fields, same
+recipe as the others: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `rowT =
+rowT0 ?? rnd() * 6`, `period = period0 ?? rnd.range(14, 19)`. The existing `new Knitter(...)` call
+sites pass none of the four, so every knitter in the game still draws its clocks off the shared
+`rnd()` sequence in the same order as before — only a caller that explicitly seeds them would see a
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49218). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`,
+`Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
+`Scooterer`.
