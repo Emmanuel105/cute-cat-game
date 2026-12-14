@@ -50307,3 +50307,30 @@ pass `cries` at all, so this is purely latent — nothing visible changes until 
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49262). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1814 — RockBalancer gets its own t0/cryT0 escape hatch
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green before touching anything.
+Surveyed `55-npcs.js` class by class for a fresh vignette opportunity before falling back to the
+mechanical series — Robot City in particular is already dense with hand-placed detail (a panning
+security camera on one tower, a sweeping radar dish on another, a sentry on patrol) and the full
+roster of ~90 NPC/vignette classes across `55-npcs.js` and `56-npcs-wild.js` covers nearly every
+likely new-character idea (dog walker, mechanic, vendor, photographer, crossing guard, and so on
+already exist), so no clean new-content hit tonight.
+
+Picked up the determinism series again: `RockBalancer` — the rock-stacker who reaches down for four
+stones one at a time, lets the tower stand and sway, then lets it topple, with one call site in each
+of the seven worlds (Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods) — still drew
+`this.t` (the pose clock) and `this.cryT` (the first toast's countdown) unconditionally off the shared
+global `rnd()` sequence at construction time.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the two dozen-plus others
+already converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of
+the seven existing `new RockBalancer(...)` call sites passes either new field, so every rock-stacker
+in the game still draws its clocks off the shared `rnd()` sequence in the same order as before — only
+a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49318). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
