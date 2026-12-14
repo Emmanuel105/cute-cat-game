@@ -3917,9 +3917,9 @@ class PogoHopper {
 
 // ---------------------------------------------------------------- piñata swinger: both hands raise a stick overhead, hold it there, then swing down hard and ease back up for another go — timed off `this.t` starting at zero rather than the usual `rnd()`-offset start, so a hanging piñata built in lockstep (its own sway driven by the same zero-based clock) always gets its kick at the exact instant the stick comes down, with no drift either way
 class PinataSwinger {
-  constructor(game, rig, stickColor, { x, z, ry = 0, cries = null, cryIcon = '🪅' }) {
+  constructor(game, rig, stickColor, { x, z, ry = 0, cries = null, cryIcon = '🪅', cryT0 = null }) {
     this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0; this.struck = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0; this.struck = false;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const k = rig.k, hand = rig.hands[1];

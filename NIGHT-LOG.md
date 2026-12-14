@@ -50400,3 +50400,26 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `PinataSwinger`, `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
 `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
 `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1818 — PinataSwinger gets its missing cryT0 escape hatch
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Continued working the
+backlog from the last several rounds rather than hunting for a brand-new vignette — the worlds
+stay dense with hand-placed detail (the comments threaded through `70-worlds.js` show hundreds of
+rounds of "world X now has a Y too" parity passes already), so the latent `rnd()`-at-construction
+gap remains the cleanest testable fix on offer.
+
+**PinataSwinger** — the kid taking wild swings at a piñata with a stick, in every world that throws
+a party — turned out to need only the one escape hatch, not two: its pose clock (`this.t`) already
+starts at a fixed `0`, never drawing from `rnd()` at all, but its `cryT` (the first toast's
+countdown) still drew unconditionally from the shared sequence. Added the matching `cryT0`
+constructor field: `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven existing `new
+PinataSwinger(...)` call sites passes `cryT0`, so this is purely latent — nothing visible changes
+tonight.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, 277 checks all `ok`, 0 console warnings, no
+`FAIL` anywhere, physics box count unchanged at 362 (renders: 49282). No NPC, friend count or world
+content changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+Remaining backlog: `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
+`MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
+`HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
