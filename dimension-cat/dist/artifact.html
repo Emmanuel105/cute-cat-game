@@ -4032,14 +4032,17 @@ class Sledder {
 
 // ---------------------------------------------------------------- snowball roller: bends low behind a snowball and pushes it along a short stretch of snow, the ball swelling as it rolls; gives it a last pat at the far end, it bursts into a puff of flakes, and she turns round and walks back empty-handed to roll a fresh one from scratch
 class SnowballRoller {
-  constructor(game, rig, { x, z, ry = 0, dist = 2.2, minR = 0.1, maxR = 0.4, pushSpeed = 1.0, returnSpeed = 1.3, cries = null, cryIcon = '⛄' }) {
-    this.game = game; this.rig = rig; this.ax = x; this.az = z; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  /** t0/cryT0/wait0 seed the pose clock, the first cry countdown and the first ready-wait from a
+   * caller-supplied value instead of the shared global `rnd()` sequence, the same spare-the-sequence
+   * trick every other controller in this series already uses. */
+  constructor(game, rig, { x, z, ry = 0, dist = 2.2, minR = 0.1, maxR = 0.4, pushSpeed = 1.0, returnSpeed = 1.3, cries = null, cryIcon = '⛄', t0 = null, cryT0 = null, wait0 = null }) {
+    this.game = game; this.rig = rig; this.ax = x; this.az = z; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     this.fx = sin(ry); this.fz = cos(ry); this.dist = dist; this.minR = minR; this.maxR = maxR; this.pushSpeed = pushSpeed; this.returnSpeed = returnSpeed;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.ball = mesh(G.sphere(1, 12, 9), mat(0xf6f9fc, { roughness: 1 }), { shadow: 'both' }); this.ball.visible = false; game.world.add(this.ball);
-    this.state = 'ready'; this.k = 0; this.wait = rnd.range(0.4, 0.9); this.phase = 0;
+    this.state = 'ready'; this.k = 0; this.wait = wait0 ?? rnd.range(0.4, 0.9); this.phase = 0;
     this.circle = game.physics.addCircle(this, x, z, 0.4);
     greetable(game, this);
   }

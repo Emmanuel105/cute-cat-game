@@ -50423,3 +50423,28 @@ content changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 Remaining backlog: `SnowballRoller`, `Grinder`, `Stirrer`, `Knitter`, `Whittler`,
 `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
 `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1819 — SnowballRoller gets its missing t0/cryT0/wait0 escape hatches
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Fetched and fast-forwarded
+local `main` onto `origin/main` before starting — it had drifted 46 commits behind from a prior
+detached-HEAD state, so this round's work builds on the real latest history. Continued working the
+backlog from the last several rounds — the worlds stay dense with hand-placed detail, so the latent
+`rnd()`-at-construction gap remains the cleanest testable fix on offer.
+
+**SnowballRoller** — the kid in Frosty Peak rolling a snowball bigger as she pushes it, then patting
+it and walking back empty-handed to do it again — turned out to need all three escape hatches, not
+just one: its pose clock (`this.t`), its `cryT` (the first toast's countdown) and its ready-state
+`wait` (how long she dawdles before the next push) all drew unconditionally from the shared `rnd()`
+sequence at construction time. Added `t0`, `cryT0` and `wait0` as optional constructor fields, same
+recipe as the others: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `wait =
+wait0 ?? rnd.range(0.4, 0.9)`. The one existing `new SnowballRoller(...)` call site (Frosty Peak) passes
+none of the three, so every snowball-roller in the game still draws her clocks off the shared `rnd()`
+sequence in the same order as before — only a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49374). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Grinder`, `Stirrer`, `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`,
+`TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`,
+`Unicyclist`, `RockingHorseKid`, `Scooterer`.
