@@ -50106,3 +50106,45 @@ built with an explicit seed would notice.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49354). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+
+## Round 1806 — Whisper Woods gets a kazoo busker, a brand-new vignette rather than another rollout
+
+First, a stuck-pipe check from last round's fix: this sandbox started detached from `main` again —
+`origin/main` had already picked up round 1805's push, but the local `main` branch ref was still
+sitting one commit behind it. Confirmed with `git merge-base --is-ancestor main HEAD` that the local
+ref was a clean ancestor (not a diverged branch), then `git checkout -B main HEAD` to point `main`
+straight at the detached tip before touching any game code. No history lost this time, just a stale
+local ref caught before it could cause the same problem round 1805 found.
+
+With the escape-hatch series having run 30-odd rounds without any new content, this round went
+looking for a fresh vignette instead. A keyword sweep across every module for an instrument not yet
+in the game — after the fiddle, harmonica, accordion, banjo, tambourine, recorder, spoons and
+hurdy-gurdy — turned up exactly one clean hit: nobody had ever built a kazoo. **A busker now stands on
+a quiet stretch of Whisper Woods' forest floor, humming a tune into a small brass kazoo held up to the
+lips with one hand**, the free hand hanging loose at her side, head ticking with the same tiny fast
+wobble as the horn itself. *"Everyone always laughs at the kazoo. That's rather the point."* *"It's
+just humming, really — the horn only makes it louder."* *"Three notes and a lot of nerve. That's the
+whole trick."* Saying hello to her is the usual kind of friend too.
+
+New controller `Kazoo` (55-npcs.js), built on the same recipe as `Recorder` right above it in that
+file: the horn is parented straight to the off hand so it tracks the arm for free, and the bell's thin
+lip is kept out of the ink pass with `noInk()`. No physics box of its own beyond the usual `addCircle`
+every solo busker carries — it already shipped its own `t0`/`cryT0` escape hatch rather than adding to
+the pile that series has been working through.
+
+A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames) checked ten candidate clearings against every
+physics box in the knee-to-head band, every settled NPC and every `game.zones` rectangle; (-22, -18)
+came back clearest — 4.95 m from the nearest box, 4.12 m from the nearest other soul, radius 28.4 from
+the hollow oak, well short of the 58 where `forestRegion()`'s own procedural fill takes over. A
+16-heading sweep found the ground nearly flat in every direction there, so she just faces back toward
+the hollow oak portal at the clearing's centre.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, physics box count unchanged at 362 (the kazoo carries none beyond its
+own circle collider). Whisper Woods' friend total went from 240 to 241; every other world's count held
+steady. No visual check was possible in this environment (no browser, no Playwright), so whether the
+kazoo, the bell or the head-wobble actually reads clearly against the forest floor is unverified — the
+usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

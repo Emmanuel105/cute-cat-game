@@ -3366,6 +3366,37 @@ class Recorder {
   }
 }
 
+// ---------------------------------------------------------------- kazoo: a short tapered horn held one-handed up to the lips, buzzing with the tiniest fast wobble instead of a clean held note
+class Kazoo {
+  constructor(game, rig, { x, z, ry = 0, color = 0xd4a017, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bodyM = mat(color, { roughness: 0.4, metalness: 0.3 }), bellM = mat(color, { roughness: 0.35, metalness: 0.35 });
+    this.horn = group(0, 0.68, 0.12, rig.hands[1]);
+    this.horn.rotation.x = -1.15; this.horn.rotation.z = -0.1;
+    mesh(G.cyl(0.015, 0.015, 0.1, 10), bodyM, { y: -0.05, parent: this.horn });    // the straight mouthpiece end
+    noInk(mesh(G.cyl(0.015, 0.04, 0.08, 10), bellM, { y: -0.14, parent: this.horn }));   // the flared bell, same thinness as the recorder's finger-holes
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const buzz = sin(this.t * 38) * 0.015;   // a fast tiny wobble that reads as a buzz rather than a clean recorder note
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.9 + buzz, 10, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.3, 10, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.2, 9, dt);     // the hand holding the kazoo up to the lips
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.3, 8, dt); L.el.rotation.x = damp(L.el.rotation.x, -0.2, 8, dt);                                                                     // the free hand, hanging loose at the side
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.08 + buzz * 0.4, 6, dt);
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.05, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- spoons: two tablespoons held bowl-to-bowl in the right hand, snapped rhythmically down against the open left palm
 class Spoons {
   constructor(game, rig, { x, z, ry = 0, color = 0xd8d8d8, handle = 0x6a4a30, cries = null, cryIcon = '🥄', t0 = null, cryT0 = null }) {
@@ -60647,6 +60678,48 @@ function buildForest(game, entry) {
     const slKid = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: slWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(slKid.group);
     const slLines = ["Third one's always the one that lands.", 'Mind your tail, puss — the elastic stings worse than it looks.', "Gran says a slingshot's for stumps, not squirrels. I only ever aim at the one on the log."];
     game.npcs.push(new Slinger(game, slKid, { x: slx, z: slz, ry: slry, cries: slLines, t0: r() * 10, timer0: r.range(0.8, 1.3) })); }
+
+  // a keyword sweep across every module for an instrument not yet in this game at all — after the
+  // fiddle, the harmonica, the accordion, the banjo, the tambourine, the recorder, the spoons and the
+  // hurdy-gurdy, surely something's left — turned up exactly one clean hit: nobody had ever built a
+  // kazoo. **A busker now stands on a quiet stretch of forest floor well west of the race track,
+  // humming a tune into a small brass kazoo held up to the lips with one hand** — the free hand hangs
+  // loose at the side, the head ticks with the same tiny fast wobble as the horn itself, the whole
+  // thing reading as a buzz rather than a clean held note. *"Everyone always laughs at the kazoo.
+  // That's rather the point."* *"It's just humming, really — the horn only makes it louder."* *"Three
+  // notes and a lot of nerve. That's the whole trick."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // New controller `Kazoo` (55-npcs.js), built on the same recipe as `Recorder` right above it in that
+  // file: the horn is parented straight to the busker's own off hand, so it tracks the arm for free,
+  // and the bell's thin lip is kept out of the ink pass with `noInk()`, the same call the recorder's
+  // own finger-holes already need at that thickness. No physics box of its own beyond the usual
+  // `addCircle` every solo busker in this file carries.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')`, 3600 settling frames) checked ten candidate clearings against every
+  // physics box in the knee-to-head band, every settled NPC and every `game.zones` rectangle; (-22,
+  // -18) came back clearest of the set tried — 4.95 m from the nearest box, 4.12 m from the nearest
+  // other soul, radius 28.4 from the hollow oak, well short of the 58 where `forestRegion()`'s own
+  // procedural fill takes over. A 16-heading sweep of that same spot found the ground itself nearly
+  // flat in every direction (0.009 m of rise at the flattest heading tried), so the busker just faces
+  // back toward the hollow oak portal at the clearing's centre.
+  //
+  // Built dead last of everything this wood adds, right after the slingshot kid above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No `cries` seed or `t0` left to the
+  // shared global `rnd()` sequence either: both draw from this wood's own `r()` instead, so this round
+  // adds nothing to that shared sequence's own draw count. Shirt colour 0x7a6a3a and pants 0x2e2a24
+  // checked against every `shirt:`/`shirts:`/`pants:` literal this wood already draws from, above — no
+  // exact clash. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the kazoo, the bell or the head-wobble actually read clearly out here is unverified — the
+  // usual caveat every round like this carries.
+  { const kzx = -22, kzz = -18, kzry = atan2(0 - kzx, 0 - kzz);
+    const kzWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x2e2a24] });
+    const kzBusker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.2), wardrobe: kzWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzBusker.group);
+    const kzLines = ["Everyone always laughs at the kazoo. That's rather the point.", "It's just humming, really — the horn only makes it louder.", "Three notes and a lot of nerve. That's the whole trick."];
+    game.npcs.push(new Kazoo(game, kzBusker, { x: kzx, z: kzz, ry: kzry, cries: kzLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

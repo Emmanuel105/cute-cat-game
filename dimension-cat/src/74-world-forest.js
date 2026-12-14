@@ -7199,6 +7199,48 @@ function buildForest(game, entry) {
     const slLines = ["Third one's always the one that lands.", 'Mind your tail, puss — the elastic stings worse than it looks.', "Gran says a slingshot's for stumps, not squirrels. I only ever aim at the one on the log."];
     game.npcs.push(new Slinger(game, slKid, { x: slx, z: slz, ry: slry, cries: slLines, t0: r() * 10, timer0: r.range(0.8, 1.3) })); }
 
+  // a keyword sweep across every module for an instrument not yet in this game at all — after the
+  // fiddle, the harmonica, the accordion, the banjo, the tambourine, the recorder, the spoons and the
+  // hurdy-gurdy, surely something's left — turned up exactly one clean hit: nobody had ever built a
+  // kazoo. **A busker now stands on a quiet stretch of forest floor well west of the race track,
+  // humming a tune into a small brass kazoo held up to the lips with one hand** — the free hand hangs
+  // loose at the side, the head ticks with the same tiny fast wobble as the horn itself, the whole
+  // thing reading as a buzz rather than a clean held note. *"Everyone always laughs at the kazoo.
+  // That's rather the point."* *"It's just humming, really — the horn only makes it louder."* *"Three
+  // notes and a lot of nerve. That's the whole trick."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // New controller `Kazoo` (55-npcs.js), built on the same recipe as `Recorder` right above it in that
+  // file: the horn is parented straight to the busker's own off hand, so it tracks the arm for free,
+  // and the bell's thin lip is kept out of the ink pass with `noInk()`, the same call the recorder's
+  // own finger-holes already need at that thickness. No physics box of its own beyond the usual
+  // `addCircle` every solo busker in this file carries.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')`, 3600 settling frames) checked ten candidate clearings against every
+  // physics box in the knee-to-head band, every settled NPC and every `game.zones` rectangle; (-22,
+  // -18) came back clearest of the set tried — 4.95 m from the nearest box, 4.12 m from the nearest
+  // other soul, radius 28.4 from the hollow oak, well short of the 58 where `forestRegion()`'s own
+  // procedural fill takes over. A 16-heading sweep of that same spot found the ground itself nearly
+  // flat in every direction (0.009 m of rise at the flattest heading tried), so the busker just faces
+  // back toward the hollow oak portal at the clearing's centre.
+  //
+  // Built dead last of everything this wood adds, right after the slingshot kid above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. No `cries` seed or `t0` left to the
+  // shared global `rnd()` sequence either: both draw from this wood's own `r()` instead, so this round
+  // adds nothing to that shared sequence's own draw count. Shirt colour 0x7a6a3a and pants 0x2e2a24
+  // checked against every `shirt:`/`shirts:`/`pants:` literal this wood already draws from, above — no
+  // exact clash. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the kazoo, the bell or the head-wobble actually read clearly out here is unverified — the
+  // usual caveat every round like this carries.
+  { const kzx = -22, kzz = -18, kzry = atan2(0 - kzx, 0 - kzz);
+    const kzWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x2e2a24] });
+    const kzBusker = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: r.chance(0.2), wardrobe: kzWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzBusker.group);
+    const kzLines = ["Everyone always laughs at the kazoo. That's rather the point.", "It's just humming, really — the horn only makes it louder.", "Three notes and a lot of nerve. That's the whole trick."];
+    game.npcs.push(new Kazoo(game, kzBusker, { x: kzx, z: kzz, ry: kzry, cries: kzLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

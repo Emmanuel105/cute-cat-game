@@ -1549,6 +1549,37 @@ class Recorder {
   }
 }
 
+// ---------------------------------------------------------------- kazoo: a short tapered horn held one-handed up to the lips, buzzing with the tiniest fast wobble instead of a clean held note
+class Kazoo {
+  constructor(game, rig, { x, z, ry = 0, color = 0xd4a017, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bodyM = mat(color, { roughness: 0.4, metalness: 0.3 }), bellM = mat(color, { roughness: 0.35, metalness: 0.35 });
+    this.horn = group(0, 0.68, 0.12, rig.hands[1]);
+    this.horn.rotation.x = -1.15; this.horn.rotation.z = -0.1;
+    mesh(G.cyl(0.015, 0.015, 0.1, 10), bodyM, { y: -0.05, parent: this.horn });    // the straight mouthpiece end
+    noInk(mesh(G.cyl(0.015, 0.04, 0.08, 10), bellM, { y: -0.14, parent: this.horn }));   // the flared bell, same thinness as the recorder's finger-holes
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const buzz = sin(this.t * 38) * 0.015;   // a fast tiny wobble that reads as a buzz rather than a clean recorder note
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.9 + buzz, 10, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.3, 10, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.2, 9, dt);     // the hand holding the kazoo up to the lips
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.3, 8, dt); L.el.rotation.x = damp(L.el.rotation.x, -0.2, 8, dt);                                                                     // the free hand, hanging loose at the side
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.08 + buzz * 0.4, 6, dt);
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.05, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- spoons: two tablespoons held bowl-to-bowl in the right hand, snapped rhythmically down against the open left palm
 class Spoons {
   constructor(game, rig, { x, z, ry = 0, color = 0xd8d8d8, handle = 0x6a4a30, cries = null, cryIcon = '🥄', t0 = null, cryT0 = null }) {
