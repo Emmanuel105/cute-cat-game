@@ -50525,3 +50525,31 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`,
 `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
 `Scooterer`.
+
+## Round 1823 — Whittler gets its missing t0/cryT0/cutT0/period0 escape hatches
+
+Housekeeping first: the previous round's commit (Knitter) had landed on a detached HEAD rather than
+`main` and never made it to the remote — `main` was reset to that commit and pushed before starting
+this round's work, so that fix isn't lost.
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**Whittler** — the figure whittling a block of wood down to a stub between the knees before it
+puffs into shavings and starts over in a fresh tone — turned out to need four escape hatches: its
+pose clock (`this.t`), its `cryT` (the first toast's countdown), its `cutT` (how far into the current
+block it already is) and its `period` (how long a block takes to whittle down before resetting) all
+drew unconditionally from the shared `rnd()` sequence at construction time. Added `t0`, `cryT0`,
+`cutT0` and `period0` as optional constructor fields, same recipe as the others: `t = t0 ?? rnd() *
+10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `cutT = cutT0 ?? rnd() * 6`, `period = period0 ??
+rnd.range(16, 22)`. None of the seven existing `new Whittler(...)` call sites (one per carver across
+six worlds) passes any of the four, so every whittler in the game still draws its clocks off the
+shared `rnd()` sequence in the same order as before — only a caller that explicitly seeds them would
+see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49290). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
+`HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.

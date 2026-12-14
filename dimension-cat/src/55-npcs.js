@@ -2529,11 +2529,11 @@ class Knitter {
 
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
-  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.woods = woods; this.cutT = rnd() * 6; this.period = rnd.range(16, 22); this.fullLen = 0.22; this.stub = 0.05;
+    this.woods = woods; this.cutT = cutT0 ?? rnd() * 6; this.period = period0 ?? rnd.range(16, 22); this.fullLen = 0.22; this.stub = 0.05;
     rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
     const knife = group(0, 0.05, 0.1, rig.hands[side > 0 ? 1 : 0]); knife.rotation.x = -0.7;   // the knife rides the working hand, same trick Stirrer's spoon and Knitter's needles already use
     mesh(G.cyl(0.015, 0.015, 0.1, 6), mat(0x5a3c28, { roughness: 0.8 }), { y: 0.05, parent: knife });
