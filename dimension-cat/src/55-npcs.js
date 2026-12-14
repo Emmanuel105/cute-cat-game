@@ -3057,9 +3057,16 @@ class Painter {
 
 // ---------------------------------------------------------------- photographer: stands behind a box camera on a tripod, every so often ducking under the cloth to compose, then springing straight for the flash
 class Photographer {
-  constructor(game, rig, camera, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.camera = camera; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '📷'; this.cryT = rnd.range(4, 9);
+  /** `t0`/`cryT0` seed the animation clock and first cry countdown from a caller's own seeded `r()` instead of
+   * the shared global `rnd()`, same escape hatch every other controller in this file carries. `cryT` itself
+   * only drew from `rnd()` when a caller actually passes `cries` now too: Robot City's own camera-toting
+   * visitor (70-worlds.js) builds a `Photographer` with no `cries` at all, rolling its own `camCryT` by hand
+   * right after — the class's internal `cryT` was still drawing an `rnd()` value every time regardless, one
+   * wasted tick off the shared sequence per Photographer built without lines, same latent bug this series has
+   * already closed in `Birder`, `CrossingGuard` and `IceFisher`. */
+  constructor(game, rig, camera, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.camera = camera; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = '📷'; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.gapT = rnd.range(3, 6); this.bendT = -1; this.flashed = false; this.shots = 0;
     const cx = x + sin(ry) * 0.8, cz = z + cos(ry) * 0.8, gy = game.physics.ground0(cx, cz);
     camera.position.set(cx, gy, cz); camera.rotation.y = ry; game.world.add(camera);

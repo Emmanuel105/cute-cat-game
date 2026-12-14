@@ -50006,3 +50006,36 @@ anywhere, physics box count unchanged at 362. No NPC, friend count or world cont
 this round touched one constructor's own signature and nothing else, so no headless placement probe was
 needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+
+## Round 1803 — Photographer gets its own t0/cryT0 escape hatch, and an actual (not just latent) fix
+
+Continuing the series, a pass through `55-npcs.js` turned up `Photographer` — the hooded figure with
+the old box camera, one per world, who crouches under the cloth and fires a flash every few seconds.
+Unlike every earlier fix in this run (`Birder`, `CrossingGuard`, `IceFisher` and the rest), this one
+wasn't purely latent: its `cryT` countdown was drawn unconditionally off the shared global `rnd()`
+every time, with no `t0`/`cryT0` override at all, and Robot City's own camera-toting visitor
+(70-worlds.js, placed deliberately last in that world's build so nothing after it depends on the
+local `r()` sequence) is built with no `cries` at all — it rolls its own separate `camCryT` by hand
+right after instead. That one call site was genuinely wasting a live `rnd()` draw on a `cryT` value
+`update()`'s own `if (this.cries)` guard would never once read.
+
+Added `t0` and `cryT0` as optional constructor fields, and `cryT` becomes `cries ? (cryT0 ?? rnd.range(4,
+9)) : 0` — the same recipe as the rest of the series, except this time Robot City's visitor actually
+takes the new branch: the draw is gone, not just made conditional for a future call site that doesn't
+exist yet. That shifts the shared `rnd()` sequence by one tick for everything built after it at
+startup — unlike every other world's own layout, which draws from its own independently seeded local
+`r()` (`seeded(303)` for Robot City, `seeded(1337)` for the shared `rnd()` itself) and so can't be
+touched by this. The other six `new Photographer(...)` call sites all pass `cries` already, so they
+draw exactly as before.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, all 277 checks `ok`, 0
+console warnings, no `FAIL` anywhere, physics box count unchanged at 362 (this touches no mesh and no
+physics box, only one constructor's own `rnd()` bookkeeping). The render counter's own run-to-run
+jitter (49394 → 49390 → 49386 → 49378 across four runs) matches the noise already seen on an
+unmodified tree in earlier rounds, not a regression. No visual check was possible in this environment
+(no browser, no Playwright), and this round's one real behaviour change — one fewer `rnd()` draw
+consumed during Robot City's build — only reaches jitter-scale things (animation phase offsets,
+particle colour picks) elsewhere in the game that the headless suite doesn't pin to exact values, so
+there is nothing a screenshot comparison would catch either. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
