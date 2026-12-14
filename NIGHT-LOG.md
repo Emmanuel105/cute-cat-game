@@ -50264,3 +50264,24 @@ before — only a caller that explicitly seeds them would see a difference.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49370). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1812 — TopSpinner gets its own t0/cryT0 escape hatch
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green before touching anything
+(exit 0, 0 console warnings), so no leftover mess from the previous round to clean up.
+
+Continuing the determinism series: `TopSpinner` — the top-winder standing at the six spots called
+out in the class's own file comment (Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore,
+Frosty Peak and Whisper Woods — one call site per world) — still drew `this.t` (the windup-and-spin
+clock) and `this.cryT` (the first toast's countdown) unconditionally off the shared global `rnd()`
+sequence at construction time, same gap `PaperPlaneKid` had last round.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the two dozen-plus others
+already converted: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of
+the six existing `new TopSpinner(...)` call sites passes either new field, so every spinning top in
+the game still draws its clocks off the shared `rnd()` sequence in the same order as before — only a
+caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49378). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -3641,9 +3641,9 @@ class PaperPlaneKid {
 
 // ---------------------------------------------------------------- top spinner: winds up with the same overhand pull `StoneSkipper` and `PaperPlaneKid` already use, then flings a wooden top straight down instead of forward — it spins fast underfoot, the wobble widening as it loses speed, until it keels over and lies still for a beat before the whole cycle starts again
 class TopSpinner {
-  constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.fx = sin(ry); this.fz = cos(ry);
