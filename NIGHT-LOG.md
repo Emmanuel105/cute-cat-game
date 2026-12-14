@@ -50063,3 +50063,46 @@ warnings, no `FAIL` anywhere, physics box count unchanged at 362. No NPC, friend
 changed tonight — this round touched one constructor's own signature and nothing else, so no headless
 placement probe was needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 1805 — a stuck-pipe fix: 32 rounds of work were sitting in detached HEAD, never pushed
+
+Before touching any game code, orienting for this round turned up something that needed fixing first.
+This sandbox's checkout started in a detached `HEAD`, 32 commits ahead of the local `main` branch ref
+(Rounds 1773–1804, from "Robot City gets a slingshot kid too" through last round's Juggler fix) — and
+`main` itself was stuck at `origin/main`. Every one of those 32 rounds had faithfully run `git push
+origin main` as instructed, but with `HEAD` detached that command pushes whatever the local `main`
+*branch* points to, not `HEAD` — so each push quietly reported success against an unmoved `main`, while
+the real work piled up, unpushed, commit after commit, on a detached tip nothing pointed to. If this
+sandbox had been torn down before the problem was noticed, all 32 rounds — IceFisher, Photographer,
+Mechanic, the sunflower patch, every slingshot-kid placement, all of it — would have vanished for good.
+
+Checked `git merge-base --is-ancestor origin/main HEAD` to confirm the 32 commits were a clean
+fast-forward of `origin/main` (they were — this was pure lost-history, not a diverged branch needing a
+merge), stashed tonight's in-progress edit, ran `git checkout -B main 369e497` to point the local `main`
+ref at that detached tip, pushed, and confirmed with a fresh `git fetch` that `origin/main` now matches.
+All 32 rounds are safely on GitHub. Whatever put this session into a detached `HEAD` to begin with is
+outside this round's reach to fix — a future round that starts detached again should run `git branch
+--contains HEAD` or compare `git rev-parse HEAD` against `git rev-parse main` before trusting that a
+plain `git push origin main` actually sent anything.
+
+With that sorted, tonight's actual game-code change: a pass through `55-npcs.js` turned up
+`Detectorist` — the metal-detector sweeper who shows up in every world (the Neighborhood's back garden,
+Candy Land, Robot City's scanner, the Victorian relic hunter, Sunny Shore's hunter, Frosty Peak's
+searcher and Whisper Woods' searcher). Unlike most of this series' finds, which were merely *latent*,
+this one was a small *active* waste: `this.cryT = rnd.range(4, 9)` was drawn completely unconditionally
+in the constructor, with no `cries ? ... : 0` guard at all (the update loop's own `if (this.cries)`
+check would just never read it on a cry-less detectorist) — and its `findT` first-beep timer had no
+override at all either.
+
+Added `t0`, `cryT0` and `findT0` as optional constructor fields: `t = t0 ?? rnd() * 10`, `cryT = cries ?
+(cryT0 ?? rnd.range(4, 9)) : 0` (now properly guarded, same recipe as IceFisher and Photographer), and
+`findT = findT0 ?? rnd.range(9, 15)`. All seven `new Detectorist(...)` call sites already pass `cries`
+("Just a bottle cap. Every time."; "One of Copper's bells came loose out here somewhere."; "Every
+beep's a bottle cap so far." among them), and none passes `t0`/`cryT0`/`findT0`, so every detectorist
+still draws its clocks off the shared `rnd()` sequence in the same order as before — only a Detectorist
+built with an explicit seed would notice.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49354). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

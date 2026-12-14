@@ -3134,9 +3134,9 @@ class Washer {
 
 // ---------------------------------------------------------------- detectorist: sweeps a metal detector over the sand, and it beeps onto something every so often
 class Detectorist {
-  constructor(game, rig, { x, z, ry = 0, cries = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
-    this.cries = cries; this.cryIcon = '🔍'; this.cryT = rnd.range(4, 9); this.findT = rnd.range(9, 15);
+  constructor(game, rig, { x, z, ry = 0, cries = null, t0, cryT0, findT0 }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
+    this.cries = cries; this.cryIcon = '🔍'; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0; this.findT = findT0 ?? rnd.range(9, 15);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     const shaft = group(0, 0.02, 0.1, rig.hands[0]); shaft.rotation.x = -1.15;
     mesh(G.cyl(0.016, 0.02, 0.8, 6), mat(0x8a8a8a, { metalness: 0.7, roughness: 0.35 }), { y: 0.4, parent: shaft });
