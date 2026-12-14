@@ -4201,10 +4201,10 @@ class Mechanic {
 
 // ---------------------------------------------------------------- grinder: kneels at a foot-treadle grindstone, a blade pressed to the spinning wheel through short bursts of sparks, pausing now and then to check the edge
 class Grinder {
-  constructor(game, rig, { x, z, ry = 0, colors = [0xffd166, 0xffffff, 0x9fe8ff], cries = null, cryIcon = '🔥' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
-    this.colors = colors; this.phase = 'grind'; this.phaseT = rnd.range(1.2, 2.0); this.sparkT = rnd.range(0.15, 0.3);
+  constructor(game, rig, { x, z, ry = 0, colors = [0xffd166, 0xffffff, 0x9fe8ff], cries = null, cryIcon = '🔥', t0 = null, cryT0 = null, phaseT0 = null, sparkT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.colors = colors; this.phase = 'grind'; this.phaseT = phaseT0 ?? rnd.range(1.2, 2.0); this.sparkT = sparkT0 ?? rnd.range(0.15, 0.3);
     rig.group.rotation.y = ry;
     rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing
     const wx = x + sin(ry) * 0.55, wz = z + cos(ry) * 0.55, wy0 = game.physics.ground0(wx, wz);

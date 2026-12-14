@@ -50448,3 +50448,30 @@ changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 backlog: `Grinder`, `Stirrer`, `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`,
 `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`,
 `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1820 — Grinder gets its missing t0/cryT0/phaseT0/sparkT0 escape hatches
+
+Baseline check first: `node dimension-cat/test/run.mjs` was already green. Continued working the
+backlog from the last several rounds — the worlds are already saturated with hand-placed detail
+(every controller type in the file, from `Wanderer` down to `Scooterer`, now shows up in all seven
+worlds at least once), so the latent `rnd()`-at-construction gap remains the cleanest testable fix
+on offer rather than inventing a new vignette into an already-crowded scene.
+
+**Grinder** — the knife-grinder kneeling at a treadle-wheel stand, sparking an edge and pausing now
+and then to inspect it — turned out to need four escape hatches, the most of any one so far: its
+pose clock (`this.t`), its `cryT` (the first toast's countdown), its `phaseT` (how long it grinds
+before switching to inspecting, and back) and its `sparkT` (the gap between each shower of sparks)
+all drew unconditionally from the shared `rnd()` sequence at construction time. Added `t0`, `cryT0`,
+`phaseT0` and `sparkT0` as optional constructor fields, same recipe as the others: `t = t0 ?? rnd() *
+10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `phaseT = phaseT0 ?? rnd.range(1.2, 2.0)`,
+`sparkT = sparkT0 ?? rnd.range(0.15, 0.3)`. None of the seven existing `new Grinder(...)` call sites
+(one per world) passes any of the four, so every knife-grinder in the game still draws its clocks off
+the shared `rnd()` sequence in the same order as before — only a caller that explicitly seeds them
+would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49338). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Stirrer`, `Knitter`, `Whittler`, `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`,
+`Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`,
+`RockingHorseKid`, `Scooterer`.
