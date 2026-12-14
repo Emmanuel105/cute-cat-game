@@ -50553,3 +50553,34 @@ anywhere, physics box count unchanged at 362 (renders: 49290). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `MarshmallowToaster`, `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`,
 `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1824 — MarshmallowToaster gets its missing t0/cryT0/toastT0/period0 escape hatches
+
+Housekeeping first: `main` was sitting on a detached HEAD again — the last two rounds' commits
+(Knitter, Whittler) hadn't actually failed to reach the remote this time (`git fetch` showed
+`origin/main` already at the Whittler commit), but the local `main` branch ref itself was stale and
+HEAD wasn't attached to it. Fast-forwarded `main` to the Whittler commit and confirmed it matches
+`origin/main` before starting this round's work, so the branch is on solid ground again.
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**MarshmallowToaster** — the seated figure holding a stick out toward the fire while the marshmallow
+on its end slowly browns from cream to gold to char, glowing hotter the closer it gets, until it
+catches in a puff of grey smoke and a fresh white one starts again — turned out to need four escape
+hatches: its pose clock (`this.t`), its `cryT` (the first toast's countdown), its `toastT` (how far
+into the current marshmallow's toasting it already is) and its `period` (how long a marshmallow
+takes to catch before resetting) all drew unconditionally from the shared `rnd()` sequence at
+construction time. Added `t0`, `cryT0`, `toastT0` and `period0` as optional constructor fields, same
+recipe as the others: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`,
+`toastT = toastT0 ?? rnd() * 6`, `period = period0 ?? rnd.range(10, 15)`. None of the seven existing
+`new MarshmallowToaster(...)` call sites (one per fire-pit across six worlds) passes any of the four,
+so every toaster in the game still draws its clocks off the shared `rnd()` sequence in the same order
+as before — only a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49358). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`,
+`BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
