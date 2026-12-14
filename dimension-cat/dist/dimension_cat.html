@@ -5024,9 +5024,12 @@ class Magician {
 
 // ---------------------------------------------------------------- juggler: stands on the spot, three balls looping hand to hand, never dropped
 class Juggler {
-  constructor(game, rig, colors, { x, z, ry = 0, cries = null, cryIcon = '🤹' }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  // `t0`/`cryT0` let a caller fix the animation phase and first-cry countdown directly instead of
+  // drawing them off the shared global `rnd()` sequence — needed in a world whose own tests read their
+  // timing off that same sequence (see the Neighborhood build in 70-worlds.js).
+  constructor(game, rig, colors, { x, z, ry = 0, cries = null, cryIcon = '🤹', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 != null ? t0 : rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 != null ? cryT0 : rnd.range(4, 9)) : 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     // the balls fly free of the hands, so they are their own meshes, not children of the rig
     this.balls = colors.map((c) => { const b = mesh(G.sphere(0.09, 10, 8), mat(c, { roughness: 0.5 })); game.world.add(b); return b; });

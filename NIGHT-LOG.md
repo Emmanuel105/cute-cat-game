@@ -50039,3 +50039,27 @@ consumed during Robot City's build — only reaches jitter-scale things (animati
 particle colour picks) elsewhere in the game that the headless suite doesn't pin to exact values, so
 there is nothing a screenshot comparison would catch either. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 1804 — Juggler gets its own t0/cryT0 escape hatch
+
+Continuing the series, a pass through `55-npcs.js` turned up `Juggler` — the three-ball street
+performer who shows up once in every world (the Neighborhood's park, Candy Land's jester by the
+throne, Robot City's bolt-juggling maintenance bot, the Victorian square, Sunny Shore's boardwalk,
+Frosty Peak's ice and Whisper Woods' clearing). Its pose clock (`t`) was a hardcoded `rnd() * 10` draw
+and its first cry countdown (`cryT`) was `cries ? rnd.range(4, 9) : 0` — correctly guarded this time,
+but still with no way for a caller to override either value with a fixed seed.
+
+Added `t0` and `cryT0` as optional constructor fields, same recipe as Mime, Vendor, Photographer and
+the rest of this series: `t0 ?? rnd() * 10` replaces the first draw, `cryT0 ?? rnd.range(4, 9)` replaces
+the second. Zero visible behaviour change tonight: all seven `new Juggler(...)` call sites across the
+worlds already pass `cries` ("Three's easy round here."; "Recreational subroutine: juggling."; "One coin
+in the hat, if you liked that." among them), and none passes `t0` or `cryT0`, so every juggler still
+draws its pose clock and first cry off the shared `rnd()` sequence in exactly the same order as before —
+only a Juggler built with an explicit seed would ever notice the difference, and none exists yet.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, physics box count unchanged at 362. No NPC, friend count or world content
+changed tonight — this round touched one constructor's own signature and nothing else, so no headless
+placement probe was needed and no visual check applies either. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
