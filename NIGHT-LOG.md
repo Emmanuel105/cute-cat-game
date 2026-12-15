@@ -50819,3 +50819,24 @@ seeds them would see a difference.
 anywhere, physics box count unchanged at 362 (renders: 49350). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Unicyclist`, `RockingHorseKid`, `Scooterer` (cryT0 only).
+
+## Round 1835 — Unicyclist gets its missing t0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+`Unicyclist` and `RockingHorseKid` both still draw their pose clock and shout timer unconditionally
+from the shared `rnd()` sequence at construction time; `Scooterer` is missing only `cryT0`.
+
+**Unicyclist** — the one-wheeled balancing act riding a short strip and back in each of the seven
+worlds — had its pose clock `this.t` drawing unconditionally from `rnd() * 10`, and its `cryT` (shout
+timer, only used by a unicyclist with `cries` set — none of the seven currently has any) likewise
+drawing unconditionally from `rnd.range(4, 9)`. Added both escape hatches on the options object
+already passed in as its fourth constructor argument, same recipe as the rest of the backlog:
+`this.t = t0 ?? rnd() * 10;` and `this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;`. None of the
+seven existing `new Unicyclist(...)` call sites (one per world) passes either field, so every
+unicyclist still draws its clock off the shared `rnd()` sequence in the same order as before — only
+a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49242). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `RockingHorseKid`, `Scooterer` (cryT0 only).

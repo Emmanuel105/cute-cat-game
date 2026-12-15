@@ -3566,11 +3566,11 @@ class Cyclist extends Vehicle {
 
 // ---------------------------------------------------------------- unicyclist: rides a short strip and back, pedals turning the one wheel beneath, arms out for balance
 class Unicyclist {
-  constructor(game, rig, uni, { a, b, speed = 1.6, seat = 0.95, pause = [1, 2.2], cries = null, cryIcon = '🎪' }) {
+  constructor(game, rig, uni, { a, b, speed = 1.6, seat = 0.95, pause = [1, 2.2], t0 = null, cries = null, cryIcon = '🎪', cryT0 = null }) {
     this.game = game; this.rig = rig; this.uni = uni; this.a = a; this.b = b; this.speed = speed; this.pauseRange = pause;
-    this.k = 0; this.dir = 1; this.wait = rnd.range(...pause); this.t = rnd() * 10;
+    this.k = 0; this.dir = 1; this.wait = rnd.range(...pause); this.t = t0 ?? rnd() * 10;
     this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.state = 'idle'; this.timer = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     game.world.add(uni.group);
     rig.group.position.set(0, seat - 0.9 * rig.k, 0); uni.group.add(rig.group);
     this.x = a[0]; this.z = a[1]; this.circle = game.physics.addCircle(this, this.x, this.z, 0.35);
