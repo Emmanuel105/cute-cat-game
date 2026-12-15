@@ -50652,3 +50652,25 @@ anywhere, physics box count unchanged at 362 (renders: 49402). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`,
 `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1828 — Badminton gets its missing cryT0 escape hatch
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**Badminton** — the pair facing off across a net, trading a shuttlecock back and forth on a fixed
+flight time with a gentle drag-stabilised flutter, with an optional shout now and then — turned out
+to need one escape hatch: its `cryT` (how long until the next shout) drew unconditionally from the
+shared `rnd()` sequence at construction time (its pose clock `this.t` was already a plain `0`, not a
+`rnd()` draw, so it needed nothing). Added `cryT0` as an optional constructor field, same recipe as
+the others: `cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0`. None of the seven existing `new
+Badminton(...)` call sites (one per court across six worlds, plus the beach's separate line list)
+passes it, so every court in the game still draws its clock off the shared `rnd()` sequence in the
+same order as before — only a caller that explicitly seeds it would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49378). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`,
+`RockingHorseKid`, `Scooterer`.
