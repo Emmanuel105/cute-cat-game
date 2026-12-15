@@ -50971,3 +50971,41 @@ head-wobble actually reads clearly against this town's own far green is unverifi
 caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy. Four worlds still owe their own kazoo busker: Candy Land, Robot City, Sunny Shore and
 Frosty Peak.
+
+## Round 1840 — Robot City gets its own kazoo busker too
+
+Continuing the rollout of `Kazoo` (55-npcs.js, debuted Whisper Woods round 1806, rolled out to the
+Neighborhood round 1838 and Victorian round 1839): Robot City already has a fiddler sawing away
+downtown, so a kazoo busker gives the factory floor a second street musician. **A busker now stands
+alone on the open metal floor out past the east skyline ring, humming into a small brass kazoo held
+up to the lips, head ticking with the same tiny fast wobble as the horn itself.** *"Out here the
+smelter drowns out half of it anyway — nobody's complained yet."* *"A robot's never once laughed at
+the kazoo. Wasted on them, if you ask me."* *"Three notes and a lot of nerve, same as anywhere else —
+the floor's just colder out here."* Saying hello to her is the usual kind of friend too, this city's
+own count rising by one (215 to meet, up from 214).
+
+No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from this
+city's own `r()`. No `cries` were handed to the constructor, the same workaround every earlier stop
+found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global `rnd()` on every
+expiry regardless of `cryT0`'s seed, which would shift every later world's own random draws
+downstream in the same test run. The toast runs off a local `U.push` timer keyed to this city's own
+seeded `r()` instead, same trick the raker and slinger kid already use here.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames, then a 2 m grid sweep from -97
+to 97 on both axes, radius 10 to 97 — short of the 98 where `robotRegion()`'s own procedural fill
+takes over — against `game.zones.blocked()`, every physics box and circle and every settled NPC,
+capped to radius 94 for extra margin from that fill boundary, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check) found (91.5, 20) clearest: 10.28 m from the nearest box,
+circle or soul throughout, radius 93.66 from downtown. She faces back toward downtown, the same
+outward-facing convention every earlier stop uses. Robot City's factory floor is a flat `flatPlane`
+everywhere out there, so no terrain work was needed. Wardrobe (shirts 0xc9573a/0x3a7a8a, pants
+0x2a2a2e/0x38342e) checked against every `shirt:`/`shirts:`/`pants:` literal already in this city's
+own build — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the kazoo or the head-wobble actually reads clearly against this
+city's own metal floor is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Three worlds still owe their own
+kazoo busker: Candy Land, Sunny Shore and Frosty Peak.

@@ -33120,6 +33120,57 @@ function buildRobotCity(game, entry) {
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Kazoo` (55-npcs.js) debuted in Whisper Woods round 1806 and has since reached the Neighborhood
+  // (round 1838) and Victorian (round 1839), leaving three worlds still owing their own kazoo busker:
+  // Candy Land, Sunny Shore and Frosty Peak. This city already has its own fiddler sawing away
+  // downtown; a kazoo busker gives the factory floor a second street musician and, same as the
+  // fiddler, someone else for the smelter's own human workers to put up with on a break. **A busker
+  // now stands alone on the open metal floor out past the east skyline ring, humming into a small
+  // brass kazoo held up to the lips, head ticking with the same tiny fast wobble as the horn
+  // itself.** *"Out here the smelter drowns out half of it anyway — nobody's complained yet."*
+  // *"A robot's never once laughed at the kazoo. Wasted on them, if you ask me."* *"Three notes and
+  // a lot of nerve, same as anywhere else — the floor's just colder out here."* Saying hello to her
+  // is the usual kind of friend too, this city's own count rising by one.
+  //
+  // No new controller: the same `Kazoo` (55-npcs.js) every other stop on this rollout already uses —
+  // the horn is parented straight to the off hand so it tracks the arm for free, and the bell's thin
+  // lip is kept out of the ink pass with `noInk()`, same as there. `t0` is seeded from this city's own
+  // `r()` rather than left to the shared global `rnd()`. No `cries` are handed to the constructor
+  // either, the same workaround every earlier stop on this rollout already found necessary:
+  // `Kazoo.update()` re-rolls its shout timer from the *shared* global `rnd()` every time it expires
+  // regardless of `cryT0`'s seeded starting value, which would shift every later world's own random
+  // draws downstream in the same test run. The toast instead runs off a local `U.push` timer keyed to
+  // this city's own seeded `r()`, same trick the raker and slinger kid above already use, so this
+  // round adds nothing to that shared sequence's draw count.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both
+  // scooter kids, the raker, the fiddler, the slinger kid above and every loader, patroller and
+  // wandering soul had all settled, then a 2 m grid sweep from -97 to 97 on both axes, radius 10 to
+  // 97 — short of the 98 where `robotRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()`, every physics box and circle and every settled NPC's own position, capped
+  // to radius 94 for extra margin from that fill boundary, then refined to a half-metre grid and an
+  // independent 8000-frame tracked re-check) found (91.5, 20) clearest: 10.28 m from the nearest box,
+  // circle or wandering soul at the settle snapshot, radius 93.66 from downtown, and never closer than
+  // that same 10.28 m across the whole tracked window. Facing back toward downtown (`atan2(-x, -z)`,
+  // the same outward-facing convention every earlier stop on this rollout uses) turns her away from
+  // the empty floor and back toward the skyline. Robot City's factory floor is a flat `flatPlane`
+  // everywhere short of the hand-placed towers, so she needed no terrain work. Wardrobe (shirts
+  // 0xc9573a/0x3a7a8a, pants 0x2a2a2e/0x38342e) checked against every `shirt:`/`shirts:` and
+  // `pants:` literal already in this city's own build — no exact match on either pair. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the kazoo or the
+  // head-wobble actually reads clearly against this city's own metal floor is unverified — the usual
+  // caveat every round like this carries. Three worlds still owe their own kazoo busker: Candy Land,
+  // Sunny Shore and Frosty Peak.
+  { const kzRx = 91.5, kzRz = 20, kzRry = atan2(-kzRx, -kzRz);
+    const kzRWard = makeWardrobe(r, { shirts: [0xc9573a, 0x3a7a8a], pants: [0x2a2a2e, 0x38342e] });
+    const kzRBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzRWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzRBusker.group);
+    game.npcs.push(new Kazoo(game, kzRBusker, { x: kzRx, z: kzRz, ry: kzRry, t0: r() * 10 }));
+    const kzRLines = ['🎶 "Out here the smelter drowns out half of it anyway — nobody\'s complained yet."', '🎶 "A robot\'s never once laughed at the kazoo. Wasted on them, if you ask me."', '🎶 "Three notes and a lot of nerve, same as anywhere else — the floor\'s just colder out here."'];
+    let kzRCryT = r.range(4, 9);
+    U.push((dt) => { kzRCryT -= dt; if (kzRCryT <= 0) { kzRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzRx, kzRz, c.x, c.z) < 400) { game.toast(r.pick(kzRLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
