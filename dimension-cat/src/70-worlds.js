@@ -22007,6 +22007,45 @@ function buildRobotCity(game, entry) {
     let kzRCryT = r.range(4, 9);
     U.push((dt) => { kzRCryT -= dt; if (kzRCryT <= 0) { kzRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzRx, kzRz, c.x, c.z) < 400) { game.toast(r.pick(kzRLines), 2400); SFX.talk(); } } }); }
 
+  // `Conkers` (55-npcs.js, debuted in the Neighborhood round 1844, rolled out to Victorian round 1845
+  // and Candy Land round 1846) makes its fourth stop here. No new controller and no new rig: same
+  // class, fed from this city's own seeded `r()` for wardrobe and `t0`, so its construction touches
+  // the shared global `rnd()` not at all — and, same workaround every other stop on this rollout
+  // already needs, no `cries` are handed to the constructor, since `Conkers.update()` re-rolls its own
+  // shout timer off the *shared* `rnd()` on every expiry regardless of seed; the toast instead runs off
+  // a local `U.push` timer keyed to this city's own `r()`, the same trick every other vignette in this
+  // file already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race,
+  // both scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker above and every
+  // loader, patroller and wandering soul had all settled, then a grid sweep from radius 10 to 94 — the
+  // same margin the kazoo busker above already keeps short of the 98 where `robotRegion()`'s own
+  // procedural fill takes over — against every physics box and circle and every settled NPC's own
+  // position, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found
+  // (-22.7, 91.2) clearest: 9.84 m from the nearest box, circle or wandering soul throughout the whole
+  // tracked window, at radius 94.0 from downtown. Robot City's factory floor is a flat `flatPlane`
+  // everywhere short of the hand-placed towers, so no terrain work was needed. Wardrobe (shirts
+  // 0xcf3a7a/0x3acf7a, shared pants 0x242428/0x28242a) checked against every `shirt:`/`shirts:` and
+  // `pants:` literal already in this city's own build — no exact match on either.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the swing reads clearly against this city's far metal floor is unverified — the usual
+  // caveat every round like this carries. Three worlds still owe their own conkers duel: Sunny Shore,
+  // Frosty Peak and Whisper Woods.
+  { const ckRX = -22.7, ckRZ = 91.2, ckRGap = 2.0;
+    const ckRWardA = makeWardrobe(r, { shirts: [0xcf3a7a], pants: [0x242428, 0x28242a], shoes: [0x1a1a1e] });
+    const ckRWardB = makeWardrobe(r, { shirts: [0x3acf7a], pants: [0x242428, 0x28242a], shoes: [0x1a1a1e] });
+    const ckRA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckRWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const ckRB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckRWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ckRA.group); W.add(ckRB.group);
+    game.npcs.push(new Conkers(game, ckRA, ckRB, { cx: ckRX, cz: ckRZ, gap: ckRGap, t0: r() * 10 }));
+    greetable(game, { rig: ckRA }); greetable(game, { rig: ckRB });
+    const ckRLines = ['🌰 "Swiped it off a tree three worlds from here — conkers don\'t grow on this floor."', '🌰 "Mind your whiskers, puss — the string\'s cold enough to bite out here."', '🌰 "A robot tried to referee once. Counted every swing out loud. Never again."'];
+    let ckRCryT = r.range(4, 9);
+    U.push((dt) => { ckRCryT -= dt; if (ckRCryT <= 0) { ckRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckRX, ckRZ, c.x, c.z) < 400) { game.toast(r.pick(ckRLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

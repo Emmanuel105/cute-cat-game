@@ -51248,3 +51248,37 @@ browser, no Playwright), so whether the swing reads clearly against this far swe
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. Four worlds still owe their own conkers duel: Robot City, Sunny Shore, Frosty Peak
 and Whisper Woods.
+
+## Round 1847 — conkers comes to Robot City, the fourth stop on its own rollout
+
+Carrying the conkers rollout (Neighborhood round 1844, Victorian round 1845, Candy Land round 1846)
+on to Robot City, the fourth of seven worlds to get its own duel. **Two kids now face off on the open
+metal floor out past the skyline, each with a horse chestnut on a string, trading swings in turn.**
+*"Swiped it off a tree three worlds from here — conkers don't grow on this floor."* *"Mind your
+whiskers, puss — the string's cold enough to bite out here."* *"A robot tried to referee once. Counted
+every swing out loud. Never again."* Saying hello to either is the usual kind of friend too, Robot
+City's own count up by two to 217.
+
+No new controller or rig: the exact same `Conkers` (55-npcs.js) the first three stops already use, fed
+from this city's own seeded `r()` for wardrobe and `t0`, and — same workaround every other stop on this
+rollout needs — no `cries` handed to the constructor, since `Conkers.update()` re-rolls its own shout
+timer off the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local `U.push`
+timer instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both
+scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker and every other wandering soul
+had settled, then a grid sweep from radius 10 to 94 against every physics box, circle and settled NPC's
+own position, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found
+(-22.7, 91.2) clearest: 9.84 m from the nearest box, circle or soul throughout the whole tracked window,
+radius 94.0 from downtown — short of the 98 where `robotRegion()`'s own procedural fill takes over.
+Robot City's floor is a flat `flatPlane` everywhere short of the hand-placed towers, so no terrain work
+was needed. Wardrobe (shirts 0xcf3a7a/0x3acf7a, shared pants 0x242428/0x28242a) checked against every
+`shirt:`/`shirts:`/`pants:` literal already in this city's own build — no exact match on either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this city's far metal floor is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. Three worlds still owe their own conkers duel: Sunny Shore,
+Frosty Peak and Whisper Woods.
