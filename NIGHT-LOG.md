@@ -50889,3 +50889,45 @@ in-game effect, now that this particular chore is done.
 `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
 anywhere, physics box count unchanged at 362 (renders: 49290). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1838 — the Neighborhood gets a kazoo busker too
+
+With the escape-hatch backlog closed out last round, this round went back to real content: `Kazoo`
+(55-npcs.js, debuted in Whisper Woods round 1806 as "a brand-new vignette rather than another
+rollout") had never been rolled out anywhere else, even though every other busker on the
+Neighborhood's own street — fiddle, harmonica, accordion, banjo, tambourine, recorder, spoons, organ
+grinder — already has a copy there. **A busker now stands on a quiet stretch of open lawn far down
+the side road, humming a tune into a small brass kazoo held up to the lips with one hand, head
+ticking with the same tiny fast wobble as the horn itself.** *"Everyone always laughs at the kazoo.
+That's rather the point."* *"It's just humming, really — the horn only makes it louder."* *"Three
+notes and a lot of nerve. That's the whole trick."* Saying hello to her is the usual kind of friend
+too.
+
+No new controller: the same `Kazoo` Whisper Woods already uses, same wardrobe shape as every other
+solo busker on this street. Two real snags along the way, both caught by the test suite rather than
+guessed at: her first wardrobe (`0xc9a046`/`0x4a7a9a`) reused the ball watcher's own shirt colour
+exactly, tripping the "no two neighbours wear the same shirt" check — swapped for `0xd6a23c`/
+`0x6a3a9a`, checked against all 564 colour literals already in this street's own build. More
+interestingly, her first pass gave her `cries` and a seeded `cryT0`, which still broke five separate
+checks (`Talkers`' own turn-taking, the friend-count HUD, the greeting prompt) because
+`Kazoo.update()` re-rolls its shout timer from the *shared* global `rnd()` every time it expires, no
+matter how the starting value was seeded — and the Neighborhood is the one world `test/run.mjs`
+settles first, so that first re-roll landing inside the 3600-frame settle window shifted every later
+world's own random picks downstream. Fixed the same way this street's own windup robot and slinger
+kid already do it: no `cries` passed to the controller at all, a local `U.push` timer keyed to this
+street's own seeded `r()` runs the toast instead, adding nothing to the shared sequence's draw count.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames, then a 1 m grid sweep of the open village out to radius 85
+against `game.zones.blocked()` and every physics box and settled NPC position, then an independent
+60-second tracked re-check) found (47, -70) clearest: 9.88 m from the nearest box, 10.20 m from the
+nearest other soul throughout, well wide of the raker at (63.5, -63.5) and clear of the side road
+running north-south at x=44.
+
+`node dimension-cat/test/run.mjs` ran clean three times in a row: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, physics box count unchanged at 362 (the kazoo carries none beyond its
+own circle collider). The Neighborhood's own friend total rose by one. No visual check was possible
+in this environment (no browser, no Playwright), so whether the kazoo or the head-wobble actually
+reads clearly against this street's own lawn is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five worlds still
+owe their own kazoo busker: Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak.

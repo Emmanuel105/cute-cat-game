@@ -19440,6 +19440,52 @@ function buildNeighborhood(game, entry) {
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Whisper Woods (round 1806) gave the game its first kazoo busker, built as "a brand-new vignette
+  // rather than another rollout" with the explicit expectation that other worlds would pick it up
+  // later the way every other busker on this street already has (fiddle, harmonica, accordion, banjo,
+  // tambourine, recorder, spoons, organ grinder — the Neighborhood already has every one of those).
+  // **A busker now stands on a quiet stretch of open lawn, humming a tune into a small brass kazoo
+  // held up to the lips with one hand, head ticking with the same tiny fast wobble as the horn
+  // itself.** *"Everyone always laughs at the kazoo. That's rather the point."* *"It's just humming,
+  // really — the horn only makes it louder."* *"Three notes and a lot of nerve. That's the whole
+  // trick."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller: the exact same `Kazoo` (55-npcs.js) Whisper Woods' own busker already uses —
+  // the horn is parented straight to the off hand so it tracks the arm for free, and the bell's thin
+  // lip is kept out of the ink pass with `noInk()`, same as there. `t0` is seeded from this street's
+  // own `r()` rather than left to the shared global `rnd()`. She carries no `cries` of her own, though
+  // — `Kazoo.update()` re-rolls its shout timer from the *shared* global `rnd()` every time it expires,
+  // regardless of `cryT0`'s seeded starting value, and the Neighborhood is the one world `test/run.mjs`
+  // settles first (3600 frames) before every other world's own build, so that first re-roll landing
+  // inside the settle window shifted every later random pick downstream — the Talkers' own turn-taking
+  // timing, the next friend greeted, even which shirt collided with which. First pass gave her `cries`
+  // and `cryT0: r.range(4, 9)` and it broke five separate checks the same way this street's own windup
+  // robot and slinger kid above already found: the toast instead runs off a local `U.push` timer keyed
+  // to this street's own `r()`, the same workaround those two already use, so this round adds nothing
+  // to that shared sequence's draw count.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the raker, the ventriloquist, the
+  // scooter kids, the squirrel race, the potter, the windup robot kid and the slingshot kid above had
+  // all settled, then a 1 m grid sweep of the open village out to radius 85 — short of
+  // `P.setLimit(95)`'s own walkable edge — against `game.zones.blocked()` and every physics box and
+  // settled NPC position) found (47, -70) clearest: 9.88 m from the nearest box, 10.20 m from the
+  // nearest other soul, and a further 60 s tracked re-check never found anyone wandering closer than
+  // that same 10.20 m. Well wide of the raker at (63.5, -63.5) and clear of the side road running
+  // north-south at x=44. Ground there (`ground0`) reads a plain 0, so she needed no terrain work. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the kazoo or
+  // the head-wobble actually reads clearly against this street's own lawn is unverified — the usual
+  // caveat every round like this carries. Five worlds still owe their own kazoo busker: Candy Land,
+  // Robot City, Victorian, Sunny Shore and Frosty Peak.
+  { const kzNx = 47, kzNz = -70, kzNry = atan2(-kzNx, -kzNz);
+    const kzNWard = makeWardrobe(r, { shirts: [0xd6a23c, 0x6a3a9a], pants: [0x2a2a30, 0x3a3228] });
+    const kzNBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzNWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzNBusker.group);
+    game.npcs.push(new Kazoo(game, kzNBusker, { x: kzNx, z: kzNz, ry: kzNry, t0: r() * 10 }));
+    const kzNLines = ['🎶 "Everyone always laughs at the kazoo. That\'s rather the point."', '🎶 "It\'s just humming, really — the horn only makes it louder."', '🎶 "Three notes and a lot of nerve. That\'s the whole trick."'];
+    let kzNCryT = r.range(4, 9);
+    U.push((dt) => { kzNCryT -= dt; if (kzNCryT <= 0) { kzNCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzNx, kzNz, c.x, c.z) < 400) { game.toast(r.pick(kzNLines), 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
