@@ -50719,3 +50719,30 @@ anywhere, physics box count unchanged at 362 (renders: 49338). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
 `Scooterer`.
+
+## Round 1831 — HackySacker gets its missing cryT0 escape hatch
+
+Housekeeping first: on arrival, `HEAD` was detached nine commits ahead of the local `main` branch
+(Rounds 1822–1830, Knitter through Baller), and those nine commits had never reached `origin/main`
+either — a prior run had committed each round but never moved `main` forward or pushed. Fast-forwarded
+`main` to that `HEAD` and pushed; `origin/main` now has all of it. Nothing in the game changed as a
+result, but worth flagging in case a future round finds itself detached again.
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**HackySacker** — the kid keeping a small footbag aloft off one foot in a steady rhythm, never
+letting it touch the ground, with an optional shout now and then — turned out to need one escape
+hatch: its `cryT` (how long until the next shout) drew unconditionally from the shared `rnd()`
+sequence at construction time (its pose clock `this.t` already defaults to a plain `0`, not a
+`rnd()` draw, so it needed nothing). Added `cryT0` as an optional constructor field, same recipe as
+the others: `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven existing `new
+HackySacker(...)` call sites (one per world, all seven) passes it, so every footbag kid in the game
+still draws their clock off the shared `rnd()` sequence in the same order as before — only a caller
+that explicitly seeds it would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49326). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.

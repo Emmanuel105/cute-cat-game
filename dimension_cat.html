@@ -5179,10 +5179,10 @@ class Baller {
 
 // ---------------------------------------------------------------- hacky-sacker: stands put, a footbag arcing up off one knee and back down, the knee flicking up to meet it each time
 class HackySacker {
-  constructor(game, rig, bag, { x, z, ry = 0, period = 1.05, amp = 0.5, t0 = 0, cries = null, cryIcon = '🥎' }) {
+  constructor(game, rig, bag, { x, z, ry = 0, period = 1.05, amp = 0.5, t0 = 0, cries = null, cryIcon = '🥎', cryT0 = null }) {
     this.game = game; this.rig = rig; this.bag = bag; this.x = x; this.z = z;
     this.period = period; this.amp = amp; this.t = t0; this.kicked = false;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.circle = game.physics.addCircle(this, x, z, 0.35);
