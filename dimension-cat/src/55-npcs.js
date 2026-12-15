@@ -3307,13 +3307,13 @@ class Mime {
 
 // ---------------------------------------------------------------- solo basketball shooter: dribbles in place by a hoop (ball bouncing free of the hand, same cheat `Juggler`'s balls use), then lofts a shot in a quick up-and-back arc that peaks at the rim before dropping back into the waiting hand to resume dribbling
 class Baller {
-  constructor(game, rig, ball, { x, z, ry = 0, hoopX, hoopY, hoopZ, cries = null, cryIcon = '🏀' }) {
+  constructor(game, rig, ball, { x, z, ry = 0, hoopX, hoopY, hoopZ, cries = null, cryIcon = '🏀', t0 = null, cryT0 = null }) {
     this.game = game; this.rig = rig; this.ball = ball; this.x = x; this.z = z;
     this.hoopX = hoopX; this.hoopY = hoopY; this.hoopZ = hoopZ;
-    this.t = rnd() * 10; this.look = 0; this.lookW = 0;
+    this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
     this.phase = 'dribble'; this.dribbleCycle = 3.2; this.dribbleT = this.dribbleCycle; this.bounceT = 0;
     this.flight = 0; this.dur = 0.55; this.from = V3(); this.to = V3();
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.state = 'idle';
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     rig.idleT = 1e6; rig.blinkT = 1e6;   // too absorbed in the game to fidget or blink: keeps `rig.animate()`'s own idle-gesture pick and blink-reset (both shared `rnd()` draws) from ever firing and shifting anything timed off that same sequence

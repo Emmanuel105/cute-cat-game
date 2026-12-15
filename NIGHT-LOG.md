@@ -50697,3 +50697,25 @@ anywhere, physics box count unchanged at 362 (renders: 49454). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`,
 `RockingHorseKid`, `Scooterer`.
+
+## Round 1830 — Baller gets its missing t0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**Baller** — the hoopster who dribbles on a steady beat, then rises into a throw that arcs up to the
+rim and falls back into the waiting hand before dribbling again, with an optional shout now and then
+— turned out to need two escape hatches: its pose clock (`this.t`) and its `cryT` (how long until
+the next shout) both drew unconditionally from the shared `rnd()` sequence at construction time.
+Added `t0` and `cryT0` as optional constructor fields, same recipe as the others: `t = t0 ?? rnd() *
+10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`. None of the seven existing `new Baller(...)`
+call sites (one court per world, all seven) passes either, so every baller in the game still draws
+their clocks off the shared `rnd()` sequence in the same order as before — only a caller that
+explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49338). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`,
+`Scooterer`.
