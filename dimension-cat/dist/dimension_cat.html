@@ -4798,10 +4798,14 @@ class Badminton {
 
 // ---------------------------------------------------------------- archer: at the firing line, drawing and loosing a longbow at a straw target downrange — one shot at a time, never held mid-flight, the arrow always nocked, flying or stuck
 class Archer {
-  constructor(game, rig, arrow, { x, z, ry = 0, dist = 10, dur = 0.5, arc = 0.3, cries = null, cryIcon = '🏹' }) {
+  /** t0/timer0/cryT0 seed the pose clock, the first draw-to-release countdown and the first cry
+   * countdown from a caller-supplied value instead of the shared global `rnd()` sequence, the same
+   * spare-the-sequence trick other controllers already take, so a future round can give an archer its
+   * own clock without shifting any other world's own `rnd()` draw count. */
+  constructor(game, rig, arrow, { x, z, ry = 0, dist = 10, dur = 0.5, arc = 0.3, cries = null, cryIcon = '🏹', t0 = null, timer0 = null, cryT0 = null }) {
     this.game = game; this.rig = rig; this.arrow = arrow; this.x = x; this.z = z; this.ry = ry; this.dur = dur; this.arc = arc;
-    this.t = rnd() * 10; this.state = 'draw'; this.timer = rnd.range(0.6, 1.6); this.flight = 0; this.shots = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(5, 10) : 0;
+    this.t = t0 ?? rnd() * 10; this.state = 'draw'; this.timer = timer0 ?? rnd.range(0.6, 1.6); this.flight = 0; this.shots = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.target = V3(x + sin(ry) * dist, game.physics.ground0(x, z) + 0.95 * rig.k + 0.15, z + cos(ry) * dist);
