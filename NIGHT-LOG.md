@@ -51093,3 +51093,48 @@ shore's own dry sand — or whether a sixth musician on one short stretch of coa
 just crowded — is unverified, the usual caveat every round like this carries plus a new one of its
 own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. One world still owes
 its own kazoo busker: Frosty Peak.
+
+## Round 1843 — Frosty Peak gets its own kazoo busker too, closing out the rollout
+
+Finishing the `Kazoo` rollout (55-npcs.js, debuted Whisper Woods round 1806, since reached the
+Neighborhood, Victorian, Robot City, Candy Land and Sunny Shore): Frosty Peak already has a ukulele
+player, a fiddler and an organ grinder, but never a kazoo. **A busker now stands bundled against the
+cold on the open snow north-east of the village, humming into a small brass kazoo held up to the
+lips, head ticking with the same tiny fast wobble as the horn itself.** *"Even up here the wind
+carries it further than anyone would like."* *"Three notes and a lot of nerve, same as every other
+act on this mountain."* *"The grinder's got a monkey. I've got a kazoo. We're square."* Saying hello
+to her is the usual kind of friend too, this mountain's own count rising by one (216 to meet, up from
+215). Every one of the seven worlds now has its own kazoo busker — the rollout this log has been
+tracking since round 1806 is done.
+
+No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from this
+mountain's own `r()`. No `cries` were handed to the constructor, the same workaround every earlier
+stop found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global `rnd()` on
+every expiry regardless of `cryT0`'s seed, which would shift every later world's own random draws
+downstream in the same test run. The toast runs off a local `U.push` timer keyed to this mountain's
+own seeded `r()` instead, same trick the raker and the windup-robot kid elsewhere in this file already
+use. Unlike the flat-floor stops on this rollout, she keeps the beanie, coat, scarf and cuffs every
+other human on this mountain wears — Frosty Peak's own kids and buskers never go bare-headed, so a
+bare copy here would have looked wrong on sight even unverified.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(5, 'from-hub')` waited out for real, 3600 settling frames, then a 2 m grid sweep of the
+open snowfield (radius 15-56, short of the radius (58) where `snowRegion()`'s own procedural fill
+takes over) against `game.zones.blocked()`, every physics box and circle, and every settled NPC,
+refined to a half-metre grid, then an independent 8000-frame tracked re-check) found (18.5, 52.5)
+clearest: 6.17 m from the nearest box, circle or soul throughout the whole tracked window, at radius
+55.7 from the origin — past the windup-robot kid at (29.25, 30.75) and clear of the reindeer race
+lane. She faces back toward the village (`atan2(-x, -z)`, the same outward-facing convention every
+earlier stop on this rollout uses). Ground there levels out at 0.48 m with under 10 cm of slope across
+her own footprint, so no terrain work was needed. Wardrobe (shirts 0xc46a2a/0x2a6ac4, pants
+0x2a2a2a/0x3a3a3a, the mountain's own standard dark pair) checked against every
+`shirt:`/`shirts:`/`pants:` literal already in this mountain's own build — no exact match on the
+shirts.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362, Frosty Peak's own friend count up by one to 216. No
+visual check was possible in this environment (no browser, no Playwright), so whether the kazoo or the
+head-wobble actually reads clearly against the snow is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Every world
+now has its own kazoo busker, organ grinder and fiddler; the next obvious gap is Whisper Woods, which
+this log has noted several times as the one world still missing a `Magician`.

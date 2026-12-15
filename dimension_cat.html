@@ -53735,6 +53735,57 @@ function buildSnowVillage(game, entry) {
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Closing out the `Kazoo` rollout (55-npcs.js, debuted Whisper Woods round 1806, since reached the
+  // Neighborhood, Victorian, Robot City, Candy Land and Sunny Shore): Frosty Peak already has a
+  // ukulele player, a fiddler and an organ grinder, but never a kazoo. **A busker now stands bundled
+  // against the cold on the open snow north-east of the village, humming into a small brass kazoo
+  // held up to the lips, head ticking with the same tiny fast wobble as the horn itself.** *"Even up
+  // here the wind carries it further than anyone would like."* *"Three notes and a lot of nerve, same
+  // as every other act on this mountain."* *"The grinder's got a monkey. I've got a kazoo. We're
+  // square."* Saying hello to her is the usual kind of friend too, this mountain's own count rising
+  // by one. Every world now has its own kazoo busker.
+  //
+  // No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from
+  // this mountain's own `r()`. No `cries` were handed to the constructor, the same workaround every
+  // earlier stop found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global
+  // `rnd()` on every expiry regardless of `cryT0`'s seed, which would shift every later world's own
+  // random draws downstream in the same test run — the toast instead runs off a local `U.push` timer
+  // keyed to this mountain's own seeded `r()`, same trick the raker and the windup-robot kid above
+  // already use. Unlike the flat-floor stops on this rollout, she keeps the beanie, coat, scarf and
+  // cuffs every other human on this mountain wears — Frosty Peak's own kids and buskers never go
+  // bare-headed, so a bare copy here would look wrong on sight even unverified.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')` waited out for real, 3600 settling frames, then a 2 m grid sweep of
+  // the open snowfield (radius 15-56, short of the radius (58) where `snowRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()`, every physics box and circle, and every settled
+  // NPC, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found (18.5,
+  // 52.5) clearest: 6.17 m from the nearest box, circle or soul throughout the whole tracked window,
+  // at radius 55.7 from the origin — past the windup-robot kid at (29.25, 30.75) and clear of the
+  // reindeer race lane. She faces back toward the village (`atan2(-x, -z)`, the same outward-facing
+  // convention every earlier stop on this rollout uses). Ground there levels out at 0.48 m with under
+  // 10 cm of slope across her own footprint, so no terrain work was needed. Wardrobe (shirts
+  // 0xc46a2a/0x2a6ac4, pants 0x2a2a2a/0x3a3a3a, the mountain's own standard dark pair) checked against
+  // every `shirt:`/`shirts:` literal already in this mountain's own build — no exact match.
+  //
+  // Built dead last of everything this mountain adds, right after the slinger above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()` and `randomPerson()` both draw
+  // off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the kazoo or the head-wobble
+  // actually reads clearly against the snow is unverified — the usual caveat every round like this
+  // carries.
+  { const kzFx = 18.5, kzFz = 52.5, kzFry = atan2(-kzFx, -kzFz);
+    const kzFWard = makeWardrobe(r, { shirts: [0xc46a2a, 0x2a6ac4], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const kzFBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzFWard }),
+      hat: 'beanie', hatColor: 0x6a3a2a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, glasses: r.chance(0.2) }); W.add(kzFBusker.group);
+    game.npcs.push(new Kazoo(game, kzFBusker, { x: kzFx, z: kzFz, ry: kzFry, t0: r() * 10 }));
+    const kzFLines = ['🎶 "Even up here the wind carries it further than anyone would like."', '🎶 "Three notes and a lot of nerve, same as every other act on this mountain."', '🎶 "The grinder\'s got a monkey. I\'ve got a kazoo. We\'re square."'];
+    let kzFCryT = r.range(4, 9);
+    U.push((dt) => { kzFCryT -= dt; if (kzFCryT <= 0) { kzFCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzFx, kzFz, c.x, c.z) < 400) { game.toast(r.pick(kzFLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
