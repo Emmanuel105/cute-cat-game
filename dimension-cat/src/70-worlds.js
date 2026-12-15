@@ -29663,6 +29663,50 @@ function buildVictorian(game, entry) {
     let kzVCryT = r.range(4, 9);
     U.push((dt) => { kzVCryT -= dt; if (kzVCryT <= 0) { kzVCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzVx, kzVz, c.x, c.z) < 400) { game.toast(r.pick(kzVLines), 2400); SFX.talk(); } } }); }
 
+  // `Conkers` (55-npcs.js) debuted in the Neighborhood round 1844 — a schoolyard duel with no exact
+  // match anywhere else in the game, two kids with a horse chestnut apiece on a string, one swinging
+  // theirs at the other's held-still target — but conkers is an English playground game through and
+  // through, and no town fits it better than this one. **Two urchins now face off on the open green
+  // far past the canal, each with a chestnut on a string, swinging in turn.** *"Mine's a ten-er, baked
+  // hard behind the scullery stove."* *"Mind the string, puss — it'll catch your whiskers same as my
+  // knuckles."* *"Vinegar and the back of the grate — that's the whole trick, and I'm not telling you
+  // how long."* Saying hello to either is the usual kind of friend too, this town's own count rising
+  // by two.
+  //
+  // No new controller: the same `Conkers` every other stop on this rollout will use. `t0` is seeded
+  // from this town's own `r()`, and the toast runs off a local `U.push` timer keyed to that same seeded
+  // `r()` rather than the shared global `rnd()` — the fix the Neighborhood's own debut round found
+  // necessary, since `Conkers.update()` re-rolls its shout timer from shared `rnd()` on every expiry
+  // regardless of `cryT0`'s seeded starting value. No `game.fx.emit()` on the strike either, for the
+  // same reason: `SFX.thunk()` alone draws nothing from shared `rnd()`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames, then a 2 m grid sweep
+  // from radius 20 to 84 against `game.zones.blocked()`, every physics box in the knee-to-head band,
+  // every physics circle and every settled NPC's own position, refined to a half-metre grid, then an
+  // independent 8000-frame tracked re-check of the closest anyone ever wandered toward the chosen spot)
+  // found (-56, 54.5) clearest: 8.15 m from the nearest box, circle or NPC at the settle snapshot,
+  // radius 78.1 from the world's own origin — short of the 88 where `victorianRegion()`'s own
+  // procedural fill takes over — and never closer than 8.15 m across the whole tracked window.
+  // Victorian never uses terrain height (`ground0` reads a plain 0 short of radius 88), so no terrain
+  // work was needed. Wardrobe (shirts 0x6a4a2a/0x3a5a4a, shared pants 0x2a2a2e/0x1e1e24) checked
+  // against every `shirts:`/`pants:` literal already in this town's own build — no exact match on
+  // either. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the swing reads as a conkers duel rather than two kids waving their arms is unverified — the usual
+  // caveat every round like this carries. Five worlds still owe their own conkers duel: Candy Land,
+  // Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const ckVX = -56, ckVZ = 54.5, ckVGap = 2.0;
+    const ckVWardA = makeWardrobe(r, { shirts: [0x6a4a2a], pants: [0x2a2a2e, 0x1e1e24], shoes: [0x2a2018, 0x1e1a16] });
+    const ckVWardB = makeWardrobe(r, { shirts: [0x3a5a4a], pants: [0x2a2a2e, 0x1e1e24], shoes: [0x2a2018, 0x1e1a16] });
+    const ckVA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckVWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const ckVB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckVWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ckVA.group); W.add(ckVB.group);
+    game.npcs.push(new Conkers(game, ckVA, ckVB, { cx: ckVX, cz: ckVZ, gap: ckVGap, t0: r() * 10 }));
+    greetable(game, { rig: ckVA }); greetable(game, { rig: ckVB });
+    const ckVLines = ['🌰 "Mine\'s a ten-er, baked hard behind the scullery stove."', '🌰 "Mind the string, puss — it\'ll catch your whiskers same as my knuckles."', '🌰 "Vinegar and the back of the grate — that\'s the whole trick, and I\'m not telling you how long."'];
+    let ckVCryT = r.range(4, 9);
+    U.push((dt) => { ckVCryT -= dt; if (ckVCryT <= 0) { ckVCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckVX, ckVZ, c.x, c.z) < 400) { game.toast(r.pick(ckVLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

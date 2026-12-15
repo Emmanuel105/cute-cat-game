@@ -51186,3 +51186,31 @@ other pair game), the Neighborhood's own friend count up by two to 205. No visua
 this environment (no browser, no Playwright), so whether the swing actually reads as a conkers duel
 rather than two kids waving their arms is unverified — the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1845 — conkers comes to Victorian, the first stop on its own rollout
+
+Round 1844 gave the Neighborhood a game of conkers — two kids, a horse chestnut apiece on a string,
+swinging in turn — and no English game fits a Victorian street better. This round carries `Conkers`
+(55-npcs.js, unchanged) over to the Victorian town. **Two urchins now square off on the open green far
+past the canal, each with a chestnut on a string, trading swings.** *"Mine's a ten-er, baked hard
+behind the scullery stove."* *"Mind the string, puss — it'll catch your whiskers same as my knuckles."*
+*"Vinegar and the back of the grate — that's the whole trick, and I'm not telling you how long."*
+Saying hello to either is the usual kind of friend too, this town's own count up by two to 259.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames, then a 2 m grid sweep from
+radius 20 to 84 against `game.zones.blocked()`, every physics box in the knee-to-head band, every
+physics circle and every settled NPC's own position, refined to a half-metre grid, then an independent
+8000-frame tracked re-check) found (-56, 54.5) clearest: 8.15 m from the nearest box, circle or NPC at
+the settle snapshot, radius 78.1 — short of the 88 where `victorianRegion()`'s own procedural fill takes
+over — and never closer than 8.15 m across the whole tracked window. Victorian never uses terrain height
+there, so no terrain work was needed. Wardrobe (shirts 0x6a4a2a/0x3a5a4a, shared pants 0x2a2a2e/0x1e1e24)
+checked against every `shirts:`/`pants:` literal already in this town's own build — no exact match on
+either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this far green is unverified — the
+usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy. Five worlds still owe their own conkers duel: Candy Land, Robot City, Sunny Shore, Frosty
+Peak and Whisper Woods.
