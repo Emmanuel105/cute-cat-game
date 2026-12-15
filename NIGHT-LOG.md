@@ -50931,3 +50931,43 @@ in this environment (no browser, no Playwright), so whether the kazoo or the hea
 reads clearly against this street's own lawn is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five worlds still
 owe their own kazoo busker: Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak.
+
+## Round 1839 — Victorian gets its own kazoo busker too
+
+Continuing last round's rollout of `Kazoo` (55-npcs.js, debuted Whisper Woods round 1806, rolled out
+to the Neighborhood round 1838): Victorian already has a fiddler, a harmonica busker, an accordion
+squeezebox, a banjo picker, a tambourine player, an organ-grinder twice over, and a recorder and
+spoons player, so a kazoo was the one instrument this town's own musical census was still missing.
+**A busker now stands alone on the open green past the far edge of town, humming into a small brass
+kazoo held up to the lips, head ticking with the same tiny fast wobble as the horn itself.**
+*"Tuppence for a tune, though you'll not call it music."* *"The constable's moved me on twice
+already. The kazoo always wins in the end."* *"A fiddle takes years to learn. A kazoo only takes
+nerve and a decent set of lungs."* Saying hello to her is the usual kind of friend too, this town's
+own count rising by one.
+
+No new controller — the same `Kazoo` the Neighborhood uses, `t0` seeded from this town's own `r()`.
+No `cries` were handed to the constructor, the same workaround the Neighborhood's own rollout found
+necessary last round: `Kazoo.update()` re-rolls its shout timer off the *shared* global `rnd()` on
+every expiry regardless of `cryT0`'s seed, and Victorian is built well before Sunny Shore, Frosty Peak
+and Whisper Woods in the same test run, so a `cries`-bearing instance here would have shifted every
+one of their own random draws downstream. The toast runs off a local `U.push` timer keyed to this
+town's own seeded `r()` instead, same trick the windup boy and both slingshot kids already use here.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-hub')`, 3600 settling frames, then a 2 m grid sweep from radius 20 to 84 — short
+of the 88 where `victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()`,
+every physics box, every physics circle and every settled NPC, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check) found (75.5, 16) clearest: 9.17 m from the nearest box,
+circle or soul at the settle snapshot, radius 77.2 from the world's own origin, never closer than
+8.95 m across the whole tracked window. She faces back toward the origin, the same outward-facing
+convention the Neighborhood's own kazoo busker uses. Victorian never uses terrain height, so no
+terrain work was needed. Wardrobe (shirts 0x8a6a2a/0x3a6a7a, pants 0x2a2a2e/0x362e28) checked against
+every `shirts:`/`pants:` literal already in this town's own build — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. Victorian's own friend total rose by one. No visual
+check was possible in this environment (no browser, no Playwright), so whether the kazoo or the
+head-wobble actually reads clearly against this town's own far green is unverified — the usual
+caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy. Four worlds still owe their own kazoo busker: Candy Land, Robot City, Sunny Shore and
+Frosty Peak.

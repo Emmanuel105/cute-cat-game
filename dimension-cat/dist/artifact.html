@@ -40756,6 +40756,58 @@ function buildVictorian(game, entry) {
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Kazoo` (55-npcs.js) debuted in Whisper Woods round 1806 and was rolled out to the Neighborhood
+  // round 1838, leaving five worlds still owing their own kazoo busker: Candy Land, Robot City,
+  // Victorian, Sunny Shore and Frosty Peak. This town already has a fiddler, a harmonica busker, an
+  // accordion squeezebox, a banjo picker, a tambourine player, an organ-grinder (twice over) and a
+  // recorder and spoons player on its own streets, so a kazoo is the one instrument this town's own
+  // musical census was still missing. **A busker now stands alone on the open green past the far edge
+  // of town, humming into a small brass kazoo held up to the lips, head ticking with the same tiny
+  // fast wobble as the horn itself.** *"Tuppence for a tune, though you'll not call it music."*
+  // *"The constable's moved me on twice already. The kazoo always wins in the end."* *"A fiddle takes
+  // years to learn. A kazoo only takes nerve and a decent set of lungs."* Saying hello to her is the
+  // usual kind of friend too, this town's own count rising by one.
+  //
+  // No new controller: the same `Kazoo` (55-npcs.js) every other stop on this rollout already uses —
+  // the horn is parented straight to the off hand so it tracks the arm for free, and the bell's thin
+  // lip is kept out of the ink pass with `noInk()`. `t0` is seeded from this town's own `r()` rather
+  // than left to the shared global `rnd()`. No `cries` are handed to the constructor either, the same
+  // workaround the Neighborhood's own rollout found necessary: `Kazoo.update()` re-rolls its shout
+  // timer from the *shared* global `rnd()` every time it expires regardless of `cryT0`'s seeded
+  // starting value, so a `cries`-bearing instance built ahead of Sunny Shore, Frosty Peak and Whisper
+  // Woods in the same test run would shift every one of their own random draws downstream. The toast
+  // instead runs off a local `U.push` timer keyed to this town's own seeded `r()`, same trick the
+  // windup boy and both slingshot kids above already use, so this round adds nothing to that shared
+  // sequence's own draw count.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames so the windup boy, both
+  // slingshot kids, every stroller, both buskers, the organ-grinders and the showman's mutoscope had
+  // all settled, then a 2 m grid sweep from radius 20 to 84 — short of the 88 where `victorianRegion()`'s
+  // own procedural fill takes over — against `game.zones.blocked()`, every physics box in the
+  // knee-to-head band, every physics circle and every settled NPC's own position, refined to a
+  // half-metre grid, then an independent 8000-frame tracked re-check of the closest anyone ever
+  // wandered toward the chosen spot) found (75.5, 16) clearest: 9.17 m from the nearest box, circle or
+  // NPC at the settle snapshot, radius 77.2 from the world's own origin, and never closer than 8.95 m
+  // across the whole tracked window. Facing back toward the origin (`atan2(-x, -z)`, the same outward-
+  // facing convention the Neighborhood's own kazoo busker uses) turns her away from the empty green
+  // and back toward town. Victorian never uses terrain height (`ground0` reads a plain 0 everywhere
+  // short of the hills past radius 88), so she needed no terrain work. Wardrobe (shirts 0x8a6a2a/
+  // 0x3a6a7a, pants 0x2a2a2e/0x362e28) checked against every `shirts:`/`pants:` literal already in
+  // this town's own build — no exact match on either pair. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the kazoo or the head-wobble actually reads
+  // clearly against this town's own far green is unverified — the usual caveat every round like this
+  // carries. Four worlds still owe their own kazoo busker: Candy Land, Robot City, Sunny Shore and
+  // Frosty Peak.
+  { const kzVx = 75.5, kzVz = 16, kzVry = atan2(-kzVx, -kzVz);
+    const kzVWard = makeWardrobe(r, { shirts: [0x8a6a2a, 0x3a6a7a], pants: [0x2a2a2e, 0x362e28] });
+    const kzVBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzVWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzVBusker.group);
+    game.npcs.push(new Kazoo(game, kzVBusker, { x: kzVx, z: kzVz, ry: kzVry, t0: r() * 10 }));
+    const kzVLines = ['🎶 "Tuppence for a tune, though you\'ll not call it music."', '🎶 "The constable\'s moved me on twice already. The kazoo always wins in the end."', '🎶 "A fiddle takes years to learn. A kazoo only takes nerve and a decent set of lungs."'];
+    let kzVCryT = r.range(4, 9);
+    U.push((dt) => { kzVCryT -= dt; if (kzVCryT <= 0) { kzVCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzVx, kzVz, c.x, c.z) < 400) { game.toast(r.pick(kzVLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
