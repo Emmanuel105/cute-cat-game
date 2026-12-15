@@ -20714,6 +20714,57 @@ function buildCandyLand(game, entry) {
     const hoopLines = ['🏀 "Practising for the big game. There is no big game."', '🍬 "Even here, it still bounces like any other ball."', '🧁 "Swish. Every single time. Nobody else is keeping score."'];
     game.npcs.push(new Baller(game, baller, ball, { x: bx, z: bz, ry: bry,
       hoopX: hx + rimX, hoopY: P.ground0(hx, hz) + rimY, hoopZ: hz + rimZ, cries: hoopLines, cryIcon: '🏀' })); }
+  // `Kazoo` (55-npcs.js) debuted in Whisper Woods round 1806 and has since reached the Neighborhood
+  // (round 1838), Victorian (round 1839) and Robot City (round 1840), leaving two worlds still owing
+  // their own kazoo busker: Sunny Shore and Frosty Peak. This land already has a fiddler of its own
+  // (the organ grinder/fiddler mentioned above) but never a second street musician on the open grass.
+  // **A busker now stands alone on the quiet grass past the cane-forest ring's own gap, humming into a
+  // small brass kazoo held up to the lips, head ticking with the same tiny fast wobble as the horn
+  // itself.** *"Out here it's just me, the grass and the cane-forest — nobody minds the kazoo."*
+  // *"Three notes and a lot of nerve, same as every other street in the sweet-lands."* *"The
+  // gingerbread men never complain. Then again, they never say much of anything."* Saying hello to her
+  // is the usual kind of friend too, this land's own count rising by one.
+  //
+  // No new controller: the same `Kazoo` (55-npcs.js) every other stop on this rollout already uses —
+  // the horn is parented straight to the off hand so it tracks the arm for free, and the bell's thin
+  // lip is kept out of the ink pass with `noInk()`, same as there. `t0` is seeded from this land's own
+  // `r()` rather than left to the shared global `rnd()`. No `cries` are handed to the constructor
+  // either, the same workaround every earlier stop on this rollout already found necessary:
+  // `Kazoo.update()` re-rolls its shout timer from the *shared* global `rnd()` every time it expires
+  // regardless of `cryT0`'s seeded starting value, which would shift every later world's own random
+  // draws downstream in the same test run. The toast instead runs off a local `U.push` timer keyed to
+  // this land's own seeded `r()`, same trick the hoop kid above already uses, so this round adds
+  // nothing to that shared sequence's draw count.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so the ducks, the anglers,
+  // the gingerbread wanderers, the hoop kid above and every other wandering soul had all settled, then
+  // a 2 m grid sweep of the outer field (radius 15 to 88, skipping the chocolate river's own band at
+  // `abs(z + 18) < 8`) against `game.zones.blocked()`, every physics box and circle and every settled
+  // NPC's own position, capped to radius 88 for margin short of the 92 where `candyRegion`'s own
+  // procedural fill takes over, then refined to a half-metre grid and an independent 8000-frame
+  // tracked re-check) found (-66, 58) clearest: 10.28 m from the nearest box, circle or soul at the
+  // settle snapshot, radius 87.9 from the castle, never closer than 6.12 m across the whole tracked
+  // window. Facing back toward the castle (`atan2(-x, -z)`, the same outward-facing convention every
+  // earlier stop on this rollout uses) turns her away from the empty field and back toward the land's
+  // own centre. Candy Land's outer field is the same flat `flatPlane` as everywhere else out there, so
+  // she needed no terrain work. Wardrobe (shirts 0x5a3a7a/0x2a8a6a, pants 0x3a2a2a/0x2a2a30) checked
+  // against every `shirt:`/`shirts:` and `pants:` literal already in this land's own build — no exact
+  // match on either pair.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the kazoo or the head-wobble actually reads clearly against this land's own pink grass is
+  // unverified — the usual caveat every round like this carries. Two worlds still owe their own kazoo
+  // busker: Sunny Shore and Frosty Peak.
+  { const kzCx = -66, kzCz = 58, kzCry = atan2(-kzCx, -kzCz);
+    const kzCWard = makeWardrobe(r, { shirts: [0x5a3a7a, 0x2a8a6a], pants: [0x3a2a2a, 0x2a2a30] });
+    const kzCBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzCWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzCBusker.group);
+    game.npcs.push(new Kazoo(game, kzCBusker, { x: kzCx, z: kzCz, ry: kzCry, t0: r() * 10 }));
+    const kzCLines = ['🎶 "Out here it\'s just me, the grass and the cane-forest — nobody minds the kazoo."', '🎶 "Three notes and a lot of nerve, same as every other street in the sweet-lands."', '🎶 "The gingerbread men never complain. Then again, they never say much of anything."'];
+    let kzCCryT = r.range(4, 9);
+    U.push((dt) => { kzCCryT -= dt; if (kzCCryT <= 0) { kzCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzCx, kzCz, c.x, c.z) < 400) { game.toast(r.pick(kzCLines), 2400); SFX.talk(); } } }); }
   candyRegion(game, U, r, 92, CANDY_LIMIT - 8);
   for (const [x, z] of [[-14, 18], [18, 16], [-8, -10], [10, -12], [-28, 8], [30, 4], [-22, 30], [22, 32], [-34, -32], [34, -36], [2, -30]]) { const b = makeMarshmallowBush(r); b.position.set(x, 0, z); W.add(b); P.addBox(x, 0.5, z, 1.2, 1, 1.2, { cam: false }); }
   for (const [x, z, ry, c] of [[-16, 8, 0.3, 0xff6fb5], [20, -8, -0.8, 0x7fd7ff], [0, 26, 1.5, 0xffd54a]]) { const d = makeDonut(c); d.position.set(x, 0, z); d.rotation.y = ry; W.add(d); addRotBox(game, x, 1.2, z, 0.6, 2.4, 3.4, ry, { cam: false }); }

@@ -51009,3 +51009,41 @@ browser, no Playwright), so whether the kazoo or the head-wobble actually reads 
 city's own metal floor is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Three worlds still owe their own
 kazoo busker: Candy Land, Sunny Shore and Frosty Peak.
+
+## Round 1841 — Candy Land gets its own kazoo busker too
+
+Continuing the rollout of `Kazoo` (55-npcs.js, debuted Whisper Woods round 1806, rolled out to the
+Neighborhood round 1838, Victorian round 1839 and Robot City round 1840): Candy Land already has an
+organ grinder busking downtown, so a kazoo busker gives the sweet-lands a second street musician, out
+on the quiet grass past the cane-forest ring's own gap. **A busker now stands alone on the open
+field, humming into a small brass kazoo held up to the lips, head ticking with the same tiny fast
+wobble as the horn itself.** *"Out here it's just me, the grass and the cane-forest — nobody minds
+the kazoo."* *"Three notes and a lot of nerve, same as every other street in the sweet-lands."* *"The
+gingerbread men never complain. Then again, they never say much of anything."* Saying hello to her is
+the usual kind of friend too, this land's own count rising by one (206 to meet, up from 205).
+
+No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from this
+land's own `r()`. No `cries` were handed to the constructor, the same workaround every earlier stop
+found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global `rnd()` on every
+expiry regardless of `cryT0`'s seed, which would shift every later world's own random draws downstream
+in the same test run. The toast runs off a local `U.push` timer keyed to this land's own seeded `r()`
+instead, same trick the hoop kid just above already uses here.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')`, 3600 settling frames, then a 2 m grid sweep of the outer field from radius
+15 to 88 — short of the 92 where `candyRegion()`'s own procedural fill takes over, skipping the
+chocolate river's own band at `abs(z + 18) < 8` — against `game.zones.blocked()`, every physics box,
+every physics circle and every settled NPC, refined to a half-metre grid, then an independent
+8000-frame tracked re-check) found (-66, 58) clearest: 10.28 m from the nearest box, circle or soul at
+the settle snapshot, radius 87.9 from the castle, never closer than 6.12 m across the whole tracked
+window. She faces back toward the castle, the same outward-facing convention every earlier stop on
+this rollout uses. Candy Land's outer field is the same flat ground as everywhere else out there, so
+no terrain work was needed. Wardrobe (shirts 0x5a3a7a/0x2a8a6a, pants 0x3a2a2a/0x2a2a30) checked
+against every `shirt:`/`shirts:`/`pants:` literal already in this land's own build — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the kazoo or the head-wobble actually reads clearly against this
+land's own pink grass is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Two worlds still owe their own
+kazoo busker: Sunny Shore and Frosty Peak.
