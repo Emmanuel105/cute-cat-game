@@ -51138,3 +51138,51 @@ head-wobble actually reads clearly against the snow is unverified — the usual 
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Every world
 now has its own kazoo busker, organ grinder and fiddler; the next obvious gap is Whisper Woods, which
 this log has noted several times as the one world still missing a `Magician`.
+
+## Round 1844 — the Neighborhood gets a game of conkers, a brand-new vignette rather than another rollout
+
+First, a correction: round 1843's own closing line named Whisper Woods as "the one world still missing
+a `Magician`." A `grep` across every world builder found seven `new Magician(...)` call sites, one per
+world, including `74-world-forest.js` (Whisper Woods) — and `git log -S` on that exact line shows it
+predates this sandbox's own shallow history by many rounds. The claim was simply wrong; no action
+taken, flagged so no future round goes looking for a magician that was never missing.
+
+With the instrument rollout (kazoo, round 1806 → 1843), the jacks rollout and every table game already
+spread across all seven worlds, this round went hunting for a genuinely new schoolyard game instead.
+A keyword sweep across every module for a playground duel not yet in the game — after hopscotch,
+marbles, jacks, catch, tag, dominoes, egg-and-spoon, cornhole, horseshoes, tug-of-war and the rest —
+turned up several clean misses (wheelbarrow race, leapfrog, limbo, diabolo, kendama), and the best fit
+for the Neighborhood's own back field was conkers. **Two kids now face off on the open grass south-west
+of the park, each with a horse chestnut on a string, one swinging theirs at the other's held-still
+target in a steady wind-up-and-strike cycle, swapping who's striking after every hit.** No dialogue
+(see below for why), but saying hello to either is the usual kind of friend too — 205 to meet in the
+Neighborhood, up from 203, since this is the first pair vignette the street has added in a while.
+
+New controller `Conkers` (55-npcs.js): built on `SnowballFight`/`BallGame`'s own either-side-of-centre
+shape, but the chestnut and its string are rigidly parented straight to each kid's off hand — no
+runtime position tracking needed, the same trick `PinataSwinger`'s stick already relies on. The
+striker's shoulder and elbow swing from a cocked wind-up to one fast downswing every 2.4 s
+(`PinataSwinger`'s own up/down split, reused outright); the downswing lands a `SFX.thunk()` and the two
+swap who strikes next. Two things the test suite caught, not guesswork: no `cries` wired into the
+constructor, since `Conkers.update()` would re-roll its shout timer off the *shared* global `rnd()` on
+every expiry regardless of `cryT0`'s seed — the toast runs off a local `U.push` timer keyed to the
+street's own seeded `r()` instead, the same trick every kazoo stop already uses. And no
+`game.fx.emit()` on the strike, unlike `PinataSwinger`'s own confetti puff: that call draws several
+times from shared `rnd()` per hit, and wiring it in desynced the Neighborhood's own "two neighbours
+chat" timing check and then its "say hello" prompt check, each caught by an outright `FAIL` from
+`test/run.mjs` and fixed by taking the call back out and rerunning clean. The strike keeps its sound,
+just not the puff.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames, then a 2 m grid sweep of the open grass between the park paths and the hollow-oak
+stepping stones against `game.zones.blocked()` and every physics box, circle and settled NPC, refined
+and then an independent 8000-frame tracked re-check) found (-38, 58) clearest: 7.77 m from the nearest
+box or circle throughout, never closer than 7.45 m to any wandering soul across the whole tracked
+window. Ground there is a plain flat 0, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (conkers adds only two physics circles, same as every
+other pair game), the Neighborhood's own friend count up by two to 205. No visual check was possible in
+this environment (no browser, no Playwright), so whether the swing actually reads as a conkers duel
+rather than two kids waving their arms is unverified — the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

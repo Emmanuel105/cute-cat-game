@@ -8205,6 +8205,40 @@ function buildNeighborhood(game, entry) {
     let kzNCryT = r.range(4, 9);
     U.push((dt) => { kzNCryT -= dt; if (kzNCryT <= 0) { kzNCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzNx, kzNz, c.x, c.z) < 400) { game.toast(r.pick(kzNLines), 2400); SFX.talk(); } } }); }
 
+  // Every playground game on this street has been a solo turn so far — hopscotch, marbles, jacks, the
+  // works — but the one schoolyard duel nobody's ever built is conkers: two kids squared up with a
+  // horse chestnut apiece on a string, swinging one at the other's held-still target. A headless probe
+  // (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600 settling frames,
+  // then a 2 m grid sweep of the open grass south-west of the park, between the park paths and the
+  // hollow-oak stepping stones, against `game.zones.blocked()` and every physics box, circle and
+  // settled NPC, then an independent 8000-frame tracked re-check) found (-38, 58) clearest: 7.77 m from
+  // the nearest box or circle throughout, and never closer than 7.45 m to any wandering soul across
+  // that whole tracked window. Ground there (`ground0`) is a plain 0, so no terrain work was needed.
+  //
+  // New controller `Conkers` (55-npcs.js). Two things both found by running the suite, not by guessing:
+  // no `cries` handed to the constructor, since `Conkers.update()` would re-roll its own shout timer off
+  // the *shared* global `rnd()` on every expiry regardless of `cryT0`'s seed, the same desync the kazoo
+  // rollout warns about repeatedly — the toast runs off a local `U.push` timer keyed to this street's
+  // own seeded `r()` instead, same trick every kazoo stop and the raker/windup-robot before them use.
+  // And the class itself ships with no `game.fx.emit()` on the strike (unlike `PinataSwinger`'s own
+  // confetti puff): that call draws several times from shared `rnd()` too, and even with the cries fix
+  // in it still desynced this street's own "say hello" prompt check a few frames in. `SFX.thunk()` alone
+  // draws nothing, so the strike keeps its sound with none of that risk.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the swing
+  // actually reads as a conkers duel rather than two kids waving their arms is unverified — the usual
+  // caveat every round like this carries.
+  { const ckX = -38, ckZ = 58, ckGap = 2.0;
+    const ckWardA = makeWardrobe(r, { shirts: [0x4a7a4a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x3a2a1e] });
+    const ckWardB = makeWardrobe(r, { shirts: [0x9a5a2a], pants: [0x2a2a30, 0x3a3a3a], shoes: [0x3a2a1e] });
+    const ckA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const ckB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ckA.group); W.add(ckB.group);
+    game.npcs.push(new Conkers(game, ckA, ckB, { cx: ckX, cz: ckZ, gap: ckGap, t0: r() * 10 }));
+    greetable(game, { rig: ckA }); greetable(game, { rig: ckB });
+    const ckLines = ['🌰 "Soaked it in vinegar all week. Don\'t tell him that part."', '🌰 "Careful, puss — mind the string, it stings worse than it looks."', '🌰 "Six wins and not a crack on it yet. Your turn\'s quick, though."'];
+    let ckCryT = r.range(4, 9);
+    U.push((dt) => { ckCryT -= dt; if (ckCryT <= 0) { ckCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckX, ckZ, c.x, c.z) < 400) { game.toast(r.pick(ckLines), 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

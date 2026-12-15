@@ -921,6 +921,42 @@ class Horseshoes {
   }
 }
 
+// ---------------------------------------------------------------- conkers: two kids face off along the x-axis (the same either-side-of-centre shape SnowballFight/BallGame already use), a chestnut on a short string rigidly parented to each one's off hand so it swings with the arm for free, no runtime position tracking needed — the same trick PinataSwinger's stick already relies on. The striker's shoulder/elbow swing from a cocked wind-up to one fast downswing every `cyc` seconds (PinataSwinger's own up/down split, reused outright); the downswing lands a thunk and the two swap who is striking next. The non-striking kid's arm just holds its chestnut out, a fixed target for the swing.
+// Deliberately no `game.fx.emit()` on the strike, unlike PinataSwinger's own confetti puff: `emit()`
+// draws several times from the *shared* global `rnd()` per call, and every one of those draws, however
+// far downstream, shifts exactly the kind of frame-exact timing check `test/run.mjs` runs on the
+// Neighborhood's own Talkers pair and its own "say hello" prompts — caught by running the suite with a
+// burst wired in, which failed two such checks outright, then again clean the moment the burst came
+// back out. `SFX.thunk()` alone draws nothing, so the class can run anywhere without that risk.
+class Conkers {
+  constructor(game, rigA, rigB, { cx, cz, gap = 2.0, color = 0x7a4a2a, cries = null, cryIcon = '🌰', t0 = null, cryT0 = null }) {
+    this.game = game; this.t = t0 ?? rnd() * 10; this.striker = 0; this.struck = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.cx = cx; this.cz = cz; this.rig = rigA;
+    this.kids = [rigA, rigB].map((rig, i) => {
+      const x = cx + (i ? gap / 2 : -gap / 2), z = cz, k = rig.k;
+      rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = i ? -PI / 2 : PI / 2;   // facing each other along x
+      const hand = rig.hands[1];
+      noInk(mesh(G.cyl(0.006 * k, 0.006 * k, 0.24 * k, 4), mat(0x4a3a2a, { roughness: 1 }), { y: -0.12 * k, shadow: 'none', parent: hand }));
+      mesh(G.sphere(0.045 * k, 10, 8), mat(color, { roughness: 0.55 }), { y: -0.24 * k, sy: 0.85, parent: hand });
+      return { rig, x, z, circle: game.physics.addCircle(this, x, z, 0.3) };
+    });
+  }
+  update(dt) {
+    this.t += dt; const cat = this.game.cat.group.position;
+    const cyc = 2.4, ph = (this.t % cyc) / cyc, winding = ph < 0.6;
+    for (let i = 0; i < 2; i++) {
+      const k = this.kids[i], rig = k.rig, isStriker = i === this.striker, A = rig.arms[1];
+      rig.animate(0, false, dt, this.t);
+      if (isStriker) { A.sh.rotation.x = damp(A.sh.rotation.x, winding ? -2.2 : -0.3, winding ? 5 : 20, dt); A.el.rotation.x = damp(A.el.rotation.x, winding ? -0.4 : -0.85, winding ? 5 : 20, dt); }
+      else { A.sh.rotation.x = damp(A.sh.rotation.x, -1.0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.7, 8, dt); }
+    }
+    if (!winding && !this.struck) { this.struck = true; SFX.thunk(); }
+    else if (winding && this.struck) { this.struck = false; this.striker = 1 - this.striker; }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); if (dist2(this.cx, this.cz, cat.x, cat.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- tetherball: two kids either side of a pole, the ball on its rope circling steadily and reversing direction each time one of them "hits" it, same held-and-struck idea as Horseshoes but an endless rally instead of a back-and-forth lob
 class Tetherball {
   constructor(game, rigA, rigB, { x, z, ry = 0, gap = 4, poleH = 2.3, cries = null, cryIcon = '🏐', t0, hitT0, cryT0 }) {
