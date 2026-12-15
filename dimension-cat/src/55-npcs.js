@@ -2877,8 +2877,8 @@ class Marchers {
 
 // ---------------------------------------------------------------- talkers: two people stood chatting, taking turns, hands going
 class Talkers {
-  constructor(game, rigA, rigB, { x, z, ry = 0, lines = null }) {
-    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.t = rnd() * 10; this.speaker = 0; this.turnT = rnd.range(2, 5); this.lines = lines; this.cryT = rnd.range(3, 8);
+  constructor(game, rigA, rigB, { x, z, ry = 0, lines = null, t0 = null, turnT0 = null, cryT0 = null }) {
+    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.speaker = 0; this.turnT = turnT0 ?? rnd.range(2, 5); this.lines = lines; this.cryT = cryT0 ?? rnd.range(3, 8);
     this.ctls = this.rigs.map((rig, i) => {
       const side = i ? 1 : -1, px = x + sin(ry + PI / 2) * side * 0.65, pz = z + cos(ry + PI / 2) * side * 0.65;
       rig.group.position.set(px, game.physics.ground0(px, pz), pz); rig.group.rotation.y = atan2(x - px, z - pz);   // facing each other

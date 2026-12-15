@@ -50607,3 +50607,26 @@ anywhere, physics box count unchanged at 362 (renders: 49362). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`,
 `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1826 — Talkers gets its missing t0/turnT0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**Talkers** — the pair of rigs that face each other and trade the floor every few seconds, hands up
+and going for whoever is speaking, the listener nodding along, with an optional overheard line of
+gossip now and then — turned out to need three escape hatches: its pose clock (`this.t`), its
+`turnT` (how long until the two swap who's speaking) and its `cryT` (how long until the next
+overheard line) all drew unconditionally from the shared `rnd()` sequence at construction time.
+Added `t0`, `turnT0` and `cryT0` as optional constructor fields, same recipe as the others: `t = t0
+?? rnd() * 10`, `turnT = turnT0 ?? rnd.range(2, 5)`, `cryT = cryT0 ?? rnd.range(3, 8)`. None of the
+seven existing `new Talkers(...)` call sites (one per pair across six worlds) passes any of the
+three, so every chatting pair in the game still draws its clocks off the shared `rnd()` sequence in
+the same order as before — only a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49346). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`,
+`Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
