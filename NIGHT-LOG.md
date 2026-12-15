@@ -50746,3 +50746,29 @@ that explicitly seeds it would see a difference.
 anywhere, physics box count unchanged at 362 (renders: 49326). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+
+## Round 1832 — BugCatcher gets its missing cryT0 escape hatch
+
+Housekeeping first: on arrival, `HEAD` was detached ten commits ahead of the local `main` branch
+(Rounds 1822–1831, Knitter through HackySacker). A `git fetch` showed `origin/main` already at that
+same commit — so the push from the previous round had landed fine, and only the local `main` ref
+was stale. Fast-forwarded local `main` to `origin/main`; nothing to push for that part.
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**BugCatcher** — the kid chasing butterflies with a net on a stick, swinging at them now and then,
+with an optional shout now and then — already had `t0` and `swingT0` escape hatches for its pose
+clock and swing timer, but its `cryT` (how long until the next shout) still drew unconditionally
+from the shared `rnd()` sequence at construction time. Added `cryT0` as an optional constructor
+field, same recipe as the others: `cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0`. None of the
+seven existing `new BugCatcher(...)` call sites (one per world, all seven) passes it, so every bug
+catcher in the game still draws their clock off the shared `rnd()` sequence in the same order as
+before — only a caller that explicitly seeds it would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49310). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
