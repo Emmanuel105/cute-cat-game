@@ -51282,3 +51282,39 @@ browser, no Playwright), so whether the swing reads clearly against this city's 
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. Three worlds still owe their own conkers duel: Sunny Shore,
 Frosty Peak and Whisper Woods.
+
+## Round 1848 — conkers comes to Sunny Shore, the fifth stop on its own rollout
+
+Carrying the conkers rollout (Neighborhood round 1844, Victorian round 1845, Candy Land round 1846,
+Robot City round 1847) on to Sunny Shore, the fifth of seven worlds to get its own duel. **Two kids
+now face off on the dry dune sand well inland of the water, each with a horse chestnut on a string,
+trading swings in turn.** *"Found it in a drifter's kit bag, washed up same as everything else out
+here."* *"Mind your whiskers, puss — the string's crusted stiff with salt."* *"Lost three to the tide
+already. This one's staying on dry sand."* Saying hello to either is the usual kind of friend too,
+this shore's own count rising by two (222 to 224).
+
+No new controller or rig: the exact same `Conkers` (55-npcs.js) the first four stops already use, fed
+from this shore's own seeded `r()` for wardrobe and `t0`, and — same workaround every other stop on
+this rollout needs — no `cries` handed to the constructor, since `Conkers.update()` re-rolls its own
+shout timer off the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local
+`U.push` timer instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so the pier watcher, the dog
+walker, every busker including the kazoo player and every other wandering soul had settled, then a
+1 m grid sweep of the dry sand — radius 15 to 56, the kazoo busker's own margin short of the radius
+(58) where `beachRegion()`'s own procedural fill takes over, `x ≤ 11` so the wet sand and sea were
+never in play — against `game.zones.blocked()`, every physics box and circle, and every settled NPC's
+own position, the top 25 candidates refined to a half-metre grid, then an independent 8000-frame
+tracked re-check of the top 10 (this shore's crowd moves around enough that a single settle snapshot
+isn't trustworthy on its own)) found (-27.5, -48.5) clearest: 3.90 m from the nearest box, circle or
+wandering soul throughout the whole tracked window, radius 55.75 from the origin. Ground there runs
+0.375/0.352 m either side of the pair's 2 m gap, under 3 cm of slope, so no terrain work was needed.
+Wardrobe (shirts 0xe0613f/0x3fb6e0, shared pants 0x332a1e/0x1e2a33) checked against every
+`shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no exact match on either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this far dune sand is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Two worlds still owe their own conkers duel: Frosty Peak and Whisper Woods.

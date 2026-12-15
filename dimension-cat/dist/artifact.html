@@ -43629,6 +43629,46 @@ function buildBeach(game, entry) {
     const kzSLines = ['🎶 "Out here the gulls drown out half of it anyway — nobody\'s complained yet."', '🎶 "Three notes and a lot of nerve, same as every other street on this coast."', '🎶 "Six musicians working this stretch of sand now, and still nobody\'s thrown a coin."'];
     let kzSCryT = r.range(4, 9);
     U.push((dt) => { kzSCryT -= dt; if (kzSCryT <= 0) { kzSCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzSx, kzSz, c.x, c.z) < 400) { game.toast(r.pick(kzSLines), 2400); SFX.talk(); } } }); }
+
+  // `Conkers` (55-npcs.js, debuted the Neighborhood round 1844, rolled out to Victorian round 1845,
+  // Candy Land round 1846 and Robot City round 1847) makes its fifth stop here, out on the dry dune
+  // sand. No new controller and no new rig: the same class, fed from this shore's own seeded `r()`
+  // for wardrobe and `t0`, and — same workaround every other stop on this rollout already needs — no
+  // `cries` are handed to the constructor, since `Conkers.update()` re-rolls its own shout timer off
+  // the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local `U.push` timer
+  // keyed to this shore's own `r()` instead, same trick every other vignette in this file already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so the pier watcher, the
+  // dog walker, every busker including the kazoo player above and every other wandering soul had
+  // settled, then a 1 m grid sweep of the dry sand (radius 15-56, the kazoo busker's own margin short
+  // of the radius (58) where `beachRegion()`'s own procedural fill takes over, `x <= 11` so the wet
+  // sand and sea are never in play) against `game.zones.blocked()`, every physics box and circle and
+  // every settled NPC's own position, the top 25 candidates refined to a half-metre grid, then an
+  // independent 8000-frame tracked re-check of the top 10 — since more than one of this shore's own
+  // crowd moves through the open dune and a single settle snapshot missed it before) found (-27.5,
+  // -48.5) clearest: 3.90 m from the nearest box, circle or wandering soul throughout the whole
+  // tracked window, radius 55.75 from the origin. Ground there runs 0.375/0.352 m either side of the
+  // pair's own 2 m gap, under 3 cm of slope, so no terrain work was needed. Wardrobe (shirts
+  // 0xe0613f/0x3fb6e0, shared pants 0x332a1e/0x1e2a33) checked against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this shore's own build — no exact match on either.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the swing reads clearly against this far dune sand is unverified — the usual caveat every
+  // round like this carries. Two worlds still owe their own conkers duel: Frosty Peak and Whisper
+  // Woods.
+  { const ckSX = -27.5, ckSZ = -48.5, ckSGap = 2.0;
+    const ckSWardA = makeWardrobe(r, { shirts: [0xe0613f], pants: [0x332a1e, 0x1e2a33], shoes: [0x1a1a1e] });
+    const ckSWardB = makeWardrobe(r, { shirts: [0x3fb6e0], pants: [0x332a1e, 0x1e2a33], shoes: [0x1a1a1e] });
+    const ckSA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckSWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const ckSB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckSWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ckSA.group); W.add(ckSB.group);
+    game.npcs.push(new Conkers(game, ckSA, ckSB, { cx: ckSX, cz: ckSZ, gap: ckSGap, t0: r() * 10 }));
+    greetable(game, { rig: ckSA }); greetable(game, { rig: ckSB });
+    const ckSLines = ['🌰 "Found it in a drifter\'s kit bag, washed up same as everything else out here."', '🌰 "Mind your whiskers, puss — the string\'s crusted stiff with salt."', '🌰 "Lost three to the tide already. This one\'s staying on dry sand."'];
+    let ckSCryT = r.range(4, 9);
+    U.push((dt) => { ckSCryT -= dt; if (ckSCryT <= 0) { ckSCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckSX, ckSZ, c.x, c.z) < 400) { game.toast(r.pick(ckSLines), 2400); SFX.talk(); } } }); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
