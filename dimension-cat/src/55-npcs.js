@@ -3545,8 +3545,8 @@ class HorseCarriage extends Vehicle {
 class Cyclist extends Vehicle {
   constructor(game, rider, bike, o) {
     super(game, bike, { ...o, length: 1.6, horn: () => SFX.bell() });
-    this.rider = rider; this.bike = bike; this.t = rnd() * 10;
-    this.cries = o.cries ?? null; this.cryIcon = o.cryIcon ?? '💬'; this.cryT = this.cries ? rnd.range(4, 9) : 0;
+    this.rider = rider; this.bike = bike; this.t = o.t0 ?? rnd() * 10;
+    this.cries = o.cries ?? null; this.cryIcon = o.cryIcon ?? '💬'; this.cryT = this.cries ? (o.cryT0 ?? rnd.range(4, 9)) : 0;
     // seated: hips on the saddle, leaning forward to the bars
     rider.group.position.set(0, 1.0 - 0.9 * rider.k, -0.2); bike.group.add(rider.group);
     this.cf.r = 0.5; this.cb.r = 0.5;

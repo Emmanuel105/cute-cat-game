@@ -50794,3 +50794,28 @@ see a difference.
 anywhere, physics box count unchanged at 362 (renders: 49314). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1834 — Cyclist gets its missing t0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+`Cyclist`, `Unicyclist` and `RockingHorseKid` all still draw their pose clock and (where they have
+one) their shout timer unconditionally from the shared `rnd()` sequence at construction time, unlike
+most of the rest of the NPC roster, which by now has an optional seed for both. `Scooterer`, the
+fourth name on the list, turned out to already take `t0` (every one of its seven call sites passes
+`t0: r() * 10` already) — it was only missing `cryT0`, same gap as the others, so it stays on the
+backlog for a future round rather than getting bundled in here.
+
+**Cyclist** — the two lane-riding bike commuters in Neighborhood (Round-trip bike lane near the
+north edge, and a second lane near the time-door world) — had its pose clock `this.t` drawing
+unconditionally from `rnd() * 10`, and its `cryT` (shout timer, only used by a cyclist with `cries`
+set — neither current one has any) likewise drawing unconditionally from `rnd.range(4, 9)`. Added
+both escape hatches on the options object already passed in as its fourth constructor argument:
+`this.t = o.t0 ?? rnd() * 10;` and `this.cryT = this.cries ? (o.cryT0 ?? rnd.range(4, 9)) : 0;`. The
+two existing `new Cyclist(...)` call sites don't pass either field, so both cyclists still draw their
+clocks off the shared `rnd()` sequence in the same order as before — only a caller that explicitly
+seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49350). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Unicyclist`, `RockingHorseKid`, `Scooterer` (cryT0 only).
