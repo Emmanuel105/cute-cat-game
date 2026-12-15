@@ -26508,6 +26508,45 @@ function buildCandyLand(game, entry) {
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Conkers` (55-npcs.js, debuted in the Neighborhood round 1844, rolled out to Victorian round
+  // 1845) makes its third stop here. No new controller and no new rig: same class, fed from this
+  // land's own seeded `r()` for wardrobe and `t0`, so its construction touches the shared global
+  // `rnd()` not at all — and, same workaround every other stop on this rollout already needs, no
+  // `cries` are handed to the constructor, since `Conkers.update()` re-rolls its own shout timer off
+  // the *shared* `rnd()` on every expiry regardless of seed; the toast instead runs off a local
+  // `U.push` timer keyed to this land's own `r()`, the same trick every other vignette in this file
+  // already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so the gumdrop-beetle
+  // race, both scooter kids, the sprinkle raker, the slingshot kid above and every other wandering
+  // soul had settled, then a 2 m grid sweep from radius 10 to 82 — short of the radius (92) where
+  // `candyRegion()`'s own procedural fill takes over — against `game.zones.blocked()`, every physics
+  // box and circle, and every settled NPC's own position, refined to a half-metre grid, then an
+  // independent 8000-frame tracked re-check) found (-47.5, -66.5) clearest: 8.95 m from the nearest
+  // box, circle or soul throughout the whole tracked window, at radius 81.7 from the land's own
+  // origin, clear of the chocolate river band (z -22..-14, nowhere near z=-66.5). Ground there
+  // (`ground0`) reads a plain 0 with no measurable rise across the pair's own footprint, this land's
+  // whole floor outside the river being one flat plane, so no terrain work was needed. Wardrobe
+  // (shirts 0xe066c9/0x66e0b0, shared pants 0x2e2a3a/0x3a2e2a) checked against every single-colour
+  // `shirts:`/`pants:` literal already in this file: no exact match on either.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // swing reads clearly against this far sweet-grass is unverified — the usual caveat every round
+  // like this carries. Four worlds still owe their own conkers duel: Robot City, Sunny Shore, Frosty
+  // Peak and Whisper Woods.
+  { const ckCX = -47.5, ckCZ = -66.5, ckCGap = 2.0;
+    const ckCWardA = makeWardrobe(r, { shirts: [0xe066c9], pants: [0x2e2a3a, 0x3a2e2a], shoes: [0x3a2a1e] });
+    const ckCWardB = makeWardrobe(r, { shirts: [0x66e0b0], pants: [0x2e2a3a, 0x3a2e2a], shoes: [0x3a2a1e] });
+    const ckCA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckCWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const ckCB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckCWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ckCA.group); W.add(ckCB.group);
+    game.npcs.push(new Conkers(game, ckCA, ckCB, { cx: ckCX, cz: ckCZ, gap: ckCGap, t0: r() * 10 }));
+    greetable(game, { rig: ckCA }); greetable(game, { rig: ckCB });
+    const ckCLines = ['🌰 "Dipped in melted toffee, left to set — hardest conker in the whole sweet-lands."', '🌰 "Mind your whiskers, puss — this string\'s stickier than it looks."', '🌰 "Lost count after nine wins. Started keeping the shells instead."'];
+    let ckCCryT = r.range(4, 9);
+    U.push((dt) => { ckCCryT -= dt; if (ckCCryT <= 0) { ckCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckCX, ckCZ, c.x, c.z) < 400) { game.toast(r.pick(ckCLines), 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

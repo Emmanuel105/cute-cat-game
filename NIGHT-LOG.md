@@ -51214,3 +51214,37 @@ browser, no Playwright), so whether the swing reads clearly against this far gre
 usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy. Five worlds still owe their own conkers duel: Candy Land, Robot City, Sunny Shore, Frosty
 Peak and Whisper Woods.
+
+## Round 1846 — conkers comes to Candy Land, the second stop on its own rollout
+
+Carrying the conkers rollout (round 1844's Neighborhood debut, round 1845's Victorian stop) on to
+Candy Land, the third of seven worlds to get its own duel. **Two sweet-lands kids now face off on the
+open grass out past the gumdrop-beetle race track, each with a horse chestnut on a string, trading
+swings in turn.** *"Dipped in melted toffee, left to set — hardest conker in the whole sweet-lands."*
+*"Mind your whiskers, puss — this string's stickier than it looks."* *"Lost count after nine wins.
+Started keeping the shells instead."* Saying hello to either is the usual kind of friend too, Candy
+Land's own count up by two to 208.
+
+No new controller or rig: the exact same `Conkers` (55-npcs.js) the first two stops already use, fed
+from this land's own seeded `r()` for wardrobe and `t0`, and — same workaround every other stop on this
+rollout needs — no `cries` handed to the constructor, since `Conkers.update()` re-rolls its own shout
+timer off the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local `U.push`
+timer instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so the gumdrop-beetle race, both
+scooter kids, the sprinkle raker, the slingshot kid and every other wandering soul had settled, then a
+2 m grid sweep from radius 10 to 82 — short of the radius (92) where `candyRegion()`'s own procedural
+fill takes over — against `game.zones.blocked()`, every physics box and circle, and every settled NPC's
+own position, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found
+(-47.5, -66.5) clearest: 8.95 m from the nearest box, circle or soul throughout the whole tracked
+window, radius 81.7, clear of the chocolate river band. Ground there reads a plain 0, so no terrain
+work was needed. Wardrobe (shirts 0xe066c9/0x66e0b0, shared pants 0x2e2a3a/0x3a2e2a) checked against
+every single-colour `shirts:`/`pants:` literal already in this file — no exact match on either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this far sweet-grass is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Four worlds still owe their own conkers duel: Robot City, Sunny Shore, Frosty Peak
+and Whisper Woods.
