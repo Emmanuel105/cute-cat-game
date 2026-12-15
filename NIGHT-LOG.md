@@ -50840,3 +50840,25 @@ a caller that explicitly seeds them would see a difference.
 anywhere, physics box count unchanged at 362 (renders: 49242). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `RockingHorseKid`, `Scooterer` (cryT0 only).
+
+## Round 1836 — RockingHorseKid gets its missing t0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+`RockingHorseKid` was the last entry still missing *both* escape hatches (pose clock and shout
+timer), leaving `Scooterer` (missing only `cryT0`) as the sole remaining item after this round.
+
+**RockingHorseKid** — the toddler astride a wooden ride-on horse, tipping back and forth on its own
+curved rockers in one spot — had its pose clock `this.t` drawing unconditionally from `rnd() * 10`,
+and its `cryT` (shout timer, only used when `cries` is set — none of the current rocking-horse kids
+have any) likewise drawing unconditionally from `rnd.range(4, 9)`. Added both escape hatches on the
+options object already passed in as its fourth constructor argument, same recipe as the rest of the
+backlog: `t0 = null, cryT0 = null` added to the destructured options, `this.t = t0 ?? rnd() * 10;`
+and `this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;`. No existing `new RockingHorseKid(...)`
+call site passes either field, so every rocking-horse kid still draws its clock off the shared
+`rnd()` sequence in the same order as before — only a caller that explicitly seeds it would see a
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49326). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Scooterer` (`cryT0` only).

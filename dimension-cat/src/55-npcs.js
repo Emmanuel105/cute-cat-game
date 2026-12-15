@@ -3602,9 +3602,9 @@ class Unicyclist {
 
 // ---------------------------------------------------------------- rocking horse: a toddler astride a wooden ride-on horse, tipping back and forth on its own curved rockers in one place, same shape as `Cyclist`/`Unicyclist` parenting a rider onto a moving prop rather than `Sitter`'s own world-space placement, since here the whole horse (and the child on it) has to tip together
 class RockingHorseKid {
-  constructor(game, rig, horse, { x, z, ry = 0, seat = 0.7, amp = 0.2, speed = 2.2, cries = null, cryIcon = '🐴' }) {
-    this.game = game; this.rig = rig; this.horse = horse; this.x = x; this.z = z; this.amp = amp; this.speed = speed; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  constructor(game, rig, horse, { x, z, ry = 0, seat = 0.7, amp = 0.2, speed = 2.2, cries = null, cryIcon = '🐴', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.horse = horse; this.x = x; this.z = z; this.amp = amp; this.speed = speed; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     horse.position.set(x, game.physics.ground0(x, z), z); horse.rotation.y = ry; game.world.add(horse);
     rig.group.position.set(0, seat - 0.9 * rig.k, 0); horse.add(rig.group);
