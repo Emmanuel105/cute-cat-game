@@ -50584,3 +50584,26 @@ anywhere, physics box count unchanged at 362 (renders: 49358). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `RopeCoiler`, `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`,
 `BugCatcher`, `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1825 — RopeCoiler gets its missing t0/cryT0/loopT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**RopeCoiler** — the seated figure whose steady hand holds a coil of rope while the other reaches out
+every couple of seconds to gather the slack and feed a fresh loop onto it, until the coil holds five
+loops and drops away in a puff of frayed fibre to start again from a single loop — turned out to
+need three escape hatches: its pose clock (`this.t`), its `cryT` (the first toast's countdown) and
+its `loopT` (how long until the next loop gets fed) all drew unconditionally from the shared `rnd()`
+sequence at construction time. Added `t0`, `cryT0` and `loopT0` as optional constructor fields, same
+recipe as the others: `t = t0 ?? rnd() * 10`, `cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0`, `loopT
+= loopT0 ?? rnd.range(1.8, 2.8)`. No current `new RopeCoiler(...)` call site passes any of the
+three, so every rope coiler in the game still draws its clocks off the shared `rnd()` sequence in
+the same order as before — only a caller that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49362). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Talkers`, `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`,
+`RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.

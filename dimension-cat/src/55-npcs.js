@@ -2666,11 +2666,14 @@ class MarshmallowToaster {
 
 // ---------------------------------------------------------------- rope coiler: seated, one hand reaches out every couple of seconds and feeds a fresh loop onto the coil held in the other — until the coil's full, when it drops away in a puff of frayed fibre and starts again from a single loop
 class RopeCoiler {
-  constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🪢', color = 0xc9a96a, flecks = [0xc9a96a, 0xe8d9b0] }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+  // `t0`/`cryT0`/`loopT0` seed the pose clock, first cry countdown and first loop timer from a caller's own
+  // seeded `r()` instead of the shared global `rnd()`, the same escape hatch this series has given Forager,
+  // Birder and the rest. No current call site uses them.
+  constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🪢', color = 0xc9a96a, flecks = [0xc9a96a, 0xe8d9b0], t0 = null, cryT0 = null, loopT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
-    this.count = 0; this.max = 5; this.loopT = rnd.range(1.8, 2.8); this.reach = 0; this.looped = false;
+    this.count = 0; this.max = 5; this.loopT = loopT0 ?? rnd.range(1.8, 2.8); this.reach = 0; this.looped = false;
     this.flecks = flecks;
     rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
     const coil = group(0, 0.02, 0.1, rig.hands[side > 0 ? 0 : 1]); coil.rotation.x = -0.8;   // the coil rides the steady hand, same trick DaisyChainer's chain already uses
