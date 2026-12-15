@@ -50630,3 +50630,25 @@ anywhere, physics box count unchanged at 362 (renders: 49346). No NPC, friend co
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `TugOfWar`, `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`,
 `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1827 — TugOfWar gets its missing t0/cryT0 escape hatches
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**TugOfWar** — the pair of haulers heaving together on a rope, the tension drifting on its own slow,
+unrelated beat so neither side ever actually wins, with an optional shout now and then — turned out
+to need two escape hatches: its pose clock (`this.t`) and its `cryT` (how long until the next shout)
+both drew unconditionally from the shared `rnd()` sequence at construction time. Added `t0` and
+`cryT0` as optional constructor fields, same recipe as the others: `t = t0 ?? rnd() * 10`, `cryT =
+cries ? (cryT0 ?? rnd.range(5, 10)) : 0`. None of the seven existing `new TugOfWar(...)` call sites
+(one per rope across six worlds, plus Robot City) passes either, so every tug-of-war in the game
+still draws its clocks off the shared `rnd()` sequence in the same order as before — only a caller
+that explicitly seeds them would see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49402). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Badminton`, `Archer`, `Baller`, `HackySacker`, `BugCatcher`, `RoboDog`, `Cyclist`,
+`Unicyclist`, `RockingHorseKid`, `Scooterer`.
