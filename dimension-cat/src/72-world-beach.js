@@ -2478,6 +2478,48 @@ function buildBeach(game, entry) {
     P.addBox(fx, fy + 0.6, fz, 3.4, 1.2, 2.4);
     const wheelLines = ['🎡 "Turns all day, same as the carousel further up — nobody\'s ever seen either one stop."', '🎡 "Eight seats and the view\'s the same from every one of them: more sand."', '😼 "Puss, those gondolas are not for napping in. Probably."'];
     game.addInteractable({ obj: wheel.group, radius: 4.2, label: () => 'Look at the Ferris wheel', onUse: () => { SFX.click(); game.toast(rnd.pick(wheelLines), 3000); } }); }
+  // Continuing the `Kazoo` rollout (55-npcs.js, debuted Whisper Woods round 1806, since reached the
+  // Neighborhood, Victorian, Robot City and Candy Land): this shore already has a ukulele player, a
+  // fiddler (with her own listener), a harmonica busker, an accordion player and a banjo picker, but
+  // never a kazoo. **A busker now stands alone on the dry dune sand well west of the water, humming
+  // into a small brass kazoo held up to the lips, head ticking with the same tiny fast wobble as the
+  // horn itself.** *"Out here the gulls drown out half of it anyway — nobody's complained yet."*
+  // *"Three notes and a lot of nerve, same as every other street on this coast."* *"Six musicians
+  // working this stretch of sand now, and still nobody's thrown a coin."* Saying hello to her is the
+  // usual kind of friend too, this shore's own count rising by one.
+  //
+  // No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from
+  // this shore's own `r()`. No `cries` were handed to the constructor, the same workaround every
+  // earlier stop found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global
+  // `rnd()` on every expiry regardless of `cryT0`'s seed, which would shift every later world's own
+  // random draws downstream in the same test run. The toast runs off a local `U.push` timer keyed to
+  // this shore's own seeded `r()` instead, same trick every other musician on this coast already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so the pier watcher, the
+  // dog walker, the fiddler, every busker and every other wandering soul had settled, then a 1 m grid
+  // sweep of the dry sand (radius 15-56, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over, skipping `x > 12` where the wet sand and sea begin) against
+  // `game.zones.blocked()`, every physics box and circle and every settled NPC excluding the gulls
+  // (which fly and never touch the sand), refined to a half-metre grid, then an independent
+  // 8000-frame tracked re-check) found (0, -31) clearest: 4.6 m from the nearest box, circle or soul
+  // throughout the whole tracked window (the tai chi practitioner's own circle, never any closer),
+  // radius 31 from the origin. The first candidate this probe preferred, just south of the dog
+  // walker's own patch, looked clear at the settle snapshot but turned up a 0.16 m overlap with her
+  // own wandering dog over the tracked window, so it was discarded in favour of this one. She faces
+  // back toward the hub (`atan2(-x, -z)`, the same outward-facing convention every earlier stop on
+  // this rollout uses). Ground there runs under a centimetre of slope across her own footprint, so no
+  // terrain work was needed. Wardrobe (shirts 0x4a7a9a/0x9a5a3a, pants 0x2a3a2a/0x3a2a3a) checked
+  // against every `shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no exact
+  // match on either pair.
+  { const kzSx = 0, kzSz = -31, kzSry = atan2(-kzSx, -kzSz);
+    const kzSWard = makeWardrobe(r, { shirts: [0x4a7a9a, 0x9a5a3a], pants: [0x2a3a2a, 0x3a2a3a] });
+    const kzSBusker = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: kzSWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(kzSBusker.group);
+    game.npcs.push(new Kazoo(game, kzSBusker, { x: kzSx, z: kzSz, ry: kzSry, t0: r() * 10 }));
+    const kzSLines = ['🎶 "Out here the gulls drown out half of it anyway — nobody\'s complained yet."', '🎶 "Three notes and a lot of nerve, same as every other street on this coast."', '🎶 "Six musicians working this stretch of sand now, and still nobody\'s thrown a coin."'];
+    let kzSCryT = r.range(4, 9);
+    U.push((dt) => { kzSCryT -= dt; if (kzSCryT <= 0) { kzSCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzSx, kzSz, c.x, c.z) < 400) { game.toast(r.pick(kzSLines), 2400); SFX.talk(); } } }); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

@@ -51047,3 +51047,49 @@ browser, no Playwright), so whether the kazoo or the head-wobble actually reads 
 land's own pink grass is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Two worlds still owe their own
 kazoo busker: Sunny Shore and Frosty Peak.
+
+## Round 1842 — Sunny Shore gets its own kazoo busker too
+
+Continuing the rollout of `Kazoo` (55-npcs.js, debuted Whisper Woods round 1806, rolled out to the
+Neighborhood round 1838, Victorian round 1839, Robot City round 1840 and Candy Land round 1841): Sunny
+Shore already has a ukulele player, a fiddler (with her own listener), a harmonica busker, an
+accordion player and a banjo picker, but never a kazoo. **A busker now stands alone on the dry dune
+sand well west of the water, humming into a small brass kazoo held up to the lips, head ticking with
+the same tiny fast wobble as the horn itself.** *"Out here the gulls drown out half of it anyway —
+nobody's complained yet."* *"Three notes and a lot of nerve, same as every other street on this
+coast."* *"Six musicians working this stretch of sand now, and still nobody's thrown a coin."* Saying
+hello to her is the usual kind of friend too, this shore's own count rising by one (222 to meet, up
+from 221).
+
+No new controller — the same `Kazoo` every earlier stop on this rollout uses, `t0` seeded from this
+shore's own `r()`. No `cries` were handed to the constructor, the same workaround every earlier stop
+found necessary: `Kazoo.update()` re-rolls its shout timer off the *shared* global `rnd()` on every
+expiry regardless of `cryT0`'s seed, which would shift every later world's own random draws downstream
+in the same test run. The toast runs off a local `U.push` timer keyed to this shore's own seeded `r()`
+instead, same trick every other musician on this coast already uses.
+
+This beach turned out to be the densest build so far to probe: 267 physics boxes, 205 circles and 201
+NPCs before this round, all packed inside the radius (58) where `beachRegion()`'s own procedural fill
+takes over, versus Candy Land and Robot City's own much roomier ~90-radius hand-built cores. A first
+headless pass (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a 1-2 m grid sweep of the
+dry sand, radius 15-56, against `game.zones.blocked()`, every physics box and circle, and every
+settled NPC) turned up a clearest spot just south of the dog walker's own patch — but excluding the
+dog walker (and the gulls, which fly and never touch the sand) from that first pass was a mistake:
+an independent 8000-frame tracked re-check caught her own dog wandering 0.16 m into the candidate
+spot over that window, something the settle-snapshot check alone had missed. The runner-up, (0, -31),
+held up clean under the same 8000-frame tracked check — 4.6 m from the nearest box, circle or
+wandering soul throughout (the tai chi practitioner's own circle, at its closest approach), at
+radius 31 from the origin. She faces back toward the hub (`atan2(-x, -z)`, the same outward-facing
+convention every earlier stop on this rollout uses). Ground there runs under a centimetre of slope
+across her own footprint, so no terrain work was needed. Wardrobe (shirts 0x4a7a9a/0x9a5a3a, pants
+0x2a3a2a/0x3a2a3a) checked against every `shirt:`/`shirts:`/`pants:` literal already in this shore's
+own build — no exact match on either pair.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the kazoo or the head-wobble actually reads clearly against this
+shore's own dry sand — or whether a sixth musician on one short stretch of coast reads as charming or
+just crowded — is unverified, the usual caveat every round like this carries plus a new one of its
+own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. One world still owes
+its own kazoo busker: Frosty Peak.
