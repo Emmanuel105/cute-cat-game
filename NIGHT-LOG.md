@@ -50862,3 +50862,30 @@ difference.
 anywhere, physics box count unchanged at 362 (renders: 49326). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `Scooterer` (`cryT0` only).
+
+## Round 1837 — Scooterer gets its missing cryT0 escape hatch, backlog closed out
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. `Scooterer` was the last name
+on the multi-round backlog, and the only thing missing from it: it already took `t0` for its pose
+clock (all seven `new Scooterer(...)` call sites pass `t0: r() * 10`), but its shout timer `cryT`
+(only used by a scooter kid with `cries` set) still drew unconditionally from `rnd.range(4, 9)` at
+construction time.
+
+**Scooterer** — added `cryT0 = null` to the destructured options object (already its fourth
+constructor argument) and changed `this.cryT = cries ? rnd.range(4, 9) : 0;` to
+`this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;`, the same recipe as every other entry on the
+backlog. None of the seven existing `new Scooterer(...)` call sites passes it, so every scooter kid
+still draws its shout timer off the shared `rnd()` sequence in the same order as before — only a
+caller that explicitly seeds it would see a difference.
+
+That closes out the t0/cryT0 escape-hatch backlog this log has been working through for many rounds
+running: every NPC controller in `55-npcs.js` that draws a pose clock or shout timer at construction
+time now has an optional seed for it, so a future caller can fix those draws instead of being at the
+mercy of the shared `rnd()` sequence's position. None of these rounds changed anything a player can
+see or any friend/content count — it was pure plumbing. A future round should go back to the kind of
+work the earlier log entries did: a new small character, vignette, prop or bug fix with real
+in-game effect, now that this particular chore is done.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49290). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -5443,11 +5443,11 @@ class RockingHorseKid {
 
 // ---------------------------------------------------------------- scooterer: a kid kick-scooting a short strip and back — one foot planted on the deck, the other kicking off the ground in a steady push-glide cycle — the scooter's own two wheels (`makeScooter()`'s `userData.wheels`) spinning with it. Same back-and-forth shape as `Unicyclist`, but a kick rather than a pedal: nothing here is cranked in a circle, the push leg just swings back and forward.
 class Scooterer {
-  constructor(game, rig, scoot, { a, b, speed = 2.4, pause = [1, 2.2], t0 = null, cries = null, cryIcon = '🛴' }) {
+  constructor(game, rig, scoot, { a, b, speed = 2.4, pause = [1, 2.2], t0 = null, cries = null, cryIcon = '🛴', cryT0 = null }) {
     this.game = game; this.rig = rig; this.scoot = scoot; this.a = a; this.b = b; this.speed = speed; this.pauseRange = pause;
     this.k = 0; this.dir = 1; this.wait = rnd.range(...pause); this.t = t0 ?? rnd() * 10;
     this.look = 0; this.lookW = 0;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? rnd.range(4, 9) : 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
     game.world.add(scoot);
     rig.group.position.set(0.015, 0.1 - 0.9 * rig.k, 0.02); scoot.add(rig.group);
     this.x = a[0]; this.z = a[1]; this.circle = game.physics.addCircle(this, this.x, this.z, 0.35);
