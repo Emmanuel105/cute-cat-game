@@ -50772,3 +50772,25 @@ before — only a caller that explicitly seeds it would see a difference.
 anywhere, physics box count unchanged at 362 (renders: 49310). No NPC, friend count or world content
 changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
 backlog: `RoboDog`, `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
+
+## Round 1833 — RoboDog gets its missing cryT0 escape hatch
+
+Baseline check: `node dimension-cat/test/run.mjs` was already green. Continued working the backlog —
+the worlds are already saturated with hand-placed detail, so the latent `rnd()`-at-construction gap
+remains the cleanest testable fix on offer.
+
+**RoboDog** — Robot City's patrolling guard dog, which barks and gives chase once the cat gets close,
+and settles into happy beeping once it's been won over with a toy mouse — drew its `cryT` (how long
+until the next happy beep, once friended) unconditionally from the shared `rnd()` sequence at
+construction time; its pose clock (`this.t`) was already a plain `0`, so it needed nothing there.
+Added `cryT0` as an optional constructor field, same recipe as the rest of the backlog: the
+constructor now takes an options object (`{ cryT0 = null } = {}`) as its third argument, and
+`cryT = cryT0 ?? rnd.range(9, 16)`. The one existing `new RoboDog(...)` call site (Robot City's
+guard dog, the only one in the game) doesn't pass it, so its beeping timer still draws off the
+shared `rnd()` sequence in the same order as before — only a caller that explicitly seeds it would
+see a difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49314). No NPC, friend count or world content
+changed tonight. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Remaining
+backlog: `Cyclist`, `Unicyclist`, `RockingHorseKid`, `Scooterer`.
