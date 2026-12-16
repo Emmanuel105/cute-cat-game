@@ -6555,6 +6555,55 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ["Spillikins — five worlds have it now. Even colder sticks out here, if that makes sense.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
 
+  // `Leapfrog` (55-npcs.js, debuted in the Neighborhood round 1866, rolled out to Victorian round
+  // 1867, Candy Land round 1868, Robot City round 1869 and Sunny Shore round 1870) makes its sixth
+  // stop here, leaving only Whisper Woods still without one. No new controller or mesh: the exact
+  // same class, the debut's own gold/indigo shirt pair (0xd4a017/0x3a4a9a, checked against every
+  // `shirt:`/`shirts:` literal already in this file above — no exact match on either) on a fresh pair
+  // of `makeHuman()`/`randomPerson()` rigs. Like Sunny Shore's own stop, this is a terrain world
+  // rather than a flat town floor, but `Leapfrog`'s own constructor and `update()` already call
+  // `game.physics.ground0()` for the frog's fixed spot and the jumper's moving arc every frame, so the
+  // vault follows the snow's own slope with no extra terrain work. `t0` comes from this mountain's own
+  // seeded `r()` rather than the shared global `rnd()`, and — the same workaround every earlier
+  // rollout stop needs, since `Leapfrog.update()` re-rolls its shout timer off the *shared* `rnd()` on
+  // every expiry regardless of what `cryT0` seeds it to — no `cries` are passed to the constructor;
+  // the toast runs off a local `U.push` timer keyed to this mountain's own `r()` instead.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` in place of `game.travel()` so the transition's own real-time
+  // `setTimeout` never has to be waited out, 3600 settling frames so the sledder, both swing/seesaw
+  // kids, the snowball fight, the tag pair, the hopscotch chalker, the marbles ring, the skateboard
+  // kid, the windup robot, the slinger, the kazoo busker, the tiddlywinks kid and the spillikins kid
+  // above had all settled, then a 2 m grid sweep of the open snowfield out to radius 55 — short of the
+  // 58 where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`, every
+  // physics box and circle, checking both ends of the jumper's 1.5 m vault line across eight headings,
+  // refined to a half-metre grid, then an independent 8000-frame tracked re-check against every
+  // settled NPC's own position) found (39.5, 12.5) clearest: 4.72 m from the nearest box or circle at
+  // the settle snapshot, never closer than 3.61 m to any wandering soul across the whole tracked
+  // window, at radius 41.43 from the mountain's own origin — clear of the windup robot kid at (29.25,
+  // 30.75) and every other hand-placed vignette this mountain builds. Ground there (`ground0` ~0.49 at
+  // the centre) rises and falls about 30 cm across the jumper's own 3 m vault line, more slope than
+  // any earlier rollout stop has crossed, but since `Leapfrog`'s own `update()` already asks
+  // `ground0()` for the jumper's height at its *current* x/z every frame rather than once at
+  // construction, the arc should still land on the snow at either end rather than sinking into or
+  // floating above it — unverified without a visual check, the usual caveat.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the vault reads as leapfrog rather than two kids bobbing near each other, and whether the
+  // slope under it reads naturally, are both unverified. One world still owes its own leapfrog pair:
+  // Whisper Woods.
+  { const lfFx = 39.5, lfFz = 12.5, lfFry = PI / 2;
+    const lfFWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x2a2a2a, 0x3a3a3a] });
+    const lfFWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const lfFFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfFWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfFJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfFWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfFFrog.group); W.add(lfFJumper.group);
+    game.npcs.push(new Leapfrog(game, lfFFrog, lfFJumper, { cx: lfFx, cz: lfFz, ry: lfFry, t0: r() * 10 }));
+    const lfFLines = ['Three hops to get up the nerve, then over — every single time.', "Mind your tail, puss — land on him and we start again from nought.", "Cold knees, but he never once complained about it."];
+    let lfFCryT = r.range(4, 9);
+    U.push((dt) => { lfFCryT -= dt; if (lfFCryT <= 0) { lfFCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfFx, lfFz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfFLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -52153,3 +52153,48 @@ environment (no browser, no Playwright), so whether the vault reads as leapfrog 
 bobbing near each other, and whether 4.3 m of sand feels cramped next to the huts, are both
 unverified. Two worlds still owe their own leapfrog pair: Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1871 — leapfrog comes to Frosty Peak
+
+Sixth rollout stop for the Neighborhood's leapfrog pair (Victorian, Candy Land, Robot City and
+Sunny Shore already done), leaving only Whisper Woods still without one.
+
+**Out on the open snowfield east of the village, a boy stands bent double with his hands braced on
+his own knees while a girl arcs clean over his back and down the other side, turns, and goes
+again.** *"Three hops to get up the nerve, then over — every single time."* *"Mind your tail, puss —
+land on him and we start again from nought."* *"Cold knees, but he never once complained about it."*
+Saying hello to either is the usual kind of friend too, Frosty Peak's own count rising from 220 to
+222.
+
+No new controller or mesh: the same `Leapfrog` (55-npcs.js) class, the debut's own gold/indigo shirt
+pair on a fresh pair of `makeHuman()`/`randomPerson()` rigs — checked against every `shirt:`/
+`shirts:` literal already in this mountain's own build, no exact match on either. Like Sunny Shore's
+own stop, this is a terrain world: `Leapfrog`'s constructor and `update()` already call
+`game.physics.ground0()` for the frog's fixed spot and the jumper's moving arc every frame, so no
+extra terrain work was needed even though the ground here rises and falls about 30 cm across the
+jumper's 3 m vault line — more slope than any earlier stop crossed. `t0` comes from this mountain's
+own seeded `r()`, and — the same workaround every earlier stop needs, since `Leapfrog.update()`
+re-rolls its shout timer off the *shared* `rnd()` regardless of what `cryT0` seeds it to — no `cries`
+are passed to the constructor; the toast runs off a local `U.push` timer keyed to this mountain's own
+`r()` instead.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` in place of `game.travel()` so the transition's own real-time `setTimeout`
+never had to be waited out, 3600 settling frames so the sledder, both playground kids, the snowball
+fight, the tag pair, the hopscotch chalker, the marbles ring, the skateboard kid, the windup robot,
+the slinger, the kazoo busker, the tiddlywinks kid and the spillikins kid had all settled, then a 2 m
+grid sweep of the open snowfield out to radius 55 — short of the 58 where `snowRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()` and every physics box and circle,
+checking both ends of the jumper's 1.5 m vault line across eight headings, refined to a half-metre
+grid, then an independent 8000-frame tracked re-check) found (39.5, 12.5) clearest: 4.72 m from the
+nearest box or circle at the settle snapshot, never closer than 3.61 m to any wandering soul across
+the whole tracked window, at radius 41.4 from the mountain's own origin — clear of the windup robot
+kid at (29.25, 30.75) and every other hand-placed vignette this mountain builds.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok` (Frosty Peak's own "to meet"
+count confirmed at 222), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the vault reads as leapfrog rather than two kids
+bobbing near each other, and whether the 30 cm of slope under it reads naturally rather than looking
+like the jumper sinks or floats at either end, are both unverified — the usual caveat every round
+like this carries. One world still owes its own leapfrog pair: Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
