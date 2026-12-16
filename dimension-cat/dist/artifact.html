@@ -35722,6 +35722,46 @@ function buildVictorian(game, entry) {
     W.add(marbleKid.group);
     game.npcs.push(new Kneeler(game, marbleKid, { x: mkx, z: mkz, ry: mry,
       cries: ["Fair go, guv'nor — mind my aim!", "Careful, puss — don't swallow one of these.", "Grandad gave me the bag. Won them all himself, he says."] })); }
+  // the Neighborhood got tiddlywinks two rounds back — the fourth of `Kneeler`'s own kneeling games
+  // alongside hopscotch, marbles and jacks, and the one classic of that set Victorian, for all three
+  // of the others already on its own streets, had never picked up. A girl now kneels on the grass
+  // north-east of the marble ring, same squidge-and-flick `Kneeler` stance the marble boy and the
+  // hopscotch chalker both already use, a little pot sunk in the lawn in front of her.
+  //
+  // No new controller and no new mesh class, same as the Neighborhood's own debut: the pot is the same
+  // plain squat cylinder, the winks the same tiny flattened cylinders scattered round it with a sixth
+  // tipped up mid-flick, all built inline onto `W` with no physics box of their own. `Kneeler`'s own
+  // constructor adds the one circle (r=0.35) and calls `greetable()` itself, so saying hello to her is
+  // the usual kind of friend too, same as every other kneeling game on this rollout.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real 520ms portal-fade
+  // timer rather than skipped, 1800 settling frames, then a 2 m grid sweep of the open grass north-east
+  // of the marble ring against every physics box and circle built into the town by then — marble ring,
+  // catch pair, scooter kid, conkers duel included — and every sampled wandering NPC position,
+  // refined to a half-metre grid, then an independent 8000-frame tracked re-check) found (-28, 62)
+  // clearest: 7.2 m from the nearest box or circle at the settle snapshot and never closer than 8.0 m
+  // to any wandering soul across the whole tracked window, at radius 68.0 from the town's own origin —
+  // comfortably short of the radius (88) where `victorianRegion()`'s own procedural fill takes over.
+  // Ground there (`ground0`) is a plain 0, so no terrain work was needed. Shirt colour 0xc2703a checked
+  // against every `shirts:`/`shirts:` literal already in this town's own build first — no exact match.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the pot
+  // and scattered winks read clearly rather than an odd little scatter of coins is unverified, the
+  // usual caveat every round like this carries. Five worlds still owe their own tiddlywinks kid: Candy
+  // Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const twVx = -28, twVz = 62, twVpx = twVx, twVpz = twVz + 0.4, twVry = atan2(twVpx - twVx, twVpz - twVz);
+    const potVM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potVM, { x: twVpx, y: 0.05, z: twVpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twVpx, y: 0.1, z: twVpz, shadow: 'none', parent: W });
+    const winkVColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkVPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkVPos.length; i++) { const [dx, dz] = winkVPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkVColors[i], { roughness: 0.4 }), { x: twVx + dx, y: 0.012, z: twVz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twVpx, y: 0.22, z: twVpz - 0.08, rx: 0.4, shadow: 'none', parent: W });
+    const twVWard = makeWardrobe(r, { shirts: [0xc2703a], pants: [0x2a2a24, 0x3a3327] });
+    const twVKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twVWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twVKid.group);
+    game.npcs.push(new Kneeler(game, twVKid, { x: twVx, z: twVz, ry: twVry,
+      cries: ["Squidger's just my old shilling, filed smooth. Works a treat.", "Mind your paws, puss — knock the pot and I'm down on my knees in the gutter after it.", "Tuppence a game, penny for the loser's round. I've not lost a penny yet."] })); }
   // every world's open spaces have filled in fast, but Victorian's own night watchman — the "Charley"
   // who should have been patrolling these streets after dark — was never actually there: only the bobby
   // on the beat (a daytime constable by uniform) stood in for him. One now naps on a bench in the quiet

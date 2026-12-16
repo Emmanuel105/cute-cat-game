@@ -51474,3 +51474,38 @@ was 30 commits behind `origin/main` while `HEAD` sat detached at `origin/main`'s
 checking out `main` and fast-forwarding onto that tip before building on it, same fix round 1842 and
 others before it already needed. Six worlds still owe their own tiddlywinks kid: Candy Land, Robot
 City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 1853 — tiddlywinks comes to Victorian
+
+**Victorian picks up the Neighborhood's own tiddlywinks game from round 1852: a girl now kneels on the
+grass north-east of the marble ring, a little pot sunk in the lawn, a scatter of coloured winks around
+it and one tipped up mid-flick just above the rim.** *"Squidger's just my old shilling, filed smooth.
+Works a treat."* *"Mind your paws, puss — knock the pot and I'm down on my knees in the gutter after
+it."* *"Tuppence a game, penny for the loser's round. I've not lost a penny yet."* Saying hello to her
+is the usual kind of friend too, Victorian's own count rising from 259 to 260.
+
+No new controller or mesh class: same `Kneeler` patting motion the marble boy and the hopscotch chalker
+already use on this street, and the same plain-cylinder pot and winks the Neighborhood's own debut
+built, just re-used at a new spot. `Kneeler`'s own constructor adds its one physics circle and calls
+`greetable()` itself, so nothing extra was needed to make her a friend.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` uses: `game.start
+('new')`, `game.travel(3, 'from-prev')` — waited out through its real 520ms portal-fade `setTimeout`
+rather than skipped, which the first draft of this probe got wrong and silently sampled the still-built
+Neighborhood instead of Victorian — then 1800 settling frames, a 2 m grid sweep of the open grass
+north-east of the marble ring against every physics box and circle built into the town by then (marble
+ring, catch pair, scooter kid, the conkers duel) and every sampled wandering NPC position, refined to a
+half-metre grid, then an independent 8000-frame tracked re-check) found (-28, 62) clearest: 7.2 m from
+the nearest box or circle and never closer than 8.0 m to any wandering soul across the whole tracked
+window, at radius 68.0 from the town's own origin — comfortably inside the radius (88) where
+`victorianRegion()`'s own procedural fill takes over. Ground there is a plain 0, so no terrain work was
+needed. Shirt colour 0xc2703a checked against every `shirts:` literal already in this town's build
+first — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. A `git stash` diff confirmed Victorian alone changed — "259 to meet" to "260 to meet" — every
+other world's own numbers held steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the pot and scattered winks read clearly as tiddlywinks rather than an odd
+little scatter of coins is unverified, same caveat as the Neighborhood's own debut round. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five worlds still owe their own
+tiddlywinks kid: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
