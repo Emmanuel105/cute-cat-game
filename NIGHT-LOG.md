@@ -51786,3 +51786,35 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 pile reads clearly in this corner of town is unverified. Five worlds still owe their own spillikins kid:
 Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 1861 — pick-up sticks comes to Candy Land
+
+**Second rollout stop for the Neighborhood's spillikins vignette: a boy now kneels on the open
+sweet-lands out near Candy Land's own western edge, over the usual jumbled pile of thin coloured
+sticks.** *"Spillikins — same game the Neighborhood and the old town play, just out past the candy
+canes."* *"Mind your paws, puss — breathe on that pile and I'm starting the count from zero."* *"Don't
+even touch the black one. That's worth the whole lot."* Saying hello to him is the usual kind of
+friend too, Candy Land's own count rising from 209 to 210.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from the
+Neighborhood's and Victorian's own rollouts, same shirt colour (0x3a8a7a, checked against every
+`shirts:` literal already in this land's build — no clash). A headless probe (`game.travel(1,
+'from-prev')`, 3600 settling frames so the march of guards, the ring dance, both conkers duels and
+every other wandering soul had settled, then a 2 m grid sweep of the open sweet-lands — radius 15-86
+to stay short of the 92 where `candyRegion()`'s own procedural fill takes over, skipping the chocolate
+river band z -26..-6 and the hand-placed candy-cane-forest ring at radius 56-76 — against
+`game.zones.blocked()` and every physics box and circle, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check against every settled NPC's own position) found (-84, 17)
+clearest: 9.69 m from the nearest box or circle at the settle snapshot, never closer than 12.04 m to
+any wandering or standing soul across the whole tracked window (the hopscotch grid at (-85.2, 29)
+accounts for that nearest one), at radius 85.7. Ground there (`ground0`) is a plain 0, so no terrain
+work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+pile reads clearly out past the candy-cane forest is unverified. On arrival the local `main` branch was
+sitting detached at an older commit with `origin/main` 39 commits ahead; checked it out properly and
+fast-forwarded before committing, same as recent earlier rounds found necessary. Four worlds still owe
+their own spillikins kid: Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
