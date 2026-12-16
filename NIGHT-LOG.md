@@ -51993,3 +51993,38 @@ own height genuinely arcs between 0 and 0.95 m rather than sitting flat. No visu
 this environment (no browser, no Playwright), so whether the vault actually reads as leapfrog rather
 than two kids bobbing near each other is unverified — the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1867 — leapfrog comes to Victorian
+
+The Neighborhood's brand-new leapfrog pair (last round) starts its own seven-world rollout here, the
+same path conkers, tiddlywinks and spillikins all took before it.
+
+**A boy now stands bent double on the open green past the south-west terrace, hands braced on his own
+knees, while a girl arcs clean over his back and down the other side, turns, and goes again.** *"Three
+hops to get up the nerve, then over — every single time."* *"Mind your tail, puss — land on him and we
+start again from nought."* *"He hasn't flinched in ages. Used to yelp every go."* Saying hello to
+either is the usual kind of friend too, Victorian's own count rising from 261 to 263.
+
+No new controller or mesh: the same `Leapfrog` (55-npcs.js) the Neighborhood's debut built, just a
+fresh wardrobe on it (the debut's own gold/indigo shirt pair, checked against this town's shirt
+literals — no clash). `Leapfrog` already shipped with a `t0`/`cryT0` escape hatch, so `t0` is seeded
+from this town's own `r()` — but `cryT` still re-rolls off the *shared* global `rnd()` on every expiry
+regardless of what `cryT0` seeds it to, the same gap `Conkers` and `Kazoo` hit earlier in this town's
+own build. Same fix again: no `cries` passed to the constructor, a local `U.push` timer keyed to this
+town's own `r()` instead.
+
+A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames, a 2 m grid
+sweep from radius 20 to 84 — short of the 88 where `victorianRegion()`'s own procedural fill takes
+over — against `game.zones.blocked()`, every physics box, circle and settled NPC, checking both ends
+of the jumper's 1.5 m vault line across eight headings, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check) found (-47, -67) clearest: 8.51 m clear at the settle
+snapshot and never closer than 8.51 m across the whole tracked window, at radius 81.8 — clear of the
+conkers pair at (-56, 54.5) and everything else this town places. Ground there is a plain 0, so no
+terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+whether the vault reads clearly against this corner of town is unverified — the usual caveat every
+round like this carries. Five worlds still owe their own leapfrog pair: Candy Land, Robot City, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
