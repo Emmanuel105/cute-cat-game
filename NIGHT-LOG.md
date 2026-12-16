@@ -51318,3 +51318,39 @@ anywhere, physics box count unchanged at 362. No visual check was possible in th
 browser, no Playwright), so whether the swing reads clearly against this far dune sand is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. Two worlds still owe their own conkers duel: Frosty Peak and Whisper Woods.
+
+## Round 1849 — conkers comes to Frosty Peak, the sixth stop on its own rollout
+
+Carrying the conkers rollout (Neighborhood round 1844, Victorian round 1845, Candy Land round 1846,
+Robot City round 1847, Sunny Shore round 1848) on to Frosty Peak, the sixth of seven worlds to get
+its own duel. **Two kids now face off on the open snowfield south-west of the square, each with a
+horse chestnut on a string, trading swings in turn.** *"Hauled it up from the tree line myself — paid
+for every step."* *"Mind your whiskers, puss — it's frozen solid, hits like a rock out here."* *"The
+yeti wanted a go. We said no — he'd take the string and the tree with it."* Saying hello to either is
+the usual kind of friend too, this mountain's own count rising by two (216 to 218).
+
+No new controller or rig: the exact same `Conkers` (55-npcs.js) the first five stops already use, fed
+from this mountain's own seeded `r()` for wardrobe and `t0`, and — same workaround every other stop
+on this rollout needs — no `cries` handed to the constructor, since `Conkers.update()` re-rolls its own
+shout timer off the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local
+`U.push` timer instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+courier, knitter, the cocoa vendor, the toddler on the rocking horse and the Ferris wheel had all
+settled, then a 1 m grid sweep of the band clear of `game.zones.blocked()` — radius 10 to 50, flat
+ground only, short of the radius (58) where `snowRegion()`'s own procedural fill takes over — against
+every physics box, circle and settled NPC's own position, the top 15 candidates refined to a
+half-metre grid and each tracked across an independent 8000-frame window, since a single settle
+snapshot missed several wanderers passing through the strongest coarse candidates on the first pass)
+found (-39.5, -29.0) clearest: 7.89 m from the nearest box, circle or wandering soul at settle and
+never closer across the whole tracked window, radius 49.0 from the square. Ground there is flat
+(`ground0` returns 0 for a 2 m square centred on it), so no terrain work was needed. Wardrobe (shirts
+0xd04a2a/0x2ab0a0, shared pants 0x24242a/0x2a2a34) checked against every `shirts:`/`pants:` literal
+already in this mountain's own build — no exact match on either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this far snowfield is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. One world still owes its own conkers duel: Whisper Woods.
