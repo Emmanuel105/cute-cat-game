@@ -22128,6 +22128,48 @@ function buildRobotCity(game, entry) {
     let ckRCryT = r.range(4, 9);
     U.push((dt) => { ckRCryT -= dt; if (ckRCryT <= 0) { ckRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckRX, ckRZ, c.x, c.z) < 400) { game.toast(r.pick(ckRLines), 2400); SFX.talk(); } } }); }
 
+  // `Kneeler`'s own tiddlywinks (55-npcs.js, debuted in the Neighborhood round 1852, rolled out to
+  // Victorian round 1853 and Candy Land round 1854) makes its fourth stop here. No new controller and
+  // no new mesh class: the same plain-cylinder pot and scattered winks the Neighborhood's own debut
+  // built, and the same patting motion marbles, jacks, the hopscotch chalker and every earlier stop on
+  // this rollout already lean on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both
+  // scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker and the conkers pair above
+  // had all settled, then a 2 m grid sweep from radius 10 to 94 — the same margin every earlier stop on
+  // this rollout keeps short of the 98 where `robotRegion()`'s own procedural fill takes over — against
+  // every physics box and circle and every settled NPC's own position, refined to a half-metre grid,
+  // then an independent 8000-frame tracked re-check) found (-33, 88) clearest: 15.49 m from the nearest
+  // box, circle or wandering soul throughout the whole tracked window, at radius 93.98 from downtown —
+  // never once closer across the whole tracked window, which just means no wandering soul patrols out
+  // that far. Facing back toward downtown (`atan2(-x, -z)`, the same outward-facing convention the
+  // kazoo busker and the conkers pair above both already use) turns her away from the empty floor and
+  // back toward the skyline, with the pot set down half a metre in front of her on that same line.
+  // Robot City's factory floor is a flat `flatPlane` everywhere short of the hand-placed towers, so no
+  // terrain work was needed. Shirt colour 0xd65a3a checked against every `shirt:`/`shirts:` literal
+  // already in this city's own build first — no exact match.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the pot and scattered winks read clearly against this city's far metal floor is unverified
+  // — the usual caveat every round like this carries. Three worlds still owe their own tiddlywinks kid:
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const twRX = -33, twRZ = 88, twRry = atan2(-twRX, -twRZ);
+    const twRpx = twRX + 0.4 * sin(twRry), twRpz = twRZ + 0.4 * cos(twRry);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twRpx, y: 0.05, z: twRpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twRpx, y: 0.1, z: twRpz, shadow: 'none', parent: W });   // the dark well inside the rim
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twRX + dx, y: 0.012, z: twRZ + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twRpx, y: 0.22, z: twRpz - 0.08, rx: 0.4, shadow: 'none', parent: W });   // the sixth wink, tipped up mid-flick just above the rim
+    const twRWard = makeWardrobe(r, { shirts: [0xd65a3a], pants: [0x2a2a2e, 0x38342e] });
+    const twRKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twRWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twRKid.group);
+    game.npcs.push(new Kneeler(game, twRKid, { x: twRX, z: twRZ, ry: twRry,
+      cries: ['Squidger, shooter, pot — same rules out here as anywhere, the floor\'s just colder on the knees.', 'Mind your paws, puss — knock the pot and I\'m chasing winks across bare metal, not grass.', 'Blue\'s winning. A robot kept score once and got the count wrong twice — I don\'t trust it any more.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

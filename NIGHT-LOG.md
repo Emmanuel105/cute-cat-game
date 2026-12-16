@@ -51546,3 +51546,41 @@ whether the pot and scattered winks read clearly as tiddlywinks out on the open 
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. Four worlds still owe their own tiddlywinks kid: Robot City,
 Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 1855 — tiddlywinks comes to Robot City
+
+**Robot City picks up its own game of tiddlywinks: a girl kneels on the bare metal floor out past the
+hand-built downtown, a little pot sunk in the ground in front of her, a scatter of coloured winks round
+it and one tipped up mid-flick just above the rim.** *"Squidger, shooter, pot — same rules out here as
+anywhere, the floor's just colder on the knees."* *"Mind your paws, puss — knock the pot and I'm
+chasing winks across bare metal, not grass."* *"Blue's winning. A robot kept score once and got the
+count wrong twice — I don't trust it any more."* Saying hello to her is the usual kind of friend too,
+Robot City's own count rising from 217 to 218.
+
+Same `Kneeler` patting motion every earlier stop on this rollout already leans on, and the same
+plain-cylinder pot and scattered winks the Neighborhood's own debut built — no new controller, no new
+mesh class. `Kneeler`'s own constructor adds its one physics circle and calls `greetable()` itself, so
+nothing extra was needed to make her a friend. Faced back toward downtown (`atan2(-x, -z)`, the same
+outward-facing convention this city's own kazoo busker and conkers pair already use), the same reasoning
+as those two: it turns her away from the empty floor and back toward the skyline.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both
+scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker and the conkers pair had all
+settled, then a 2 m grid sweep from radius 10 to 94 — short of the radius (98) where `robotRegion()`'s
+own procedural fill takes over — against every physics box, circle and settled NPC's own position,
+refined to a half-metre grid, then an independent 8000-frame tracked re-check) found (-33, 88) clearest:
+15.49 m from the nearest box, circle or wandering soul throughout the whole tracked window, at radius
+93.98 from downtown. Robot City's factory floor is a flat `flatPlane` everywhere short of the hand-built
+towers, so no terrain work was needed. Shirt colour 0xd65a3a checked against every `shirt:`/`shirts:`
+literal already in this city's own build first — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. A `git stash` diff confirmed Robot City alone changed — "217 to meet" to "218 to meet" — every
+other world's own numbers held steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the pot and scattered winks read clearly against this city's far metal floor is
+unverified — the usual caveat every round like this carries. On arrival, the local `main` branch's cached
+`origin/main` ref was stale (showing 33 commits behind) while `HEAD` sat detached right at the real tip —
+a fresh `git fetch` showed they matched after all; checked out `main` and fast-forwarded onto it before
+building, belt and braces. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+Three worlds still owe their own tiddlywinks kid: Sunny Shore, Frosty Peak and Whisper Woods.
