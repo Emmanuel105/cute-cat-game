@@ -47935,6 +47935,39 @@ function buildBeach(game, entry) {
     game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
       cries: ['Found the tin in a rockpool — tide took the lid years back, by the rust on it.', "Mind your paws, puss — knock the pot and I'm chasing winks across hot sand.", "Tuppence a round back home. Out here it's just bragging rights."] })); }
 
+  // Pick-up sticks (spillikins) comes to Sunny Shore — the fourth rollout stop for the Neighborhood's
+  // own vignette, same `Kneeler` stance and plain-cylinder sticks as the Neighborhood, Victorian,
+  // Candy Land and Robot City, same shirt colour (0x3a8a7a, checked against every `shirts:` literal
+  // already in this file — no clash). Unlike those four flat worlds, this is a terrain world, so the
+  // sticks and the lifted stick take their height from `P.ground0()` explicitly, the same adjustment
+  // this beach's own chalker, marble-ring and tiddlywinks kids just above already needed.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(4, 'from-hub')`, 3600 settling frames so every crab, turtle, sunbather, kite flyer,
+  // dolphin-watcher and the whole conkers/tiddlywinks/marbles/jacks cast had settled, then a 2 m grid
+  // sweep of the open dry sand (radius 8-54, short of the 58 where `beachRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()` and every one of this coast's physics boxes and
+  // circles, refined to a half-metre grid, then an independent 8000-frame tracked re-check against
+  // every settled NPC's own position) found (-38.5, 35.5) clearest: 4.43 m from the nearest box or
+  // circle at the settle snapshot, never closer than 5.00 m to any wandering soul across the whole
+  // tracked window, at radius 52.4. Ground there (`ground0` = 0.601) rises and falls under 6 cm across
+  // the pile's own small footprint, so no terrain work beyond the per-point `ground0()` calls was
+  // needed.
+  { const skx = -38.5, skz = 35.5, skry = atan2(-skx, -skz);
+    const skpx = skx + 0.4 * sin(skry), skpz = skz + 0.4 * cos(skry);
+    const stickColors = [0xd62839, 0xffd54a, 0x2e9e6e, 0x2f6fd6, 0xe8803a, 0x1a1a1a];
+    const stickOff = [[-0.05, 0.10, 0.3, 0.010], [0.08, -0.05, 1.1, 0.0096], [-0.12, -0.08, 2.0, 0.0092], [0.10, 0.12, 2.6, 0.0098], [-0.02, 0.02, 0.9, 0.0094], [0, 0, 1.6, 0.007]];
+    const skG = P.ground0(skpx, skpz);
+    for (let i = 0; i < stickOff.length; i++) { const [dx, dz, yaw, dy] = stickOff[i];
+      const st = mesh(G.cyl(0.008, 0.008, 0.42, 8), mat(stickColors[i], { roughness: 0.55 }), { x: skpx + dx, y: P.ground0(skpx + dx, skpz + dz) + dy, z: skpz + dz, shadow: 'none', parent: W });
+      st.rotation.order = 'YXZ'; st.rotation.set(0, yaw, PI / 2); }
+    mesh(G.cyl(0.008, 0.008, 0.3, 8), mat(0xffd54a, { roughness: 0.55 }), { x: skpx + 0.12, y: skG + 0.22, z: skpz - 0.08, rx: 0.9, rz: 0.35, shadow: 'none', parent: W });   // the lifted stick, tilted up and out of the pile mid-pick
+    const skWard = makeWardrobe(r, { shirts: [0x3a8a7a], pants: [0x242428, 0x28242a] });
+    const skKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: skWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(skKid.group);
+    game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
+      cries: ["Spillikins — four worlds have it now, and this one's got the best sand for dropping a stray stick in.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

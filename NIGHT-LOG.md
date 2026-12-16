@@ -51848,3 +51848,34 @@ Playwright), so whether the pile reads clearly against this city's bare metal fl
 the usual caveat every round like this carries. Three worlds still owe their own spillikins kid: Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1863 — pick-up sticks comes to Sunny Shore
+
+**Fourth rollout stop for the Neighborhood's own spillikins vignette: a kid now kneels in the dry dune
+sand north of the beach, over the usual jumbled pile of thin coloured sticks.** *"Spillikins — four
+worlds have it now, and this one's got the best sand for dropping a stray stick in."* *"Mind your
+paws, puss — breathe on that pile and I'm starting the count from zero."* *"Don't even touch the black
+one. That's worth the whole lot."* Saying hello is the usual kind of friend too, Sunny Shore's own
+count rising from 225 to 226.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from the
+Neighborhood's, Victorian's, Candy Land's and Robot City's own rollouts, same shirt colour (0x3a8a7a,
+checked against every `shirts:` literal already in this file — no clash). Unlike those four flat
+worlds, Sunny Shore is a terrain world, so the sticks and the lifted stick take their height from
+`P.ground0()` explicitly rather than a single flat `y`, the same adjustment this beach's own chalker,
+marble-ring and tiddlywinks kids already needed. A headless probe (`game.travel(4, 'from-hub')`, 3600
+settling frames so every crab, turtle, sunbather, kite flyer, dolphin-watcher and the whole
+conkers/tiddlywinks/marbles/jacks cast had settled, then a 2 m grid sweep of the open dry sand — radius
+8-54, short of the 58 where `beachRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every physics box and circle, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check against every settled NPC's own position) found (-38.5, 35.5)
+clearest: 4.43 m from the nearest box or circle at the settle snapshot, never closer than 5.00 m to any
+wandering soul across the whole tracked window, at radius 52.4. Ground there (`ground0` = 0.601) rises
+and falls under 6 cm across the pile's own small footprint, so no terrain work beyond the per-point
+`ground0()` calls was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+pile reads clearly against the dune sand is unverified — the usual caveat every round like this
+carries. Two worlds still owe their own spillikins kid: Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
