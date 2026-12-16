@@ -61619,6 +61619,69 @@ function buildForest(game, entry) {
     const kzLines = ["Everyone always laughs at the kazoo. That's rather the point.", "It's just humming, really — the horn only makes it louder.", "Three notes and a lot of nerve. That's the whole trick."];
     game.npcs.push(new Kazoo(game, kzBusker, { x: kzx, z: kzz, ry: kzry, cries: kzLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // `Kneeler`'s own tiddlywinks (55-npcs.js, debuted in the Neighborhood round 1852) has by now gone
+  // round the Neighborhood, Victorian, Candy Land, Robot City, Sunny Shore and Frosty Peak — Whisper
+  // Woods is the seventh and last stop. **A child now kneels on the open forest floor well west of the
+  // fairy ring, a little pot sunk into the leaf litter in front of them, a scatter of coloured winks
+  // round it and one tipped up mid-flick just above the rim.** *"Tin's older than the treehouse — found
+  // it under a root, lid and all."* *"Mind your paws, puss — knock the pot and I'm hunting winks
+  // through the leaf litter till dusk."* *"Every world's got this game by now. We just had it longest."*
+  // Saying hello to them is the usual kind of friend too. Every world now has its own game of
+  // tiddlywinks.
+  //
+  // No new controller or mesh class: the same plain-cylinder pot and tiny flattened-cylinder winks
+  // every earlier stop on this rollout already uses, and — like the terrain-world versions on Sunny
+  // Shore and Frosty Peak — each one takes its height from `P.ground0()` rather than a flat `y`, since
+  // the forest floor isn't flat here either. `Kneeler`'s own constructor already asks
+  // `game.physics.ground0()` for the rig's own height regardless of world, adds its own physics circle
+  // (r=0.35) and calls `greetable()` itself, so nothing extra was needed to make them a friend. The kid
+  // reuses the plain `randomPerson(r, { female, child: true })` call with hat/scarf/jacket/bag/backpack/
+  // glasses stripped, the same bare-headed build every other kneeling-game kid in this wood (the
+  // scooter kid, the marble-ring kid, the jacks kid, the hopscotch chalker) already uses — no dedicated
+  // wardrobe override, matching this wood's own convention rather than the explicit shirt colour the
+  // beach and mountain versions picked.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so the whole cast — deer,
+  // foxes, hares, fairies, butterflies, frogs, the woodcutter, the forager, the painter, the whittler,
+  // the knitter, the whole Kneeler-game lineup above and every other wanderer — had all settled, then a
+  // 2 m grid sweep of the open forest floor (radius 10-54, short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over) against the knee-to-head band of every physics
+  // box and every circle, refined to a half-metre grid, then an independent 8000-frame tracked re-check
+  // against every wandering soul's own position) found (-37, 32.5) clearest among the spots that stayed
+  // safe throughout: 5.59 m from the nearest box or circle at the settle snapshot, never closer than
+  // 6.02 m to any wandering soul across the whole tracked window, at radius 49.25 from the origin — well
+  // short of the 58 where the procedural fill starts. Ground there (`ground0` ~1.03) rises and falls
+  // under 0.12 m across the pot's own small footprint on a 16-heading sweep, so no terrain work beyond
+  // the per-point `ground0()` calls was needed. Facing back toward the hollow oak at the origin
+  // (`atan2(-x, -z)`, the same convention this wood's own kazoo busker above already uses), with the pot
+  // set down 0.4 m in front of her on that same line; the scattered winks themselves stay in plain
+  // world-space offsets around the kid's own position, unrotated, the same convention every earlier
+  // stop on this rollout uses regardless of facing (Robot City's own version already does this despite
+  // facing a non-zero angle too).
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the pot and scattered winks read clearly against this forest floor's leaf litter is
+  // unverified — the usual caveat every round like this carries. Built dead last of everything this
+  // wood adds, right after the kazoo busker above and right before `spawnBySquirrel()`'s own call, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  { const twx = -37, twz = 32.5, twry = atan2(-twx, -twz), twpx = twx + 0.4 * sin(twry), twpz = twz + 0.4 * cos(twry);
+    const twG = P.ground0(twpx, twpz);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twpx, y: twG + 0.05, z: twpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twpx, y: twG + 0.1, z: twpz, shadow: 'none', parent: W });   // the dark well inside the rim
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twx + dx, y: P.ground0(twx + dx, twz + dz) + 0.012, z: twz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twpx, y: twG + 0.22, z: twpz - 0.08, rx: 0.4, shadow: 'none', parent: W });   // the sixth wink, tipped up mid-flick just above the rim
+    const twKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twKid.group);
+    game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
+      cries: ["Tin's older than the treehouse — found it under a root, lid and all.", "Mind your paws, puss — knock the pot and I'm hunting winks through the leaf litter till dusk.", "Every world's got this game by now. We just had it longest."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

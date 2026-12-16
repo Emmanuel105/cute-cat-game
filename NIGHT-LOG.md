@@ -51665,3 +51665,50 @@ no Playwright), so whether the pot and scattered winks read clearly against this
 detached right at `origin/main`'s own tip; checked it out properly and fast-forwarded before building,
 belt and braces, same as a recent earlier round found necessary. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. One world still owes its own tiddlywinks kid: Whisper Woods.
+
+## Round 1858 — tiddlywinks comes to Whisper Woods, the rollout's seventh and last stop
+
+**Whisper Woods picks up its own game of tiddlywinks: a child kneels on the open forest floor well west
+of the fairy ring, a little pot sunk into the leaf litter in front of them, a scatter of coloured winks
+round it and one tipped up mid-flick just above the rim.** *"Tin's older than the treehouse — found it
+under a root, lid and all."* *"Mind your paws, puss — knock the pot and I'm hunting winks through the
+leaf litter till dusk."* *"Every world's got this game by now. We just had it longest."* Saying hello to
+them is the usual kind of friend too, this wood's own count rising from 243 to 244. Every world now has
+its own game of tiddlywinks — the Neighborhood, Victorian, Candy Land, Robot City, Sunny Shore and Frosty
+Peak all picked it up over the last several rounds, and this wood was the one holdout.
+
+Same `Kneeler` patting motion and the same plain-cylinder pot and scattered winks every earlier stop on
+this rollout already uses — no new controller, no new mesh class. Like the beach's and the mountain's
+own terrain-world versions, the pot and every wink take their height from `P.ground0()` rather than a
+flat `y`, since the forest floor isn't flat here either; `Kneeler`'s own constructor already asks
+`game.physics.ground0()` for the rig's height regardless of world, so nothing extra was needed there.
+The kid reuses the plain `randomPerson(r, { female, child: true })` call with hat/scarf/jacket/bag/
+backpack/glasses stripped — the same bare-headed build every other kneeling-game kid in this wood (the
+scooter kid, the marble-ring kid, the jacks kid, the hopscotch chalker) already uses, rather than the
+explicit shirt colour the beach's and the mountain's own versions picked.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so the whole cast — deer, foxes,
+hares, fairies, butterflies, frogs, the woodcutter, the forager, the painter, the whittler, the knitter,
+the whole Kneeler-game lineup and every other wanderer — had all settled, then a 2 m grid sweep of the
+open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own procedural fill
+takes over) against the knee-to-head band of every physics box and every circle, refined to a half-metre
+grid, then an independent 8000-frame tracked re-check against every wandering soul's own position) found
+(-37, 32.5) clearest among the spots that stayed safe throughout: 5.59 m from the nearest box or circle
+at the settle snapshot, never closer than 6.02 m to any wandering soul across the whole tracked window,
+at radius 49.25 from the origin. Ground there (`ground0` ≈ 1.03) rises and falls under 0.12 m across the
+pot's own small footprint on a 16-heading sweep, so no terrain work beyond the per-point `ground0()`
+calls was needed. Facing back toward the hollow oak at the origin (`atan2(-x, -z)`, the same convention
+this wood's own kazoo busker already uses), with the pot set 0.4 m in front of her on that line; the
+scattered winks stay in plain world-space offsets around the kid, unrotated, the same convention every
+earlier stop on this rollout uses regardless of facing (Robot City's own version already does this too).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — a `git stash` diff confirmed Whisper Woods alone changed, "243 to meet" to "244 to meet,"
+every other world's own numbers holding steady. No visual check was possible in this environment (no
+browser, no Playwright), so whether the pot and scattered winks read clearly against this forest floor's
+leaf litter is unverified — the usual caveat every round like this carries. On arrival the local `main`
+branch was sitting detached a few commits behind `origin/main`'s own tip; fetched, checked it out
+properly and fast-forwarded before building, same as a recent earlier round found necessary. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. No world owes its own tiddlywinks kid
+any more.
