@@ -51390,3 +51390,40 @@ browser, no Playwright), so whether the swing reads clearly against this far woo
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. All seven worlds now have their own conkers duel — the
 rollout is complete.
+
+## Round 1851 — Victorian's farmland gets a scarecrow
+
+With the conkers rollout closed out, this round looked for a gap rather than a next stop on an
+existing one, and found that `makeField()` (68-regions.js) — the ploughed fields `victorianRegion`'s
+own `fillRing` scatters through the countryside outside town, eight parts in twenty of everything out
+there — had stood bare since the day it was written: a crop plane and a hedge, nothing in it. **One
+field in five now gets a scarecrow: a post and crossbar under a stuffed shirt, straw poking from every
+cuff, a sack head with a stitched grin and crossed-thread eyes, and a cast-off top hat sat crooked on
+top, its band the one bit of colour left in it.** No dialogue, no greet prompt — it is cloth and straw,
+not a person — just a fixture the same way the hedge around it is one.
+
+New function, `makeScarecrow(game, x, z, ry, r)`, built entirely from primitives (cylinders for the
+post, crossbar, sleeves and trouser legs; boxes for the straw tufts; a sphere for the head; two more
+cylinders and a torus for the hat) and left fully static — no `userData.update`, so `fillRing`'s own
+bake step folds it into the same single mesh as the field and hedge beside it rather than costing a
+draw call of its own, the same trade the terrace houses and market stalls in this same `kinds` list
+already make. Shirt colour is one of four muted hues drawn from this world's own seeded `r()`; wiring
+it into the field kind's own `build` lambda meant it could reach `r.chance(0.2)` and `r.range(-6, 6)`
+for an offset without ever touching the shared `rnd()`. The offset is capped well inside every field's
+smallest possible half-width (13 m, since `makeField` draws `w`/`d` from 26–48) regardless of the
+field's own random rotation, so there was no need to thread that rotation back out to place it —
+worst case (6, 6) in local space is still 8.5 m from centre, comfortably short of the hedge.
+
+A physics box (`game.physics.addBox(x, 1.0, z, 0.5, 2.0, 0.5)`) keeps the cat from walking straight
+through the post; since every scarecrow sits deep inside an open field far from any road or path
+(`victorianRegion`'s own cluster is placed outer radius 190, pad 17 from everything else), there was
+nothing here for `test/run.mjs`'s own road-and-path walk to trip over. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere; diffed render count
+against the unmodified tree via `git stash` (49386 to 49390) to confirm at least one scarecrow actually
+built during the run rather than the odds rolling against it every time. No visual check was possible
+in this environment (no browser, no Playwright), so whether the straw, the stitched face and the hat
+read clearly at a glance — rather than as a shapeless lump in the furrows — is unverified, same caveat
+as every round like this. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods have no comparable empty prefab in
+their own outer country left bare this way, as far as this round checked, but that was not an
+exhaustive search.
