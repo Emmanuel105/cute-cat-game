@@ -54503,6 +54503,47 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
       cries: ["Tin's near frozen to the snow most mornings — have to thaw it by the fire first.", "Mind your paws, puss — knock the pot and I'm digging winks out of a snowdrift.", 'Best round all winter, though nobody else was counting.'] })); }
 
+  // Pick-up sticks (spillikins) comes to Frosty Peak — the fifth rollout stop for the Neighborhood's
+  // own vignette (debuted round 1857, since rolled out to Victorian, Candy Land, Robot City and Sunny
+  // Shore), leaving only Whisper Woods still without one. No new controller or mesh class: the sticks
+  // are the same plain thin cylinders and the kid the same `Kneeler` stance every earlier stop used,
+  // same shirt colour (0x3a8a7a, checked against every `shirts:` literal already in this file — no
+  // clash). Like Sunny Shore's own terrain-world version, the sticks and the lifted stick take their
+  // height from `P.ground0()` rather than a flat `y`, since the snowfield slopes here too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(5, 'from-hub')`, 3600 settling frames so the sledder, the snowball fight, the kazoo
+  // busker, the tiddlywinks kid and the whole rest of the cast had settled, then a 2 m grid sweep of
+  // the open snow (radius 15-50, clear everywhere of `game.zones.blocked()`, which rules out the
+  // village's own 26 m keep-out circle plus the sled-run and zipline strips, and short of the radius
+  // (58) where `snowRegion()`'s own procedural fill takes over) against the knee-to-head band of every
+  // physics box and every circle, refined to a half-metre grid, then an independent 8000-frame tracked
+  // re-check against every settled NPC's own position) found (-40, 13) clearest: 4.99 m from the
+  // nearest box or circle at the settle snapshot, never closer than 5.39 m to any wandering soul across
+  // the whole tracked window, at radius 42.06 from the mountain's own origin. Ground there (`ground0` ~
+  // 0.10) rises and falls about 11 cm across the pile's own small footprint, so the sticks and the
+  // lifted stick each take their own per-point `ground0()` call rather than a flat `y`, the same
+  // adjustment this mountain's own tiddlywinks kid just above already needed.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the pile reads clearly against the open snow is unverified — the usual caveat every round
+  // like this carries. One world still owes its own spillikins kid: Whisper Woods.
+  { const skx = -40, skz = 13, skry = atan2(-skx, -skz);
+    const skpx = skx + 0.4 * sin(skry), skpz = skz + 0.4 * cos(skry);
+    const stickColors = [0xd62839, 0xffd54a, 0x2e9e6e, 0x2f6fd6, 0xe8803a, 0x1a1a1a];
+    const stickOff = [[-0.05, 0.10, 0.3, 0.010], [0.08, -0.05, 1.1, 0.0096], [-0.12, -0.08, 2.0, 0.0092], [0.10, 0.12, 2.6, 0.0098], [-0.02, 0.02, 0.9, 0.0094], [0, 0, 1.6, 0.007]];
+    const skG = P.ground0(skpx, skpz);
+    for (let i = 0; i < stickOff.length; i++) { const [dx, dz, yaw, dy] = stickOff[i];
+      const st = mesh(G.cyl(0.008, 0.008, 0.42, 8), mat(stickColors[i], { roughness: 0.55 }), { x: skpx + dx, y: P.ground0(skpx + dx, skpz + dz) + dy, z: skpz + dz, shadow: 'none', parent: W });
+      st.rotation.order = 'YXZ'; st.rotation.set(0, yaw, PI / 2); }
+    mesh(G.cyl(0.008, 0.008, 0.3, 8), mat(0xffd54a, { roughness: 0.55 }), { x: skpx + 0.12, y: skG + 0.22, z: skpz - 0.08, rx: 0.9, rz: 0.35, shadow: 'none', parent: W });   // the lifted stick, tilted up and out of the pile mid-pick
+    const skWard = makeWardrobe(r, { shirts: [0x3a8a7a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const skKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: skWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(skKid.group);
+    game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
+      cries: ["Spillikins — five worlds have it now. Even colder sticks out here, if that makes sense.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

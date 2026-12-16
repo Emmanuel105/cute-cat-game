@@ -51879,3 +51879,36 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 pile reads clearly against the dune sand is unverified — the usual caveat every round like this
 carries. Two worlds still owe their own spillikins kid: Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1864 — pick-up sticks comes to Frosty Peak
+
+**Fifth rollout stop for the Neighborhood's own spillikins vignette: a kid now kneels on the open
+snowfield northwest of the village, over the usual jumbled pile of thin coloured sticks.** *"Spillikins
+— five worlds have it now. Even colder sticks out here, if that makes sense."* *"Mind your paws, puss
+— breathe on that pile and I'm starting the count from zero."* *"Don't even touch the black one.
+That's worth the whole lot."* Saying hello to him is the usual kind of friend too, Frosty Peak's own
+count rising from 219 to 220.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from the
+Neighborhood's, Victorian's, Candy Land's, Robot City's and Sunny Shore's own rollouts, same shirt
+colour (0x3a8a7a, checked against every `shirts:` literal already in this mountain's own build — no
+clash). Like Sunny Shore's own terrain-world version, the sticks and the lifted stick take their height
+from `P.ground0()` rather than a flat `y`, since the snowfield slopes here too, the same adjustment
+this mountain's own tiddlywinks kid already needed.
+
+A headless probe (`game.travel(5, 'from-hub')`, 3600 settling frames so the sledder, the snowball
+fight, the kazoo busker, the tiddlywinks kid and the whole rest of the cast had settled, then a 2 m
+grid sweep of the open snow — radius 15-50, clear everywhere of `game.zones.blocked()`, which rules out
+the village's own 26 m keep-out circle plus the sled-run and zipline strips, and short of the radius 58
+where `snowRegion()`'s own procedural fill takes over — against the knee-to-head band of every physics
+box and every circle, refined to a half-metre grid, then an independent 8000-frame tracked re-check
+against every settled NPC's own position) found (-40, 13) clearest: 4.99 m from the nearest box or
+circle at the settle snapshot, never closer than 5.39 m to any wandering soul across the whole tracked
+window, at radius 42.06. Ground there (`ground0` ~ 0.10) rises and falls about 11 cm across the pile's
+own small footprint, so no terrain work beyond the per-point `ground0()` calls was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+pile reads clearly against the open snow is unverified — the usual caveat every round like this
+carries. One world still owes its own spillikins kid: Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
