@@ -47752,6 +47752,51 @@ function buildBeach(game, entry) {
     const slLines = ['Quiet end of the beach, past the chip stand — nobody minds a stray pebble out here.', 'Mind your tail, puss — the elastic snaps back harder with sand in the works.', "Three shots a minute, give or take. Nobody's ever timed me out here."];
     let slCryT = r.range(4, 9);
     U.push((dt) => { slCryT -= dt; if (slCryT <= 0) { slCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(slx, slz, c.x, c.z) < 400) { game.toast('🎯 "' + r.pick(slLines) + '"', 2400); SFX.talk(); } } }); }
+  // the Neighborhood, Victorian, Candy Land and Robot City all have a girl or boy kneeling over a game
+  // of tiddlywinks by now — `Kneeler`'s fourth kneeling game, alongside hopscotch, marbles and jacks —
+  // but Sunny Shore, for all three of those other games already on its own sand, never picked it up.
+  // A girl now kneels in the dry dune sand well inland, a little pot sunk in front of her, a scatter of
+  // coloured winks round it and one tipped up mid-flick just above the rim.
+  //
+  // No new controller and no new mesh class, same as every other stop on this rollout: the pot is the
+  // same plain squat cylinder, the winks the same tiny flattened cylinders. Unlike the three flat
+  // worlds' own tiddlywinks kids, this is a terrain world, so the pot and every wink take their height
+  // from `P.ground0()` explicitly rather than a single flat `y` — the same terrain-aware adjustment
+  // this beach's own chalker and marble-ring kids already needed. `Kneeler`'s own constructor asks
+  // `ground0()` for its rig's height regardless of world, so nothing extra was needed there; it also
+  // adds its one physics circle (r=0.35) and calls `greetable()` itself, so saying hello to her is the
+  // usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, turtle,
+  // sunbather, kite flyer, dolphin-watcher and the whole conkers/slingshot cast had settled, then a 2 m
+  // grid sweep of the open dry sand (radius 10-56, `x <= 11` so the wet sand and sea never enter it,
+  // short of the radius (58) where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` and every one of this coast's 267 physics boxes and 208 circles, refined to
+  // a half-metre grid around the clearest coarse hits, then an independent 8000-frame tracked re-check
+  // of each refined candidate against every wandering soul's own position over that window, since a
+  // single settle snapshot can miss a crowd mid-circuit) found (-40.5, -15.5) clearest among the spots
+  // that stayed safe the whole tracked window through: 4.59 m from the nearest box or circle and never
+  // closer than 3.60 m to any wandering soul, at radius 43.08 from the world's own origin. (The single
+  // best static spot, (-30.5, -39.5), came back with 5.31 m of static clearance but a wandering soul
+  // swept to within 4 cm of it somewhere in the tracked window, so it was rejected.) Ground there
+  // (`ground0` = 0.526) rises and falls under 3 cm across the pot's own small footprint, so no terrain
+  // work beyond the per-point `ground0()` calls was needed. Shirt colour 0xb8703a checked against every
+  // `shirts:` literal already in this file first — no exact match.
+  { const twx = -40.5, twz = -15.5, twpx = twx, twpz = twz + 0.4, twry = atan2(twpx - twx, twpz - twz);
+    const twG = P.ground0(twpx, twpz);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twpx, y: twG + 0.05, z: twpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twpx, y: twG + 0.1, z: twpz, shadow: 'none', parent: W });
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twx + dx, y: P.ground0(twx + dx, twz + dz) + 0.012, z: twz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twpx, y: twG + 0.22, z: twpz - 0.08, rx: 0.4, shadow: 'none', parent: W });
+    const twWard = makeWardrobe(r, { shirts: [0xb8703a], pants: [0x2a2a24, 0x3a3327] });
+    const twKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twKid.group);
+    game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
+      cries: ['Found the tin in a rockpool — tide took the lid years back, by the rust on it.', "Mind your paws, puss — knock the pot and I'm chasing winks across hot sand.", "Tuppence a round back home. Out here it's just bragging rights."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

@@ -51584,3 +51584,42 @@ unverified — the usual caveat every round like this carries. On arrival, the l
 a fresh `git fetch` showed they matched after all; checked out `main` and fast-forwarded onto it before
 building, belt and braces. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
 Three worlds still owe their own tiddlywinks kid: Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 1856 — tiddlywinks comes to Sunny Shore
+
+**Sunny Shore picks up its own game of tiddlywinks: a girl kneels in the dry dune sand well inland, a
+little pot sunk in front of her, a scatter of coloured winks round it and one tipped up mid-flick just
+above the rim.** *"Found the tin in a rockpool — tide took the lid years back, by the rust on it."*
+*"Mind your paws, puss — knock the pot and I'm chasing winks across hot sand."* *"Tuppence a round back
+home. Out here it's just bragging rights."* Saying hello to her is the usual kind of friend too, this
+coast's own count rising from 224 to 225.
+
+Same `Kneeler` patting motion and the same plain-cylinder pot and scattered winks every earlier stop on
+this rollout already uses — no new controller, no new mesh class. The one wrinkle: Sunny Shore is a
+terrain world, so unlike the three flat worlds' own tiddlywinks kids, the pot and every wink take their
+height from `P.ground0()` explicitly rather than a single flat `y`, the same adjustment this beach's own
+chalker and marble-ring kids already needed. `Kneeler`'s own constructor asks `ground0()` for its rig's
+height regardless of world and adds its own physics circle, so nothing extra was needed there.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, turtle, sunbather,
+kite flyer and the whole conkers/slingshot cast had settled, then a 2 m grid sweep of the open dry sand
+— short of the radius (58) where `beachRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every one of this coast's 267 physics boxes and 208 circles, refined to a
+half-metre grid, then an independent 8000-frame tracked re-check of each refined candidate against every
+wandering soul's own position) found (-40.5, -15.5) clearest among the spots that stayed safe the whole
+tracked window through: 4.59 m from the nearest box or circle and never closer than 3.60 m to any
+wandering soul, at radius 43.08 from the world's own origin. The single best *static* spot, (-30.5,
+-39.5), looked better at the settle snapshot (5.31 m) but a wandering soul swept to within 4 cm of it
+later in the tracked window, so it was rejected in favour of the one that stayed clear throughout. Ground
+there (`ground0` = 0.526) rises and falls under 3 cm across the pot's own small footprint, so no terrain
+work beyond the per-point `ground0()` calls was needed. Shirt colour 0xb8703a checked against every
+`shirts:` literal already in this file first — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — a `git stash` diff confirmed Sunny Shore alone changed, "224 to meet" to "225 to meet," every
+other world's own numbers holding steady. No visual check was possible in this environment (no browser,
+no Playwright), so whether the pot and scattered winks read clearly against this inland dune sand is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. Two worlds still owe their own tiddlywinks kid: Frosty Peak and
+Whisper Woods.
