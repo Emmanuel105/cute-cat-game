@@ -51758,3 +51758,31 @@ the usual caveat every round like this carries. On arrival the local `main` bran
 right at `origin/main`'s own tip (37 commits ahead of a stale local `main`, all already pushed); checked
 it out properly and fast-forwarded, same as recent earlier rounds found necessary. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+
+## Round 1860 — pick-up sticks comes to Victorian
+
+**First rollout stop for last round's spillikins vignette: a boy now kneels on the grass in a quiet
+south-western corner of Victorian, over the same jumbled pile of thin coloured sticks.** *"Spillikins —
+same game the Neighborhood plays, just further from the bakery."* *"Mind your paws, puss — breathe on
+that pile and I'm starting the count from zero."* *"Don't even touch the black one. That's worth the
+whole lot."* Saying hello to him is the usual kind of friend too, Victorian's own count rising from 260
+to 261.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from the
+Neighborhood's own debut, same shirt colour (0x3a8a7a, checked against every shirt literal already in
+this town — no clash). The only new work was finding somewhere to put him: a headless probe (3600
+settling frames, a 2 m grid over radius 20-84, refined to half a metre, then an 8000-frame tracked
+re-check) swept the open ground against every physics box and circle *and* `game.zones.blocked()` —
+worth calling out because the first candidate the box/circle sweep alone turned up, out at (-81, 0),
+looked perfectly clear (16+ m from the nearest collider) but was sitting dead in the middle of the main
+street's own full-width zone span, invisible to a sweep that only checks colliders. (-72, -42.5) came
+out clearest once zones were respected too: 9.76 m from the nearest box or circle, never closer than
+10.11 m to any wandering soul across the whole tracked window, radius 83.6 — short of the 88 where
+`victorianRegion()`'s own procedural fill takes over. Ground there is a plain 0.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+pile reads clearly in this corner of town is unverified. Five worlds still owe their own spillikins kid:
+Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
