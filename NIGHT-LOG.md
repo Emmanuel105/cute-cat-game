@@ -51427,3 +51427,50 @@ as every round like this. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html
 Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods have no comparable empty prefab in
 their own outer country left bare this way, as far as this round checked, but that was not an
 exhaustive search.
+
+## Round 1852 — the Neighborhood gets a game of tiddlywinks, a brand-new vignette rather than another rollout
+
+Hopscotch, marbles and jacks are this street's three kneeling games, all three built on `Kneeler`'s
+own patting motion (55-npcs.js) — a keyword sweep for other classic kneeling-down games not yet
+anywhere in the source (checked `marble`, `hopscotch`, `jacks`, `tiddlywink`, `domino`, `checkers`,
+`handstand`, `cartwheel`, `limbo`, `thumb war`, `arm wrestl`, `red rover`, `duck duck goose`, `pin the
+tail` and a dozen others across every module) turned up exactly one gap worth filling: tiddlywinks,
+the fourth classic of that family, had never been built at all. **A girl now kneels in the grass with
+a little pot sunk in the lawn in front of her and a scatter of coloured winks around it, one tipped up
+mid-flick just above the rim.** *"Squidger, shooter, pot — that's the whole game. Took me a week just
+to learn the names."* *"Mind your paws, puss — knock the pot and I'm hunting winks in the grass all
+afternoon."* *"Red's winning. Red's always winning."* Saying hello to her is the usual kind of friend
+too, the Neighborhood's own count rising from 205 to 206.
+
+No new controller: `Kneeler`'s own patting motion already reads as the squidge-and-flick, the same
+trick marbles, jacks and the hopscotch chalker all already lean on. No new mesh class either — the
+pot is a plain squat cylinder (the same shape the chili pot and the fudge cauldron both scale down
+from, both already in this file), five tiny flattened cylinders in different colours scattered on
+the grass around it, and a sixth tipped up just above the rim mid-flick, all built inline straight
+onto `W` with no physics box of their own, same as the jacks and marbles clutter elsewhere on this
+street. Shirt colour 0xc2703a checked against every `shirt:`/`shirts:` literal already in
+`buildNeighborhood` first — no exact match.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every neighbour, the raker, the windup robot kid, the
+slingshot kid, the kazoo busker and the conkers pair above had all settled, then a 1 m grid sweep of
+the open lawn west of the street — radius 15-60 of the middle, against `game.zones.blocked()` and
+every physics box, circle and settled NPC — refined to a half-metre grid, then an independent
+8000-frame tracked re-check) found (-44, 5) clearest: 14.64 m from the nearest box, circle or
+wandering soul throughout the whole tracked window, on flat ground (`ground0` reads a plain 0 there).
+Built dead last of everything this street adds, right after the conkers pair and right before
+`makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own
+shared `r()` sequence unconditionally, and this is the first world the test suite builds, so anything
+built earlier would have had its own timing-sensitive pick shifted by it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362 (renders: 49226). A diff against the unmodified tree
+confirmed the Neighborhood alone changed — "205 to meet" to "206 to meet" — and every other world's
+own numbers held exactly steady. No visual check was possible in this environment (no browser, no
+Playwright), so whether the pot and the scattered winks read clearly as tiddlywinks rather than an
+odd little scatter of coins is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. On arrival, the local `main` branch
+was 30 commits behind `origin/main` while `HEAD` sat detached at `origin/main`'s own tip — fixed by
+checking out `main` and fast-forwarding onto that tip before building on it, same fix round 1842 and
+others before it already needed. Six worlds still owe their own tiddlywinks kid: Candy Land, Robot
+City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.

@@ -19584,6 +19584,49 @@ function buildNeighborhood(game, entry) {
     let ckCryT = r.range(4, 9);
     U.push((dt) => { ckCryT -= dt; if (ckCryT <= 0) { ckCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckX, ckZ, c.x, c.z) < 400) { game.toast(r.pick(ckLines), 2400); SFX.talk(); } } }); }
 
+  // Hopscotch, marbles and jacks are this street's three kneeling games, all three leaning on
+  // `Kneeler`'s own patting motion — but none of them is the fourth classic of that family:
+  // tiddlywinks. A headless probe (the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, the raker, the windup robot kid,
+  // the slingshot kid, the kazoo busker and the conkers pair above had all settled, then a 1 m grid
+  // sweep of the open lawn west of the street — radius 15-60 of the middle, against
+  // `game.zones.blocked()` and every physics box, circle and settled NPC — refined to a half-metre
+  // grid, then an independent 8000-frame tracked re-check) found (-44, 5) clearest: 14.64 m from the
+  // nearest box, circle or wandering soul throughout the whole tracked window. Ground there
+  // (`ground0`) is a plain 0, so no terrain work was needed.
+  //
+  // **A girl kneels in the grass with a little pot sunk in the lawn in front of her and a scatter of
+  // coloured winks around it, one caught mid-flick just above the rim.** *"Squidger, shooter, pot —
+  // that's the whole game. Took me a week just to learn the names."* *"Mind your paws, puss — knock
+  // the pot and I'm hunting winks in the grass all afternoon."* *"Red's winning. Red's always
+  // winning."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller: `Kneeler`'s own patting motion already reads as the squidge-and-flick, the
+  // same trick marbles, jacks and the hopscotch chalker all already lean on. No new mesh class
+  // either — the pot is a plain squat cylinder (the same shape the chili pot and the fudge cauldron
+  // both scale down from), five tiny flattened cylinders in different colours scattered on the grass
+  // around it, and a sixth tipped up just above the rim mid-flick, all built inline straight onto `W`
+  // with no physics box of their own, same as the jacks and marbles clutter elsewhere on this street.
+  // Shirt colour 0xc2703a checked against this street's existing shirt-colour draws first — no clash.
+  //
+  // Built dead last of everything this street adds, right after the conkers pair above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const twx = -44, twz = 5, twpx = twx, twpz = twz + 0.4, twry = atan2(twpx - twx, twpz - twz);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twpx, y: 0.05, z: twpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twpx, y: 0.1, z: twpz, shadow: 'none', parent: W });   // the dark well inside the rim
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twx + dx, y: 0.012, z: twz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twpx, y: 0.22, z: twpz - 0.08, rx: 0.4, shadow: 'none', parent: W });   // the sixth wink, tipped up mid-flick just above the rim
+    const twWard = makeWardrobe(r, { shirts: [0xc2703a], pants: [0x2a2a30, 0x3a3228] });
+    const twKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twKid.group);
+    game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
+      cries: ['Squidger, shooter, pot — that\'s the whole game. Took me a week just to learn the names.', 'Mind your paws, puss — knock the pot and I\'m hunting winks in the grass all afternoon.', 'Red\'s winning. Red\'s always winning.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
