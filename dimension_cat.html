@@ -54294,6 +54294,52 @@ function buildSnowVillage(game, entry) {
     let kzFCryT = r.range(4, 9);
     U.push((dt) => { kzFCryT -= dt; if (kzFCryT <= 0) { kzFCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzFx, kzFz, c.x, c.z) < 400) { game.toast(r.pick(kzFLines), 2400); SFX.talk(); } } }); }
 
+  // the Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore all have a kid kneeling over a
+  // game of tiddlywinks by now — `Kneeler`'s fourth kneeling game, alongside hopscotch, marbles and
+  // jacks — but Frosty Peak never picked it up, leaving only Whisper Woods still without one. A child
+  // now kneels on the open snowfield well northeast of the village, a little pot sunk into the snow in
+  // front of them, a scatter of coloured winks round it and one tipped up mid-flick just above the rim.
+  //
+  // No new controller or mesh class, same as every earlier stop on this rollout: the pot is the same
+  // plain squat cylinder, the winks the same tiny flattened cylinders, each one (like Sunny Shore's own
+  // terrain-world version) taking its height from `P.ground0()` rather than a flat `y`, since the
+  // snowfield slopes here too. `Kneeler`'s own constructor already asks `ground0()` for its rig's
+  // height regardless of world, adds its own physics circle (r=0.35) and calls `greetable()` itself, so
+  // nothing extra was needed to make them a friend, and the shared `kid()` wardrobe helper every other
+  // child on this mountain already draws from needed no changes either.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so the whole cast — swing,
+  // seesaw, snowball fight, tag pair, hopscotch chalker, marbles ring, skateboard kid, windup robot,
+  // slinger and kazoo busker included — had all settled, then a 2 m grid sweep of the open snow (radius
+  // 15-50, clear everywhere of `game.zones.blocked()`, which rules out the village's own 26 m keep-out
+  // circle plus the sled-run and zipline strips, and short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over) against the knee-to-head band of every physics box and every circle,
+  // refined to a half-metre grid, then an independent 8000-frame tracked re-check against every
+  // wandering soul's own position) found (-23.5, 41.5) clearest among the spots that stayed safe
+  // throughout: 5.41 m from the nearest box, circle or wandering soul, at radius 47.69 from the
+  // mountain's own origin. Ground there (`ground0` ~1.73) rises and falls under 5 cm across the pot's
+  // own small footprint, so no terrain work beyond the per-point `ground0()` calls was needed. Facing
+  // north (`ry = 0`, pot 0.4 m ahead), the same outward-facing-from-the-village convention every earlier
+  // stop on this rollout uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the pot and scattered winks read clearly against this snowfield is unverified — the usual
+  // caveat every round like this carries. One world still owes its own tiddlywinks kid: Whisper Woods.
+  { const twx = -23.5, twz = 41.5, twpx = twx, twpz = twz + 0.4, twry = atan2(twpx - twx, twpz - twz);
+    const twG = P.ground0(twpx, twpz);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twpx, y: twG + 0.05, z: twpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twpx, y: twG + 0.1, z: twpz, shadow: 'none', parent: W });
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twx + dx, y: P.ground0(twx + dx, twz + dz) + 0.012, z: twz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twpx, y: twG + 0.22, z: twpz - 0.08, rx: 0.4, shadow: 'none', parent: W });
+    const twKid = kid(r.chance(0.5));
+    game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
+      cries: ["Tin's near frozen to the snow most mornings — have to thaw it by the fire first.", "Mind your paws, puss — knock the pot and I'm digging winks out of a snowdrift.", 'Best round all winter, though nobody else was counting.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

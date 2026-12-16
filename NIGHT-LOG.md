@@ -51623,3 +51623,45 @@ no Playwright), so whether the pot and scattered winks read clearly against this
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. Two worlds still owe their own tiddlywinks kid: Frosty Peak and
 Whisper Woods.
+
+## Round 1857 — tiddlywinks comes to Frosty Peak
+
+**Frosty Peak picks up its own game of tiddlywinks: a child kneels on the open snowfield well northeast
+of the village, a little pot sunk into the snow in front of them, a scatter of coloured winks round it
+and one tipped up mid-flick just above the rim.** *"Tin's near frozen to the snow most mornings — have
+to thaw it by the fire first."* *"Mind your paws, puss — knock the pot and I'm digging winks out of a
+snowdrift."* *"Best round all winter, though nobody else was counting."* Saying hello to them is the
+usual kind of friend too, this mountain's own count rising from 218 to 219.
+
+Same `Kneeler` patting motion and the same plain-cylinder pot and scattered winks every earlier stop on
+this rollout already uses — no new controller, no new mesh class. Like Sunny Shore's own terrain-world
+version, the pot and every wink take their height from `P.ground0()` explicitly rather than a flat `y`,
+since the snowfield slopes here too; `Kneeler`'s own constructor already asks `ground0()` for its rig's
+height regardless of world, so nothing extra was needed there. The child reuses this mountain's own
+shared `kid()` wardrobe helper rather than a fresh bare-headed build, since every kid up here already
+wears a coat and beanie against the cold.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so the swing, seesaw, snowball
+fight, tag pair, hopscotch chalker, marbles ring, skateboard kid, windup robot, slinger and kazoo busker
+had all settled, then a 2 m grid sweep of the open snow (radius 15-50, clear everywhere of
+`game.zones.blocked()` — which rules out the village's own 26 m keep-out circle plus the sled-run and
+zipline strips — and short of the radius (58) where `snowRegion()`'s own procedural fill takes over)
+against the knee-to-head band of every physics box and every circle, refined to a half-metre grid, then
+an independent 8000-frame tracked re-check against every wandering soul's own position) found
+(-23.5, 41.5) clearest among the spots that stayed safe throughout: 5.41 m from the nearest box, circle
+or wandering soul, at radius 47.69 from the mountain's own origin. An earlier coarse pass missed that
+the village's swing set sits right outside a zipline keep-out rectangle (x -76..-20, z -74..-18) and
+nearly placed the pot inside it — caught once `game.zones.blocked()` was added to the clearance check,
+not before. Ground there (`ground0` ≈ 1.73) rises and falls under 5 cm across the pot's own small
+footprint, so no terrain work beyond the per-point `ground0()` calls was needed. Facing north (pot 0.4 m
+ahead), the same outward-facing-from-the-village convention every earlier stop on this rollout uses.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — a `git stash` diff confirmed Frosty Peak alone changed, "218 to meet" to "219 to meet," every
+other world's own numbers holding steady. No visual check was possible in this environment (no browser,
+no Playwright), so whether the pot and scattered winks read clearly against this snowfield is unverified
+— the usual caveat every round like this carries. On arrival the local `main` branch was sitting
+detached right at `origin/main`'s own tip; checked it out properly and fast-forwarded before building,
+belt and braces, same as a recent earlier round found necessary. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. One world still owes its own tiddlywinks kid: Whisper Woods.
