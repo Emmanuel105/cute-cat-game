@@ -51712,3 +51712,49 @@ branch was sitting detached a few commits behind `origin/main`'s own tip; fetche
 properly and fast-forwarded before building, same as a recent earlier round found necessary. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. No world owes its own tiddlywinks kid
 any more.
+
+## Round 1859 — the Neighborhood gets a game of pick-up sticks (spillikins), a brand-new vignette
+
+**A boy kneels in the grass out on the open lawn, hunched over a jumbled little pile of thin coloured
+sticks — a black one buried dead centre, another lifted and tilted just clear of the heap mid-pick.**
+*"Spillikins, Gran calls it. Same game, fancier name."* *"Mind your paws, puss — breathe on that pile
+and I'm starting the count from zero."* *"Don't even touch the black one. That's worth the whole lot."*
+Saying hello to him is the usual kind of friend too, the Neighborhood's own count rising from 206 to 207.
+Hopscotch, marbles, jacks and now tiddlywinks were already this street's kneeling games; this is the
+fifth, and the first brand-new vignette since the tiddlywinks rollout (rounds 1852-1858) wrapped up —
+whether it gets its own rollout to the other six worlds is a question for a later round, not this one.
+
+No new controller: `Kneeler` (55-npcs.js) already does the squidge-and-pick motion every other kneeling
+game on this street leans on, so the boy just gets a fresh instance with his own cries, same as the
+tiddlywinks girl two rounds back. No new mesh class either — every stick is the same thin cylinder
+(`G.cyl(0.008, 0.008, 0.42, 8)`), scattered round a pile centre with `rotation.order = 'YXZ'` and a
+`PI/2` tip around each stick's own local `z` axis set *before* its yaw lands on `y` — gotten wrong on
+the first attempt (plain `rx`+`ry` rolled each stick along its own length instead of fanning it flat
+across the ground, since a cylinder's `y`-axis is rotationally symmetric and yawing it before it's
+tipped over does nothing) and fixed by copying the ordering trick `Sitter`'s own lying-down pose
+(55-npcs.js) already relies on. The one stick held up mid-pick skips all that and just leans on a plain
+`rx`/`rz` tilt, the same single-axis shortcut the tiddlywinks pot's own tipped-up wink uses, since which
+way a stick held in mid-air happens to point doesn't matter. Shirt colour `0x3a8a7a` is new to this
+street.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so the whole street — every neighbour, the conkers pair and the tiddlywinks girl
+included — had settled, then a 2 m grid sweep of the open lawn, kept inside radius 84 to stay clear of
+the procedural fill boundary and off every road, pavement, path and boardwalk the test itself walks,
+refined to a half-metre grid, then an independent 8000-frame tracked re-check against every wandering
+soul's own position) found (-56.5, 51.5) clearest: 8.62 m from the nearest physics box or circle at the
+settle snapshot, never closer than 8.92 m to any wandering soul across the whole tracked window — both
+comfortably past the 5-6 m margins earlier rounds on this street settled for. Ground there (`ground0`)
+is a plain 0, so no terrain work was needed. Facing back toward the hollow oak at the origin (`atan2(-x,
+-z)`, the same convention Whisper Woods' own kazoo busker and its tiddlywinks kid both use), with the
+stick pile set 0.4 m in front of him on that line.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — the Neighborhood's own "to meet" count rose from 206 to 207 in both of its two appearances in
+the run (fresh load and the later return trip from Whisper Woods), every other world's own numbers
+holding steady. No visual check was possible in this environment (no browser, no Playwright), so whether
+the pile actually reads as scattered sticks rather than a handful of coloured toothpicks is unverified —
+the usual caveat every round like this carries. On arrival the local `main` branch was sitting detached
+right at `origin/main`'s own tip (37 commits ahead of a stale local `main`, all already pushed); checked
+it out properly and fast-forwarded, same as recent earlier rounds found necessary. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

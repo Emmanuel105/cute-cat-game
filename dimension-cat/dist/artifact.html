@@ -19627,6 +19627,46 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
       cries: ['Squidger, shooter, pot — that\'s the whole game. Took me a week just to learn the names.', 'Mind your paws, puss — knock the pot and I\'m hunting winks in the grass all afternoon.', 'Red\'s winning. Red\'s always winning.'] })); }
 
+  // A brand-new vignette rather than another rollout stop: pick-up sticks (spillikins, the older
+  // British name), out on the open lawn well past the dog's own loop and the sunflower patch. A
+  // headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+  // settling frames so the whole street — every neighbour, the conkers pair and the tiddlywinks girl
+  // above included — had settled, then a 2 m grid sweep of the open lawn, staying inside radius 84 to
+  // keep clear of the procedural fill boundary and off every road, pavement, path and boardwalk the
+  // test itself walks, refined to a half-metre grid, then an independent 8000-frame tracked re-check
+  // against every wandering soul's own position) found (-56.5, 51.5) clearest: 8.62 m from the
+  // nearest box or circle at the settle snapshot, never closer than 8.92 m to any wandering soul
+  // across the whole tracked window. Ground there (`ground0`) is a plain 0.
+  //
+  // **A boy kneels in the grass over a jumbled little pile of thin coloured sticks, a black one
+  // buried dead centre, another lifted and tilted just clear of the heap mid-pick.** *"Spillikins,
+  // Gran calls it. Same game, fancier name."* *"Mind your paws, puss — breathe on that pile and I'm
+  // starting the count from zero."* *"Don't even touch the black one. That's worth the whole lot."*
+  // Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: `Kneeler`'s own patting motion reads as the squidge-and-pick just as well as
+  // it did for tiddlywinks, marbles, jacks and the hopscotch chalker. No new mesh class either —
+  // every stick is the same thin cylinder; each one gets `rotation.order = 'YXZ'` and a `PI/2` tip
+  // around its own local `z` axis *before* the yaw lands on `y`, so the pile reads as sticks crossed
+  // at random headings on the ground rather than each one rolling along its own length (the ordering
+  // trick `Sitter`'s own lying pose, 55-npcs.js, already relies on). The lifted stick skips that and
+  // just leans on a plain `rx`/`rz` tilt, the same single-axis trick the tiddlywinks pot's own tipped
+  // wink uses, since which way a stick held mid-pick happens to point doesn't matter. Shirt colour
+  // 0x3a8a7a checked against this street's own shirt colours first — no clash.
+  { const skx = -56.5, skz = 51.5, skry = atan2(-skx, -skz);
+    const skpx = skx + 0.4 * sin(skry), skpz = skz + 0.4 * cos(skry);
+    const stickColors = [0xd62839, 0xffd54a, 0x2e9e6e, 0x2f6fd6, 0xe8803a, 0x1a1a1a];
+    const stickOff = [[-0.05, 0.10, 0.3, 0.010], [0.08, -0.05, 1.1, 0.0096], [-0.12, -0.08, 2.0, 0.0092], [0.10, 0.12, 2.6, 0.0098], [-0.02, 0.02, 0.9, 0.0094], [0, 0, 1.6, 0.007]];
+    for (let i = 0; i < stickOff.length; i++) { const [dx, dz, yaw, y] = stickOff[i];
+      const st = mesh(G.cyl(0.008, 0.008, 0.42, 8), mat(stickColors[i], { roughness: 0.55 }), { x: skpx + dx, y, z: skpz + dz, shadow: 'none', parent: W });
+      st.rotation.order = 'YXZ'; st.rotation.set(0, yaw, PI / 2); }
+    mesh(G.cyl(0.008, 0.008, 0.3, 8), mat(0xffd54a, { roughness: 0.55 }), { x: skpx + 0.12, y: 0.22, z: skpz - 0.08, rx: 0.9, rz: 0.35, shadow: 'none', parent: W });   // the lifted stick, tilted up and out of the pile mid-pick
+    const skWard = makeWardrobe(r, { shirts: [0x3a8a7a], pants: [0x2a2a30, 0x3a3228] });
+    const skKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: skWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(skKid.group);
+    game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
+      cries: ['Spillikins, Gran calls it. Same game, fancier name.', 'Mind your paws, puss — breathe on that pile and I\'m starting the count from zero.', 'Don\'t even touch the black one. That\'s worth the whole lot.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
