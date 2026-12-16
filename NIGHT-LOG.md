@@ -51912,3 +51912,40 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 pile reads clearly against the open snow is unverified — the usual caveat every round like this
 carries. One world still owes its own spillikins kid: Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1865 — pick-up sticks finishes its rollout in Whisper Woods
+
+**Sixth and last rollout stop for the Neighborhood's own spillikins vignette: a boy now kneels on the
+forest floor in a quiet, far corner of the woods, over the usual jumbled pile of thin coloured
+sticks.** *"Spillikins — every world's got it now. We were the last."* *"Mind your paws, puss — breathe
+on that pile and I'm starting the count from zero."* *"Don't even touch the black one. That's worth
+the whole lot."* Saying hello to him is the usual kind of friend too, Whisper Woods' own count rising
+from 244 to 245. Every world now has its own game of spillikins, the same way every world got its own
+tiddlywinks two rounds back.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from every
+earlier stop on this rollout (Neighborhood, Victorian, Candy Land, Robot City, Sunny Shore, Frosty
+Peak). Like the two other terrain worlds (Sunny Shore, Frosty Peak), the sticks and the lifted stick
+take their height from `P.ground0()` rather than a flat `y`. The kid himself skips the explicit shirt
+colour those two picked and instead reuses this wood's own bare-headed `randomPerson(r, { female,
+child: true })` convention, matching the tiddlywinks girl, the scooter kid, the marble-ring kid, the
+jacks kid and the hopscotch chalker already built here.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.travel(6, 'from-hub')`, 3600 settling frames so the whole cast — deer, foxes, hares, fairies,
+butterflies, frogs, every hand-built character already in this wood — had settled, then a 2 m grid
+sweep of the open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own
+procedural fill takes over) against `game.zones.blocked()` and the knee-to-head band of every physics
+box and every circle, refined to a half-metre grid, then an independent 8000-frame tracked re-check
+against every settled NPC's own position) found (4, -53) clearest: 6.05 m from the nearest box or
+circle at the settle snapshot, never closer than 6.40 m to any wandering soul across the whole tracked
+window, at radius 53.2 from the origin — right at the edge of the hand-built core but still short of
+the 58 where the procedural fill starts. Ground there (`ground0` ~1.108) rises and falls about 1.3 cm
+across the pile's own small footprint on a 16-heading sweep, so no terrain work beyond the per-point
+`ground0()` calls was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+pile reads clearly against this quiet corner of the forest floor is unverified — the usual caveat every
+round like this carries. The spillikins rollout is now complete: all seven worlds have their own game.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -61900,6 +61900,54 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
       cries: ["Tin's older than the treehouse — found it under a root, lid and all.", "Mind your paws, puss — knock the pot and I'm hunting winks through the leaf litter till dusk.", "Every world's got this game by now. We just had it longest."] })); }
 
+  // Pick-up sticks (spillikins) comes to Whisper Woods — the sixth and last rollout stop for the
+  // Neighborhood's own vignette (debuted round 1857, since rolled out to Victorian, Candy Land, Robot
+  // City, Sunny Shore and Frosty Peak). This closes the series: every world now has its own game of
+  // spillikins, the same way the tiddlywinks rollout above closed out two rounds earlier. No new
+  // controller or mesh class: the same plain thin cylinders and the same `Kneeler` stance every earlier
+  // stop uses, and — like the terrain-world versions on Sunny Shore and Frosty Peak — the sticks and
+  // the lifted stick each take their height from `P.ground0()` rather than a flat `y`, since this
+  // corner of the forest floor isn't flat either. The kid reuses the plain `randomPerson(r, { female,
+  // child: true })` call with hat/scarf/jacket/bag/backpack/glasses stripped — this wood's own bare-
+  // headed convention for every kneeling-game kid (the tiddlywinks girl above, the scooter kid, the
+  // marble-ring kid, the jacks kid, the hopscotch chalker), rather than the explicit shirt colour the
+  // beach and mountain versions picked.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(6, 'from-hub')`, 3600 settling frames so the whole cast had settled, then a 2 m grid
+  // sweep of the open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` and the knee-to-head band of every
+  // physics box and every circle, refined to a half-metre grid, then an independent 8000-frame tracked
+  // re-check against every settled NPC's own position) found (4, -53) clearest: 6.05 m from the nearest
+  // box or circle at the settle snapshot, never closer than 6.40 m to any wandering soul across the
+  // whole tracked window, at radius 53.2 from the origin — right at the edge of the hand-built core but
+  // still short of the 58 where the procedural fill starts. Ground there (`ground0` ~1.108) rises and
+  // falls about 1.3 cm across the pile's own small footprint on a 16-heading sweep, so no terrain work
+  // beyond the per-point `ground0()` calls was needed. Facing back toward the hollow oak at the origin
+  // (`atan2(-x, -z)`, the same convention the kazoo busker and the tiddlywinks kid above already use),
+  // with the pile set down 0.4 m in front of him on that same line.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the pile reads clearly against this far corner of the forest floor is unverified — the
+  // usual caveat every round like this carries. Built dead last of everything this wood adds, right
+  // after the tiddlywinks kid above and right before `spawnBySquirrel()`'s own call, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const skx = 4, skz = -53, skry = atan2(-skx, -skz), skpx = skx + 0.4 * sin(skry), skpz = skz + 0.4 * cos(skry);
+    const stickColors = [0xd62839, 0xffd54a, 0x2e9e6e, 0x2f6fd6, 0xe8803a, 0x1a1a1a];
+    const stickOff = [[-0.05, 0.10, 0.3, 0.010], [0.08, -0.05, 1.1, 0.0096], [-0.12, -0.08, 2.0, 0.0092], [0.10, 0.12, 2.6, 0.0098], [-0.02, 0.02, 0.9, 0.0094], [0, 0, 1.6, 0.007]];
+    const skG = P.ground0(skpx, skpz);
+    for (let i = 0; i < stickOff.length; i++) { const [dx, dz, yaw, dy] = stickOff[i];
+      const st = mesh(G.cyl(0.008, 0.008, 0.42, 8), mat(stickColors[i], { roughness: 0.55 }), { x: skpx + dx, y: P.ground0(skpx + dx, skpz + dz) + dy, z: skpz + dz, shadow: 'none', parent: W });
+      st.rotation.order = 'YXZ'; st.rotation.set(0, yaw, PI / 2); }
+    mesh(G.cyl(0.008, 0.008, 0.3, 8), mat(0xffd54a, { roughness: 0.55 }), { x: skpx + 0.12, y: skG + 0.22, z: skpz - 0.08, rx: 0.9, rz: 0.35, shadow: 'none', parent: W });   // the lifted stick, tilted up and out of the pile mid-pick
+    const skKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(skKid.group);
+    game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
+      cries: ["Spillikins — every world's got it now. We were the last.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
