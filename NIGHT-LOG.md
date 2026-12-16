@@ -51818,3 +51818,33 @@ sitting detached at an older commit with `origin/main` 39 commits ahead; checked
 fast-forwarded before committing, same as recent earlier rounds found necessary. Four worlds still owe
 their own spillikins kid: Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1862 — pick-up sticks comes to Robot City
+
+**Third rollout stop for the Neighborhood's own spillikins vignette: a boy now kneels on the bare
+factory floor out past the conkers pair and the tiddlywinks girl, over the usual jumbled pile of thin
+coloured sticks.** *"Spillikins — same game three worlds back play. Even colder sticks out here, if
+that makes sense."* *"Mind your paws, puss — breathe on that pile and I'm starting the count from
+zero."* *"Don't even touch the black one. That's worth the whole lot."* Saying hello to him is the
+usual kind of friend too, Robot City's own count rising from 218 to 219.
+
+No new controller or mesh class: `Kneeler` and the plain-cylinder sticks are lifted verbatim from the
+Neighborhood's, Victorian's and Candy Land's own rollouts, same shirt colour (0x3a8a7a, checked
+against every `shirt:`/`shirts:` literal already in this city's own build — no clash). A headless
+probe going straight to the airlock with `game.travel(2, 'from-hub')` rather than chaining through
+Candy Land first with `from-prev` — that chained route built both worlds' own content in sequence and
+cost over ten minutes of wall-clock for nothing, where the direct hub jump took under a second — found
+a clean 2 m grid sweep (radius 10-94, short of the 98 where `robotRegion()`'s own procedural fill
+takes over) against every physics box and circle after 3600 settling frames, refined to a half-metre
+grid, then an independent 8000-frame tracked re-check against every settled NPC's own position.
+(60, -72) came out clearest: 9.37 m from the nearest box or circle at the settle snapshot, never
+closer than 15.28 m to any wandering soul across the whole tracked window, at radius 93.7 from
+downtown. Robot City's factory floor is a flat `flatPlane` everywhere short of the hand-placed towers,
+so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 of them), 0 console
+warnings, no `FAIL` anywhere. No visual check was possible in this environment (no browser, no
+Playwright), so whether the pile reads clearly against this city's bare metal floor is unverified —
+the usual caveat every round like this carries. Three worlds still owe their own spillikins kid: Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
