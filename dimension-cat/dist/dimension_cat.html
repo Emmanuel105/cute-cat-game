@@ -48194,6 +48194,45 @@ function buildBeach(game, entry) {
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ["Spillikins — four worlds have it now, and this one's got the best sand for dropping a stray stick in.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
 
+  // `Leapfrog` (55-npcs.js, debuted in the Neighborhood round 1866, rolled out to Victorian round
+  // 1867, Candy Land round 1868 and Robot City round 1869) makes its fifth stop here, the first on a
+  // terrain world: `Leapfrog`'s own constructor and `update()` already call `game.physics.ground0()`
+  // for both rigs and the jumper's arc, so no extra terrain work was needed beyond picking a flat
+  // enough spot. No new controller or mesh: the exact same class, the debut's own gold/indigo shirt
+  // pair on a fresh pair of `makeHuman()`/`randomPerson()` rigs — checked against every `shirts:`
+  // literal already in this file above, no exact match on either. `t0` is seeded from this coast's own
+  // `r()` rather than the shared global `rnd()`, and — the same workaround every earlier rollout stop
+  // already needs, since `Leapfrog.update()` re-rolls its shout timer off the *shared* `rnd()` on
+  // every expiry regardless of what `cryT0` seeds it to — no `cries` are passed to the constructor at
+  // all; the toast instead runs off a local `U.push` timer keyed to this coast's own seeded `r()`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')` waited out for real against `game.worldIndex`
+  // rather than a fixed frame count, 3600 settling frames so every crab, gull, sunbather, kite flyer,
+  // the dog walker and the ice-and-towels runner had all settled into their own routes, then a 2 m
+  // grid sweep of the dry dune sand (radius 10-54, short of the 58 where `beachRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` and every physics box and circle,
+  // checking both ends of the jumper's 1.5 m vault line across eight headings, then an 8000-frame
+  // tracked recording of every NPC's own position every 4th frame replayed against the whole
+  // candidate list to catch the dog walker's and the ice-and-towels runner's own patrol loops, which a
+  // settle-snapshot check alone would have missed, refined to a half-metre grid) found (-34, 14.5)
+  // clearest: 4.31 m from the nearest box (a hut post at (-38, 12)) or circle and from the nearest
+  // wandering soul (the whittler at (-29.5, 15.5)) across the whole tracked window, at radius 37.0.
+  // This beach is far more thickly built than the other four worlds already done, so no spot here
+  // cleared much past 4-5 m anywhere on the open sand; this was the best on offer. Ground there
+  // (`ground0` = 0.74) rises and falls under 4 cm across the jumper's own 3 m vault line, flat enough
+  // to need no terrain work beyond the usual `ground0()` height lookups `Leapfrog` already does.
+  { const lfx = -34, lfz = 14.5, lfry = atan2(-lfx, -lfz);
+    const lfWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x242428, 0x28242a] });
+    const lfWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x242428, 0x28242a] });
+    const lfFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfFrog.group); W.add(lfJumper.group);
+    game.npcs.push(new Leapfrog(game, lfFrog, lfJumper, { cx: lfx, cz: lfz, ry: lfry, t0: r() * 10 }));
+    const lfLines = ['Three hops to get up the nerve, then over — every single time.', "Mind your tail, puss — land on him and we start again from nought.", "He hasn't flinched in ages. Used to yelp every go."];
+    let lfCryT = r.range(4, 9);
+    U.push((dt) => { lfCryT -= dt; if (lfCryT <= 0) { lfCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfx, lfz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

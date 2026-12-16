@@ -52109,3 +52109,47 @@ environment (no browser, no Playwright), so whether the vault reads as leapfrog 
 bobbing near each other is unverified — the usual caveat every round like this carries. Three worlds
 still owe their own leapfrog pair: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1870 — leapfrog comes to Sunny Shore
+
+Fifth rollout stop for the Neighborhood's leapfrog pair (Victorian, Candy Land and Robot City
+already done), and the first on a terrain world rather than a flat town floor.
+
+**A boy now stands bent double on the dry dune sand north of the beach's own huts, hands braced on
+his own knees, while a girl arcs clean over his back and down the other side, turns, and goes
+again.** *"Three hops to get up the nerve, then over — every single time."* *"Mind your tail, puss —
+land on him and we start again from nought."* *"He hasn't flinched in ages. Used to yelp every go."*
+Saying hello to either is the usual kind of friend too, Sunny Shore's own count rising from 226 to
+228.
+
+No new controller or mesh: the same `Leapfrog` (55-npcs.js) class, the debut's own gold/indigo shirt
+pair on a fresh pair of `makeHuman()`/`randomPerson()` rigs — checked against every `shirts:` literal
+already in this coast's own build, no exact match on either. `Leapfrog` already calls
+`game.physics.ground0()` for both rigs and the jumper's arc on its own, so no extra terrain work was
+needed — the first of these five rollouts to land on sloped ground rather than a flat factory or
+town floor. `t0` comes from this coast's own seeded `r()`, and — the same workaround every earlier
+stop needed, since `Leapfrog.update()` re-rolls its shout timer off the *shared* `rnd()` regardless of
+what `cryT0` seeds it to — no `cries` are passed to the constructor; the toast runs off a local
+`U.push` timer keyed to this coast's own `r()` instead.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(4, 'from-hub')` waited out for real against `game.worldIndex` rather than a fixed frame
+count, 3600 settling frames so every crab, gull, sunbather, kite flyer, the dog walker and the
+ice-and-towels runner had all settled into their own routes, then a 2 m grid sweep of the dry dune
+sand out to radius 54 — short of the 58 where `beachRegion()`'s own procedural fill takes over —
+against `game.zones.blocked()` and every physics box and circle, refined to a half-metre grid, then
+an 8000-frame recording of every NPC's own position replayed against the candidate list to catch the
+dog walker's and the ice-and-towels runner's own patrol loops that a settle-snapshot check alone would
+have missed) found (-34, 14.5) the clearest spot on offer: 4.31 m from the nearest box (a hut post)
+and from the nearest wandering soul across the whole tracked window, at radius 37 from the hub. This
+beach is far more thickly built than the other three worlds already done — nowhere on its open sand
+cleared much past 4-5 m — so this is tighter than the earlier rollout stops, but still clear of
+everything. Ground there rises and falls under 4 cm across the jumper's own 3 m vault line, flat
+enough to need no extra terrain work.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok` (Sunny Shore's own "to meet"
+count confirmed at 228), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the vault reads as leapfrog rather than two kids
+bobbing near each other, and whether 4.3 m of sand feels cramped next to the huts, are both
+unverified. Two worlds still owe their own leapfrog pair: Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
