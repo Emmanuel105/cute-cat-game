@@ -51354,3 +51354,39 @@ anywhere, physics box count unchanged at 362. No visual check was possible in th
 browser, no Playwright), so whether the swing reads clearly against this far snowfield is unverified —
 the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. One world still owes its own conkers duel: Whisper Woods.
+
+## Round 1850 — conkers comes to Whisper Woods, the seventh and last stop on its own rollout
+
+Carrying the conkers rollout (Neighborhood round 1844, Victorian 1845, Candy Land 1846, Robot City
+1847, Sunny Shore 1848, Frosty Peak 1849) on to Whisper Woods, the seventh and final world to get its
+own duel. **Two kids now face off on a clear stretch of woodland floor south-east of the pond, each
+with a horse chestnut on a string, trading swings in turn.** *"Picked it myself, off the biggest oak
+in the hollow."* *"Threaded the string through with a bootlace - took three tries."* *"The fairies
+won't touch conkers. Says they're bad luck to carry off."* Saying hello to either is the usual kind
+of friend too, this wood's own count rising by two (241 to 243).
+
+No new controller or rig: the exact same `Conkers` (55-npcs.js) all six earlier stops already use, fed
+from this wood's own seeded `r()` for wardrobe and `t0`, and — same workaround every other stop on
+this rollout needs — no `cries` handed to the constructor, since `Conkers.update()` re-rolls its own
+shout timer off the *shared* `rnd()` on every expiry regardless of seed; the toast runs off a local
+`U.push` timer instead.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling frames so every deer, fox, frog, owl,
+fairy and butterfly had settled, then a 1 m grid sweep of the band clear of `game.zones.blocked()` —
+radius 10-50, short of the radius (58) where `forestRegion()`'s own procedural fill takes over —
+against every physics box, circle and settled NPC's own position, the top 20 candidates refined to a
+half-metre grid, then an independent 8000-frame tracked re-check of each, since this wood's own crowd
+wanders enough that a single settle snapshot isn't trustworthy on its own) found (20, -21.5) clearest:
+7.23 m from the nearest box, circle or wandering soul throughout the whole tracked window, radius
+29.36 from the origin. Ground there is flat (`ground0` returns 0 for a 2 m square centred on it), so
+no terrain work was needed. Wardrobe (shirts 0x6a8a2a/0xd1573a, shared pants 0x3a4a3a/0x2e3a28, shoes
+0x3a2a1e/0x2a2018) checked against every `shirt:`/`shirts:` literal already in this wood's own build —
+no exact match on either.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged at 362. No visual check was possible in this environment (no
+browser, no Playwright), so whether the swing reads clearly against this far woodland floor is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. All seven worlds now have their own conkers duel — the
+rollout is complete.
