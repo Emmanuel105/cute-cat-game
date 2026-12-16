@@ -62255,6 +62255,56 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ["Spillikins — every world's got it now. We were the last.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
 
+  // `Leapfrog` (55-npcs.js, debuted in the Neighborhood round 1866, rolled out to Victorian round
+  // 1867, Candy Land round 1868, Robot City round 1869, Sunny Shore round 1870 and Frosty Peak round
+  // 1871) makes its seventh and last stop here, closing out the rollout — every world now has its own
+  // game of leapfrog, the same way the spillikins kid above closed out that series two rounds earlier.
+  // No new controller or mesh: the exact same class and the same stance every earlier stop uses. The
+  // shirt colours differ from the debut's own gold/indigo pair, though: 0xd4a017 is already spoken for
+  // in this file (the tightrope walker above), so the frog gets a near neighbour, 0xc9a227, instead;
+  // the jumper keeps the usual 0x3a4a9a indigo, checked clean against every `shirt:`/`shirts:` literal
+  // already in this file. `t0` comes from this wood's own seeded `r()` rather than the shared global
+  // `rnd()`, and — the same workaround every earlier rollout stop needs, since `Leapfrog.update()`
+  // re-rolls its shout timer off the *shared* `rnd()` on every expiry regardless of what `cryT0` seeds
+  // it to — no `cries` are passed to the constructor; the toast runs off a local `U.push` timer keyed
+  // to this wood's own `r()` instead.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` in place of `game.travel()` so the transition's own
+  // real-time `setTimeout` never has to be waited out, 3600 settling frames so the whole cast — the
+  // birder, the whittler, the fairy ring dancers, the rope-coiler, every musician and every game above —
+  // had all settled, then a 2 m grid sweep of the forest floor out to radius 54 — short of the 58 where
+  // `forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and the
+  // knee-to-head band of every physics box and circle, checking both ends of the jumper's 1.5 m vault
+  // line across 8 headings, then an independent 8000-frame tracked re-check against every settled NPC's
+  // own position, then a half-metre refinement around the best candidates across 16 headings) found
+  // (24, 21) clearest: 4.97 m from the nearest box or circle, never closer than 5.01 m to any wandering
+  // soul across the whole tracked window, at radius 31.9 from the hollow oak at the origin — well short
+  // of the ring where the procedural fill starts, and closer to the hand-built heart than any earlier
+  // rollout stop landed, but still clear of the birder at (35, 27) and the whittler at (18, 24). Ground
+  // there (`ground0` ~0.83) rises and falls only 2 cm across the jumper's own vault line, the flattest
+  // spot any rollout stop has found — unlike Sunny Shore and Frosty Peak, no real slope to worry the
+  // vault's landing.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the vault reads as leapfrog rather than two kids bobbing near each other is unverified — the
+  // usual caveat every round like this carries. All seven worlds now have their own leapfrog pair; the
+  // rollout is done. Built dead last of everything this wood adds, right after the spillikins kid above
+  // and right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it.
+  { const lfWx = 24, lfWz = 21, lfWry = -PI / 8;
+    const lfWWardA = makeWardrobe(r, { shirts: [0xc9a227], pants: [0x2a2a2a, 0x3a3a3a] });
+    const lfWWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const lfWFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfWWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfWJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfWWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfWFrog.group); W.add(lfWJumper.group);
+    game.npcs.push(new Leapfrog(game, lfWFrog, lfWJumper, { cx: lfWx, cz: lfWz, ry: lfWry, t0: r() * 10 }));
+    const lfWLines = ['Three hops to get your nerve up, then over — moss makes for a soft landing, mind.', 'Mind your tail, puss — land on him and we start the count again from nought.', "Last world to get its own leapfrog, and somehow the softest ground of the lot."];
+    let lfWCryT = r.range(4, 9);
+    U.push((dt) => { lfWCryT -= dt; if (lfWCryT <= 0) { lfWCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfWx, lfWz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfWLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

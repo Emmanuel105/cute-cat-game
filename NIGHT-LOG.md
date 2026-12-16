@@ -52198,3 +52198,43 @@ bobbing near each other, and whether the 30 cm of slope under it reads naturally
 like the jumper sinks or floats at either end, are both unverified — the usual caveat every round
 like this carries. One world still owes its own leapfrog pair: Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1872 — leapfrog finishes its rollout in Whisper Woods
+
+Seventh and last rollout stop for the Leapfrog vignette (Neighborhood, Victorian, Candy Land,
+Robot City, Sunny Shore and Frosty Peak already done): every world now has its own game of
+leapfrog.
+
+**On the forest floor east of the hollow oak, a boy stands bent double with his hands on his
+knees while a girl vaults clean over him and lands running, turns, and goes again.** *"Three
+hops to get your nerve up, then over — moss makes for a soft landing, mind."* *"Mind your tail,
+puss — land on him and we start the count again from nought."* *"Last world to get its own
+leapfrog, and somehow the softest ground of the lot."* Saying hello to either counts as the
+usual kind of friend too, Whisper Woods' own count rising from 245 to 247.
+
+No new controller or mesh: the same `Leapfrog` class (55-npcs.js) every earlier stop uses, on a
+fresh pair of `makeHuman()`/`randomPerson()` rigs. The shirt colours differ from the debut's own
+gold/indigo pair, though — this wood's tightrope walker already wears the usual gold
+(0xd4a017), so the frog gets a near neighbour, 0xc9a227, instead, while the jumper keeps the
+usual indigo. The same workaround every earlier stop needed carries over here too: no `cries`
+are passed to the constructor (since `Leapfrog.update()` re-rolls its shout timer off the shared
+global `rnd()` regardless of what seed it's given), so the toast runs off a local timer keyed to
+this wood's own seeded `r()` instead.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames so the whole cast had settled, then a 2 m grid
+sweep of the forest floor out to radius 54 — short of the 58 where `forestRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()` and every physics box and circle,
+checking both ends of the jumper's vault line across 8 headings, an 8000-frame tracked re-check
+against every settled NPC's own position, then a half-metre refinement) found (24, 21)
+clearest: 4.97 m from the nearest box or circle, never closer than 5.01 m to any wandering soul,
+at radius 31.9 from the origin — closer to the hand-built heart than any earlier rollout stop,
+but clear of the birder and the whittler nearby. Ground there is the flattest any rollout stop
+has found, rising and falling only 2 cm across the vault line, so no slope to worry the landing.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Whisper Woods' own "to
+meet" count confirmed at 247), 0 console warnings, no `FAIL` anywhere. No visual check was
+possible in this environment (no browser, no Playwright), so whether the vault reads as leapfrog
+rather than two kids bobbing near each other is unverified — the usual caveat. All seven worlds
+now have their own leapfrog pair; this rollout is done. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
