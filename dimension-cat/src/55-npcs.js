@@ -957,6 +957,45 @@ class Conkers {
   }
 }
 
+// ---------------------------------------------------------------- leapfrog: one kid stays put, bent double with hands braced on its own knees; the other arcs clean over the top and back again, over and over, turning on the spot at either end. No run-up, no walk-round and no state to track: the whole arc is one pure function of `t`, the same pendulum-over-a-fixed-point shape Tetherball's own ball already uses, just along a line instead of a circle, and the height is a plain function of the jumper's own offset from the frog rather than a separately tracked phase, so the two can never fall out of step with each other.
+class Leapfrog {
+  constructor(game, frogRig, jumperRig, { cx, cz, ry = 0, reach = 1.5, peak = 0.95, cries = null, cryIcon = '🐸', t0 = null, cryT0 = null }) {
+    this.game = game; this.cx = cx; this.cz = cz; this.ry = ry; this.reach = reach; this.peak = peak;
+    this.t = t0 ?? rnd() * 10; this.sx = sin(ry); this.sz = cos(ry);
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.frog = frogRig; this.jumper = jumperRig;
+    frogRig.group.position.set(cx, game.physics.ground0(cx, cz), cz); frogRig.group.rotation.y = ry;
+    jumperRig.group.rotation.y = ry;
+    this.circle = game.physics.addCircle(this, cx, cz, 0.45);
+    this.jCircle = game.physics.addCircle(this, cx + this.sx * reach, cz + this.sz * reach, 0.35);
+    greetable(game, { rig: frogRig }); greetable(game, { rig: jumperRig });
+    this.rig = frogRig;
+  }
+  update(dt) {
+    this.t += dt; const cat = this.game.cat.group.position, frog = this.frog, jumper = this.jumper;
+    // the frog: a fixed, bent-double brace, hands planted on its own knees, never straightening up
+    frog.animate(0, false, dt, this.t); frog.body.position.y = damp(frog.body.position.y, -0.14, 8, dt);
+    frog.spine.rotation.x = damp(frog.spine.rotation.x, 1.05, 8, dt); frog.head.rotation.x = damp(frog.head.rotation.x, -0.6, 8, dt);
+    for (const L of frog.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.3, 8, dt); L.knee.rotation.x = damp(L.knee.rotation.x, 0.55, 8, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0.2, 8, dt); }
+    if (!frog.gesture) for (const A of frog.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.95, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === frog.arms[0] ? 1 : -1) * 0.18, 8, dt); }
+    // the jumper: a clean sine arc straddling the line through the frog, height a pure function of the
+    // offset from it (zero at either grounded end, full `peak` dead overhead), so landing, turning and
+    // launching again all fall out of the one curve with nothing extra to track
+    const cyc = 2.8, ph = (this.t % cyc) / cyc, off = sin(ph * TAU), vel = cos(ph * TAU), spread = 1 - off * off;
+    const jx = this.cx + this.sx * off * this.reach, jz = this.cz + this.sz * off * this.reach, gy = this.game.physics.ground0(jx, jz);
+    jumper.group.position.set(jx, gy + spread * this.peak, jz);
+    jumper.group.rotation.y = this.ry + (vel < 0 ? PI : 0);
+    this.jCircle.x = jx; this.jCircle.z = jz;
+    jumper.animate(0, false, dt, this.t); jumper.body.position.y = 0;
+    for (let i = 0; i < 2; i++) { const L = jumper.legs[i], side = i ? 1 : -1;
+      L.hip.rotation.x = damp(L.hip.rotation.x, -0.6 * spread, 10, dt); L.hip.rotation.z = damp(L.hip.rotation.z, side * 0.5 * spread, 10, dt);
+      L.knee.rotation.x = damp(L.knee.rotation.x, 1.0 * spread, 10, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0.2 * spread, 10, dt); }
+    if (!jumper.gesture) for (const A of jumper.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.3 * spread, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.35 * spread, 10, dt); }
+    jumper.spine.rotation.x = damp(jumper.spine.rotation.x, 0.5 * spread, 10, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); if (dist2(this.cx, this.cz, cat.x, cat.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- tetherball: two kids either side of a pole, the ball on its rope circling steadily and reversing direction each time one of them "hits" it, same held-and-struck idea as Horseshoes but an endless rally instead of a back-and-forth lob
 class Tetherball {
   constructor(game, rigA, rigB, { x, z, ry = 0, gap = 4, poleH = 2.3, cries = null, cryIcon = '🏐', t0, hitT0, cryT0 }) {

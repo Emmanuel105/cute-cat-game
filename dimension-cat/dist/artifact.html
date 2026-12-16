@@ -2774,6 +2774,45 @@ class Conkers {
   }
 }
 
+// ---------------------------------------------------------------- leapfrog: one kid stays put, bent double with hands braced on its own knees; the other arcs clean over the top and back again, over and over, turning on the spot at either end. No run-up, no walk-round and no state to track: the whole arc is one pure function of `t`, the same pendulum-over-a-fixed-point shape Tetherball's own ball already uses, just along a line instead of a circle, and the height is a plain function of the jumper's own offset from the frog rather than a separately tracked phase, so the two can never fall out of step with each other.
+class Leapfrog {
+  constructor(game, frogRig, jumperRig, { cx, cz, ry = 0, reach = 1.5, peak = 0.95, cries = null, cryIcon = '🐸', t0 = null, cryT0 = null }) {
+    this.game = game; this.cx = cx; this.cz = cz; this.ry = ry; this.reach = reach; this.peak = peak;
+    this.t = t0 ?? rnd() * 10; this.sx = sin(ry); this.sz = cos(ry);
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.frog = frogRig; this.jumper = jumperRig;
+    frogRig.group.position.set(cx, game.physics.ground0(cx, cz), cz); frogRig.group.rotation.y = ry;
+    jumperRig.group.rotation.y = ry;
+    this.circle = game.physics.addCircle(this, cx, cz, 0.45);
+    this.jCircle = game.physics.addCircle(this, cx + this.sx * reach, cz + this.sz * reach, 0.35);
+    greetable(game, { rig: frogRig }); greetable(game, { rig: jumperRig });
+    this.rig = frogRig;
+  }
+  update(dt) {
+    this.t += dt; const cat = this.game.cat.group.position, frog = this.frog, jumper = this.jumper;
+    // the frog: a fixed, bent-double brace, hands planted on its own knees, never straightening up
+    frog.animate(0, false, dt, this.t); frog.body.position.y = damp(frog.body.position.y, -0.14, 8, dt);
+    frog.spine.rotation.x = damp(frog.spine.rotation.x, 1.05, 8, dt); frog.head.rotation.x = damp(frog.head.rotation.x, -0.6, 8, dt);
+    for (const L of frog.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.3, 8, dt); L.knee.rotation.x = damp(L.knee.rotation.x, 0.55, 8, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0.2, 8, dt); }
+    if (!frog.gesture) for (const A of frog.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.95, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === frog.arms[0] ? 1 : -1) * 0.18, 8, dt); }
+    // the jumper: a clean sine arc straddling the line through the frog, height a pure function of the
+    // offset from it (zero at either grounded end, full `peak` dead overhead), so landing, turning and
+    // launching again all fall out of the one curve with nothing extra to track
+    const cyc = 2.8, ph = (this.t % cyc) / cyc, off = sin(ph * TAU), vel = cos(ph * TAU), spread = 1 - off * off;
+    const jx = this.cx + this.sx * off * this.reach, jz = this.cz + this.sz * off * this.reach, gy = this.game.physics.ground0(jx, jz);
+    jumper.group.position.set(jx, gy + spread * this.peak, jz);
+    jumper.group.rotation.y = this.ry + (vel < 0 ? PI : 0);
+    this.jCircle.x = jx; this.jCircle.z = jz;
+    jumper.animate(0, false, dt, this.t); jumper.body.position.y = 0;
+    for (let i = 0; i < 2; i++) { const L = jumper.legs[i], side = i ? 1 : -1;
+      L.hip.rotation.x = damp(L.hip.rotation.x, -0.6 * spread, 10, dt); L.hip.rotation.z = damp(L.hip.rotation.z, side * 0.5 * spread, 10, dt);
+      L.knee.rotation.x = damp(L.knee.rotation.x, 1.0 * spread, 10, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0.2 * spread, 10, dt); }
+    if (!jumper.gesture) for (const A of jumper.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.3 * spread, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.35 * spread, 10, dt); }
+    jumper.spine.rotation.x = damp(jumper.spine.rotation.x, 0.5 * spread, 10, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); if (dist2(this.cx, this.cz, cat.x, cat.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- tetherball: two kids either side of a pole, the ball on its rope circling steadily and reversing direction each time one of them "hits" it, same held-and-struck idea as Horseshoes but an endless rally instead of a back-and-forth lob
 class Tetherball {
   constructor(game, rigA, rigB, { x, z, ry = 0, gap = 4, poleH = 2.3, cries = null, cryIcon = '🏐', t0, hitT0, cryT0 }) {
@@ -19666,6 +19705,43 @@ function buildNeighborhood(game, entry) {
     W.add(skKid.group);
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ['Spillikins, Gran calls it. Same game, fancier name.', 'Mind your paws, puss — breathe on that pile and I\'m starting the count from zero.', 'Don\'t even touch the black one. That\'s worth the whole lot.'] })); }
+
+  // Every schoolyard duel and every kneeling game on this street has had its turn by now — conkers,
+  // marbles, jacks, hopscotch, tiddlywinks, spillikins — but all of them are one kid kneeling still.
+  // The one playground classic that needs someone actually moving has never been built: leapfrog. A
+  // headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+  // settling frames so the whole street — every neighbour, the conkers pair, the tiddlywinks girl and
+  // the spillikins boy above included — had settled, then a grid sweep of open ground out to radius 85,
+  // inside `P.setLimit(95)`'s own walkable edge, checking not just the frog's own spot but both ends of
+  // the jumper's 1.5 m-either-side vault line against `game.zones.blocked()` and every physics box,
+  // circle and settled NPC, refined to a half-metre grid, then an independent 8000-frame tracked
+  // re-check) found (-1, -82.5) clearest: 8.69 m from the nearest box or circle at the settle snapshot,
+  // never closer than 9.12 m to any wandering soul across the whole tracked window, at radius 82.5 from
+  // the world's own origin. Ground there (`ground0`) is a plain 0, so no terrain work was needed.
+  //
+  // **A boy stands bent double on the open grass, hands braced on his own knees, while a girl arcs
+  // clean over his back and down the other side, turns, and goes again.** *"Three hops to get up the
+  // nerve, then over — every single time."* *"Mind your tail, puss — land on him and we start again
+  // from nought."* *"He hasn't flinched in ages. Used to yelp every go."* Saying hello to either of them
+  // is the usual kind of friend too.
+  //
+  // New controller `Leapfrog` (55-npcs.js): the frog is a fixed, bent-double pose built the same way
+  // every other standing pose in this file is — damped joint rotations layered on `rig.animate()`'s own
+  // idle baseline — and the jumper's whole arc is one pure function of `t` (a sine offset either side of
+  // the frog, with vault height a function of that same offset rather than a separately tracked phase),
+  // so there is no state that could ever fall out of step the way a tracked `dir` flag might. No
+  // `game.fx.emit()` anywhere in it either, for the same reason `Conkers` (above) learned to leave it
+  // out: that call draws several times from the *shared* global `rnd()`, which can desync this street's
+  // own frame-exact "say hello" and chat-turn checks. Shirt colours 0xd4a017 and 0x3a4a9a, checked
+  // against every `shirts:` literal already in this street's own build — no clash.
+  { const lfx = -1, lfz = -82.5, lfRy = Math.PI / 16;
+    const lfWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x2a2a30, 0x3a3228] });
+    const lfWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x2a2a30, 0x3a3228] });
+    const lfFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfFrog.group); W.add(lfJumper.group);
+    game.npcs.push(new Leapfrog(game, lfFrog, lfJumper, { cx: lfx, cz: lfz, ry: lfRy, t0: r() * 10,
+      cries: ['Three hops to get up the nerve, then over — every single time.', 'Mind your tail, puss — land on him and we start again from nought.', 'He hasn\'t flinched in ages. Used to yelp every go.'] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

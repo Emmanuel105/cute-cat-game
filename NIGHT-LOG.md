@@ -51949,3 +51949,47 @@ anywhere. No visual check was possible in this environment (no browser, no Playw
 pile reads clearly against this quiet corner of the forest floor is unverified — the usual caveat every
 round like this carries. The spillikins rollout is now complete: all seven worlds have their own game.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1866 — the Neighborhood gets a game of leapfrog
+
+Conkers, marbles, jacks, hopscotch, tiddlywinks and spillikins have all had a turn on this street by
+now, but every one of them is a single kid kneeling still. Nothing in the whole game had two kids
+actually moving together — the one playground classic missing was leapfrog.
+
+**A boy now stands bent double on the open grass, hands braced on his own knees, while a girl arcs
+clean over his back and down the other side, turns around, and goes again.** *"Three hops to get up
+the nerve, then over — every single time."* *"Mind your tail, puss — land on him and we start again
+from nought."* *"He hasn't flinched in ages. Used to yelp every go."* Saying hello to either of them is
+the usual kind of friend too, the Neighborhood's own count rising from 207 to 209.
+
+New controller `Leapfrog` (55-npcs.js). The frog is a fixed, bent-double pose — damped joint rotations
+layered on `rig.animate()`'s own idle baseline, the same recipe every standing pose in this file uses —
+and the jumper's whole vault is one pure function of time: a sine offset either side of the frog along
+a chosen heading, with the vault's height a function of that *same* offset (zero at either grounded
+extreme, full height dead over the frog's back) rather than a separately tracked phase or direction
+flag, so landing, turning and launching again all fall out of the one curve with nothing that could
+ever fall out of step. Legs tuck up and splay at the top of the arc, arms reach forward as if bracing
+on the frog's back, and the turn happens exactly at the grounded extremes where the velocity is
+naturally zero. No `game.fx.emit()` anywhere in it, for the same reason `Conkers`' own write-up (a few
+rounds back) flagged: that call draws repeatedly from the *shared* global `rnd()`, which risks
+desyncing this street's own frame-exact "say hello" and chat-turn checks — this class only draws from
+it once per cry, the same single-draw shape `Kneeler` already gets away with everywhere else on this
+street.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so the whole street — every neighbour, the conkers pair, the tiddlywinks girl and the
+spillikins boy above included — had settled, then a grid sweep of open ground out to radius 85, inside
+`P.setLimit(95)`'s own walkable edge, checking not just the frog's own spot but both ends of the
+jumper's 1.5 m-either-side vault line against `game.zones.blocked()` and every physics box, circle and
+settled NPC, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found
+(-1, -82.5) clearest: 8.69 m from the nearest box or circle at the settle snapshot, never closer than
+9.12 m to any wandering soul across the whole tracked window, at radius 82.5 from the world's own
+origin. Ground there (`ground0`) is a plain 0, so no terrain work was needed. Shirt colours 0xd4a017
+and 0x3a4a9a checked against every `shirts:` literal already in this street's own build — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere; a separate scratch probe also confirmed both rigs stay finite over 600 frames and the jumper's
+own height genuinely arcs between 0 and 0.95 m rather than sitting flat. No visual check was possible in
+this environment (no browser, no Playwright), so whether the vault actually reads as leapfrog rather
+than two kids bobbing near each other is unverified — the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

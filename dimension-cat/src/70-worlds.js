@@ -8322,6 +8322,43 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ['Spillikins, Gran calls it. Same game, fancier name.', 'Mind your paws, puss — breathe on that pile and I\'m starting the count from zero.', 'Don\'t even touch the black one. That\'s worth the whole lot.'] })); }
 
+  // Every schoolyard duel and every kneeling game on this street has had its turn by now — conkers,
+  // marbles, jacks, hopscotch, tiddlywinks, spillikins — but all of them are one kid kneeling still.
+  // The one playground classic that needs someone actually moving has never been built: leapfrog. A
+  // headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+  // settling frames so the whole street — every neighbour, the conkers pair, the tiddlywinks girl and
+  // the spillikins boy above included — had settled, then a grid sweep of open ground out to radius 85,
+  // inside `P.setLimit(95)`'s own walkable edge, checking not just the frog's own spot but both ends of
+  // the jumper's 1.5 m-either-side vault line against `game.zones.blocked()` and every physics box,
+  // circle and settled NPC, refined to a half-metre grid, then an independent 8000-frame tracked
+  // re-check) found (-1, -82.5) clearest: 8.69 m from the nearest box or circle at the settle snapshot,
+  // never closer than 9.12 m to any wandering soul across the whole tracked window, at radius 82.5 from
+  // the world's own origin. Ground there (`ground0`) is a plain 0, so no terrain work was needed.
+  //
+  // **A boy stands bent double on the open grass, hands braced on his own knees, while a girl arcs
+  // clean over his back and down the other side, turns, and goes again.** *"Three hops to get up the
+  // nerve, then over — every single time."* *"Mind your tail, puss — land on him and we start again
+  // from nought."* *"He hasn't flinched in ages. Used to yelp every go."* Saying hello to either of them
+  // is the usual kind of friend too.
+  //
+  // New controller `Leapfrog` (55-npcs.js): the frog is a fixed, bent-double pose built the same way
+  // every other standing pose in this file is — damped joint rotations layered on `rig.animate()`'s own
+  // idle baseline — and the jumper's whole arc is one pure function of `t` (a sine offset either side of
+  // the frog, with vault height a function of that same offset rather than a separately tracked phase),
+  // so there is no state that could ever fall out of step the way a tracked `dir` flag might. No
+  // `game.fx.emit()` anywhere in it either, for the same reason `Conkers` (above) learned to leave it
+  // out: that call draws several times from the *shared* global `rnd()`, which can desync this street's
+  // own frame-exact "say hello" and chat-turn checks. Shirt colours 0xd4a017 and 0x3a4a9a, checked
+  // against every `shirts:` literal already in this street's own build — no clash.
+  { const lfx = -1, lfz = -82.5, lfRy = Math.PI / 16;
+    const lfWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x2a2a30, 0x3a3228] });
+    const lfWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x2a2a30, 0x3a3228] });
+    const lfFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfFrog.group); W.add(lfJumper.group);
+    game.npcs.push(new Leapfrog(game, lfFrog, lfJumper, { cx: lfx, cz: lfz, ry: lfRy, t0: r() * 10,
+      cries: ['Three hops to get up the nerve, then over — every single time.', 'Mind your tail, puss — land on him and we start again from nought.', 'He hasn\'t flinched in ages. Used to yelp every go.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
