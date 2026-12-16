@@ -52068,3 +52068,44 @@ environment (no browser, no Playwright), so whether the vault reads as leapfrog 
 bobbing near each other is unverified — the usual caveat every round like this carries. Four worlds
 still owe their own leapfrog pair: Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1869 — leapfrog comes to Robot City
+
+Fourth rollout stop for the Neighborhood's leapfrog pair (round 1866, then Victorian round 1867 and
+Candy Land round 1868), leaving Sunny Shore, Frosty Peak and Whisper Woods still owing their own.
+
+**A boy now stands bent double on the open metal floor past the skyline's own south-west edge, hands
+braced on his own knees, while a girl arcs clean over his back and down the other side, turns, and
+goes again.** *"Three hops to get up the nerve, then over — every single time."* *"Mind your tail,
+puss — land on him and we start again from nought."* *"He hasn't flinched in ages. Used to yelp every
+go."* Saying hello to either is the usual kind of friend too, Robot City's own count rising from 219
+to 221.
+
+No new controller or mesh: the same `Leapfrog` (55-npcs.js) the Neighborhood's own debut built, just
+the debut's own gold/indigo shirt pair on a fresh pair of `makeHuman()`/`randomPerson()` rigs —
+checked against every `shirt:`/`shirts:` literal already in this city's own build, no exact match.
+`t0` is seeded from this city's own `r()` rather than the shared global `rnd()`, and — the same
+workaround every earlier rollout stop already needs, since `Leapfrog.update()` re-rolls its shout
+timer off the *shared* `rnd()` on every expiry regardless of what `cryT0` seeds it to — no `cries` are
+passed to the constructor at all; the toast instead runs off a local `U.push` timer keyed to this
+city's own seeded `r()`.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both scooter kids, the
+raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair, the tiddlywinks kid and the
+spillikins kid had all settled, then a 2 m grid sweep out to radius 90 — short of the 98 where
+`robotRegion()`'s own procedural fill takes over, and kept at least 8 m from the conkers pair at
+(-22.7, 91.2) and the tiddlywinks kid at (-33, 88) — against `game.zones.blocked()`, every physics
+box, circle and settled NPC, checking both ends of the jumper's 1.5 m vault line across eight
+headings, refined to a half-metre grid, then an independent 8000-frame tracked re-check) found
+(-68, -60) clearest: 11.37 m from the nearest box, circle or NPC at the settle snapshot, never closer
+than 12.17 m to any wandering soul across the whole tracked window, at radius 90.5 from downtown.
+Robot City's factory floor is a flat `flatPlane` everywhere short of the hand-placed towers, so no
+terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok` (Robot City's own "to meet" count
+confirmed at 221), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the vault reads as leapfrog rather than two kids
+bobbing near each other is unverified — the usual caveat every round like this carries. Three worlds
+still owe their own leapfrog pair: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

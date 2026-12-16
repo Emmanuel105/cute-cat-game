@@ -33747,6 +33747,45 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Kneeler(game, skRCKid, { x: skRCx, z: skRCz, ry: skRCry,
       cries: ["Spillikins — same game three worlds back play. Even colder sticks out here, if that makes sense.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
 
+  // `Leapfrog` (55-npcs.js, debuted in the Neighborhood round 1866, rolled out to Victorian round 1867
+  // and Candy Land round 1868) makes its fourth stop here. No new controller or mesh: the exact same
+  // class, the debut's own gold/indigo shirt pair on a fresh pair of `makeHuman()`/`randomPerson()`
+  // rigs — checked against every `shirt:`/`shirts:` literal already in this city's own build above, no
+  // exact match on either. `t0` is seeded from this city's own `r()` rather than the shared global
+  // `rnd()`, and — the same workaround every earlier rollout stop already needs, since
+  // `Leapfrog.update()` re-rolls its shout timer off the *shared* `rnd()` on every expiry regardless of
+  // what `cryT0` seeds it to — no `cries` are passed to the constructor at all; the toast instead runs
+  // off a local `U.push` timer keyed to this city's own seeded `r()`.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race, both scooter kids, the
+  // raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair, the tiddlywinks kid and
+  // the spillikins kid above had all settled, then a 2 m grid sweep out to radius 90 — short of the 98
+  // where `robotRegion()`'s own procedural fill takes over, and kept at least 8 m from the conkers pair
+  // at (-22.7, 91.2) and the tiddlywinks kid at (-33, 88) — against `game.zones.blocked()`, every
+  // physics box, circle and settled NPC, checking both ends of the jumper's 1.5 m vault line across
+  // eight headings, refined to a half-metre grid, then an independent 8000-frame tracked re-check)
+  // found (-68, -60) clearest: 11.37 m from the nearest box, circle or NPC at the settle snapshot,
+  // never closer than 12.17 m to any wandering soul across the whole tracked window, at radius 90.5 —
+  // clear of every hand-placed vignette this city builds. Robot City's factory floor is a flat
+  // `flatPlane` everywhere short of the hand-placed towers, so no terrain work was needed.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the vault reads as leapfrog rather than two kids bobbing near each other is unverified —
+  // the usual caveat every round like this carries. Three worlds still owe their own leapfrog pair:
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const lfRx = -68, lfRz = -60, lfRry = 0;
+    const lfRWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x242428, 0x28242a] });
+    const lfRWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x242428, 0x28242a] });
+    const lfRFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfRWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfRJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfRWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfRFrog.group); W.add(lfRJumper.group);
+    game.npcs.push(new Leapfrog(game, lfRFrog, lfRJumper, { cx: lfRx, cz: lfRz, ry: lfRry, t0: r() * 10 }));
+    const lfRLines = ['Three hops to get up the nerve, then over — every single time.', "Mind your tail, puss — land on him and we start again from nought.", "He hasn't flinched in ages. Used to yelp every go."];
+    let lfRCryT = r.range(4, 9);
+    U.push((dt) => { lfRCryT -= dt; if (lfRCryT <= 0) { lfRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfRx, lfRz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfRLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
