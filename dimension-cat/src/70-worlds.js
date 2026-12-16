@@ -15414,6 +15414,58 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Kneeler(game, skKid, { x: skx, z: skz, ry: skry,
       cries: ["Spillikins — same game the Neighborhood and the old town play, just out past the candy canes.", "Mind your paws, puss — breathe on that pile and I'm starting the count from zero.", "Don't even touch the black one. That's worth the whole lot."] })); }
 
+  // `Leapfrog` (55-npcs.js) debuted in the Neighborhood (round 1866) and reached Victorian (round
+  // 1867); Candy Land is the third rollout stop, leaving Robot City, Sunny Shore, Frosty Peak and
+  // Whisper Woods still owing their own pair. **A boy stands bent double on the open ground past the
+  // candy-cane-forest ring's own north-west edge, hands braced on his own knees, while a girl arcs
+  // clean over his back and down the other side, turns, and goes again.** *"Three hops to get up the
+  // nerve, then over — every single time."* *"Mind your tail, puss — land on him and we start again
+  // from nought."* *"He hasn't flinched in ages. Used to yelp every go."* Saying hello to either is
+  // the usual kind of friend too, this land's own count rising from 210 to 212.
+  //
+  // No new controller or mesh: the same `Leapfrog` the Neighborhood's own debut built, just a fresh
+  // wardrobe on it — the debut's own gold/indigo shirt pair (0xd4a017/0x3a4a9a), checked against every
+  // `shirts:` literal already in this land's own build above: no exact match on either. `t0` is seeded
+  // from this land's own `r()` rather than the shared global `rnd()`, the escape hatch `Leapfrog`'s
+  // constructor shipped with from the start. No `cries` are handed to the constructor either, the same
+  // workaround every earlier rollout stop already needed: `update()` re-rolls its shout timer off the
+  // *shared* global `rnd()` on every expiry regardless of what `cryT0` seeds it to, so the toast
+  // instead runs off a local `U.push` timer keyed to this land's own seeded `r()`, adding nothing to
+  // the shared sequence's own draw count.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so the march of guards, the
+  // ring dance, both conkers duels, the tiddlywinks kid and the pick-up sticks kid above had all
+  // settled, then a 2 m grid sweep of the open sweet-lands out to radius 86 — skipping the chocolate
+  // river band (z -28..-4) and the hand-placed candy-cane-forest ring (radius 54-78) for margin —
+  // against `game.zones.blocked()`, every physics box in the knee-to-head band, every physics circle
+  // and every settled NPC's own position, refined to a half-metre grid around the clearest hits,
+  // checking both ends of the jumper's 1.5 m vault line across eight headings, then an independent
+  // 8000-frame tracked re-check) found (-54, 58) clearest: 7.98 m from the nearest box, circle or NPC
+  // at the settle snapshot (the kazoo busker 12 m further west along the same line is the nearest
+  // other soul), never closer than 7.51 m to any wandering soul across the whole tracked window, at
+  // radius 79.2 — past the candy-cane-forest ring's own outer edge (76) and short of the radius (92)
+  // where `candyRegion()`'s own procedural fill takes over. Candy Land's open field is the same flat
+  // `flatPlane` as everywhere else out there, so no terrain work was needed.
+  //
+  // Built dead last of every person this build adds, right after the pick-up sticks kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and anything built earlier would have had its own timing-sensitive pick shifted
+  // by it. No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // vault reads as leapfrog rather than two kids bobbing near each other is unverified — the usual
+  // caveat every round like this carries. Four worlds still owe their own leapfrog pair: Robot City,
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const lfCx = -54, lfCz = 58, lfCry = PI / 2;
+    const lfCWardA = makeWardrobe(r, { shirts: [0xd4a017], pants: [0x2a2a30, 0x3a3228] });
+    const lfCWardB = makeWardrobe(r, { shirts: [0x3a4a9a], pants: [0x2a2a30, 0x3a3228] });
+    const lfCFrog = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: lfCWardA }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const lfCJumper = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: lfCWardB }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(lfCFrog.group); W.add(lfCJumper.group);
+    game.npcs.push(new Leapfrog(game, lfCFrog, lfCJumper, { cx: lfCx, cz: lfCz, ry: lfCry, t0: r() * 10 }));
+    const lfCLines = ['Three hops to get up the nerve, then over — every single time.', "Mind your tail, puss — land on him and we start again from nought.", "He hasn't flinched in ages. Used to yelp every go."];
+    let lfCCryT = r.range(4, 9);
+    U.push((dt) => { lfCCryT -= dt; if (lfCCryT <= 0) { lfCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfCx, lfCz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfCLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
