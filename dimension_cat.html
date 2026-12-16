@@ -26618,6 +26618,45 @@ function buildCandyLand(game, entry) {
     let ckCCryT = r.range(4, 9);
     U.push((dt) => { ckCCryT -= dt; if (ckCCryT <= 0) { ckCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckCX, ckCZ, c.x, c.z) < 400) { game.toast(r.pick(ckCLines), 2400); SFX.talk(); } } }); }
 
+  // Hopscotch, marbles, catch, tag and jacks are this land's five kneeling games so far — the
+  // Neighborhood's and Victorian's own fourth classic, tiddlywinks, never made it out here. Same
+  // `Kneeler` (55-npcs.js) patting motion every one of those already leans on, no new controller and
+  // no new mesh class: the pot is the same plain squat cylinder the chili pot and fudge cauldron both
+  // scale down from, five tiny flattened cylinders scattered round it in different colours and a
+  // sixth tipped up just above the rim mid-flick, all built inline onto `W` with no physics box of
+  // their own, same precedent the jacks and marbles clutter elsewhere on this land already sets.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so the march of guards, the
+  // ring dance, both conkers duels above and every other wandering soul had settled, then a 2 m grid
+  // sweep of the open sweet-lands (radius 15-86, skipping the chocolate river band z -26..-6) against
+  // `game.zones.blocked()` and every physics box and circle, refined to a half-metre grid around the
+  // dozen clearest hits, then an 8000-frame tracked re-check of each against every wandering soul's own
+  // position) found (80, -30.5) clearest: 8.77 m from the nearest box or circle and never closer than
+  // 10.35 m to any wandering soul across the whole tracked window, at radius 85.6 from the land's own
+  // origin — past the hand-placed candy-cane-forest ring (radius 56-76) and short of the radius (92)
+  // where `candyRegion()`'s own procedural fill takes over. Ground there (`ground0`) is a plain 0, so
+  // no terrain work was needed. Shirt colour 0xc2703a checked against every `shirts:` literal already
+  // in this land's build: no exact match.
+  //
+  // Built dead last of every person this build adds, right after the conkers pair above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and anything built earlier would have had its own timing-sensitive pick shifted
+  // by it.
+  { const twx = 80, twz = -30.5, twpx = twx, twpz = twz + 0.4, twry = atan2(twpx - twx, twpz - twz);
+    const potM = mat(0x8a5a3a, { roughness: 0.9 });
+    mesh(G.cyl(0.1, 0.12, 0.1, 14), potM, { x: twpx, y: 0.05, z: twpz, shadow: 'both', parent: W });
+    mesh(G.cyl(0.085, 0.085, 0.01, 14), mat(0x2a1a10, { roughness: 1 }), { x: twpx, y: 0.1, z: twpz, shadow: 'none', parent: W });   // the dark well inside the rim
+    const winkColors = [0xd62839, 0x2f6fd6, 0xffd54a, 0x2e9e6e, 0x8a3a8a];
+    const winkPos = [[-0.35, 0.2], [0.3, -0.25], [-0.15, -0.35], [0.4, 0.1], [-0.3, -0.05]];
+    for (let i = 0; i < winkPos.length; i++) { const [dx, dz] = winkPos[i]; mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(winkColors[i], { roughness: 0.4 }), { x: twx + dx, y: 0.012, z: twz + dz, shadow: 'none', parent: W }); }
+    mesh(G.cyl(0.045, 0.045, 0.012, 14), mat(0xd62839, { roughness: 0.4 }), { x: twpx, y: 0.22, z: twpz - 0.08, rx: 0.4, shadow: 'none', parent: W });   // the sixth wink, tipped up mid-flick just above the rim
+    const twWard = makeWardrobe(r, { shirts: [0xc2703a], pants: [0x2a2a30, 0x3a3228] });
+    const twKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWard }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twKid.group);
+    game.npcs.push(new Kneeler(game, twKid, { x: twx, z: twz, ry: twry,
+      cries: ['Squidger\'s an aniseed twist, filed flat on one side — works a treat once you\'ve got the knack.', 'Mind your paws, puss — knock the pot and I\'m picking winks out of the fondant for an hour.', 'Pink\'s winning. Pink\'s always winning, mind you I did pick the colours myself.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

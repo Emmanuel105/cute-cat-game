@@ -51509,3 +51509,40 @@ Playwright), so whether the pot and scattered winks read clearly as tiddlywinks 
 little scatter of coins is unverified, same caveat as the Neighborhood's own debut round. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five worlds still owe their own
 tiddlywinks kid: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 1854 — tiddlywinks comes to Candy Land
+
+**Candy Land picks up its own game of tiddlywinks: a boy kneels in the sweet-grass out past the
+candy-cane-forest ring, a little pot sunk in the ground in front of him, a scatter of coloured winks
+round it and one tipped up mid-flick just above the rim.** *"Squidger's an aniseed twist, filed flat
+on one side — works a treat once you've got the knack."* *"Mind your paws, puss — knock the pot and
+I'm picking winks out of the fondant for an hour."* *"Pink's winning. Pink's always winning, mind you
+I did pick the colours myself."* Saying hello to him is the usual kind of friend too, this land's own
+count rising from 208 to 209.
+
+Same `Kneeler` patting motion the marbles, jacks and hopscotch chalker already lean on for their own
+games, and the same plain-cylinder pot and scattered winks the Neighborhood's own debut built, just
+re-used at a new spot — no new controller, no new mesh class. `Kneeler`'s own constructor adds its one
+physics circle and calls `greetable()` itself, so nothing extra was needed to make him a friend.
+
+A headless probe this time, rather than eyeballing the coordinate lists by hand: a scratch script on
+the same stub-three harness `test/run.mjs` itself uses (`game.start('new')`, `game.load(1,
+'from-hub')`, 3600 settling frames so the march of guards, the gingerbread ring dance, both conkers
+duels and every other wandering soul had settled) swept a 2 m grid of the open sweet-lands (radius
+15-86, skipping the chocolate-river band z -26..-6) against `game.zones.blocked()` and every one of
+this land's 1886 physics boxes and 199 circles, refined to a half-metre grid around the dozen clearest
+hits, then an 8000-frame tracked re-check of each against every wandering soul's own position over
+that window. (80, -30.5) came back clearest: 8.77 m from the nearest box or circle and never closer
+than 10.35 m to any wandering soul the whole tracked window through, at radius 85.6 from the land's own
+origin — past the hand-placed candy-cane-forest ring (radius 56-76) and short of the radius (92) where
+`candyRegion()`'s own procedural fill takes over. Ground there (`ground0`) is a plain 0, so no terrain
+work was needed. Shirt colour 0xc2703a checked against every `shirts:` literal already in this land's
+build first — no exact match.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and Candy Land's own friend count rose from 208 to 209 with every other world's own numbers
+holding steady. No visual check was possible in this environment (no browser, no Playwright), so
+whether the pot and scattered winks read clearly as tiddlywinks out on the open sweet-grass is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. Four worlds still owe their own tiddlywinks kid: Robot City,
+Sunny Shore, Frosty Peak and Whisper Woods.
