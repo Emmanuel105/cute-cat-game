@@ -52484,3 +52484,43 @@ this environment (no browser, no Playwright), so the usual caveat stands. One wo
 own net kid: Frosty Peak — Whisper Woods already has no shortage of butterflies of its own, so that
 stop may want a rethink when its turn comes. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1879 — the net-kid and butterfly finish their rollout in Frosty Peak
+
+Round 1878 took the net-kid-and-butterfly vignette to Sunny Shore and left Frosty Peak as the one
+remaining stop. This round finishes the job: **the same kid, net raised, takes his hopeless swipe at
+the same elusive butterfly, now standing on the open snowfield northwest of the village — the only
+butterfly anywhere on this mountain.** *"Nearly had it that time. Nearly."* *"Mind your tail, puss —
+frighten it off and I'm back to square one."* *"Gran says leave them be. Gran's not the one with an
+empty page on the nature chart."* Saying hello to him is the usual kind of friend too, Frosty Peak's
+own count rising from 222 to 223.
+
+Wholesale reuse again: `makeHuman`'s own `racket: true` option worn as a net, `Wanderer` holding him
+rock-still (`idle` and `timer` both `1e9`), and a plain `makeButterfly()` rig with no controller,
+flying a pure function of its own local clock, its height taken from `P.ground0()` every frame since
+this is a terrain world, same as Sunny Shore's own stop. Shirt colour `0xc77b3a` — the same one every
+earlier stop's net kid wears — checked against every `shirts:`/`shirt:` literal already in this
+mountain's own file: no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` in place of `game.travel()` so the transition's own
+real-time `setTimeout` never had to be waited out, 3600 settling frames so the whole cast — sledder,
+both swing/seesaw kids, snowball fight, tag pair, hopscotch chalker, marbles ring, skateboard kid,
+windup robot, slinger, kazoo busker, tiddlywinks kid, spillikins kid and leapfrog pair — had settled,
+then a 2 m grid sweep of the open snowfield out to radius 56, short of the radius-58 hand-off to
+`snowRegion()`'s own procedural fill, against `game.zones.blocked()` and every physics box and
+circle, refined to a half-metre grid, then an independent 6000-frame tracked re-check of the leading
+candidates against every wandering NPC's own position every 4th frame) found (-42, 36) best of the
+lot: 5.48 m from the nearest box or circle at the settle snapshot, and never closer than 5.83 m to
+any wandering soul across the whole tracked window, at radius 55.3 from the mountain's own origin.
+Ground there (`ground0` ~0.99) rises and falls about 16 cm across the pair's own small footprint, so
+the butterfly's own per-point `ground0()` call was kept rather than a flat height.
+
+With this stop, the net-kid-and-butterfly vignette (born in the Neighborhood, round 1874) has reached
+every world but Whisper Woods, which keeps its own loose swarm of six roaming butterflies instead and
+was always meant to be skipped rather than ported — so the rollout itself is now complete.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Frosty Peak's own "to meet"
+count confirmed at 223), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so the usual caveat stands. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
