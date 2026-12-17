@@ -52238,3 +52238,41 @@ possible in this environment (no browser, no Playwright), so whether the vault r
 rather than two kids bobbing near each other is unverified — the usual caveat. All seven worlds
 now have their own leapfrog pair; this rollout is done. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1873 — the Neighborhood gets a quilting bee
+
+Every board game in this game so far (draughts, chess, checkers, dominoes, mancala, now spread
+across all seven worlds) sits two people across a table *from* each other. Nobody had ever sat two
+neighbours down to work on something *together*.
+
+**A quilting frame now stands on the open south field, a half-finished patchwork stretched taut
+across it, two neighbours seated either side taking it in turns with the needle.** *"Every
+square's off somebody's old dress. That blue one there was mine, years back."* *"Mind your claws,
+puss — catch a thread and we're back to the start of the row."* *"Finished by Christmas, same as
+every year we've said that."* Saying hello to either of them is the usual kind of friend too, the
+Neighborhood's own count rising from 209 to 211.
+
+No new controller or mesh class: both women are a plain `Sitter` (55-npcs.js), the same pairing
+the draughts and chess tables already use, seated on a `makeIceStool()` each, with `side` set so
+each one's head turns a little toward the other. The frame itself reuses the draughts table's own
+thin-backing-plus-legs rig, just rectangular instead of square, and the patchwork is a grid of
+small coloured squares laid on top the same way those tables' own board squares are. Shirt colours
+(0xb5495b, 0x5a7fae) checked against every other `shirts:` literal already in this build — no
+clash.
+
+A headless probe (`game.start('new')`, 3600 settling frames so the whole street — the leapfrog
+pair, the spillikins kid, the whittler, the mime and everyone else — had settled, then a 2 m grid
+sweep of the open south field out to radius 85, inside `P.setLimit(95)`'s own walkable edge,
+against `game.zones.blocked()` and every physics box and circle, refined to a half-metre grid,
+then an independent 4000-frame tracked re-check against every settled NPC's own position) found
+(-47.5, -67) clearest: 9.08 m from the nearest box or circle at the settle snapshot, never closer
+than 9.60 m to any wandering soul across the whole tracked window, at radius 81.8 from the
+street's own origin.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (the Neighborhood's own "to
+meet" count confirmed at 211, the sitter-count check bumped from 8 to 10 to cover the two
+quilters), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the frame and patchwork actually read as a
+quilt rather than an odd little table is unverified — the usual caveat. No commitment yet to carry
+this to the other six worlds; a future round can pick it up if it's worth the trip. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -8359,6 +8359,66 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Leapfrog(game, lfFrog, lfJumper, { cx: lfx, cz: lfz, ry: lfRy, t0: r() * 10,
       cries: ['Three hops to get up the nerve, then over — every single time.', 'Mind your tail, puss — land on him and we start again from nought.', 'He hasn\'t flinched in ages. Used to yelp every go.'] })); }
 
+  // Draughts, chess, checkers, dominoes, mancala — every board game in this world so far seats
+  // people across from an opponent. Nobody had ever sat two neighbours down to work on the same
+  // thing together. **A quilting frame stands on the open south field, a half-finished patchwork
+  // stretched taut across it, two neighbours seated either side taking it in turns with the
+  // needle.** *"Every square's off somebody's old dress. That blue one there was mine, years
+  // back."* *"Mind your claws, puss — catch a thread and we're back to the start of the row."*
+  // *"Finished by Christmas, same as every year we've said that."* Saying hello to either of them
+  // is the usual kind of friend too.
+  //
+  // No new controller: both women are a plain `Sitter` (55-npcs.js), the same pairing the
+  // draughts and chess tables already use, seated on a `makeIceStool()` each — `side` set so each
+  // one's head turns a little toward the other, the same half-turned-toward-the-bench trick those
+  // tables lean on. No new mesh class either: the frame is the identical thin-backing-plus-legs
+  // rig the draughts table and chess table already build, just rectangular rather than square, and
+  // the patchwork itself is a grid of small coloured squares laid on top the same way those
+  // tables' own board squares are, drawn from a seven-colour quilt palette (0xb5495b and 0x5a7fae,
+  // the two shirts, checked against every other `shirts:` literal already in this build — no
+  // clash).
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so the whole street — the leapfrog pair, the spillikins kid, the
+  // whittler, the mime and everyone else — had settled, then a 2 m grid sweep of the open south
+  // field out to radius 85, inside `P.setLimit(95)`'s own walkable edge, against
+  // `game.zones.blocked()` and every physics box and circle, refined to a half-metre grid, then an
+  // independent 4000-frame tracked re-check against every settled NPC's own position) found
+  // (-47.5, -67) clearest: 9.08 m from the nearest box or circle at the settle snapshot, never
+  // closer than 9.60 m to any wandering soul across the whole tracked window, at radius 81.8 from
+  // the street's own origin — clear of the whittler, the mime and the gardener already working
+  // this same field.
+  { const qx = -47.5, qz = -67, qTopY = 0.58, qFrameW = 1.7, qFrameD = 1.0;
+    const seatAx = qx, seatAz = qz - 0.78, seatBx = qx, seatBz = qz + 0.78;
+    const ryA = atan2(seatBx - seatAx, seatBz - seatAz), ryB = atan2(seatAx - seatBx, seatAz - seatBz);
+    const qWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qFrame = group(qx, 0, qz, W);
+    mesh(G.box(qFrameW, 0.025, qFrameD), qWood, { y: qTopY, parent: qFrame });
+    const patchCols = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const cols = 6, rows = 4, pw = qFrameW / cols, pd = qFrameD / rows;
+    for (let gx = 0; gx < cols; gx++) for (let gz = 0; gz < rows; gz++) {
+      mesh(G.box(pw * 0.92, 0.012, pd * 0.92), mat(patchCols[(gx * 3 + gz * 2) % patchCols.length], { roughness: 0.75 }),
+        { x: -qFrameW / 2 + pw * (gx + 0.5), y: qTopY + 0.019, z: -qFrameD / 2 + pd * (gz + 0.5), parent: qFrame }); }
+    for (const [lx, lz] of [[-qFrameW / 2 + 0.1, -qFrameD / 2 + 0.1], [qFrameW / 2 - 0.1, -qFrameD / 2 + 0.1], [-qFrameW / 2 + 0.1, qFrameD / 2 - 0.1], [qFrameW / 2 - 0.1, qFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qTopY, 8), qWood, { x: lx, y: qTopY / 2, z: lz, parent: qFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qFrameW / 2 - 0.3, y: qTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qFrame });
+    P.addBox(qx, qTopY / 2, qz, qFrameW + 0.06, qTopY, qFrameD + 0.06, { cam: false });
+    place(game, U, makeIceStool(), seatAx, seatAz, ryA + PI); place(game, U, makeIceStool(), seatBx, seatBz, ryB + PI);
+    const qWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x2a2a30, 0x3a3228] });
+    const qWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x2a2a30, 0x3a3228] });
+    const quilterA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterA.group); W.add(quilterB.group);
+    game.npcs.push(new Sitter(game, quilterA, { x: seatAx, z: seatAz, ry: ryA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterB, { x: seatBx, z: seatBz, ry: ryB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qGlintT = rnd.range(5, 9);
+    U.push((dt) => { qGlintT -= dt; if (qGlintT <= 0) { qGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qx, qTopY + 0.05, qz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
