@@ -19993,6 +19993,60 @@ function buildNeighborhood(game, entry) {
       b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
     } }); }
 
+  // The fiddle, the harmonica, the accordion, the banjo, the tambourine, the recorder, the kazoo,
+  // the spoons and now the drum have all had their first outing elsewhere, but the Neighborhood
+  // itself — the one street every other world's performers got to before it did — has never had a
+  // single busker of its own. **A woman now stands on the quiet grass west of the park, a small
+  // two-headed drum slung on a strap at the hip, striking it in turn with a stick in each hand.**
+  // *"Same four bars, every afternoon \u2014 the street's long since given up asking for a different
+  // one."* *"Careful, puss \u2014 a drumstick to the tail stings worse than it looks."* *"The dog two
+  // doors down still howls dead in time with it. Everyone else just tunes it out."* Saying hello to
+  // her is the usual kind of friend too.
+  //
+  // No new controller: `Drummer` (55-npcs.js, built for Candy Land's own busker two rounds back)
+  // slots straight in, own strap/shell colours passed through rather than its defaults so she doesn't
+  // read as the same busker transplanted wholesale. `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her own
+  // `makeHuman()` call freeze `rig.animate()`'s own idle-gesture pick and blink-reset \u2014 both shared
+  // `rnd()` draws \u2014 from ever firing, the same fix every other watcher/performer this street has
+  // needed (`Baller`'s own fix, per the archer-watcher and pogo-watcher comments above). First tried
+  // without it: the test failed "two neighbours chat" outright, because the idle-gesture roll kept
+  // drawing from the same shared sequence `Talkers`' own speaker-swap timer reads its turn lengths
+  // off, desyncing it. Pushing her own cry timer's first reset (`cryT0`) out past the whole test's own
+  // run instead \u2014 the first fix tried \u2014 only moved the desync onto the very next shared-`rnd()`-
+  // timed check, the painter's own daub count; freezing the idle/blink system outright, the way every
+  // other Neighborhood watcher already does, is what actually holds.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every wanderer, the postie, the cyclist, the dog walker and the digger
+  // actually moved, then another 6000 frames tracking every NPC's own position every 4th frame)
+  // swept a 2 m grid of the open ground against `game.zones.blocked()`, every one of this street's
+  // own physics boxes and circles, and all of those tracked positions. (-31, 40) came back clearest
+  // of the candidates short of the world's own 95 m movement limit: 7.27 m clear of the nearest box
+  // or circle at the settle snapshot, radius 50.6 from the street's own origin, and never closer than
+  // 7.27 m to any wandering soul across the whole tracked window — 19.9 m past the park pond at
+  // (-12, 46), well short of the lantern path to the gondola (x -67..-49, z -36..-11) and the lake's
+  // own keep-out circle at (-34, -48). This street's own ground is the same flat `flatPlane` as the
+  // rest of it, so no terrain work was needed; `ry` points her back toward the home/street at the
+  // village's own origin.
+  //
+  // Built dead last of everything this street adds, right after the paper-boat kid above and right
+  // before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by
+  // it. Shirt colour 0xd1495b checked against every `shirts:`/`shirt:` literal already drawn in this
+  // street's own build above \u2014 no exact clash. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the drum, the strap or the alternating sticks actually
+  // read clearly out here is unverified \u2014 the usual caveat every round like this carries. Five
+  // worlds still owe their own drummer: Victorian, Robot City, Sunny Shore, Frosty Peak and Whisper
+  // Woods.
+  { const drX = -31, drZ = 40, drRy = atan2(-drX, -drZ);
+    const drWard = makeWardrobe(r, { shirts: [0xd1495b], pants: [0x2a2a30, 0x3a3228] });
+    const drummer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: drWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(drummer.group);
+    const drLines = ["Same four bars, every afternoon \u2014 the street's long since given up asking for a different one.", "Careful, puss \u2014 a drumstick to the tail stings worse than it looks.", "The dog two doors down still howls dead in time with it. Everyone else just tunes it out."];
+    game.npcs.push(new Drummer(game, drummer, { x: drX, z: drZ, ry: drRy, shellColor: 0x3a6b8a, strapColor: 0x2a2015, cries: drLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

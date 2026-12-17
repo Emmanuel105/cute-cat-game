@@ -52875,3 +52875,37 @@ browser, no Playwright), so whether the drum, the strap or the alternating stick
 clearly out here is unverified. Six worlds still owe their own drummer: the Neighborhood,
 Victorian, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1889 — the Neighborhood gets its own drummer
+
+Took the first name off last round's own list of five worlds still owing a drummer. **A woman now
+stands on the quiet grass west of the park, a small two-headed drum slung on a strap at the hip,
+striking it in turn with a stick in each hand.** *"Same four bars, every afternoon — the street's
+long since given up asking for a different one."* *"Careful, puss — a drumstick to the tail
+stings worse than it looks."* *"The dog two doors down still howls dead in time with it. Everyone
+else just tunes it out."* Saying hello to her is the usual kind of friend too.
+
+No new controller — `Drummer` (55-npcs.js), built for Candy Land's own busker, slots straight in
+with its own strap/shell colours passed through so she doesn't read as the same busker
+transplanted wholesale. This round's real lesson was a detour: the Neighborhood is the one world
+whose test suite reads exact timing (the "two neighbours chat" speaker-swap check, the painter's
+own daub count, the swing-boost peak) straight off the single shared `rnd()` sequence, and any new
+standing person's own idle-gesture/blink system draws from that same sequence every few seconds by
+default. Built with no guard at all, the drummer broke the neighbours-chat check outright; pushing
+her own cry timer's first reset out past the whole test's run just moved the break onto the
+painter's check instead. The actual fix, already used all over this street for exactly this
+reason: `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her own `makeHuman()` call, freezing
+`rig.animate()`'s own idle-gesture pick and blink-reset so they never fire and never shift
+anything timed off that sequence again.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`, 3600
+settling frames, then 6000 more tracking every NPC's own position every 4th frame) swept a 2 m
+grid of the open ground against `game.zones.blocked()`, every physics box and circle, and all of
+those tracked positions: (-31, 40) came back clearest short of the world's own 95 m movement
+limit — 7.27 m clear of the nearest box or circle, radius 50.6 from the village's own origin, and
+never closer than 7.27 m to any wandering soul across the whole tracked window, 19.9 m past the
+park pond. `node dimension-cat/test/run.mjs` now runs clean: exit 0, all 277 checks `ok`, 0
+console warnings. No visual check was possible here (no browser, no Playwright), so whether the
+drum and the alternating sticks actually read clearly out there is unverified, same caveat as
+always. Five worlds still owe their own drummer: Victorian, Robot City, Sunny Shore, Frosty Peak
+and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
