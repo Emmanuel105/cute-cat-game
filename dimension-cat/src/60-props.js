@@ -177,6 +177,14 @@ function makePond(parent, x, z, rad, r = rnd) {
   return g;
 }
 
+/** A small folded paper boat, free-standing (not parented or placed) so a caller can drift it across a pond frame by frame: a flattened diamond hull with a creased fold standing up amidships. */
+function makePaperBoat() {
+  const g = new THREE.Group(), paper = mat(0xf2ecd8, { roughness: 0.9 }), fold = mat(0xe0d6ba, { roughness: 0.9 });
+  mesh(G.gem(), paper, { sx: 0.07, sy: 0.028, sz: 0.15, parent: g });
+  mesh(G.cone(0.045, 0.07, 4), fold, { sx: 0.55, sz: 0.9, y: 0.045, parent: g });
+  return g;
+}
+
 // ---------------------------------------------------------------- neighborhood buildings
 /** A neighbour's house: clapboard siding, shuttered windows, a real porch with posts and a roof, optional second storey with a dormer. */
 function makeHouse(o, r = rnd) {

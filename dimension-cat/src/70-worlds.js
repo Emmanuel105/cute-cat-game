@@ -8478,6 +8478,55 @@ function buildNeighborhood(game, entry) {
       }
     }); }
 
+  // The park pond has had ducks paddling its surface and koi gliding beneath it since round 199, but
+  // nothing has ever been put there on purpose by anyone in this village. **A kid kneels at the pond's
+  // own south bank, carefully creasing a sheet of paper into a boat before setting it down to drift.**
+  // *"Three afloat already \u2014 Gran's newspaper won't last the week at this rate."* *"Careful, puss \u2014
+  // one swipe of a paw and the whole fleet's swamped."* *"Mine always lists to one side. I think I fold
+  // the bow wrong."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: `Kneeler` (55-npcs.js, already here for the beekeeper above) parks him at the
+  // bank in the same hunched pose. `t0`/`cryT0` are both passed explicitly rather than left to default
+  // to the shared global `rnd()` \u2014 the same caution the net-kid above already spells out: this is the
+  // first world the test suite builds, and a stray extra draw here would shift every timing-sensitive
+  // pick downstream of it for the rest of the run.
+  //
+  // New `makePaperBoat()` (60-props.js, right after `makePond`): a flattened diamond hull (`G.gem()`
+  // scaled thin) with a small creased fold standing up amidships (`G.cone()` flattened the other way).
+  // Three of them sway in a tight arc on the pond's own south side, close to the bank where he kneels \u2014
+  // a small wobble in radius and angle, not a full lap, since a boat launched a metre from the bank
+  // hasn't drifted out to open water yet. Fixed phases only, nothing drawn from this street's own seeded
+  // `r` or the shared `rnd()`, the same caution the pond's own ducks and koi already took. The arc sits
+  // at radius 2.6 from the pond's centre \u2014 inside the water's own 3.2 m edge with 0.6 m to spare,
+  // outside the duck/koi ring at 2.0 \u2014 so nothing here ever shares a spot with either.
+  //
+  // Kneeling spot (-12, 50.3) is 4.3 m from the pond's centre, just past the keep-out circle
+  // (`Z.addCircle(-12, 46, 4.2)`) and clear of both park-path spans (`Z.addSpan(-13, 35.2, 13, 36.8)`,
+  // `Z.addSpan(-0.9, 35.2, 0.9, 49.2)`), the portal arch (`Z.addCircle(0, 50, 2.4)`, 12 m off), the
+  // swing set, the seesaw, the carousel (-18, 53, 6.6 m off) and the painter by the pond (-17.5, 43,
+  // 9.1 m off).
+  //
+  // Built dead last of everything this street adds, right after the net-kid and butterfly above and
+  // right before `makeDayNight`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and this is the first world the test suite
+  // builds, so anything built earlier here would have had its own timing-sensitive pick shifted by it.
+  { const pbx = -12, pbz = 50.3, pbRy = PI;
+    const boatWard = makeWardrobe(r, { shirts: [0x3a9ab5], pants: [0x2a2a30, 0x3a3228] });
+    const boatKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: boatWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(boatKid.group);
+    game.npcs.push(new Kneeler(game, boatKid, { x: pbx, z: pbz, ry: pbRy, t0: 0, cryT0: 6,
+      cries: ["Three afloat already \u2014 Gran's newspaper won't last the week at this rate.", "Careful, puss \u2014 one swipe of a paw and the whole fleet's swamped.", "Mine always lists to one side. I think I fold the bow wrong."] }));
+    const pcx = -12, pcz = 46, boatRad = 2.6, boatBaseA = PI / 2;
+    const boats = [[-0.22, 0], [0, 2.4], [0.22, 4.7]].map(([da, ph]) => ({ a: boatBaseA + da, ph, g: makePaperBoat() }));
+    for (const b of boats) W.add(b.g);
+    U.push((dt, t) => { for (const b of boats) {
+      const rr = boatRad + 0.1 * sin(t * 0.3 + b.ph), aa = b.a + 0.05 * sin(t * 0.2 + b.ph);
+      b.g.position.set(pcx + cos(aa) * rr, 0.055 + 0.01 * sin(t * 1.5 + b.ph), pcz + sin(aa) * rr);
+      b.g.rotation.y = aa + PI / 2 + 0.12 * sin(t * 0.45 + b.ph);
+      b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
+    } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

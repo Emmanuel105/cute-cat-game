@@ -52771,3 +52771,40 @@ telescope. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`
 warnings, no `FAIL`. No visual check was possible here (no browser, no Playwright), so whether
 the frame reads clearly in this wood's dappled light is unverified. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1886 — a paper-boat kid at the Neighborhood's own park pond
+
+The park pond has had ducks paddling its surface and koi gliding beneath it since round 199, but
+nothing had ever been put there on purpose. A new, brand-new vignette rather than another old
+rollout stop.
+
+**A kid now kneels at the pond's own south bank, carefully creasing a sheet of paper into a boat
+before setting it down to drift.** *"Three afloat already — Gran's newspaper won't last the week
+at this rate."* *"Careful, puss — one swipe of a paw and the whole fleet's swamped."* *"Mine
+always lists to one side. I think I fold the bow wrong."* Saying hello to him raises the
+Neighborhood's own friend count from 212 to 213.
+
+No new controller: `Kneeler` (55-npcs.js) parks him at the bank in its usual hunched pose, with
+`t0`/`cryT0` passed explicitly rather than left to draw from the shared global `rnd()` — this is
+the first world the test suite builds, and a stray extra draw here would have shifted every
+timing-sensitive pick downstream of it for the rest of the run. New `makePaperBoat()`
+(60-props.js, right after `makePond`): a flattened diamond hull (`G.gem()` scaled thin) with a
+small creased fold standing up amidships (`G.cone()` flattened the other way). Three of them sway
+in a tight arc at radius 2.6 from the pond's own centre — inside the 3.2 m water's edge, outside
+the existing duck/koi ring at 2.0 — close to the bank where he kneels, wobbling gently rather than
+making a full lap, since a boat just launched a metre out hasn't drifted to open water yet. Fixed
+phases throughout, nothing drawn from this street's own seeded `r` or the shared `rnd()`, the same
+caution the pond's own ducks and koi already took.
+
+Kneeling spot (-12, 50.3) checked against every zone this street already registers: 4.3 m from the
+pond's own centre (just past its 4.2 m keep-out circle), clear of both park-path spans, the portal
+arch (12 m off), the swing set, the seesaw, the carousel (6.6 m off) and the painter by the pond
+(9.1 m off). Built dead last of everything this street adds, right after the net-kid and butterfly,
+for the usual reason: `makeHuman()`/`randomPerson()` draw off this street's own shared `r()`
+sequence unconditionally.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Neighborhood's own "to
+meet" count confirmed at 213), 0 console warnings, no `FAIL` anywhere. No visual check was
+possible in this environment (no browser, no Playwright), so whether three small paper boats read
+clearly against the pond's blue at this scale is unverified. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
