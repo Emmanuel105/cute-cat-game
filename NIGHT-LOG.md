@@ -52699,3 +52699,46 @@ radius 49.2 from the time door.
 count confirmed at 231), 0 console warnings, no `FAIL` anywhere. One world still owes its own
 quilting bee: Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1884 — the quilting bee's rollout reaches its fifth and final stop, Frosty Peak
+
+Picked up the quilting bee's rollout where round 1883 left it: Frosty Peak was the one world
+still owed a stop, closing out the set (Neighborhood, Victorian, Candy Land, Robot City, Sunny
+Shore, now Frosty Peak).
+
+**A quilting frame now stands on the open snowfield south-west of the mountain, a half-finished
+patchwork stretched taut across it, two bundled-up villagers seated either side taking it in
+turns with the needle.** *"Every square's off somebody's old dress. That blue one there was
+mine, years back."* *"Mind your claws, puss — catch a thread and we're back to the start of the
+row."* *"Finished by Christmas, same as every year we've said that."* Saying hello to either of
+them is the usual kind of friend too, Frosty Peak's own count rising from 223 to 225.
+
+Wholesale reuse of all five earlier stops: a plain `Sitter` each (55-npcs.js) on a
+`makeIceStool()`, same patchwork-topped frame, same shirt colours (`0xb5495b`, `0x5a7fae`)
+checked clean against every `shirts:` literal already in this mountain's own build. Like Sunny
+Shore (the only other terrain world in the rollout), the frame's y and its physics box ride on
+`P.ground0()` and the two stools use `placeT` instead of the flat-world `place()`. Built dead
+last of everything this mountain adds, right after the kazoo busker, for the usual reason —
+`makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()` sequence
+unconditionally.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(5, 'from-hub')` waited out for real, 600 settling frames, then a 2 m grid sweep of
+the open snowfield (radius 20-55, short of the radius-58 hand-off to `snowRegion()`'s own
+procedural fill) against every physics box and every `game.zones` rect, refined to a half-metre
+grid, then an independent 12000-frame tracked re-check of the leading candidates against every
+NPC's own position every 4th frame) found (32, -44.5) best of the group tried: 9.24 m from the
+nearest box and 10.43 m from the nearest zone rect at the settle snapshot, never closer than
+3.35 m to any wandering soul across the whole tracked window — clear of the trampoline kid, the
+skateboard kid and the marbles ring, radius 54.8 from the time door. Ground slopes gently here:
+about 0.17 m across the frame's own width and 0.11 m between the two seats, the same rough order
+Sunny Shore's own stop reported, so the frame's fixed-length legs likely sit a touch out of true
+heel to heel. Left as-is; no visual check was possible in this environment (no browser, no
+Playwright) to judge whether it reads as a problem.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Frosty Peak's own "to
+meet" count confirmed at 225, world 5's walkable floor still 97%), 0 console warnings, no `FAIL`
+anywhere. The quilting bee's rollout is now complete across the six worlds it ever covered
+(Neighborhood, Victorian, Candy Land, Robot City, Sunny Shore, Frosty Peak) — Whisper Woods was
+never on this rollout's list and still has no quilting bee of its own. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

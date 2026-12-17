@@ -55339,6 +55339,71 @@ function buildSnowVillage(game, entry) {
     const kzFLines = ['🎶 "Even up here the wind carries it further than anyone would like."', '🎶 "Three notes and a lot of nerve, same as every other act on this mountain."', '🎶 "The grinder\'s got a monkey. I\'ve got a kazoo. We\'re square."'];
     let kzFCryT = r.range(4, 9);
     U.push((dt) => { kzFCryT -= dt; if (kzFCryT <= 0) { kzFCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzFx, kzFz, c.x, c.z) < 400) { game.toast(r.pick(kzFLines), 2400); SFX.talk(); } } }); }
+  // The quilting bee's rollout (Neighborhood, round 1873; Victorian round 1880; Candy Land round
+  // 1881; Robot City round 1882; Sunny Shore round 1883) makes its fifth and final stop here. **A
+  // quilting frame now stands on the open snowfield south-west of the mountain, a half-finished
+  // patchwork stretched taut across it, two bundled-up villagers seated either side taking it in
+  // turns with the needle.** *"Every square's off somebody's old dress. That blue one there was
+  // mine, years back."* *"Mind your claws, puss — catch a thread and we're back to the start of
+  // the row."* *"Finished by Christmas, same as every year we've said that."* Saying hello to
+  // either of them is the usual kind of friend too.
+  //
+  // Same wholesale reuse as every earlier stop: a plain `Sitter` each (55-npcs.js) on a
+  // `makeIceStool()`, `side` set so each one's head turns a little toward the other; the same
+  // thin-backing-plus-legs frame rig with the same seven-colour patchwork grid on top. Shirt
+  // colours (0xb5495b, 0x5a7fae) checked against every `shirt:`/`shirts:` literal already in this
+  // mountain's own build above — no clash. Built dead last of everything this mountain adds, right
+  // after the kazoo busker above and right before `spawnBySquirrel()`'s own call, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()` sequence
+  // unconditionally. Like Sunny Shore (round 1883), this is a terrain world, so the frame's own y
+  // and its physics box ride on `P.ground0()` and the two stools use `placeT` rather than the
+  // flat-world `place()`.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')` waited out for real, 600 settling frames, then a 2 m grid sweep of
+  // the open snowfield (radius 20-55, short of the radius (58) where `snowRegion()`'s own
+  // procedural fill takes over) against every physics box and every `game.zones` rect, refined to a
+  // half-metre grid, then an independent 12000-frame tracked re-check of the leading candidates
+  // against every NPC's own position every 4th frame) found (32, -44.5) best of the group tried:
+  // 9.24 m from the nearest box and 10.43 m from the nearest `game.zones` rect at the settle
+  // snapshot, never closer than 3.35 m to any wandering soul across the whole tracked window —
+  // clear of the trampoline kid, the skateboard kid and the marbles ring, south of the forest ring
+  // at radius 54.8 from the time door. Ground here slopes gently: about 0.17 m across the frame's
+  // own 1.7 m width (east-west) and 0.11 m between the two seats (north-south), close to the same
+  // order Sunny Shore's own stop reported — the frame's four corner legs are fixed length, not
+  // independently ground-following, so they likely sit a little out of true heel to heel. Left
+  // as-is; no visual check was possible in this environment (no browser, no Playwright) to judge
+  // whether it reads as a problem.
+  { const qFx = 32, qFz = -44.5, qFTopY = 0.58, qFFrameW = 1.7, qFFrameD = 1.0, qFGy = P.ground0(qFx, qFz);
+    const seatFAx = qFx, seatFAz = qFz - 0.78, seatFBx = qFx, seatFBz = qFz + 0.78;
+    const ryFA = atan2(seatFBx - seatFAx, seatFBz - seatFAz), ryFB = atan2(seatFAx - seatFBx, seatFAz - seatFBz);
+    const qFWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qFFrame = group(qFx, qFGy, qFz, W);
+    mesh(G.box(qFFrameW, 0.025, qFFrameD), qFWood, { y: qFTopY, parent: qFFrame });
+    const patchColsF = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsF = 6, rowsF = 4, pwF = qFFrameW / colsF, pdF = qFFrameD / rowsF;
+    for (let gx = 0; gx < colsF; gx++) for (let gz = 0; gz < rowsF; gz++) {
+      mesh(G.box(pwF * 0.92, 0.012, pdF * 0.92), mat(patchColsF[(gx * 3 + gz * 2) % patchColsF.length], { roughness: 0.75 }),
+        { x: -qFFrameW / 2 + pwF * (gx + 0.5), y: qFTopY + 0.019, z: -qFFrameD / 2 + pdF * (gz + 0.5), parent: qFFrame }); }
+    for (const [lx, lz] of [[-qFFrameW / 2 + 0.1, -qFFrameD / 2 + 0.1], [qFFrameW / 2 - 0.1, -qFFrameD / 2 + 0.1], [-qFFrameW / 2 + 0.1, qFFrameD / 2 - 0.1], [qFFrameW / 2 - 0.1, qFFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qFTopY, 8), qFWood, { x: lx, y: qFTopY / 2, z: lz, parent: qFFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qFFrameW / 2 - 0.3, y: qFTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qFFrame });
+    P.addBox(qFx, qFGy + qFTopY / 2, qFz, qFFrameW + 0.06, qFTopY, qFFrameD + 0.06, { cam: false });
+    placeT(game, U, makeIceStool(), seatFAx, seatFAz, ryFA + PI); placeT(game, U, makeIceStool(), seatFBx, seatFBz, ryFB + PI);
+    const qFWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x242428, 0x28242a] });
+    const qFWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x242428, 0x28242a] });
+    const quilterFA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qFWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterFB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qFWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterFA.group); W.add(quilterFB.group);
+    game.npcs.push(new Sitter(game, quilterFA, { x: seatFAx, z: seatFAz, ry: ryFA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterFB, { x: seatFBx, z: seatFBz, ry: ryFB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qFGlintT = rnd.range(5, 9);
+    U.push((dt) => { qFGlintT -= dt; if (qFGlintT <= 0) { qFGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qFx, qFGy + qFTopY + 0.05, qFz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
 
   // the Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore all have a kid kneeling over a
   // game of tiddlywinks by now — `Kneeler`'s fourth kneeling game, alongside hopscotch, marbles and
