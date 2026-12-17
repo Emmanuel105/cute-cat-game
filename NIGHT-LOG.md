@@ -52656,3 +52656,46 @@ this environment (no browser, no Playwright), so whether the frame and the two s
 read clearly against this city's own bare metal floor is unverified — the usual caveat stands. Two
 worlds still owe their own quilting bee: Sunny Shore and Frosty Peak. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1883 — the quilting bee's rollout makes its fourth stop, Sunny Shore
+
+Local `main` was a fast-forward behind `origin/main` on arrival (the Robot City stop from round
+1882 hadn't reached this checkout yet); pulled it in before starting. Picked up the quilting bee's
+rollout where round 1882 left it: Sunny Shore and Frosty Peak still owed one, so this round takes
+it to the beach — the rollout's first stop on a terrain world rather than flat ground.
+
+**A quilting frame now stands on the dry sand back of the dunes, well clear of the bustle nearer
+the water, a half-finished patchwork stretched taut across it, two off-duty beach-hut keepers
+seated either side taking it in turns with the needle.** *"Every square's off somebody's old
+dress. That blue one there was mine, years back."* *"Mind your claws, puss — catch a thread and
+we're back to the start of the row."* *"Finished by Christmas, same as every year we've said
+that."* Saying hello to either of them is the usual kind of friend too, Sunny Shore's own count
+rising from 229 to 231.
+
+Wholesale reuse of the three earlier stops: a plain `Sitter` each (55-npcs.js) on a
+`makeIceStool()`, same patchwork-topped frame, same shirt colours (`0xb5495b`, `0x5a7fae`) checked
+clean against every `shirts:` literal already in this coast's own build. The one real difference:
+this is the first terrain world in the rollout, so the frame's own y and its physics box were
+lifted onto `P.ground0()`, and the two stools were placed with `placeT` (ground-following) instead
+of the flat-world `place()`. The seats happen to sit 1.56 m apart along the nearly-flat north-south
+grade here (ground0 only 2-3 cm apart between them), but the frame's 1.7 m width runs across the
+steeper east-west slope, so its four corner legs — fixed length, not independently
+ground-following — sit roughly 10 cm out of true heel to heel. Left as-is; no visual check was
+possible in this environment (no browser, no Playwright) to judge whether it reads as a problem.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, turtle,
+sunbather, kite flyer and the whole conkers/tiddlywinks/marbles/jacks/spillikins/leapfrog/net-kid
+cast had settled, then a 2 m grid sweep of the dry dune sand (x ≤ 11, radius 8-54, short of the
+radius-58 hand-off to `beachRegion()`'s own procedural fill) against every physics box and zone
+circle, refined to a half-metre grid, then an independent 8000-frame tracked re-check of the
+leading candidates against every wandering NPC's own position every 4th frame — this coast is far
+more thickly built than the other three worlds already done, so nothing cleared past 5-6 m
+anywhere) found (-48.5, -8) best of the group tried: 5.93 m from the nearest box at the settle
+snapshot, and never closer than 4.62 m to any wandering soul across the whole tracked window, at
+radius 49.2 from the time door.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Sunny Shore's own "to meet"
+count confirmed at 231), 0 console warnings, no `FAIL` anywhere. One world still owes its own
+quilting bee: Frosty Peak. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

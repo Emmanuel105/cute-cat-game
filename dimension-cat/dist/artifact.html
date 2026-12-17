@@ -48774,6 +48774,76 @@ function buildBeach(game, entry) {
       }
     }); }
 
+  // The quilting bee's rollout (Neighborhood, round 1873; Victorian round 1880; Candy Land round
+  // 1881; Robot City round 1882) makes its fourth stop here — the first on a terrain world. **A
+  // quilting frame stands on the dry sand back of the dunes, well clear of the bustle nearer the
+  // water, a half-finished patchwork stretched taut across it, two off-duty beach-hut keepers
+  // seated either side taking it in turns with the needle.** *"Every square's off somebody's old
+  // dress. That blue one there was mine, years back."* *"Mind your claws, puss — catch a thread
+  // and we're back to the start of the row."* *"Finished by Christmas, same as every year we've
+  // said that."* Saying hello to either of them is the usual kind of friend too, Sunny Shore's
+  // own count rising from 229 to 231.
+  //
+  // Same wholesale reuse as every earlier stop: a plain `Sitter` each (55-npcs.js) on a
+  // `makeIceStool()`, `side` set so each one's head turns a little toward the other; the same
+  // thin-backing-plus-legs frame rig with the same seven-colour patchwork grid on top. Shirt
+  // colours (0xb5495b, 0x5a7fae) checked against every `shirts:` literal already in this file
+  // above — no clash. Built dead last of everything this coast adds, right after the net kid
+  // above, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own
+  // shared `r()` sequence unconditionally.
+  //
+  // Unlike the three flat worlds done so far, this beach needs the frame's own y and the physics
+  // box lifted onto `P.ground0()`, and the two stools placed with `placeT` (ground-following)
+  // rather than the flat-world `place()`. The seats sit 1.56 m apart along local z, which happens
+  // to be the nearly-flat direction here (ground0 differs by only 2-3 cm between them); the
+  // frame's own 1.7 m width runs along the steeper east-west grade instead, so its four corner
+  // legs (fixed length, not independently ground-following) sit roughly 10 cm out of true heel to
+  // heel — a small tilt, left as-is since no visual check was possible in this environment (no
+  // browser, no Playwright) to judge whether it reads as a problem.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, turtle,
+  // sunbather, kite flyer and the whole conkers/tiddlywinks/marbles/jacks/spillikins/leapfrog/net-
+  // kid cast above had settled, then a 2 m grid sweep of the dry dune sand (x ≤ 11, radius 8-54,
+  // short of the radius-58 hand-off to `beachRegion()`'s own procedural fill) against every
+  // physics box and zone circle, refined to a half-metre grid around the clearest corners, then an
+  // independent 8000-frame tracked re-check of the leading candidates against every wandering
+  // NPC's own position every 4th frame — this coast is far more thickly built than the other three
+  // worlds already done, so nothing cleared past 5-6 m anywhere) found (-48.5, -8) best of the
+  // group tried: 5.93 m from the nearest box at the settle snapshot, and never closer than 4.62 m
+  // to any wandering soul across the whole 8000-frame tracked window, at radius 49.2 from the
+  // time door.
+  { const qBx = -48.5, qBz = -8, qBTopY = 0.58, qBFrameW = 1.7, qBFrameD = 1.0, qBGy = P.ground0(qBx, qBz);
+    const seatBAx = qBx, seatBAz = qBz - 0.78, seatBBx = qBx, seatBBz = qBz + 0.78;
+    const ryBA = atan2(seatBBx - seatBAx, seatBBz - seatBAz), ryBB = atan2(seatBAx - seatBBx, seatBAz - seatBBz);
+    const qBWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qBFrame = group(qBx, qBGy, qBz, W);
+    mesh(G.box(qBFrameW, 0.025, qBFrameD), qBWood, { y: qBTopY, parent: qBFrame });
+    const patchColsB = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsB = 6, rowsB = 4, pwB = qBFrameW / colsB, pdB = qBFrameD / rowsB;
+    for (let gx = 0; gx < colsB; gx++) for (let gz = 0; gz < rowsB; gz++) {
+      mesh(G.box(pwB * 0.92, 0.012, pdB * 0.92), mat(patchColsB[(gx * 3 + gz * 2) % patchColsB.length], { roughness: 0.75 }),
+        { x: -qBFrameW / 2 + pwB * (gx + 0.5), y: qBTopY + 0.019, z: -qBFrameD / 2 + pdB * (gz + 0.5), parent: qBFrame }); }
+    for (const [lx, lz] of [[-qBFrameW / 2 + 0.1, -qBFrameD / 2 + 0.1], [qBFrameW / 2 - 0.1, -qBFrameD / 2 + 0.1], [-qBFrameW / 2 + 0.1, qBFrameD / 2 - 0.1], [qBFrameW / 2 - 0.1, qBFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qBTopY, 8), qBWood, { x: lx, y: qBTopY / 2, z: lz, parent: qBFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qBFrameW / 2 - 0.3, y: qBTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qBFrame });
+    P.addBox(qBx, qBGy + qBTopY / 2, qBz, qBFrameW + 0.06, qBTopY, qBFrameD + 0.06, { cam: false });
+    placeT(game, U, makeIceStool(), seatBAx, seatBAz, ryBA + PI); placeT(game, U, makeIceStool(), seatBBx, seatBBz, ryBB + PI);
+    const qBWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x242428, 0x28242a] });
+    const qBWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x242428, 0x28242a] });
+    const quilterBA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qBWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterBB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qBWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterBA.group); W.add(quilterBB.group);
+    game.npcs.push(new Sitter(game, quilterBA, { x: seatBAx, z: seatBAz, ry: ryBA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterBB, { x: seatBBx, z: seatBBz, ry: ryBB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qBGlintT = rnd.range(5, 9);
+    U.push((dt) => { qBGlintT -= dt; if (qBGlintT <= 0) { qBGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qBx, qBGy + qBTopY + 0.05, qBz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
