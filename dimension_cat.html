@@ -27339,6 +27339,59 @@ function buildCandyLand(game, entry) {
     const drLines = ["Two beats, dead even — the gingerbread men still won't dance to it.", "Mind your tail, puss — a drum doesn't stop just because a cat wandered under it.", "Wore the sticks down to nubs years ago. Keeps the same beat regardless."];
     game.npcs.push(new Drummer(game, drummer, { x: drX, z: drZ, ry: drRy, cries: drLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Candy Land takes the third stop on the arm-wrestling rollout, after Robot City (round 1887) and
+  // Victorian (round 1895). Same `ArmWrestlers` controller (55-npcs.js), no changes — but neither the
+  // steel oil drum nor the wooden cask fit this land's own sweet-shop sensibility, so the table here
+  // is a squat barrel of hard candy: cream-coloured body, two candy-red hoops standing in for the
+  // iron ones, same cylinder-plus-torus build the other two stops already use. **Two off-duty candy-
+  // makers now arm-wrestle across a barrel of peppermints on the open sweet-grass north of the river,
+  // crates for stools.** *"Best of a thousand, and neither of us has won — the barrel's still
+  // standing, so neither of us has lost either."* *"Mind your tail, puss — knock the barrel and
+  // that's a season's worth of peppermints over the grass."* *"She beat me once, by her own account.
+  // I've no memory of it, and neither does the barrel."* Saying hello to either of them is the usual
+  // kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so the gumdrop-beetle
+  // race, the leapfrog pair, the net kid, the quilting bee and the drummer above had all settled)
+  // swept a 2 m grid of the open sweet-grass between radius 10 and 80 — short of the radius (92)
+  // where `candyRegion()`'s own procedural fill takes over, skipping the chocolate river's own keep-
+  // out band (z from -23 to -13) — against `game.zones.blocked()`, every physics box and circle, and
+  // every settled NPC's own position, then tracked the leading candidates over 6000 more frames for
+  // their closest approach to any wandering soul. `(-22, 54)` came back clearest of what was tracked:
+  // 7.64 m from the nearest box or circle at the settle snapshot, radius 58.3 from the land's own
+  // origin, and never closer than 9.71 m to any wandering soul across the whole tracked window — the
+  // best tracked margin of any candidate tried. Candy Land's open field is the same flat `flatPlane`
+  // as everywhere else out there, so no terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // candy barrel and the locked forearms read as an arm-wrestling match from any camera angle is
+  // unverified — the usual caveat every round like this carries. Built dead last of everything this
+  // land adds, right after the drummer above and right before `spawnBySquirrel()`'s own call, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally. Shirt colours 0x9a7a2a and 0x2a7a9a checked against every `shirts:`/`shirt:`
+  // literal already drawn in this land's own build above — no exact clash. Four worlds still owe
+  // their own arm-wrestling match: the Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const awCx = -22, awCz = 54, awCRy = 0, awCTopY = 0.5;
+    const candyBarrelM = mat(0xfdf6e8, { roughness: 0.4 }), candyBandM = mat(0xd9453f, { roughness: 0.35 });
+    const barrelC = group(awCx, 0, awCz, W);
+    mesh(G.cyl(0.34, 0.34, awCTopY, 16), candyBarrelM, { y: awCTopY / 2, parent: barrelC });
+    mesh(G.cyl(0.36, 0.36, 0.03, 16), candyBandM, { y: awCTopY, shadow: 'none', parent: barrelC });
+    for (let i = 0; i < 2; i++) noInk(mesh(G.torus(0.35, 0.018, 6, 16), candyBandM, { y: 0.15 + i * 0.22, rx: PI / 2, shadow: 'none', parent: barrelC }));
+    P.addBox(awCx, awCTopY / 2, awCz, 0.74, awCTopY, 0.74, { cam: false });
+    const awCCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const awCCrate = () => { const g = new THREE.Group(); mesh(G.box(0.5, 0.35, 0.5), awCCrateM, { y: 0.175, parent: g }); return g; };
+    place(game, U, awCCrate(), awCx, awCz - 0.65, PI); place(game, U, awCCrate(), awCx, awCz + 0.65, 0);
+    const awCWardA = makeWardrobe(r, { shirts: [0x9a7a2a], pants: [0x2a2a30, 0x3a3228] });
+    const awCWardB = makeWardrobe(r, { shirts: [0x2a7a9a], pants: [0x2a2a30, 0x3a3228] });
+    const wrestlerCA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awCWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerCB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awCWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: true });
+    W.add(wrestlerCA.group); W.add(wrestlerCB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerCA, wrestlerCB, { x: awCx, z: awCz, ry: awCRy, gap: 1.3, seat: 0.35,
+      cries: ["Best of a thousand, and neither of us has won \u2014 the barrel's still standing, so neither of us has lost either.", "Mind your tail, puss \u2014 knock the barrel and that's a season's worth of peppermints over the grass.", "She beat me once, by her own account. I've no memory of it, and neither does the barrel."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
@@ -42552,9 +42605,8 @@ function buildVictorian(game, entry) {
   // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
   // unconditionally, and building either rig any earlier would have shifted every random pick already
   // placed above it. Shirt colours 0x8a5a2a and 0x3a3a6a checked against every `shirts:`/`shirt:`
-  // literal already drawn in this town's own build above — no exact clash. Five worlds still owe
-  // their own arm-wrestling match: Candy Land, the Neighborhood, Sunny Shore, Frosty Peak and
-  // Whisper Woods.
+  // literal already drawn in this town's own build above — no exact clash. Four worlds still owe
+  // their own arm-wrestling match: the Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods.
   { const awVx = -32, awVz = 22, awVRy = 0, awVTopY = 0.55;
     const barWoodM = mat(0x8a6a3a, { roughness: 0.85 }), barHoopM = mat(0x3a3228, { roughness: 0.5, metalness: 0.55 });
     const barrel = group(awVx, 0, awVz, W);

@@ -53113,3 +53113,36 @@ locked forearms read as an arm-wrestling match from any camera angle is unverifi
 always. Five worlds still owe their own arm-wrestling match: Candy Land, the Neighborhood, Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1896 — arm-wrestling reaches Candy Land
+
+Third stop on the arm-wrestling rollout, after Robot City (round 1887) and Victorian (round 1895).
+**Two off-duty candy-makers now arm-wrestle across a barrel of peppermints on the open sweet-grass
+north of the river, crates for stools.** *"Best of a thousand, and neither of us has won — the
+barrel's still standing, so neither of us has lost either."* *"Mind your tail, puss — knock the
+barrel and that's a season's worth of peppermints over the grass."* *"She beat me once, by her own
+account. I've no memory of it, and neither does the barrel."* Saying hello to either of them is the
+usual kind of friend too.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a third time, unchanged. Neither Robot
+City's steel oil drum nor Victorian's wooden cask fit this land's own sweet-shop look, so the table
+here is a barrel of hard candy instead: a cream-coloured cylinder body with two candy-red tori
+standing in for the iron hoops, the exact same cylinder-plus-torus build the other two stops already
+use, just recoloured. Crates for stools, same plank texture every other crate in this land already
+uses. Shirt colours (0x9a7a2a, 0x2a7a9a) checked against every shirt literal already drawn in this
+land's own build — no clash.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(1, 'from-hub')`, 3600 settling frames so the gumdrop-beetle race, the leapfrog pair, the
+net kid, the quilting bee and the drummer had all settled) swept a 2 m grid of the open sweet-grass
+between radius 10 and 80 — short of the radius (92) where `candyRegion()`'s own procedural fill
+takes over, skipping the chocolate river's own keep-out band — against `game.zones.blocked()`, every
+physics box and circle, and every settled NPC's own position, then tracked the leading candidates
+over 6000 more frames. `(-22, 54)` came back clearest: 7.64 m from the nearest box or circle at the
+settle snapshot and never closer than 9.71 m to any wandering soul across the whole tracked window —
+the best tracked margin of any candidate tried. `node dimension-cat/test/run.mjs` ran clean: exit 0,
+all 277 checks `ok`, 0 console warnings, no `FAIL`. No visual check was possible here (no browser, no
+Playwright), so whether the candy barrel and the locked forearms read as an arm-wrestling match from
+any camera angle is unverified, same caveat as always. Four worlds still owe their own arm-wrestling
+match: the Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
