@@ -52570,3 +52570,47 @@ environment (no browser, no Playwright), so whether the frame and the two stitch
 clearly at this spot is unverified — the usual caveat stands. Five worlds still owe their own
 quilting bee: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1881 — the quilting bee's rollout makes its second stop, Candy Land
+
+Local `main` was ten commits behind `origin/main` again on arrival (a detached `HEAD` sitting on
+round 1880's own commit while the branch ref itself still pointed at round 1870's) — fast-forwarded
+before touching anything, same bookkeeping fix the last three rounds have each had to make. Picked
+up the quilting bee's rollout where round 1880 left it: five worlds still owed one, so this round
+takes it to Candy Land. **A quilting frame now stands on the open sweet-grass south-west of the
+cane-forest ring, a half-finished patchwork stretched taut across it, two gingerbread-village
+neighbours seated either side taking it in turns with the needle.** *"Every square's off
+somebody's old dress. That blue one there was mine, years back."* *"Mind your claws, puss — catch
+a thread and we're back to the start of the row."* *"Finished by Christmas, same as every year
+we've said that."* Saying hello to either of them is the usual kind of friend too, Candy Land's
+own count rising from 213 to 215.
+
+Wholesale reuse, identical to both earlier stops: a plain `Sitter` each (55-npcs.js) on a
+`makeIceStool()`, `side` set so each one's head turns a little toward the other; the frame is the
+same thin-backing-plus-legs rig the draughts and chess tables already build, with a patchwork grid
+of small coloured squares on top drawn from the same seven-colour quilt palette. Shirt colours
+(`0xb5495b`, `0x5a7fae`) checked against every `shirts:` literal already in this land's own build:
+no clash. Built dead last of everything Candy Land adds, right after the net kid, for the usual
+reason — `makeHuman()` and `randomPerson()` both draw off this land's own shared `r()` sequence
+unconditionally.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-hub')` in place of `game.travel()` so the transition's
+own real-time `setTimeout` never had to be waited out, 3600 settling frames so the gumdrop-beetle
+race, the leapfrog pair, the net kid and everything else in this land had settled, then a 2 m grid
+sweep of the open sweet-grass out to radius 80 — short of the radius-92 hand-off to
+`candyRegion()`'s own procedural fill, with a buffer skipped around the chocolate river band —
+against `game.zones.blocked()` and every physics box at the settle snapshot, refined to a
+half-metre grid, then an independent 6000-frame tracked re-check of the leading candidates against
+every wandering NPC's own position every 4th frame) found (-49.5, -62) best of the lot: 15.92 m
+from the nearest box at the settle snapshot, and never closer than 4.43 m to any wandering soul
+across the whole tracked window — the best tracked margin in that south-west corner, at radius
+79.3 from the land's own origin. Candy Land's floor is one flat `flatPlane` everywhere out there,
+so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Candy Land's own "to meet"
+count confirmed at 215), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so whether the frame and the two stitching poses
+read clearly against this land's own pink ground is unverified — the usual caveat stands. Three
+worlds still owe their own quilting bee: Robot City, Sunny Shore and Frosty Peak. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

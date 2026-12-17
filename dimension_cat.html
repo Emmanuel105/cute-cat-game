@@ -27038,6 +27038,71 @@ function buildCandyLand(game, entry) {
       }
     }); }
 
+  // The quilting bee's rollout (round 1880, first stop Victorian) makes its second stop here.
+  // **A quilting frame stands on the open sweet-grass south-west of the cane-forest ring, a
+  // half-finished patchwork stretched taut across it, two gingerbread-village neighbours seated
+  // either side taking it in turns with the needle.** *"Every square's off somebody's old dress.
+  // That blue one there was mine, years back."* *"Mind your claws, puss — catch a thread and
+  // we're back to the start of the row."* *"Finished by Christmas, same as every year we've said
+  // that."* Saying hello to either of them is the usual kind of friend too.
+  //
+  // Identical construction to both earlier stops, unchanged: a plain `Sitter` each (55-npcs.js)
+  // on a `makeIceStool()`, `side` set so each one's head turns a little toward the other; the
+  // frame is the same thin-backing-plus-legs rig with a patchwork grid of small coloured squares
+  // laid on top, drawn from the same seven-colour quilt palette. Shirt colours (0xb5495b,
+  // 0x5a7fae) checked against every `shirts:` literal already in this land's own build — no
+  // clash. Built dead last of everything this land adds, right after the net kid above, for the
+  // usual reason: `makeHuman()` and `randomPerson()` both draw off this land's own shared `r()`
+  // sequence unconditionally.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so the
+  // gumdrop-beetle race, the leapfrog pair, the net kid above and everything else in this land
+  // had settled, then a 2 m grid sweep of the open sweet-grass out to radius 80 — short of the
+  // radius (92) where `candyRegion()`'s own procedural fill takes over, skipping a buffer around
+  // the chocolate river band — against `game.zones.blocked()` and every physics box at the
+  // settle snapshot, refined to a half-metre grid around the clearest hits, then an independent
+  // 6000-frame tracked re-check of the leading candidates against every wandering NPC's own
+  // position every 4th frame) found (-49.5, -62) best: 15.92 m from the nearest box at the
+  // settle snapshot, and never closer than 4.43 m to any wandering soul across the whole tracked
+  // window — the best tracked margin of any candidate tried in that south-west corner. Radius
+  // 79.3 from the land's own origin, short of the 92 m hand-off. Candy Land's open field is the
+  // same flat `flatPlane` as everywhere else out there, so no terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so the usual
+  // caveat stands. Three worlds still owe their own quilting bee: Robot City, Sunny Shore and
+  // Frosty Peak.
+  { const qCbx = -49.5, qCbz = -62, qCbTopY = 0.58, qCbFrameW = 1.7, qCbFrameD = 1.0;
+    const seatCbAx = qCbx, seatCbAz = qCbz - 0.78, seatCbBx = qCbx, seatCbBz = qCbz + 0.78;
+    const ryCbA = atan2(seatCbBx - seatCbAx, seatCbBz - seatCbAz), ryCbB = atan2(seatCbAx - seatCbBx, seatCbAz - seatCbBz);
+    const qCbWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qCbFrame = group(qCbx, 0, qCbz, W);
+    mesh(G.box(qCbFrameW, 0.025, qCbFrameD), qCbWood, { y: qCbTopY, parent: qCbFrame });
+    const patchColsCb = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsCb = 6, rowsCb = 4, pwCb = qCbFrameW / colsCb, pdCb = qCbFrameD / rowsCb;
+    for (let gx = 0; gx < colsCb; gx++) for (let gz = 0; gz < rowsCb; gz++) {
+      mesh(G.box(pwCb * 0.92, 0.012, pdCb * 0.92), mat(patchColsCb[(gx * 3 + gz * 2) % patchColsCb.length], { roughness: 0.75 }),
+        { x: -qCbFrameW / 2 + pwCb * (gx + 0.5), y: qCbTopY + 0.019, z: -qCbFrameD / 2 + pdCb * (gz + 0.5), parent: qCbFrame }); }
+    for (const [lx, lz] of [[-qCbFrameW / 2 + 0.1, -qCbFrameD / 2 + 0.1], [qCbFrameW / 2 - 0.1, -qCbFrameD / 2 + 0.1], [-qCbFrameW / 2 + 0.1, qCbFrameD / 2 - 0.1], [qCbFrameW / 2 - 0.1, qCbFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qCbTopY, 8), qCbWood, { x: lx, y: qCbTopY / 2, z: lz, parent: qCbFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qCbFrameW / 2 - 0.3, y: qCbTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qCbFrame });
+    P.addBox(qCbx, qCbTopY / 2, qCbz, qCbFrameW + 0.06, qCbTopY, qCbFrameD + 0.06, { cam: false });
+    place(game, U, makeIceStool(), seatCbAx, seatCbAz, ryCbA + PI); place(game, U, makeIceStool(), seatCbBx, seatCbBz, ryCbB + PI);
+    const qCbWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x2a2a30, 0x3a3228] });
+    const qCbWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x2a2a30, 0x3a3228] });
+    const quilterCbA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qCbWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterCbB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qCbWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterCbA.group); W.add(quilterCbB.group);
+    game.npcs.push(new Sitter(game, quilterCbA, { x: seatCbAx, z: seatCbAz, ry: ryCbA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterCbB, { x: seatCbBx, z: seatCbBz, ry: ryCbB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qCbGlintT = rnd.range(5, 9);
+    U.push((dt) => { qCbGlintT -= dt; if (qCbGlintT <= 0) { qCbGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qCbx, qCbTopY + 0.05, qCbz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
