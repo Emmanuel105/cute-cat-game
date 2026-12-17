@@ -52524,3 +52524,49 @@ was always meant to be skipped rather than ported — so the rollout itself is n
 count confirmed at 223), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
 environment (no browser, no Playwright), so the usual caveat stands. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1880 — the quilting bee starts a rollout of its own, first stop Victorian
+
+The net-kid-and-butterfly rollout wrapped last round, so this round goes looking for the next
+vignette with only one world to its name. A keyword sweep for `quilt` across every module
+came back with exactly one hit: the quilting bee born in the Neighborhood at round 1873 had never
+left the street it was built on. **A quilting frame now stands on open ground south of the canal in
+Victorian, a half-finished patchwork stretched taut across it, two townswomen seated either side
+taking it in turns with the needle.** *"Every square's off somebody's old dress. That blue one
+there was mine, years back."* *"Mind your claws, puss — catch a thread and we're back to the start
+of the row."* *"Finished by Christmas, same as every year we've said that."* Saying hello to either
+of them is the usual kind of friend too, Victorian's own count rising from 264 to 266.
+
+Wholesale reuse, identical to the original: a plain `Sitter` each (55-npcs.js) seated on a
+`makeIceStool()` — already a generic wooden stool despite its name, used in the Neighborhood's own
+version too — with `side` set so each one's head turns a little toward the other, the same
+half-turned-toward-the-bench trick every other paired bench in this game leans on. No new mesh
+class: the frame is the identical thin-backing-plus-legs rig the draughts and chess tables already
+build, and the patchwork is the same grid of small coloured squares laid on top those tables' own
+board squares use, drawn from the same seven-colour quilt palette. Shirt colours (`0xb5495b`,
+`0x5a7fae`) checked against every `shirts:` literal already in this town's own build: no clash.
+Built dead last of everything Victorian adds, right after the net kid, for the usual reason —
+`makeHuman()` and `randomPerson()` both draw off this town's own shared `r()` sequence
+unconditionally, so anything added earlier in the file keeps its own timing untouched.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so the whole town — the net
+kid included — had settled, then every wandering NPC's own position sampled every 4th frame across a
+further 6000-frame tracked window, then a 2 m grid of the open ground (radius 10-78, short of
+`victorianRegion()`'s own radius-88 hand-off) scored against `game.zones.blocked()`, every physics
+box at the settle snapshot and the whole tracked sample set, refined to a half-metre grid) found
+(-12.5, 72) clearest: 8.79 m from the nearest box at the settle snapshot, and never closer than
+9.06 m to any wandering soul across the whole tracked window, at radius 73.1 from the town's own
+origin. Victorian never uses terrain height (`ground0` reads a plain 0 there), so no terrain work
+was needed.
+
+While orienting, local `main` was six commits behind `origin/main` again (a detached `HEAD` sitting
+on round 1879's own commit while the branch ref itself still pointed at round 1872) — fast-forwarded
+before touching anything, same fix as the last two rounds' own bookkeeping notes.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Victorian's own "to meet"
+count confirmed at 266), 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+environment (no browser, no Playwright), so whether the frame and the two stitching poses read
+clearly at this spot is unverified — the usual caveat stands. Five worlds still owe their own
+quilting bee: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

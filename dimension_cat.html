@@ -41951,6 +41951,68 @@ function buildVictorian(game, entry) {
       }
     }); }
 
+  // The quilting bee (Neighborhood, round 1873) has never left the street it was born on. This is
+  // its first stop on a rollout of its own. **A quilting frame stands on the open ground south of
+  // the canal, a half-finished patchwork stretched taut across it, two townswomen seated either
+  // side taking it in turns with the needle.** *"Every square's off somebody's old dress. That
+  // blue one there was mine, years back."* *"Mind your claws, puss — catch a thread and we're back
+  // to the start of the row."* *"Finished by Christmas, same as every year we've said that."*
+  // Saying hello to either of them is the usual kind of friend too.
+  //
+  // Identical construction to the original, unchanged: a plain `Sitter` each (55-npcs.js) on a
+  // `makeIceStool()`, `side` set so each one's head turns a little toward the other; the frame is
+  // the same thin-backing-plus-legs rig with a patchwork grid of small coloured squares laid on
+  // top, drawn from the same seven-colour quilt palette. Shirt colours (0xb5495b, 0x5a7fae)
+  // checked against every `shirts:` literal already in this town's own build — no clash. Built
+  // dead last of everything this town adds, right after the net kid above, for the usual reason:
+  // `makeHuman()` and `randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so the whole town —
+  // the net kid above included — had settled, then every wandering NPC's own position sampled
+  // every 4th frame across a further 6000-frame tracked window, then a 2 m grid of the open ground
+  // (radius 10-78, well short of `victorianRegion()`'s own radius-88 hand-off) scored against
+  // `game.zones.blocked()`, every physics box at the settle snapshot and the whole tracked sample
+  // set, refined to a half-metre grid) found (-12.5, 72) clearest: 8.79 m from the nearest box at
+  // the settle snapshot, and never closer than 9.06 m to any wandering soul across the whole
+  // 6000-frame tracked window. Radius 73.1 from the town's own origin. Victorian never uses
+  // terrain height (`ground0` reads a plain 0 there), so no terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so the usual
+  // caveat stands. Five worlds still owe their own quilting bee: Candy Land, Robot City, Sunny
+  // Shore, Frosty Peak and Whisper Woods.
+  { const qVx = -12.5, qVz = 72, qVTopY = 0.58, qVFrameW = 1.7, qVFrameD = 1.0;
+    const seatVAx = qVx, seatVAz = qVz - 0.78, seatVBx = qVx, seatVBz = qVz + 0.78;
+    const ryVA = atan2(seatVBx - seatVAx, seatVBz - seatVAz), ryVB = atan2(seatVAx - seatVBx, seatVAz - seatVBz);
+    const qVWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qVFrame = group(qVx, 0, qVz, W);
+    mesh(G.box(qVFrameW, 0.025, qVFrameD), qVWood, { y: qVTopY, parent: qVFrame });
+    const patchColsV = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsV = 6, rowsV = 4, pwV = qVFrameW / colsV, pdV = qVFrameD / rowsV;
+    for (let gx = 0; gx < colsV; gx++) for (let gz = 0; gz < rowsV; gz++) {
+      mesh(G.box(pwV * 0.92, 0.012, pdV * 0.92), mat(patchColsV[(gx * 3 + gz * 2) % patchColsV.length], { roughness: 0.75 }),
+        { x: -qVFrameW / 2 + pwV * (gx + 0.5), y: qVTopY + 0.019, z: -qVFrameD / 2 + pdV * (gz + 0.5), parent: qVFrame }); }
+    for (const [lx, lz] of [[-qVFrameW / 2 + 0.1, -qVFrameD / 2 + 0.1], [qVFrameW / 2 - 0.1, -qVFrameD / 2 + 0.1], [-qVFrameW / 2 + 0.1, qVFrameD / 2 - 0.1], [qVFrameW / 2 - 0.1, qVFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qVTopY, 8), qVWood, { x: lx, y: qVTopY / 2, z: lz, parent: qVFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qVFrameW / 2 - 0.3, y: qVTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qVFrame });
+    P.addBox(qVx, qVTopY / 2, qVz, qVFrameW + 0.06, qVTopY, qVFrameD + 0.06, { cam: false });
+    place(game, U, makeIceStool(), seatVAx, seatVAz, ryVA + PI); place(game, U, makeIceStool(), seatVBx, seatVBz, ryVB + PI);
+    const qVWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x2a2a30, 0x3a3228] });
+    const qVWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x2a2a30, 0x3a3228] });
+    const quilterVA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qVWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterVB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qVWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterVA.group); W.add(quilterVB.group);
+    game.npcs.push(new Sitter(game, quilterVA, { x: seatVAx, z: seatVAz, ry: ryVA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterVB, { x: seatVBx, z: seatVBz, ry: ryVB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qVGlintT = rnd.range(5, 9);
+    U.push((dt) => { qVGlintT -= dt; if (qVGlintT <= 0) { qVGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qVx, qVTopY + 0.05, qVz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
