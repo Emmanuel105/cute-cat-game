@@ -26976,6 +26976,68 @@ function buildCandyLand(game, entry) {
     let lfCCryT = r.range(4, 9);
     U.push((dt) => { lfCCryT -= dt; if (lfCCryT <= 0) { lfCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfCx, lfCz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfCLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1875 took the net-kid-and-butterfly vignette (born in the Neighborhood, round 1874) to
+  // Victorian and left three more stops on the list: Candy Land, Robot City and Sunny Shore and
+  // Frosty Peak. This is the second stop. **The same kid, net raised, takes his hopeless swipe at
+  // the same elusive butterfly, now standing in the open field past the cane-forest ring's own
+  // gap.** *"Nearly had it that time. Nearly."* *"Mind your tail, puss — frighten it off and I'm
+  // back to square one."* *"Gran says leave them be. Gran's not the one with an empty page on the
+  // nature chart."* Saying hello to him is the usual kind of friend too. Shirt colour (0xc77b3a)
+  // checked against every `shirts:` literal already in this land's own build — no clash.
+  //
+  // Same construction as both earlier stops, unchanged: `makeHuman`'s own `racket: true` option
+  // worn as a net, `Wanderer` holding him rock-still (`idle` and `timer` both 1e9) with every field
+  // that would otherwise draw from the shared global `rnd()` (`angle`, `phase`, `t`, `cryT`) passed
+  // explicitly so nothing built after this in the same run gets its own timing shifted, and a plain
+  // `makeButterfly()` rig with no controller, its flight a pure function of a local clock with no
+  // `rnd()` draw of its own. The net's own swipe is set directly on `netKidC.arms[0]` every frame,
+  // guarded by `!netKidC.gesture` so a wave still wins. Built dead last of every person this land's
+  // build adds, right after the leapfrog pair above, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle race, the leapfrog
+  // pair and everything else in this land had settled, then a 2 m grid sweep of the open field out
+  // to radius 80 against `game.zones.blocked()`, every physics box and circle at the settle
+  // snapshot, refined to a half-metre grid around the clearest hits, then an independent 6000-frame
+  // tracked re-check of the leading candidates against every wandering NPC's own position every
+  // frame) found (-13, 73) best: 7.66 m from the nearest box or circle at the settle snapshot, and
+  // never closer than 9.50 m to any wandering soul across the whole 6000-frame tracked window — the
+  // best tracked margin of any candidate tried. Radius 74.1 from the land's own origin, inside the
+  // candy-cane-forest ring's own 56-76 m band but sitting in one of the ring's own gaps rather than
+  // blocking it, and short of the radius (92) where `candyRegion()`'s own procedural fill takes
+  // over. Candy Land's open field is the same flat `flatPlane` as everywhere else out there, so no
+  // terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // strung hoop reads as a net rather than a racket, and whether the swipe and the butterfly's own
+  // evasive loop feel connected, is unverified — the usual caveat every round like this carries.
+  // Three worlds still owe their own net kid: Robot City, Sunny Shore and Frosty Peak — Whisper
+  // Woods already has no shortage of butterflies of its own, so that stop may want a rethink when
+  // its turn comes.
+  { const nkCx = -13, nkCz = 73, nkCAngle = -0.6;
+    const netWardC = makeWardrobe(r, { shirts: [0xc77b3a], pants: [0x2a2a30, 0x3a3228] });
+    const netKidC = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: netWardC }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, racket: true });
+    W.add(netKidC.group);
+    game.npcs.push(new Wanderer(game, netKidC, { x: nkCx, z: nkCz, angle: nkCAngle, speed: 0.2, leash: 0.4, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 6,
+      cries: ["Nearly had it that time. Nearly.", "Mind your tail, puss — frighten it off and I'm back to square one.", "Gran says leave them be. Gran's not the one with an empty page on the nature chart."] }));
+    const flitBugC = makeButterfly(200); W.add(flitBugC.group);
+    let flitTC = 1.4;
+    U.push((dt) => {
+      flitTC += dt;
+      const lx = nkCx + sin(nkCAngle) * 1.1, lz = nkCz + cos(nkCAngle) * 1.1;
+      const bx = lx + 0.4 * sin(flitTC * 1.3), bz = lz + 0.32 * cos(flitTC * 1.05), by = 0.95 + 0.14 * sin(flitTC * 2.3);
+      flitBugC.group.position.set(bx, by, bz);
+      flitBugC.group.rotation.y = atan2(cos(flitTC * 1.3) * 1.3, -sin(flitTC * 1.05) * 1.05);
+      flitBugC.animate(0, true, dt, flitTC);
+      if (!netKidC.gesture) {
+        const cyc = 3.0, ph = flitTC % cyc, A = netKidC.arms[0];
+        if (ph < 0.4) { const k = sin((ph / 0.4) * PI); A.sh.rotation.x = -0.5 - k * 1.3; A.sh.rotation.z = -0.1 - k * 0.3; A.el.rotation.x = -0.5 - k * 0.6; }
+        else { A.sh.rotation.x = -0.5; A.sh.rotation.z = -0.1; A.el.rotation.x = -0.5; }
+      }
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

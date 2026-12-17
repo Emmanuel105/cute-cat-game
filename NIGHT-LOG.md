@@ -52353,3 +52353,40 @@ this environment (no browser, no Playwright), so the usual caveat stands. Four w
 their own net kid: Candy Land, Robot City, Sunny Shore and Frosty Peak — Whisper Woods already has
 no shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1876 — the net-kid and butterfly come to Candy Land, the second stop
+
+Round 1875 took round 1874's net-kid-and-butterfly vignette to Victorian and left three more
+worlds on the list. This round takes the second stop: **the same kid, net raised, takes his
+hopeless swipe at the same elusive butterfly, now standing in Candy Land's own open field past the
+cane-forest ring's gap.** *"Nearly had it that time. Nearly."* *"Mind your tail, puss — frighten it
+off and I'm back to square one."* *"Gran says leave them be. Gran's not the one with an empty page
+on the nature chart."* Saying hello to him is the usual kind of friend too, Candy Land's own count
+rising from 212 to 213.
+
+Wholesale reuse again: `makeHuman`'s own `racket: true` option worn as a net, `Wanderer` holding
+him rock-still (`idle` and `timer` both `1e9`) with `angle`, `phase`, `t` and `cryT` all passed
+explicitly so nothing built later in the same run has its own draw from the shared `rnd()`
+shifted, and a plain `makeButterfly()` rig with no controller, flying a pure function of its own
+local clock. Shirt colour `0xc77b3a` checked against every other `shirts:` literal already in this
+land's own build — no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle race
+and the leapfrog pair had settled, then a 2 m grid sweep of the open field out to radius 80 against
+`game.zones.blocked()`, every physics box and circle at the settle snapshot, the leading candidates
+refined to a half-metre grid, then an independent 6000-frame tracked re-check of the leaders
+against every wandering NPC's own position every frame) found (-13, 73) best: 7.66 m from the
+nearest box or circle at the settle snapshot, and never closer than 9.50 m to any wandering soul
+across the whole tracked window — the best tracked margin of any candidate tried. Radius 74.1 from
+the land's own origin, inside the candy-cane-forest ring's own 56-76 m band but sitting in one of
+its own gaps rather than blocking it, short of the radius (92) where `candyRegion()`'s own
+procedural fill takes over. Candy Land's open field is the same flat `flatPlane` as everywhere else
+out there, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Candy Land's own "to meet"
+count confirmed at 213), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so the usual caveat stands. Three worlds still owe
+their own net kid: Robot City, Sunny Shore and Frosty Peak — Whisper Woods already has no
+shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
