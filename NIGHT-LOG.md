@@ -53085,3 +53085,31 @@ exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere. No visual chec
 (no browser, no Playwright), so whether the drum and the alternating sticks read clearly against
 this wood's dappled light is unverified, same caveat as always. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1895 — arm-wrestling comes to Victorian
+
+Second stop on the arm-wrestling rollout, after Robot City started it (round 1887). **Two off-shift
+factory hands now arm-wrestle across a cask on the open ground south-west of the square, crates for
+stools.** *"Best of a thousand, and neither of us has won — nor lost, come to that."* *"Mind your
+tail, puss. Knock the cask and we'll both be explaining ourselves to the foreman."* *"Whistle blows
+in ten minutes. Time enough for one more draw."* Saying hello to either of them is the usual kind
+of friend too; Victorian's friend count rises from 267 to 269.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a second time, unchanged. The table is new
+geometry, though: Robot City's steel oil drum didn't fit this town's era, so the table here is a
+flat-topped wooden cask banded in two iron hoops, built the same cylinder-plus-torus way this town's
+own rain barrels already are, just squatter and without the taper. Shirt colours (0x8a5a2a,
+0x3a3a6a) checked against every shirt literal already drawn in this town's build — no clash.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(3, 'from-prev')`, 3600 settling frames) swept a 2 m grid of the open ground between
+radius 15 and 60 against `game.zones.blocked()`, this town's physics boxes and circles, and every
+settled NPC's own position. `(-32, 22)` came back clearest: 20.1 m from the nearest wandering soul,
+dead flat underfoot, well clear of the quilting bee at (-12.5, 72) and the drummer at (53, 33) — no
+further tracked-window re-check was run given how wide that margin already was. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible here (no browser, no Playwright), so whether the cask and the
+locked forearms read as an arm-wrestling match from any camera angle is unverified, same caveat as
+always. Five worlds still owe their own arm-wrestling match: Candy Land, the Neighborhood, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

@@ -42515,6 +42515,59 @@ function buildVictorian(game, entry) {
     const drVLines = ["Tuppence a tune, though it's the same tune regardless.", "Mind your tail, puss — a drum doesn't care whose paw is underneath it.", "The lamplighter sets his rounds by this beat. Wouldn't say so to his face."];
     game.npcs.push(new Drummer(game, drummerV, { x: drVx, z: drVz, ry: drVRy, shellColor: 0x8a3a3a, strapColor: 0x3a2e24, cries: drVLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Victorian takes the second stop on the arm-wrestling rollout, after Robot City (round 1887). The
+  // same "the match never actually resolves" trick `ArmWrestlers` (55-npcs.js) already uses for its
+  // locked, side-to-side forearm, reused wholesale here with no changes to the controller — but a
+  // real factory floor of this era wouldn't have a steel oil drum lying about, so the table is a
+  // flat-topped wooden cask in two iron hoops instead (the same cylinder-plus-torus build this town's
+  // own rain barrels already use at the top of this file, just squatter and without the taper).
+  // **Two off-shift factory hands now arm-wrestle across a cask on the open ground south-west of the
+  // square, crates for stools.** *"Best of a thousand, and neither of us has won — nor lost, come to
+  // that."* *"Mind your tail, puss. Knock the cask and we'll both be explaining ourselves to the
+  // foreman."* *"Whistle blows in ten minutes. Time enough for one more draw."* Saying hello to
+  // either of them is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so the horse and
+  // carriage, the quilting bee and the drummer above had all settled) swept a 2 m grid of the open
+  // ground between radius 15 and 60 against `game.zones.blocked()`, every one of this town's own
+  // physics boxes and circles, and every settled NPC's own position, ranking candidates by distance
+  // to the nearest of those. (-32, 22) came back clearest: 20.1 m from the nearest wandering soul at
+  // the settle snapshot and dead flat underfoot (`ground0` reads a plain 0 out here, same as the rest
+  // of this town) — well clear of the quilting bee at (-12.5, 72) and the drummer at (53, 33), on the
+  // opposite side of the square from both. No independently tracked re-check across further frames
+  // was run this round (the margin here is wide enough that it wasn't judged necessary), and no
+  // visual check was possible in this environment (no browser, no Playwright), so whether the locked
+  // forearm pose reads as an arm-wrestling match from any camera angle is unverified — the usual
+  // caveat every round like this carries.
+  //
+  // Built dead last of everything this town adds, right after the drummer above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and building either rig any earlier would have shifted every random pick already
+  // placed above it. Shirt colours 0x8a5a2a and 0x3a3a6a checked against every `shirts:`/`shirt:`
+  // literal already drawn in this town's own build above — no exact clash. Five worlds still owe
+  // their own arm-wrestling match: Candy Land, the Neighborhood, Sunny Shore, Frosty Peak and
+  // Whisper Woods.
+  { const awVx = -32, awVz = 22, awVRy = 0, awVTopY = 0.55;
+    const barWoodM = mat(0x8a6a3a, { roughness: 0.85 }), barHoopM = mat(0x3a3228, { roughness: 0.5, metalness: 0.55 });
+    const barrel = group(awVx, 0, awVz, W);
+    mesh(G.cyl(0.33, 0.33, awVTopY, 16), barWoodM, { y: awVTopY / 2, parent: barrel });
+    mesh(G.cyl(0.35, 0.35, 0.03, 16), barHoopM, { y: awVTopY, shadow: 'none', parent: barrel });
+    for (let i = 0; i < 2; i++) noInk(mesh(G.torus(0.335, 0.015, 6, 16), barHoopM, { y: 0.14 + i * 0.28, rx: PI / 2, shadow: 'none', parent: barrel }));
+    P.addBox(awVx, awVTopY / 2, awVz, 0.7, awVTopY, 0.7, { cam: false });
+    const awVCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const awVCrate = () => { const g = new THREE.Group(); mesh(G.box(0.5, 0.35, 0.5), awVCrateM, { y: 0.175, parent: g }); return g; };
+    place(game, U, awVCrate(), awVx, awVz - 0.65, PI); place(game, U, awVCrate(), awVx, awVz + 0.65, 0);
+    const awVWardA = makeWardrobe(r, { shirts: [0x8a5a2a], pants: [0x2a2a30, 0x3a3228] });
+    const awVWardB = makeWardrobe(r, { shirts: [0x3a3a6a], pants: [0x2a2a30, 0x3a3228] });
+    const wrestlerVA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awVWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerVB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awVWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: true });
+    W.add(wrestlerVA.group); W.add(wrestlerVB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerVA, wrestlerVB, { x: awVx, z: awVz, ry: awVRy, gap: 1.3, seat: 0.35,
+      cries: ['Best of a thousand, and neither of us has won \u2014 nor lost, come to that.', "Mind your tail, puss. Knock the cask and we'll both be explaining ourselves to the foreman.", 'Whistle blows in ten minutes. Time enough for one more draw.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
