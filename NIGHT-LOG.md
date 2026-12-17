@@ -52436,3 +52436,51 @@ check was possible in this environment (no browser, no Playwright), so the usual
 Two worlds still owe their own net kid: Sunny Shore and Frosty Peak — Whisper Woods already has no
 shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1878 — the net-kid and butterfly come to Sunny Shore, the fourth stop
+
+Round 1877 took the net-kid-and-butterfly vignette to Robot City and left two more worlds on the
+list. This round takes the fourth stop, and the first on a terrain world: **the same kid, net
+raised, takes his hopeless swipe at the same elusive butterfly, now standing up in the dunes north
+of Sunny Shore's own time door.** *"Nearly had it that time. Nearly."* *"Mind your tail, puss —
+frighten it off and I'm back to square one."* *"Gran says leave them be. Gran's not the one with
+an empty page on the nature chart."* Saying hello to him is the usual kind of friend too, Sunny
+Shore's own count rising from 228 to 229.
+
+Wholesale reuse again: `makeHuman`'s own `racket: true` option worn as a net, `Wanderer` holding
+him rock-still (`idle` and `timer` both `1e9`) with `angle`, `phase`, `t` and `cryT` all passed
+explicitly, and a plain `makeButterfly()` rig with no controller, flying a pure function of its
+own local clock, its height taken from `P.ground0()` every frame instead of a fixed `0.95` since
+this is the rollout's first terrain world. Shirt colour `0xc77b3a` — the same one every earlier
+stop's net kid wears — checked against every `shirts:` literal already in this coast's own file:
+no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(4, 'from-hub')` waited out for real against `game.worldIndex`,
+3600 settling frames, then a 2 m grid sweep of the dry dune sand) needed two extra exclusions this
+coast's own flat worlds never did: candidates past x=11 were dropped (x=14-31 is the shore's own
+smoothstep down into wet sand, and x=33 is the wade-limit wall into the sea — no sense standing a
+kid in the surf), and candidates inside `game.zones.addSpan(-52, -14, -44, 14)` were dropped too,
+since that span guards the time door at (-48, 0) and a first pass had landed right inside it
+without tripping any collider check. With both excluded, the sweep (radius 10-54, short of the 58
+where `beachRegion()`'s own procedural fill takes over, refined to a half-metre grid, then an
+independent 8000-frame tracked re-check of the leaders against every wandering NPC's own position)
+found (-42.5, 28) clearest: 5.76 m from the nearest box or circle at the settle snapshot, never
+closer than 4.16 m to any wandering soul across the whole tracked window, at radius 50.9, 1.5 m
+clear of the door's own keep-out span. This coast is thickly built, same as the leapfrog pair found
+last round, so 4-5 m was the best on offer rather than the 9-16 m the flat worlds gave up. Ground
+there (`ground0` = 0.51) rises and falls under 6 cm across the pair's own small footprint, so no
+terrain work beyond the per-point `ground0()` calls was needed.
+
+While orienting for this round, local `main` turned out to be six commits behind again — this time
+genuinely so, not just a stale ref: the sandbox had started on a detached `HEAD` at round 1877's own
+commit while `main` itself still pointed at round 1872's. Fast-forwarded `main` to match before
+committing this round, the same fix as last round's own bookkeeping note, so the next round should
+start from a branch that is actually current.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Sunny Shore's own "to meet"
+count confirmed at 229), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so the usual caveat stands. One world still owes its
+own net kid: Frosty Peak — Whisper Woods already has no shortage of butterflies of its own, so that
+stop may want a rethink when its turn comes. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
