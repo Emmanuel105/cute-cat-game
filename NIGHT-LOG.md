@@ -52909,3 +52909,36 @@ console warnings. No visual check was possible here (no browser, no Playwright),
 drum and the alternating sticks actually read clearly out there is unverified, same caveat as
 always. Five worlds still owe their own drummer: Victorian, Robot City, Sunny Shore, Frosty Peak
 and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1890 — Victorian gets its own drummer
+
+Third stop on the drummer's own rollout, after Candy Land and the Neighborhood two rounds back
+each. **A busker now stands on the open ground east of the square, a small two-headed drum slung
+on a strap at the hip, striking it in turn with a stick in each hand.** *"Tuppence a tune, though
+it's the same tune regardless."* *"Mind your tail, puss — a drum doesn't care whose paw is
+underneath it."* *"The lamplighter sets his rounds by this beat. Wouldn't say so to his face."*
+Saying hello to him is the usual kind of friend too.
+
+No new controller — `Drummer` (55-npcs.js) slots in a third time, with its own strap/shell colours
+passed through so he doesn't read as either of the first two transplanted wholesale. Carried over
+`blinkT0: 1e6, idleT0: 1e6, sway0: 0` on his `makeHuman()` call as a precaution: the Neighborhood's
+own drummer needed that freeze after an unfrozen idle-gesture system, drawing unguarded off the
+shared `rnd()` sequence, desynced a nearby timing check. Victorian carries two checks of a similar
+shape (the lamplighter's lit-count and the photographer's shot-count, both thresholds over a fixed
+window), so the freeze was worth the one-line cost even though this round never had to find out the
+hard way whether it was actually necessary.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(3, 'from-prev')`, 3600 settling frames so the horse and carriage, the lamplighter, the
+photographer, the net kid and the quilting bee had all settled) swept a 2 m grid of the open ground
+between radius 10 and 80 against `game.zones.blocked()`, every physics box and circle, and every
+settled NPC position, then tracked the leading candidates over 6000 more frames. `(53, 33)` came
+back clearest: 14.18 m from the nearest box or circle at the settle snapshot, radius 62.4 from the
+town's own origin, and never closer than 11.0 m to any wandering soul across the whole tracked
+window — well clear of the quilting bee at (-12.5, 72) and the canal's own east-west keep-out band.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Victorian's own lamplighter,
+photographer, horse-and-carriage and gossiping-ladies checks all still passing), 0 console warnings,
+no `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+whether the drum, the strap or the alternating sticks actually read clearly out there is unverified,
+same caveat as always. Four worlds still owe their own drummer: Robot City, Sunny Shore, Frosty Peak
+and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
