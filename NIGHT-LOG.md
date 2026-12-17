@@ -52276,3 +52276,44 @@ environment (no browser, no Playwright), so whether the frame and patchwork actu
 quilt rather than an odd little table is unverified — the usual caveat. No commitment yet to carry
 this to the other six worlds; a future round can pick it up if it's worth the trip. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1874 — the Neighborhood gets a kid chasing a butterfly with a net
+
+Nobody in any of this game's seven worlds had ever chased anything with a net — the closest thing
+to it was the metal detectorist's slow, patient sweep. **A kid now stands on the open lawn with a
+net raised, taking a hopeful swipe every few seconds at a butterfly that flits its own tight little
+loop just out of reach, every single time.** *"Nearly had it that time. Nearly."* *"Mind your tail,
+puss — frighten it off and I'm back to square one."* *"Gran says leave them be. Gran's not the one
+with an empty page on the nature chart."* Saying hello to him is the usual kind of friend too, the
+Neighborhood's own count rising from 211 to 212.
+
+No new mesh and no new controller. The kid is built with `makeHuman`'s own `racket: true` option
+(already there for Badminton's players) worn as a butterfly net instead — the same handle, hoop and
+strung oval any racket-holder already gets, close enough to netting at this game's scale that new
+geometry wouldn't earn its keep, the same reasoning that already let cornhole and quoits reuse
+Horseshoes under a different skin elsewhere on this street. `Wanderer` holds him rock-still (`idle`
+and `timer` both 1e9, the same frozen-in-place trick the street photographer's own subject already
+uses), with every field that would otherwise draw from the *shared* global `rnd()` — `angle`,
+`phase`, `t`, `cryT` — passed explicitly instead, so nothing built in any of the other six worlds
+after this one in the same run gets its own timing shifted by an extra draw. The butterfly is a
+plain `makeButterfly()` rig with no `Flyer` controller at all: its flight is a pure function of a
+local clock (two out-of-phase sine waves for the loop, a third for a little lift and fall), so
+there's no `rnd()` draw anywhere in it and no state that could ever fall out of step. The net's own
+swipe is a shoulder-and-elbow sweep set directly on `netKid.arms[0]` every frame, guarded by
+`!netKid.gesture` so a wave still wins — the same override shape the potter's own wheel-work and
+the knife-grinder both already lean on elsewhere in this game.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so the whole street — the leapfrog pair and the two quilters above included — had
+settled, then a 2 m grid sweep of the open lawn out to radius 84 against every physics box, circle
+and settled NPC position, refined to a half-metre grid) found (18, 69.5) clearest: 15.3 m from the
+nearest box or circle, 15.7 m from the nearest wandering soul, at radius 71.8 from the street's own
+origin. Ground there (`ground0`) is a plain 0, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 checks total, the
+Neighborhood's own "to meet" count confirmed at 212), 0 console warnings, no `FAIL` anywhere. No
+visual check was possible in this environment (no browser, no Playwright), so whether the strung
+hoop actually reads as a net rather than a racket, and whether the swipe and the butterfly's own
+evasive loop feel connected rather than coincidental, is unverified — the usual caveat. No
+commitment yet to carry this to the other six worlds; a future round can pick it up if it's worth
+the trip. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
