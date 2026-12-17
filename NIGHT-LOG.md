@@ -52390,3 +52390,49 @@ this environment (no browser, no Playwright), so the usual caveat stands. Three 
 their own net kid: Robot City, Sunny Shore and Frosty Peak — Whisper Woods already has no
 shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1877 — the net-kid and butterfly come to Robot City, the third stop
+
+Round 1876 took the net-kid-and-butterfly vignette to Candy Land and left two more worlds on the
+list. This round takes the third stop: **the same kid, net raised, takes his hopeless swipe at the
+same elusive butterfly, now standing on Robot City's own factory floor past the west skyline.**
+*"Nearly had it that time. Nearly."* *"Mind your tail, puss — frighten it off and I'm back to
+square one."* *"Gran says leave them be. Gran's not the one with an empty page on the nature
+chart."* Saying hello to him is the usual kind of friend too, Robot City's own count rising from
+221 to 222.
+
+Wholesale reuse again, same as every rollout stop before it: `makeHuman`'s own `racket: true`
+option worn as a net, `Wanderer` holding him rock-still (`idle` and `timer` both `1e9`) with
+`angle`, `phase`, `t` and `cryT` all passed explicitly so nothing built later in the same run has
+its own draw from the shared `rnd()` shifted, and a plain `makeButterfly()` rig with no
+controller, flying a pure function of its own local clock. Shirt colour `0xc77b3a` — the same one
+Victorian's and Candy Land's own net kids already wear — checked against every other `shirts:`
+literal already in this city's own build: no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race,
+both scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair,
+the tiddlywinks girl, the spillikins kid and the leapfrog pair had all settled, then a 2 m grid
+sweep of the whole factory floor out to radius 94 — short of the radius-98 hand-off to
+`robotRegion()`'s own procedural fill — against `game.zones.blocked()`, every physics box and
+circle and every settled NPC's own position, the leading candidates refined to a half-metre grid,
+then an independent 6000-frame tracked re-check of the top five against every wandering NPC's own
+position every frame) found (-36.5, 86.5) best of the lot: 16.31 m from the nearest box or circle
+at the settle snapshot, and never closer than 15.94 m to any wandering soul across the whole
+tracked window — clear of the tiddlywinks girl at (-33, 88) and the conkers pair at (-22.7, 91.2)
+nearby — at radius 93.9 from downtown. Robot City's factory floor is a flat `flatPlane` everywhere
+short of the hand-placed towers, so no terrain work was needed.
+
+While orienting for this round, a bookkeeping gap turned up: six rounds (1871–1876) had been
+committed locally but the pushes that were supposed to follow them had silently landed on a
+detached `HEAD` rather than the `main` branch, leaving local `main` six commits behind. A fetch
+showed `origin/main` itself was already current at the latest of those six — so nothing was
+actually unpushed, just a stale local ref — but `main` was fast-forwarded to match before this
+round's own work began, so the branch and the detached commits line up cleanly again.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 checks total, Robot
+City's own "to meet" count confirmed at 222), 0 console warnings, no `FAIL` anywhere. No visual
+check was possible in this environment (no browser, no Playwright), so the usual caveat stands.
+Two worlds still owe their own net kid: Sunny Shore and Frosty Peak — Whisper Woods already has no
+shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -22583,6 +22583,58 @@ function buildRobotCity(game, entry) {
     let lfRCryT = r.range(4, 9);
     U.push((dt) => { lfRCryT -= dt; if (lfRCryT <= 0) { lfRCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfRx, lfRz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfRLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // The net-kid-and-butterfly vignette (Neighborhood round 1874, rolled out to Victorian round 1875
+  // and Candy Land round 1876) makes its third stop here, on the open factory floor past the west
+  // skyline. Same wholesale reuse as every stop before it: **a kid stands on the metal with a net
+  // raised, taking a hopeless swipe every few seconds at a butterfly that flits its own tight little
+  // loop just out of reach, every single time.** *"Nearly had it that time. Nearly."* *"Mind your
+  // tail, puss — frighten it off and I'm back to square one."* *"Gran says leave them be. Gran's not
+  // the one with an empty page on the nature chart."* Saying hello to him is the usual kind of friend
+  // too. Shirt colour (0xc77b3a, the same one Victorian's and Candy Land's own net kids already wear)
+  // checked against every `shirts:` literal already in this city's own build above — no clash.
+  //
+  // `makeHuman`'s own `racket: true` option worn as a net, `Wanderer` holding him rock-still (`idle`
+  // and `timer` both 1e9) with `angle`, `phase`, `t` and `cryT` all passed explicitly so nothing built
+  // later in the same run has its own draw from the shared `rnd()` shifted, and a plain
+  // `makeButterfly()` rig with no controller, flying a pure function of its own local clock — the
+  // exact code every earlier stop already uses, unchanged.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so the scrap-bug race,
+  // both scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair,
+  // the tiddlywinks girl, the spillikins kid and the leapfrog pair above had all settled, then a 2 m
+  // grid sweep of the whole factory floor out to radius 94 — short of the radius-98 hand-off to
+  // `robotRegion()`'s own procedural fill — against `game.zones.blocked()`, every physics box and
+  // circle and every settled NPC's own position, the leading candidates refined to a half-metre grid,
+  // then an independent 6000-frame tracked re-check of the top five against every wandering NPC's own
+  // position every frame) found (-36.5, 86.5) best: 16.31 m from the nearest box or circle at the
+  // settle snapshot, and never closer than 15.94 m to any wandering soul across the whole tracked
+  // window, at radius 93.9 from downtown, clear of the tiddlywinks girl at (-33, 88) and the conkers
+  // pair at (-22.7, 91.2) nearby. Robot City's factory floor is a flat `flatPlane` everywhere short of
+  // the hand-placed towers, so no terrain work was needed.
+  { const nkRx = -36.5, nkRz = 86.5, nkRAngle = 2.74;
+    const netWardR = makeWardrobe(r, { shirts: [0xc77b3a], pants: [0x242428, 0x28242a] });
+    const netKidR = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: netWardR }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, racket: true });
+    W.add(netKidR.group);
+    game.npcs.push(new Wanderer(game, netKidR, { x: nkRx, z: nkRz, angle: nkRAngle, speed: 0.2, leash: 0.4, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 6,
+      cries: ["Nearly had it that time. Nearly.", "Mind your tail, puss — frighten it off and I'm back to square one.", "Gran says leave them be. Gran's not the one with an empty page on the nature chart."] }));
+    const flitBugR = makeButterfly(200); W.add(flitBugR.group);
+    let flitTR = 1.4;
+    U.push((dt) => {
+      flitTR += dt;
+      const lx = nkRx + sin(nkRAngle) * 1.1, lz = nkRz + cos(nkRAngle) * 1.1;
+      const bx = lx + 0.4 * sin(flitTR * 1.3), bz = lz + 0.32 * cos(flitTR * 1.05), by = 0.95 + 0.14 * sin(flitTR * 2.3);
+      flitBugR.group.position.set(bx, by, bz);
+      flitBugR.group.rotation.y = atan2(cos(flitTR * 1.3) * 1.3, -sin(flitTR * 1.05) * 1.05);
+      flitBugR.animate(0, true, dt, flitTR);
+      if (!netKidR.gesture) {
+        const cyc = 3.0, ph = flitTR % cyc, A = netKidR.arms[0];
+        if (ph < 0.4) { const k = sin((ph / 0.4) * PI); A.sh.rotation.x = -0.5 - k * 1.3; A.sh.rotation.z = -0.1 - k * 0.3; A.el.rotation.x = -0.5 - k * 0.6; }
+        else { A.sh.rotation.x = -0.5; A.sh.rotation.z = -0.1; A.el.rotation.x = -0.5; }
+      }
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
