@@ -34433,6 +34433,51 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerA, wrestlerB, { x: awx, z: awz, ry: 0, gap: 1.3, seat: 0.35,
       cries: ['Best of nine hundred and counting. Neither of us has ever actually won.', "Careful, puss — don't knock the drum, we'll lose our grip entirely.", "Break's over in five. Plenty of time for one more draw."] })); }
 
+  // Robot City takes the fourth stop on the drummer's own rollout (Candy Land, the Neighborhood and
+  // Victorian, one round each). **A human busker now stands on the open floor south-west of the
+  // skyline, a small two-headed drum slung on a strap at the hip, striking it in turn with a stick
+  // in each hand** — the city's second drummer after the oil-barrel robot busking its own patch by
+  // Sector 7, and the joke writes itself. *"Tuppence a tune, though not one of these tin cans has
+  // ever carried change."* *"Mind your tail, puss — a drumstick doesn't care if you're flesh or
+  // chassis."* *"There's a bot down past the crates banging an oil barrel. I still keep better
+  // time."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller: `Drummer` (55-npcs.js, built for Candy Land's own busker, reused as-is for the
+  // Neighborhood's and Victorian's) slots in a fourth time, own shell/strap colours passed through so
+  // she doesn't read as any of the first three transplanted wholesale. `blinkT0: 1e6, idleT0: 1e6,
+  // sway0: 0` on her own `makeHuman()` call carried over too, same precaution the Neighborhood's own
+  // drummer needed after an unfrozen idle-gesture system drew unguarded off the shared `rnd()`
+  // sequence and desynced a nearby timing check — never exercised here either, but cheap insurance
+  // against this city's own threshold checks (the sentry's patrol, the tag/catch pairs' settle counts).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so every wandering robot,
+  // the arm wrestlers, the tag and catch pairs and the ring dance had all settled) swept a 2 m grid of
+  // the open floor between radius 10 and 60 against `game.zones.blocked()`, every one of the city's
+  // own physics boxes and circles at the settle snapshot, and every settled NPC position, then tracked
+  // the leading candidates over 6000 more frames. `(-40, -30)` came back clearest: 7.25 m from the
+  // nearest box or circle at the settle snapshot, radius 50 from the city's own origin, and never
+  // closer than 8.25 m to any wandering soul across the whole tracked window — clear of the hand-placed
+  // tower at (-30, -30) and the arm wrestlers' own oil drum at (-52.5, -54). Robot City's floor is flat
+  // (`ground0` reads a plain 0 across it, same as the rest of the city), so no terrain work was needed;
+  // `ry` points her back toward downtown at the city's own origin.
+  //
+  // Built dead last of everything this city adds, right after the arm wrestlers above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Shirt colour 0x5a8a9a checked against every `shirts:`/`shirt:` literal already
+  // drawn in this city's own build above — no exact clash. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the drum, the strap or the alternating sticks
+  // actually read clearly out here is unverified — the usual caveat every round like this carries.
+  // Three worlds still owe their own drummer: Sunny Shore, Frosty Peak and Whisper Woods.
+  { const drRx = -40, drRz = -30, drRRy = atan2(-drRx, -drRz);
+    const drRWard = makeWardrobe(r, { shirts: [0x5a8a9a], pants: [0x2a2a30, 0x2e2a26] });
+    const drummerR = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: drRWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(drummerR.group);
+    const drRLines = ["Tuppence a tune, though not one of these tin cans has ever carried change.", "Mind your tail, puss — a drumstick doesn't care if you're flesh or chassis.", "There's a bot down past the crates banging an oil barrel. I still keep better time."];
+    game.npcs.push(new Drummer(game, drummerR, { x: drRx, z: drRz, ry: drRRy, shellColor: 0x1ea7c9, strapColor: 0x26232b, cries: drRLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

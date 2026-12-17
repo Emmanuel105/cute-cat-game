@@ -52942,3 +52942,36 @@ no `FAIL` anywhere. No visual check was possible in this environment (no browser
 whether the drum, the strap or the alternating sticks actually read clearly out there is unverified,
 same caveat as always. Four worlds still owe their own drummer: Robot City, Sunny Shore, Frosty Peak
 and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1891 — Robot City gets its own drummer
+
+Fourth stop on the drummer's own rollout, after Candy Land, the Neighborhood and Victorian, one
+round each. **A human busker now stands on the open floor south-west of the skyline, a small
+two-headed drum slung on a strap at the hip, striking it in turn with a stick in each hand** —
+the city's second drummer, after the oil-barrel robot busking its own patch by Sector 7 since
+round 1840-something, and the joke writes itself. *"Tuppence a tune, though not one of these tin
+cans has ever carried change."* *"Mind your tail, puss — a drumstick doesn't care if you're flesh
+or chassis."* *"There's a bot down past the crates banging an oil barrel. I still keep better
+time."* Saying hello to her is the usual kind of friend too.
+
+No new controller — `Drummer` (55-npcs.js) slots in a fourth time, with her own shell/strap
+colours passed through so she doesn't read as any of the first three transplanted wholesale.
+Carried over `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her `makeHuman()` call as the usual
+precaution against a fresh rig's idle-gesture system drawing unguarded off the shared `rnd()`
+sequence and desyncing a nearby timing check, same as every drummer before her — never exercised
+here either, but cheap insurance.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(2, 'from-hub')`, 3600 settling frames so every wandering robot, the arm wrestlers,
+the tag and catch pairs and the ring dance had all settled) swept a 2 m grid of the open floor
+between radius 10 and 60 against `game.zones.blocked()`, every physics box and circle, and every
+settled NPC position, then tracked the leading candidates over 6000 more frames. `(-40, -30)`
+came back clearest: 7.25 m from the nearest box or circle at the settle snapshot, radius 50 from
+the city's own origin, and never closer than 8.25 m to any wandering soul across the whole
+tracked window — clear of the hand-placed tower at (-30, -30) and the arm wrestlers' own oil drum
+at (-52.5, -54). `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0
+console warnings, no `FAIL`. No visual check was possible here (no browser, no Playwright), so
+whether the drum and the alternating sticks actually read clearly out there — or whether a human
+busker standing a stone's throw from a drumming robot reads as a joke or just a mess — is
+unverified, same caveat as always. Three worlds still owe their own drummer: Sunny Shore, Frosty
+Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
