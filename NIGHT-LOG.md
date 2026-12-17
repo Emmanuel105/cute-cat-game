@@ -53052,3 +53052,36 @@ local `main` behind the real tip, so before committing this round `main` was res
 (confirmed a clean fast-forward) so this round's commit — and push — land on the branch rather than
 back on a loose, unpushed `HEAD` again. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1894 — Whisper Woods gets its own drummer, closing out the rollout
+
+Seventh and final stop on the drummer's own rollout, after Candy Land, the Neighborhood, Victorian,
+Robot City, Sunny Shore and Frosty Peak, one round each. **A busker now sits cross-legged in the
+ferns of Whisper Woods, a small two-headed drum slung on a strap at the hip, striking it in turn
+with a stick in each hand.** *"The owls complain if I play too loud, so I play soft and let the
+frogs keep time."* *"Mind your tail, puss — the fairies steal my drumsticks if I turn my back."*
+*"Foxes don't dance. Deer pretend not to listen. The frogs are the only honest audience here."*
+Saying hello to her is the usual kind of friend too. All seven worlds now have their own drummer.
+
+No new controller — `Drummer` (55-npcs.js) slots in a seventh and last time, with her own
+shirt/strap colours (shell 0x8a5a9a, strap 0x3a2a22, checked against all six earlier stops' own
+literals: no clash). Carried over `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her `makeHuman()` call as
+the usual precaution against a fresh rig's idle-gesture system desyncing a nearby timing check —
+never exercised here either, but cheap insurance. Built dead last of everything this wood adds,
+right after the quilting bee and right before `spawnBySquirrel()`'s own call, since `makeHuman()`/
+`randomPerson()` draw off this wood's own shared `r()` sequence unconditionally.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so every vignette on this
+wood's floor had settled) swept a 2 m grid of the forest floor between radius 15 and 54 — short of
+the radius (58) where `forestRegion()`'s own procedural fill takes over — against `game.zones`,
+every physics box and circle, then tracked the leading candidates over 6000 more frames for their
+closest approach to any wandering soul (the top settle-clearance pick turned out to have a Wanderer
+walk straight across it later in the window, so it was discarded in favour of the next). `(-16, 50)`
+came back clearest of what remained: 4.95 m from the nearest box or circle at the settle snapshot
+and never closer than 6.02 m to any wandering soul across the whole tracked window, at radius 52.5
+from the hollow oak and 16 m clear of its own path. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere. No visual check was possible here
+(no browser, no Playwright), so whether the drum and the alternating sticks read clearly against
+this wood's dappled light is unverified, same caveat as always. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

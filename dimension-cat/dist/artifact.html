@@ -63587,6 +63587,46 @@ function buildForest(game, entry) {
     let qWGlintT = rnd.range(5, 9);
     U.push((dt) => { qWGlintT -= dt; if (qWGlintT <= 0) { qWGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qWx, qWGy + qWTopY + 0.05, qWz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
 
+  // ---------------------------------------------------------------- the drummer's rollout reaches its seventh and final stop, Whisper Woods: a
+  // busker sits cross-legged in the ferns, a small two-headed drum slung on a strap at the hip,
+  // striking it in turn with a stick in each hand. No new controller: `Drummer` (55-npcs.js, built
+  // for Candy Land's own busker, reused as-is for the Neighborhood's, Victorian's, Robot City's,
+  // Sunny Shore's and Frosty Peak's) slots in a seventh and last time, own shell/strap colours
+  // (0x8a5a9a/0x3a2a22 — checked against every `shellColor:`/`strapColor:` literal the first six
+  // stops already used: no clash) so she doesn't read as any of them transplanted wholesale.
+  // `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her own `makeHuman()` call carried over too, the same
+  // precaution against a fresh rig's unfrozen idle-gesture system drawing unguarded off the shared
+  // `rnd()` sequence and desyncing a nearby timing check — never exercised here either, but cheap
+  // insurance against this wood's own threshold checks (the leapfrog pair's hop count, the quilting
+  // bee's glint timer). Built dead last of everything this wood adds, right after the quilting bee
+  // above and right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so every vignette on this
+  // wood's floor — the quilting bee included — had all settled) swept a 2 m grid of the forest floor
+  // between radius 15 and 54 — short of the radius (58) where `forestRegion()`'s own procedural fill
+  // takes over — rejecting anywhere `game.zones.blocked()` claims, against every physics box and
+  // circle in the knee-to-head band, then tracked the leading candidates over 6000 more frames for
+  // their closest approach to any wandering soul. `(-16, 50)` came back clearest of the group tried
+  // once the nearer, busier-looking spots were discounted for a wandering soul walking straight over
+  // them later in the window: 4.95 m from the nearest box or circle at the settle snapshot and never
+  // closer than 6.02 m to any wandering soul across the whole 6000-frame tracked window, at radius
+  // 52.5 from the hollow oak at the origin — comfortably short of the 58 m hand-off, and 16 m clear
+  // of the oak's own path (the `zones.addSpan` strip stays within x -3..3). `ry` points her back
+  // toward the hollow oak. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the drum and the alternating sticks actually read clearly
+  // against this wood's dappled light and ferns is unverified, same caveat as every round like this
+  // carries. All seven worlds now have their own drummer, closing out this rollout.
+  { const drWx = -16, drWz = 50, drWRy = atan2(-drWx, -drWz);
+    const drWWard = makeWardrobe(r, { shirts: [0x4a6b3a], pants: [0x2e2a3a, 0x3a2a22] });
+    const drummerW = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.15), wardrobe: drWWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(drummerW.group);
+    const drWLines = ['The owls complain if I play too loud, so I play soft and let the frogs keep time.', 'Mind your tail, puss — the fairies steal my drumsticks if I turn my back.', "Foxes don't dance. Deer pretend not to listen. The frogs are the only honest audience here."];
+    game.npcs.push(new Drummer(game, drummerW, { x: drWx, z: drWz, ry: drWRy, shellColor: 0x8a5a9a, strapColor: 0x3a2a22, cries: drWLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
