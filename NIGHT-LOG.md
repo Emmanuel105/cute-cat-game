@@ -52317,3 +52317,39 @@ hoop actually reads as a net rather than a racket, and whether the swipe and the
 evasive loop feel connected rather than coincidental, is unverified — the usual caveat. No
 commitment yet to carry this to the other six worlds; a future round can pick it up if it's worth
 the trip. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1875 — the net-kid and butterfly come to Victorian, the first stop on their own rollout
+
+Round 1874 built a kid chasing a butterfly with a net on the Neighborhood's lawn and left it there
+with no promise to go further. This round picks that promise up: **the same kid, net raised, takes
+his hopeless swipe at the same elusive butterfly, now standing on Victorian's own open green past
+the terraces.** *"Nearly had it that time. Nearly."* *"Mind your tail, puss — frighten it off and
+I'm back to square one."* *"Gran says leave them be. Gran's not the one with an empty page on the
+nature chart."* Saying hello to him is the usual kind of friend too, Victorian's own count rising
+from 263 to 264.
+
+Wholesale reuse, same as every rollout round before it: `makeHuman`'s own `racket: true` option
+worn as a net, `Wanderer` holding him rock-still (`idle` and `timer` both `1e9`) with `angle`,
+`phase`, `t` and `cryT` all passed explicitly so nothing built later in the same run has its own
+draw from the shared `rnd()` shifted, and a plain `makeButterfly()` rig with no controller, flying
+a pure function of its own local clock. Shirt colour `0xc77b3a` checked against every other
+`shirts:` literal already in this town's own build — no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every urchin, busker,
+duellist, game and the leapfrog pair had settled, then a 2 m grid sweep of the whole hand-built
+town out to radius 84 — short of the radius-88 hand-off to `victorianRegion()`'s own procedural
+fill — against `game.zones.blocked()`, every physics box and circle and every settled NPC's own
+position, the twenty-five clearest spots each refined to a half-metre grid, then an independent
+6000-frame tracked re-check of all twenty-five at once) found (65.5, -38) best of the lot: 8.36 m
+from the nearest box, circle or NPC at the settle snapshot, and never closer than 8.36 m to any
+wandering soul across the whole tracked window — at radius 75.7 from the town's own origin.
+Victorian never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was
+needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Victorian's own "to meet"
+count confirmed at 264), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so the usual caveat stands. Four worlds still owe
+their own net kid: Candy Land, Robot City, Sunny Shore and Frosty Peak — Whisper Woods already has
+no shortage of butterflies of its own, so that stop may want a rethink when its turn comes. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -30385,6 +30385,67 @@ function buildVictorian(game, entry) {
     let lfVCryT = r.range(4, 9);
     U.push((dt) => { lfVCryT -= dt; if (lfVCryT <= 0) { lfVCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfVx, lfVz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfVLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1874 gave the Neighborhood a kid chasing a butterfly with a net, with no commitment to
+  // carry it further. This is the first stop on that rollout: the same vignette, reused wholesale,
+  // on Victorian's own open green past the terraces. **A kid stands on the grass with a net raised,
+  // taking a hopeful swipe every few seconds at a butterfly that flits its own tight little loop
+  // just out of reach, every single time.** *"Nearly had it that time. Nearly."* *"Mind your tail,
+  // puss — frighten it off and I'm back to square one."* *"Gran says leave them be. Gran's not the
+  // one with an empty page on the nature chart."* Saying hello to him is the usual kind of friend
+  // too. Shirt colour (0xc77b3a) checked against every other `shirts:` literal already in this
+  // town's own build — no clash.
+  //
+  // Same construction as the Neighborhood original, unchanged: `makeHuman`'s own `racket: true`
+  // option worn as a net, `Wanderer` holding him rock-still (`idle` and `timer` both 1e9) with every
+  // field that would otherwise draw from the shared global `rnd()` (`angle`, `phase`, `t`, `cryT`)
+  // passed explicitly so nothing built after this in the same run gets its own timing shifted, and a
+  // plain `makeButterfly()` rig with no controller, its flight a pure function of a local clock with
+  // no `rnd()` draw of its own. The net's own swipe is set directly on `netKidV.arms[0]` every frame,
+  // guarded by `!netKidV.gesture` so a wave still wins.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every urchin,
+  // busker, duellist, game and the leapfrog pair above had settled, then a 2 m grid sweep of the
+  // whole hand-built town out to radius 84 — short of the radius (88) where `victorianRegion()`'s
+  // own procedural fill takes over — against `game.zones.blocked()`, every physics box and circle
+  // and every settled NPC's own position, the twenty-five clearest spots each refined to a
+  // half-metre grid, then an independent 6000-frame tracked re-check of all twenty-five at once,
+  // ranked by the worst distance any of them ever saw a wandering soul come) found (65.5, -38)
+  // best: 8.36 m from the nearest box, circle or NPC at the settle snapshot, and never closer than
+  // 8.36 m to any wandering soul across the whole 6000-frame tracked window — the single best
+  // margin of any candidate tried, static or tracked. Radius 75.7 from the town's own origin,
+  // comfortably short of the radius-88 hand-off. Victorian never uses terrain height (`ground0`
+  // reads a plain 0 there), so no terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // strung hoop reads as a net rather than a racket, and whether the swipe and the butterfly's own
+  // evasive loop feel connected, is unverified — the usual caveat every round like this carries.
+  // Four worlds still owe their own net kid: Candy Land, Robot City, Sunny Shore and Frosty Peak —
+  // Whisper Woods already has no shortage of butterflies of its own, so that stop may want a
+  // rethink when its turn comes.
+  { const nkVx = 65.5, nkVz = -38, nkVAngle = 1.2;
+    const netWardV = makeWardrobe(r, { shirts: [0xc77b3a], pants: [0x2a2a30, 0x3a3228] });
+    const netKidV = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: netWardV }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, racket: true });
+    W.add(netKidV.group);
+    game.npcs.push(new Wanderer(game, netKidV, { x: nkVx, z: nkVz, angle: nkVAngle, speed: 0.2, leash: 0.4, idle: [1e9, 1e9], phase: 0, timer: 1e9, t: 0, cryT: 6,
+      cries: ["Nearly had it that time. Nearly.", "Mind your tail, puss — frighten it off and I'm back to square one.", "Gran says leave them be. Gran's not the one with an empty page on the nature chart."] }));
+    const flitBugV = makeButterfly(200); W.add(flitBugV.group);
+    let flitTV = 1.4;
+    U.push((dt) => {
+      flitTV += dt;
+      const lx = nkVx + sin(nkVAngle) * 1.1, lz = nkVz + cos(nkVAngle) * 1.1;
+      const bx = lx + 0.4 * sin(flitTV * 1.3), bz = lz + 0.32 * cos(flitTV * 1.05), by = 0.95 + 0.14 * sin(flitTV * 2.3);
+      flitBugV.group.position.set(bx, by, bz);
+      flitBugV.group.rotation.y = atan2(cos(flitTV * 1.3) * 1.3, -sin(flitTV * 1.05) * 1.05);
+      flitBugV.animate(0, true, dt, flitTV);
+      if (!netKidV.gesture) {
+        const cyc = 3.0, ph = flitTV % cyc, A = netKidV.arms[0];
+        if (ph < 0.4) { const k = sin((ph / 0.4) * PI); A.sh.rotation.x = -0.5 - k * 1.3; A.sh.rotation.z = -0.1 - k * 0.3; A.el.rotation.x = -0.5 - k * 0.6; }
+        else { A.sh.rotation.x = -0.5; A.sh.rotation.z = -0.1; A.el.rotation.x = -0.5; }
+      }
+    }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
