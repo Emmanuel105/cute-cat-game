@@ -52842,3 +52842,36 @@ count confirmed at 226), 0 console warnings, no `FAIL` anywhere. No visual check
 this environment (no browser, no Playwright), so whether the locked-forearm pose actually reads as
 an arm-wrestling match from any camera angle is unverified — the usual caveat every round like
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1888 — Candy Land gets the game's first drummer
+
+Checked first for a genuinely new idea rather than another rollout stop: the fiddle, harmonica,
+accordion, banjo, tambourine, recorder, kazoo and spoons have each had a full seven-world rollout
+by now, but no world had ever had a plain drum.
+
+**A busker now stands on the open sweet-grass south-west of the chocolate river, a small
+two-headed drum slung on a strap at the hip, striking it in turn with a stick in each hand.**
+*"Two beats, dead even — the gingerbread men still won't dance to it."* *"Mind your tail, puss —
+a drum doesn't stop just because a cat wandered under it."* *"Wore the sticks down to nubs years
+ago. Keeps the same beat regardless."* Saying hello to her raises Candy Land's own friend count
+from 215 to 216.
+
+New controller `Drummer` (55-npcs.js, right after `Spoons`): the drum is parented straight to the
+busker's own spine, the same trick `Recorder`'s pipe and `Banjo`'s own body already use, so it
+tips and turns with the torso for free; each hand carries its own stick, and the two strike
+alternately on a half-second beat rather than together, so it never reads as drumming with both
+hands at once. The shoulder strap is a single `noInk()`-ed cylinder, the usual call for a prop
+too thin to want an ink outline.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(1, 'from-hub')`, 3600 settling frames) swept a 2 m grid of the open sweet-grass
+between radius 10 and 86 against `game.zones.blocked()`, all 363 physics boxes, 205 circles and
+183 settled NPC positions, then tracked the leading candidates over 6000 more frames. `(-39,
+-29)` came back clearest of the inner candidates: 7.71 m from the nearest box or circle at the
+settle snapshot, radius 48.6 from the land's own origin, and never closer than 8.73 m to any
+wandering soul across the whole tracked window. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, every check `ok`, 0 console warnings, no `FAIL`. No visual check was possible here (no
+browser, no Playwright), so whether the drum, the strap or the alternating sticks actually read
+clearly out here is unverified. Six worlds still owe their own drummer: the Neighborhood,
+Victorian, Robot City, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

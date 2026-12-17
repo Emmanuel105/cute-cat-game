@@ -15761,6 +15761,57 @@ function buildCandyLand(game, entry) {
     let qCbGlintT = rnd.range(5, 9);
     U.push((dt) => { qCbGlintT -= dt; if (qCbGlintT <= 0) { qCbGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qCbx, qCbTopY + 0.05, qCbz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
 
+  // The fiddle, the harmonica, the accordion, the banjo, the tambourine, the recorder, the kazoo and
+  // the spoons have all had a full seven-world rollout by now, but a keyword sweep across every module
+  // turned up one plain instrument none of them had ever reached for: a drum. A busker now stands on
+  // the open sweet-grass south-west of the chocolate river, a small two-headed drum slung on a strap
+  // at the hip, striking it in turn with a stick in each hand. *"Two beats, dead even — the gingerbread
+  // men still won't dance to it."* *"Mind your tail, puss — a drum doesn't stop just because a cat
+  // wandered under it."* *"Wore the sticks down to nubs years ago. Keeps the same beat regardless."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // New controller `Drummer` (55-npcs.js, right after `Spoons`): the drum itself is parented straight
+  // to the busker's own spine, the same trick `Recorder`'s pipe and `Banjo`'s own body already use, so
+  // it tips and turns with the torso for free; each hand gets its own stick, parented to `rig.hands`,
+  // and the two strike alternately on a half-second beat rather than together, so the busker never
+  // looks like she's drumming with both hands at once. The strap crossing the shoulder is a single
+  // `noInk()`-ed cylinder, too thin to want an ink outline at that scale, the same call every other
+  // handheld prop's thin edges in this file already need.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so the gumdrop-beetle
+  // race, the leapfrog pair, the net kid, the quilting bee above and everything else in this land had
+  // settled) swept a 2 m grid of the open sweet-grass between radius 10 and 86 — short of the radius
+  // (92) where `candyRegion()`'s own procedural fill takes over, skipping the chocolate river's own
+  // keep-out band (z from -23 to -13) — against `game.zones.blocked()`, every one of this land's own
+  // 363 physics boxes (knee-to-head band) and 205 physics circles, plus all 183 settled NPC positions,
+  // then an independent 6000-frame tracked re-check of the leading candidates against every wandering
+  // soul's own position every 4th frame. (-39, -29) came back best of the inner candidates tried: 7.71
+  // m from the nearest box or circle at the settle snapshot, radius 48.6 from the land's own origin,
+  // and never closer than 8.73 m to any wandering soul across the whole tracked window — well clear of
+  // the west wafer bridge (12.08 m off) and short of the candy-cane-forest ring's own 56 m inner edge.
+  // Candy Land's open field is the same flat `flatPlane` as everywhere else out there, so no terrain
+  // work was needed; `ry` points the busker back toward the castle at the land's own origin.
+  //
+  // Built dead last of everything this land adds, right after the quilting bee above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `t0`/`cryT0` are seeded from this land's own
+  // local `r()` rather than the shared global `rnd()`, the same escape hatch every sibling controller
+  // in this file already carries. Shirt colour 0x2a8a8a checked against every `shirts:`/`shirt:`
+  // literal already drawn in this land's own build above — no exact clash. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the drum, the strap or the alternating
+  // sticks actually read clearly out here is unverified — the usual caveat every round like this
+  // carries. Six worlds still owe their own drummer: the Neighborhood, Victorian, Robot City, Sunny
+  // Shore, Frosty Peak and Whisper Woods.
+  { const drX = -39, drZ = -29, drRy = atan2(-drX, -drZ);
+    const drWard = makeWardrobe(r, { shirts: [0x2a8a8a], pants: [0x2a2a30, 0x3a3228] });
+    const drummer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: drWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(drummer.group);
+    const drLines = ["Two beats, dead even — the gingerbread men still won't dance to it.", "Mind your tail, puss — a drum doesn't stop just because a cat wandered under it.", "Wore the sticks down to nubs years ago. Keeps the same beat regardless."];
+    game.npcs.push(new Drummer(game, drummer, { x: drX, z: drZ, ry: drRy, cries: drLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -1689,6 +1689,44 @@ class Spoons {
   }
 }
 
+// ---------------------------------------------------------------- drummer: a small two-headed drum slung on a strap at the hip, both hands striking it in turn with a stick
+class Drummer {
+  constructor(game, rig, { x, z, ry = 0, shellColor = 0xb5333a, skinColor = 0xe8dcc0, strapColor = 0x3a2a1a, cries = null, cryIcon = '🥁', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const shellM = mat(shellColor, { roughness: 0.5 }), skinM = mat(skinColor, { roughness: 0.6 }), rimM = mat(0xd8d8d8, { metalness: 0.55, roughness: 0.35 }), strapM = mat(strapColor, { roughness: 0.75 }), stickM = mat(0xc89a5a, { roughness: 0.55 });
+    this.drum = group(0, 0.42, 0.22, rig.spine);
+    this.drum.rotation.x = -0.4;                                                                           // tips its skin up and out, so both sticks can reach it from above
+    mesh(G.cyl(0.14, 0.14, 0.16, 16), shellM, { parent: this.drum });                                       // the shell
+    mesh(G.cyl(0.14, 0.14, 0.012, 16), skinM, { y: 0.086, parent: this.drum });                             // the top skin, facing the sticks
+    mesh(G.torus(0.14, 0.012, 6, 16), rimM, { y: 0.086, rx: PI / 2, parent: this.drum });                   // top rim
+    mesh(G.torus(0.14, 0.012, 6, 16), rimM, { y: -0.086, rx: PI / 2, parent: this.drum });                  // bottom rim
+    noInk(mesh(G.cyl(0.012, 0.012, 0.6, 6), strapM, { y: 0.34, z: -0.1, rx: -0.55, parent: this.drum }));   // the strap, running up over the shoulder
+    this.stickR = group(0, 0, 0, rig.hands[1]); mesh(G.cyl(0.009, 0.009, 0.22, 6), stickM, { y: -0.11, parent: this.stickR });
+    this.stickL = group(0, 0, 0, rig.hands[0]); mesh(G.cyl(0.009, 0.009, 0.22, 6), stickM, { y: -0.11, parent: this.stickL });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const beat = 0.42, cyc = beat * 2, ph = this.t % cyc, rTurn = ph < beat, local = (rTurn ? ph : ph - beat) / beat;
+    const strike = local < 0.45 ? sin(local / 0.45 * PI) : 0;
+    const kR = rTurn ? strike : 0, kL = rTurn ? 0 : strike;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.1 - kR * 0.55, 14, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.5 + kR * 0.3, 14, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.3, 9, dt);   // right stick, striking down on its own beat
+      L.sh.rotation.x = damp(L.sh.rotation.x, -1.1 - kL * 0.55, 14, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.5 + kL * 0.3, 14, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.3, 9, dt);     // left stick, striking on the alternate beat
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.04 + (kR + kL) * 0.02, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.08, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   // t0/cryT0 seed the sway clock and first cry countdown from a caller-supplied value instead of the shared
