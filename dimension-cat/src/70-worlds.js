@@ -22700,6 +22700,74 @@ function buildRobotCity(game, entry) {
       }
     }); }
 
+  // The quilting bee's rollout (round 1880, first stop Victorian; round 1881, second stop Candy
+  // Land) makes its third stop here. **A quilting frame stands on the bare factory floor south-west
+  // of downtown, a half-finished patchwork stretched taut across it, two off-shift line workers
+  // seated either side taking it in turns with the needle.** *"Every square's off somebody's old
+  // dress. That blue one there was mine, years back."* *"Mind your claws, puss — catch a thread
+  // and we're back to the start of the row."* *"Finished by Christmas, same as every year we've
+  // said that."* Saying hello to either of them is the usual kind of friend too.
+  //
+  // Identical construction to both earlier stops, unchanged: a plain `Sitter` each (55-npcs.js) on
+  // a `makeIceStool()`, `side` set so each one's head turns a little toward the other; the frame is
+  // the same thin-backing-plus-legs rig with a patchwork grid of small coloured squares laid on
+  // top, drawn from the same seven-colour quilt palette. Shirt colours (0xb5495b, 0x5a7fae) checked
+  // against every `shirt:`/`shirts:` literal already in this city's own build above — no clash.
+  // Built dead last of everything this city adds, right after the net kid above, for the usual
+  // reason: `makeHuman()` and `randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, a real 700ms wait for `travel()`'s own
+  // `setTimeout` fade before the world actually loads, 3600 settling frames so the scrap-bug race,
+  // both scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair,
+  // the tiddlywinks kid, the spillikins kid, the leapfrog pair and the net kid above had all
+  // settled, then a 4 m grid sweep from radius 15 to 90 — short of the radius-98 hand-off to
+  // `robotRegion()`'s own procedural fill — against every physics box, kept at least 10 m from the
+  // tiddlywinks kid at (-33, 88), the pick-up-sticks kid at (60, -72), the leapfrog pair at (-68,
+  // -60) and the net kid at (-36.5, 86.5), refined to a half-metre grid around the clearest corner,
+  // then an independent 6000-frame tracked re-check of the top five against every NPC's own
+  // position every 4th frame) found (-56, -70) best: 8.06 m from the nearest box at the settle
+  // snapshot, and never closer than 15.62 m to any wandering soul across the whole tracked window —
+  // the best tracked margin of any candidate tried, 15.6 m clear of the leapfrog pair at (-68, -60).
+  // Radius 90.0 from downtown, short of the 98 m hand-off. Robot City's factory floor is a flat
+  // `flatPlane` everywhere short of the hand-placed towers, so no terrain work was needed.
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // frame and the two stitching poses read clearly against this city's own bare metal floor is
+  // unverified — the usual caveat stands. Two worlds still owe their own quilting bee: Sunny Shore
+  // and Frosty Peak.
+  { const qRox = -56, qRoz = -70, qRoTopY = 0.58, qRoFrameW = 1.7, qRoFrameD = 1.0;
+    const seatRoAx = qRox, seatRoAz = qRoz - 0.78, seatRoBx = qRox, seatRoBz = qRoz + 0.78;
+    const ryRoA = atan2(seatRoBx - seatRoAx, seatRoBz - seatRoAz), ryRoB = atan2(seatRoAx - seatRoBx, seatRoAz - seatRoBz);
+    const qRoWood = mat(0x6b4a2a, { roughness: 0.85, map: TEX.planks(26, 26) });
+    const qRoFrame = group(qRox, 0, qRoz, W);
+    mesh(G.box(qRoFrameW, 0.025, qRoFrameD), qRoWood, { y: qRoTopY, parent: qRoFrame });
+    const patchColsRo = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsRo = 6, rowsRo = 4, pwRo = qRoFrameW / colsRo, pdRo = qRoFrameD / rowsRo;
+    for (let gx = 0; gx < colsRo; gx++) for (let gz = 0; gz < rowsRo; gz++) {
+      mesh(G.box(pwRo * 0.92, 0.012, pdRo * 0.92), mat(patchColsRo[(gx * 3 + gz * 2) % patchColsRo.length], { roughness: 0.75 }),
+        { x: -qRoFrameW / 2 + pwRo * (gx + 0.5), y: qRoTopY + 0.019, z: -qRoFrameD / 2 + pdRo * (gz + 0.5), parent: qRoFrame }); }
+    for (const [lx, lz] of [[-qRoFrameW / 2 + 0.1, -qRoFrameD / 2 + 0.1], [qRoFrameW / 2 - 0.1, -qRoFrameD / 2 + 0.1], [-qRoFrameW / 2 + 0.1, qRoFrameD / 2 - 0.1], [qRoFrameW / 2 - 0.1, qRoFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qRoTopY, 8), qRoWood, { x: lx, y: qRoTopY / 2, z: lz, parent: qRoFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qRoFrameW / 2 - 0.3, y: qRoTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qRoFrame });
+    P.addBox(qRox, qRoTopY / 2, qRoz, qRoFrameW + 0.06, qRoTopY, qRoFrameD + 0.06, { cam: false });
+    place(game, U, makeIceStool(), seatRoAx, seatRoAz, ryRoA + PI); place(game, U, makeIceStool(), seatRoBx, seatRoBz, ryRoB + PI);
+    const qRoWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x242428, 0x28242a] });
+    const qRoWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x242428, 0x28242a] });
+    const quilterRoA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qRoWardA }),
+      hat: null, scarf: 0xe8dcc0, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterRoB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qRoWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterRoA.group); W.add(quilterRoB.group);
+    game.npcs.push(new Sitter(game, quilterRoA, { x: seatRoAx, z: seatRoAz, ry: ryRoA, seat: 0.33, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterRoB, { x: seatRoBx, z: seatRoBz, ry: ryRoB, seat: 0.33, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qRoGlintT = rnd.range(5, 9);
+    U.push((dt) => { qRoGlintT -= dt; if (qRoGlintT <= 0) { qRoGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qRox, qRoTopY + 0.05, qRoz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

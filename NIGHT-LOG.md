@@ -52614,3 +52614,45 @@ this environment (no browser, no Playwright), so whether the frame and the two s
 read clearly against this land's own pink ground is unverified — the usual caveat stands. Three
 worlds still owe their own quilting bee: Robot City, Sunny Shore and Frosty Peak. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1882 — the quilting bee's rollout makes its third stop, Robot City
+
+Local `main` was already in sync with `origin/main` on arrival this time, so no fast-forward was
+needed before starting. Picked up the quilting bee's rollout where round 1881 left it: two worlds
+still owed one after Robot City, so this round takes it there. **A quilting frame now stands on
+the bare factory floor south-west of downtown, a half-finished patchwork stretched taut across it,
+two off-shift line workers seated either side taking it in turns with the needle.** *"Every
+square's off somebody's old dress. That blue one there was mine, years back."* *"Mind your claws,
+puss — catch a thread and we're back to the start of the row."* *"Finished by Christmas, same as
+every year we've said that."* Saying hello to either of them is the usual kind of friend too,
+Robot City's own count rising from 222 to 224.
+
+Wholesale reuse, identical to both earlier stops: a plain `Sitter` each (55-npcs.js) on a
+`makeIceStool()`, `side` set so each one's head turns a little toward the other; the frame is the
+same thin-backing-plus-legs rig with a patchwork grid of small coloured squares laid on top, drawn
+from the same seven-colour quilt palette. Shirt colours (`0xb5495b`, `0x5a7fae`) checked against
+every `shirt:`/`shirts:` literal already in this city's own build: no clash. Built dead last of
+everything Robot City adds, right after the net kid, for the usual reason — `makeHuman()` and
+`randomPerson()` both draw off this city's own shared `r()` sequence unconditionally.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')` with a real 700ms wait for `travel()`'s own
+`setTimeout` fade before the world actually loads, 3600 settling frames so the scrap-bug race,
+both scooter kids, the raker, the fiddler, the slinger kid, the kazoo busker, the conkers pair,
+the tiddlywinks kid, the spillikins kid, the leapfrog pair and the net kid had all settled, then a
+4 m grid sweep from radius 15 to 90 — short of the radius-98 hand-off to `robotRegion()`'s own
+procedural fill — against every physics box, kept at least 10 m from every hand-placed vignette
+already standing in this city, refined to a half-metre grid around the clearest corner, then an
+independent 6000-frame tracked re-check of the top five against every NPC's own position every
+4th frame) found (-56, -70) best: 8.06 m from the nearest box at the settle snapshot, and never
+closer than 15.62 m to any wandering soul across the whole tracked window — the best tracked
+margin of any candidate tried, 15.6 m clear of the leapfrog pair at (-68, -60). Radius 90.0 from
+downtown. Robot City's factory floor is a flat `flatPlane` everywhere short of the hand-placed
+towers, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Robot City's own "to meet"
+count confirmed at 224), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so whether the frame and the two stitching poses
+read clearly against this city's own bare metal floor is unverified — the usual caveat stands. Two
+worlds still owe their own quilting bee: Sunny Shore and Frosty Peak. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
