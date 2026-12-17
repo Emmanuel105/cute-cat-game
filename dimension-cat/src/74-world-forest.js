@@ -7440,6 +7440,74 @@ function buildForest(game, entry) {
     let lfWCryT = r.range(4, 9);
     U.push((dt) => { lfWCryT -= dt; if (lfWCryT <= 0) { lfWCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(lfWx, lfWz, c.x, c.z) < 400) { game.toast('🐸 "' + r.pick(lfWLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // The quilting bee's rollout (Neighborhood, round 1873; Victorian round 1880; Candy Land round
+  // 1881; Robot City round 1882; Sunny Shore round 1883; Frosty Peak round 1884) never reached here —
+  // round 1884's own closing comment named Whisper Woods as the one world the rollout never got to.
+  // It reaches it now, the sixth and last stop, closing the rollout out across every world. **A
+  // quilting frame now stands in a quiet clearing east of the draughts table, a half-finished
+  // patchwork stretched taut across it, two villagers seated either side taking it in turns with the
+  // needle.** *"Every square's off somebody's old dress. That blue one there was mine, years back."*
+  // *"Mind your claws, puss — catch a thread and we're back to the start of the row."* *"Finished by
+  // Christmas, same as every year we've said that."* Saying hello to either of them is the usual kind
+  // of friend too.
+  //
+  // Same wholesale reuse as every earlier stop: a plain `Sitter` each (55-npcs.js), the same
+  // thin-backing-plus-legs frame rig with the same seven-colour patchwork grid on top, shirt colours
+  // (0xb5495b, 0x5a7fae) checked against every `shirt:`/`shirts:` literal already in this wood's own
+  // build above — no exact clash. Unlike the five flat-floor stops, the frame itself is re-skinned in
+  // `TEX.bark()` rather than painted planks, matching this wood's own bark-sided draughts table and
+  // stumps rather than looking like a stray prop out of a town; the two seats are a sawn log round
+  // built inline (the same shape the draughts table's own two players already sit on, redrawn here
+  // since that one is a closure local to its own block above), not Frosty Peak's `makeIceStool()`.
+  // Terrain-aware `placeT`/`P.ground0()` throughout, since this wood's floor rolls the same as Sunny
+  // Shore's and Frosty Peak's did. Built dead last of everything this wood adds, right after the
+  // leapfrog pair above and right before `spawnBySquirrel()`'s own call, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(6, 'from-hub')`, 600 settling frames, then a 20000-frame tracked
+  // sweep sampling every NPC's own position every 4th frame, then a 2 m grid sweep of the open forest
+  // floor (radius 15-50, short of the radius-58 hand-off to `forestRegion()`'s own procedural fill)
+  // against `game.zones.blocked()` and every physics box, scored by clearance from both the tracked
+  // NPC samples and the boxes) found (34, -24) best of the group tried: 4.90 m from the nearest box
+  // (the stargazer's telescope) at the settle snapshot, and never closer than 9.90 m to any sampled
+  // NPC position across the whole 20000-frame tracked window — clear of the draughts table at (42,
+  // -27) by 8.5 m and of the telescope/stargazer pair at (30, -18.5) by 6.8 m, at radius 41.6 from the
+  // hollow oak, short of the ring where the procedural fill starts. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the frame reads clearly against this
+  // wood's dappled light is unverified — the usual caveat every round like this carries.
+  { const qWx = 34, qWz = -24, qWTopY = 0.58, qWFrameW = 1.7, qWFrameD = 1.0, qWGy = P.ground0(qWx, qWz);
+    const seatWAx = qWx, seatWAz = qWz - 0.78, seatWBx = qWx, seatWBz = qWz + 0.78;
+    const ryWA = atan2(seatWBx - seatWAx, seatWBz - seatWAz), ryWB = atan2(seatWAx - seatWBx, seatWAz - seatWBz);
+    const qWBark = mat(0x5b3d24, { roughness: 1, map: TEX.bark() });
+    const qWFrame = group(qWx, qWGy, qWz, W);
+    mesh(G.box(qWFrameW, 0.025, qWFrameD), qWBark, { y: qWTopY, parent: qWFrame });
+    const patchColsW = [0xb5495b, 0x5a7fae, 0xffd54a, 0x2e9e6e, 0xe8803a, 0xf2a6c9, 0xf7f3ec];
+    const colsW = 6, rowsW = 4, pwW = qWFrameW / colsW, pdW = qWFrameD / rowsW;
+    for (let gx = 0; gx < colsW; gx++) for (let gz = 0; gz < rowsW; gz++) {
+      mesh(G.box(pwW * 0.92, 0.012, pdW * 0.92), mat(patchColsW[(gx * 3 + gz * 2) % patchColsW.length], { roughness: 0.75 }),
+        { x: -qWFrameW / 2 + pwW * (gx + 0.5), y: qWTopY + 0.019, z: -qWFrameD / 2 + pdW * (gz + 0.5), parent: qWFrame }); }
+    for (const [lx, lz] of [[-qWFrameW / 2 + 0.1, -qWFrameD / 2 + 0.1], [qWFrameW / 2 - 0.1, -qWFrameD / 2 + 0.1], [-qWFrameW / 2 + 0.1, qWFrameD / 2 - 0.1], [qWFrameW / 2 - 0.1, qWFrameD / 2 - 0.1]])
+      mesh(G.cyl(0.025, 0.03, qWTopY, 8), qWBark, { x: lx, y: qWTopY / 2, z: lz, parent: qWFrame });
+    mesh(G.cyl(0.004, 0.004, 0.09, 6), mat(0xd8d8d8, { roughness: 0.3, metalness: 0.6 }),
+      { x: qWFrameW / 2 - 0.3, y: qWTopY + 0.03, z: 0, rx: PI / 2, ry: 0.4, shadow: 'none', parent: qWFrame });
+    P.addBox(qWx, qWGy + qWTopY / 2, qWz, qWFrameW + 0.06, qWTopY, qWFrameD + 0.06, { cam: false });
+    const qWLogRound = () => { const g = new THREE.Group(); mesh(G.cyl(0.26, 0.28, 0.32, 12), qWBark, { y: 0.16, parent: g }); mesh(G.cyl(0.25, 0.25, 0.03, 12), mat(0xd9c29a, { roughness: 1 }), { y: 0.3, shadow: 'none', parent: g }); return g; };
+    placeT(game, U, qWLogRound(), seatWAx, seatWAz, ryWA + PI); placeT(game, U, qWLogRound(), seatWBx, seatWBz, ryWB + PI);
+    const qWWardA = makeWardrobe(r, { shirts: [0xb5495b], pants: [0x3a2a1e, 0x2e3a28] });
+    const qWWardB = makeWardrobe(r, { shirts: [0x5a7fae], pants: [0x3a2a1e, 0x2e3a28] });
+    const quilterWA = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: qWWardA }),
+      hat: null, scarf: 0x8a6a4a, jacket: null, bag: null, backpack: null, cane: false, beard: false, moustache: false, glasses: true });
+    const quilterWB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: qWWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, beard: false, moustache: false, glasses: false });
+    W.add(quilterWA.group); W.add(quilterWB.group);
+    game.npcs.push(new Sitter(game, quilterWA, { x: seatWAx, z: seatWAz, ry: ryWA, seat: 0.3, side: 1,
+      cries: ["Every square's off somebody's old dress. That blue one there was mine, years back.", "Mind your claws, puss — catch a thread and we're back to the start of the row.", "Slower than I used to be. Steadier, though."] }));
+    game.npcs.push(new Sitter(game, quilterWB, { x: seatWBx, z: seatWBz, ry: ryWB, seat: 0.3, side: -1,
+      cries: ["Finished by Christmas, same as every year we've said that.", "Careful, puss — threads everywhere under this frame.", "She's taught me more stitches than I'll ever remember."] }));
+    let qWGlintT = rnd.range(5, 9);
+    U.push((dt) => { qWGlintT -= dt; if (qWGlintT <= 0) { qWGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qWx, qWGy + qWTopY + 0.05, qWz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

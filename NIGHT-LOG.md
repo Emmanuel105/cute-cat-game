@@ -52742,3 +52742,32 @@ anywhere. The quilting bee's rollout is now complete across the six worlds it ev
 (Neighborhood, Victorian, Candy Land, Robot City, Sunny Shore, Frosty Peak) — Whisper Woods was
 never on this rollout's list and still has no quilting bee of its own. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1885 — the quilting bee finally reaches Whisper Woods too
+
+Round 1884 closed its own rollout by naming the one world it never got to: Whisper Woods. This
+round sends the quilting bee there anyway, so now all seven worlds have one.
+
+**A quilting frame now stands in a quiet clearing east of the draughts table, a half-finished
+patchwork stretched taut across it, two villagers seated either side taking it in turns with the
+needle.** *"Every square's off somebody's old dress. That blue one there was mine, years back."*
+*"Mind your claws, puss — catch a thread and we're back to the start of the row."* *"Finished by
+Christmas, same as every year we've said that."* Saying hello to either of them raises Whisper
+Woods' own friend count from 247 to 249.
+
+Same bones as every earlier stop (`Sitter` × 2, the seven-colour patchwork grid, shirts
+0xb5495b/0x5a7fae checked clean against this file's own literals) but reskinned for the woods:
+the frame itself is `TEX.bark()` instead of painted planks, and the two seats are a sawn log
+round built inline — matching this wood's own draughts table and stumps — rather than Frosty
+Peak's ice stool. `placeT`/`P.ground0()` throughout since the forest floor isn't flat.
+
+Picked the spot with a scratch headless probe on `test/run.mjs`'s own stub-three harness:
+loaded Whisper Woods for real, sampled every NPC's position every 4th frame across 20,000
+frames, then grid-swept the open floor (radius 15-50, short of where the procedural fill takes
+over) against every physics box and `game.zones` rect. (34, -24) came back clearest: 4.9 m from
+the nearest box (the stargazer's telescope) and never closer than 9.9 m to any wandering soul
+across the whole tracked window — 8.5 m clear of the draughts table, 6.8 m clear of the
+telescope. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL`. No visual check was possible here (no browser, no Playwright), so whether
+the frame reads clearly in this wood's dappled light is unverified. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
