@@ -22817,6 +22817,51 @@ function buildRobotCity(game, entry) {
     let qRoGlintT = rnd.range(5, 9);
     U.push((dt) => { qRoGlintT -= dt; if (qRoGlintT <= 0) { qRoGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qRox, qRoTopY + 0.05, qRoz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
 
+  // Every sit-down on this floor so far has been side by side (the quilting bee just above, the
+  // drum-sitter, the fortune teller) or a straight line of force (the tug-of-war pair, the gantry
+  // crane) — nobody had ever squared off across a table. **Two off-shift workers now arm-wrestle over
+  // an upturned oil drum in a quiet corner south-west of downtown, crates for stools.** New controller
+  // `ArmWrestlers` (55-npcs.js, right after `TugOfWar`): the exact same "the match never actually
+  // resolves" trick `TugOfWar` already uses for its rope tension, just a seated side-to-side sway of
+  // the locked forearm instead of a standing back-and-forth heave — nobody on either side of the drum
+  // ever wins, loses, or gets up.
+  //
+  // The drum and the two crates are built inline the same way the quality inspector's own crate pile
+  // (`crateM`/`TEX.planks(30, 34)`, further up this build) already is; the drum itself reuses the
+  // oil-seller's own rust-red palette from this city's downtown. A headless probe (a scratch script on
+  // the same stub-three harness `test/run.mjs` itself uses, since there's no browser here to look at
+  // it) built the real Robot City (`game.start('new')` then `game.travel(2, 'from-hub')`), ran it
+  // 20,000 frames to settle, then sampled every NPC's own position every 4th frame over another 20,000
+  // frames before sweeping a 2 m grid of the open factory floor (radius kept past the downtown core,
+  // short of where the outer country's own prop fill takes over) against both those samples and all
+  // 363 of the floor's physics boxes, plus every one of `game.zones`'s own keep-out rectangles: (-52.5,
+  // -54) came back clear by 8.7 m of the nearest box and 8.5 m of the nearest wandering soul across the
+  // whole tracked window, radius 74.9 from downtown — well inside the hand-built core, well short of
+  // the quilting bee frame at (-56, -70) (16.4 m off).
+  //
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // locked-forearm pose actually reads as an arm-wrestling match from any camera angle is unverified —
+  // the usual caveat every round like this carries.
+  { const awx = -52.5, awz = -54, awTopY = 0.5;
+    const drumM = mat(0x8a3a2a, { roughness: 0.5, metalness: 0.6 }), drumTrimM = mat(0x5a2418, { roughness: 0.5, metalness: 0.6 });
+    const drum = group(awx, 0, awz, W);
+    mesh(G.cyl(0.36, 0.38, awTopY, 16), drumM, { y: awTopY / 2, parent: drum });
+    mesh(G.cyl(0.38, 0.38, 0.03, 16), drumTrimM, { y: awTopY, shadow: 'none', parent: drum });
+    for (let i = 0; i < 2; i++) mesh(G.torus(0.37, 0.015, 6, 16), drumTrimM, { y: 0.2 + i * 0.22, rx: PI / 2, shadow: 'none', parent: drum });
+    P.addBox(awx, awTopY / 2, awz, 0.78, awTopY, 0.78, { cam: false });
+    const awCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const awCrate = () => { const g = new THREE.Group(); mesh(G.box(0.5, 0.35, 0.5), awCrateM, { y: 0.175, parent: g }); return g; };
+    place(game, U, awCrate(), awx, awz - 0.65, PI); place(game, U, awCrate(), awx, awz + 0.65, 0);
+    const awWardA = makeWardrobe(r, { shirts: [0xd9a23a], pants: [0x242428, 0x28242a] });
+    const awWardB = makeWardrobe(r, { shirts: [0x3a7a6a], pants: [0x242428, 0x28242a] });
+    const wrestlerA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: true });
+    W.add(wrestlerA.group); W.add(wrestlerB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerA, wrestlerB, { x: awx, z: awz, ry: 0, gap: 1.3, seat: 0.35,
+      cries: ['Best of nine hundred and counting. Neither of us has ever actually won.', "Careful, puss — don't knock the drum, we'll lose our grip entirely.", "Break's over in five. Plenty of time for one more draw."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

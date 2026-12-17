@@ -52808,3 +52808,37 @@ meet" count confirmed at 213), 0 console warnings, no `FAIL` anywhere. No visual
 possible in this environment (no browser, no Playwright), so whether three small paper boats read
 clearly against the pond's blue at this scale is unverified. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1887 — Robot City gets an arm-wrestling match over an oil drum
+
+Checked first for anything genuinely new rather than another rollout stop: a `grep` across every
+`src/*.js` file for "wrestl" and "thumb" came back nothing but anatomy (the mitten rig's own
+thumb), so this is a brand-new vignette rather than a sixth or seventh stop on an old one.
+
+**Two off-shift workers now arm-wrestle over an upturned oil drum in a quiet corner south-west of
+downtown, sitting on a pair of crates.** *"Best of nine hundred and counting. Neither of us has
+ever actually won."* *"Careful, puss — don't knock the drum, we'll lose our grip entirely."*
+*"Break's over in five. Plenty of time for one more draw."* Saying hello to either raises Robot
+City's own friend count from 224 to 226.
+
+New controller `ArmWrestlers` (55-npcs.js, right after `TugOfWar`): the same "the match never
+actually resolves" trick `TugOfWar` already uses for its rope tension, just a seated side-to-side
+sway of the locked forearm instead of a standing back-and-forth heave — two unrelated slow sine
+waves keep the strain drifting without either side ever winning, losing, or getting up. The drum
+and the two crates are built inline, reusing this city's own rust-red oil-seller palette and the
+quality inspector's own crate material/texture.
+
+Picked the spot with a scratch headless probe on `test/run.mjs`'s own stub-three harness: loaded
+Robot City for real, ran it 20,000 frames to settle, then sampled every NPC's own position every
+4th frame across another 20,000 frames before sweeping a 2 m grid of the open factory floor
+against both those samples and all 363 of the floor's physics boxes, plus every `game.zones`
+rectangle. (-52.5, -54) came back clearest: 8.7 m from the nearest box and 8.5 m from the nearest
+wandering soul across the whole tracked window, radius 74.9 from downtown — well inside the
+hand-built core and 16.4 m clear of the quilting bee frame at (-56, -70), the nearest hand-placed
+landmark.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Robot City's own "to meet"
+count confirmed at 226), 0 console warnings, no `FAIL` anywhere. No visual check was possible in
+this environment (no browser, no Playwright), so whether the locked-forearm pose actually reads as
+an arm-wrestling match from any camera angle is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

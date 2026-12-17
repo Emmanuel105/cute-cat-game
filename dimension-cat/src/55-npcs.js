@@ -3015,6 +3015,42 @@ class TugOfWar {
   }
 }
 
+// ---------------------------------------------------------------- arm wrestle: two seated players lock forearms across a low table and strain, neither ever quite winning — the same "nobody wins" trick `TugOfWar` already uses for its rope, just side to side instead of back and forth, and seated instead of standing. The table and seats are built by whoever calls this, same as `TugOfWar`'s own rope.
+class ArmWrestlers {
+  constructor(game, rigA, rigB, { x, z, ry = 0, gap = 1.0, seat = 0.3, cries = null, cryIcon = '\ud83d\udcaa', t0 = null, cryT0 = null }) {
+    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.ctls = this.rigs.map((rig, i) => {
+      const side = i ? 1 : -1, px = x + sin(ry) * side * (gap / 2), pz = z + cos(ry) * side * (gap / 2);
+      rig.group.position.set(px, game.physics.ground0(px, pz) + seat - 0.9 * rig.k + 0.02, pz); rig.group.rotation.y = ry + (i ? PI : 0);   // seated opposite each other across the table
+      const ctl = { game, rig, x: px, z: pz, look: 0, lookW: 0, tipT: 0, tipped: false, circle: game.physics.addCircle(this, px, pz, 0.3) };
+      greetable(game, ctl); return ctl;
+    });
+    this.rig = rigA;
+  }
+  update(dt) {
+    this.t += dt;
+    // the locked hands rock side to side on a slow, unrelated beat, bounded well short of either
+    // player's own table edge so the match never actually resolves \u2014 `TugOfWar`'s own trick, sideways
+    const sway = sin(this.t * 0.37) * 0.5 + sin(this.t * 0.11 + 0.8) * 0.3;
+    const strain = sin(this.t * 2.4) * 0.5 + 0.5;
+    this.rigs.forEach((rig, i) => {
+      rig.animate(0, false, dt, this.t);
+      for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+      if (!rig.gesture) {
+        const [grip, brace] = rig.arms;
+        grip.sh.rotation.x = damp(grip.sh.rotation.x, -1.3, 9, dt); grip.el.rotation.x = damp(grip.el.rotation.x, -1.75 - strain * 0.1, 9, dt);
+        grip.sh.rotation.z = damp(grip.sh.rotation.z, (i ? -1 : 1) * (0.25 + sway * 0.3), 9, dt);
+        brace.sh.rotation.x = damp(brace.sh.rotation.x, -0.5, 8, dt); brace.el.rotation.x = damp(brace.el.rotation.x, -1.1, 8, dt);
+        rig.head.rotation.x = damp(rig.head.rotation.x, -0.15 - strain * 0.08, 8, dt); rig.head.rotation.y = damp(rig.head.rotation.y, 0, 8, dt);
+        rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.2 - strain * 0.1, 8, dt);
+      }
+      Wanderer.prototype.lookAtCat.call(this.ctls[i], dt);
+    });
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {
