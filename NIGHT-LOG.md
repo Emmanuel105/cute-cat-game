@@ -52975,3 +52975,44 @@ whether the drum and the alternating sticks actually read clearly out there — 
 busker standing a stone's throw from a drumming robot reads as a joke or just a mess — is
 unverified, same caveat as always. Three worlds still owe their own drummer: Sunny Shore, Frosty
 Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1892 — Sunny Shore gets its own drummer
+
+Fifth stop on the drummer's own rollout, after Candy Land, the Neighborhood, Victorian and Robot
+City, one round each. **A busker now sits cross-legged in the dune sand west of the boardwalk, a
+small two-headed drum slung on a strap at the hip, striking it in turn with a stick in each hand.**
+*"Tuppence a tune, though the tide's taken more coins than any tourist ever has."* *"Mind your
+tail, puss — sand gets into everything out here, drums included."* *"The gulls keep their distance
+when I'm playing. Can't say the same for the crabs."* Saying hello to her is the usual kind of
+friend too.
+
+No new controller — `Drummer` (55-npcs.js) slots in a fifth time, with her own shirt/strap colours
+passed through so she doesn't read as any of the first four transplanted wholesale. Carried over
+`blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her `makeHuman()` call as the usual precaution against a
+fresh rig's idle-gesture system desyncing a nearby timing check — never exercised here either, but
+cheap insurance.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames so every sunbather, the
+ball game, the tag pair and the surfer had all settled) swept a 2 m grid of the open dune sand
+between radius 8 and 54, staying 2 m clear of every `game.zones` rectangle (including the time-door
+approach span), against every physics box and circle in the knee-to-head band, then tracked the
+leading candidates over 6000 more frames for their closest approach to any wandering soul. `(-30,
+-2)` came back clearest: 4.14 m from the nearest box or circle at the settle snapshot and never
+closer than 4.47 m to any wandering soul across the whole tracked window — radius 30 from the
+shore's own origin, well short of the 58 m where the procedural outer country takes over.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (Sunny Shore's own friend
+count rose from 231 to 232), 0 console warnings, no `FAIL` anywhere. No visual check was possible
+here (no browser, no Playwright), so whether the drum and the alternating sticks actually read
+clearly out here is unverified, same caveat as always. Two worlds still owe their own drummer:
+Frosty Peak and Whisper Woods.
+
+Also found and fixed a standing problem with this loop itself: the sandbox's `HEAD` had drifted
+detached from the local `main` branch ref some 21 rounds back, so every round's `git push origin
+main` was quietly pushing the stale, unmoving local `main` (always "up to date", never erroring)
+instead of the real work sitting on detached `HEAD` — 21 committed rounds (Candy Land's drummer
+back through the leapfrog rollout's Sunny Shore stop) never actually reached `origin/main` despite
+every one of those rounds reporting success. Fixed by resetting local `main` onto `HEAD` (a clean
+fast-forward, confirmed with `git merge-base --is-ancestor`, so nothing was discarded) before
+committing this round; this push carries all 22 rounds at once. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

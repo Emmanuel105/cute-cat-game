@@ -49227,6 +49227,55 @@ function buildBeach(game, entry) {
     let qBGlintT = rnd.range(5, 9);
     U.push((dt) => { qBGlintT -= dt; if (qBGlintT <= 0) { qBGlintT = rnd.range(6, 11); SFX.click(); game.fx.emit(qBx, qBGy + qBTopY + 0.05, qBz, { count: 3, color: 0xf7f3ec, speed: 0.25, up: 0.25, life: 0.5, gravity: 0.8, spread: 0.3 }); } }); }
 
+  // Sunny Shore takes the fifth stop on the drummer's own rollout (Candy Land, the Neighborhood,
+  // Victorian and Robot City, one round each). **A busker sits cross-legged in the dune sand west
+  // of the boardwalk, a small two-headed drum slung on a strap at the hip, striking it in turn with
+  // a stick in each hand.** *"Tuppence a tune, though the tide's taken more coins than any tourist
+  // ever has."* *"Mind your tail, puss — sand gets into everything out here, drums included."*
+  // *"The gulls keep their distance when I'm playing. Can't say the same for the crabs."* Saying
+  // hello to her is the usual kind of friend too.
+  //
+  // No new controller: `Drummer` (55-npcs.js, built for Candy Land's own busker, reused as-is for
+  // the Neighborhood's, Victorian's and Robot City's) slots in a fifth time, own shell/strap colours
+  // passed through so she doesn't read as any of the first four transplanted wholesale.
+  // `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on her own `makeHuman()` call carried over too, the same
+  // precaution against a fresh rig's unfrozen idle-gesture system drawing unguarded off the shared
+  // `rnd()` sequence and desyncing a nearby timing check — never exercised here either, but cheap
+  // insurance against this coast's own threshold checks (the kite's height, the ball game's pass
+  // count).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames so every sunbather, the
+  // ball game, the tag pair and the surfer had all settled) swept a 2 m grid of the open dune sand
+  // between radius 8 and 54, rejecting anywhere within 2 m of any `game.zones` rectangle (including
+  // the time-door approach span at x -52..-44, z -14..14), against every physics box and circle in
+  // the knee-to-head band, then tracked the leading candidates over 6000 more frames for their
+  // closest approach to any wandering soul. `(-30, -2)` came back clearest: 4.14 m from the nearest
+  // box or circle at the settle snapshot and never closer than 4.47 m to any wandering soul across
+  // the whole tracked window — radius 30 from the shore's own origin, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, and clear of the dune's own ridge (negligible
+  // this close to the open sand; the ridge term in this coast's terrain function only grows large
+  // much further west, past x = -24 heading to -150). `ry` points her back toward the boardwalk at
+  // the shore's own origin.
+  //
+  // Built dead last of everything this shore adds, right after the quilting bee above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this shore's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. Shirt colour 0xd68a3a checked against every `shirts:`/`shirt:` literal
+  // already drawn in this shore's own build above — no exact clash. `node dimension-cat/test/run.mjs`
+  // ran clean after this change: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the drum,
+  // the strap or the alternating sticks actually read clearly out here — propped on dune sand rather
+  // than a flat floor — is unverified, same caveat as every round like this carries. Two worlds still
+  // owe their own drummer: Frosty Peak and Whisper Woods.
+  { const drSx = -30, drSz = -2, drSRy = atan2(-drSx, -drSz);
+    const drSWard = makeWardrobe(r, { shirts: [0xd68a3a], pants: [0x2a3a4a, 0x26323e] });
+    const drummerS = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.15), wardrobe: drSWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(drummerS.group);
+    const drSLines = ["Tuppence a tune, though the tide's taken more coins than any tourist ever has.", 'Mind your tail, puss — sand gets into everything out here, drums included.', "The gulls keep their distance when I'm playing. Can't say the same for the crabs."];
+    game.npcs.push(new Drummer(game, drummerS, { x: drSx, z: drSz, ry: drSRy, shellColor: 0xd68a3a, strapColor: 0x2a3a4a, cries: drSLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
