@@ -53016,3 +53016,39 @@ every one of those rounds reporting success. Fixed by resetting local `main` ont
 fast-forward, confirmed with `git merge-base --is-ancestor`, so nothing was discarded) before
 committing this round; this push carries all 22 rounds at once. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1893 — Frosty Peak gets its own drummer
+
+Sixth stop on the drummer's own rollout, after Candy Land, the Neighborhood, Victorian, Robot City
+and Sunny Shore, one round each. **A busker now sits cross-legged on the open snowfield east of the
+village, a small two-headed drum slung on a strap at the hip, striking it in turn with a stick in
+each hand.** *"Numb fingers by the second song, but the tune still comes out right."* *"Mind your
+tail, puss — slip on this ice and you'll end up in my lap, not the drum."* *"They say you can hear
+this all the way up at the chairlift. I like to think so, anyway."* Saying hello to him is the
+usual kind of friend too.
+
+No new controller — `Drummer` (55-npcs.js) slots in a sixth time, with his own shell/strap colours
+(0x3a8a5a/0x2a2a3a, checked against the first five stops' own literals: no clash) so he doesn't read
+as any of them transplanted wholesale. Carried over `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on his
+`makeHuman()` call as the usual precaution against a fresh rig's idle-gesture system drawing
+unguarded off the shared `rnd()` sequence and desyncing a nearby timing check — never exercised here
+either, but cheap insurance.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')`, 3600 settling frames so the sledder, the snowball fight and every other
+vignette on this mountain had settled) swept a 2 m grid of the open snowfield between radius 12 and
+55 — short of the radius (58) where the procedural outer-country fill takes over — against
+`game.zones.blocked()`, every physics box and circle, then tracked the leading candidates over 6000
+more frames. `(49, 7)` came back clearest among the flatter spots: 4.59 m from the nearest box or
+circle at the settle snapshot and never closer than 4.52 m to any wandering soul across the whole
+tracked window, with only a gentle 7-14 cm rise per metre underfoot. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`. No visual check was possible
+here (no browser, no Playwright), so whether the drum and the alternating sticks actually read
+clearly against the open snow is unverified, same caveat as always. One world still owes its own
+drummer: Whisper Woods.
+
+Also re-fixed the detached-`HEAD` problem noted last round: this sandbox started fresh again with
+local `main` behind the real tip, so before committing this round `main` was reset onto `HEAD`
+(confirmed a clean fast-forward) so this round's commit — and push — land on the branch rather than
+back on a loose, unpushed `HEAD` again. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

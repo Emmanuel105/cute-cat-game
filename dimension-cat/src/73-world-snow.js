@@ -6733,6 +6733,55 @@ function buildSnowVillage(game, entry) {
       }
     }); }
 
+  // Frosty Peak takes the sixth stop on the drummer's own rollout (Candy Land, the Neighborhood,
+  // Victorian, Robot City and Sunny Shore, one round each). **A busker sits cross-legged on the open
+  // snowfield east of the village, a small two-headed drum slung on a strap at the hip, striking it
+  // in turn with a stick in each hand.** *"Numb fingers by the second song, but the tune still comes
+  // out right."* *"Mind your tail, puss — slip on this ice and you'll end up in my lap, not the
+  // drum."* *"They say you can hear this all the way up at the chairlift. I like to think so,
+  // anyway."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: `Drummer` (55-npcs.js, built for Candy Land's own busker, reused as-is for
+  // the Neighborhood's, Victorian's, Robot City's and Sunny Shore's) slots in a sixth time, own
+  // shell/strap colours (0x3a8a5a/0x2a2a3a — checked against every `shellColor:`/`strapColor:`
+  // literal the first five stops already used: no clash) so he doesn't read as any of them
+  // transplanted wholesale. `blinkT0: 1e6, idleT0: 1e6, sway0: 0` on his own `makeHuman()` call
+  // carried over too, the same precaution against a fresh rig's unfrozen idle-gesture system
+  // drawing unguarded off the shared `rnd()` sequence and desyncing a nearby timing check — never
+  // exercised here either, but cheap insurance against this mountain's own threshold checks (the
+  // sledder's run count, the snowball fight's throw count).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` in place of `game.travel()` so the transition's
+  // own real-time `setTimeout` never has to be waited out, 3600 settling frames so every sledder run,
+  // both swing/seesaw kids, the snowball fight, the tag pair, the hopscotch chalker, the marbles
+  // ring, the skateboard kid, the windup robot, the slinger, the kazoo busker, the tiddlywinks kid,
+  // the spillikins kid, the leapfrog pair and the net-kid-and-butterfly above had all settled) swept
+  // a 2 m grid of the open snowfield between radius 12 and 55 — short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over — rejecting anywhere `game.zones.blocked()`
+  // claims (the village's own keep-out circle, the sled run and zipline strips), against every
+  // physics box and circle in the knee-to-head band, then tracked the leading candidates over 6000
+  // more frames for their closest approach to any wandering soul. `(49, 7)` came back clearest among
+  // the flatter candidates: 4.59 m from the nearest box or circle at the settle snapshot and never
+  // closer than 4.52 m to any wandering soul across the whole tracked window, at radius 49.5 from the
+  // mountain's own origin, with only a gentle 7-14 cm rise per metre underfoot — flat enough that a
+  // single `game.physics.ground0()` call at construction (the `Drummer` constructor's own, same as
+  // every earlier stop) should hold up without the drum visibly sinking into or floating above the
+  // slope. `ry` points him back toward the village.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the drum, the strap or the alternating sticks actually read clearly out here — propped on
+  // open snow rather than a flat floor — is unverified, same caveat as every round like this
+  // carries. One world still owes its own drummer: Whisper Woods.
+  { const drFx = 49, drFz = 7, drFRy = atan2(-drFx, -drFz);
+    const drFWard = makeWardrobe(r, { shirts: [0x9a3a4a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const drummerF = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.15), wardrobe: drFWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false, blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(drummerF.group);
+    const drFLines = ["Numb fingers by the second song, but the tune still comes out right.", "Mind your tail, puss — slip on this ice and you'll end up in my lap, not the drum.", 'They say you can hear this all the way up at the chairlift. I like to think so, anyway.'];
+    game.npcs.push(new Drummer(game, drummerF, { x: drFx, z: drFz, ry: drFRy, shellColor: 0x3a8a5a, strapColor: 0x2a2a3a, cries: drFLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
