@@ -6912,6 +6912,48 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Kneeler(game, fpKKid, { x: fpKx, z: fpKz, ry: fpKRy, cryIcon: '\ud83c\udfa8',
       cries: ['Three jars of berry dye carried all the way up the mountain, and my fingers are still redder than any of it.', "Mind your tail, puss \u2014 it's still wet, and the snow will have it smeared before it ever dries.", 'Doesn\'t have to look like anything. Looks like the mountain to me, anyway.'] })); }
 
+  // sixth stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land, Victorian
+  // and Sunny Shore already have theirs): `SignSpinner` (55-npcs.js) still takes any text, colour
+  // and spin speed as options, so this mountain needed no new code either, just a sixth call with
+  // its own numbers. Frosty Peak already has a sled run with its own sledder dragging her own sled
+  // back up the slope every lap, but nobody renting one out to anyone who climbed up without their
+  // own, so the sign advertises that.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every one of
+  // this mountain's own 205 NPCs \u2014 the finger-painting kid above included \u2014 had settled)
+  // swept a 0.5 m grid of the open snowfield between radius 12 and 55 \u2014 short of the radius
+  // (58) where `snowRegion()`'s own procedural fill takes over \u2014 against `game.zones.blocked()`
+  // and every physics box in the knee-to-head band, ranked candidates by distance to the nearest
+  // box, circle or settled NPC, then tracked the leading ones over 9000 more frames sampling every
+  // live `game.physics.circles` entry and every NPC's own position every 15th frame for their
+  // closest approach to any wandering soul. `(-10.5, -48)` came back clearest: 4.77 m from the
+  // nearest box, circle or NPC at the settle snapshot and never closer than 4.85 m to any wandering
+  // soul across the whole tracked window, at radius 49.1 \u2014 comfortably short of the 58 m
+  // hand-off, clear of the jigsaw table at (-16, -51) and the frisbee pair further north, with only
+  // a gentle 5-8 cm rise per metre underfoot. `ry` faces back toward the village, the same
+  // "face the passers-by" convention the other five sign-spinners already use.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere \u2014 Frosty Peak's own friend total confirmed up by exactly one over the
+  // previous floor. No visual check was possible here (no browser, no Playwright), so whether the
+  // small orange placard reads clearly against the snow is unverified \u2014 the usual caveat every
+  // round like this carries. One world still owes its own sign-spinner: Whisper Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the finger-painting kid above
+  // and right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and
+  // building this rig any earlier would have shifted every random pick already placed above it.
+  // Shirt colours 0xb3541e and 0x2a6a53 checked against every `shirts:`/`shirt:` literal already
+  // drawn above in this file \u2014 no clash.
+  { const ssFx = -10.5, ssFz = -48, ssFry = atan2(-ssFx, -ssFz);
+    const ssFWard = makeWardrobe(r, { shirts: [0xb3541e, 0x2a6a53], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const signSpinnerF = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssFWard }),
+      hat: 'beanie', hatColor: 0x3a5a8a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinnerF.group);
+    game.npcs.push(new SignSpinner(game, signSpinnerF, { x: ssFx, z: ssFz, ry: ssFry, text: 'SLED', color: '#ff7a3d',
+      cries: ['\ud83d\udce3 "Didn\'t carry one up yourself? Rent a sled right here, sign spinning till you do!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the one thing up here that never gets a chance to freeze."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

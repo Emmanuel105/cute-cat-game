@@ -53937,3 +53937,39 @@ sand, and whether 4.92 m actually holds up once a wanderer's own patrol brings i
 window happened to sample, is unverified — the usual caveat, sharper than usual given how tight the
 clearance is here. Two worlds still owe their own sign-spinner: Frosty Peak and Whisper Woods.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1918 — the sign-spinner's rollout reaches Frosty Peak
+
+Sixth stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land, Victorian and
+Sunny Shore already have theirs): `SignSpinner` (55-npcs.js) still takes any text, colour and spin
+speed as options, so this mountain needed no new code either, just a sixth call with its own
+numbers. Frosty Peak already has a sled run with its own sledder dragging her own sled back up the
+slope every lap, but nobody renting one out to anyone who climbed up without their own, so the
+sign advertises that.
+
+**A beanie-and-scarf attendant now spins a small "SLED" sign in orange on the open snowfield south
+of the jigsaw table**, hawking a spare sled to anyone who skipped carrying one up the mountain.
+*"Didn't carry one up yourself? Rent a sled right here, sign spinning till you do!"* *"Mind your
+tail, puss — it's not a toy, much as it spins like one."* *"Thirty seconds on, thirty off. My
+arm's the one thing up here that never gets a chance to freeze."* Saying hello to her raised
+Frosty Peak's own friend count from 229 to 230.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` directly, 3600 settling frames so every one of this mountain's own 205
+NPCs had settled) swept a 0.5 m grid of the open snowfield between radius 12 and 55 — short of the
+radius (58) where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every physics box in the knee-to-head band, ranked candidates by distance to the nearest box,
+circle or settled NPC, then tracked the leading ones over 9000 more frames for their closest
+approach to any wandering soul. `(-10.5, -48)` came back clearest: 4.77 m from the nearest box,
+circle or NPC at the settle snapshot and never closer than 4.85 m to any wandering soul across the
+whole tracked window, at radius 49.1 — clear of the jigsaw table at (-16, -51) and the frisbee pair
+further north, with only a gentle 5-8 cm rise per metre underfoot. `ry` faces back toward the
+village, the same "face the passers-by" convention the other five sign-spinners already use.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 5: 230 to meet` confirms the friend count moved up by exactly one. No
+visual check was possible (no browser, no Playwright), so whether the small orange placard reads
+clearly against the snow, and whether a spinning sign looks right on someone bundled up to the
+chin, is unverified — the usual caveat every round like this carries. One world still owes its own
+sign-spinner: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
