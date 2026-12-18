@@ -42971,6 +42971,42 @@ function buildVictorian(game, entry) {
     W.add(fpVKid.group);
     game.npcs.push(new Kneeler(game, fpVKid, { x: fpVx, z: fpVz, ry: fpVRy, cryIcon: '\ud83c\udfa8',
       cries: ['Three tins of colour, and not a clean finger left on me.', "Mind your tail, puss \u2014 it's still wet, every inch of it.", 'Doesn\u2019t have to be a likeness. Only has to be mine.'] })); }
+  // The Neighborhood's own hopscotch girl has knelt over her six chalked squares since round 141, but
+  // the trick never once crossed over to any of the other six worlds. Victorian's cobbled pavement
+  // takes chalk exactly as well as plain paving does, so a boy now kneels on the north pavement between
+  // the terraces at x=-28 and x=-18, chalking the same six-square row straight onto the stones (own
+  // fixed shirt colour, not this town's shared `ward` bag, which is sized exactly to its own users
+  // already; placed dead last, right after the finger-painting kid above, so it draws from the tail of
+  // this town's own `r()` sequence and leaves every earlier neighbour's random wardrobe pick
+  // undisturbed).
+  //
+  // No new mechanism: `Kneeler` (55-npcs.js) already builds the kneeling pose and registers its own
+  // greet circle — the same controller the Neighborhood's own chalker and every world's finger-painting
+  // kid already use. Six flat `G.plane` squares (0.48 m, pastel, 85% opaque) laid straight onto the
+  // pavement at y=0.018, and a thin chalk stick parented to the boy's own hand, are the whole prop
+  // list — no physics box, same reasoning as the Neighborhood's own squares: nothing here stands taller
+  // than something the cat already steps clean over.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly rather than `game.travel()` — `travel()`
+  // only queues its real work behind a real `setTimeout`, which a one-off script never sees fire — 3600
+  // settling frames so the horse and carriage, the bobby's beat and the lamplighter had all settled,
+  // then every 0.5 m gap along both pavements checked clear of this town's own physics boxes over a
+  // 4.4 m span, the clear spots then tracked against every NPC's own position every 10th frame across
+  // 9000 more frames) found (-23.5, 5.6) best: 1.99 m from the nearest box (the terrace fence) and never
+  // closer than 4.30 m to any patrolling soul across the tracked window — the same clearance the
+  // crossing sweeper's own spot at the lane junction already gets.
+  { const gz = 5.6, kx = -25.85, kz = 5.75, squares = [];
+    const squareColors = [0xffb3c6, 0xbde0fe, 0xfff3b0, 0xb9fbc0, 0xcdb4db, 0xffc8dd];
+    for (let i = 0; i < 6; i++) { const gx = -24.95 + i * 0.58; squares.push([gx, gz]);
+      mesh(G.plane(0.48, 0.48), mat(squareColors[i], { roughness: 0.95, transparent: true, opacity: 0.85 }), { x: gx, y: 0.018, z: gz, rx: -PI / 2, shadow: 'none', parent: W }); }
+    const hopWard = makeWardrobe(r, { shirts: [0x5fb4e0] });
+    const chalker = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: hopWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }); W.add(chalker.group);
+    const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
+    mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
+    game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
+      cries: ['Six squares, and not a crooked line among them!', 'Mind your tail, puss \u2014 paws off the chalk!', "Cobbles hold a line better than bare paving ever did."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

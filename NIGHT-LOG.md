@@ -53684,3 +53684,40 @@ here (no browser, no Playwright), so whether the scrap sheet and its marker stre
 against this city's own metal floor is unverified, same caveat as always. That closes out the
 finger-painting rollout — all seven worlds now have their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1911 — hopscotch finally leaves the Neighborhood, first stop Victorian
+
+The Neighborhood's own hopscotch girl has knelt over her six chalked squares on the north pavement
+since round 141, but in 1910 rounds the trick never once crossed over to any of the other six
+worlds, even though chalk takes to Victorian's own cobbled pavement exactly as well as plain
+paving does. **A boy now kneels on Victorian's own north pavement, between the terraces at x=-28
+and x=-18, chalking a row of six pastel squares straight onto the stones.** *"Six squares, and not
+a crooked line among them!"* *"Mind your tail, puss — paws off the chalk!"* *"Cobbles hold a line
+better than bare paving ever did."*
+
+No new mechanism: `Kneeler` (55-npcs.js), the same controller the Neighborhood's own chalker and
+every world's finger-painting kid already use, builds the kneeling pose and registers its own
+greet circle. Six flat `G.plane` squares and a thin chalk stick parented to the boy's own hand are
+the whole prop list — no physics box, same reasoning as the Neighborhood's own squares: nothing
+here stands taller than something the cat already steps clean over. Shirt colour 0x5fb4e0 checked
+against every `shirts:`/`shirt:` literal already drawn in this town's own build — no exact clash.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly rather than
+`game.travel()` — `travel()` only queues its real work behind a real `setTimeout`, which a
+one-off script never sees fire — 3600 settling frames so the horse and carriage, the bobby's beat
+and the lamplighter had all settled) checked every 0.5 m gap along both pavements clear of this
+town's own physics boxes over a 4.4 m span, then tracked the clear spots against every NPC's own
+position every 10th frame across 9000 more frames. `(-23.5, 5.6)` came back best: 1.99 m from the
+nearest box (the terrace fence) and never closer than 4.30 m to any patrolling soul across the
+tracked window — the same clearance the crossing sweeper's own spot at the lane junction already
+gets.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere. A separate scratch check (not part of the committed suite) confirmed the new boy
+is in the scene graph at his kneeling spot and answers his own greet. No visual check was possible
+here (no browser, no Playwright), so whether the chalk squares read clearly against the cobbled
+paving is unverified, same caveat as always. Five worlds still owe their own hopscotch chalker:
+Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods — Candy Land and Robot City's
+own floors may want a different material standing in for chalk, the same way the finger-painting
+rollout reskinned itself along the way. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
