@@ -53898,3 +53898,42 @@ clearly against the open green, and whether a top hat looks right spinning a sig
 still, is unverified — the usual caveat every round like this carries. Three worlds still owe their
 own sign-spinner: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1917 — the sign-spinner's rollout reaches Sunny Shore
+
+Fifth stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land and Victorian
+already have theirs): `SignSpinner` (55-npcs.js) still takes any text, colour and spin speed as
+options, so this coast needed no new code either, just a fifth call with its own numbers. The beach
+already has a fries stand, an ice-cream scooper, a coconut-drink seller and a hot-dog vendor, so the
+sign advertises something none of them do.
+
+**A gear-rental attendant now spins a small "RENT" sign in teal on the open dune sand north of the
+beach's own middle**, hawking boogie boards, inflatable tubes and spare umbrellas by the afternoon.
+*"Boogie boards, inflatable tubes, a spare umbrella — rent it for the afternoon, sign's spinning
+till you do!"* *"Mind your tail, puss — it's not a toy, much as it spins like one."* *"Thirty seconds
+on, thirty off. My arm's the only thing round here that never gets a tan."* Saying hello to her
+raised Sunny Shore's own friend count from 236 to 237.
+
+Finding a spot took more doing than the first four stops: a headless probe (a scratch script on the
+same stub-three harness `test/run.mjs` itself uses — `game.load(4, 'from-hub')` directly, 3600
+settling frames so all 213 of this coast's own NPCs had settled, then 9000 more frames sampling
+every live `game.physics.circles` entry every 15th frame, reading the physics circles directly
+rather than each controller's own internal shape, since `Horseshoes` and a few others don't expose a
+plain `rig`/`circle` pair the way `Wanderer` does) swept a 1 m grid of the dry dune sand (x ≤ 11,
+clear of the wet-sand zone past x=12, radius 4-54, short of the 58 where `beachRegion()`'s own
+procedural fill takes over) against `game.physics.blocked()`, `game.zones.blocked()` and the nearest
+physics-box edge, then refined to a 0.5 m grid. `(-38.5, 18)` came back clearest, but only 4.92 m
+from the nearest tracked circle across the whole window (the binding constraint, not a fixed box) —
+this coast is far more built up by now than Robot City, the Neighborhood or Candy Land were when
+their own sign-spinners went in, so the margin here is noticeably tighter than those three got,
+though still clear of the sack-race pair and the ring-dance circle well to its south. `ry` faces
+back toward the beach's own hub entrance, the same "face the passers-by" convention the other four
+sign-spinners already use.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 4: 237 to meet` confirms the friend count moved up by one. No visual check was
+possible (no browser, no Playwright), so whether the small teal placard reads clearly against the
+sand, and whether 4.92 m actually holds up once a wanderer's own patrol brings it closer than this
+window happened to sample, is unverified — the usual caveat, sharper than usual given how tight the
+clearance is here. Two worlds still owe their own sign-spinner: Frosty Peak and Whisper Woods.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -50054,6 +50054,46 @@ function buildBeach(game, entry) {
       mesh(G.cyl(0.07, 0.08, 0.09, 10), bm, { x: fpBx + cos(fpBRy) * pd, y: fpBy0 + 0.045, z: fpBz - sin(fpBRy) * pd, shadow: 'both', parent: W }); }
     game.npcs.push(new Kneeler(game, beachPerson(true, true), { x: fpBx, z: fpBz, ry: fpBRy, cryIcon: '\ud83c\udfa8',
       cries: ["Sand gets in everything, even the paint.", "Mind your tail, puss \u2014 three shells of dye and not one you can lick clean.", "It's the sea. Well, it's meant to be the sea."] })); }
+  // fifth stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land and Victorian
+  // already have theirs): `SignSpinner` (55-npcs.js) still takes any text, colour and spin speed as
+  // options, so this coast needed no new code either, just a fifth call with its own numbers. This
+  // beach already has a fries stand, an ice-cream scooper, a coconut-drink seller and a hot-dog
+  // vendor, so the sign advertises something none of them do: renting out the gear.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.load(4, 'from-hub')` directly, then 3600 settling frames so every one of this coast's own
+  // 213 NPCs had settled, then 9000 more frames sampling every live `game.physics.circles` entry
+  // every 15th frame — reading the physics circles directly rather than guessing each controller's
+  // own internal shape, since `Horseshoes` and a few others don't expose a plain `rig`/`circle` pair
+  // the way `Wanderer` does) swept a 1 m grid of the dry dune sand (x <= 11, clear of the wet-sand
+  // zone that starts at x=12, radius 4-54, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over) against `game.physics.blocked()`, `game.zones.blocked()` and the
+  // nearest physics-box edge in the knee-to-head band, then refined to a 0.5 m grid around the best
+  // candidates. `(-38.5, 18)` came back clearest: 4.92 m from the nearest tracked circle across the
+  // whole window (the binding constraint — the nearest fixed physics box was further still) and
+  // clear of both the sack-race pair at (-37, -13) and the ring-dance circle at (-42, -22) well to
+  // its south. This coast is far more built up than Robot City, the Neighborhood or Candy Land were
+  // when their own sign-spinners went in, so the clearance here is noticeably tighter than those
+  // three got — still enough room for the sign's own circle (`SignSpinner`'s own 0.35 m) and the
+  // pole's swing, just not the 7-15 m margin the others found. `ry` faces back toward the beach's
+  // own hub entrance near the origin, the same "face the passers-by" convention the other four
+  // sign-spinners already use.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — Sunny Shore's own friend total confirmed up by exactly one over the previous
+  // floor. No visual check was possible here (no browser, no Playwright), so whether the small teal
+  // placard reads clearly against the sand, and whether 4.92 m is actually enough room once the
+  // nearest wanderer's own patrol brings it closer than the tracked window happened to catch, is
+  // unverified — the usual caveat every round like this carries, sharper than usual this time given
+  // how tight the clearance is. Two worlds still owe their own sign-spinner: Frosty Peak and
+  // Whisper Woods.
+  { const ssBx = -38.5, ssBz = 18, ssBry = atan2(-ssBx, -ssBz);
+    const ssBWard = makeWardrobe(r, { shirts: [0xff8c1a, 0x18b6a8], pants: [0x2f5d62, 0xeae2d6] });
+    const signSpinnerB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssBWard }),
+      shorts: true, hat: 'cap', hatColor: 0x18b6a8, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinnerB.group);
+    game.npcs.push(new SignSpinner(game, signSpinnerB, { x: ssBx, z: ssBz, ry: ssBry, text: 'RENT', color: '#19c2b0',
+      cries: ['\ud83d\udce3 "Boogie boards, inflatable tubes, a spare umbrella \u2014 rent it for the afternoon, sign\'s spinning till you do!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only thing round here that never gets a tan."'] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
