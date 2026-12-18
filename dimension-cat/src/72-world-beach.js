@@ -6977,6 +6977,40 @@ function buildBeach(game, entry) {
     game.npcs.push(new SignSpinner(game, signSpinnerB, { x: ssBx, z: ssBz, ry: ssBry, text: 'RENT', color: '#19c2b0',
       cries: ['\ud83d\udce3 "Boogie boards, inflatable tubes, a spare umbrella \u2014 rent it for the afternoon, sign\'s spinning till you do!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only thing round here that never gets a tan."'] })); }
 
+  // a brand new vignette, not a rollout stop: a limbo bar on the open dry sand north-west of the
+  // chip stand's own corner. `LimboDancer` (55-npcs.js) is a new controller, built the same way every
+  // other stationary busker in that file already is (`TaiChi`, `Bouncer`): one cyclic bend of the
+  // spine and knees, just leaning backward instead of forward or down. The bar itself is two poles
+  // and a crossbar with no box across the gap it spans, so the cat can still walk straight through
+  // underneath it — only the two poles themselves are solid.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, 3600 settling frames so every one of this coast's own 214
+  // NPCs had settled) swept a 1 m grid of the dry sand (radius 8-54, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and
+  // `game.physics.blocked()`, ranked candidates by distance to the nearest box or circle, then
+  // tracked the leading ones over 9000 more frames sampling every live `game.physics.circles` entry
+  // every 15th frame for their closest approach to any wandering soul. `(-4, -43)` came back
+  // clearest: 4.21 m from the nearest box or circle at the settle snapshot and never closer than
+  // that across the whole tracked window — the margin never shrank at all. It sits well clear of the
+  // fish-and-chips stand at (4, -54) and the sunbather-watcher at (7, -40), on the dry side of the
+  // sand the fish-and-chips round already drew the line at (x < 12).
+  { const lbx = -4, lbz = -43, lbry = atan2(-lbx, -lbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(lbx, lbz, 2.2);
+    const bar = group(lbx, game.physics.ground0(lbx, lbz), lbz, W); bar.rotation.y = lbry;
+    const poleM = mat(0xf5f2ea, { roughness: 0.55 }), barM = mat(0xff6f3c, { roughness: 0.5 });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.03, 0.03, half * 2 + 0.08, 10), barM, { y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(lbx, lbz, s * half, 0, lbry); boxT(game, px, pz, 0.1, barH + 0.14, 0.1); }
+    const limboWard = makeWardrobe(r, { shirts: [0xff6f3c, 0xffce54, 0x26c6da], pants: [0xffce54, 0xff6f3c] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWard }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancer.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancer, { x: lbx, z: lbz, ry: lbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? ...lower than that, probably."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\'m calling it a personal best."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

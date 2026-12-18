@@ -1449,6 +1449,29 @@ class SignSpinner {
   }
 }
 
+// ---------------------------------------------------------------- limbo dancer: stands under a fixed bar, leaning back low and straightening up again, over and over
+class LimboDancer {
+  constructor(game, rig, { x, z, ry = 0, cycle = 3.4, cries = null, cryIcon = '\ud83d\udd7a', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.cycle = cycle; this.t = t0 ?? rnd() * cycle;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t = (this.t + dt) % this.cycle; const rig = this.rig, ph = this.t / this.cycle;
+    const dip = max(0, sin(ph * TAU));   // flat for half the cycle, then one dip down and back up to the deepest lean-back and back
+    rig.animate(0, false, dt, this.t);
+    rig.group.scale.y = 1 - dip * 0.22;
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, -dip * 1.1, 8, dt);
+    rig.head.rotation.x = damp(rig.head.rotation.x, -dip * 0.35, 8, dt);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, dip * 0.5, 8, dt); L.knee.rotation.x = damp(L.knee.rotation.x, dip * 0.85, 8, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, -dip * 0.25, 8, dt); }
+    if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.25 - dip * 0.55, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (A === rig.arms[0] ? 1 : -1) * (0.35 + dip * 0.25), 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 8, dt); }
+    rig.body.position.y = 0;
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- fiddler: a tiny violin tucked against the shoulder, one hand pinned to its neck, the other sawing a bow back and forth across the strings
 class Fiddler {
   constructor(game, rig, { x, z, ry = 0, color = 0x6a4120, cries = null, cryIcon = '🎻', t0 = null, cryT0 = null }) {

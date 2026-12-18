@@ -54012,3 +54012,43 @@ candidate's margin held rock-steady across the whole tracked window rather than 
 couple of the earlier, more built-up worlds' own margins did. All seven worlds now have their own
 sign-spinner, closing out the rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1920 — a limbo bar comes to Sunny Shore, a genuinely new vignette
+
+With every recent rollout (pick-up sticks, leapfrog, the net-kid and butterfly, the quilting bee,
+drummers, arm-wrestling, paper-boats, finger-painting, sign-spinners) now closed out across all
+seven worlds, this round starts something new instead of continuing an old one: a limbo bar,
+Sunny Shore's first and so far only. `LimboDancer` (55-npcs.js) is a brand new controller, built
+the same way every other stationary busker in that file already is (`TaiChi`, `Bouncer`): one
+cyclic bend of the spine and knees per cycle, just leaning backward under a fixed bar instead of
+forward or down into a squat. The bar itself is new geometry too — two poles and a crossbar, with
+no collision across the gap it spans, so the cat can walk straight underneath it; only the two
+poles themselves are solid.
+
+**A dancer in beach-bright colours now leans back again and again under a bar on the open dry sand
+north-west of the chip stand**, practising her limbo on the spot rather than working her way along
+it, the usual simplification a stationary vignette like this makes. *"How low can you go, puss?
+...lower than that, probably."* *"Bar never comes down for the cat division. Not once."* *"One
+more dip and I'm calling it a personal best."* Saying hello to her raised Sunny Shore's own friend
+count from 237 to 238.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so every one of this coast's own 214
+NPCs had settled) swept a 1 m grid of the dry sand between radius 8 and 54 — short of the radius
+(58) where `beachRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and
+`game.physics.blocked()`, ranked candidates by distance to the nearest box or circle, then tracked
+the leading ones over 9000 more frames sampling every live `game.physics.circles` entry every 15th
+frame for their closest approach to any wandering soul. `(-4, -43)` came back clearest: 4.21 m from
+the nearest box or circle at the settle snapshot and never closer than that across the whole
+tracked window — the margin never shrank at all. It sits well clear of the fish-and-chips stand at
+(4, -54) and the sunbather-watcher at (7, -40), on the dry side of the sand the fish-and-chips
+round already drew the line at (x < 12).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 4: 238 to meet` confirms the friend count moved up by exactly one. No
+visual check was possible (no browser, no Playwright), so whether the bar and the dancer's own
+lean-back actually read as limbo rather than just an odd stagger, and whether 4.21 m of clearance
+holds once a wanderer's own patrol brings it closer than this window happened to sample, is
+unverified — the usual caveat every round like this carries. Six worlds still owe their own limbo
+bar, if a future round wants to roll it out further. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
