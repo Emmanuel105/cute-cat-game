@@ -53829,3 +53829,38 @@ moved by one. No visual check was possible (no browser, no Playwright), so wheth
 reads clearly at handheld size is unverified, same caveat as every round like this. Five worlds
 still owe their own sign-spinner. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1915 — the sign-spinner's rollout reaches Candy Land
+
+Second stop of the sign-spinner rollout proper (Robot City in round 1913, the Neighborhood in round
+1914): the `SignSpinner` controller already takes any text/colour/spin as options, so Candy Land
+needed no new code, just a third call with its own numbers.
+
+**A sugar-shop worker now spins a small "TREAT" sign in bubblegum pink, tucked deep in the
+candy-cane forest belt west of the castle lane.** *"Half off candy canes while the sign's still
+spinning!"* *"Mind your tail, puss — it's not a toy, much as it spins like one."* *"Thirty seconds
+on, thirty off. My arm's the only part of me that isn't made of sugar."* Saying hello to her raised
+Candy Land's own friend count from 219 to 220.
+
+Finding a spot took more care here than the first two stops: Candy Land's own dressed meadow (`x
+-45..45, z -50..40`) is scattered with 40 small decorative lollipops that carry no physics box of
+their own (the loop that places them never calls `P.addBox`), so a plain grid scan against
+`game.physics.blocked()`/`game.zones.blocked()` can't see them and risks planting the sign right
+behind one. The probe (`game.load(1, 'from-hub')` directly — the synchronous method `travel()`
+itself defers to — then 3600 settling frames) swept a 1 m grid from radius 15 to 84 instead, well
+short of the radius 92 where `candyRegion()`'s own procedural outer-country fill takes over, and
+skipped the whole dressed-meadow box outright along with the chocolate river's keep-out band.
+`(-58.5, 26.5)` came back clear of both physics and zones: a gap between canes on the inner edge of
+the forest ring, 14.6 m from the nearest NPC and from half a dozen other rounds' own logged spots
+nearby (the finger-painting kid at (-46.5, -47), the drummer at (-39, -29)), unchanged after 9000
+more simulated frames (150 s), and clear of the gumdrop cluster at (-52, 8) just to its south. `ry`
+faces back toward the sweet-lands' own centre, the same convention the other two sign-spinners use.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 1: 220 to meet` (confirmed against a stashed baseline of 219) shows the
+friend count moved by exactly one. No visual check was possible (no browser, no Playwright), so
+whether the small pink placard reads clearly against the cane forest, and whether it actually sits
+clear of every nearby decorative lollipop rather than just the ones with collision boxes, is
+unverified — the one thing most worth a second look here once a browser is available. Four worlds
+still owe their own sign-spinner: Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

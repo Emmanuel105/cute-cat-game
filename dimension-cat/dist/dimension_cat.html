@@ -27609,6 +27609,33 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Kneeler(game, gpCKid, { x: gpCx, z: gpCz, ry: gpCRy, cryIcon: '\ud83c\udfa8',
       cries: ["Frosting dries stickier than any dye ever would \u2014 Mum's going to find it in my hair for a week.", "Mind your tail, puss \u2014 lick that and you'll be stuck to the gingerbread same as I nearly was.", 'Doesn\'t have to look like anything. Tastes like the whole land, anyway.'] })); }
 
+  // the sign-spinner rollout's third stop: round 1913 introduced the `SignSpinner` controller
+  // (55-npcs.js) in Robot City, round 1914 gave the Neighborhood its own lemonade-stand placard.
+  // Candy Land gets a sugar-shop "TREAT" sign in bubblegum pink (0xff6fb5, this land's own recurring
+  // shirt/jar colour), still for free — the controller already takes any text/colour/spin as options.
+  //
+  // Placed deep in the candy-cane forest belt rather than the dressed meadow: the meadow itself (x
+  // -45..45, z -50..40) carries 40 purely-decorative small lollipops with no physics box of their own
+  // (the loop that scatters them never calls `P.addBox`), so a grid scan against `game.physics.blocked()`
+  // and `game.zones.blocked()` alone can't see them and risks a visual overlap. A headless probe
+  // (`game.load(1, 'from-hub')` directly, the synchronous method `travel()` itself defers to, then 3600
+  // settling frames) swept a 1 m grid from radius 15 to 84 — short of the radius 92 where `candyRegion()`'s
+  // own procedural fill takes over — skipping the chocolate river's keep-out band and the whole dressed
+  // meadow box outright, and scoring every cell by its distance to the nearest NPC and to half a dozen
+  // other rounds' own logged spots nearby (the finger-painting kid at (-46.5, -47), the drummer at (-39,
+  // -29), the quilting bee's second stop at (-49.5, -62)). `(-58.5, 26.5)` came back clear of both physics
+  // and zones, 14.6 m from the nearest of those, unchanged after 9000 more simulated frames (150 s) — a
+  // gap between canes on the inner edge of the forest ring, well clear of the gumdrop cluster at
+  // (-52, 8, 7, 22) just south of it. `ry` faces back toward the sweet-lands' own centre, the same "face
+  // the passers-by" convention the other two sign-spinners already use.
+  { const ssx = -58.5, ssz = 26.5, ssry = atan2(-ssx, -ssz);
+    const ssWard = makeWardrobe(r, { shirts: [0xff6fb5, 0x7fd7ff], pants: [0xffd54a, 0xf5f2ea] });
+    const signSpinner = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssWard }),
+      hat: 'cap', hatColor: 0xff6fb5, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinner.group);
+    game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'TREAT', color: '#ff6fb5',
+      cries: ['\ud83d\udce3 "Half off candy canes while the sign\'s still spinning!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only part of me that isn\'t made of sugar."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
