@@ -53804,3 +53804,28 @@ unverified, same caveat as always — the one part of this round most worth a se
 browser is available. The other six worlds still owe their own sign-spinner, if the same trick
 suits their own streets as well as it suits this city's own signage habit. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1914 — the sign-spinner's rollout reaches the Neighborhood
+
+First stop in the sign-spinner rollout round 1913 opened up when it introduced the `SignSpinner`
+controller in Robot City. The controller already took any text, color and spin speed as options, so
+giving the Neighborhood its own stop needed no changes to `55-npcs.js` at all — just a second
+`new SignSpinner(...)` call with different numbers.
+
+**A lemonade-stand helper now spins a small "OPEN" sign in warm yellow in the open side yard
+south-east of the park**, well clear of the lake, the jetty and the lantern path. *"Fresh-squeezed
+lemonade, fifty cents a cup — the sign spins free!"* *"Mind your tail, puss — it's not a toy, much
+as it spins like one."* *"Thirty seconds on, thirty off. My arm's the only part of me on a
+schedule."*
+
+Placed at `(28, -28)` after a headless probe (the `test/run.mjs` harness, imported directly: 600
+settling frames, then a 2 m grid scan of `x -30..30, z -40..-20` against `game.physics.blocked()`
+and `game.zones.blocked()`) found it open on both counts and the single farthest-from-anyone cell in
+that box — 10.55 m from the nearest NPC at that snapshot, still the same after 9000 more simulated
+frames (150 s). `ry=0` faces it north, back toward the main street, the same "face the passers-by"
+convention the Robot City sign-spinner already uses. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all 277 checks `ok`, 0 console warnings — `world 0: 218 to meet` confirms the friend count
+moved by one. No visual check was possible (no browser, no Playwright), so whether the small placard
+reads clearly at handheld size is unverified, same caveat as every round like this. Five worlds
+still owe their own sign-spinner. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

@@ -20180,6 +20180,28 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, fpKid, { x: fpx, z: fpz, ry: fpRy, cryIcon: '\ud83c\udfa8',
       cries: ['Five colours and not one clean finger left on me.', 'Careful, puss \u2014 paws off, it\'s still wet!', "Doesn't have to be anything. Just has to be mine."] })); }
 
+  // the sign-spinner rollout's first stop after round 1913 introduced the SignSpinner controller
+  // (55-npcs.js) in Robot City. It already takes any text/color/spin as options, so the Neighborhood gets
+  // its own small lemonade-stand placard — "OPEN" in warm yellow instead of Robot City's neon "SALE" — for
+  // free, no changes to the controller itself.
+  //
+  // Placed at (28, -28): open side yard south-east of the park, well clear of the lake (-34,-48, r 8.4),
+  // the jetty and the lantern path to the gondola, none of which reach anywhere near this corner. A headless
+  // probe (the same stub-three harness test/run.mjs itself uses: import the bundle, run 600 frames so the
+  // street and every wanderer had settled, then a 2 m grid scan of x -30..30, z -40..-20 against
+  // game.physics.blocked() and game.zones.blocked()) found (28, -28) clear on both counts and 10.55 m from
+  // the nearest NPC at that snapshot — the single farthest-from-anyone open cell in the whole scanned box.
+  // Tracked over 9000 further simulated frames (150 s) against every NPC's position, nothing ever wandered
+  // any closer. ry=0 faces it due north, back up toward the main street, the same "face the passers-by"
+  // convention the Robot City sign-spinner's own ry already uses.
+  { const ssx = 28, ssz = -28, ssry = 0;
+    const ssWard = makeWardrobe(r, { shirts: [0xffce54, 0xff9f43], pants: [0x4a6fa5, 0x3a5a8a] });
+    const signSpinner = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssWard }),
+      hat: 'cap', hatColor: 0xff9f43, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinner.group);
+    game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'OPEN', color: '#ffcc33',
+      cries: ['\ud83d\udce3 "Fresh-squeezed lemonade, fifty cents a cup \u2014 the sign spins free!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only part of me on a schedule."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
