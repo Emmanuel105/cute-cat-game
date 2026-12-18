@@ -53973,3 +53973,42 @@ clearly against the snow, and whether a spinning sign looks right on someone bun
 chin, is unverified — the usual caveat every round like this carries. One world still owes its own
 sign-spinner: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1919 — the sign-spinner's rollout closes out in Whisper Woods
+
+Seventh and last stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land,
+Victorian, Sunny Shore and Frosty Peak already have theirs): `SignSpinner` (55-npcs.js) still takes
+any text, colour and spin speed as options, so this wood needed no new code either, just a seventh
+call with its own numbers. Every earlier stop sold something practical for its own terrain (sled
+rental on the snow, beach gear on the sand); this wood's own stargazer already has the night sky
+covered, so the sign goes to the one thing dusk in these woods actually calls for.
+
+**A lantern-hire attendant now spins a small "LANTERN" sign in violet on a quiet stretch of forest
+floor**, renting a lit lantern to anyone who wandered in without their own light. *"Didn't bring a
+light of your own? Rent a lantern right here — the woods go dark fast once the fireflies take
+over."* *"Mind your tail, puss — it's not a toy, much as it spins like one."* *"Thirty seconds on,
+thirty off. My arm's the one thing round here that never tangles in the brambles."* Saying hello to
+her raised Whisper Woods' own friend count from 254 to 255.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every hare,
+firefly, the tag pair, the stargazer, the draughts table, the quilting bee, the drummer, the
+arm-wrestling pair and the finger-painting kid had all settled) swept a 2 m grid of the forest floor
+between radius 10 and 54 — short of the radius (58) where `forestRegion()`'s own procedural fill
+takes over — against `game.zones.blocked()` and every physics box in the knee-to-head band, ranked
+candidates by distance to the nearest box or circle, then tracked the leading ones over 9000 more
+frames sampling every live `game.physics.circles` entry every 15th frame for their closest approach
+to any wandering soul. `(29, -1)` came back clearest: 4.75 m from the nearest box or circle at the
+settle snapshot and never closer than that across the whole tracked window — the only leading
+candidate whose margin never shrank at all — at radius 29.0 from the hollow oak, well clear of the
+ice fisher at (8, -1) and everything else already built in this wood. `ry` faces her back toward
+the hollow oak, the same "face the passers-by" convention the other six sign-spinners already use.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 6: 255 to meet` confirms the friend count moved up by exactly one. No visual check
+was possible (no browser, no Playwright), so whether the small violet placard reads clearly in the
+forest's dappled light is unverified — the usual caveat every round like this carries, though this
+candidate's margin held rock-steady across the whole tracked window rather than drifting the way a
+couple of the earlier, more built-up worlds' own margins did. All seven worlds now have their own
+sign-spinner, closing out the rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

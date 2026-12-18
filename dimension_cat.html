@@ -64803,6 +64803,49 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, fpWKid, { x: fpWx, z: fpWz, ry: fpWRy, cryIcon: '\ud83c\udfa8',
       cries: ['Five berries mashed and not a clean finger left on me.', "Mind your tail, puss \u2014 it's still wet, every leaf of it.", "Doesn't have to look like anything. The fairies say it's lovely anyway."] })); }
 
+  // seventh and last stop of the sign-spinner rollout (Robot City, the Neighborhood, Candy Land,
+  // Victorian, Sunny Shore and Frosty Peak already have theirs): `SignSpinner` (55-npcs.js) still
+  // takes any text, colour and spin speed as options, so this wood needed no new code either, just
+  // a seventh call with its own numbers. Every other stop sold something practical for the terrain
+  // (sled rental on the snow, beach gear on the sand); this wood's own stargazer already has the
+  // night sky covered, so the sign goes to the one thing dusk in these woods actually calls for.
+  //
+  // **A lantern-hire attendant now spins a small "LANTERN" sign in violet on a quiet stretch of
+  // forest floor**, renting a lit lantern to anyone who wandered in without their own light.
+  // *"Didn't bring a light of your own? Rent a lantern right here \u2014 the woods go dark fast once
+  // the fireflies take over."* *"Mind your tail, puss \u2014 it's not a toy, much as it spins like
+  // one."* *"Thirty seconds on, thirty off. My arm's the one thing round here that never tangles in
+  // the brambles."* Saying hello to her raises this wood's own friend total from 254 to 255.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every hare,
+  // firefly, the tag pair, the stargazer, the draughts table, the quilting bee, the drummer, the
+  // arm-wrestling pair and the finger-painting kid above had all settled) swept a 2 m grid of the
+  // forest floor between radius 10 and 54 \u2014 short of the radius (58) where `forestRegion()`'s
+  // own procedural fill takes over \u2014 against `game.zones.blocked()` and every physics box in
+  // the knee-to-head band, ranked candidates by distance to the nearest box or circle, then tracked
+  // the leading ones over 9000 more frames sampling every live `game.physics.circles` entry every
+  // 15th frame for their closest approach to any wandering soul. `(29, -1)` came back clearest: 4.75
+  // m from the nearest box or circle at the settle snapshot and never closer than that across the
+  // whole 9000-frame tracked window \u2014 the only leading candidate whose margin never shrank at
+  // all \u2014 at radius 29.0 from the hollow oak, well clear of the ice fisher at (8, -1) and
+  // everything else built above. `ry` points her back toward the hollow oak, the same "face the
+  // passers-by" convention the other six sign-spinners already use.
+  //
+  // Built dead last of everything this wood adds, right after the finger-painting kid above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and
+  // building this rig any earlier would have shifted every random pick already placed above it.
+  // Shirt colours 0x2a4a3a and 0x8a2a5a checked against every `shirts:`/`shirt:` literal already
+  // drawn above in this file \u2014 no clash.
+  { const ssWx = 29, ssWz = -1, ssWRy = atan2(-ssWx, -ssWz);
+    const ssWWard = makeWardrobe(r, { shirts: [0x2a4a3a, 0x8a2a5a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const signSpinnerW = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssWWard }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinnerW.group);
+    game.npcs.push(new SignSpinner(game, signSpinnerW, { x: ssWx, z: ssWz, ry: ssWRy, text: 'LANTERN', color: '#8a5fd9',
+      cries: ['\ud83d\udce3 "Didn\'t bring a light of your own? Rent a lantern right here \u2014 the woods go dark fast once the fireflies take over."', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the one thing round here that never tangles in the brambles."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
