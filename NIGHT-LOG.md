@@ -53560,3 +53560,47 @@ or grass and might not take the same trick. Rebuilt `dist/dimension_cat.html`, `
 and the root copy. On arrival, local `main` was pointing at a stale commit far behind `origin/main`
 (the same recurring issue noted in several earlier rounds); fetching and fast-forwarding caught it
 up before this round's work was committed.
+
+## Round 1908 — the finger-painting kid reaches Frosty Peak
+
+The rollout had reached the Neighborhood (round 1904), Victorian (round 1905), Whisper Woods
+(round 1906) and Sunny Shore (round 1907), each time on dry ground (grass, forest floor, dune
+sand) a kid could kneel on with a sheet of paper and some dye, with Candy Land and Robot City still
+flagged as doubtful fits (candy and metal floors). Frosty Peak's own packed snowfield takes the
+trick fine too — the paper just sits on frozen crust instead of grass — so this mountain gets its
+own stop next, leaving only Candy Land and Robot City untried. **A kid now kneels on the open
+snowfield, three jars of berry dye carried up from the valley lined up beside a sheet of paper
+already smudged with handprints.** *"Three jars of berry dye carried all the way up the mountain,
+and my fingers are still redder than any of it."* *"Mind your tail, puss — it's still wet, and the
+snow will have it smeared before it ever dries."* *"Doesn't have to look like anything. Looks like
+the mountain to me, anyway."* Saying hello to her raised Frosty Peak's own friend total from 228 to
+229.
+
+No new controller or prop: `Kneeler` (55-npcs.js), the same class every earlier stop already uses,
+and the same plain `G.plane` paper build the other four stops already use, recoloured to a
+beet-root red, blueberry blue and dried-marigold gold palette with three small cylinder dye-jars
+standing in for the Neighborhood's pots or Whisper Woods' berry bowls. Shirt colour 0xc9e8f0 (icy
+pale blue) checked against every `shirts:`/`shirt:` literal already drawn in this file — no clash.
+Nothing here needed a physics box: a flat paper sheet and finger-height jars are no taller than
+something the cat already steps clean over.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')`, 3600 settling frames so every sledder, swing/seesaw kid, snowball
+fight, tag pair, hopscotch chalker, marbles ring, skateboard kid, windup robot, slinger, kazoo
+busker, tiddlywinks kid, spillikins kid, leapfrog pair, net-kid-and-butterfly, drummer and
+arm-wrestling pair had all settled, then 9000 more frames tracking every NPC's own position every
+15th frame) swept a 2 m grid of the open snowfield between radius 12 and 55 — short of the radius
+(58) where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and
+every physics box and circle in the knee-to-head band, refined to a 0.5 m grid around the strongest
+candidates. `(9, 28)` came back clearest: 4.65 m from the nearest box, circle or NPC at the settle
+snapshot and never closer than 5.00 m to any wandering soul across the whole tracked window, at
+radius 29.4 from the village, with a gentle 9-10 cm rise per metre underfoot, clear of the
+arm-wrestling pair at (50.2, -22.4) and everything else built on this mountain.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, Frosty Peak's own friend total confirmed up by exactly one (228 to 229). No visual
+check was possible here (no browser, no Playwright), so whether the paper and its berry-dye daubs
+read clearly against the mountain's own snow texture is unverified, same caveat as always. Two
+worlds still owe their own finger-painting kid: Candy Land and Robot City, whose candy and metal
+floors remain a stranger picture for paper and dye and might not take the same trick. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

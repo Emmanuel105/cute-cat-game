@@ -6848,6 +6848,70 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerFA, wrestlerFB, { x: awFx, z: awFz, ry: awFRy, gap: 1.3, seat: 0.3,
       cries: ['Best of a thousand, and my fingers went numb around draw four hundred.', "Mind your tail, puss \u2014 knock the keg and that's a whole barrel of pickled fish over the snow.", 'She\'s beaten me before. Blames it every time on dropping my mitts first.'] })); }
 
+  // The finger-painting rollout has now reached the Neighborhood (round 1904), Victorian (round
+  // 1905), Whisper Woods (round 1906) and Sunny Shore (round 1907), each stop finding dry ground
+  // (grass, forest floor, dune sand) a kid could kneel on with a sheet of paper and some dye. This
+  // mountain's own packed snowfield takes the same trick fine \u2014 the paper just sits on frozen
+  // crust instead \u2014 so it goes next, leaving only Candy Land and Robot City (flagged from the
+  // start as doubtful fits: candy and metal floors) still untried. **A kid now kneels on the open
+  // snowfield, three jars of berry dye carried up from the valley lined up beside a sheet of paper
+  // already covered in colour-smudged handprints.** *"Three jars of berry dye carried all the way
+  // up the mountain, and my fingers are still redder than any of it."* *"Mind your tail, puss \u2014
+  // it's still wet, and the snow will have it smeared before it ever dries."* *"Doesn't have to
+  // look like anything. Looks like the mountain to me, anyway."* Saying hello to her raises this
+  // mountain's own friend total by one.
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js), the same class every earlier stop already
+  // uses, and the same plain `G.plane` paper the other four stops already build, five squashed
+  // colour-matched spheres as daubs and three small cylinder dye-jars beside her, all parented to
+  // one group that rotates as a unit with whichever way she ends up facing. Dye colours picked
+  // fresh for this mountain rather than reusing any earlier stop's palette: a beet-root red, a
+  // blueberry blue and a dried-marigold gold. Shirt colour 0xc9e8f0 (icy pale blue) checked against
+  // every `shirts:`/`shirt:` literal already drawn above in this file \u2014 no clash. Nothing here
+  // needs a physics box: a flat paper sheet and finger-height jars are no taller than something the
+  // cat already steps clean over, same as every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every
+  // sledder, swing/seesaw kid, snowball fight, tag pair, hopscotch chalker, marbles ring, skateboard
+  // kid, windup robot, slinger, kazoo busker, tiddlywinks kid, spillikins kid, leapfrog pair,
+  // net-kid-and-butterfly, drummer and the arm-wrestling pair above had all settled) swept a 2 m
+  // grid of the open snowfield between radius 12 and 55 \u2014 short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over \u2014 against `game.zones.blocked()`, every
+  // physics box and circle in the knee-to-head band, and every settled NPC's own position, then
+  // refined to a 0.5 m grid around the strongest candidates and tracked each one over 9000 more
+  // frames for its closest approach to any wandering soul. `(9, 28)` came back clearest: 4.65 m
+  // from the nearest box, circle or NPC at the settle snapshot and never closer than 5.00 m to any
+  // wandering soul across the whole tracked window, at radius 29.4 from the village \u2014 clear of
+  // the arm-wrestling pair at (50.2, -22.4) and everything else built above, with only a gentle
+  // 9-10 cm rise per metre underfoot, flat enough for `Kneeler`'s own `ground0()` read to hold up.
+  // `ry` points her back toward the village.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible here (no browser, no Playwright), so whether the
+  // paper and its daubs read clearly against this mountain's own snow texture is unverified, same
+  // caveat as always. Two worlds still owe their own finger-painting kid: Candy Land and Robot
+  // City, whose floors remain doubtful fits for paper and dye.
+  //
+  // Built dead last of everything this mountain adds, right after the arm-wrestling pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and
+  // building this rig any earlier would have shifted every random pick already placed above it.
+  { const fpKx = 9, fpKz = 28, fpKRy = atan2(-fpKx, -fpKz);
+    const fpKPaper = group(fpKx + sin(fpKRy) * 0.75, P.ground0(fpKx, fpKz) + 0.015, fpKz + cos(fpKRy) * 0.75, W); fpKPaper.rotation.y = fpKRy;
+    mesh(G.plane(1.3, 1.0), mat(0xf7f0e2, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: fpKPaper });
+    const fpKBlobColors = [0x8a2a4a, 0x3a5a8a, 0xc9972a, 0x8a2a4a, 0x3a5a8a];
+    for (let i = 0; i < fpKBlobColors.length; i++) { const a = i / fpKBlobColors.length * TAU;
+      mesh(G.sphere(0.09, 8, 6), mat(fpKBlobColors[i], { roughness: 0.9 }), { x: cos(a) * 0.4, y: 0.004, z: sin(a) * 0.28, sy: 0.08, shadow: 'none', parent: fpKPaper }); }
+    const fpKJarM = [mat(0x8a2a4a, { roughness: 0.6 }), mat(0x3a5a8a, { roughness: 0.6 }), mat(0xc9972a, { roughness: 0.6 })];
+    const fpKy0 = P.ground0(fpKx, fpKz);
+    for (const [i, jm] of fpKJarM.entries()) { const pd = 0.5 + i * 0.24;
+      mesh(G.cyl(0.07, 0.08, 0.09, 10), jm, { x: fpKx + cos(fpKRy) * pd, y: fpKy0 + 0.045, z: fpKz - sin(fpKRy) * pd, shadow: 'both', parent: W }); }
+    const fpKKid = makeHuman({ ...randomPerson(r, { female: true, child: true }), shirt: 0xc9e8f0, backpack: null });
+    W.add(fpKKid.group);
+    game.npcs.push(new Kneeler(game, fpKKid, { x: fpKx, z: fpKz, ry: fpKRy, cryIcon: '\ud83c\udfa8',
+      cries: ['Three jars of berry dye carried all the way up the mountain, and my fingers are still redder than any of it.', "Mind your tail, puss \u2014 it's still wet, and the snow will have it smeared before it ever dries.", 'Doesn\'t have to look like anything. Looks like the mountain to me, anyway.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
