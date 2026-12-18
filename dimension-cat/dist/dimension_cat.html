@@ -64261,6 +64261,63 @@ function buildForest(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerWA, wrestlerWB, { x: awWx, z: awWz, ry: awWRy, gap: 1.3, seat: 0.3,
       cries: ['Best of a thousand, and the moss keeps a fairer count than either of us.', "Mind your tail, puss \u2014 knock the barrel and that's a whole winter's acorn mash lost to the ferns.", 'She\'s beaten me before. Blames it every time on the fairy ring putting her off her balance.'] })); }
 
+  // The finger-painting rollout has reached the Neighborhood (round 1904) and Victorian (round
+  // 1905) so far, both on open grass; its own closing line named Candy Land and Robot City as
+  // doubtful fits (their floors read as candy and metal, not ground a kid would sit on), leaving
+  // Sunny Shore, Frosty Peak and Whisper Woods still untried. This wood's own forest floor is as
+  // good a fit as grass, so it goes next. **A girl now kneels on a quiet stretch of forest floor,
+  // dabbing both hands at a sheet of paper half-covered in berry-coloured handprints, three small
+  // bowls of mashed berry dye lined up beside her.** *"Five berries mashed and not a clean finger
+  // left on me."* *"Mind your tail, puss \u2014 it's still wet, every leaf of it."* *"Doesn't have
+  // to look like anything. The fairies say it's lovely anyway."* Saying hello to her raises this
+  // wood's own friend total from 253 to 254.
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js), the same class the Neighborhood's and
+  // Victorian's own finger-painting kids, the sandcastle kids and the snow-packing kids all already
+  // use, reads as kneeling over something and patting at it with both hands without any held prop.
+  // The paper is the same plain `G.plane` the earlier two stops use, five squashed colour-matched
+  // spheres as daubs and three small cylinder dye-bowls beside her, all parented to one group that
+  // rotates as a unit with whichever way she ends up facing, exactly as those two stops built it.
+  // Dye colours picked from this wood's own berries rather than the Neighborhood's five-pot set or
+  // Victorian's three tins: a deep bramble red, a dusky elderberry purple and a ripe rowan orange.
+  // Shirt colour 0xd9a8e0 (a soft lilac) checked against every `shirts:` literal already drawn
+  // above in this file \u2014 no clash. Nothing here needs a physics box: a flat paper sheet and
+  // finger-height bowls are no taller than something the cat already steps clean over, same as
+  // both earlier stops.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every hare,
+  // firefly, the tag pair, the stargazer, the draughts table, the quilting bee, the drummer and the
+  // arm-wrestling pair above had all settled) swept a 2 m grid of the forest floor between radius
+  // 15 and 54 \u2014 short of the radius (58) where `forestRegion()`'s own procedural fill takes
+  // over \u2014 against `game.zones.blocked()`, every physics box and circle in the knee-to-head
+  // band, then refined to a 0.5 m grid around the strongest candidates and tracked each one over
+  // 9000 more frames for its closest approach to any wandering soul. `(-38, 26)` came back
+  // clearest: 4.63 m from the nearest box or circle at the settle snapshot and never closer than
+  // 5.39 m to any wandering soul across the whole tracked window, at radius 46.0 from the hollow
+  // oak \u2014 comfortably short of the 58 m hand-off, 8 m clear of the drummer at (-16, 50) and
+  // the arm-wrestling pair at (-16, 42), and clear of the quilting bee, the tag pair, the stargazer
+  // and everything else built above. `ry` points her back toward the hollow oak.
+  //
+  // Built dead last of everything this wood adds, right after the arm-wrestling pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and
+  // building this rig any earlier would have shifted every random pick already placed above it.
+  { const fpWx = -38, fpWz = 26, fpWRy = atan2(-fpWx, -fpWz);
+    const fpWPaper = group(fpWx + sin(fpWRy) * 0.75, P.ground0(fpWx, fpWz) + 0.015, fpWz + cos(fpWRy) * 0.75, W); fpWPaper.rotation.y = fpWRy;
+    mesh(G.plane(1.3, 1.0), mat(0xf7f0e2, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: fpWPaper });
+    const fpWBlobColors = [0x8a2a3a, 0x5a3a6a, 0xd9742a, 0x6a3a28, 0x8a2a3a];
+    for (let i = 0; i < fpWBlobColors.length; i++) { const a = i / fpWBlobColors.length * TAU;
+      mesh(G.sphere(0.09, 8, 6), mat(fpWBlobColors[i], { roughness: 0.9 }), { x: cos(a) * 0.4, y: 0.004, z: sin(a) * 0.28, sy: 0.08, shadow: 'none', parent: fpWPaper }); }
+    const fpWBowlM = [mat(0x8a2a3a, { roughness: 0.6 }), mat(0x5a3a6a, { roughness: 0.6 }), mat(0xd9742a, { roughness: 0.6 })];
+    const fpWy0 = P.ground0(fpWx, fpWz);
+    for (const [i, bm] of fpWBowlM.entries()) { const pd = 0.5 + i * 0.24;
+      mesh(G.cyl(0.07, 0.08, 0.09, 10), bm, { x: fpWx + cos(fpWRy) * pd, y: fpWy0 + 0.045, z: fpWz - sin(fpWRy) * pd, shadow: 'both', parent: W }); }
+    const fpWKid = makeHuman({ ...randomPerson(r, { female: true, child: true }), shirt: 0xd9a8e0, backpack: null });
+    W.add(fpWKid.group);
+    game.npcs.push(new Kneeler(game, fpWKid, { x: fpWx, z: fpWz, ry: fpWRy, cryIcon: '\ud83c\udfa8',
+      cries: ['Five berries mashed and not a clean finger left on me.', "Mind your tail, puss \u2014 it's still wet, every leaf of it.", "Doesn't have to look like anything. The fairies say it's lovely anyway."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

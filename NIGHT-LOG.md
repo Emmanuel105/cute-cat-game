@@ -53476,3 +53476,46 @@ the card and its daubs read clearly against the open green is unverified, same c
 worlds still owe their own finger-painting kid: Candy Land and Robot City, whose own floors read as
 candy and metal rather than grass, so the same setting might not fit either one directly. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1906 — the finger-painting kid reaches Whisper Woods
+
+Fixed the same recurring stale-branch issue as several rounds before it on arrival: local `main`
+was detached from the real tip even though `origin/main` already held the latest round (fetching
+it simply caught the ref up this time — no rebase needed). The finger-painting rollout had reached
+the Neighborhood (round 1904) and Victorian (round 1905) so far, both on open grass, with Candy
+Land and Robot City flagged as doubtful fits (candy and metal floors, not ground a kid would sit
+on) and Sunny Shore, Frosty Peak and Whisper Woods still untried. This wood's own forest floor is
+as good a fit as grass, so it goes next. **A girl now kneels on a quiet stretch of forest floor,
+dabbing both hands at a sheet of paper half-covered in berry-coloured handprints, three small
+bowls of mashed berry dye lined up beside her.** *"Five berries mashed and not a clean finger left
+on me."* *"Mind your tail, puss — it's still wet, every leaf of it."* *"Doesn't have to look like
+anything. The fairies say it's lovely anyway."* Saying hello to her raised Whisper Woods' own
+friend total from 253 to 254.
+
+No new controller or prop: `Kneeler` (55-npcs.js), the same class both earlier finger-painting
+kids, the sandcastle kids and the snow-packing kids already use. The paper and its five
+colour-matched daubs are the same plain `G.plane` build the Neighborhood's and Victorian's own
+stops use, recoloured to a bramble-red, elderberry-purple and rowan-orange dye palette picked from
+this wood's own berries rather than a store-bought paint set, with three small cylinder dye-bowls
+standing in for paint pots. Nothing here needed a physics box: a flat paper sheet and finger-height
+bowls are no taller than something the cat already steps clean over.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames so every hare, firefly, the tag pair, the
+stargazer, the draughts table, the quilting bee, the drummer and the arm-wrestling pair had all
+settled, then 9000 more frames tracking every NPC's own position every 15th frame) swept a 2 m grid
+of the forest floor between radius 15 and 54 — short of the radius (58) where `forestRegion()`'s
+own procedural fill takes over — against `game.zones.blocked()` and every physics box and circle in
+the knee-to-head band, refined to a 0.5 m grid around the strongest candidates. `(-38, 26)` came
+back clearest: 4.63 m from the nearest box or circle at the settle snapshot and never closer than
+5.39 m to any wandering soul across the whole tracked window, at radius 46.0 from the hollow oak —
+8 m clear of the drummer at (-16, 50) and the arm-wrestling pair at (-16, 42), clear of the quilting
+bee, the tag pair, the stargazer and everything else built in this wood.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, Whisper Woods' own friend total confirmed up by exactly one (253 to 254, read
+straight from `world 6: 254 to meet` in the full run). No visual check was possible here (no
+browser, no Playwright), so whether the paper and its berry-dye daubs read clearly against the
+forest floor's dappled light is unverified, same caveat as always. Two worlds still owe their own
+finger-painting kid: Sunny Shore and Frosty Peak, whose own sand and snow floors might take the
+same trick or might not. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
