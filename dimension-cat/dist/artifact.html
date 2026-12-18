@@ -49428,6 +49428,75 @@ function buildBeach(game, entry) {
     const drSLines = ["Tuppence a tune, though the tide's taken more coins than any tourist ever has.", 'Mind your tail, puss — sand gets into everything out here, drums included.', "The gulls keep their distance when I'm playing. Can't say the same for the crabs."];
     game.npcs.push(new Drummer(game, drummerS, { x: drSx, z: drSz, ry: drSRy, shellColor: 0xd68a3a, strapColor: 0x2a3a4a, cries: drSLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Sunny Shore takes the fifth stop on the arm-wrestling rollout, after Robot City (round 1887),
+  // Victorian (round 1895), Candy Land (round 1896) and the Neighborhood (round 1897). The same
+  // "the match never actually resolves" trick `ArmWrestlers` (55-npcs.js) already uses for its
+  // locked, side-to-side forearm is reused wholesale here — but nobody hauls a steel drum or a wine
+  // cask out onto open sand, so the table is an old bait barrel instead: the same
+  // cylinder-plus-torus build every earlier stop already uses, just driftwood-grey with weathered,
+  // dark hoops rather than bright iron ones. **Two off-duty beachgoers now arm-wrestle across an old
+  // bait barrel on a quiet stretch of dune north of the road, each perched on a plain wooden
+  // stool.** *"Best of a thousand, and the tide's closer to winning than either of us."* *"Mind
+  // your tail, puss — knock the barrel and that's a morning's bait rolling down into the surf."*
+  // *"She's beaten me before, with the sun square in my eyes. Fair's fair out here."* Saying hello
+  // to either of them is the usual kind of friend too.
+  //
+  // No new controller — `ArmWrestlers` slots in a fifth time, unchanged. Seats are `makeIceStool()`
+  // (62-props-nature.js), the same generic three-legged stool every other seated pastime on this
+  // coast already sits on, rather than the crates the four earlier stops used — crates never
+  // actually appear anywhere else on this coast, stools do, so this stop keeps to its own coast's
+  // own convention instead of copying the others' verbatim. `placeT`/`boxT` stand in for the
+  // flat-floor towns' own `place()`/`P.addBox()`, since this coast's own dune ground still rolls
+  // gently; each wrestler's own seat height is read from `game.physics.ground0()` individually by
+  // `ArmWrestlers` itself, the same way it already handles the flat floors the other four stops sit
+  // on. Shirt colours 0x2a6a9a and 0x8a5a3a checked against every `shirts:`/`shirt:` literal already
+  // drawn on this coast above — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly — `travel()` only calls `load()` inside
+  // a 520 ms `setTimeout`, so a probe that doesn't wait it out finds `game.physics.terrain` still
+  // `null` — then 3600 settling frames so every crab, gull, surfer, dolphin, the busking cluster, the
+  // shuffleboard court, the jigsaw table and the drummer above had all settled) swept a 2 m grid of
+  // the dry dune (wet sand/sea excluded, same as always, plus a 6 m pad around the span that guards
+  // the time door at (-48, 0)) against `game.zones.blocked()`, all 268 of this coast's own physics
+  // boxes (knee-to-head band only) and 216 physics circles, then re-checked the fifteen leading
+  // candidates over a further 9000-12000 simulated frames (150-200 s) tracking every NPC's own
+  // position every 3rd frame. Several candidates with a wide settle-snapshot margin turned out to
+  // sit directly on the dog-walker's or a patroller's own loop and closed to under a metre once
+  // tracked; `(-21.5, 1.5)` held up best of those checked: 4.43 m from the nearest box or circle at
+  // the settle snapshot and never closer than 4.46 m to any wandering soul across a 200 s tracked
+  // window. Ground there rolls gently between 0.391 and 0.412 across the 1.3 m gap (`ground0`), so
+  // each stool and the barrel itself sit at that reading rather than a bare `y = 0`.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the barrel and the locked forearms read as an arm-wrestling match from any camera angle
+  // is unverified, same caveat as always. Two worlds still owe their own arm-wrestling match: Frosty
+  // Peak and Whisper Woods.
+  //
+  // Built dead last of everything this coast adds, right after the drummer above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and building either rig any earlier
+  // would have shifted every random pick already placed above it.
+  { const awSx = -21.5, awSz = 1.5, awSRy = 0, awSTopY = 0.55;
+    const awSy0 = P.ground0(awSx, awSz);
+    const barWoodM = mat(0xab9472, { roughness: 0.9 }), barHoopM = mat(0x5a4a3a, { roughness: 0.55, metalness: 0.35 });
+    const barrel = group(awSx, awSy0, awSz, W);
+    mesh(G.cyl(0.33, 0.33, awSTopY, 16), barWoodM, { y: awSTopY / 2, parent: barrel });
+    mesh(G.cyl(0.35, 0.35, 0.03, 16), barHoopM, { y: awSTopY, shadow: 'none', parent: barrel });
+    for (let i = 0; i < 2; i++) noInk(mesh(G.torus(0.335, 0.015, 6, 16), barHoopM, { y: 0.14 + i * 0.28, rx: PI / 2, shadow: 'none', parent: barrel }));
+    boxT(game, awSx, awSz, 0.7, awSTopY, 0.7, { cam: false });
+    placeT(game, U, makeIceStool(), awSx, awSz - 0.65, PI); placeT(game, U, makeIceStool(), awSx, awSz + 0.65, 0);
+    const awSWardA = makeWardrobe(r, { shirts: [0x2a6a9a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const awSWardB = makeWardrobe(r, { shirts: [0x8a5a3a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const wrestlerSA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awSWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerSB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awSWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: true });
+    W.add(wrestlerSA.group); W.add(wrestlerSB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerSA, wrestlerSB, { x: awSx, z: awSz, ry: awSRy, gap: 1.3, seat: 0.3,
+      cries: ["Best of a thousand, and the tide's closer to winning than either of us.", "Mind your tail, puss \u2014 knock the barrel and that's a morning's bait rolling down into the surf.", "She's beaten me before, with the sun square in my eyes. Fair's fair out here."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

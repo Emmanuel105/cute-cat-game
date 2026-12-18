@@ -53178,3 +53178,38 @@ possible here (no browser, no Playwright), so whether the barrel and the locked 
 arm-wrestling match from any camera angle is unverified, same caveat as always. Three worlds still
 owe their own arm-wrestling match: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1898 — arm-wrestling reaches Sunny Shore
+
+Fifth stop on the arm-wrestling rollout, after Robot City (round 1887), Victorian (round 1895),
+Candy Land (round 1896) and the Neighborhood (round 1897). **Two off-duty beachgoers now arm-wrestle
+across an old bait barrel on a quiet stretch of dune north of the road, each perched on a plain
+wooden stool.** *"Best of a thousand, and the tide's closer to winning than either of us."* *"Mind
+your tail, puss — knock the barrel and that's a morning's bait rolling down into the surf."* *"She's
+beaten me before, with the sun square in my eyes. Fair's fair out here."* Saying hello to either of
+them is the usual kind of friend too.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a fifth time, unchanged. The table is the
+same cylinder-plus-torus barrel every earlier stop already builds, just driftwood-grey with dark,
+weathered hoops instead of bright iron ones — nobody hauls a steel drum or a wine cask out onto open
+sand. The seats are `makeIceStool()`, the generic three-legged stool every other seated pastime on
+this coast already uses, rather than the crates the first four stops relied on — crates never
+actually show up anywhere else on this coast, so this stop keeps its own coast's own convention
+instead of copying the others verbatim. Shirt colours 0x2a6a9a and 0x8a5a3a checked against every
+shirt literal already drawn on this coast — no clash.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so every crab, gull, surfer, dolphin, the
+busking cluster, the shuffleboard court, the jigsaw table and the drummer above had all settled)
+swept a 2 m grid of the dry dune — wet sand and sea excluded as always, plus a 6 m pad around the
+span that guards the time door at (-48, 0) — against `game.zones.blocked()`, this coast's own 268
+physics boxes and 216 physics circles, then tracked the fifteen leading candidates over a further
+150-200 simulated seconds. Several candidates with a wide settle-snapshot margin turned out to sit
+directly on the dog-walker's or a patroller's own loop and closed to well under a metre once tracked
+— `(-21.5, 1.5)` held up best: 4.43 m from the nearest box or circle at rest and never closer than
+4.46 m to any wandering soul across the whole tracked window. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL` anywhere, Sunny Shore's own friend
+total up by two. No visual check was possible here (no browser, no Playwright), so whether the
+barrel and the locked forearms read as an arm-wrestling match from any camera angle is unverified,
+same caveat as always. Two worlds still owe their own arm-wrestling match: Frosty Peak and Whisper
+Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
