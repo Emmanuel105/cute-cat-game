@@ -53864,3 +53864,37 @@ clear of every nearby decorative lollipop rather than just the ones with collisi
 unverified — the one thing most worth a second look here once a browser is available. Four worlds
 still owe their own sign-spinner: Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1916 — the sign-spinner's rollout reaches Victorian
+
+Fourth stop of the sign-spinner rollout (Robot City, the Neighborhood and Candy Land already have
+theirs): `SignSpinner` (55-npcs.js) already takes any text, colour and spin speed as options, so this
+town needed no new code either, just a fourth call with its own numbers. The market square already
+has a costermonger, a flower seller, a pieman and a cheesemonger calling their wares, so this one's a
+milliner instead.
+
+**A top-hatted milliner now spins a small "HATS" sign in Victorian gold on the open green past the
+street's own eastern end**, advertising the one thing every other man in town is already wearing on
+his own head. *"Finest top hats in the square, sir — a tip of the hat guaranteed!"* *"Mind your tail,
+puss — it's not a toy, much as it spins like one."* *"Thirty seconds on, thirty off. My own topper's
+the only hat that never moves."*
+
+Placed at `(61, 20.5)` after a headless probe (`game.start('new')`, then `game.load(3, 'from-prev')`
+directly — the synchronous method `travel()` itself defers to — 3600 settling frames, then 9000 more
+tracking every one of this town's 242 NPCs' own position every 15th frame) swept a 2 m grid of the
+radius 20-84 band around the town's own origin — short of the radius 88 where `victorianRegion()`'s
+own procedural fill takes over — against `game.zones.blocked()` and every standing physics box, then
+refined to a 0.5 m grid around the best candidate. It came back clear of both: 14.7 m from the
+nearest tracked NPC position across the whole window (closer than that only to one physics box, a
+post 5.6 m off), just south of the street's own east-west zone band and well past the last lamp on
+the street's own eastern end (55.5, 6.4) — open green with nothing else nearby. `ry` faces back
+toward the town's own centre, the same "face the passers-by" convention the other three
+sign-spinners already use.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 3: 272 to meet` shows the friend count moved up by one over the previous floor. No
+visual check was possible (no browser, no Playwright), so whether the small gold placard reads
+clearly against the open green, and whether a top hat looks right spinning a sign rather than sitting
+still, is unverified — the usual caveat every round like this carries. Three worlds still owe their
+own sign-spinner: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

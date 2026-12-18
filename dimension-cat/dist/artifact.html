@@ -43087,6 +43087,30 @@ function buildVictorian(game, entry) {
     W.add(fpVKid.group);
     game.npcs.push(new Kneeler(game, fpVKid, { x: fpVx, z: fpVz, ry: fpVRy, cryIcon: '\ud83c\udfa8',
       cries: ['Three tins of colour, and not a clean finger left on me.', "Mind your tail, puss \u2014 it's still wet, every inch of it.", 'Doesn\u2019t have to be a likeness. Only has to be mine.'] })); }
+  // fourth stop of the sign-spinner rollout (Robot City, the Neighborhood and Candy Land already have theirs):
+  // `SignSpinner` (55-npcs.js) already takes any text, colour and spin speed as options, so this town needed no
+  // new code either, just a fourth call with its own numbers. The market square already has a costermonger, a
+  // flower seller, a pieman and a cheesemonger, so a milliner takes the sign instead, advertising the one thing
+  // every other Victorian in town is already wearing on his own head.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start
+  // ('new')`, `game.load(3, 'from-prev')` directly — the synchronous method `travel()` itself defers to — then
+  // 3600 settling frames, then 9000 more tracking every one of this town's 242 NPCs' own position every 15th
+  // frame) swept a 2 m grid of the radius 20-84 band around the town's own origin — short of the radius 88
+  // where `victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every
+  // standing physics box, then refined to a 0.5 m grid around the best candidate. (61, 20.5) came back clear of
+  // both: 14.7 m from the nearest tracked NPC position across the whole window (closer than that only to one
+  // physics box, a post 5.6 m off), just south of the street's own east-west zone band (which ends at z=16)
+  // and well past the last lamp on the street's own eastern end (55.5, 6.4) — open green past the edge of the
+  // built-up high street, nothing else nearby. `ry` faces back toward the town's own centre, the same
+  // "face the passers-by" convention the other three sign-spinners already use.
+  { const ssVx = 61, ssVz = 20.5, ssVry = atan2(-ssVx, -ssVz);
+    const ssVWard = makeWardrobe(r, { shirts: [0x4a3a5a, 0x3a3a4a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const signSpinnerV = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: ssVWard }),
+      jacket: 0x262228, hat: 'top', hatColor: 0x1a1a1a, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinnerV.group);
+    game.npcs.push(new SignSpinner(game, signSpinnerV, { x: ssVx, z: ssVz, ry: ssVry, text: 'HATS', color: '#d4af37',
+      cries: ['\ud83d\udce3 "Finest top hats in the square, sir \u2014 a tip of the hat guaranteed!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My own topper\'s the only hat that never moves."'] })); }
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
