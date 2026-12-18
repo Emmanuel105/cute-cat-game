@@ -53402,3 +53402,42 @@ Playwright), so whether the boats read clearly against the sea or the tideline's
 tint is unverified, same caveat as always. One world still owes its own paper-boat kid: Frosty
 Peak — an ice-locked tarn, if one ever turns up there, or this rollout may simply stall on it.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1904 — a kid finger-painting on the Neighborhood's open grass
+
+This sandbox's local `main` branch ref was stale on arrival again, same recurring issue as several
+rounds before it — detached at the real tip while the branch pointer sat 33 commits behind
+`origin/main`. Fixed the same way: `git fetch origin main`, `git branch -f main HEAD`, checkout.
+
+The paper-boat rollout is stuck on Frosty Peak for lack of any real liquid water, so this round
+starts something new instead rather than forcing a weak fit. The street has hopscotch, marbles, a
+dozen musicians, card tables and now an arm-wrestling match, but in seven worlds nobody had ever
+just sat still making something with their own two hands. **A kid now kneels on the open grass
+south-west of the village, dabbing both hands at a sheet of paper gone half-covered in
+colour-matched handprint blobs, three small paint pots lined up beside her.** *"Five colours and
+not one clean finger left on me."* *"Careful, puss — paws off, it's still wet!"* *"Doesn't have to
+be anything. Just has to be mine."* Saying hello to her raised the Neighborhood's friend total from
+216 to 217.
+
+No new controller or prop: `Kneeler` (55-npcs.js) — the same class the hopscotch chalker, the
+marbles kid and every paper-boat kid already use — already reads as kneeling over something and
+patting at it with both hands, exactly what dabbing finger-paint looks like, no held prop needed.
+The paper is a plain tan `G.plane` with five squashed, colour-matched spheres sat on top as daubs,
+and three small cylinder paint-pots beside the kid, all parented to one group that rotates as a
+unit with whichever way she ends up facing — the same trick the sundial's and weathervane's own
+builds already use. Nothing here needed a physics box: like the hopscotch squares before it, a flat
+paper sheet and finger-height pots are no taller than something the cat already steps clean over.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so every wanderer, the arm-wrestling pair and the drummer had all settled, then 9000
+more frames tracking every NPC's own position every 15th frame) swept a 2 m grid of the open ground,
+radius 8-85 from the village's own origin, against `game.zones.blocked()` and every physics box.
+`(-63, -57)` came back clear: 15.87 m from the nearest box, never closer than 7.6 m to any wandering
+soul across the whole tracked window — well south of the ring-dance circle (-78, -35) and the game
+of catch (25, -35), clear of the park, the pond, the lake and everything else built on this street.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, the Neighborhood's friend count confirmed up by exactly one (216 to 217). No visual check
+was possible here (no browser, no Playwright), so whether the paper and its handprint daubs read
+clearly against the open grass is unverified, same caveat as always. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

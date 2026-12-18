@@ -20101,6 +20101,52 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerNA, wrestlerNB, { x: awNx, z: awNz, ry: 0, gap: 1.3, seat: 0.35,
       cries: ["Best of a thousand, same as every weekend out here \u2014 the barrel's outlasted both of us so far.", "Mind your tail, puss, or we'll both be explaining the spilled rain water to whoever's turn it is to mow.", "My money's still on her. Has been every Saturday since the fence went up between us."] })); }
 
+  // the street has hopscotch and marbles for chalk-and-pavement games, a dozen musicians, two card
+  // tables and now an arm-wrestling match, but nobody in seven worlds had ever just sat still making
+  // something with their own two hands out on the grass. A kid finger-painting fills that gap: no
+  // rules, no opponent, just a sheet of paper going slowly covered in handprints (own fixed shirt
+  // colour, not the street's shared `ward` bag, which is sized exactly to its 18 users already;
+  // placed last, after the arm-wrestling pair above, so it draws from the tail of the local RNG
+  // sequence and leaves every earlier neighbour's random wardrobe pick undisturbed).
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js, the same class the hopscotch chalker, the
+  // marbles kid and every paper-boat kid already use) already reads as kneeling over something and
+  // patting at it with both hands, which is exactly what dabbing paint onto paper in front of you
+  // looks like — no held prop needed, same trick the hopscotch chalker's chalk stick aside. The
+  // paper itself is a plain tan plane (`G.plane`) with five squashed, colour-matched spheres sat on
+  // top as handprint daubs, and three small paint-pot cylinders beside the kid — all parented to one
+  // rotated group so they turn together with whichever way the kid ends up facing, the same trick
+  // the sundial's and weathervane's own builds already use for a group that has to spin as a unit.
+  // Nothing here needs a physics box: like the hopscotch squares and the chalk stick before it, a
+  // flat paper sheet and a few finger-height pots are no taller than something the cat already steps
+  // clean over.
+  //
+  // (a headless probe over the built world — the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every wanderer, the arm-wrestling pair and the
+  // drummer had all settled, then 9000 more frames tracking every NPC's own position every 15th
+  // frame — swept a 2 m grid of the open ground, radius 8-85 from the village's own origin, against
+  // `game.zones.blocked()` and every one of this street's own physics boxes) found (-63, -57) clear:
+  // 15.87 m from the nearest box and never closer than 7.6 m to any wandering soul across the whole
+  // tracked window — well south of the ring-dance circle (-78, -35, 26.6 m off) and the game of catch
+  // (25, -35, far to the east), clear of the park, the pond, the lake and everything built above.
+  //
+  // No visual check was possible here (no browser, no Playwright), so whether the paper and its
+  // handprint daubs read clearly against the open grass is unverified, same caveat as every round
+  // like this carries.
+  { const fpx = -63, fpz = -57, fpRy = r() * TAU;
+    const fpPaper = group(fpx + sin(fpRy) * 0.75, 0.015, fpz + cos(fpRy) * 0.75, W); fpPaper.rotation.y = fpRy;
+    mesh(G.plane(1.3, 1.0), mat(0xf7f0e2, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: fpPaper });
+    const fpBlobColors = [0xd62839, 0xf2c744, 0x2f6fd6, 0x5d9a44, 0xef7d2f];
+    for (let i = 0; i < fpBlobColors.length; i++) { const a = i / fpBlobColors.length * TAU;
+      mesh(G.sphere(0.09, 8, 6), mat(fpBlobColors[i], { roughness: 0.9 }), { x: cos(a) * 0.4, y: 0.004, z: sin(a) * 0.28, sy: 0.08, shadow: 'none', parent: fpPaper }); }
+    const fpPotM = [mat(0xd62839, { roughness: 0.6 }), mat(0xf2c744, { roughness: 0.6 }), mat(0x2f6fd6, { roughness: 0.6 })];
+    for (const [i, pm] of fpPotM.entries()) { const pd = 0.5 + i * 0.24;
+      mesh(G.cyl(0.07, 0.08, 0.09, 10), pm, { x: fpx + cos(fpRy) * pd, y: 0.045, z: fpz - sin(fpRy) * pd, shadow: 'both', parent: W }); }
+    const fpKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0xc9f2c7, backpack: null });
+    W.add(fpKid.group);
+    game.npcs.push(new Kneeler(game, fpKid, { x: fpx, z: fpz, ry: fpRy, cryIcon: '\ud83c\udfa8',
+      cries: ['Five colours and not one clean finger left on me.', 'Careful, puss \u2014 paws off, it\'s still wet!', "Doesn't have to be anything. Just has to be mine."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
