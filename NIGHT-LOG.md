@@ -53721,3 +53721,31 @@ Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods — Candy Lan
 own floors may want a different material standing in for chalk, the same way the finger-painting
 rollout reskinned itself along the way. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1912 — fixing round 1911: Victorian already had hopscotch, so it got a duplicate
+
+Round 1911's own premise turned out to be wrong. It claimed hopscotch had "never once crossed
+over to any of the other six worlds" and gave Victorian a brand-new chalker on the north
+pavement. In fact Victorian had carried its own hopscotch chalker and chalk-watcher pair
+south-west of the market square (built long before round 1330, at `(-45.9, -57.85)`) all along,
+and a `grep -n "const chalker = makeHuman"` plus a check of Frosty Peak's own `kid()`-based
+chalker across every source file this run shows **all seven worlds — Neighborhood, Candy Land,
+Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — already had their own chalker
+before round 1911 ever ran.** The "rollout" it described had actually finished ages ago; round
+1911 just didn't check hard enough before building, and left Victorian with two separate
+hopscotch grids a few hundred metres apart.
+
+This round removes the duplicate: the north-pavement block round 1911 added (six squares at
+`z=5.6`, the boy in a `0x5fb4e0` shirt, cries about "not a crooked line among them") is deleted
+from `dimension-cat/src/70-worlds.js`, leaving Victorian's original south-west chalker — and its
+own watcher from round 1334 — as the only hopscotch grid in town. No other file touched; nothing
+else referenced the deleted block's local variables, since it was the last thing built in
+Victorian's own build function, right before `spawnBySquirrel`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — Victorian's own friend total dropped by exactly one, from 272 to 271, and the
+`world 3: 271 to meet` check (a `>= 14` floor, not an exact match) still passes comfortably.
+Lesson for whoever reads this next: before writing "world X never had Y," grep the actual source
+for Y's own build pattern across every world file — the night log's own prose is not a reliable
+inventory, only the code is. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
