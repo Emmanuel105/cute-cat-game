@@ -6782,6 +6782,72 @@ function buildSnowVillage(game, entry) {
     const drFLines = ["Numb fingers by the second song, but the tune still comes out right.", "Mind your tail, puss — slip on this ice and you'll end up in my lap, not the drum.", 'They say you can hear this all the way up at the chairlift. I like to think so, anyway.'];
     game.npcs.push(new Drummer(game, drummerF, { x: drFx, z: drFz, ry: drFRy, shellColor: 0x3a8a5a, strapColor: 0x2a2a3a, cries: drFLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Frosty Peak takes the sixth stop on the arm-wrestling rollout, after Robot City (round 1887),
+  // Victorian (round 1895), Candy Land (round 1896), the Neighborhood (round 1897) and Sunny Shore
+  // (round 1898). The same "the match never actually resolves" trick `ArmWrestlers` (55-npcs.js)
+  // already uses for its locked, side-to-side forearm is reused wholesale here — the table is the
+  // same cylinder-plus-torus barrel every earlier stop already builds, just dark weathered wood
+  // (0x5a4a3a, the same tone this mountain's own jigsaw table already uses at line 4097) with
+  // frost-grey hoops (0x7a8a9a) standing in for bright iron or driftwood ones, a supply keg rather
+  // than a wine cask or a bait barrel. **Two off-duty mountain folk now arm-wrestle across an old
+  // supply keg on a quiet stretch of open snowfield, each perched on a plain stool.** *"Best of a
+  // thousand, and my fingers went numb around draw four hundred."* *"Mind your tail, puss — knock
+  // the keg and that's a whole barrel of pickled fish over the snow."* *"She's beaten me before.
+  // Blames it every time on dropping my mitts first."* Saying hello to either of them is the usual
+  // kind of friend too.
+  //
+  // No new controller — `ArmWrestlers` slots in a sixth time, unchanged. Seats are `makeIceStool()`
+  // (62-props-nature.js), the same generic three-legged stool this mountain's own ice fisherman,
+  // jigsaw table and aurora painter already sit on, rather than the crates the first four flat-floor
+  // stops used. `placeT`/`boxT` stand in for the flat-floor towns' own `place()`/`P.addBox()`, since
+  // this mountain's own snowfield still rolls gently; each wrestler's own seat height is read from
+  // `game.physics.ground0()` individually by `ArmWrestlers` itself, the same way it already handles
+  // the dune floor Sunny Shore's own stop sits on. Shirt colours 0x2a4a7a and 0x7a5a2a checked
+  // against every `shirts:` literal already drawn on this mountain above — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every sledder
+  // run, both swing/seesaw kids, the snowball fight, the tag pair, the hopscotch chalker, the marbles
+  // ring, the skateboard kid, the windup robot, the slinger, the kazoo busker, the tiddlywinks kid,
+  // the spillikins kid, the leapfrog pair, the net-kid-and-butterfly and the drummer above had all
+  // settled) swept a 2 m grid of the open snowfield between radius 12 and 55 — short of the radius
+  // (58) where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`,
+  // every physics box and circle in the knee-to-head band, and every settled NPC's own position,
+  // then tracked the leading candidates over 9000 more frames for their closest approach to any
+  // wandering soul. `(50.2, -22.4)` came back clearest: 7.32 m from the nearest box, circle or NPC at
+  // the settle snapshot and never closer than 7.32 m to any wandering soul across the whole tracked
+  // window, with only a gentle 8-9 cm rise per metre underfoot — flat enough for each seat's own
+  // individual `ground0()` read to hold up. `ry` points the pair back toward the village.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible here (no browser, no Playwright), so whether the
+  // keg and the locked forearms read as an arm-wrestling match from any camera angle is unverified,
+  // same caveat as always. One world still owes its own arm-wrestling match: Whisper Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the drummer above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and building either rig any
+  // earlier would have shifted every random pick already placed above it.
+  { const awFx = 50.2, awFz = -22.4, awFRy = atan2(-awFx, -awFz), awFTopY = 0.55;
+    const awFy0 = P.ground0(awFx, awFz);
+    const kegWoodM = mat(0x5a4a3a, { roughness: 0.85 }), kegHoopM = mat(0x7a8a9a, { roughness: 0.5, metalness: 0.3 });
+    const keg = group(awFx, awFy0, awFz, W);
+    mesh(G.cyl(0.33, 0.33, awFTopY, 16), kegWoodM, { y: awFTopY / 2, parent: keg });
+    mesh(G.cyl(0.35, 0.35, 0.03, 16), kegHoopM, { y: awFTopY, shadow: 'none', parent: keg });
+    for (let i = 0; i < 2; i++) noInk(mesh(G.torus(0.335, 0.015, 6, 16), kegHoopM, { y: 0.14 + i * 0.28, rx: PI / 2, shadow: 'none', parent: keg }));
+    boxT(game, awFx, awFz, 0.7, awFTopY, 0.7, { cam: false });
+    placeT(game, U, makeIceStool(), awFx + sin(awFRy) * 0.65, awFz + cos(awFRy) * 0.65, awFRy);
+    placeT(game, U, makeIceStool(), awFx - sin(awFRy) * 0.65, awFz - cos(awFRy) * 0.65, awFRy + PI);
+    const awFWardA = makeWardrobe(r, { shirts: [0x2a4a7a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const awFWardB = makeWardrobe(r, { shirts: [0x7a5a2a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const wrestlerFA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awFWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerFB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awFWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: true });
+    W.add(wrestlerFA.group); W.add(wrestlerFB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerFA, wrestlerFB, { x: awFx, z: awFz, ry: awFRy, gap: 1.3, seat: 0.3,
+      cries: ['Best of a thousand, and my fingers went numb around draw four hundred.', "Mind your tail, puss \u2014 knock the keg and that's a whole barrel of pickled fish over the snow.", 'She\'s beaten me before. Blames it every time on dropping my mitts first.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

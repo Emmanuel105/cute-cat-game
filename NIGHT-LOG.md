@@ -53213,3 +53213,40 @@ total up by two. No visual check was possible here (no browser, no Playwright), 
 barrel and the locked forearms read as an arm-wrestling match from any camera angle is unverified,
 same caveat as always. Two worlds still owe their own arm-wrestling match: Frosty Peak and Whisper
 Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1899 — arm-wrestling reaches Frosty Peak
+
+Sixth stop on the arm-wrestling rollout, after Robot City (round 1887), Victorian (round 1895),
+Candy Land (round 1896), the Neighborhood (round 1897) and Sunny Shore (round 1898). **Two
+off-duty mountain folk now arm-wrestle across an old supply keg on a quiet stretch of open
+snowfield, each perched on a plain stool.** *"Best of a thousand, and my fingers went numb around
+draw four hundred."* *"Mind your tail, puss — knock the keg and that's a whole barrel of pickled
+fish over the snow."* *"She's beaten me before. Blames it every time on dropping my mitts first."*
+Saying hello to either of them is the usual kind of friend too.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a sixth time, unchanged. The table is the
+same cylinder-plus-torus barrel every earlier stop already builds, recoloured as a dark weathered
+supply keg (body 0x5a4a3a, the same wood tone this mountain's own jigsaw table already uses,
+frost-grey hoops 0x7a8a9a rather than bright iron or driftwood ones). Seats are `makeIceStool()`
+(62-props-nature.js), the same stool this mountain's ice fisherman and jigsaw table already sit on,
+rather than the crates the flat-floor stops used. `placeT`/`boxT` stand in for `place()`/
+`P.addBox()` since this mountain's own snowfield still rolls gently; each wrestler's own seat
+height is read from `game.physics.ground0()` individually, the same way `ArmWrestlers` already
+handles Sunny Shore's dune floor. Shirt colours 0x2a4a7a and 0x7a5a2a checked against every
+`shirts:` literal already drawn on this mountain — no clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every sledder run,
+both playground kids, the snowball fight, the tag pair, the marbles ring, the windup robot, the
+kazoo busker, the leapfrog pair, the net-kid-and-butterfly and the drummer had all settled) swept a
+2 m grid of the open snowfield between radius 12 and 55 — short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`, every physics box
+and circle, and every settled NPC's own position, then tracked the leading candidates over 9000
+more frames. `(50.2, -22.4)` came back clearest: 7.32 m from the nearest box, circle or NPC at the
+settle snapshot and never closer than 7.32 m to any wandering soul across the whole tracked window,
+with only a gentle 8-9 cm rise per metre underfoot. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere. No visual check was possible
+here (no browser, no Playwright), so whether the keg and the locked forearms read as an
+arm-wrestling match from any camera angle is unverified, same caveat as always. One world still owes
+its own arm-wrestling match: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
