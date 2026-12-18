@@ -53250,3 +53250,39 @@ here (no browser, no Playwright), so whether the keg and the locked forearms rea
 arm-wrestling match from any camera angle is unverified, same caveat as always. One world still owes
 its own arm-wrestling match: Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1900 — arm-wrestling closes out in Whisper Woods
+
+Seventh and last stop on the arm-wrestling rollout, after Robot City (round 1887), Victorian
+(round 1895), Candy Land (round 1896), the Neighborhood (round 1897), Sunny Shore (round 1898)
+and Frosty Peak (round 1899). **Two off-duty foresters now arm-wrestle across an old acorn-mash
+barrel on a quiet stretch of open forest floor, each perched on a low log-round stool.** *"Best of
+a thousand, and the moss keeps a fairer count than either of us."* *"Mind your tail, puss — knock
+the barrel and that's a whole winter's acorn mash lost to the ferns."* *"She's beaten me before.
+Blames it every time on the fairy ring putting her off her balance."* Saying hello to either of
+them is the usual kind of friend too.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a seventh and last time, unchanged. The
+barrel is the same cylinder-plus-torus shape every earlier stop already builds, recoloured as a
+plain woody cask (body 0x6b4a28, distinct from this wood's own bark tone) with mossy-bronze hoops
+(0x5a6b4a) instead of bright iron, driftwood or frost-grey ones. Seats are a small inline log-round
+stool — the same shape the quilting bee's own two quilters already sit on a little further up this
+world's build — rather than `makeIceStool()` (doesn't exist in this file) or the wider `makeStump()`
+(built for a single chopping block, too broad for two players facing off over a narrow barrel).
+Shirt colours 0x2a4a6a and 0x8a4a2a checked against every `shirts:` literal already drawn in this
+file — no clash.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so every hare, firefly, the tag pair,
+the stargazer, the draughts table, the quilting bee and the drummer had all settled) swept a 2 m
+grid of the forest floor between radius 15 and 54 — short of the radius (58) where
+`forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()`, every physics
+box and circle, and every settled NPC's own position, then tracked the leading candidates over
+9000 more frames. `(-16, 42)` came back clearest: 4.59 m from the nearest box or circle at rest
+and never closer than 5.52 m to any wandering soul across the whole tracked window — 8 m clear of
+the drummer just above it and 10 m clear of the tag pair. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, this wood's own friend
+total up by two. No visual check was possible here (no browser, no Playwright), so whether the
+barrel and the locked forearms read as an arm-wrestling match from any camera angle is unverified,
+same caveat as always. All seven worlds now have their own arm-wrestling match, closing out this
+rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

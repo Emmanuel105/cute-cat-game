@@ -63928,6 +63928,75 @@ function buildForest(game, entry) {
     const drWLines = ['The owls complain if I play too loud, so I play soft and let the frogs keep time.', 'Mind your tail, puss — the fairies steal my drumsticks if I turn my back.', "Foxes don't dance. Deer pretend not to listen. The frogs are the only honest audience here."];
     game.npcs.push(new Drummer(game, drummerW, { x: drWx, z: drWz, ry: drWRy, shellColor: 0x8a5a9a, strapColor: 0x3a2a22, cries: drWLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Whisper Woods is the seventh and last stop on the arm-wrestling rollout, after Robot City
+  // (round 1887), Victorian (round 1895), Candy Land (round 1896), the Neighborhood (round 1897),
+  // Sunny Shore (round 1898) and Frosty Peak (round 1899) — round 1899's own closing line named
+  // this wood as the one world still without one. **Two off-duty foresters now arm-wrestle across
+  // an old acorn-mash barrel on a quiet stretch of open forest floor, each perched on a low
+  // log-round stool.** *"Best of a thousand, and the moss keeps a fairer count than either of
+  // us."* *"Mind your tail, puss — knock the barrel and that's a whole winter's acorn mash lost to
+  // the ferns."* *"She's beaten me before. Blames it every time on the fairy ring putting her off
+  // her balance."* Saying hello to either of them is the usual kind of friend too.
+  //
+  // No new controller — `ArmWrestlers` (55-npcs.js) slots in a seventh and last time, unchanged.
+  // The table is the same cylinder-plus-torus barrel every earlier stop already builds, recoloured
+  // as a plain woody cask (body 0x6b4a28, distinct from this wood's own bark tone 0x5b3d24) with
+  // mossy-bronze hoops (0x5a6b4a) standing in for bright iron, driftwood or frost-grey ones — a
+  // barrel of fermented acorn mash fits these woods better than an oil drum or a bait barrel would.
+  // Seats are a small inline `logRound()`, the exact same low stump-round the quilting bee's own
+  // frame already sits its two quilters on just above this block, rather than `makeIceStool()` (no
+  // stool prop exists in this file) or the wider `makeStump()` (built for a single chopping block,
+  // too broad for two players facing each other over a narrow barrel). `placeT`/`boxT` stand in for
+  // flat-floor towns' own `place()`/`P.addBox()`, since this wood's floor rolls gently the same way
+  // Sunny Shore's and Frosty Peak's did; each wrestler's own seat height is read from
+  // `game.physics.ground0()` individually by `ArmWrestlers` itself. Shirt colours 0x2a4a6a and
+  // 0x8a4a2a checked against every `shirts:` literal already drawn in this file — no clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every hare,
+  // firefly, the tag pair, the stargazer, the draughts table, the quilting bee and the drummer
+  // above had all settled) swept a 2 m grid of the forest floor between radius 15 and 54 — short of
+  // the radius (58) where `forestRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()`, every physics box and circle in the knee-to-head band, and every
+  // settled NPC's own position, then tracked the leading candidates over 9000 more frames for their
+  // closest approach to any wandering soul. `(-16, 42)` came back clearest: 4.59 m from the nearest
+  // box or circle at the settle snapshot and never closer than 5.52 m to any wandering soul across
+  // the whole tracked window, at radius 44.9 from the hollow oak — 8 m clear of the drummer at
+  // (-16, 50) just above and 10 m clear of the tag pair at (-18, 32), with only a 1-3 cm rise per
+  // metre underfoot, flat enough for each seat's own individual `ground0()` read to hold up. `ry`
+  // points the pair back toward the hollow oak.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible here (no browser, no Playwright), so whether the
+  // barrel and the locked forearms read as an arm-wrestling match against this wood's dappled light
+  // is unverified, same caveat as always. All seven worlds now have their own arm-wrestling match,
+  // closing out this rollout too.
+  //
+  // Built dead last of everything this wood adds, right after the drummer above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and building either rig any earlier
+  // would have shifted every random pick already placed above it.
+  { const awWx = -16, awWz = 42, awWRy = atan2(-awWx, -awWz), awWTopY = 0.55;
+    const awWy0 = P.ground0(awWx, awWz);
+    const caskWoodM = mat(0x6b4a28, { roughness: 0.85 }), caskHoopM = mat(0x5a6b4a, { roughness: 0.55, metalness: 0.25 });
+    const cask = group(awWx, awWy0, awWz, W);
+    mesh(G.cyl(0.33, 0.33, awWTopY, 16), caskWoodM, { y: awWTopY / 2, parent: cask });
+    mesh(G.cyl(0.35, 0.35, 0.03, 16), caskHoopM, { y: awWTopY, shadow: 'none', parent: cask });
+    for (let i = 0; i < 2; i++) noInk(mesh(G.torus(0.335, 0.015, 6, 16), caskHoopM, { y: 0.14 + i * 0.28, rx: PI / 2, shadow: 'none', parent: cask }));
+    boxT(game, awWx, awWz, 0.7, awWTopY, 0.7, { cam: false });
+    const logRoundW = () => { const g = new THREE.Group(); mesh(G.cyl(0.26, 0.28, 0.32, 12), mat(0x5b3d24, { roughness: 1 }), { y: 0.16, parent: g }); mesh(G.cyl(0.25, 0.25, 0.03, 12), mat(0xd9c29a, { roughness: 1 }), { y: 0.3, shadow: 'none', parent: g }); return g; };
+    placeT(game, U, logRoundW(), awWx + sin(awWRy) * 0.65, awWz + cos(awWRy) * 0.65, awWRy);
+    placeT(game, U, logRoundW(), awWx - sin(awWRy) * 0.65, awWz - cos(awWRy) * 0.65, awWRy + PI);
+    const awWWardA = makeWardrobe(r, { shirts: [0x2a4a6a], pants: [0x3a2a1e, 0x2e3a28] });
+    const awWWardB = makeWardrobe(r, { shirts: [0x8a4a2a], pants: [0x2e3a28, 0x3a2a1e] });
+    const wrestlerWA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: false, wardrobe: awWWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerWB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awWWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, cane: false, glasses: true });
+    W.add(wrestlerWA.group); W.add(wrestlerWB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerWA, wrestlerWB, { x: awWx, z: awWz, ry: awWRy, gap: 1.3, seat: 0.3,
+      cries: ['Best of a thousand, and the moss keeps a fairer count than either of us.', "Mind your tail, puss \u2014 knock the barrel and that's a whole winter's acorn mash lost to the ferns.", 'She\'s beaten me before. Blames it every time on the fairy ring putting her off her balance.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
