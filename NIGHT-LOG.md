@@ -53332,3 +53332,33 @@ may stall here until one of those turns up a better match. This sandbox's local 
 was stale on arrival again — detached at the real tip while the branch pointer itself sat six
 rounds behind `origin/main` — fixed with `git fetch origin main` followed by `git branch -f main
 HEAD` and a checkout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1902 — the paper-boat kid reaches Victorian's own canal
+
+Round 1901's note doubted any of the five remaining worlds had water still enough for a paper boat,
+listing Victorian's canal as "flowing" rather than a pond. On a second look that held up anyway: the
+canal's own boats and ducks are already static decoration floating at a fixed water height, so a
+paper boat just needed the same treatment. **A girl now kneels on the canal's north towpath, just
+back from the retaining wall, creasing a sheet of paper into a boat before leaning out to drop it
+over the edge.** *"Four down the canal since breakfast — the current always wins in the end."*
+*"Careful, puss — one paw near the edge and the whole fleet's gone."* *"Paper's cheaper than a real
+boat, and sinks just as grand, given long enough."* Saying hello to her raised Victorian's friend
+total from 269 to 270.
+
+No new controller or prop — `Kneeler` and `makePaperBoat()`, the same pair the Neighborhood's and
+Whisper Woods' own boat kids already use. Three boats sit at a fixed point near the wall (-130,
+33.3) rather than orbiting a pond centre like the other two, since this canal runs dead straight;
+each just sways in place with a small sine bob and side-to-side drift, fixed phases only. The spot
+itself, (-130, 36.5), came from a headless probe (`game.travel(3, 'from-prev')`, 3600 settling
+frames, then 9000 more tracking every NPC's position) that swept both towpaths the full width of
+the canal — the stretch from x=-150 to -122 on the north bank came back equally clear the whole way,
+1.90 m off the wall itself and 39-46 m from anything else, well away from the nearest decorative
+boat (x=-140) or bridge (x=-96). `node dimension-cat/test/run.mjs` ran clean: exit 0, every check
+`ok`, 0 console warnings, Victorian's friend total confirmed up by exactly one. No visual check was
+possible here (no browser, no Playwright), so whether the boats read clearly against the canal's own
+water is unverified, same caveat as always. Four worlds still owe their own paper-boat kid: Candy
+Land, Robot City, Sunny Shore and Frosty Peak — Sunny Shore's open ocean may be the next to try,
+since the tide itself already reads as "water" without needing a hand-built pond. This sandbox's
+local `main` branch ref was stale on arrival again, same as last round — fixed the same way (`git
+fetch origin main`, `git branch -f main HEAD`, checkout). Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

@@ -31208,6 +31208,63 @@ function buildVictorian(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerVA, wrestlerVB, { x: awVx, z: awVz, ry: awVRy, gap: 1.3, seat: 0.35,
       cries: ['Best of a thousand, and neither of us has won \u2014 nor lost, come to that.', "Mind your tail, puss. Knock the cask and we'll both be explaining ourselves to the foreman.", 'Whistle blows in ten minutes. Time enough for one more draw.'] })); }
 
+  // The Neighborhood's park pond (round 1886) and Whisper Woods' glowing pond (round 1901) both have
+  // their own paper-boat kid by now; the canal, this town's one real stretch of open water, never had
+  // anyone set a boat on it at all \u2014 the boats already drifting here (the hand-placed decorative
+  // ones further up this build) are nobody's, just background. **A girl now kneels on the canal's own
+  // north towpath, just back from the retaining wall, creasing a sheet of paper into a boat before
+  // leaning out to drop it over the edge.** *"Four down the canal since breakfast \u2014 the current
+  // always wins in the end."* *"Careful, puss \u2014 one paw near the edge and the whole fleet's
+  // gone."* *"Paper's cheaper than a real boat, and sinks just as grand, given long enough."* Saying
+  // hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `Kneeler` and `makePaperBoat()` (55-npcs.js / 60-props.js), the same
+  // pair the Neighborhood's and Whisper Woods' own boat kids already use. The canal here runs dead
+  // straight rather than round a pond, so the boats don't orbit a centre the way those two do \u2014
+  // each just sits at a fixed point near the north wall and sways in place (small sine bob in y and
+  // rotation, a touch of side-to-side drift in x), fixed phases only, nothing drawn from this town's
+  // own seeded `r` or the shared `rnd()`, the same caution those two boat kids took. `boatY0` matches
+  // this canal's own fixed water height (-0.3, the same level the hand-placed decorative boats and the
+  // duck pair further up this build already float at) rather than `P.ground0`, since the canal's water
+  // plane sits at a flat -0.35 everywhere, not the rolling ground height a terrain world would need.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every top-hat, bonnet,
+  // duck and dragonfly had moved, then 9000 more frames tracking every NPC's own position every 10th
+  // frame) swept the canal's own north towpath (z 20.5-23 on the south side, z 37-39.5 on the north,
+  // x from -150 to 160) against `game.zones.blocked()`, every one of this town's physics boxes and
+  // circles, and every tracked position. The whole stretch from x=-150 to -122 at z=36.5 \u2014 just
+  // north of the canal's own retaining wall (z 34-34.6) and outside the wall's own pedestrian keep-out
+  // (`zones.addSpan` blocks z 24-36 for walking) \u2014 came back equally clear: 1.90 m from the wall
+  // itself and 39-46 m from the nearest other soul or box across the whole tracked window, nothing
+  // else hand-placed anywhere nearby (the nearest decorative boat sits at x=-140, the nearest bridge at
+  // x=-96). (-130, 36.5) was picked from the middle of that run, well clear of both. The boats themselves
+  // sit at (-130, 33.3), inside the water a little south of the wall, facing her across it.
+  //
+  // Built dead last of everything this town adds, right after the arm-wrestling pair above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and building her any earlier would have shifted every random pick already placed
+  // above her. Dress colour 0x7a9ac4 checked against every `shirts:`/`shirt:` literal already drawn in
+  // this town's own build above \u2014 no exact clash. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the boats read clearly against the canal's own water from
+  // any camera angle is unverified \u2014 the usual caveat every round like this carries. Four worlds
+  // still owe their own paper-boat kid: Candy Land, Robot City, Sunny Shore and Frosty Peak.
+  { const pbx = -130, pbz = 36.5, bcx = -130, bcz = 33.3, pbRy = atan2(bcx - pbx, bcz - pbz);
+    const boatWard = makeWardrobe(r, { shirts: [0x7a9ac4] });
+    const boatKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: boatWard }),
+      dress: 0x7a9ac4, sash: 0xc9a24a, hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(boatKid.group);
+    game.npcs.push(new Kneeler(game, boatKid, { x: pbx, z: pbz, ry: pbRy,
+      cries: ['Four down the canal since breakfast \u2014 the current always wins in the end.', "Careful, puss \u2014 one paw near the edge and the whole fleet's gone.", 'Paper\u2019s cheaper than a real boat, and sinks just as grand, given long enough.'] }));
+    const boatY0 = -0.3;
+    const canalBoats = [[-0.4, 0], [0, 2.1], [0.4, 4.3]].map(([dx, ph]) => ({ dx, ph, g: makePaperBoat() }));
+    for (const b of canalBoats) W.add(b.g);
+    U.push((dt, t) => { for (const b of canalBoats) {
+      b.g.position.set(bcx + b.dx + 0.08 * sin(t * 0.25 + b.ph), boatY0 + 0.035 + 0.01 * sin(t * 1.5 + b.ph), bcz);
+      b.g.rotation.y = PI + 0.12 * sin(t * 0.45 + b.ph);
+      b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
+    } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
