@@ -53604,3 +53604,47 @@ read clearly against the mountain's own snow texture is unverified, same caveat 
 worlds still owe their own finger-painting kid: Candy Land and Robot City, whose candy and metal
 floors remain a stranger picture for paper and dye and might not take the same trick. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1909 — the finger-painting rollout reaches Candy Land, dye swapped for frosting
+
+Five of seven worlds had the finger-painting kid by round 1908, leaving Candy Land and Robot City
+flagged from the start as doubtful fits for plain paper and dye — a candy floor and a metal one.
+Robot City's bare metal still looks like a real stretch, but Candy Land's own sweet-grass just
+needed the props reflavoured rather than skipped: paper becomes a slab of gingerbread, the dye
+jars become jars of frosting. **A kid now kneels on the open sweet-grass, three jars of coloured
+frosting lined up beside a slab of gingerbread already smeared with sticky handprints.**
+*"Frosting dries stickier than any dye ever would — Mum's going to find it in my hair for a
+week."* *"Mind your tail, puss — lick that and you'll be stuck to the gingerbread same as I
+nearly was."* *"Doesn't have to look like anything. Tastes like the whole land, anyway."* Saying
+hello to her raised Candy Land's own friend count from 215 to 216.
+
+Same `Kneeler` controller every earlier stop already used, same plain `G.plane` build recoloured
+gingerbread-brown, with candy-pink, sky-blue and buttercream-yellow frosting standing in for the
+dye palette (matching colours this land's own cupcakes and donuts already use elsewhere). Shirt
+colour 0xe8d4c9 checked against every `shirts:`/`shirt:` literal already in this land's own
+build — no clash.
+
+The probe that picked the spot went wrong the first time around in a way worth flagging: it called
+`game.travel(1, 'from-hub')` the way several earlier rounds' probes describe, but `travel()` only
+queues its real work behind a 520ms `setTimeout`, and a probe script that doesn't wait out a real
+timer never sees that fire — so the first pass silently swept the Neighborhood (world 0, already
+loaded by `game.start('new')`) instead of Candy Land at all, and the "clear" spot it found was
+clear of the wrong world's geometry entirely. Caught by checking the NPC actually landed in the
+scene graph afterward and not finding it. Redone with `game.load(1, 'from-hub')` directly (the
+synchronous method `travel()` itself defers to) — same trick `test/run.mjs` uses via a real
+`sleep()` between `travel()` calls, which a one-off scratch probe has no reason to copy. The redone
+sweep (3600 settling frames, then a 2° / 2m grid from radius 15 to 84 — short of the radius 92
+where `candyRegion()`'s own procedural fill takes over, skipping the chocolate river's keep-out
+band) against all 1888 real physics boxes and 209 circles, refined to a half-metre grid, then
+tracked over 9000 more frames against every wandering NPC, found `(-46.5, -47)` clear: 8.38 m from
+the nearest box or circle at the settle snapshot, never closer than 8.78 m to any wandering soul
+across the tracked window, clear of the drummer at (-39, -29) and the quilting bee's second stop
+at (-49.5, -62).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere. A separate scratch count (not part of the committed suite) confirmed Candy Land's
+own greetable-NPC count went from 215 to 216 and the new kid is in the scene graph, not just the
+source. No visual check was possible here (no browser, no Playwright), so whether gingerbread and
+frosting read clearly against the sweet-grass is unverified, same caveat as always. One world
+still owes its own finger-painting kid: Robot City, whose bare metal floor remains the one real
+doubtful fit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -27492,6 +27492,75 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerCA, wrestlerCB, { x: awCx, z: awCz, ry: awCRy, gap: 1.3, seat: 0.35,
       cries: ["Best of a thousand, and neither of us has won \u2014 the barrel's still standing, so neither of us has lost either.", "Mind your tail, puss \u2014 knock the barrel and that's a season's worth of peppermints over the grass.", "She beat me once, by her own account. I've no memory of it, and neither does the barrel."] })); }
 
+  // The finger-painting rollout has now reached the Neighborhood (round 1904), Victorian (round
+  // 1905), Whisper Woods (round 1906), Sunny Shore (round 1907) and Frosty Peak (round 1908),
+  // each stop finding dry ground a kid could kneel on with a sheet of paper and some dye. This
+  // land's own sweet-grass takes the trick too, once paper and dye give way to something sweeter:
+  // a slab of gingerbread standing in for the paper, three jars of frosting standing in for the
+  // dye. That leaves Robot City \u2014 flagged from the start as the one doubtful fit, a bare
+  // metal floor \u2014 the only world still owed its own stop. **A kid kneels on the open sweet-
+  // grass, three jars of coloured frosting lined up beside a slab of gingerbread already smeared
+  // with sticky handprints.** *"Frosting dries stickier than any dye ever would \u2014 Mum's going
+  // to find it in my hair for a week."* *"Mind your tail, puss \u2014 lick that and you'll be
+  // stuck to the gingerbread same as I nearly was."* *"Doesn't have to look like anything. Tastes
+  // like the whole land, anyway."* Saying hello to her raises this land's own friend total by one.
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js), the same class every earlier stop already
+  // uses, and the same plain `G.plane` the other five stops already build, now a gingerbread brown
+  // instead of parchment, with five squashed colour-matched spheres as frosting daubs and three
+  // small cylinder frosting-jars beside her \u2014 candy-pink, sky-blue and buttercream yellow, the
+  // same palette this land's own cupcakes and donuts already use elsewhere in this file. Shirt
+  // colour 0xe8d4c9 (pale buttercream) checked against every `shirts:`/`shirt:` literal already
+  // drawn in this land's own build above \u2014 no clash. Nothing here needs a physics box: a flat
+  // slab and finger-height jars are no taller than something the cat already steps clean over,
+  // same as every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly rather than `game.travel()` \u2014
+  // `travel()` only queues its real work behind a 520ms `setTimeout`, which a probe script that
+  // doesn't wait out a real timer never sees fire, so an earlier pass of this same probe quietly
+  // swept the Neighborhood instead of this land and had to be thrown out \u2014 3600 settling
+  // frames so the gumdrop-beetle race, the leapfrog pair, the net kid, the quilting bee, the
+  // drummer and the arm-wrestling pair above had all settled) swept a 2 m grid of the open sweet-
+  // grass between radius 15 and 84 \u2014 short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over, skipping the chocolate river's own keep-out band (|z + 18| < 10)
+  // \u2014 against `game.zones.blocked()` and every one of this land's own 1888 physics boxes and
+  // 209 circles in the knee-to-head band, refined to a half-metre grid around the strongest
+  // candidates, then tracked the leading candidate over 9000 more frames for its closest approach
+  // to any wandering soul. `(-46.5, -47)` came back clearest: 8.38 m from the nearest box or
+  // circle at the settle snapshot and never closer than 8.78 m to any wandering soul across the
+  // whole tracked window, at radius 66.1 from the land's own origin \u2014 clear of the drummer at
+  // (-39, -29) and the second quilting-bee stop at (-49.5, -62), the two nearest hand-placed
+  // neighbours. Candy Land's open field is the same flat `flatPlane` as everywhere else out
+  // there, so no terrain work was needed; `ry` points her back toward the castle at the land's
+  // own origin.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, Candy Land's own friend total confirmed up by exactly one. No visual check
+  // was possible here (no browser, no Playwright), so whether the gingerbread slab and its
+  // frosting daubs read clearly against this land's own sweet-grass is unverified, same caveat as
+  // always. One world still owes its own finger-painting kid: Robot City, whose bare metal floor
+  // remains a doubtful fit for paper and dye (or gingerbread and frosting).
+  //
+  // Built dead last of everything this land adds, right after the arm-wrestling pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and
+  // building this rig any earlier would have shifted every random pick already placed above it.
+  { const gpCx = -46.5, gpCz = -47, gpCRy = atan2(-gpCx, -gpCz);
+    const gpCPaper = group(gpCx + sin(gpCRy) * 0.75, P.ground0(gpCx, gpCz) + 0.015, gpCz + cos(gpCRy) * 0.75, W); gpCPaper.rotation.y = gpCRy;
+    mesh(G.plane(1.3, 1.0), mat(0xc2854a, { roughness: 0.85 }), { rx: -PI / 2, shadow: 'none', parent: gpCPaper });
+    const gpCBlobColors = [0xff6fb5, 0x7fd7ff, 0xffd54a, 0xff6fb5, 0x7fd7ff];
+    for (let i = 0; i < gpCBlobColors.length; i++) { const a = i / gpCBlobColors.length * TAU;
+      mesh(G.sphere(0.09, 8, 6), mat(gpCBlobColors[i], { roughness: 0.6 }), { x: cos(a) * 0.4, y: 0.004, z: sin(a) * 0.28, sy: 0.08, shadow: 'none', parent: gpCPaper }); }
+    const gpCJarM = [mat(0xff6fb5, { roughness: 0.4 }), mat(0x7fd7ff, { roughness: 0.4 }), mat(0xffd54a, { roughness: 0.4 })];
+    const gpCy0 = P.ground0(gpCx, gpCz);
+    for (const [i, jm] of gpCJarM.entries()) { const pd = 0.5 + i * 0.24;
+      mesh(G.cyl(0.07, 0.08, 0.09, 10), jm, { x: gpCx + cos(gpCRy) * pd, y: gpCy0 + 0.045, z: gpCz - sin(gpCRy) * pd, shadow: 'both', parent: W }); }
+    const gpCKid = makeHuman({ ...randomPerson(r, { female: true, child: true }), shirt: 0xe8d4c9, backpack: null });
+    W.add(gpCKid.group);
+    game.npcs.push(new Kneeler(game, gpCKid, { x: gpCx, z: gpCz, ry: gpCRy, cryIcon: '\ud83c\udfa8',
+      cries: ["Frosting dries stickier than any dye ever would \u2014 Mum's going to find it in my hair for a week.", "Mind your tail, puss \u2014 lick that and you'll be stuck to the gingerbread same as I nearly was.", 'Doesn\'t have to look like anything. Tastes like the whole land, anyway.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
