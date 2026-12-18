@@ -53648,3 +53648,39 @@ source. No visual check was possible here (no browser, no Playwright), so whethe
 frosting read clearly against the sweet-grass is unverified, same caveat as always. One world
 still owes its own finger-painting kid: Robot City, whose bare metal floor remains the one real
 doubtful fit. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1910 — the finger-painting rollout closes out, Robot City's last stop
+
+Six of seven worlds had the finger-painting kid by round 1909, and Robot City had been flagged as
+the doubtful one from the very first stop — a bare metal floor is nothing like open grass, sand or
+even Candy Land's sweet-grass. Candy Land already proved the trick survives a re-flavour instead of
+a skip (gingerbread and frosting standing in for paper and dye), so Robot City gets the same
+treatment with parts already lying around it. **A kid now kneels on the open floor south-west of
+downtown, dragging bright grease-marker tubes across a dented scrap-metal sheet.** *"Grease marker
+doesn't wash off like paint does — ask my sleeves."* *"Mind your tail, puss — that ink's for
+drawing, not for licking."* *"Scrap's got more character than any fresh sheet. Already dented just
+right."* Saying hello to her raised Robot City's own friend count to 228.
+
+Same `Kneeler` controller every earlier stop already used, same plain `G.plane` build recoloured
+scrap-metal grey, with signal-red, cyan and warning-yellow marker streaks standing in for the dye
+palette (colours already at home against this city's own neon signage) and three small marker-tube
+cylinders instead of paint pots. Shirt colour 0xc96a2a checked against every `shirts:`/`shirt:`
+literal already in this city's own build — no exact clash.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly rather than
+`game.travel()` — `travel()` only queues its real work behind a real `setTimeout`, which a
+one-off script never sees fire — 3600 settling frames so the wandering robots, arm wrestlers, tag
+and catch pairs, ring dance and drummer had all settled) swept a 2 m grid of the open floor
+between radius 12 and 58 — short of the radius (98) where `robotRegion()`'s own procedural fill
+takes over — against `game.zones.blocked()` and all 1241 physics boxes and 223 circles in the
+knee-to-head band, refined to a half-metre grid, then tracked over 9000 more frames against every
+wandering NPC. `(-57.5, -4)` came back clear: 6.57 m from the nearest box or circle at the settle
+snapshot and never closer than 7.34 m to any wandering soul across the tracked window, clear of
+the tower at (-38, 0) and the drummer at (-40, -30).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, Robot City's own friend total confirmed up by one. No visual check was possible
+here (no browser, no Playwright), so whether the scrap sheet and its marker streaks read clearly
+against this city's own metal floor is unverified, same caveat as always. That closes out the
+finger-painting rollout — all seven worlds now have their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

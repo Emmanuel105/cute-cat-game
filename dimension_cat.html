@@ -34707,6 +34707,71 @@ function buildRobotCity(game, entry) {
     const drRLines = ["Tuppence a tune, though not one of these tin cans has ever carried change.", "Mind your tail, puss — a drumstick doesn't care if you're flesh or chassis.", "There's a bot down past the crates banging an oil barrel. I still keep better time."];
     game.npcs.push(new Drummer(game, drummerR, { x: drRx, z: drRz, ry: drRRy, shellColor: 0x1ea7c9, strapColor: 0x26232b, cries: drRLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Six of seven worlds had the finger-painting kid by round 1909 (Neighborhood, Victorian, Whisper
+  // Woods, Sunny Shore, Frosty Peak, Candy Land), with Robot City flagged from the very first stop
+  // as the one real doubtful fit: paper and dye on a bare metal floor read as out of place. Candy
+  // Land already proved the trick survives a re-flavour rather than a skip (gingerbread standing in
+  // for paper, frosting for dye), so this city gets the same treatment with parts already lying
+  // around it: a dented sheet of scrap metal for the paper, three grease-marker tubes for the dye.
+  // **A kid now kneels on the open floor south-west of downtown, dragging bright grease-marker tubes
+  // across a dented scrap-metal sheet.** *"Grease marker doesn't wash off like paint does \u2014 ask
+  // my sleeves."* *"Mind your tail, puss \u2014 that ink's for drawing, not for licking."* *"Scrap's
+  // got more character than any fresh sheet. Already dented just right."* Saying hello to her raises
+  // this city's own friend total by one.
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js), the same class every earlier stop already
+  // uses, and the same plain `G.plane` every other stop already builds, now a scrap-metal grey
+  // instead of parchment or gingerbread, with three squashed colour-matched spheres as marker streaks
+  // and three small marker-tube cylinders beside her \u2014 signal-red, cyan and warning-yellow, a
+  // palette already at home against this city's own neon signage and warning stripes. Shirt colour
+  // 0xc96a2a (rust orange, standing out against the floor's own cool blue-grey the way a stray bit of
+  // colour should) checked against every `shirts:`/`shirt:` literal already drawn in this city's own
+  // build above \u2014 no exact clash. Nothing here needs a physics box: a flat sheet and finger-
+  // height tubes are no taller than something the cat already steps clean over, same as every
+  // earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly rather than `game.travel()` \u2014
+  // `travel()` only queues its real work behind a 520ms `setTimeout`, which a probe script that
+  // doesn't wait out a real timer never sees fire \u2014 3600 settling frames so the skyline's own
+  // wandering robots, the arm wrestlers, the tag and catch pairs, the ring dance and the drummer
+  // above had all settled) swept a 2 m grid of the open floor between radius 12 and 58 \u2014 short
+  // of the radius (98) where `robotRegion()`'s own procedural fill takes over \u2014 against
+  // `game.zones.blocked()` and every one of this city's own 1241 physics boxes and 223 circles in the
+  // knee-to-head band, refined to a half-metre grid around the strongest candidate, then tracked it
+  // over 9000 more frames for its closest approach to any wandering soul. `(-57.5, -4)` came back
+  // clearest: 6.57 m from the nearest box or circle at the settle snapshot and never closer than
+  // 7.34 m to any wandering soul across the whole tracked window, at radius 57.6 from the city's own
+  // origin \u2014 clear of the tower at (-38, 0) and the drummer above at (-40, -30), the two nearest
+  // hand-placed neighbours. Robot City's floor is flat (`ground0` reads a plain 0 across it, same as
+  // the rest of the city), so no terrain work was needed; `ry` points her back toward downtown at the
+  // city's own origin.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible here (no browser, no Playwright), so whether the
+  // scrap sheet and its marker streaks read clearly against this city's own metal floor is
+  // unverified, same caveat as always. That closes out the finger-painting rollout: all seven worlds
+  // now have their own stop.
+  //
+  // Built dead last of everything this city adds, right after the drummer above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const fpRx = -57.5, fpRz = -4, fpRRy = atan2(-fpRx, -fpRz);
+    const fpRSheet = group(fpRx + sin(fpRRy) * 0.75, P.ground0(fpRx, fpRz) + 0.015, fpRz + cos(fpRRy) * 0.75, W); fpRSheet.rotation.y = fpRRy;
+    mesh(G.plane(1.2, 0.95), mat(0x6a7078, { roughness: 0.6, metalness: 0.35 }), { rx: -PI / 2, shadow: 'none', parent: fpRSheet });
+    const fpRBlobColors = [0xff3b5c, 0x4ad9ff, 0xffd54a];
+    for (let i = 0; i < fpRBlobColors.length; i++) { const a = i / fpRBlobColors.length * TAU;
+      mesh(G.sphere(0.08, 8, 6), mat(fpRBlobColors[i], { roughness: 0.5 }), { x: cos(a) * 0.36, y: 0.004, z: sin(a) * 0.25, sy: 0.07, shadow: 'none', parent: fpRSheet }); }
+    const fpRTubeM = [mat(0xff3b5c, { roughness: 0.4 }), mat(0x4ad9ff, { roughness: 0.4 }), mat(0xffd54a, { roughness: 0.4 })];
+    const fpRy0 = P.ground0(fpRx, fpRz);
+    for (const [i, tm] of fpRTubeM.entries()) { const pd = 0.5 + i * 0.22;
+      mesh(G.cyl(0.035, 0.035, 0.14, 8), tm, { x: fpRx + cos(fpRRy) * pd, y: fpRy0 + 0.07, z: fpRz - sin(fpRRy) * pd, rz: PI / 2, shadow: 'both', parent: W }); }
+    const fpRKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0xc96a2a, backpack: null });
+    W.add(fpRKid.group);
+    game.npcs.push(new Kneeler(game, fpRKid, { x: fpRx, z: fpRz, ry: fpRRy, cryIcon: '\ud83c\udfa8',
+      cries: ["Grease marker doesn't wash off like paint does \u2014 ask my sleeves.", "Mind your tail, puss \u2014 that ink's for drawing, not for licking.", "Scrap's got more character than any fresh sheet. Already dented just right."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
