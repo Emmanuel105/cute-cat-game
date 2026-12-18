@@ -57564,6 +57564,51 @@ function buildForest(game, entry) {
     const pondWatcher = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false }), shirt: 0x6a4a7a, pants: 0x3a3a4a, shoes: 0x2a2018, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
     W.add(pondWatcher.group);
     game.npcs.push(new Wanderer(game, pondWatcher, { x: pwx, z: pwz, angle: atan2(apx - pwx, apz - pwz), leash: 0.5, speed: 0.4, idle: [3, 6], walk: [1, 1.6] })); }
+  // The glowing pond has had ducks paddling it since a few rounds back, an angler working its edge
+  // and a watcher looking on since round one, but — like the Neighborhood's own park pond before
+  // round 1886 — nothing had ever been set adrift on its surface on purpose. **A girl now kneels on
+  // the pond's own western bank, carefully creasing a sheet of paper into a boat before setting it
+  // down to drift.** *"Three afloat already — the fairies will probably tip the fourth."* *"Mind
+  // your paws, puss — one swipe and the whole fleet goes under."* *"Mine always lists to one side. I
+  // think I fold the bow wrong."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `Kneeler` and `makePaperBoat()` (55-npcs.js / 60-props.js), both built
+  // for the Neighborhood's own park-pond kid in round 1886 and never reused since. Three boats sway in
+  // a loose arc at radius 3.5 from the pond's own centre (8, -6, `makeGlowPond`'s own radius 4.5) — a
+  // full metre inside the water's edge, 1.2 m outside the duck ring at 2.3, short of where the reeds
+  // start past 5.0. Fixed phases only (`da`/`ph` below), nothing drawn from this wood's own seeded `r`
+  // or the shared `rnd()`, the same caution the ducks above and the Neighborhood's own boats already
+  // took. `boatY0` reads this pond's own surface the same way the duck code above does (`P.ground0`
+  // plus a fixed offset for the water's own mesh, 0.02 up in `makeGlowPond`, boats floating a touch
+  // higher at 0.035), since unlike the Neighborhood's flat street this wood's own ground rolls.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, 3600 settling frames so the ducks, the angler, the pond
+  // watcher, every frog, hare, deer and fox had all settled, then 9000 more frames tracking every
+  // NPC's own position every 15th frame) swept a 3-degree grid of the bank between radius 5 and 9 from
+  // the pond's own centre against every nearby physics box, circle and tracked position. (1.4, -4.6)
+  // came back clearest among the spots close enough to still read as "at the bank": 2.57 m clear of the
+  // nearest box, circle or wandering soul across the whole tracked window, on bearing 168\u00b0 from the
+  // pond's own centre — the same bearing the boat arc below is centred on, so the kid and her fleet sit
+  // on the same side of the water. The water itself has no physics box of its own (`makeGlowPond`
+  // builds pure decoration), so the boat arc needed no separate clearance check beyond staying inside
+  // the duck ring's own 2.3 m and short of the 5.0 m reeds, same margin the ducks above already kept.
+  { const pbx = 1.4, pbz = -4.6, pbRy = atan2(8 - pbx, -6 - pbz);
+    const boatWard = makeWardrobe(r, { shirts: [0xcf6a9a, 0xd98a4a] });
+    const boatKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: boatWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(boatKid.group);
+    game.npcs.push(new Kneeler(game, boatKid, { x: pbx, z: pbz, ry: pbRy,
+      cries: ['Three afloat already \u2014 the fairies will probably tip the fourth.', 'Mind your paws, puss \u2014 one swipe and the whole fleet goes under.', 'Mine always lists to one side. I think I fold the bow wrong.'] }));
+    const pcx = 8, pcz = -6, boatRad = 3.5, boatBaseA = 2.93, boatY0 = P.ground0(pcx, pcz);
+    const boats = [[-0.22, 0], [0, 2.4], [0.22, 4.7]].map(([da, ph]) => ({ a: boatBaseA + da, ph, g: makePaperBoat() }));
+    for (const b of boats) W.add(b.g);
+    U.push((dt, t) => { for (const b of boats) {
+      const rr = boatRad + 0.1 * sin(t * 0.3 + b.ph), aa = b.a + 0.05 * sin(t * 0.2 + b.ph);
+      b.g.position.set(pcx + cos(aa) * rr, boatY0 + 0.035 + 0.01 * sin(t * 1.5 + b.ph), pcz + sin(aa) * rr);
+      b.g.rotation.y = aa + PI / 2 + 0.12 * sin(t * 0.45 + b.ph);
+      b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
+    } }); }
   // an old woman knits on the western stump - the "eastern stump" whittler's quiet counterpart. She used to
   // just sit there (a plain `Sitter`, no wool or needles ever actually modelled despite the old comment
   // claiming a ball of it in her lap) - the new `Knitter` controller (55-npcs.js) gives her a real pair of

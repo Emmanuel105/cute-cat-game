@@ -53286,3 +53286,49 @@ total up by two. No visual check was possible here (no browser, no Playwright), 
 barrel and the locked forearms read as an arm-wrestling match from any camera angle is unverified,
 same caveat as always. All seven worlds now have their own arm-wrestling match, closing out this
 rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1901 — a paper-boat kid reaches Whisper Woods' own glowing pond
+
+The Neighborhood got its paper-boat kid at the park pond back in round 1886 and nobody ever gave
+her a second stop. Whisper Woods' own glowing pond — which already had ducks paddling it, an
+angler working its edge and a watcher looking on — had never had anyone set anything adrift on it
+either, so this is that rollout's first and, for now, only other stop. **A girl now kneels on the
+pond's own western bank, carefully creasing a sheet of paper into a boat before setting it down to
+drift.** *"Three afloat already — the fairies will probably tip the fourth."* *"Mind your paws,
+puss — one swipe and the whole fleet goes under."* *"Mine always lists to one side. I think I fold
+the bow wrong."* Saying hello to her raised Whisper Woods' own friend total from 252 to 253.
+
+No new controller or prop — `Kneeler` and `makePaperBoat()` (55-npcs.js / 60-props.js), both built
+for the Neighborhood's own kid and never touched since. Three boats sway in a loose arc at radius
+3.5 from the pond's own centre (8, -6; `makeGlowPond`'s own radius is 4.5) — a full metre inside
+the water's edge, 1.2 m outside the duck ring at 2.3, short of where the reeds start past 5.0.
+Fixed phases only, nothing drawn from this wood's own seeded `r` or the shared `rnd()`, the same
+caution the ducks there already took. The boats float at this pond's own surface height
+(`P.ground0` plus 0.035, since unlike the Neighborhood's flat street this wood's own ground rolls)
+rather than a fixed world-space height.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so the ducks, the angler, the pond
+watcher, every frog, hare, deer and fox had all settled, then 9000 more frames tracking every
+NPC's own position every 15th frame, restricted to the glade to keep the sweep affordable) checked
+a 3-degree grid of the bank between radius 5 and 9 from the pond's own centre against every nearby
+physics box, circle and tracked position. `(1.4, -4.6)` came back clearest among spots still close
+enough to read as "at the bank": 2.57 m clear of the nearest box, circle or wandering soul across
+the whole tracked window, on bearing 168° from the pond's own centre — the same bearing the boat
+arc is centred on, so the kid and her fleet share a side of the water. This glade is busier than
+most of this wood (six frogs on 4 m leashes ring the pond, plus the angler and the watcher), so
+2.57 m is a tighter margin than most rounds settle for; the boats themselves carry no physics box
+of their own, so an occasional frog hop crossing close to one visually is no worse than the
+existing overlap between those same frogs and the duck pair already paddling this pond. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, Whisper Woods' own friend total confirmed up by exactly one (252 to 253, diffed against
+the unmodified tree via `git stash`). No visual check was possible here (no browser, no
+Playwright), so whether three small paper boats read clearly against the pond's own glow, or
+whether a frog ever visibly crosses one, is unverified, same caveat as always. Five worlds still
+have no paper-boat kid of their own: Candy Land, Robot City, Victorian, Sunny Shore and Frosty
+Peak, though none of them has an obvious liquid pond to float one on (a chocolate river, an oil
+drum's worth of coolant, a canal, open ocean and an ice-locked tarn respectively), so this rollout
+may stall here until one of those turns up a better match. This sandbox's local `main` branch ref
+was stale on arrival again — detached at the real tip while the branch pointer itself sat six
+rounds behind `origin/main` — fixed with `git fetch origin main` followed by `git branch -f main
+HEAD` and a checkout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
