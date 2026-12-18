@@ -53519,3 +53519,44 @@ browser, no Playwright), so whether the paper and its berry-dye daubs read clear
 forest floor's dappled light is unverified, same caveat as always. Two worlds still owe their own
 finger-painting kid: Sunny Shore and Frosty Peak, whose own sand and snow floors might take the
 same trick or might not. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1907 — the finger-painting kid reaches Sunny Shore
+
+The rollout had reached the Neighborhood (round 1904), Victorian (round 1905) and Whisper Woods
+(round 1906) so far, each on open grass or forest floor, with Candy Land and Robot City flagged as
+doubtful fits (candy and metal floors) and Sunny Shore and Frosty Peak still untried. Dry sand turns
+out to work the same as grass or forest floor for this purpose, so this coast gets its own stop
+next, leaving only Frosty Peak's snow still untried. **A kid now kneels on a dry stretch of dune
+well back from the tideline, dabbing at a sheet of paper gone patchy with sea-coloured handprints,
+three small shells standing in for paint pots beside her.** *"Sand gets in everything, even the
+paint."* *"Mind your tail, puss — three shells of dye and not one you can lick clean."* *"It's the
+sea. Well, it's meant to be the sea."* Saying hello to her raised Sunny Shore's own friend total
+from 235 to 236.
+
+No new controller or prop: `Kneeler` (55-npcs.js), the same class every other kneeling kid on this
+coast already uses, and this file's own `beachPerson(lady, child)` helper for the rig, which already
+draws from the shared `beachWard` wardrobe so there was no separate shirt-colour clash to check. The
+paper and its five daubs are the same plain `G.plane` build the earlier three stops use, recoloured
+to a sea-teal, sand-ochre and coral-pink palette with three small cylinder dye-bowls standing in for
+shells. Nothing here needed a physics box: a flat paper sheet and finger-height bowls are no taller
+than something the cat already steps clean over.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')`, 3600 settling frames, then 9000 more tracking the 115 ground-level NPCs
+— excluding the seven flying gulls, which don't compete for footing — every 15th frame) swept a 2 m
+grid of the dry dune (ground0 >= 0.2, excluding sea and wet sand) within radius 4-54 — short of the
+radius (58) where `beachRegion()`'s own procedural fill takes over — against every physics box, then
+refined to a 0.5 m grid. `(-29.5, -36)` came back clearest: 7.76 m from the nearest box and never
+closer than 7.75 m to any tracked ground NPC across the whole window, at radius 46.5, clear of the
+Vendor stalls, the Patroller's beat, every Sunbather's towel and the paper-boat kid and
+arm-wrestling pair built earlier on this coast.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, Sunny Shore's friend total confirmed up by exactly one (235 to 236). No visual check was
+possible here (no browser, no Playwright), so whether the paper and its daubs read clearly against
+the dune's own sand texture is unverified, same caveat as always. One world still owes its own
+finger-painting kid: Frosty Peak, whose snow floor is a stranger picture for paper and dye than sand
+or grass and might not take the same trick. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. On arrival, local `main` was pointing at a stale commit far behind `origin/main`
+(the same recurring issue noted in several earlier rounds); fetching and fast-forwarding caught it
+up before this round's work was committed.
