@@ -6816,6 +6816,61 @@ function buildBeach(game, entry) {
     game.npcs.push(new ArmWrestlers(game, wrestlerSA, wrestlerSB, { x: awSx, z: awSz, ry: awSRy, gap: 1.3, seat: 0.3,
       cries: ["Best of a thousand, and the tide's closer to winning than either of us.", "Mind your tail, puss \u2014 knock the barrel and that's a morning's bait rolling down into the surf.", "She's beaten me before, with the sun square in my eyes. Fair's fair out here."] })); }
 
+  // The Neighborhood's park pond, Whisper Woods' glowing pond and Victorian's own canal all have their
+  // paper-boat kid by now; the open sea here never had one, on the theory the tide would just carry a
+  // boat straight off rather than let it sit still. On a closer look that's no different from the
+  // canal's own current, which the Victorian boats already ride in place without actually going
+  // anywhere \u2014 so the sea gets the same treatment. **A kid now kneels on the wet sand south of the
+  // pier, creasing a sheet of paper into a boat before setting it adrift in the shallows.** *"Four
+  // afloat and the tide hasn't taken one yet \u2014 small mercies."* *"Careful, puss \u2014 one paw in
+  // the shallows and the whole fleet's swamped."* *"Doesn't matter how neat the fold is. The sea always
+  // wins in the end."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller or prop: `Kneeler` and `makePaperBoat()` (55-npcs.js / 60-props.js), the same pair
+  // every other paper-boat kid already uses. This shoreline runs north-south (depth into the water is
+  // +x, not +z the way the canal's own length was x), so the three boats are spread along z instead of
+  // x \u2014 small offsets, fixed phases only, nothing drawn from this coast's own seeded `r` or the
+  // shared `rnd()`. `makeSea()` floats this water at a flat `level: 0` (set at the top of this file), so
+  // the boats sit at a fixed y like the Neighborhood's and Victorian's own (not `P.ground0`, which this
+  // rolling beach terrain would otherwise call for) \u2014 0.035 above sea level plus the usual small
+  // bob, the same offset those two already use.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(4, 'from-hub')` directly, 3600 settling frames so every crab, gull, sunbather and
+  // wanderer had settled, then 9000 more tracking every NPC's and the squirrel's own position every
+  // 15th frame) swept the wet sand band just this side of the foam line (x 13-23.5, where `ground0`
+  // reads within 0.08 m of sea level) against every physics box and every tracked position, kept inside
+  // radius 55 to stay clear of `68-regions.js`'s own outer-country fill (which starts past 58 here).
+  // `(20.5, -22)` came back clearest of the lot: 7.27 m from the nearest box or wandering soul across the
+  // whole tracked window \u2014 between the pier's own cluster to the north and the message-writer and
+  // sandpiper south past -36, not sharing ground with either. The boats themselves sit 2.5 m further
+  // out at `(23, -22)`, checked the same way (4-5.2 m clear at every offset), closer to the water than
+  // the kneeling spot but still short of the foam line's own sweep at x 24.5.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+  // anywhere, Sunny Shore's friend total confirmed up by exactly one. No visual check was possible here
+  // (no browser, no Playwright), so whether the boats read clearly against the sea or the tideline's own
+  // damp-sand tint is unverified, same caveat as always. One world still owes its own paper-boat kid:
+  // Frosty Peak \u2014 an ice-locked tarn, if one turns up, or the game may have to let this rollout
+  // stall there.
+  //
+  // Built dead last of everything this coast adds, right after the arm-wrestling pair above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and building either any earlier
+  // would have shifted every random pick already placed above it.
+  { const pbx = 20.5, pbz = -22, bcx = 23, bcz = -22, pbRy = atan2(bcx - pbx, bcz - pbz);
+    const boatKid = beachPerson(r.chance(0.5), true);
+    game.npcs.push(new Kneeler(game, boatKid, { x: pbx, z: pbz, ry: pbRy,
+      cries: ["Four afloat and the tide hasn't taken one yet \u2014 small mercies.", "Careful, puss \u2014 one paw in the shallows and the whole fleet's swamped.", "Doesn't matter how neat the fold is. The sea always wins in the end."] }));
+    const boatY0 = 0;
+    const shoreBoats = [[-0.4, 0], [0, 2.1], [0.4, 4.3]].map(([dz, ph]) => ({ dz, ph, g: makePaperBoat() }));
+    for (const b of shoreBoats) W.add(b.g);
+    U.push((dt, t) => { for (const b of shoreBoats) {
+      b.g.position.set(bcx + 0.08 * sin(t * 0.25 + b.ph), boatY0 + 0.035 + 0.01 * sin(t * 1.5 + b.ph), bcz + b.dz);
+      b.g.rotation.y = PI / 2 + 0.12 * sin(t * 0.45 + b.ph);
+      b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
+    } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

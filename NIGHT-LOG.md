@@ -53362,3 +53362,43 @@ since the tide itself already reads as "water" without needing a hand-built pond
 local `main` branch ref was stale on arrival again, same as last round — fixed the same way (`git
 fetch origin main`, `git branch -f main HEAD`, checkout). Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1903 — the paper-boat kid reaches Sunny Shore's own tide
+
+Round 1902 left four worlds without their own paper-boat kid and doubted any of them had water
+still enough for the trick — Sunny Shore's open sea was named as the likeliest next try anyway,
+since the tide already reads as "water" without a hand-built pond. **A kid now kneels on the wet
+sand south of the pier, creasing a sheet of paper into a boat before setting it adrift in the
+shallows.** *"Four afloat and the tide hasn't taken one yet — small mercies."* *"Careful, puss —
+one paw in the shallows and the whole fleet's swamped."* *"Doesn't matter how neat the fold is.
+The sea always wins in the end."* Saying hello to them raised Sunny Shore's own friend total from
+234 to 235.
+
+No new controller or prop — `Kneeler` and `makePaperBoat()` (55-npcs.js / 60-props.js), the same
+pair the Neighborhood's, Whisper Woods' and Victorian's own boat kids already use. This coast runs
+north-south, so the three boats are spread along z instead of x the way the canal's own
+length-wise spread was — small fixed offsets and phases only, nothing drawn from this coast's own
+seeded `r` or the shared `rnd()`. The sea here floats at a flat `level: 0` (`makeSea()`'s own
+config at the top of this file), so the boats sit at a fixed y like the Neighborhood's and
+Victorian's own boats do, not `P.ground0`, which this rolling beach terrain would otherwise call
+for elsewhere.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(4, 'from-hub')` directly, 3600 settling frames so every crab, gull, sunbather and
+wanderer had settled, then 9000 more tracking every NPC's and the squirrel's own position every
+15th frame) swept the wet sand just this side of the foam line (x 13-23.5, where `ground0` reads
+within 0.08 m of sea level) against every physics box and every tracked position, kept inside
+radius 55 to stay clear of `68-regions.js`'s own outer-country fill (which starts past radius 58
+here). `(20.5, -22)` came back clearest: 7.27 m from the nearest box or wandering soul across the
+whole tracked window, between the pier's own cluster to the north and the wet-sand message-writer
+and a sandpiper south past z=-36, sharing ground with neither. The boats sit 2.5 m further out at
+`(23, -22)`, checked the same way (4-5.2 m clear at every offset), closer to the water than the
+kneeling spot but still short of the foam line's own sweep at x 24.5.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, Sunny Shore's friend total confirmed up by exactly one (234 to 235, diffed
+against the unmodified tree via `git stash`). No visual check was possible here (no browser, no
+Playwright), so whether the boats read clearly against the sea or the tideline's own damp-sand
+tint is unverified, same caveat as always. One world still owes its own paper-boat kid: Frosty
+Peak — an ice-locked tarn, if one ever turns up there, or this rollout may simply stall on it.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
