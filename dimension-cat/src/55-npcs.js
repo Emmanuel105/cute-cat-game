@@ -1423,6 +1423,32 @@ class BubbleBlower {
   }
 }
 
+// ---------------------------------------------------------------- sign-spinner: one arm raised overhead, a thin pole in the hand twirling a small neon placard round and round — the sidewalk-promo spin, never seen in this game before
+class SignSpinner {
+  // t0/cryT0 seed the pose clock and first cry countdown from a caller-supplied value instead of the shared
+  // global rnd() sequence, the same escape hatch every sibling controller in this file carries.
+  constructor(game, rig, { x, z, ry = 0, text = 'SALE', color = '#ff4d6d', spin = 3.4, cries = null, cryIcon = '📣', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.spin = spin;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.pole = group(0, 0, 0, hand);
+    mesh(G.cyl(0.012, 0.012, 0.9, 8), mat(0x3a3f47, { metalness: 0.5, roughness: 0.5 }), { y: 0.3, parent: this.pole });
+    const sign = makeNeonSign(text, color, 0.46, this.pole);
+    sign.position.set(0, 0.68, 0);
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    this.pole.rotation.y += dt * this.spin;
+    if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.6, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.35, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.1, 9, dt); }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- fiddler: a tiny violin tucked against the shoulder, one hand pinned to its neck, the other sawing a bow back and forth across the strings
 class Fiddler {
   constructor(game, rig, { x, z, ry = 0, color = 0x6a4120, cries = null, cryIcon = '🎻', t0 = null, cryT0 = null }) {

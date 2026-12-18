@@ -53749,3 +53749,58 @@ Lesson for whoever reads this next: before writing "world X never had Y," grep t
 for Y's own build pattern across every world file — the night log's own prose is not a reliable
 inventory, only the code is. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1913 — a sign-spinner comes to Robot City, a genuinely new vignette
+
+Round 1912's own lesson — grep the source, don't trust the log's prose — got taken seriously this
+time. Every idea on the long list of playground and market staples (juggler, busker, egg-and-spoon
+racer, hopscotch chalker, bootblack, campfire, puppet booth, lighthouse keeper, carousel,
+scarecrow, street sweeper and the rest) turned out to already be built and already rolled out
+across all seven worlds — a `grep -n "^class "` over every controller in `55-npcs.js` (89 of them)
+followed by a per-world `new X(` tally across all four world files confirmed every single one of
+the task's own candidate classes already has at least one instance in every world. Chasing the
+list further (`grep -ni` across every source file for things this game has never had at all —
+limbo, handstand, cartwheel, snow fort, crabbing, sign-spinner, waterslide, scavenger hunt) turned
+up exactly one genuine gap: no world, in 1912 rounds, has ever had a sidewalk **sign-spinner** —
+the kid or promo worker real shops hire to twirl an advertising placard on a pole.
+
+**A sign-spinner now works the open factory floor south-west of Robot City's own plaza tower, one
+arm raised overhead, a small neon "SALE" placard spinning freely round and round on a thin pole.**
+*"Sector 7's own scrap rack — half price while the sign's still spinning!"* *"Mind your tail, puss
+— it's not a toy, much as it spins like one."* *"Thirty seconds on, thirty off. My arm's the only
+part of me that's not powered."* Saying hello to her raised Robot City's own friend count from 228
+to 229.
+
+New `SignSpinner` controller (`55-npcs.js`, right before `Fiddler`): one raised arm (the same
+`A.sh.rotation.x`/`A.el.rotation.x` hold every prop-in-hand controller in this file already uses,
+modelled closely on `BubbleBlower`'s own wand grip), a thin pole parented to the raised hand, and a
+small placard built with `makeNeonSign()` (`60-props.js`) — the exact function that already builds
+this city's five big rooftop signs and every procedural building sign `68-regions.js` scatters, so
+a handheld one reads as the same house style, just smaller and held instead of hung. The placard
+spins by setting `this.pole.rotation.y += dt * spin` directly inside the controller's own
+`update()`, which already runs every frame for every NPC — no `userData.update` registration
+needed, the same zero-cost trick a held prop's own idle motion always uses in this file.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses, `game.load(2,
+'from-hub')` directly rather than `game.travel()` since `travel()` only queues its real work behind
+a real `setTimeout` that a one-off script never sees fire) built the real Robot City, ran 3600
+settling frames so every wandering, patrolling and dancing robot pack had already moved, then swept
+a 1 m grid of the open floor between radius 15 and 55 against `game.physics.blocked()` and all of
+the city's own physics boxes and circles: `(-40, -8)` came back clear by 5.00 m of the nearest box
+(the plaza tower's own base) and 12.17 m of the nearest other soul at that snapshot. Tracked over
+9000 further simulated frames (150 s) against every NPC's and the squirrel's own position, the
+nearest any of them ever came was that same 12.17 m — nothing on this floor wanders anywhere near
+this corner, so no later patrol route or test-suite road walk is at any risk. Built dead last of
+everything this city adds, right after the finger-painting kid from round 1910, for the usual
+reason documented all through this file: `makeHuman()`/`randomPerson()` both draw off this city's
+own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 2: 229 to meet` confirms the friend count moved by exactly one. No visual
+check was possible here (no browser, no Playwright), so whether the neon placard's text reads
+clearly at its small handheld size, and whether the spin looks like a twirl rather than a blur, is
+unverified, same caveat as always — the one part of this round most worth a second look once a
+browser is available. The other six worlds still owe their own sign-spinner, if the same trick
+suits their own streets as well as it suits this city's own signage habit. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

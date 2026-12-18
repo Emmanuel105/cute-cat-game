@@ -23299,6 +23299,47 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Kneeler(game, fpRKid, { x: fpRx, z: fpRz, ry: fpRRy, cryIcon: '\ud83c\udfa8',
       cries: ["Grease marker doesn't wash off like paint does \u2014 ask my sleeves.", "Mind your tail, puss \u2014 that ink's for drawing, not for licking.", "Scrap's got more character than any fresh sheet. Already dented just right."] })); }
 
+  // a genuinely new vignette, never built anywhere in this game before this round: a sidewalk sign-spinner.
+  // Every candidate on the task's own long list of playground and market stalls (juggler, busker, egg-and-
+  // spoon racer, hopscotch chalker and the rest) turned out to already be rolled out across the seven
+  // worlds by now — a `grep -n "^class "` over every controller in `55-npcs.js` and a per-world `new X(`
+  // tally across `70-worlds.js`/`72-world-beach.js`/`73-world-snow.js`/`74-world-forest.js` found every one
+  // of those with at least one instance in every world. Searching instead for things that had *never*
+  // appeared anywhere (`grep -ni` for carousel, lighthouse-keeper, scarecrow, puppet booth, egg-and-spoon,
+  // bootblack, campfire, scavenger, street sweeper — all already present somewhere) turned up a genuine
+  // gap: no world had a sign-spinner, the sidewalk promo twirl real shops hire a kid for. New `SignSpinner`
+  // controller (55-npcs.js, right before `Fiddler`): one arm raised, a thin pole in the hand holding a
+  // small `makeNeonSign()` placard that spins freely about its own pole every frame (`this.pole.rotation.y
+  // += dt * spin`, no `userData.update` needed since it's driven from the controller's own `update()`,
+  // already ticked every frame like every other NPC). `makeNeonSign()` (60-props.js) already builds this
+  // city's five big rooftop signs and every procedural building sign `68-regions.js` scatters, so a small
+  // handheld one reads as the exact same house style, just held instead of hung.
+  //
+  // Placed on the open factory floor south-west of the plaza tower (-38, 0), a spot with nothing else
+  // built near it. A headless probe (the same stub-three harness `test/run.mjs` itself uses, `game.load(2,
+  // 'from-hub')` directly rather than `game.travel()` since `travel()` only queues its real work behind a
+  // real `setTimeout` a one-off script never sees fire) built the real Robot City, ran 3600 settling
+  // frames so every wandering, patrolling and dancing robot pack had already moved, then swept a 1 m grid
+  // of the open floor between radius 15 and 55 against `game.physics.blocked()` and all of the city's own
+  // physics boxes and circles: (-40, -8) came back clear by 5.00 m of the nearest box (the plaza tower's
+  // own base) and 12.17 m of the nearest other soul at that snapshot. Tracked over 9000 more simulated
+  // frames (150 s) against every NPC's and the squirrel's own position, the nearest any of them ever came
+  // was the same 12.17 m — nothing on this floor wanders anywhere near this corner. `ry` faces back toward
+  // the tower, the same "look toward downtown" convention every other stall in this city already uses.
+  // Built dead last of everything this city adds, right after the finger-painting kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already placed
+  // above it. `SignSpinner`'s own `t0`/`cryT0` still draw off the *global* `rnd()` sequence like every
+  // sibling controller in `55-npcs.js` does, but since nothing else in this build runs after it, that draw
+  // disturbs nothing already placed either.
+  { const ssx = -40, ssz = -8, ssry = atan2(-38 - ssx, 0 - ssz);
+    const ssWard = makeWardrobe(r, { shirts: [0x2f6fb0, 0x6a4a9a], pants: [0x232c34, 0x2a2a30] });
+    const signSpinner = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ssWard }),
+      hat: 'cap', hatColor: 0x2a2a30, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(signSpinner.group);
+    game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'SALE', color: '#ff4d6d',
+      cries: ['📣 "Sector 7\'s own scrap rack \u2014 half price while the sign\'s still spinning!"', '😼 "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '📣 "Thirty seconds on, thirty off. My arm\'s the only part of me that\'s not powered."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
