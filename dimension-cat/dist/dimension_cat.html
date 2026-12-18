@@ -20054,6 +20054,60 @@ function buildNeighborhood(game, entry) {
     const drLines = ["Same four bars, every afternoon \u2014 the street's long since given up asking for a different one.", "Careful, puss \u2014 a drumstick to the tail stings worse than it looks.", "The dog two doors down still howls dead in time with it. Everyone else just tunes it out."];
     game.npcs.push(new Drummer(game, drummer, { x: drX, z: drZ, ry: drRy, shellColor: 0x3a6b8a, strapColor: 0x2a2015, cries: drLines, t0: r() * 10, cryT0: r.range(9, 16) })); }
 
+  // Robot City started an arm-wrestling rollout (round 1887), which has since reached Victorian
+  // (round 1895) and Candy Land (round 1896) — the Neighborhood, the one street every other world's
+  // vignette eventually gets to, is next. **Two neighbours now arm-wrestle across an upturned rain
+  // barrel in the side yard between two houses west of the street, crates for stools.** *"Best of a
+  // thousand, same as every weekend out here — the barrel's outlasted both of us so far."* *"Mind
+  // your tail, puss, or we'll both be explaining the spilled rain water to whoever's turn it is to
+  // mow."* *"My money's still on her. Has been every Saturday since the fence went up between us."*
+  // Saying hello to either of them is the usual kind of friend too.
+  //
+  // No new controller: `ArmWrestlers` (55-npcs.js, right after `TugOfWar`) slots in a fourth time,
+  // unchanged. House 10's own rain barrel (this street's own round 620, further up this build) gave
+  // the table its look: the same bulging two-cylinder cask with two iron hoops, just without the tap,
+  // the lid's fill-hole or the drip — nobody needs this one to hold water, only to take two locked
+  // forearms leaning on it. Crates for stools, the same plank texture (`TEX.planks`) this build
+  // already uses elsewhere. Shirt colours (0x7a4a2a, 0x2a5a7a) checked against every `shirts:`
+  // literal already drawn in this street's own build above — no exact clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every wanderer, the postie, the cyclist, the dog
+  // walker and the digger had all moved, then another 12000 frames tracking every NPC's own position
+  // every 4th frame) swept a 2 m grid of the open ground (radius 8-82 from the village's own origin,
+  // well inside the world's own 95 m movement limit) against `game.zones.blocked()` and every one of
+  // this street's own physics boxes and circles. `(-62, 4)` came back clear: 4.36 m from the nearest
+  // box at the settle snapshot, 4.14 m from the nearest zone rectangle, and never closer than 11.4 m
+  // to any wandering soul across the whole 12000-frame tracked window — the gap between house 11's
+  // own front yard (x -72) and house 9's (x -54), south of the street, clear of the park, the pond,
+  // the lake, the lantern path and the drummer above (-31, 40, 32.8 m off).
+  //
+  // No visual check was possible here (no browser, no Playwright), so whether the barrel and the
+  // locked forearms read as an arm-wrestling match from any camera angle is unverified, same caveat
+  // as always. Three worlds still owe their own arm-wrestling match: Sunny Shore, Frosty Peak and
+  // Whisper Woods.
+  { const awNx = -62, awNz = 4, awNTopY = 0.62;
+    const awNWoodM = mat(0x6b4426, { roughness: 0.9 }), awNHoopM = mat(0x2a2a2a, { metalness: 0.4, roughness: 0.55 });
+    const awNRBase = 0.22, awNRMid = 0.27, awNRTop = 0.23;
+    const awNBarrel = group(awNx, 0, awNz, W);
+    mesh(G.cyl(awNRMid, awNRBase, awNTopY / 2, 14), awNWoodM, { y: awNTopY / 4, shadow: 'both', parent: awNBarrel });
+    mesh(G.cyl(awNRTop, awNRMid, awNTopY / 2, 14), awNWoodM, { y: awNTopY * 0.75, shadow: 'both', parent: awNBarrel });
+    for (const hy of [awNTopY * 0.28, awNTopY * 0.72]) mesh(G.cyl(awNRMid * 1.04, awNRMid * 1.02, 0.045, 14), awNHoopM, { y: hy, shadow: 'none', parent: awNBarrel });
+    mesh(G.cyl(awNRTop * 1.03, awNRTop * 1.03, 0.03, 14), awNWoodM, { y: awNTopY + 0.015, shadow: 'both', parent: awNBarrel });
+    P.addBox(awNx, awNTopY / 2, awNz, awNRMid + 0.02, awNTopY, awNRMid + 0.02, { cam: false });
+    const awNCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const awNCrate = () => { const g = new THREE.Group(); mesh(G.box(0.5, 0.35, 0.5), awNCrateM, { y: 0.175, parent: g }); return g; };
+    place(game, U, awNCrate(), awNx, awNz - 0.65, PI); place(game, U, awNCrate(), awNx, awNz + 0.65, 0);
+    const awNWardA = makeWardrobe(r, { shirts: [0x7a4a2a], pants: [0x2a2a30, 0x3a3228] });
+    const awNWardB = makeWardrobe(r, { shirts: [0x2a5a7a], pants: [0x2a2a30, 0x3a3228] });
+    const wrestlerNA = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.3), wardrobe: awNWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: false, beard: r.chance(0.3) });
+    const wrestlerNB = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: awNWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, cane: false, glasses: r.chance(0.4) });
+    W.add(wrestlerNA.group); W.add(wrestlerNB.group);
+    game.npcs.push(new ArmWrestlers(game, wrestlerNA, wrestlerNB, { x: awNx, z: awNz, ry: 0, gap: 1.3, seat: 0.35,
+      cries: ["Best of a thousand, same as every weekend out here \u2014 the barrel's outlasted both of us so far.", "Mind your tail, puss, or we'll both be explaining the spilled rain water to whoever's turn it is to mow.", "My money's still on her. Has been every Saturday since the fence went up between us."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

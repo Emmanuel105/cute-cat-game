@@ -53146,3 +53146,35 @@ Playwright), so whether the candy barrel and the locked forearms read as an arm-
 any camera angle is unverified, same caveat as always. Four worlds still owe their own arm-wrestling
 match: the Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1897 — arm-wrestling reaches the Neighborhood
+
+Fourth stop on the arm-wrestling rollout, after Robot City (round 1887), Victorian (round 1895) and
+Candy Land (round 1896). **Two neighbours now arm-wrestle across an upturned rain barrel in the side
+yard between two houses west of the street, crates for stools.** *"Best of a thousand, same as every
+weekend out here — the barrel's outlasted both of us so far."* *"Mind your tail, puss, or we'll both
+be explaining the spilled rain water to whoever's turn it is to mow."* *"My money's still on her.
+Has been every Saturday since the fence went up between us."* Saying hello to either of them is the
+usual kind of friend too.
+
+No new controller — `ArmWrestlers` (55-npcs.js) slots in a fourth time, unchanged. The table borrows
+its look from house 10's own rain barrel (round 620, elsewhere in this street's build): the same
+bulging two-cylinder oak cask with two iron hoops, just without the tap, the fill-hole or the drip,
+since nobody here needs it to actually hold water. Crates for stools, the usual plank texture. Shirt
+colours (0x7a4a2a, 0x2a5a7a) checked against every `shirts:` literal already drawn in this street's
+own build — no exact clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every wanderer, the postie, the cyclist, the dog walker
+and the digger had all moved, then another 12000 frames tracking every NPC's own position every 4th
+frame) swept a 2 m grid of the open ground (radius 8-82, well inside the street's own 95 m movement
+limit) against `game.zones.blocked()` and every one of this street's own physics boxes and circles.
+`(-62, 4)` came back clear: 4.36 m from the nearest box at the settle snapshot, 4.14 m from the
+nearest zone rectangle, and never closer than 11.4 m to any wandering soul across the whole tracked
+window — the gap between house 11's own front yard and house 9's, south of the street, well clear of
+the park, the pond, the lake, the lantern path and the drummer above. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere. No visual check was
+possible here (no browser, no Playwright), so whether the barrel and the locked forearms read as an
+arm-wrestling match from any camera angle is unverified, same caveat as always. Three worlds still
+owe their own arm-wrestling match: Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
