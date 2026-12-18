@@ -42777,6 +42777,67 @@ function buildVictorian(game, entry) {
       b.g.rotation.z = 0.05 * sin(t * 0.8 + b.ph);
     } }); }
 
+  // The Neighborhood has had a finger-painting kid on its own open grass since round 1904 — nobody
+  // in Victorian had ever just sat still making something with their own two hands either, past the
+  // quilting bee's needlework and the net kid's chase. **A girl now kneels on the open green
+  // south-west of the square, dabbing a tin paint-box's three colours onto a sheet of card with both
+  // hands.** *"Three tins of colour, and not a clean finger left on me."* *"Mind your tail, puss —
+  // it's still wet, every inch of it."* *"Doesn't have to be a likeness. Only has to be mine."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `Kneeler` (55-npcs.js, the same class the Neighborhood's own
+  // finger-painting kid, every paper-boat kid and this town's own quilting-bee seamstresses already
+  // use) already reads as kneeling over something and patting at it with both hands, exactly what
+  // dabbing paint onto a sheet held flat in front of her looks like — no held prop needed. The sheet
+  // is a plain card-coloured plane (`G.plane`) with three squashed, colour-matched spheres sat on top
+  // as daubs (one fewer than the Neighborhood's own five, to read as a tin paint-box rather than a
+  // modern five-pot set) and three small paint-pot cylinders beside her, all parented to one rotated
+  // group so they turn together with whichever way she ends up facing, the same trick the sundial's,
+  // weathervane's and this town's own pinwheel builds already use for a group that has to spin as a
+  // unit. Nothing here needs a physics box: like the hopscotch squares and the chalk stick before it,
+  // a flat sheet and a few finger-height tins are no taller than something the cat already steps
+  // clean over.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so the horse and
+  // carriage, the quilting bee, the drummer, the arm-wrestling pair and the canal's own boat kid
+  // above had all settled, then 9000 more frames tracking every NPC's own position every 15th frame)
+  // swept a 2 m grid of the open green at radius 72-84 from the town's own origin — short of the 88
+  // where `victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()`,
+  // every one of this town's own physics boxes and every tracked position, then refined to a 0.5 m
+  // grid around the best candidate. (-23.5, -67.5) came back clearest: 10.3 m from the nearest box
+  // and never closer than 8.86 m to any wandering soul across the whole tracked window (the roller
+  // skater patrolling (-84, 16) to (-69, 16) and the lone hare at (-19, -59) both included, each
+  // caught only by the tracked window and not the settle snapshot alone) — well south of the market
+  // square and clear of the canal's own east-west keep-out band.
+  //
+  // Built dead last of everything this town adds, right after the canal's own boat kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and building her any earlier would have shifted every random pick already placed
+  // above her. Shirt colour 0xb5d98a checked against every `shirts:`/`shirt:`/`dress:` literal already
+  // drawn in this town's own build above — no exact clash. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the card and its daubs read clearly against
+  // the open green is unverified — the usual caveat every round like this carries. Two worlds still
+  // owe their own finger-painting kid: Candy Land and Robot City (their own floors read as candy and
+  // metal rather than grass, so a different setting for the same trick may suit them better); Sunny
+  // Shore, Frosty Peak and Whisper Woods may never get one at all, their own ground reading as sand,
+  // snow and loam rather than open grass.
+  { const fpVx = -23.5, fpVz = -67.5, fpVRy = r() * TAU;
+    const fpVPaper = group(fpVx + sin(fpVRy) * 0.75, 0.015, fpVz + cos(fpVRy) * 0.75, W); fpVPaper.rotation.y = fpVRy;
+    mesh(G.plane(1.2, 0.9), mat(0xe9e0cc, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: fpVPaper });
+    const fpVBlobColors = [0x8a3a3a, 0x3a5a7a, 0x5a7a3a];
+    for (let i = 0; i < fpVBlobColors.length; i++) { const a = i / fpVBlobColors.length * TAU;
+      mesh(G.sphere(0.09, 8, 6), mat(fpVBlobColors[i], { roughness: 0.9 }), { x: cos(a) * 0.35, y: 0.004, z: sin(a) * 0.24, sy: 0.08, shadow: 'none', parent: fpVPaper }); }
+    const fpVPotM = [mat(0x8a3a3a, { roughness: 0.6 }), mat(0x3a5a7a, { roughness: 0.6 }), mat(0x5a7a3a, { roughness: 0.6 })];
+    for (const [i, pm] of fpVPotM.entries()) { const pd = 0.5 + i * 0.24;
+      mesh(G.cyl(0.07, 0.08, 0.09, 10), pm, { x: fpVx + cos(fpVRy) * pd, y: 0.045, z: fpVz - sin(fpVRy) * pd, shadow: 'both', parent: W }); }
+    const fpVWard = makeWardrobe(r, { shirts: [0xb5d98a] });
+    const fpVKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: fpVWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(fpVKid.group);
+    game.npcs.push(new Kneeler(game, fpVKid, { x: fpVx, z: fpVz, ry: fpVRy, cryIcon: '\ud83c\udfa8',
+      cries: ['Three tins of colour, and not a clean finger left on me.', "Mind your tail, puss \u2014 it's still wet, every inch of it.", 'Doesn\u2019t have to be a likeness. Only has to be mine.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

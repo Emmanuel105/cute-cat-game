@@ -53441,3 +53441,38 @@ anywhere, the Neighborhood's friend count confirmed up by exactly one (216 to 21
 was possible here (no browser, no Playwright), so whether the paper and its handprint daubs read
 clearly against the open grass is unverified, same caveat as always. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1905 — the finger-painting kid reaches Victorian
+
+Round 1904 started the finger-painting idea on the Neighborhood's own grass but left every other
+world without one. Victorian's open green outside the cobbled town fits the same trick well enough
+to try it there next. **A girl now kneels on the open green south-west of the square, dabbing a tin
+paint-box's three colours onto a sheet of card with both hands.** *"Three tins of colour, and not a
+clean finger left on me."* *"Mind your tail, puss — it's still wet, every inch of it."* *"Doesn't
+have to be a likeness. Only has to be mine."* Saying hello to her raised Victorian's friend total
+from 270 to 271.
+
+No new controller or prop: `Kneeler` (55-npcs.js), the same class the Neighborhood's own
+finger-painting kid and every paper-boat kid already use. The sheet carries three colour-matched
+daubs and three small paint-pot cylinders instead of the Neighborhood's five, read as an 1860s tin
+paint-box rather than a modern five-pot set — otherwise the same parented, rotating-group trick the
+sundial and this town's own pinwheel already use. This sandbox's local `main` branch ref was stale
+on arrival again, fixed the usual way (`git fetch origin main`, `git branch -f main HEAD`, checkout).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(3, 'from-prev')`, 3600 settling frames, then 9000 more tracking every NPC's own
+position every 15th frame) swept a 2 m grid of the open green at radius 72-84 from the town's own
+origin — short of the radius-88 hand-off to `victorianRegion()`'s own procedural fill — against
+`game.zones.blocked()`, every physics box and every tracked position, then refined to a 0.5 m grid.
+An earlier single-snapshot pass missed that the roller skater patrolling (-84, 16) to (-69, 16) swept
+right through its own top candidate; the full tracked window caught it and the lone hare near
+(-19, -59) too. (-23.5, -67.5) came back clearest once both were accounted for: 10.3 m from the
+nearest box, never closer than 8.86 m to any wandering soul across the whole tracked window.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, Victorian's friend total confirmed up by exactly one (270 to 271, diffed against world 3's
+own count in the full run). No visual check was possible here (no browser, no Playwright), so whether
+the card and its daubs read clearly against the open green is unverified, same caveat as always. Two
+worlds still owe their own finger-painting kid: Candy Land and Robot City, whose own floors read as
+candy and metal rather than grass, so the same setting might not fit either one directly. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
