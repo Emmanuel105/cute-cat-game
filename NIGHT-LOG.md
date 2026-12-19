@@ -54188,3 +54188,39 @@ was possible (no browser, no Playwright), so whether the candy-cane stripes actu
 cane rather than a clumsy paint job is unverified — the usual caveat every round like this carries.
 Two worlds still owe their own limbo bar: Frosty Peak and Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1925 — the limbo bar rollout reaches Frosty Peak, repainted for the climate
+
+Sixth stop for the travelling limbo act, after Sunny Shore (round 1920, the original), Robot City
+(round 1921), Victorian (round 1922), the Neighborhood (round 1923) and Candy Land (round 1924).
+Same `LimboDancer` controller and the same two-pole-and-a-bar build (no collision across the gap,
+so the cat walks straight underneath it) as all five earlier stops, and the same costume, so she
+still reads as one performer working her way up the mountain after the rest of the tour. This is
+the rollout's first sloped stop, so each pole's own physics box now sits at its own `ground0()`
+height instead of sharing one flat y like every earlier, level site. The hardware gets a frost-blue
+repaint — pale icy poles and a white bar — the first stop painted to match its own climate rather
+than a built environment's colour scheme.
+
+**A limbo dancer now leans back under a frost-white crossbar on a quiet shoulder of open snow
+south-west of the village, well short of the jigsaw table.** *"How low can you go, puss? I've been
+bending backwards since before my own breath stopped fogging the air."* *"Bar never comes down for
+the cat division. Not once."* *"One more dip and that's a personal best, same as every stop on this
+tour."* Saying hello to her raised Frosty Peak's own friend count by one (230 to 231).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` directly, 3600 settling frames so every one of this mountain's own 206
+NPCs had already settled) swept a 2 m grid of the open snowfield between radius 12 and 55 — short of
+the radius (58) where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box and circle, ranked candidates by distance to the nearest one, then refined
+the leading candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+`game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(-26, -12)` came back clearest: 4.65 m from the nearest box or circle at the settle snapshot and
+never closer than 4.50 m across the whole tracked window, at radius 28.6 — well clear of the jigsaw
+table and the sign-spinner, with only a gentle 5-6 cm rise per metre underfoot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 5: 231 to meet` confirms the friend count moved up by exactly one. No visual check
+was possible (no browser, no Playwright), so whether the frost-white bar and her own lean-back read
+clearly against this mountain's own snow is unverified — the usual caveat every round like this
+carries. One world still owes its own limbo bar: Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

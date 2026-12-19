@@ -6954,6 +6954,64 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new SignSpinner(game, signSpinnerF, { x: ssFx, z: ssFz, ry: ssFry, text: 'SLED', color: '#ff7a3d',
       cries: ['\ud83d\udce3 "Didn\'t carry one up yourself? Rent a sled right here, sign spinning till you do!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the one thing up here that never gets a chance to freeze."'] })); }
 
+  // The limbo bar rollout's sixth stop, after Sunny Shore (round 1920, the original), Robot City
+  // (round 1921), Victorian (round 1922), the Neighborhood (round 1923) and Candy Land (round
+  // 1924). Same `LimboDancer` controller (55-npcs.js, no changes) and the same two-pole-and-a-bar
+  // build (no collision across the gap, so the cat walks straight underneath it; only the two
+  // poles themselves are solid) as all five earlier stops, and the same costume, so she still reads
+  // as one performer working her way up the mountain after the rest of the tour. Unlike every flat
+  // earlier stop, this ground slopes, so each pole's own physics box sits at its own `ground0()`
+  // height rather than one shared one. The hardware itself gets a frost-blue repaint — pale icy
+  // poles and a white bar dusted like a ski-gate crossbar — the first stop painted to match its own
+  // climate rather than a built environment's colour scheme.
+  //
+  // **A limbo dancer now leans back under a frost-white crossbar on a quiet shoulder of open snow
+  // south-west of the village, well short of the jigsaw table.** *"How low can you go, puss? I've
+  // been bending backwards since before my own breath stopped fogging the air."* *"Bar never comes
+  // down for the cat division. Not once."* *"One more dip and that's a personal best, same as every
+  // stop on this tour."* Saying hello to her raised Frosty Peak's own friend count by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so every one of this mountain's own
+  // 206 NPCs had already settled) swept a 2 m grid of the open snowfield between radius 12 and 55 —
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()` and every live physics box and circle, ranked candidates by distance to
+  // the nearest one, then refined the leading candidate on a 0.5 m grid and tracked it over 9000
+  // more frames sampling every live `game.physics.circles` entry every 15th frame for its closest
+  // approach to any wandering soul. `(-26, -12)` came back clearest: 4.65 m from the nearest box or
+  // circle at the settle snapshot and never closer than 4.50 m across the whole tracked window, at
+  // radius 28.6 — comfortably short of the 58 m hand-off, well clear of the jigsaw table at (-16,
+  // -51) and the sign-spinner above, with only a gentle 5-6 cm rise per metre underfoot in x and
+  // barely 1-4 cm in z. `ry` faces back toward the village, the same "face the passers-by"
+  // convention the other hand-placed buskers already use.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible here (no browser, no Playwright), so whether the
+  // frost-white bar and her own lean-back read clearly against this mountain's own snow is
+  // unverified — the usual caveat every round like this carries. One world still owes its own limbo
+  // bar: Whisper Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the sign-spinner above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const fbx = -26, fbz = -12, fbry = atan2(-fbx, -fbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(fbx, fbz, 2.2);
+    const fby0 = P.ground0(fbx, fbz);
+    const bar = group(fbx, fby0, fbz, W); bar.rotation.y = fbry;
+    const poleM = mat(0x9fc4dd, { roughness: 0.5 }), barM = mat(0xf2f6fa, { roughness: 0.35 });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.03, 0.03, half * 2 + 0.08, 10), barM, { y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(fbx, fbz, s * half, 0, fbry); const py0 = P.ground0(px, pz); P.addBox(px, py0 + (barH + 0.14) / 2, pz, 0.2, barH + 0.14, 0.2); }
+    const limboWardF = makeWardrobe(r, { shirts: [0x4ad9ff, 0xff3b5c, 0xffd54a] });
+    const dancerF = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWardF }),
+      jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancerF.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancerF, { x: fbx, z: fbz, ry: fbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been bending backwards since before my own breath stopped fogging the air."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and that\u2019s a personal best, same as every stop on this tour."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
