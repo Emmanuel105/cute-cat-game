@@ -54632,3 +54632,42 @@ cup-and-ball's arc read clearly against this city's own factory floor is unverif
 caveat every round like this carries. Four worlds still owe their own cup-and-ball kid: Victorian,
 Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1937 — the cup-and-ball rollout reaches Victorian
+
+Fourth stop for the `CupAndBall` vignette, after Candy Land (round 1934, the original), the
+Neighborhood (round 1935) and Robot City (round 1936). Same controller, same wooden-cup-on-a-stick
+build, no code changes to 55-npcs.js — and, for once, no anachronism to excuse: a bilboquet is a
+genuinely Victorian pastime, so this stop is the one where the toy actually belongs to the setting
+rather than being borrowed into it. Costume and toy colours are fixed literals rather than drawn
+from a wardrobe bag, the same fix round 1935's own duplicate-shirt trip taught: a slate-blue shirt
+and dark-brown knee breeches, a varnished dark-wood cup and a bone-coloured ball, none of them
+matching any hue this town's other hand-placed buskers use.
+
+**A kid in a slate-blue shirt and flatcap stands flicking a wooden cup-and-ball toy, the ball
+swinging up above the cup and back down, catching more often than not.** *"Ten in a row's my own
+best, puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again from
+nought. House rules, such as they are."* *"One more good flick and that's win number ten, mark my
+words."* Saying hello to him raised this town's own friend count by one (274 to 275).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-prev')` directly, 3600 settling frames) swept a 2 m grid of the open ground
+between radius 20 and 86 against `game.zones.blocked()` and every live physics box and circle,
+this time keeping only candidates inside radius 80 — clear of the thin band right under
+`victorianRegion()`'s own radius-88 procedural-fill boundary, where the last couple of rounds'
+picks sat closer than felt comfortable — ranked those by distance to the nearest one, refined the
+leading three on a 0.5 m grid, then tracked them over 9000 more frames sampling every live NPC and
+`game.physics.circles` entry every 15th frame for closest approach to any wandering soul. `(42,
+-48.5)` came back clearest: 7.97 m from the nearest box or circle at the settle snapshot, never
+closer across the whole tracked window — the margin never shrank at all — at radius 64.2, over
+24 m from the jacks game, the tug-of-war and the marble-shooting street urchin above, the nearest
+hand-placed neighbours.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 3: 275 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new kid doesn't block any road or path. No
+visual check was possible (no browser, no Playwright), so whether the slate-blue shirt and the
+cup-and-ball's arc read clearly against this town's own high street is unverified — the usual
+caveat every round like this carries. Three worlds still owe their own cup-and-ball kid: Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

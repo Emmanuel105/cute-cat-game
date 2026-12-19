@@ -32122,6 +32122,46 @@ function buildVictorian(game, entry) {
     W.add(shooter.group);
     game.npcs.push(new MarbleShooter(game, shooter, { x: mbx, z: mbz, ry: mbry,
       cries: ['\ud83d\udd35 "Knuckle down, puss \u2014 that\u2019s my best taw, mind your paws off it."', '\ud83d\udc4b "Won six off Tommy this morning. Fair and square, funsies only."', '\ud83c\udfaf "One more shot and the whole ring\u2019s mine."'] })); }
+
+  // The cup-and-ball rollout's fourth stop, after Candy Land (round 1934), the Neighborhood (round
+  // 1935) and Robot City (round 1936). Same `CupAndBall` controller (55-npcs.js, no changes) and
+  // the same held-toy build (a bilboquet is, in fact, a genuinely Victorian pastime — the toy
+  // predates the setting rather than being anachronistic in it). Costume and toy colours are fixed
+  // literals rather than drawn from a wardrobe bag, the same fix round 1935's own duplicate-shirt
+  // trip taught: a slate-blue shirt and dark-brown knee breeches, a varnished dark-wood cup and a
+  // bone-coloured ball, none of them matching any hue this town's other hand-placed buskers use.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every one of
+  // this town's own NPCs had already settled) swept a 2 m grid of the open ground between radius 20
+  // and 86 against `game.zones.blocked()` and every live physics box and circle, kept only the
+  // candidates inside radius 80 (clear of the thin band right under `victorianRegion()`'s own
+  // radius-88 procedural-fill boundary, where earlier rounds' picks sat closer than felt
+  // comfortable), ranked those by distance to the nearest one, refined the leading three on a 0.5 m
+  // grid, then tracked them over 9000 more frames sampling every live NPC and `game.physics.circles`
+  // entry every 15th frame for closest approach to any wandering soul. `(42, -48.5)` came back
+  // clearest: 7.97 m from the nearest box or circle at the settle snapshot, never closer across the
+  // whole tracked window (the margin never shrank at all), at radius 64.2 \u2014 comfortably short of
+  // the procedural-fill boundary and over 24 m from the jacks game, the tug-of-war and the
+  // marble-shooter above, the nearest hand-placed neighbours. Victorian never uses terrain height
+  // (`ground0` reads a plain 0 there), so no terrain work was needed; `ry` points him back toward
+  // the square, the same "face the passers-by" convention the other hand-placed buskers already use.
+  //
+  // Built dead last of everything this town adds, right after the marble-shooter above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean after this change. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the slate-blue shirt and the
+  // cup-and-ball's arc read clearly against this town's own high street is unverified \u2014 the
+  // usual caveat every round like this carries. Three worlds still owe their own cup-and-ball kid:
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const cbx = 42, cbz = -48.5, cbry = atan2(0 - cbx, 0 - cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupKidV = makeHuman({ ...randomPerson(r, { female: false, child: true, elder: false, shirt: 0x3a4a5e, pants: 0x2a241e, shoes: 0x1a1a1a }),
+      hat: 'flatcap', hatColor: 0x2a241e, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidV.group);
+    game.npcs.push(new CupAndBall(game, cupKidV, { x: cbx, z: cbz, ry: cbry, cupColor: 0x5a3a1e, ballColor: 0xe8dcc0,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
