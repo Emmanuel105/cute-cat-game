@@ -54743,3 +54743,41 @@ check was possible (no browser, no Playwright), so whether the beanie and the cu
 read clearly against this mountain's own snow is unverified — the usual caveat every round like
 this carries. One world still owes its own cup-and-ball kid: Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1940 — the cup-and-ball rollout closes out in Whisper Woods
+
+Seventh and last stop for the `CupAndBall` vignette, after Candy Land (round 1934, the original),
+the Neighborhood (round 1935), Robot City (round 1936), Victorian (round 1937), Sunny Shore (round
+1938) and Frosty Peak (round 1939). Same controller (55-npcs.js, no changes), same held-toy build;
+the kid trades hat, coat and scarf for a plain shirt and bare feet, and the cup goes back to plain
+varnished wood with a pale birch-bark ball — a toy that doesn't need a climate-specific reskin to
+belong under these trees.
+
+**A kid stands on a quiet stretch of forest floor, flicking a cup-and-ball toy, the ball swinging
+up above the cup and back down, catching more often than not.** *"Ten in a row's my own best,
+puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again from nought.
+House rules, such as they are."* *"One more good flick and that's win number ten, mark my words."*
+Saying hello to him raised this wood's own friend count by one (257 to 258).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so all 225 of this wood's own NPCs had
+already settled) swept a 2 m grid of the open forest floor (radius 10-54, short of the radius (58)
+where `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and every
+live physics box and circle, ranked candidates by distance to the nearest one, refined the leading
+sixteen on a 0.5 m grid, then tracked the ten best (after collapsing near-duplicates) over 9000
+more frames sampling every live NPC and `game.physics.circles` entry every 15th frame for closest
+approach to any wandering soul — most of the coarse leaders near (20-23, 7-10) looked fine at the
+settle snapshot but turned out to sit on a wanderer's own patrol loop once tracked, dropping to an
+outright overlap over the window, the same trap the marble-ring probe hit last round. `(15.5,
+36.5)` came back clearest of everything tracked: 4.89 m from the nearest box or circle at the
+settle snapshot, never closer than 5.65 m to any wandering soul or static collider across the
+whole tracked window, at radius 39.7 — a wider margin than this rollout's usual 4-5 m band, clear
+of the glow-worm jar and banjo picker on the opposite side of the same clearing.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 6: 258 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new kid doesn't block any road or path. No
+visual check was possible (no browser, no Playwright), so whether the bare feet and the
+cup-and-ball's arc read clearly against this wood's own gloom is unverified — the usual caveat
+every round like this carries. All seven worlds now have their own cup-and-ball kid; the rollout
+is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

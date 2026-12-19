@@ -65919,6 +65919,66 @@ function buildForest(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterW, { x: mbx, z: mbz, ry: mbry, hues: [0x4a6a3a, 0x8a5a2e, 0xc23b3b, 0xcbe858, 0x6b5a46],
       cries: ['\ud83d\udfe2 "Careful where you walk, puss \u2014 moss hides roots, and I\u2019ve nearly gone sprawling onto my own ring more than once."', '\ud83d\udc4b "Dew washes chalk out by midday round here, so I scratch my ring into the bare dirt with a stick instead."', '\ud83c\udfaf "One more good flick and that firefly-green one\u2019s mine for the night."'] })); }
 
+  // The cup-and-ball rollout's seventh and last stop, after Candy Land (round 1934, the
+  // original), the Neighborhood (round 1935), Robot City (round 1936), Victorian (round 1937),
+  // Sunny Shore (round 1938) and Frosty Peak (round 1939). Same `CupAndBall` controller
+  // (55-npcs.js, no changes) and the same held-toy build as every earlier stop — it already
+  // places both the kid and the whole toy off `game.physics.ground0()`, so this wood's own
+  // rolling floor needs no special handling, the same way it already didn't for the limbo bar,
+  // sign-spinner or marble ring above. Costume swaps to a plain woodland kid in bark-brown and
+  // moss-green with bare feet, same undressed shape the marble-shooter above already uses for
+  // this wood, and the cup itself gets a plain varnished-wood repaint with a pale birch-bark ball
+  // — a toy that needs no climate-specific reskin to belong under these trees.
+  //
+  // **A kid stands on a quiet stretch of forest floor, flicking a cup-and-ball toy, the ball
+  // swinging up above the cup and back down, catching more often than not.** *"Ten in a row's my
+  // own best, puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again
+  // from nought. House rules, such as they are."* *"One more good flick and that's win number
+  // ten, mark my words."* Saying hello to him raises this wood's own friend count from 257 to
+  // 258.
+  //
+  // A headless probe (a scratch script against the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every
+  // one of this wood's own 225 NPCs had already settled) swept a 2 m grid of the open forest floor
+  // between radius 10 and 54 — short of the radius (58) where `forestRegion()`'s own procedural
+  // fill takes over — against `game.zones.blocked()` and every live physics box and circle, ranked
+  // candidates by distance to the nearest one, refined the leading sixteen on a 0.5 m grid, then
+  // tracked the ten best (after collapsing near-duplicates) over 9000 more frames sampling every
+  // live NPC's own rig position and every `game.physics.circles` entry every 15th frame for
+  // closest approach to any wandering soul. Most of the coarse leaders near (20-23, 7-10) looked
+  // fine at the settle snapshot but turned out to sit on a wanderer's own patrol loop once
+  // tracked, dropping to a negative margin (an outright overlap) over the window, the same trap
+  // the marble-ring probe hit last round. `(15.5, 36.5)` came back clearest of everything tracked:
+  // 4.89 m from the nearest box or circle at the settle snapshot, never closer than 5.65 m to any
+  // wandering soul or static collider across the whole 9000-frame window, at radius 39.7 —
+  // comfortably short of the 58 m hand-off, on ground that dips a mild 0.010 m/m in x and 0.037
+  // m/m in z, and clear of the glow-worm jar at (-15.5, 36.5) and the banjo picker at (-31.75,
+  // 36.25), both on the opposite side of this clearing. `ry` faces back toward the heart of the
+  // wood, the same `atan2(-x, -z)` convention every earlier stop uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — `world 6: 258 to meet` confirms the friend count moved up by exactly one,
+  // and "walked around, still inside the world" confirms the new kid doesn't block any road or
+  // path. No visual check was possible (no browser, no Playwright), so whether the bare feet and
+  // the cup-and-ball's arc read clearly against this wood's own gloom is unverified — the usual
+  // caveat every round like this carries. All seven worlds now have their own cup-and-ball kid;
+  // the rollout is complete.
+  //
+  // Built dead last of everything this wood adds, right after the marble-shooter above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. Shirt colour 0x5a6a3a
+  // checked against the marble-shooter (0x4a6a3a, 0x8a5a2e, 0x4a3a2a) right above — close but
+  // distinct, same family a wood full of kids in earth tones is bound to share.
+  { const cbx = 15.5, cbz = 36.5, cbry = atan2(-cbx, -cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupWardW = makeWardrobe(r, { shirts: [0x5a6a3a, 0x6a4a2e, 0x4a3a2a], pants: [0x3a2a1e, 0x2a2018], shoes: [0x2a2018] });
+    const cupKidW = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cupWardW }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidW.group);
+    game.npcs.push(new CupAndBall(game, cupKidW, { x: cbx, z: cbz, ry: cbry, cupColor: 0x6a4a2e, ballColor: 0xe8ddc0,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
