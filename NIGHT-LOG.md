@@ -54483,3 +54483,43 @@ path. No visual check was possible (no browser, no Playwright), so whether the s
 the parka read clearly against this mountain's own snow is unverified — the usual caveat every
 round like this carries. One world still owes its own marble ring: Whisper Woods. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1933 — the marble-shooter rollout closes out in Whisper Woods
+
+Seventh and last stop for the marble-shooter vignette, after Victorian (round 1927, the
+original), the Neighborhood (round 1928), Candy Land (round 1929), Robot City (round 1930),
+Sunny Shore (round 1931) and Frosty Peak (round 1932). Same `MarbleShooter` controller
+(55-npcs.js), no code changes at all — it already places the kid and the chalk ring off
+`game.physics.ground0()`, so this wood's own rolling floor needed no special handling. Costume
+swaps to a plain woodland kid in a moss-green shirt, and the marble palette leans woodland (moss
+green, acorn brown, toadstool red, firefly yellow-green — the same `0xcbe858` this wood's own
+firefly jar already glows, and bark grey) instead of toy glass, scrap metal, shell-and-sea-glass
+or frost-and-holiday.
+
+**A kid kneels on a quiet patch of bare dirt between the sack race and the mime, flicking a taw at
+a ring scratched into the ground around a scatter of marbles.** *"Careful where you walk, puss —
+moss hides roots, and I've nearly gone sprawling onto my own ring more than once."* *"Dew washes
+chalk out by midday round here, so I scratch my ring into the bare dirt with a stick instead."*
+*"One more good flick and that firefly-green one's mine for the night."* Saying hello to him
+raised this wood's own friend count by one (256 to 257).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every one of
+this wood's own NPCs had already settled) swept a 2 m grid of the open forest floor between
+radius 10 and 54 against `game.zones.blocked()` (padded 1.4 m for the ring's own rough footprint)
+and every live physics box and circle, refined a dozen of the leading candidates on a 0.5 m grid,
+then tracked them all over 9000 more frames sampling every live `game.physics.circles` entry
+every 15th frame for closest approach to any wandering soul. Most of the coarse leaders — the spot
+right by the hollow oak's own path looked best at the settle snapshot — turned out to have a
+wanderer graze within centimetres of them somewhere in that window, the same trap Frosty Peak's
+probe hit last round. `(-13.5, -49.5)` held up clearest: 4.99 m from the nearest box or circle at
+the settle snapshot, never closer than 5.18 m across the whole tracked window, at radius 51.3,
+well clear of the sack race and the mime, on ground that rises a mild 0.012-0.069 m/m.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 6: 257 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the scratched ring and
+the plain shirt read clearly against this wood's own gloom is unverified — the usual caveat every
+round like this carries. All seven worlds now have their own marble-shooter kid; the rollout is
+complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

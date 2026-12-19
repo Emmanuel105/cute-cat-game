@@ -7821,6 +7821,64 @@ function buildForest(game, entry) {
     game.npcs.push(new LimboDancer(game, dancerW, { x: wbx, z: wbz, ry: wbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been bending backwards since before the fireflies learned to glow."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and that\u2019s a personal best, same as every stop on this tour \u2014 and the last one."'] })); }
 
+  // The marble-shooter rollout's seventh and last stop, after Victorian (round 1927, the
+  // original), the Neighborhood (round 1928), Candy Land (round 1929), Robot City (round 1930),
+  // Sunny Shore (round 1931) and Frosty Peak (round 1932). Same `MarbleShooter` controller
+  // (55-npcs.js), no code changes at all — it already places the kid and the whole chalk ring off
+  // `game.physics.ground0()`, so this wood's own rolling floor needs no special handling, the same
+  // way it already didn't for the limbo bar or the sign-spinner above. Costume swaps to a plain
+  // woodland kid in a moss-green shirt and no shoes to speak of underfoot that matters, and the
+  // marble palette leans woodland (moss green, acorn brown, toadstool red, firefly yellow-green —
+  // the same `0xcbe858` this wood's own firefly jar already glows, and bark grey) instead of toy
+  // glass, scrap metal, shell-and-sea-glass or frost-and-holiday.
+  //
+  // **A kid kneels on a quiet patch of bare dirt between the sack race and the mime, flicking a taw
+  // at a ring scratched into the ground around a scatter of marbles.** *"Careful where you walk,
+  // puss — moss hides roots, and I've nearly gone sprawling onto my own ring more than once."*
+  // *"Dew washes chalk out by midday round here, so I scratch my ring into the bare dirt with a
+  // stick instead."* *"One more good flick and that firefly-green one's mine for the night."*
+  // Saying hello to him raises this wood's own friend count from 256 to 257.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, 3600 settling frames so every one of this wood's own NPCs
+  // had already settled) swept a 2 m grid of the open forest floor between radius 10 and 54 — short
+  // of the radius (58) where `forestRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()` (padded 1.4 m, the ring's own rough footprint) and every live physics box
+  // and circle, ranked candidates by distance to the nearest one, then refined a dozen of the
+  // leading candidates on a 0.5 m grid and tracked them all over 9000 more frames sampling every
+  // live `game.physics.circles` entry every 15th frame for closest approach to any wandering soul.
+  // Most of the coarse leaders — including the spot right by the hollow oak's own path, which looked
+  // best at the settle snapshot — turned out to have a wanderer graze within a few centimetres of
+  // them somewhere over that window, the same trap Frosty Peak's probe hit last round. `(-13.5,
+  // -49.5)` held up clearest of everything tracked: 4.99 m from the nearest box or circle at the
+  // settle snapshot, never closer than 5.18 m across the whole 9000-frame window, at radius 51.3 —
+  // well clear of the sack race at (-8, -50) and the mime at (-19, -50.5), on ground that rises a
+  // mild 0.012 m/m in x and 0.069 m/m in z (gentler than the mime's own stretch nearby). `ry` faces
+  // back toward the heart of the wood, the same `atan2(-x, -z)` convention every earlier stop uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — `world 6: 257 to meet` confirms the friend count moved up by exactly one, and
+  // "walked around, still inside the world" confirms the new ring and marbles don't block any road
+  // or path. No visual check was possible (no browser, no Playwright), so whether the scratched ring
+  // and the plain shirt read clearly against this wood's own gloom is unverified — the usual caveat
+  // every round like this carries. All seven worlds now have their own marble-shooter kid; the
+  // rollout is complete.
+  //
+  // Built dead last of everything this wood adds, right after the limbo bar above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. Shirt colours 0x4a6a3a, 0x8a5a2e
+  // checked against the sign-spinner (0x2a4a3a, 0x8a2a5a) and limbo dancer (0x4ad9ff, 0xff3b5c,
+  // 0xffd54a) right above — no clash.
+  { const mbx = -13.5, mbz = -49.5, mbry = atan2(-mbx, -mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardW = makeWardrobe(r, { shirts: [0x4a6a3a, 0x8a5a2e, 0x4a3a2a], pants: [0x3a2a1e, 0x2a2018], shoes: [0x2a2018] });
+    const shooterW = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardW }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooterW.group);
+    game.npcs.push(new MarbleShooter(game, shooterW, { x: mbx, z: mbz, ry: mbry, hues: [0x4a6a3a, 0x8a5a2e, 0xc23b3b, 0xcbe858, 0x6b5a46],
+      cries: ['\ud83d\udfe2 "Careful where you walk, puss \u2014 moss hides roots, and I\u2019ve nearly gone sprawling onto my own ring more than once."', '\ud83d\udc4b "Dew washes chalk out by midday round here, so I scratch my ring into the bare dirt with a stick instead."', '\ud83c\udfaf "One more good flick and that firefly-green one\u2019s mine for the night."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
