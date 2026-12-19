@@ -8800,6 +8800,54 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterN, { x: mbx, z: mbz, ry: mbry,
       cries: ['\ud83d\udd35 "Careful where you kneel, puss \u2014 that ring took me ten minutes to get round."', '\ud83d\udc4b "Winner keeps \u2019em, loser just watches. Those are the rules on this street."', '\ud83c\udfaf "One good knuckle-down and that cat\u2019s-eye is mine."'] })); }
 
+  // The cup-and-ball rollout's second stop, after Candy Land (round 1934, the original). Same
+  // `CupAndBall` controller (55-npcs.js, no changes) and the same held-toy build — a wooden cup on
+  // a stick tethered to a ball by a string, one flick sending it arcing up and back down. The
+  // costume swaps Candy Land's candy stripes for a plain teal tee, to read as a driveway pastime
+  // rather than a sweet-lands one. Shirt (0x2a7a8a), pants (0x4a4a4a) and shoes (0xe8e4d8) are fixed
+  // literals passed straight to `randomPerson()`, outside `SHIRT_COLORS` and checked clear of every
+  // other shirt already on this street — not a `makeWardrobe()` bag, after a first attempt at one
+  // (sharing two of its three candidate shirts with the marble-shooter's own `marbleWardN` list just
+  // above) drew the one colour they had in common and tripped "no two neighbours wear the same
+  // shirt" (174 for 175). A small script dumping every person's `rig.look.shirt` caught the exact
+  // duplicate (0x4a6fa5) before this fix, and confirmed 175 unique shirts for 175 people after it.
+  //
+  // **A kid in a plain teal tee stands flicking a wooden cup-and-ball toy, the ball swinging up
+  // above the cup and back down, catching more often than not.** *"Ten in a row's my best, puss
+  // \u2014 don't go jinxing it now."* *"Miss the catch and I start the count right back at zero. My
+  // own rules."* *"One more good flick and that's win number ten."* Saying hello to him is the
+  // usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every one of the village's own NPCs had already settled) swept a 2 m
+  // grid of the open ground between radius 6 and 72 — staying at least 3.5 m clear of the
+  // marble-shooter's own ring at (-18, -60) above — against `game.zones.blocked()` and every live
+  // physics box and circle, ranked candidates by distance to the nearest one, refined the top five
+  // on a 0.5 m grid, then tracked the leading three over 9000 more frames sampling every live
+  // `game.physics.circles` entry every 15th frame for closest approach to any wandering soul.
+  // `(-50.5, 40)` came back clearest: 7.93 m from the nearest box or circle at the settle snapshot,
+  // never closer than 8.03 m across the whole tracked window, at radius 64.4, out near the two
+  // house lots at (-45, 28) and (-81, 28) but well clear of both. Ground is flat there (`ground0`
+  // returns 0 everywhere in this village), so no terrain work was needed; `ry` points him back
+  // toward downtown, the same "face the passers-by" convention every other vignette in this village
+  // already uses.
+  //
+  // Built dead last of everything this village adds, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this village's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `node test/run.mjs` ran clean after this change. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the cup-and-ball's arc and the striped tee
+  // read clearly on this village's own lawn is unverified — the usual caveat every round like this
+  // carries. Five worlds still owe their own cup-and-ball kid: Robot City, Victorian, Sunny Shore,
+  // Frosty Peak and Whisper Woods.
+  { const cbx = -50.5, cbz = 40, cbry = atan2(0 - cbx, 0 - cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupKidN = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, shirt: 0x2a7a8a, pants: 0x4a4a4a, shoes: 0xe8e4d8 }),
+      hat: 'cap', hatColor: 0x2a7a8a, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidN.group);
+    game.npcs.push(new CupAndBall(game, cupKidN, { x: cbx, z: cbz, ry: cbry, cupColor: 0x8a5a2e, ballColor: 0xe8c15a,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my best, puss \u2014 don\u2019t go jinxing it now."', '\ud83d\udc4b "Miss the catch and I start the count right back at zero. My own rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

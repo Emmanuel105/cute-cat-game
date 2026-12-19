@@ -54558,3 +54558,41 @@ candy-striped costume read clearly against this land's own ground is unverified 
 every round like this carries. Six worlds still owe their own cup-and-ball kid: the Neighborhood,
 Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1935 — the cup-and-ball rollout reaches the Neighborhood
+
+Second stop for the `CupAndBall` vignette, after Candy Land (round 1934, the original). Same
+controller, same wooden-cup-on-a-stick build, no code changes to 55-npcs.js at all. The costume
+swaps Candy Land's candy stripes for a plain teal tee, to read as a driveway pastime rather than a
+sweet-lands one.
+
+**A kid in a plain teal tee stands flicking a wooden cup-and-ball toy, the ball swinging up above
+the cup and back down, catching more often than not.** *"Ten in a row's my best, puss — don't go
+jinxing it now."* *"Miss the catch and I start the count right back at zero. My own rules."* *"One
+more good flick and that's win number ten."* Saying hello to him raised this street's own friend
+count by one.
+
+First attempt gave him his own `makeWardrobe()` bag with a small shirt palette, the same shape
+every other vignette here uses — but two of its three candidate shirts overlapped the
+marble-shooter's own `marbleWardN` list already standing nearby, and the draw happened to pick the
+one colour they shared, tripping "no two neighbours wear the same shirt" (174 colours for 175
+people). A quick script dumping every person's `rig.look.shirt` found the exact duplicate
+(0x4a6fa5) in seconds. Fixed by passing fixed literal shirt/pants/shoe colours straight to
+`randomPerson()` instead of a bag — a plain teal (0x2a7a8a) not used anywhere else on this street —
+and the same dump script confirmed 175 unique shirts for 175 people afterward.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+3600 settling frames) swept a 2 m grid of the open ground between radius 6 and 72, staying 3.5 m
+clear of the marble-shooter's own ring at (-18, -60), against `game.zones.blocked()` and every live
+physics box and circle, refined the leaders on a 0.5 m grid, then tracked the top three over 9000
+more frames for closest approach to any wandering soul. `(-50.5, 40)` came back clearest: 7.93 m
+clear at the settle snapshot, never closer than 8.03 m across the whole tracked window, at radius
+64.4, out near two house lots but well clear of both.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — "walked around, still inside the world" confirms the new kid doesn't block any
+road or path. No visual check was possible (no browser, no Playwright), so whether the teal tee and
+the cup-and-ball's arc read clearly against this street's own lawn is unverified — the usual
+caveat every round like this carries. Five worlds still owe their own cup-and-ball kid: Robot City,
+Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
