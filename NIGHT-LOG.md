@@ -54334,3 +54334,40 @@ taw's flick read clearly on this village's own lawn is unverified — the usual 
 like this carries. Five worlds still owe their own marble ring: Candy Land, Robot City, Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1929 — the marble-shooter rollout reaches Candy Land
+
+Third stop for the marble-shooter vignette: **a kid in candy-striped clothes kneels on the open
+ground south of the gingerbread cottage, flicking a taw at a chalk ring of marbles on a loop.**
+Same `MarbleShooter` controller (55-npcs.js) as Victorian's street urchin and the Neighborhood's
+driveway kid, no code changes at all — just a candy-bright costume (cherry-red cap and
+peppermint-striped play clothes) and marble hues leaning sugary (cherry red, lemon yellow, mint
+green, a candy pink) instead of the muted cat's-eye tones the first two stops used.
+
+*"Mind the stripes, puss — I only just got this knuckle-down shot working."* *"Winner takes the
+whole ring home in a paper bag. That's the deal out here."* *"One more good flick and that
+peppermint swirl is mine."* Saying hello to him raised Candy Land's own friend count by one (221
+to 222).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own
+NPCs had already settled) swept a 2 m grid of the open ground between radius 15 and 84 — short of
+the radius (92) where `candyRegion()`'s own procedural fill takes over — skipping the dressed
+meadow box (x -47..47, z -52..42) outright, since its forty decorative lollipops carry no physics
+box of their own and a grid scan can't see them, against `game.zones.blocked()` and every live
+physics box and circle, ranked candidates by distance to the nearest one, then refined the leading
+candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+`game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(-5.5, -78.5)` came back clearest: 8.14 m from the nearest box or circle at the settle snapshot,
+never closer than 8.10 m across the whole tracked window, at radius 78.7 — well clear of the
+gingerbread cottage at (0, -62) and the cane-forest ring's own 56-76 m band, on Candy Land's own
+flat ground (`ground0` reads a plain 0 there, no terrain work needed).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 1: 222 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the chalk ring and the
+candy-striped costume read clearly against this land's own ground is unverified — the usual caveat
+every round like this carries. Four worlds still owe their own marble ring: Robot City, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

@@ -16292,6 +16292,51 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new LimboDancer(game, dancerC, { x: cbx, z: cbz, ry: cbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been bending backwards since before the canes grew this tall."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\u2019m calling it a personal best, same as every stop on this tour."'] })); }
 
+  // The marble-shooter rollout's third stop, after Victorian (round 1927, the original) and the
+  // Neighborhood (round 1928). Same `MarbleShooter` controller (55-npcs.js, no changes) and the
+  // same chalk-ring build as both earlier stops. The costume swaps the flatcap urchin and the
+  // baseball-capped kid for a kid in peppermint-striped play clothes, and the marble palette leans
+  // candy-bright (cherry red, lemon yellow, a mint green) rather than the muted cat's-eye eye hues
+  // the first two stops used.
+  //
+  // **A kid in candy-striped clothes kneels on the open ground south of the gingerbread cottage,
+  // flicking a taw at a chalk ring of marbles on a loop.** *"Mind the stripes, puss \u2014 I only
+  // just got this knuckle-down shot working."* *"Winner takes the whole ring home in a paper bag.
+  // That's the deal out here."* *"One more good flick and that peppermint swirl is mine."* Saying
+  // hello to him is the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own
+  // NPCs had already settled) swept a 2 m grid of the open ground between radius 15 and 84 — short
+  // of the radius (92) where `candyRegion()`'s own procedural fill takes over — skipping the dressed
+  // meadow box (x -47..47, z -52..42) outright, since its forty decorative lollipops carry no
+  // physics box of their own and a grid scan can't see them, against `game.zones.blocked()` and
+  // every physics box and circle, ranked candidates by distance to the nearest one, then refined the
+  // leading candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+  // `game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+  // `(-5.5, -78.5)` came back clearest: 8.14 m from the nearest box or circle at the settle
+  // snapshot, never closer than 8.10 m across the whole tracked window, at radius 78.7 — well clear
+  // of the gingerbread cottage at (0, -62) and the cane-forest ring's own 56-76 m band. Candy Land
+  // never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was needed; `ry`
+  // points him back toward the sweet-lands' own centre, the same "face the passers-by" convention
+  // the limbo dancer above already uses.
+  //
+  // Built dead last of everything this land adds, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it. `node
+  // test/run.mjs` ran clean after this change. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the chalk ring and the taw's flick read clearly against this
+  // land's own ground is unverified — the usual caveat every round like this carries. Three worlds
+  // still owe their own marble ring: Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const mbx = -5.5, mbz = -78.5, mbry = atan2(0 - mbx, 0 - mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardC = makeWardrobe(r, { shirts: [0xd9342c, 0xf5f0e6, 0xf2c744], pants: [0x2e9e6e, 0x4a6fa5], shoes: [0xf5f0e6, 0x2a2a2a] });
+    const shooterC = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardC }),
+      hat: 'cap', hatColor: 0xd9342c, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooterC.group);
+    game.npcs.push(new MarbleShooter(game, shooterC, { x: mbx, z: mbz, ry: mbry, hues: [0xd9342c, 0xf2c744, 0x2e9e6e, 0xf5f0e6, 0xff7fb0],
+      cries: ['\ud83d\udd34 "Mind the stripes, puss \u2014 I only just got this knuckle-down shot working."', '\ud83d\udc4b "Winner takes the whole ring home in a paper bag. That\u2019s the deal out here."', '\ud83c\udfaf "One more good flick and that peppermint swirl is mine."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
