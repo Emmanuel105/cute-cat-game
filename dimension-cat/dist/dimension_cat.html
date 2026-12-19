@@ -35388,6 +35388,52 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterR, { x: mbx, z: mbz, ry: mbry, hues: [0xc9ccd0, 0xc9824a, 0x6e7278, 0xe8c15a, 0x8a8f94],
       cries: ['\ud83d\udd27 "Scrap rules, puss \u2014 whatever\'s in the ring when the taw stops rolling is mine to keep."', '\ud83d\udc4b "Sector foreman doesn\'t mind, long as I clear it before the night shift."', '\ud83c\udfaf "One more good flick and that copper one\'s off to my pocket."'] })); }
 
+  // The cup-and-ball rollout's third stop, after Candy Land (round 1934, the original) and the
+  // Neighborhood (round 1935). Same `CupAndBall` controller (55-npcs.js, no changes) and the same
+  // held-toy build. The costume swaps the earlier stops' bright shirt for a patched grey coverall,
+  // to read as a factory-floor pastime rather than a driveway or sweet-lands one, and the cup/ball
+  // pair leans toward scrap-metal hues (gunmetal cup, brass ball) to match this city's own palette.
+  //
+  // **A kid in a patched grey coverall stands flicking a wooden cup-and-ball toy, the ball swinging
+  // up above the cup and back down, catching more often than not.** *"Ten in a row's my record,
+  // puss \u2014 don't go jinxing it now."* *"Miss the catch and the count starts right back at
+  // zero. Sector rules."* *"One more good flick and that's win number ten."* Saying hello to him is
+  // the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's own
+  // robots, wanderers and dancers had already settled) swept a 2 m grid of the open factory floor
+  // between radius 15 and 90 \u2014 short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over \u2014 against `game.zones.blocked()` and every live physics box and circle,
+  // staying at least 6 m clear of the sign-spinner at (-40, -8), the limbo bar at (-38, -20), the
+  // marble-shooter's own ring at (-31.5, 49.5), the east-yard tower at (-30, -30) and the plaza
+  // tower at the origin, ranked candidates by distance to the nearest one, refined the leaders on a
+  // 0.5 m grid, then tracked the top three over 9000 more frames sampling every live NPC and
+  // `game.physics.circles` entry every 15th frame for closest approach to any wandering soul.
+  // `(-74, 26)` came back clearest among the spots with real margin to spare: 6.92 m from the
+  // nearest box or circle at the settle snapshot (the plaza robot statue at (-44, 22) counted
+  // against it, 30 m off) and never closer than 7.27 m across the whole tracked window, at radius
+  // 78.3 \u2014 well short of the procedural-fill boundary and clear of every hand-placed prop in
+  // this city. Ground is flat there (`ground0` reads a plain 0 on this factory floor), so no
+  // terrain work was needed; `ry` faces back toward downtown, the same "look toward the plaza"
+  // convention every other stall in this city already uses.
+  //
+  // Built dead last of everything this city adds, right after the marble-shooter above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `node test/run.mjs` ran clean after this change. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the coverall and the
+  // cup-and-ball's arc read clearly against this city's own factory floor is unverified \u2014 the
+  // usual caveat every round like this carries. Four worlds still owe their own cup-and-ball kid:
+  // Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const cbx = -74, cbz = 26, cbry = atan2(0 - cbx, 0 - cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupKidR = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, shirt: 0x5a5e64, pants: 0x3a3d42, shoes: 0x2a2a2a }),
+      hat: 'cap', hatColor: 0x3a3d42, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidR.group);
+    game.npcs.push(new CupAndBall(game, cupKidR, { x: cbx, z: cbz, ry: cbry, cupColor: 0x6e7278, ballColor: 0xc9824a,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my record, puss \u2014 don\u2019t go jinxing it now."', '\ud83d\udc4b "Miss the catch and the count starts right back at zero. Sector rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
