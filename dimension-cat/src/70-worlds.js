@@ -32162,6 +32162,75 @@ function buildVictorian(game, entry) {
     W.add(cupKidV.group);
     game.npcs.push(new CupAndBall(game, cupKidV, { x: cbx, z: cbz, ry: cbry, cupColor: 0x5a3a1e, ballColor: 0xe8dcc0,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
+
+  // A genuinely new vignette rather than another rollout stop: a hoop and stick, the classic
+  // Victorian street toy (iron hoops bowled along with a stick were a common sight on English
+  // pavements long before the bicycle made them look old-fashioned), and the one town in this game
+  // actually set in that era. New controller `HoopTrundler` (55-npcs.js, an ordinary `Patroller`
+  // subclass, same shape as `StiltWalker`/`TightropeWalker`) and new prop `makeIronHoop()`
+  // (60-props.js, a single standing torus reusing `makeUnicycle()`'s own `ry: PI / 2` wheel
+  // reorientation). The stick itself is a new `hoopStick` option on `makeHuman()`'s own hand-building
+  // loop, gated on `side === 1` exactly like the lamplighter's pole and the chimney sweep's rod —
+  // held in the working hand, tipped forward and down toward the hoop running ahead of her. **A girl
+  // now runs a short beat back and forth on the quiet green west of the terrace, bowling an iron
+  // hoop along in front of her with a stick, the hoop genuinely tumbling end over end rather than
+  // just sliding.** *"Six streets without a stop, if the cobbles don't catch it."* *"Mind your tail,
+  // puss — run under it and we're both down in the dirt."* *"Bought off a tinker for tuppence.
+  // Outlasted two of my brothers' already."* Saying hello to her is the usual kind of friend too.
+  //
+  // The hoop's own spin is tied to distance actually covered (arc length over radius, accumulated
+  // from how far `Patroller`'s own `update()` actually moved her this frame) rather than to time, so
+  // it never slides against the ground whether she's walking, paused, or yielding to let the cat
+  // pass. `makeIronHoop()`'s own comment spells out the trick: build a flat torus (normal along its
+  // own local Z, the same orientation `G.torus` always starts in), then drive the *same* mesh's
+  // `rotation.x` every frame while a one-off `rotation.y = PI / 2 + heading` keeps the whole thing
+  // standing up and aimed the way she's walking. Composing `Ry(heading) · Ry(PI/2) · Rx(spin)` (the
+  // two `Ry`s about the same axis, so they simply add) is identical to setting `rotation.x = spin,
+  // rotation.y = PI/2 + heading` directly on one object — no wrapping group needed. Rotating about
+  // that original, pre-reorientation axis tips the ring from edge-on to face-on and back every half
+  // turn, a genuine rolling silhouette, not a wheel spun uselessly about its own symmetry axis (which
+  // is what rotating about the *final*, reoriented axle would have given instead).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of
+  // this town's own NPCs had already settled) swept a 3 m grid of the open ground between radius 20
+  // and 78 against `game.zones.blocked()` and every live physics box in the knee-to-head band,
+  // skipping anywhere already blocked, then scored a 9 m patrol line centred on each of the leading
+  // candidates along both axes, refined the best on a 0.5 m grid, then re-ran the same 9 m line
+  // check over a further 9000 frames sampling every live NPC's own position every 15th frame for
+  // closest approach. `(-70, -23.5)` held up best: 6.35 m from the nearest physics box at the settle
+  // snapshot along the whole line, radius 75.3 from the town's own origin — comfortably short of the
+  // 88 where `victorianRegion()`'s own procedural fill takes over — and never closer than 6.19 m to
+  // any other soul across the whole tracked window (a stationary banjo picker at (-70, -30) and a
+  // wanderer near (-63, -30) both included), well clear of the quilting bee, the drummer and every
+  // other hand-placed fixture in this town. Victorian never uses terrain height (`ground0` reads a
+  // plain 0 short of radius 88), so no terrain work was needed.
+  //
+  // Built dead last of everything this town adds, right after the cup-and-ball kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0` and `spin0` are both seeded from this town's own `r()` rather than the
+  // shared global `rnd()`, the same escape hatch `Patroller`'s own `phase0`/`t0` already offer. No
+  // `cries` are handed to the constructor either, the same workaround every rollout stop in this file
+  // takes: `Patroller.update()` re-rolls its shout timer from the *shared* global `rnd()` on every
+  // expiry regardless of `cryT0`, so the toast instead runs off a local `U.push` timer keyed to this
+  // town's own seeded `r()`, adding nothing to the shared sequence's own draw count. Shirt colour
+  // 0x6a8a4a checked against every `shirts:`/`shirt:` literal already drawn in this town's own build
+  // above — no exact clash. `node dimension-cat/test/run.mjs` ran clean after this change: exit 0,
+  // every check `ok`, 0 console warnings, no `FAIL` anywhere. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the hoop's own tumble reads as rolling rather
+  // than wobbling, and whether the stick looks like it's actually driving it, is unverified — the
+  // usual caveat every round like this carries.
+  { const htVx0 = -74.5, htVx1 = -65.5, htVz = -23.5;
+    const htVWard = makeWardrobe(r, { shirts: [0x6a8a4a], pants: [0x2a2a30, 0x3a3228] });
+    const htVKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: htVWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htVKid.group);
+    const htVHoop = makeIronHoop(0.32, 0x6a6a6a);
+    game.npcs.push(new HoopTrundler(game, htVKid, htVHoop, { points: [[htVx0, htVz], [htVx1, htVz]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htVLines = ["Six streets without a stop, if the cobbles don't catch it.", "Mind your tail, puss — run under it and we're both down in the dirt.", "Bought off a tinker for tuppence. Outlasted two of my brothers' already."];
+    let htVCryT = r.range(4, 9);
+    U.push((dt) => { htVCryT -= dt; if (htVCryT <= 0) { htVCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htVx0 + htVx1) / 2, htVz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htVLines) + '"', 2400); SFX.talk(); } } }); }
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -54815,3 +54815,52 @@ landing spot reading a shallow −0.10 m underwater, at radius 48.3 m — short 
 possible (no browser, no Playwright), so whether the bottle's glassy tint and its bob on the water
 read clearly against this shore's own waves is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1942 — a hoop and stick for Victorian
+
+A genuinely new vignette rather than another rollout stop. Checked a long list of ideas first
+against `grep` across every source file and this whole log — a lemonade stand, dominoes, checkers,
+ring toss, a fortune teller, a balloon twister, pick-up sticks, tiddlywinks, a carousel, a Ferris
+wheel, even a weathervane and a windsock — every one of them turned out already built, several
+rounds ago, in one world or several. A hoop and stick (an iron hoop bowled along a pavement with a
+stick, a genuine Victorian street toy) never once came up. **A girl now runs a short beat back and
+forth on the quiet green west of the terrace, bowling an iron hoop along in front of her with a
+stick, the hoop genuinely tumbling end over end rather than just sliding alongside her.** *"Six
+streets without a stop, if the cobbles don't catch it."* *"Mind your tail, puss — run under it and
+we're both down in the dirt."* *"Bought off a tinker for tuppence. Outlasted two of my brothers'
+already."* Saying hello to her raised this town's own friend count by one (275 to 276).
+
+New controller `HoopTrundler` (55-npcs.js), an ordinary `Patroller` subclass — same shape as
+`StiltWalker`/`TightropeWalker`. New prop `makeIronHoop()` (60-props.js), a single standing torus
+reusing `makeUnicycle()`'s own `ry: PI / 2` wheel reorientation. The stick itself is a new
+`hoopStick` option on `makeHuman()`'s own hand-building loop, gated on `side === 1` exactly like the
+lamplighter's pole and the chimney sweep's rod. The hoop's own spin is tied to distance actually
+covered (arc length over radius, accumulated from how far `Patroller.update()` actually moved her
+that frame) rather than to time, so it never slides against the ground whether she's walking,
+paused, or yielding to let the cat pass. The trick worth writing down: build the torus flat (normal
+along its own original local Z, same as `G.torus` always starts), then every frame set that same
+mesh's `rotation.x = spin` and `rotation.y = PI/2 + heading` directly — no wrapping group needed,
+since `Ry(heading) · Ry(PI/2)` (two rotations about the same axis) is exactly `Ry(heading + PI/2)`.
+Rotating about that original pre-reorientation axis tips the ring from edge-on to face-on and back
+every half turn — a genuine rolling silhouette, not a wheel spun uselessly about its own final,
+reoriented axle (which is what it would have been had the spin been applied after the standing-up
+rotation instead of before it).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of this
+town's own NPCs had already settled) swept a 3 m grid of the open ground between radius 20 and 78
+against `game.zones.blocked()` and every live physics box, scored a 9 m patrol line centred on each
+leading candidate along both axes, refined the best on a 0.5 m grid, then re-ran the same line check
+over a further 9000 frames sampling every live NPC's own position every 15th frame. `(-70, -23.5)`
+held up best: 6.35 m from the nearest physics box at the settle snapshot along the whole line,
+radius 75.3 from the town's own origin — short of the 88 where `victorianRegion()`'s own procedural
+fill takes over — and never closer than 6.19 m to any other soul across the whole tracked window (a
+stationary banjo picker and a wanderer both included), well clear of the quilting bee, the drummer
+and every other hand-placed fixture in this town.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 3: 276 to meet` confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms nothing new blocks any path. No visual check was possible
+(no browser, no Playwright), so whether the hoop's own tumble actually reads as rolling rather than
+wobbling, and whether the stick looks like it's driving it, is unverified — the usual caveat every
+round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

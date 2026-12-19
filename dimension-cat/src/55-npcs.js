@@ -184,6 +184,7 @@ function makeHuman(o = {}) {
     if (o.axe && side === 1) { mesh(G.cyl(0.018, 0.022, 0.8, 6), mat(0x6a4a2a, { roughness: 0.9 }), { y: 0.3, z: 0.02, parent: hand }); mesh(G.box(0.05, 0.22, 0.14), mat(0x9aa3ad, { metalness: 0.7, roughness: 0.35 }), { y: 0.66, z: 0.06, parent: hand }); }   // a woodcutter's axe
     if (o.hammer && side === 1) { mesh(G.cyl(0.018, 0.022, 0.4, 6), mat(0x4a3523, { roughness: 0.88 }), { y: 0.22, z: 0.02, parent: hand }); mesh(G.box(0.1, 0.08, 0.17), mat(0x5a5a5e, { metalness: 0.65, roughness: 0.4 }), { y: 0.42, z: 0.04, parent: hand }); }   // a blacksmith's hammer
     if (o.pole && side === 1) { mesh(G.cyl(0.012, 0.014, 1.7, 6), mat(0x4a3a2a), { y: 0.55, z: 0.03, parent: hand }); mesh(G.sphere(0.035, 8, 6), glowMat(0xffb060, 1.4), { y: 1.42, z: 0.03, shadow: 'none', parent: hand }); }   // a lamplighter's pole, lit at the tip
+    if (o.hoopStick && side === 1) mesh(G.cyl(0.013, 0.013, 0.58, 6), mat(0x6a4a2a, { roughness: 0.85 }), { y: 0.38, z: 0.14, rx: -1.0, parent: hand });   // a hoop-trundler's stick, tipped forward and down toward the hoop running ahead of her
     if (o.brush && side === 1) {   // a chimney sweep's rod, bristles splayed at the top
       mesh(G.cyl(0.013, 0.016, 1.6, 6), mat(0x3a2a1a, { roughness: 0.85 }), { y: 0.5, z: 0.04, parent: hand });
       const bristleM = mat(0x18181a, { roughness: 0.95 });
@@ -4015,6 +4016,30 @@ class BottleTosser {
     }
     Wanderer.prototype.lookAtCat.call(this, dt);
     if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
+// ---------------------------------------------------------------- hoop trundler: an ordinary Patroller, running her own short beat with an iron hoop (`makeIronHoop()`, 60-props.js) bowled along in front by the stick her `hoopStick`-handed makeHuman() already holds. The hoop's own spin is tied to distance actually covered (arc length over radius) rather than to time, so it never slides against the ground, and — see `makeIronHoop()`'s own comment — it genuinely tumbles end over end rather than spinning uselessly about its own axle.
+class HoopTrundler extends Patroller {
+  constructor(game, rig, hoop, o) {
+    super(game, rig, { ...o, speed: o.speed ?? 2.0, pause: o.pause ?? [0.5, 1.2] });
+    this.hoop = hoop; this.hoopR = o.hoopR ?? 0.32; this.hoopGap = o.hoopGap ?? 0.8;
+    this.spin = o.spin0 ?? rnd() * TAU;
+    game.world.add(hoop);
+  }
+  update(dt) {
+    const px = this.x, pz = this.z;
+    super.update(dt);
+    const moved = Math.hypot(this.x - px, this.z - pz);
+    if (moved > 0) this.spin += moved / this.hoopR;
+    const ang = this.rig.group.rotation.y, hx = this.x + sin(ang) * this.hoopGap, hz = this.z + cos(ang) * this.hoopGap;
+    this.hoop.position.set(hx, this.game.physics.ground0(hx, hz) + this.hoopR, hz);
+    this.hoop.rotation.set(this.spin, PI / 2 + ang, 0);
+    if (!this.rig.gesture) {
+      const A = this.rig.arms[0];   // the stick-holding hand (`hoopStick` is a side===1 item, so arms[0])
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.0, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.05, 10, dt);
+      A.el.rotation.x = damp(A.el.rotation.x, -0.55, 10, dt);
+    }
   }
 }
 

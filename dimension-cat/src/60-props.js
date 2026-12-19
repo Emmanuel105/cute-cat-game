@@ -1370,6 +1370,18 @@ function makeUnicycle(color = 0xd62839) {
   g.userData.crank = crank;
   return { group: g, wheels, crank };
 }
+/**
+ * A plain iron-wire hoop, the street toy a Victorian kid bowls along with a stick rather than rides:
+ * one thin torus, stood up to face sideways with the same `ry: PI / 2` reorientation `makeUnicycle()`'s
+ * own wheel just above already uses. `HoopTrundler` (55-npcs.js) does the rest: spinning the *same*
+ * mesh's `rotation.x` every frame tumbles it end over end about the axis it had *before* that static
+ * turn, which is exactly the axis a real hoop rolls about — a genuine rolling silhouette rather than a
+ * wheel spun uselessly about its own symmetry axis. Returned bare (no wrapping group, no parent) since
+ * the controller sets both its position and its heading (`rotation.y = PI / 2 + heading`) itself.
+ */
+function makeIronHoop(r = 0.32, color = 0x6a6a6a) {
+  return mesh(G.torus(r, 0.016, 6, 20), mat(color, { roughness: 0.55, metalness: 0.3 }), { ry: PI / 2, shadow: 'both' });
+}
 /** A kettle barbecue: a domed bowl on three splayed legs, a grate with a couple of patties, coals glowing underneath, and its own lid lifted off and leaning against the bowl. `userData.update` flickers the coals and their light. */
 function makeGrill() {
   const g = new THREE.Group(), body = mat(0x2e3a3e, { roughness: 0.45, metalness: 0.4 }), steel = mat(0x9aa3ad, { roughness: 0.35, metalness: 0.6 });
