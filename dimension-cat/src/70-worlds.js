@@ -16337,6 +16337,49 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterC, { x: mbx, z: mbz, ry: mbry, hues: [0xd9342c, 0xf2c744, 0x2e9e6e, 0xf5f0e6, 0xff7fb0],
       cries: ['\ud83d\udd34 "Mind the stripes, puss \u2014 I only just got this knuckle-down shot working."', '\ud83d\udc4b "Winner takes the whole ring home in a paper bag. That\u2019s the deal out here."', '\ud83c\udfaf "One more good flick and that peppermint swirl is mine."'] })); }
 
+  // A genuinely new vignette: `CupAndBall` (55-npcs.js, built right after `MarbleShooter`) is a kid holding
+  // a wooden cup on a stick, tethered by a string to a ball that rests inside it. One flick sends the ball
+  // swinging up above the cup and back down — most flicks land it back in with a bright clack, but a coin
+  // flip (`this.hit = rnd() < 0.72`, re-rolled once every 1.5 s cycle) occasionally sends it swinging on
+  // past the rim to dangle and sway before the next try. Same held-in-one-hand build `YoYoer`/
+  // `BubbleBlower` already use, just with an arced payload instead of a straight drop.
+  //
+  // **A kid in candy-striped clothes stands flicking a wooden cup-and-ball toy, the ball swinging up above
+  // the cup and back down, catching more often than not.** *"Ten in a row's my record, puss — don't go
+  // putting me off now."* *"Miss one and I start the count right back at zero. Those are my own rules."*
+  // *"One more good flick and that's win number ten."* Saying hello to him is the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own NPCs
+  // had already settled) swept a 1 m grid of the open ground between radius 15 and 84 — skipping the
+  // dressed meadow box (x -47..47, z -52..42) outright, the same blind spot the marble-shooter probe
+  // above already hit, and staying at least 3.5 m clear of that kid's own ring — against
+  // `game.zones.blocked()` and every live physics box and circle, then tracked the leading candidate over
+  // 9000 more frames sampling every live `game.physics.circles` entry every 15th frame for its closest
+  // approach to any wandering soul. `(-16, -63)` came back clearest: 7.03 m from the nearest box or
+  // circle at the settle snapshot, never closer than 3.51 m across the whole tracked window (a passing
+  // wanderer, nothing hand-placed), at radius 65 — the same general quarter as the marble-shooter kid but
+  // well off to one side of him. Candy Land never uses terrain height (`ground0` reads a plain 0 there),
+  // so no terrain work was needed; `ry` points him back toward the sweet-lands' own centre, the same
+  // "face the passers-by" convention every stall in this land already uses.
+  //
+  // Built dead last of everything this land adds, right after the marble-shooter kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean after this change. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the cup-and-ball's arc and the
+  // candy-striped costume read clearly against this land's own ground is unverified — the usual caveat
+  // every round like this carries. Six worlds still owe their own cup-and-ball kid: the Neighborhood,
+  // Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const cbx = -16, cbz = -63, cbry = atan2(0 - cbx, 0 - cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupWardC = makeWardrobe(r, { shirts: [0xf2c744, 0xff7fb0, 0xf5f0e6], pants: [0x2a6fb0, 0x2e9e6e], shoes: [0xf5f0e6, 0x2a2a2a] });
+    const cupKidC = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cupWardC }),
+      hat: 'cap', hatColor: 0xff7fb0, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidC.group);
+    game.npcs.push(new CupAndBall(game, cupKidC, { x: cbx, z: cbz, ry: cbry, cupColor: 0xff7fb0, ballColor: 0xf2c744,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my record, puss \u2014 don\u2019t go putting me off now."', '\ud83d\udc4b "Miss one and I start the count right back at zero. Those are my own rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

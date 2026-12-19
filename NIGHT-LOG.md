@@ -54523,3 +54523,38 @@ path. No visual check was possible (no browser, no Playwright), so whether the s
 the plain shirt read clearly against this wood's own gloom is unverified — the usual caveat every
 round like this carries. All seven worlds now have their own marble-shooter kid; the rollout is
 complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1934 — a cup-and-ball kid in Candy Land, a genuinely new vignette
+
+With the marble-shooter tour done, this round starts a new one. **`CupAndBall`** (55-npcs.js) is a
+kid holding a wooden cup on a stick, tethered by a string to a ball that rests inside it. One
+flick sends the ball swinging up above the cup and back down — most flicks land it back in with a
+bright clack, but a coin flip re-rolled once every cycle occasionally sends it swinging on past the
+rim to dangle and sway before the next try. It's built the same held-in-one-hand way `YoYoer` and
+`BubbleBlower` already are, just with an arced payload instead of a straight drop.
+
+**A kid in candy-striped clothes stands flicking a wooden cup-and-ball toy, the ball swinging up
+above the cup and back down, catching more often than not.** *"Ten in a row's my record, puss —
+don't go putting me off now."* *"Miss one and I start the count right back at zero. Those are my
+own rules."* *"One more good flick and that's win number ten."* Saying hello to him raised Candy
+Land's own friend count by one (222 to 223).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own NPCs
+had already settled) swept a 1 m grid of the open ground between radius 15 and 84 — skipping the
+dressed meadow box, the same blind spot the marble-shooter probe already hit, and staying at least
+3.5 m clear of that kid's own ring — against `game.zones.blocked()` and every live physics box and
+circle, then tracked the leading candidate over 9000 more frames sampling every live
+`game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(-16, -63)` came back clearest: 7.03 m from the nearest box or circle at the settle snapshot, never
+closer than 3.51 m across the whole tracked window, at radius 65 — the same general quarter as the
+marble-shooter kid but well off to one side of him.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 1: 223 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new kid doesn't block any road or path. No
+visual check was possible (no browser, no Playwright), so whether the cup-and-ball's arc and the
+candy-striped costume read clearly against this land's own ground is unverified — the usual caveat
+every round like this carries. Six worlds still owe their own cup-and-ball kid: the Neighborhood,
+Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

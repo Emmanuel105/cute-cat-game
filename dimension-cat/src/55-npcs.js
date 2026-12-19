@@ -2083,6 +2083,54 @@ class MarbleShooter {
   }
 }
 
+// ---------------------------------------------------------------- cup-and-ball: a little wooden cup on a stick handle, tethered by a string to a ball that sits in it at rest. One flick of the
+// wrist sends the ball swinging up above the cup and back down; most times it drops straight back in (a bright clack, held a beat before the next flick), but every so often it swings past the
+// rim and dangles below the hand for a moment, swaying itself out before trying again. Held in one hand like `YoYoer`/`BubbleBlower`, but the payload travels an up-and-over arc rather than a
+// straight drop, and whether a given flick lands is decided once per cycle rather than animated from a fixed shape — the same per-attempt coin flip `MarbleShooter`'s own settle state doesn't need
+// because it never misses.
+class CupAndBall {
+  constructor(game, rig, { x, z, ry = 0, cupColor = 0x8a5a2e, ballColor = 0xe3cf9c, cries = null, cryIcon = '🥤', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.toy = group(0, 0, 0, hand);
+    mesh(G.cyl(0.007, 0.007, 0.14, 6), mat(0x6b4a2a, { roughness: 0.7 }), { y: -0.07, parent: this.toy });              // the handle, gripped in the fist
+    mesh(G.cyl(0.05, 0.025, 0.08, 10), mat(cupColor, { roughness: 0.6 }), { y: 0.04, parent: this.toy });                // the cup, narrow base flaring to a wide open top
+    this.string = mesh(G.cyl(0.003, 0.003, 1, 4), mat(0xe8e2d0, { roughness: 0.9 }), { parent: this.toy });
+    this.ball = mesh(G.sphere(0.034, 8, 7), mat(ballColor, { roughness: 0.4 }), { y: 0.06, parent: this.toy });
+    this.cyc = 1.5; this.cycleN = -1; this.hit = true; this.caught = false;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const n = floor(this.t / this.cyc);
+    if (n !== this.cycleN) { this.cycleN = n; this.hit = rnd() < 0.72; this.caught = false; }
+    const ph = (this.t % this.cyc) / this.cyc;
+    let y = 0.06, sway = 0;
+    if (ph < 0.55) {
+      const u = ph / 0.55;
+      y = 0.06 + sin(u * PI) * 0.44;   // swings up above the cup and back down to meet the rim
+      if (u >= 1 && this.hit && !this.caught) { this.caught = true; SFX.click(); }
+    } else if (!this.hit) {
+      const u = (ph - 0.55) / 0.45;
+      y = 0.06 - sin(min(u, 1) * PI) * 0.16 * (1 - u * 0.5);   // swings on past the rim and dangles, dying away
+      sway = sin(u * TAU * 2.1) * 0.045 * (1 - u);
+    }
+    this.ball.position.set(sway, y, 0);
+    this.string.position.set(sway * 0.5, y * 0.5, 0); this.string.scale.y = max(0.02, abs(y));
+    if (!rig.gesture) {
+      const A = rig.arms[1], flick = ph < 0.55 ? sin(min(ph / 0.55, 1) * PI) : 0;
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.5 - flick * 0.35, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.95 + flick * 0.3, 9, dt); A.sh.rotation.z = -0.2;
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
 class WindupRobot {
   constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖', t0 = null, windT0 = null, cryT0 = null }) {
