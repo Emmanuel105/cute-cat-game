@@ -54224,3 +54224,40 @@ was possible (no browser, no Playwright), so whether the frost-white bar and her
 clearly against this mountain's own snow is unverified — the usual caveat every round like this
 carries. One world still owes its own limbo bar: Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1926 — the limbo bar rollout closes out in Whisper Woods, and the tour is complete
+
+Seventh and last stop for the travelling limbo act, after Sunny Shore (round 1920, the original),
+Robot City (round 1921), Victorian (round 1922), the Neighborhood (round 1923), Candy Land (round
+1924) and Frosty Peak (round 1925). Same `LimboDancer` controller and the same two-pole-and-a-bar
+build (no collision across the gap, so the cat walks straight underneath it) as all six earlier
+stops, and the same costume every stop since Robot City has worn. The hardware gets its last
+repaint: bark-brown poles and a glowing firefly-yellow crossbar, reusing the exact emissive colour
+(`0xcbe858`) this wood's own firefly jar already glows with, so the bar reads as one more jar of
+caught fireflies laid on its side rather than borrowed carnival gear.
+
+**A limbo dancer now leans back under a firefly-glow crossbar on a quiet stretch of open forest
+floor south-east of the hollow oak, well clear of the ice fisher's hole.** *"How low can you go,
+puss? I've been bending backwards since before the fireflies learned to glow."* *"Bar never comes
+down for the cat division. Not once."* *"One more dip and that's a personal best, same as every
+stop on this tour — and the last one."* Saying hello to her raised Whisper Woods' own friend count
+by one (255 to 256).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so every one of this wood's own NPCs had
+already settled) swept a 2 m grid of the open forest floor between radius 10 and 54 — short of the
+radius (58) where `forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box and circle, ranked candidates by distance to the nearest one, then
+refined the leading candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every
+live `game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(12, -18)` came back clearest: 7.46 m from the nearest box or circle at the settle snapshot, never
+closer than 4.77 m across the whole tracked window, at radius 21.6 — well clear of the stump at (4,
+-16), the hollow log at (22, -14) and the ice fisher's hole up at (8, -6), with the ground
+practically flat underfoot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 6: 256 to meet` confirms the friend count moved up by exactly one. No visual check
+was possible (no browser, no Playwright), so whether the firefly-glow bar and her own lean-back read
+clearly against this wood's own gloom is unverified — the usual caveat every round like this
+carries. All seven worlds now have their own limbo bar; the rollout that started at round 1920 is
+complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
