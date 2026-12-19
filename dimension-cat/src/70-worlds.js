@@ -23624,6 +23624,52 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new LimboDancer(game, dancer, { x: lbx, z: lbz, ry: lbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? Servo limits don\'t stop me."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\'m logging a personal best."'] })); }
 
+  // The marble-shooter rollout's fourth stop, after Victorian (round 1927, the original), the
+  // Neighborhood (round 1928) and Candy Land (round 1929). Same `MarbleShooter` controller
+  // (55-npcs.js, no changes) and the same chalk-ring build as all three earlier stops. The costume
+  // swaps the cloth caps for a kid in a mechanic's coverall, and the marble palette leans toward
+  // scrap-metal hues (chrome, copper, gunmetal) rather than the candy-bright or cat's-eye tones the
+  // earlier stops used — ball bearings knocked out of a chalk ring instead of toy glass.
+  //
+  // **A kid in a patched coverall kneels on the open factory floor, flicking a taw at a chalk ring
+  // of ball bearings on a loop.** *"Scrap rules, puss \u2014 whatever's in the ring when the taw
+  // stops rolling is mine to keep."* *"Sector foreman doesn't mind, long as I clear it before the
+  // night shift."* *"One more good flick and that copper one's off to my pocket."* Saying hello to
+  // him is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses,
+  // since no live `setTimeout` a one-off script never sees fire: `game.start('new')`,
+  // `game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's own
+  // robots, wanderers and dancers had already settled) swept a 2 m grid of the open factory floor
+  // between radius 10 and 92 \u2014 short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over \u2014 against `game.zones.blocked()` and every live physics box and circle,
+  // ranked candidates by distance to the nearest one, then refined the leading candidate on a 0.5 m
+  // grid and tracked it over 9000 more frames sampling every live `game.physics.circles` entry
+  // every 15th frame for its closest approach to any wandering soul. `(-31.5, 49.5)` came back
+  // clearest among the spots with real margin to spare and not hugging the city's own outer edge:
+  // 6.76 m from the nearest box or circle at the settle snapshot, never closer than 5.92 m across
+  // the whole tracked window, at radius 58.7 \u2014 well clear of the sign-spinner at (-40, -8) and
+  // the limbo bar just above at (-38, -20), on Robot City's own flat factory floor (`ground0` reads
+  // a plain 0 there, no terrain work needed). `ry` faces back toward downtown, the same "look toward
+  // the plaza" convention every other stall in this city already uses.
+  //
+  // Built dead last of everything this city adds, right after the limbo bar above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean after this change. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the chalk ring and the coverall read
+  // clearly against this city's own factory floor is unverified \u2014 the usual caveat every round
+  // like this carries. Three worlds still owe their own marble ring: Sunny Shore, Frosty Peak and
+  // Whisper Woods.
+  { const mbx = -31.5, mbz = 49.5, mbry = atan2(0 - mbx, 0 - mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardR = makeWardrobe(r, { shirts: [0x6e7278, 0x4a4e54, 0x8a6a3a], pants: [0x3a3d42, 0x2a2c30], shoes: [0x3a3a3a, 0x1e1e1e] });
+    const shooterR = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardR }),
+      hat: 'cap', hatColor: 0x4a4e54, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooterR.group);
+    game.npcs.push(new MarbleShooter(game, shooterR, { x: mbx, z: mbz, ry: mbry, hues: [0xc9ccd0, 0xc9824a, 0x6e7278, 0xe8c15a, 0x8a8f94],
+      cries: ['\ud83d\udd27 "Scrap rules, puss \u2014 whatever\'s in the ring when the taw stops rolling is mine to keep."', '\ud83d\udc4b "Sector foreman doesn\'t mind, long as I clear it before the night shift."', '\ud83c\udfaf "One more good flick and that copper one\'s off to my pocket."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

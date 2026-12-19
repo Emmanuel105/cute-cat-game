@@ -54371,3 +54371,39 @@ candy-striped costume read clearly against this land's own ground is unverified 
 every round like this carries. Four worlds still owe their own marble ring: Robot City, Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1930 — the marble-shooter rollout reaches Robot City
+
+Fourth stop for the marble-shooter vignette, after Victorian (round 1927, the original), the
+Neighborhood (round 1928) and Candy Land (round 1929): **a kid in a patched mechanic's coverall
+kneels on the open factory floor, flicking a taw at a chalk ring of ball bearings on a loop.** Same
+`MarbleShooter` controller (55-npcs.js) as all three earlier stops, no code changes at all — just a
+coverall-and-cap costume in steel and gunmetal tones instead of cloth caps, and the marble palette
+swapped for scrap-metal hues (chrome, copper, gunmetal, brass) instead of toy glass.
+
+*"Scrap rules, puss — whatever's in the ring when the taw stops rolling is mine to keep."* *"Sector
+foreman doesn't mind, long as I clear it before the night shift."* *"One more good flick and that
+copper one's off to my pocket."* Saying hello to him raised Robot City's own friend count by one
+(230 to 231).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every one of
+this city's own robots, wanderers and dancers had already settled) swept a 2 m grid of the open
+factory floor between radius 10 and 92 — short of the radius (98) where `robotRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()` and every live physics box and circle,
+ranked candidates by distance to the nearest one, then refined the leading candidate on a 0.5 m
+grid and tracked it over 9000 more frames sampling every live `game.physics.circles` entry every
+15th frame for its closest approach to any wandering soul. `(-31.5, 49.5)` came back clearest among
+the spots with real margin to spare and not hugging the city's own outer edge: 6.76 m from the
+nearest box or circle at the settle snapshot, never closer than 5.92 m across the whole tracked
+window, at radius 58.7 — well clear of the sign-spinner at (-40, -8) and the limbo bar at
+(-38, -20), on Robot City's own flat factory floor (`ground0` reads a plain 0 there, no terrain
+work needed).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 2: 231 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and bearings don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the chalk ring and the
+coverall read clearly against this city's own factory floor is unverified — the usual caveat every
+round like this carries. Three worlds still owe their own marble ring: Sunny Shore, Frosty Peak and
+Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
