@@ -7011,6 +7011,51 @@ function buildBeach(game, entry) {
     game.npcs.push(new LimboDancer(game, dancer, { x: lbx, z: lbz, ry: lbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? ...lower than that, probably."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\'m calling it a personal best."'] })); }
 
+  // The marble-shooter rollout's fifth stop, after Victorian (round 1927, the original), the
+  // Neighborhood (round 1928), Candy Land (round 1929) and Robot City (round 1930). Same
+  // `MarbleShooter` controller (55-npcs.js, no changes at all) and the same chalk-ring build every
+  // earlier stop used. The costume swaps the cloth caps and coveralls for a bare-headed kid in
+  // beach-casual shorts, and the marble palette leans toward shell-and-sea-glass hues (shell white,
+  // coral, turquoise, sand gold, sea glass) instead of toy glass or scrap metal.
+  //
+  // **A kid in beach shorts kneels on the open dry sand, flicking a taw at a chalk ring of marbles
+  // on a loop.** *"Careful where you kneel, puss \u2014 that ring took the whole morning to draw
+  // straight in sand this loose."* *"Winner keeps the lot, loser just watches. Same as every other
+  // beach."* *"One more good flick and that sea-glass one's mine to keep."* Saying hello to him
+  // raises Sunny Shore's own friend count by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every one of
+  // this coast's own 215 NPCs had already settled) swept a 2 m grid of the dry sand (x <= 11, clear
+  // of the wet-sand zone the sign-spinner round already drew the line at, radius 6-56, short of the
+  // radius (58) where `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // and every live physics box and circle, ranked candidates by distance to the nearest one, then
+  // refined the leading candidate on a 0.5 m grid and tracked it over 9000 more frames sampling
+  // every live `game.physics.circles` entry every 15th frame for its closest approach to any
+  // wandering soul. `(1.5, -35.5)` came back clearest: 4.39 m from the nearest box or circle at the
+  // settle snapshot, never closer than that across the whole tracked window \u2014 the margin never
+  // shrank at all \u2014 at radius 35.5, well clear of the limbo bar above at (-4, -43) and the
+  // sunbather-watcher at (7, -40). This coast is as built-up as Robot City or Candy Land were by the
+  // time their own marble rings went in, so the clearance here is in the same tighter band those two
+  // found (4-7 m) rather than the 7-8 m the Neighborhood's own quieter lawn had room for. `ry` faces
+  // back toward the origin, the same convention every earlier stop uses.
+  //
+  // Built dead last of everything this coast adds, right after the limbo bar above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean after this change. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the chalk ring and the shorts read
+  // clearly against this coast's own sand is unverified \u2014 the usual caveat every round like
+  // this carries. Two worlds still owe their own marble ring: Frosty Peak and Whisper Woods.
+  { const mbx = 1.5, mbz = -35.5, mbry = atan2(0 - mbx, 0 - mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardS = makeWardrobe(r, { shirts: [0xff6f3c, 0x26c6da, 0xe8c15a], pants: [0xf5f2ea, 0x7fcf8a] });
+    const shooterS = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardS }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooterS.group);
+    game.npcs.push(new MarbleShooter(game, shooterS, { x: mbx, z: mbz, ry: mbry, hues: [0xf5f2ea, 0xff6f3c, 0x26c6da, 0xe8c15a, 0x7fcf8a],
+      cries: ['\ud83d\udd35 "Careful where you kneel, puss \u2014 that ring took the whole morning to draw straight in sand this loose."', '\ud83d\udc4b "Winner keeps the lot, loser just watches. Same as every other beach."', '\ud83c\udfaf "One more good flick and that sea-glass one\'s mine to keep."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

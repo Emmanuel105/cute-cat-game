@@ -54407,3 +54407,39 @@ path. No visual check was possible (no browser, no Playwright), so whether the c
 coverall read clearly against this city's own factory floor is unverified — the usual caveat every
 round like this carries. Three worlds still owe their own marble ring: Sunny Shore, Frosty Peak and
 Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1931 — the marble-shooter rollout reaches Sunny Shore
+
+Fifth stop for the marble-shooter vignette, after Victorian (round 1927, the original), the
+Neighborhood (round 1928), Candy Land (round 1929) and Robot City (round 1930). Same
+`MarbleShooter` controller (55-npcs.js), no code changes at all — just a new costume and palette:
+**a kid in beach shorts kneels on the open dry sand, flicking a taw at a chalk ring of marbles on a
+loop,** the marble hues this time leaning shell-and-sea-glass (shell white, coral, turquoise, sand
+gold, sea glass) instead of toy glass or scrap metal.
+
+*"Careful where you kneel, puss — that ring took the whole morning to draw straight in sand this
+loose."* *"Winner keeps the lot, loser just watches. Same as every other beach."* *"One more good
+flick and that sea-glass one's mine to keep."* Saying hello to him raised Sunny Shore's own friend
+count by one (238 to 239).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every one of this
+coast's own 215 NPCs had already settled) swept a 2 m grid of the dry sand (x <= 11, clear of the
+wet-sand line the sign-spinner round already drew, radius 6-56, short of the radius (58) where
+`beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and every live
+physics box and circle, ranked candidates by distance to the nearest one, then refined the leading
+candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+`game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(1.5, -35.5)` came back clearest: 4.39 m from the nearest box or circle at the settle snapshot,
+never closer than that across the whole tracked window — the margin never shrank at all — at
+radius 35.5, clear of the limbo bar at (-4, -43) and the sunbather-watcher at (7, -40). This coast
+is as built-up as Robot City or Candy Land were when their own marble rings went in, so the
+clearance sits in that same tighter 4-7 m band rather than the roomier lawn the Neighborhood had.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 4: 239 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the chalk ring and the
+beach-shorts costume read clearly against this coast's own sand is unverified — the usual caveat
+every round like this carries. Two worlds still owe their own marble ring: Frosty Peak and Whisper
+Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
