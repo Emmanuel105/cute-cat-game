@@ -8703,6 +8703,59 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'OPEN', color: '#ffcc33',
       cries: ['\ud83d\udce3 "Fresh-squeezed lemonade, fifty cents a cup \u2014 the sign spins free!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only part of me on a schedule."'] })); }
 
+  // The limbo bar rollout's fourth stop, after Sunny Shore (round 1920, the original), Robot City
+  // (round 1921) and Victorian (round 1922). Same `LimboDancer` controller (55-npcs.js, no changes)
+  // and the same crossbar build (two poles and a bar with no collision across the gap, so the cat
+  // walks straight underneath it; only the two poles themselves are solid) as all three earlier
+  // stops. The costume (shirts 0x4ad9ff/0xff3b5c/0xffd54a) is reused unchanged too, same travelling
+  // performer working her way home village to village. The poles and bar get yet another coat of
+  // paint — plain white poles and a yellow bar, to read as a kid's back-yard rig rather than
+  // Victorian's showman's one or Robot City's factory-floor one.
+  //
+  // **A limbo dancer now leans back under a yellow bar on the open lawn north of the park, past the
+  // badminton net.** *"How low can you go, puss? I've been limbering up on this lawn since the
+  // sprinklers shut off."* *"Bar never comes down for the cat division. Not once."* *"One more dip
+  // and the whole street's going to hear about my personal best."* Saying hello to her is the usual
+  // kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every one of the Neighborhood's own NPCs had already settled) swept a
+  // 2 m grid of the open ground between radius 0 and 92 — the Neighborhood never fills in an outer
+  // ring the way the other six worlds do, so there's no further radius to stay short of — against
+  // `game.zones.blocked()` and every live physics box and circle, ranked candidates by distance to
+  // the nearest one, then tracked the leading dozen over 9000 more frames sampling every live
+  // `game.physics.circles` entry every 15th frame for their closest approach to any wandering soul.
+  // `(-36, 84)` came back clearest: 13.22 m from the nearest box or circle at the settle snapshot and
+  // never closer than that across the whole tracked window — the margin never shrank at all. It sits
+  // well clear of the cat's-cradle kid at (24, 84), the pogo-stick kid at (-2.5, 70.5) and the
+  // badminton net, and well inside `P.setLimit(95)` (radius 91.4 from the village's own origin).
+  // Ground is flat there (`ground0` returns 0 everywhere in this village), so no terrain work was
+  // needed; `ry` points her back toward downtown, the same "face the passers-by" convention the other
+  // hand-placed buskers already use.
+  //
+  // Built dead last of everything this village adds, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this village's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `node test/run.mjs` ran clean after this change. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the yellow bar and her own lean-back read clearly against
+  // this village's own lawn is unverified — the usual caveat every round like this carries. Three
+  // worlds still owe their own limbo bar: Candy Land, Frosty Peak and Whisper Woods.
+  { const lbx = -36, lbz = 84, lbry = atan2(0 - lbx, 0 - lbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(lbx, lbz, 2.2);
+    const bar = group(lbx, P.ground0(lbx, lbz), lbz, W); bar.rotation.y = lbry;
+    const poleM = mat(0xf0f0ec, { roughness: 0.6 }), barM = mat(0xf2c744, { roughness: 0.5 });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.03, 0.03, half * 2 + 0.08, 10), barM, { y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(lbx, lbz, s * half, 0, lbry); P.addBox(px, (barH + 0.14) / 2, pz, 0.2, barH + 0.14, 0.2); }
+    const limboWardN = makeWardrobe(r, { shirts: [0x4ad9ff, 0xff3b5c, 0xffd54a] });
+    const dancerN = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWardN }),
+      jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancerN.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancerN, { x: lbx, z: lbz, ry: lbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been limbering up on this lawn since the sprinklers shut off."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and the whole street\u2019s going to hear about my personal best."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

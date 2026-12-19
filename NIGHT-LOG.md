@@ -54116,3 +54116,38 @@ was possible (no browser, no Playwright), so whether the red-lacquered bar and h
 clearly against this town's own high street is unverified — the usual caveat every round like this
 carries. Four worlds still owe their own limbo bar: the Neighborhood, Candy Land, Frosty Peak and
 Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1923 — the limbo bar rollout reaches the Neighborhood
+
+Fourth stop for the travelling limbo act, after Sunny Shore (round 1920, the original), Robot City
+(round 1921) and Victorian (round 1922). Same `LimboDancer` controller and the same crossbar build
+(two poles and a bar with no collision across the gap, so the cat walks straight underneath it —
+only the two poles themselves are solid) as all three earlier stops, and the same costume, so it
+reads as one performer working her way home village to village rather than four different dancers
+in matching outfits. Only the hardware changed again: plain white poles and a yellow bar this time,
+to read as a kid's back-yard rig rather than Victorian's showman's one or Robot City's factory-floor
+one.
+
+**A limbo dancer now leans back under a yellow bar on the open lawn north of the park, past the
+badminton net.** *"How low can you go, puss? I've been limbering up on this lawn since the
+sprinklers shut off."* *"Bar never comes down for the cat division. Not once."* *"One more dip and
+the whole street's going to hear about my personal best."* Saying hello to her raised the
+Neighborhood's own friend count by one.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so every one of the village's own NPCs had already settled) swept a 2 m grid of the
+open ground between radius 0 and 92 — the Neighborhood never fills in an outer ring the way the
+other six worlds do, so there was no further radius to stay short of — against `game.zones.blocked()`
+and every live physics box and circle, ranked candidates by distance to the nearest one, then tracked
+the leading dozen over 9000 more frames sampling every live `game.physics.circles` entry every 15th
+frame for their closest approach to any wandering soul. `(-36, 84)` came back clearest: 13.22 m from
+the nearest box or circle at the settle snapshot and never closer than that across the whole tracked
+window — the margin never shrank at all. It sits well clear of the cat's-cradle kid at (24, 84), the
+pogo-stick kid at (-2.5, 70.5) and the badminton net, and well inside `P.setLimit(95)` (radius 91.4
+from the village's own origin).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible (no browser, no Playwright), so whether the yellow bar and her
+own lean-back read clearly against this village's own lawn is unverified — the usual caveat every
+round like this carries. Three worlds still owe their own limbo bar: Candy Land, Frosty Peak and
+Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
