@@ -54084,3 +54084,35 @@ possible (no browser, no Playwright), so whether the cyan bar and the dancer's o
 clearly against this city's own neon-and-metal floor is unverified — the usual caveat every round like
 this carries. Five worlds still owe their own limbo bar. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1922 — the limbo bar rollout reaches Victorian
+
+Third stop for the travelling limbo act, after Sunny Shore (round 1920) and Robot City (round 1921).
+Same `LimboDancer` controller, same crossbar build, and the same costume as both earlier stops —
+simplest to read as one performer working her way through every world rather than three different
+dancers who happen to dress alike. Only the hardware got a change of paint: aged iron poles and a
+red-lacquered bar in place of Robot City's glowing cyan one, to read as a travelling showman's rig
+rather than city fixtures.
+
+**A limbo dancer now leans back under a red-lacquered crossbar on the open green north of the
+street, short of the quilting bee's own patch.** *"How low can you go, puss? I've gone under lower
+than this with a parasol in each hand."* *"Bar never comes down for the cat division. Not once."*
+*"One more dip and I'm calling it a personal best, same as every evening this week."* Saying hello
+to her raised Victorian's own friend count from 272 to 273.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-prev')` directly, 3600 settling frames so every one of this town's 243 NPCs had
+already settled) swept a 2 m grid of the open ground between radius 20 and 84 — short of the radius
+(88) where `victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and
+every physics box and circle, ranked candidates by distance to the nearest one, then tracked the
+leading ten over 9000 more frames sampling every live `game.physics.circles` entry every 15th frame
+for their closest approach to any wandering soul. `(-12, 57)` came back clearest: 7.90 m from the
+nearest box or circle at the settle snapshot and never closer than that across the whole tracked
+window — the margin never shrank at all, well clear of the quilting bee at (-12.5, 72).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 3: 273 to meet` confirms the friend count moved up by exactly one. No visual check
+was possible (no browser, no Playwright), so whether the red-lacquered bar and her own lean-back read
+clearly against this town's own high street is unverified — the usual caveat every round like this
+carries. Four worlds still owe their own limbo bar: the Neighborhood, Candy Land, Frosty Peak and
+Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

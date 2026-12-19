@@ -31654,6 +31654,60 @@ function buildVictorian(game, entry) {
     W.add(signSpinnerV.group);
     game.npcs.push(new SignSpinner(game, signSpinnerV, { x: ssVx, z: ssVz, ry: ssVry, text: 'HATS', color: '#d4af37',
       cries: ['\ud83d\udce3 "Finest top hats in the square, sir \u2014 a tip of the hat guaranteed!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My own topper\'s the only hat that never moves."'] })); }
+
+  // The limbo bar rollout's third stop, after Sunny Shore (round 1920, the original) and Robot City
+  // (round 1921). Same `LimboDancer` controller (55-npcs.js, no changes) and the same crossbar build
+  // (two poles and a bar with no collision across the gap, so the cat walks straight underneath it;
+  // only the two poles themselves are solid) as both earlier stops. The costume is reused unchanged
+  // too (shirts 0x4ad9ff/0xff3b5c/0xffd54a) \u2014 simplest to read as one travelling performer
+  // working her way through every world in turn, not three different dancers who happen to dress
+  // alike. The poles and bar are repainted (aged iron poles, a red-lacquered bar rather than Robot
+  // City's glowing cyan one) to read as a travelling showman's rig rather than city hardware.
+  //
+  // **A limbo dancer now leans back under a red-lacquered crossbar on the open green north of the
+  // street, short of the quilting bee's own patch.** *"How low can you go, puss? I've gone under
+  // lower than this with a parasol in each hand."* *"Bar never comes down for the cat division. Not
+  // once."* *"One more dip and I'm calling it a personal best, same as every evening this week."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every one of
+  // this town's 243 NPCs had already settled) swept a 2 m grid of the open ground between radius 20
+  // and 84 \u2014 short of the radius (88) where `victorianRegion()`'s own procedural fill takes over
+  // \u2014 against `game.zones.blocked()` and every physics box and circle, ranked candidates by
+  // distance to the nearest one, then tracked the leading ten over 9000 more frames sampling every
+  // live `game.physics.circles` entry every 15th frame for their closest approach to any wandering
+  // soul. `(-12, 57)` came back clearest: 7.90 m from the nearest box or circle at the settle
+  // snapshot and never closer than that across the whole tracked window \u2014 the margin never
+  // shrank at all. It sits about 15 m short of the quilting bee at (-12.5, 72), well clear of it, and
+  // well north of the street's own east-west keep-out band (`addSpan(-VICTORIAN_LIMIT, -16,
+  // VICTORIAN_LIMIT, 16)`). Victorian never uses terrain height (`ground0` reads a plain 0 there), so
+  // no terrain work was needed; `ry` points her back toward the square, the same "face the passers-by"
+  // convention the other hand-placed buskers already use.
+  //
+  // Built dead last of everything this town adds, right after the sign-spinner above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean after this change. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the red-lacquered bar and her own
+  // lean-back read clearly against this town's own high street is unverified \u2014 the usual caveat
+  // every round like this carries. Four worlds still owe their own limbo bar: the Neighborhood, Candy
+  // Land, Frosty Peak and Whisper Woods.
+  { const vbx = -12, vbz = 57, vbry = atan2(0 - vbx, 0 - vbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(vbx, vbz, 2.2);
+    const bar = group(vbx, P.ground0(vbx, vbz), vbz, W); bar.rotation.y = vbry;
+    const poleM = mat(0x3a3228, { metalness: 0.35, roughness: 0.55 }), barM = mat(0xc23b3b, { roughness: 0.5 });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.03, 0.03, half * 2 + 0.08, 10), barM, { y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(vbx, vbz, s * half, 0, vbry); P.addBox(px, (barH + 0.14) / 2, pz, 0.2, barH + 0.14, 0.2); }
+    const limboWardV = makeWardrobe(r, { shirts: [0x4ad9ff, 0xff3b5c, 0xffd54a] });
+    const dancerV = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWardV }),
+      jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancerV.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancerV, { x: vbx, z: vbz, ry: vbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve gone under lower than this with a parasol in each hand."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\u2019m calling it a personal best, same as every evening this week."'] })); }
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
