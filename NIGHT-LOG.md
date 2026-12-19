@@ -54901,3 +54901,43 @@ around, still inside the world" confirms nothing new blocks any path. No visual 
 on this lawn is unverified — the usual caveat every round like this carries. Five worlds still owe
 their own hoop and stick: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1944 — the hoop-and-stick rollout reaches Candy Land
+
+Third stop for the `HoopTrundler` vignette, after Victorian (round 1942, the original) and the
+Neighborhood (round 1943). No code changes to 55-npcs.js or 60-props.js at all — just a kid, a hoop
+and a patrol line, same as last time. One small twist: the hoop itself is painted bright candy pink
+rather than Victorian/Neighborhood's plain iron grey, since a toy bowled around the sweet-lands would
+plausibly be a painted tin hoop rather than a real blacksmith's iron one.
+
+**A girl now runs a short beat back and forth on the open ground west of the sweet-lands' centre,
+bowling a pink hoop along in front of her with a stick, the hoop genuinely tumbling end over end
+rather than sliding.** *"Six laps round the candy-cane forest, if the sprinkles don't catch it."*
+*"Mind your tail, puss — run under it and we're both down in the frosting."* *"Won it off the
+taffy-pull stall for a lollipop. Outlasted two of my brothers' already."* Saying hello to her raised
+this land's own friend count by one (223 to 224).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every one of this land's own NPCs had
+already settled) swept a 3 m grid of the open ground between radius 15 and 84 — skipping the dressed
+meadow box (x -47..47, z -52..42) the marble-shooter/cup-and-ball probes already flag — against
+`game.zones.blocked()` and every live physics box and circle in the knee-to-head band, scored a 9 m
+patrol line centred on each leading candidate along both axes, refined the best on a 0.5 m grid, then
+re-ran the same line check over a further 9000 frames sampling every live NPC's own position every
+15th frame. `(-60.5, 57.5)` held up best: 14.0 m from the nearest physics box or circle at the settle
+snapshot along the whole line, radius 83.5 from this land's own origin — short of 92, where
+`candyRegion()`'s own procedural fill takes over — and never closer than 3.35 m to any other soul
+across the whole tracked window, the same general distance the cup-and-ball kid's own probe already
+accepted in this land. Candy Land never uses terrain height (`ground0` reads a plain 0 there), so no
+terrain work was needed. The patrol runs along z, same axis the Neighborhood stop already used —
+`Patroller` works out heading from the direction actually walked each frame, so the axis makes no
+difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — "world 1: 224 to meet" confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms nothing new blocks any path. No visual check was possible
+(no browser, no Playwright), so whether the pink hoop reads clearly against this land's own ground,
+and whether its tumble looks like rolling rather than wobbling, is unverified — the usual caveat
+every round like this carries. Four worlds still owe their own hoop and stick: Robot City, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

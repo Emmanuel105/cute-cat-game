@@ -28204,6 +28204,56 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new CupAndBall(game, cupKidC, { x: cbx, z: cbz, ry: cbry, cupColor: 0xff7fb0, ballColor: 0xf2c744,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my record, puss \u2014 don\u2019t go putting me off now."', '\ud83d\udc4b "Miss one and I start the count right back at zero. Those are my own rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
 
+  // Third stop for the `HoopTrundler` vignette (Victorian round 1942 built the controller and
+  // `makeIronHoop()`; Neighborhood round 1943 followed). No code changes to 55-npcs.js or
+  // 60-props.js at all here \u2014 just a kid, a hoop and a patrol line. The hoop itself is painted a
+  // bright candy pink rather than Victorian/Neighborhood's plain iron grey, since a toy bowled around
+  // the sweet-lands would far more plausibly be a painted tin hoop than a real blacksmith's iron one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every one of this land's own NPCs
+  // had already settled) swept a 3 m grid of the open ground between radius 15 and 84 \u2014 skipping
+  // the dressed meadow box (x -47..47, z -52..42) the marble-shooter/cup-and-ball probes already flag
+  // \u2014 against `game.zones.blocked()` and every live physics box and circle in the knee-to-head
+  // band, scored a 9 m patrol line centred on each leading candidate along both axes, refined the best
+  // on a 0.5 m grid, then re-ran the same line check over a further 9000 frames sampling every live
+  // NPC's own position every 15th frame. `(-60.5, 57.5)` held up best: 14.0 m from the nearest physics
+  // box or circle at the settle snapshot along the whole line, radius 83.5 from this land's own origin
+  // \u2014 short of 92, where `candyRegion()`'s own procedural fill takes over (`CANDY_LIMIT` itself is
+  // 480, but the hand-built core only reaches out to that same radius 92) \u2014 and never closer than
+  // 3.35 m to any other soul across the whole tracked window, the same general distance the cup-and-ball
+  // kid's own probe already accepted in this land. Candy Land never uses terrain height (`ground0`
+  // reads a plain 0 there), so no terrain work was needed. The patrol runs along z, the same axis the
+  // Neighborhood stop already used \u2014 `Patroller` works out heading from the direction actually
+  // walked each frame, so the axis makes no difference.
+  //
+  // Built dead last of everything this land adds, right after the cup-and-ball kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0` and `spin0` are both seeded from this land's own `r()` rather than the
+  // shared global `rnd()`, the same escape hatch every rollout stop in this file already uses; no
+  // `cries` are handed to the constructor either \u2014 `Patroller.update()` re-rolls its shout timer
+  // from the *shared* global `rnd()` on every expiry regardless of `cryT0`, so the toast instead runs
+  // off a local `U.push` timer keyed to this land's own seeded `r()`, adding nothing to the shared
+  // sequence's own draw count.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the pink hoop reads clearly against this land's own ground,
+  // and whether its tumble looks like rolling rather than wobbling, is unverified \u2014 the usual
+  // caveat every round like this carries. Four worlds still owe their own hoop and stick: Robot City,
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const htCx = -60.5, htCz0 = 53, htCz1 = 62;
+    const htCWard = makeWardrobe(r, { shirts: [0xff7fb0, 0xffd54a], pants: [0x7fd7ff, 0xffffff] });
+    const htCKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: htCWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htCKid.group);
+    const htCHoop = makeIronHoop(0.32, 0xff7fb0);
+    game.npcs.push(new HoopTrundler(game, htCKid, htCHoop, { points: [[htCx, htCz0], [htCx, htCz1]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htCLines = ["Six laps round the candy-cane forest, if the sprinkles don't catch it.", "Mind your tail, puss — run under it and we're both down in the frosting.", "Won it off the taffy-pull stall for a lollipop. Outlasted two of my brothers' already."];
+    let htCCryT = r.range(4, 9);
+    U.push((dt) => { htCCryT -= dt; if (htCCryT <= 0) { htCCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htCx, (htCz0 + htCz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htCLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
