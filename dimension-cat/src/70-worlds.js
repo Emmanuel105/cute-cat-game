@@ -16190,6 +16190,64 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'TREAT', color: '#ff6fb5',
       cries: ['\ud83d\udce3 "Half off candy canes while the sign\'s still spinning!"', '\ud83d\ude3c "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '\ud83d\udce3 "Thirty seconds on, thirty off. My arm\'s the only part of me that isn\'t made of sugar."'] })); }
 
+  // The limbo bar rollout's fifth stop, after Sunny Shore (round 1920, the original), Robot City
+  // (round 1921), Victorian (round 1922) and the Neighborhood (round 1923). Same `LimboDancer`
+  // controller (55-npcs.js, no changes) and the same crossbar build (two poles and a bar with no
+  // collision across the gap, so the cat walks straight underneath it; only the two poles themselves
+  // are solid) as all four earlier stops. The costume (shirts 0x4ad9ff/0xff3b5c/0xffd54a) is reused
+  // unchanged too, same travelling performer working her way through every world in turn. The
+  // hardware gets its biggest repaint yet: instead of one solid-colour bar, the crossbar is now seven
+  // short segments alternating peppermint red and sugar white, to read as an actual candy cane laid
+  // on its side rather than a plain painted pole — the first striped bar the rollout has used.
+  //
+  // **A limbo dancer now leans back under a red-and-white candy-cane crossbar deep in the cane-forest
+  // ring, west of the chocolate river.** *"How low can you go, puss? I've been bending backwards
+  // since before the canes grew this tall."* *"Bar never comes down for the cat division. Not once."*
+  // *"One more dip and I'm calling it a personal best, same as every stop on this tour."* Saying
+  // hello to her is the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own
+  // NPCs had already settled) swept a 1.5 m grid of the open ground between radius 15 and 84 — short
+  // of the radius (92) where `candyRegion()`'s own procedural fill takes over — skipping the dressed
+  // meadow box (x -47..47, z -52..42) outright, since its forty decorative lollipops carry no physics
+  // box of their own and a grid scan can't see them, against `game.zones.blocked()` and every physics
+  // box and circle (every candy-cane trunk, both the inner dozen and the 44-cane forest ring, carries
+  // its own `P.addBox`), ranked candidates by distance to the nearest one, then tracked the leading
+  // eight over 9000 more frames sampling every live `game.physics.circles` entry every 15th frame for
+  // their closest approach to any wandering soul. `(-66, 7.5)` came back clearest: 7.91 m from the
+  // nearest cane trunk at the settle snapshot, never closer than 7.40 m across the whole tracked
+  // window — a gap between two trunks in the cane-forest ring's own 56-76 m band, nowhere near the
+  // cupcake hill at (-58, 30) or the gingerbread cottage at (0, -62). Candy Land never uses terrain
+  // height (`ground0` reads a plain 0 there), so no terrain work was needed; `ry` points her back
+  // toward the sweet-lands' own centre, the same "face the passers-by" convention the other
+  // hand-placed buskers already use.
+  //
+  // Built dead last of everything this land adds, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it. `node
+  // test/run.mjs` ran clean after this change. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the striped crossbar and her own lean-back read clearly
+  // against the cane forest is unverified — the usual caveat every round like this carries. Two
+  // worlds still owe their own limbo bar: Frosty Peak and Whisper Woods.
+  { const cbx = -66, cbz = 7.5, cbry = atan2(0 - cbx, 0 - cbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(cbx, cbz, 2.2);
+    const bar = group(cbx, P.ground0(cbx, cbz), cbz, W); bar.rotation.y = cbry;
+    const poleM = mat(0xf5f0e6, { roughness: 0.5 });
+    const stripeM = [mat(0xd9342c, { roughness: 0.5 }), mat(0xf5f0e6, { roughness: 0.5 })];
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    const barLen = half * 2 + 0.08, segs = 7, segLen = barLen / segs;
+    for (let i = 0; i < segs; i++) mesh(G.cyl(0.03, 0.03, segLen, 10), stripeM[i % 2], { x: -barLen / 2 + segLen * (i + 0.5), y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(cbx, cbz, s * half, 0, cbry); P.addBox(px, (barH + 0.14) / 2, pz, 0.2, barH + 0.14, 0.2); }
+    const limboWardC = makeWardrobe(r, { shirts: [0x4ad9ff, 0xff3b5c, 0xffd54a] });
+    const dancerC = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWardC }),
+      jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancerC.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancerC, { x: cbx, z: cbz, ry: cbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been bending backwards since before the canes grew this tall."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\u2019m calling it a personal best, same as every stop on this tour."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

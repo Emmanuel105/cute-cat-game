@@ -54151,3 +54151,40 @@ anywhere. No visual check was possible (no browser, no Playwright), so whether t
 own lean-back read clearly against this village's own lawn is unverified — the usual caveat every
 round like this carries. Three worlds still owe their own limbo bar: Candy Land, Frosty Peak and
 Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1924 — the limbo bar rollout reaches Candy Land, now striped like a cane
+
+Fifth stop for the travelling limbo act, after Sunny Shore (round 1920, the original), Robot City
+(round 1921), Victorian (round 1922) and the Neighborhood (round 1923). Same `LimboDancer`
+controller and the same two-pole-and-a-bar build (no collision across the gap, so the cat walks
+straight underneath it) as all four earlier stops, and the same costume, so she still reads as one
+performer working her way village to village. The hardware gets its biggest repaint of the rollout so
+far: instead of one solid-colour bar, the crossbar is now seven short segments alternating peppermint
+red and sugar white, so it reads as an actual candy cane laid on its side rather than a plain painted
+pole — the first striped bar the rollout has used.
+
+**A limbo dancer now leans back under a red-and-white candy-cane crossbar deep in the cane-forest
+ring, west of the chocolate river.** *"How low can you go, puss? I've been bending backwards since
+before the canes grew this tall."* *"Bar never comes down for the cat division. Not once."* *"One
+more dip and I'm calling it a personal best, same as every stop on this tour."* Saying hello to her
+raised Candy Land's own friend count by one (220 to 221).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own NPCs
+had already settled) swept a 1.5 m grid of the open ground between radius 15 and 84 — short of the
+radius (92) where `candyRegion()`'s own procedural fill takes over — skipping the dressed meadow box
+(x -47..47, z -52..42) outright, since its forty decorative lollipops carry no physics box of their
+own and a grid scan can't see them, against `game.zones.blocked()` and every physics box and circle
+(every candy-cane trunk, both the inner dozen and the 44-cane forest ring, carries its own
+`P.addBox`). `(-66, 7.5)` came back clearest: 7.91 m from the nearest cane trunk at the settle
+snapshot, never closer than 7.40 m across 9000 more tracked frames — a gap between two trunks in the
+cane-forest ring's own 56-76 m band, well clear of the cupcake hill at (-58, 30) and the gingerbread
+cottage at (0, -62).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 1: 221 to meet` confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms the new poles don't block any road or path. No visual check
+was possible (no browser, no Playwright), so whether the candy-cane stripes actually read as a candy
+cane rather than a clumsy paint job is unverified — the usual caveat every round like this carries.
+Two worlds still owe their own limbo bar: Frosty Peak and Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
