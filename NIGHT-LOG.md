@@ -54299,3 +54299,38 @@ path. No visual check was possible (no browser, no Playwright), so whether the c
 scattered marbles actually read clearly against this town's own paving, and whether the taw's roll
 looks like a flick rather than a glide, is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1928 — the marble-shooter rollout reaches the Neighborhood
+
+Second stop for last round's new vignette: **a kid in a baseball cap kneels on the Neighborhood's
+own lawn behind a chalk ring, flicking a taw at a scatter of marbles inside it.** Same
+`MarbleShooter` controller (55-npcs.js) as Victorian's street urchin, no code changes at all — just
+a new costume (ball cap and plain play clothes instead of a flatcap and waistcoat, to read as a
+driveway game rather than a cobblestone one) and a fresh spot.
+
+*"Careful where you kneel, puss — that ring took me ten minutes to get round."* *"Winner keeps 'em,
+loser just watches. Those are the rules on this street."* *"One good knuckle-down and that
+cat's-eye is mine."* Saying hello to him raised the Neighborhood's own friend count by one (219 to
+220).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+3600 settling frames so every one of the Neighborhood's own NPCs had already settled) swept a 2 m
+grid of the open ground between radius 0 and 72 — deliberately short of the radius-90 strip the
+limbo bar already claimed out at this village's own edge, so this one would read as part of the
+street rather than another far-corner vignette — against `game.zones.blocked()` and every live
+physics box and circle, ranked candidates by distance to the nearest one, then refined the leading
+candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+`game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+`(-18, -60)` came back clearest: 7.84 m from the nearest box or circle at the settle snapshot, never
+closer than 7.40 m across the whole tracked window, at radius 62.6 — the nearest neighbors are a
+pair of wandering residents just passing through, and the nearest static box sits 10.6 m off, on
+this village's own flat ground (`ground0` reads a plain 0 there).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 0: 220 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the chalk ring and the
+taw's flick read clearly on this village's own lawn is unverified — the usual caveat every round
+like this carries. Five worlds still owe their own marble ring: Candy Land, Robot City, Sunny
+Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.

@@ -20335,6 +20335,50 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new LimboDancer(game, dancerN, { x: lbx, z: lbz, ry: lbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been limbering up on this lawn since the sprinklers shut off."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and the whole street\u2019s going to hear about my personal best."'] })); }
 
+  // The marble-shooter rollout's second stop, after Victorian (round 1927, the original). Same
+  // `MarbleShooter` controller (55-npcs.js, no changes) and the same chalk-ring build — a thin
+  // `noInk()`-wrapped torus with five marbles already scattered inside as the ante — as that first
+  // stop. The costume swaps Victorian's flatcap-and-waistcoat urchin for a baseball-capped kid in
+  // plain modern play clothes, to read as a driveway game rather than a cobblestone one.
+  //
+  // **A kid in a baseball cap kneels behind a chalk ring on the open lawn, flicking a taw at the
+  // marbles inside it on a loop.** *"Careful where you kneel, puss \u2014 that ring took me ten
+  // minutes to get round."* *"Winner keeps 'em, loser just watches. Those are the rules on this
+  // street."* *"One good knuckle-down and that cat's-eye is mine."* Saying hello to him is the
+  // usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every one of the Neighborhood's own NPCs had already settled) swept a
+  // 2 m grid of the open ground between radius 0 and 72 — staying well inside the radius-90 strip
+  // the limbo bar above already claimed at the Neighborhood's own edge, so this one reads as part of
+  // the street rather than another far-corner vignette — against `game.zones.blocked()` and every
+  // live physics box and circle, ranked candidates by distance to the nearest one, then refined the
+  // leading candidate on a 0.5 m grid and tracked it over 9000 more frames sampling every live
+  // `game.physics.circles` entry every 15th frame for its closest approach to any wandering soul.
+  // `(-18, -60)` came back clearest: 7.84 m from the nearest box or circle at the settle snapshot,
+  // never closer than 7.40 m across the whole tracked window, at radius 62.6 — the nearest neighbors
+  // are a pair of wandering Neighborhood residents passing through, never anything hand-placed, and
+  // the nearest static box sits 10.6 m off. Ground is flat there (`ground0` returns 0 everywhere in
+  // this village), so no terrain work was needed; `ry` points him back toward downtown, the same
+  // "face the passers-by" convention the limbo dancer above and the sign-spinner already use.
+  //
+  // Built dead last of everything this village adds, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this village's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `node test/run.mjs` ran clean after this change. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the chalk ring and the taw's flick read
+  // clearly on this village's own lawn is unverified — the usual caveat every round like this
+  // carries. Five worlds still owe their own marble ring: Candy Land, Robot City, Sunny Shore,
+  // Frosty Peak and Whisper Woods.
+  { const mbx = -18, mbz = -60, mbry = atan2(0 - mbx, 0 - mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardN = makeWardrobe(r, { shirts: [0x3a8a5a, 0x4a6fa5, 0xc0392b], pants: [0x3a4a6a, 0x4a4a4a], shoes: [0xe8e4d8, 0x2a2a2a] });
+    const shooterN = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardN }),
+      hat: 'cap', hatColor: 0x3a4a6a, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooterN.group);
+    game.npcs.push(new MarbleShooter(game, shooterN, { x: mbx, z: mbz, ry: mbry,
+      cries: ['\ud83d\udd35 "Careful where you kneel, puss \u2014 that ring took me ten minutes to get round."', '\ud83d\udc4b "Winner keeps \u2019em, loser just watches. Those are the rules on this street."', '\ud83c\udfaf "One good knuckle-down and that cat\u2019s-eye is mine."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
