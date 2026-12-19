@@ -54443,3 +54443,43 @@ path. No visual check was possible (no browser, no Playwright), so whether the c
 beach-shorts costume read clearly against this coast's own sand is unverified — the usual caveat
 every round like this carries. Two worlds still owe their own marble ring: Frosty Peak and Whisper
 Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1932 — the marble-shooter rollout reaches Frosty Peak
+
+Sixth stop for the marble-shooter vignette, after Victorian (round 1927, the original), the
+Neighborhood (round 1928), Candy Land (round 1929), Robot City (round 1930) and Sunny Shore (round
+1931). Same `MarbleShooter` controller (55-npcs.js), no code changes at all — it already places the
+kid and the chalk ring off `game.physics.ground0()`, so this mountain's sloped shoulders needed no
+special handling, the same way they already didn't for the limbo bar. **A kid bundled in a parka
+and beanie kneels on the open snow, flicking a taw at a ring scratched into the snow itself (chalk
+doesn't take to frost, so a stick does the drawing instead) around a scatter of marbles,** this
+time in frost-and-holiday hues (frost white, ice blue, pale aqua, silver, cranberry red) instead of
+toy glass, scrap metal or shell-and-sea-glass.
+
+*"Careful, puss — my fingers go stiff out here faster than the marbles do."* *"Ring's drawn fresh
+every morning. Chalk doesn't take to frost, so I scratch it in with a stick instead."* *"One more
+good flick and that cranberry one's mine for the season."* Saying hello to him raised Frosty Peak's
+own friend count by one (231 to 232).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every one of this
+mountain's own 207 NPCs had already settled) swept a 2 m grid of the open snowfield between radius
+28 (clear of the village's own keep-out) and 55 — short of the radius (58) where `snowRegion()`'s
+own procedural fill takes over — against `game.zones.blocked()` and every live physics box and
+circle, kept 3 m clear of the limbo bar, sign-spinner and jigsaw table, ranked candidates by
+distance to the nearest one, refined the leading candidates on a 0.5 m grid, then tracked the best
+several over 9000 more frames sampling every live `game.physics.circles` entry every 15th frame for
+closest approach to any wandering soul. The coarse leader actually dipped to a negative margin once
+a wanderer crossed it during that window, so it got dropped in favour of `(-32, 36)`, which held up
+clearest of the rest: never closer than 4.28 m to any box or circle across the whole tracked
+window, at radius 48.2, on a nearly flat stretch (`ground0` drifts only 0.017 m/m in x and -0.027
+m/m in z there), well clear of the curl-sweep watcher at (-30.34, 45.07) and the archer watcher at
+(-34.5, -14.5).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 5: 232 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the scratched ring and
+the parka read clearly against this mountain's own snow is unverified — the usual caveat every
+round like this carries. One world still owes its own marble ring: Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

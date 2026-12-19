@@ -57660,6 +57660,58 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new LimboDancer(game, dancerF, { x: fbx, z: fbz, ry: fbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve been bending backwards since before my own breath stopped fogging the air."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and that\u2019s a personal best, same as every stop on this tour."'] })); }
 
+  // The marble-shooter rollout's sixth stop, after Victorian (round 1927, the original), the
+  // Neighborhood (round 1928), Candy Land (round 1929), Robot City (round 1930) and Sunny Shore
+  // (round 1931). Same `MarbleShooter` controller (55-npcs.js), no code changes at all — it already
+  // places the kid and the whole chalk ring off `game.physics.ground0()`, so the sloped shoulders of
+  // this mountain need no special handling, the same way they already didn't for the limbo bar above.
+  // Costume swaps to a bundled-up parka and beanie against the cold, and the marble palette leans
+  // frost-and-holiday (frost white, ice blue, pale aqua, silver, cranberry red) instead of toy glass,
+  // scrap metal or shell-and-sea-glass.
+  //
+  // **A kid in a parka kneels on the open snow, flicking a taw at a ring scratched into the snow
+  // itself (chalk doesn't take to frost, so a stick does the drawing instead) around a scatter of
+  // marbles.** *"Careful, puss — my fingers go stiff out here faster than the marbles do."* *"Ring's
+  // drawn fresh every morning. Chalk doesn't take to frost, so I scratch it in with a stick
+  // instead."* *"One more good flick and that cranberry one's mine for the season."* Saying hello to
+  // him raises Frosty Peak's own friend count by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every one of
+  // this mountain's own 207 NPCs had already settled) swept a 2 m grid of the open snowfield between
+  // radius 28 (clear of the village's own keep-out) and 55 — short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every live
+  // physics box and circle, kept clear of the limbo bar above, the sign-spinner and the jigsaw table
+  // by 3 m past their own radius, ranked candidates by distance to the nearest one, then refined the
+  // leading candidates on a 0.5 m grid and tracked the best several over 9000 more frames sampling
+  // every live `game.physics.circles` entry every 15th frame for closest approach to any wandering
+  // soul. The coarse leader (19.5, 27) actually dipped to a negative margin once a wanderer crossed
+  // it over that window, so it was dropped in favour of `(-32, 36)`, which came back clearest among
+  // the spots that held up for the whole window: never closer than 4.28 m to any box or circle across
+  // the full 9000-frame track, at radius 48.2 — on a nearly flat stretch (`ground0` barely drifts
+  // 0.017 m/m in x and -0.027 m/m in z there), well clear of the curl-sweep watcher at (-30.34,
+  // 45.07) and the archer watcher at (-34.5, -14.5). `ry` faces back toward the village, the same
+  // convention every earlier stop uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the scratched ring and the parka read clearly against this mountain's own snow is
+  // unverified — the usual caveat every round like this carries. One world still owes its own marble
+  // ring: Whisper Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the limbo bar above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const mbx = -32, mbz = 36, mbry = atan2(-mbx, -mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWardF = makeWardrobe(r, { shirts: [0xeef3f8, 0x6fb8e0, 0xc23b4a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const shooterF = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: marbleWardF }),
+      hat: 'beanie', hatColor: 0x6fb8e0, coat: true, scarf: 0xc23b4a, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    W.add(shooterF.group);
+    game.npcs.push(new MarbleShooter(game, shooterF, { x: mbx, z: mbz, ry: mbry, hues: [0xeef3f8, 0x6fb8e0, 0x9fe8d8, 0xc7d6e0, 0xc23b4a],
+      cries: ['\ud83d\udd35 "Careful, puss \u2014 my fingers go stiff out here faster than the marbles do."', '\ud83d\udc4b "Ring\u2019s drawn fresh every morning. Chalk doesn\u2019t take to frost, so I scratch it in with a stick instead."', '\ud83c\udfaf "One more good flick and that cranberry one\u2019s mine for the season."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
