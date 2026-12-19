@@ -54864,3 +54864,40 @@ around, still inside the world" confirms nothing new blocks any path. No visual 
 (no browser, no Playwright), so whether the hoop's own tumble actually reads as rolling rather than
 wobbling, and whether the stick looks like it's driving it, is unverified — the usual caveat every
 round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1943 — the hoop-and-stick rollout reaches the Neighborhood
+
+Second stop for the `HoopTrundler` vignette, after Victorian (round 1942, the original). Same
+controller and the same iron-hoop-and-stick build, no code changes to 55-npcs.js or 60-props.js at
+all. The costume swaps Victorian's drab terrace colours for a brighter slate-teal tee, to read as a
+kid on her own driveway rather than a Victorian street urchin.
+
+**A girl now runs a short beat back and forth on the open lawn north-east of downtown, bowling an
+iron hoop along in front of her with a stick, the hoop genuinely tumbling end over end rather than
+sliding.** *"Six streets without a stop, if the sidewalk cracks don't catch it."* *"Mind your tail,
+puss — run under it and we're both down in the grass."* *"Picked it up at a yard sale for a dollar.
+Outlasted two of my brothers' already."* Saying hello to her raised this village's own friend count
+by one (221 to 222).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so every one of this village's own NPCs had already settled) swept a 3 m grid of the
+open ground between radius 15 and 80 against `game.zones.blocked()` and every live physics box in
+the knee-to-head band, scored a 9 m patrol line centred on each leading candidate along both axes,
+refined the best on a 0.5 m grid, then re-ran the same line check over a further 9000 frames
+sampling every live NPC and `game.physics.circles` entry every 15th frame. `(-11, 73)` held up best:
+6.81 m from the nearest physics box at the settle snapshot along the whole line, radius 73.8 from
+the village's own origin, well inside `P.setLimit(95)` — and never closer than 7.16 m to any other
+soul across the whole tracked window, clear of the limbo dancer's bar at (-36, 84) and every other
+hand-placed fixture in this village. This patrol runs along z rather than along x the way Victorian's
+did — `Patroller` works out heading from the direction actually walked each frame, so the axis makes
+no difference. Shirt 0x3a6a7a checked clear of every one of this village's own 175 already-drawn
+shirt colours, confirmed 176 unique for 176 people after (a small script dumping every
+`rig.look.shirt`).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — "world 0: 222 to meet" confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms nothing new blocks any path. No visual check was possible
+(no browser, no Playwright), so whether the hoop's own tumble reads as rolling rather than wobbling
+on this lawn is unverified — the usual caveat every round like this carries. Five worlds still owe
+their own hoop and stick: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

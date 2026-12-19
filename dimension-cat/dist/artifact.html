@@ -20560,6 +20560,63 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new CupAndBall(game, cupKidN, { x: cbx, z: cbz, ry: cbry, cupColor: 0x8a5a2e, ballColor: 0xe8c15a,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my best, puss \u2014 don\u2019t go jinxing it now."', '\ud83d\udc4b "Miss the catch and I start the count right back at zero. My own rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
 
+  // The hoop-and-stick rollout's second stop, after Victorian (round 1942, the original). Same
+  // `HoopTrundler` controller and `makeIronHoop()` build (both 55-npcs.js / 60-props.js, no code
+  // changes at all) — an iron hoop bowled along by a stick, genuinely tumbling end over end rather
+  // than sliding, its spin tied to distance actually covered rather than to time. The costume swaps
+  // Victorian's drab terrace colours for a brighter slate-teal tee, to read as a kid on her own
+  // driveway rather than a Victorian street urchin; the hoop and stick keep the Victorian build's
+  // plain iron-grey and brown unchanged, since a hoop-and-stick is the same object wherever it
+  // turns up.
+  //
+  // **A girl now runs a short beat back and forth on the open lawn north-east of downtown, bowling
+  // an iron hoop along in front of her with a stick.** *"Six streets without a stop, if the
+  // sidewalk cracks don't catch it."* *"Mind your tail, puss \u2014 run under it and we're both
+  // down in the grass."* *"Picked it up at a yard sale for a dollar. Outlasted two of my brothers'
+  // already."* Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every one of this village's own NPCs had already settled) swept a 3 m
+  // grid of the open ground between radius 15 and 80 against `game.zones.blocked()` and every live
+  // physics box in the knee-to-head band, scored a 9 m patrol line centred on each leading candidate
+  // along both axes, refined the best on a 0.5 m grid, then re-ran the same line check over a
+  // further 9000 frames sampling every live NPC and `game.physics.circles` entry every 15th frame.
+  // `(-11, 73)` held up best: 6.81 m from the nearest physics box at the settle snapshot along the
+  // whole line, radius 73.8 from the village's own origin, well inside `P.setLimit(95)` — and never
+  // closer than 7.16 m to any other soul across the whole tracked window, clear of the limbo
+  // dancer's bar at (-36, 84) and every other hand-placed fixture in this village. The patrol runs
+  // along z this time (the line sits closer to parallel with downtown's own street grid there) rather
+  // than along x the way Victorian's did \u2014 `HoopTrundler`/`Patroller` both work out heading from
+  // the direction actually walked each frame, so the axis makes no difference to either.
+  //
+  // Shirt 0x3a6a7a checked against every one of this village's own 175 already-drawn shirt colours
+  // (a small script dumping every `rig.look.shirt`) \u2014 no clash, confirmed 176 unique shirts for
+  // 176 people after. Built dead last of everything this village adds, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0` and `spin0` are both seeded from this village's own `r()` rather than the
+  // shared global `rnd()`, the same escape hatch the Victorian original already uses; no `cries` are
+  // handed to the constructor either, the same workaround every rollout stop in this file takes \u2014
+  // `Patroller.update()` re-rolls its shout timer from the *shared* global `rnd()` on every expiry
+  // regardless of `cryT0`, so the toast instead runs off a local `U.push` timer keyed to this
+  // village's own seeded `r()`, adding nothing to the shared sequence's own draw count.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the hoop's own tumble reads as rolling rather than wobbling
+  // is unverified \u2014 the usual caveat every round like this carries. Five worlds still owe their
+  // own hoop and stick: Candy Land, Robot City, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const htNx = -11, htNz0 = 68.5, htNz1 = 77.5;
+    const htNWard = makeWardrobe(r, { shirts: [0x3a6a7a], pants: [0x3a3a4a, 0x4a4a4a] });
+    const htNKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: htNWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htNKid.group);
+    const htNHoop = makeIronHoop(0.32, 0x6a6a6a);
+    game.npcs.push(new HoopTrundler(game, htNKid, htNHoop, { points: [[htNx, htNz0], [htNx, htNz1]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htNLines = ["Six streets without a stop, if the sidewalk cracks don't catch it.", "Mind your tail, puss — run under it and we're both down in the grass.", "Picked it up at a yard sale for a dollar. Outlasted two of my brothers' already."];
+    let htNCryT = r.range(4, 9);
+    U.push((dt) => { htNCryT -= dt; if (htNCryT <= 0) { htNCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htNx, (htNz0 + htNz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htNLines) + '"', 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
