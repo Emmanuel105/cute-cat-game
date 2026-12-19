@@ -54671,3 +54671,39 @@ cup-and-ball's arc read clearly against this town's own high street is unverifie
 caveat every round like this carries. Three worlds still owe their own cup-and-ball kid: Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 1938 — the cup-and-ball rollout reaches Sunny Shore
+
+Fifth stop for the `CupAndBall` vignette, after Candy Land (round 1934, the original), the
+Neighborhood (round 1935), Robot City (round 1936) and Victorian (round 1937). Same controller
+(55-npcs.js, no changes), but the first stop where the toy itself gets reskinned: a bright plastic
+cup instead of varnished wood, to go with a kid who's barefoot in a rash guard and swim shorts
+rather than knee breeches or a coverall.
+
+**A kid in a sunny-yellow rash guard stands on the dune sand flicking a cup-and-ball toy, the ball
+swinging up above the cup and back down, catching more often than not.** *"Ten in a row's my own
+best, puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again from
+nought. House rules, such as they are."* *"One more good flick and that's win number ten, mark my
+words."* Saying hello to him raised this coast's own friend count by one (239 to 240).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so all 216 of this coast's own NPCs had
+already settled) swept a 2 m grid of the dry dune sand (`x <= 11`, `ground0 >= 0.2` to stay off the
+wet sand and sea, radius 10-54, short of the radius (58) where `beachRegion()`'s own procedural
+fill takes over) against `game.zones.blocked()` and every live physics box and circle, ranked
+candidates by distance to the nearest one, refined the leading four on a 0.5 m grid, then tracked
+three of them over 9000 more frames sampling every live NPC and `game.physics.circles` entry every
+15th frame for closest approach to any wandering soul — the fourth, near (-46.5, 24), looked clear
+at the settle snapshot but turned out to sit on a wanderer's own patrol path once tracked, so it was
+dropped. `(-48, -14)` came back clearest of what remained: 4.14 m from the nearest physics box (a
+palm trunk at (-46, -18)) at the settle snapshot, never closer than 4.27 m across the whole tracked
+window, at radius 50 — short of the procedural-fill boundary, in the same tighter 4-7 m clearance
+band this built-up coast's other recent additions have had to settle for.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 4: 240 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new kid doesn't block any road or path. No
+visual check was possible (no browser, no Playwright), so whether the rash guard and the
+cup-and-ball's arc read clearly against this coast's own dune sand is unverified — the usual
+caveat every round like this carries. Two worlds still owe their own cup-and-ball kid: Frosty Peak
+and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

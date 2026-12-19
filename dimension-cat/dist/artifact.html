@@ -50845,6 +50845,53 @@ function buildBeach(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterS, { x: mbx, z: mbz, ry: mbry, hues: [0xf5f2ea, 0xff6f3c, 0x26c6da, 0xe8c15a, 0x7fcf8a],
       cries: ['\ud83d\udd35 "Careful where you kneel, puss \u2014 that ring took the whole morning to draw straight in sand this loose."', '\ud83d\udc4b "Winner keeps the lot, loser just watches. Same as every other beach."', '\ud83c\udfaf "One more good flick and that sea-glass one\'s mine to keep."'] })); }
 
+  // The cup-and-ball rollout's fifth stop, after Candy Land (round 1934, the original), the
+  // Neighborhood (round 1935), Robot City (round 1936) and Victorian (round 1937). Same
+  // `CupAndBall` controller (55-npcs.js, no changes) and the same held-toy build, but this one's a
+  // beach toy rather than a wooden one: a bright plastic cup instead of varnished wood, to match a
+  // kid who's otherwise barefoot in a rash guard and swim shorts rather than knee breeches or a
+  // coverall.
+  //
+  // **A kid in a sunny-yellow rash guard stands flicking a cup-and-ball toy, the ball swinging up
+  // above the cup and back down, catching more often than not.** *"Ten in a row's my own best,
+  // puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again from
+  // nought. House rules, such as they are."* *"One more good flick and that's win number ten, mark
+  // my words."* Saying hello to him raises Sunny Shore's own friend count by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every one of
+  // this coast's own 216 NPCs had already settled) swept a 2 m grid of the dry dune sand (x <= 11,
+  // clear of the wet-sand zone, `ground0 >= 0.2` to stay off the wet sand and sea, radius 10-54,
+  // short of the radius (58) where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` and every live physics box and circle, ranked candidates by distance to
+  // the nearest one, refined the leading four on a 0.5 m grid, then tracked three of them over 9000
+  // more frames sampling every live NPC and `game.physics.circles` entry every 15th frame for
+  // closest approach to any wandering soul (a fourth candidate near (-46.5, 24) looked fine at the
+  // settle snapshot but turned up a wanderer's path running straight through it once tracked, so it
+  // was dropped). `(-48, -14)` came back clearest of what remained: 4.14 m from the nearest physics
+  // box (a palm trunk at (-46, -18), the closest hand-placed neighbour) at the settle snapshot,
+  // never closer than 4.27 m across the whole tracked window, at radius 50 — short of the
+  // procedural-fill boundary and in the same 4-7 m clearance band this built-up coast's other
+  // recent additions have had to settle for. `ry` points him back toward the beach's own hub
+  // entrance near the origin, the same "face the passers-by" convention the other hand-placed
+  // buskers already use.
+  //
+  // Built dead last of everything this coast adds, right after the marble-shooter above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `node test/run.mjs` ran clean after this change. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the rash guard and the
+  // cup-and-ball's arc read clearly against this coast's own dune sand is unverified — the usual
+  // caveat every round like this carries. Two worlds still owe their own cup-and-ball kid: Frosty
+  // Peak and Whisper Woods.
+  { const cbx = -48, cbz = -14, cbry = atan2(0 - cbx, 0 - cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupKidS = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, shirt: 0xffce54, pants: 0x2a6f8a, shoes: 0xe8dcc0 }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(cupKidS.group);
+    game.npcs.push(new CupAndBall(game, cupKidS, { x: cbx, z: cbz, ry: cbry, cupColor: 0xff6f5c, ballColor: 0x2fb8c4,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
