@@ -34904,6 +34904,41 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new SignSpinner(game, signSpinner, { x: ssx, z: ssz, ry: ssry, text: 'SALE', color: '#ff4d6d',
       cries: ['📣 "Sector 7\'s own scrap rack \u2014 half price while the sign\'s still spinning!"', '😼 "Mind your tail, puss \u2014 it\'s not a toy, much as it spins like one."', '📣 "Thirty seconds on, thirty off. My arm\'s the only part of me that\'s not powered."'] })); }
 
+  // the limbo bar rollout's second stop: Sunny Shore got the first (and so far only) `LimboDancer`
+  // (55-npcs.js), a stationary busker leaning back under a fixed crossbar on a cyclic dip, the same
+  // "one cyclic bend, built the same way every other stationary busker already is" shape `TaiChi` and
+  // `Bouncer` already use. The bar is two poles and a crossbar with no box across the gap it spans, so
+  // the cat walks straight underneath it; only the two poles themselves are solid, same as the beach's
+  // own build.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's own robots,
+  // wanderers and dancers had already settled) swept a 2 m grid of the open factory floor between
+  // radius 10 and 92 — short of the radius (98) where `robotRegion()`'s own procedural fill takes over
+  // — against `game.zones.blocked()` and every physics box and circle, ranked candidates by distance to
+  // the nearest one, then tracked the leading dozen over 9000 more frames sampling every live
+  // `game.physics.circles` entry every 15th frame for their closest approach to any wandering soul.
+  // `(-38, -20)` came back clearest among the spots with real margin to spare: 6.48 m from the nearest
+  // box or circle at the settle snapshot (the sign-spinner above and the east-yard tower at (-30, -30)
+  // both already counted against it) and never closer than that across the whole tracked window — the
+  // margin never shrank at all. `ry` faces back toward the plaza, the same "look toward downtown"
+  // convention the sign-spinner above already uses.
+  { const lbx = -38, lbz = -20, lbry = atan2(0 - lbx, 0 - lbz), barH = 0.92, half = 0.95;
+    game.zones.addCircle(lbx, lbz, 2.2);
+    const bar = group(lbx, P.ground0(lbx, lbz), lbz, W); bar.rotation.y = lbry;
+    const poleM = mat(0xd8dde4, { metalness: 0.6, roughness: 0.4 }), barM = mat(0x4ad9ff, { metalness: 0.3, roughness: 0.4, emissive: 0x1a7a99, emissiveIntensity: 0.6 });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: -half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.035, 0.04, barH + 0.14, 8), poleM, { x: half, y: (barH + 0.14) / 2, parent: bar });
+    mesh(G.cyl(0.03, 0.03, half * 2 + 0.08, 10), barM, { y: barH, rz: PI / 2, parent: bar });
+    for (const s of [-1, 1]) { const [px, pz] = localXZ(lbx, lbz, s * half, 0, lbry); P.addBox(px, (barH + 0.14) / 2, pz, 0.2, barH + 0.14, 0.2); }
+    const limboWard = makeWardrobe(r, { shirts: [0x4ad9ff, 0xff3b5c, 0xffd54a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: limboWard }),
+      jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(dancer.group);
+    // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
+    game.npcs.push(new LimboDancer(game, dancer, { x: lbx, z: lbz, ry: lbry,
+      cries: ['\ud83d\udd7a "How low can you go, puss? Servo limits don\'t stop me."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\'m logging a personal best."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

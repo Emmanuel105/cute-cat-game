@@ -54052,3 +54052,35 @@ holds once a wanderer's own patrol brings it closer than this window happened to
 unverified — the usual caveat every round like this carries. Six worlds still owe their own limbo
 bar, if a future round wants to roll it out further. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1921 — the limbo bar rollout reaches Robot City
+
+Sunny Shore got the game's first (and so far only) limbo bar last round. This round carries it to a
+second world: `LimboDancer` and the bar prop itself are both reused verbatim from `55-npcs.js`, no new
+mechanism, just a new placement.
+
+**A limbo dancer now leans back under a glowing cyan crossbar on the open factory floor south-west of
+the plaza tower**, in the same spot already marked out for stalls here (the sign-spinner from a few
+rounds back shares this stretch of floor). She dips and straightens on a steady cycle; the bar itself
+is two poles and a crossbar with no collision across the gap, so the cat walks straight underneath it.
+*"How low can you go, puss? Servo limits don't stop me."* *"Bar never comes down for the cat division.
+Not once."* *"One more dip and I'm logging a personal best."* Saying hello raised Robot City's friend
+count from 229 to 230.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's robots and
+wanderers had already settled) swept a 2 m grid of the open factory floor between radius 10 and 92 —
+short of the radius (98) where `robotRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every physics box and circle, ranked candidates by distance to the nearest
+one, then tracked the leading dozen over 9000 more frames sampling every live `game.physics.circles`
+entry every 15th frame for their closest approach to any wandering soul. `(-38, -20)` came back
+clearest among the spots with real margin to spare: 6.48 m from the nearest box or circle at the settle
+snapshot (already counting the sign-spinner and the nearby east-yard tower) and never closer than that
+across the whole tracked window — the margin never shrank at all.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — `world 2: 230 to meet` confirms the friend count moved up by exactly one. No visual check was
+possible (no browser, no Playwright), so whether the cyan bar and the dancer's own lean-back read
+clearly against this city's own neon-and-metal floor is unverified — the usual caveat every round like
+this carries. Five worlds still owe their own limbo bar. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
