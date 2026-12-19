@@ -2026,6 +2026,63 @@ class TopSpinner {
   }
 }
 
+// ---------------------------------------------------------------- marble shooter: a kid kneeling behind a chalk ring scattered with marbles, knuckling down and flicking a taw at it on a cycle — aim (a held marble pinned under the thumb, low to the ground), a quick knuckle-snap, then the taw rolls into the ring, knocks and sits a moment before vanishing back into the waiting hand for the next shot. Same kneeling pose `Kneeler`/`Conkers`/`CatsCradle` already use (shins flat, hips low); the state machine (aim → flick → roll → settle → aim) is `TopSpinner`'s wind-up/release/wobble-out shape with a travelling payload instead of a spinning one, and the reset is the same vanish-and-reappear `WindupRobot` and `SnowballRoller` both use for theirs.
+class MarbleShooter {
+  constructor(game, rig, { x, z, ry = 0, ringR = 0.55, hues = [0x2a6fb0, 0x2e9e6e, 0xc23b3b, 0xd9b86a, 0xece4d0], cries = null, cryIcon = '🔵', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // shins flat on the ground, same kneel as `Kneeler`
+    const fx = sin(ry), fz = cos(ry);
+    this.ringX = x + fx * (ringR + 0.35); this.ringZ = z + fz * (ringR + 0.35);   // the ring sits out in front, past the kid's own knees
+    const y0 = game.physics.ground0(this.ringX, this.ringZ);
+    noInk(mesh(G.torus(ringR, 0.012, 5, 28), mat(0xe8e4d8, { roughness: 0.9 }), { y: y0 + 0.004, rx: PI / 2, shadow: 'none', parent: game.world, x: this.ringX, z: this.ringZ }));   // the chalk circle
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU + rnd() * 0.6, rr = ringR * rnd.range(0.2, 0.75);
+      mesh(G.sphere(0.028, 8, 7), mat(hues[i % hues.length], { roughness: 0.3, metalness: 0.1 }), { x: this.ringX + cos(a) * rr, y: y0 + 0.028, z: this.ringZ + sin(a) * rr, parent: game.world });
+    }   // the ante: marbles already sitting in the ring, waiting to be knocked out
+    const taw0 = mat(0xf7f3ec, { roughness: 0.2, metalness: 0.15 });
+    this.held = mesh(G.sphere(0.03, 8, 7), taw0, { y: -0.02, z: 0.06, parent: rig.hands[1] });   // the taw, pinned under the thumb while aiming
+    this.taw = group(this.ringX, y0 + 0.03, this.ringZ, game.world);
+    mesh(G.sphere(0.03, 8, 7), taw0, { parent: this.taw });
+    this.taw.visible = false;
+    this.fromX = x + fx * 0.3; this.fromZ = z + fz * 0.3;   // where the taw's flick starts, just past the kneeling kid's own hand
+    this.state = 'aim'; this.timer = rnd.range(1.0, 1.8); this.rollT = 0; this.rollDur = 0.5;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.4, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    if (!rig.gesture) {
+      const off = rig.arms[0], shoot = rig.arms[1];   // off-hand steadies low, the shooting hand does the work
+      off.sh.rotation.x = damp(off.sh.rotation.x, -0.75, 10, dt); off.sh.rotation.z = 0.3; off.el.rotation.x = damp(off.el.rotation.x, -0.65, 10, dt);
+      if (this.state === 'aim') {
+        this.timer -= dt; const windup = this.timer < 0.5;
+        shoot.sh.rotation.x = damp(shoot.sh.rotation.x, windup ? -0.95 : -0.75, windup ? 9 : 10, dt); shoot.sh.rotation.z = -0.3;
+        shoot.el.rotation.x = damp(shoot.el.rotation.x, windup ? -0.35 : -0.6, 9, dt);
+        if (this.timer <= 0) { SFX.click(); this.state = 'flick'; this.timer = 0.12; this.held.visible = false; this.taw.visible = true; this.taw.position.set(this.fromX, this.taw.position.y, this.fromZ); this.rollT = 0; }
+      } else if (this.state === 'flick') {
+        this.timer -= dt; shoot.sh.rotation.x = damp(shoot.sh.rotation.x, -0.4, 22, dt); shoot.el.rotation.x = damp(shoot.el.rotation.x, -0.2, 22, dt);
+        if (this.timer <= 0) { this.state = 'roll'; this.rollT = 0; }
+      } else if (this.state === 'roll') {
+        this.rollT = min(this.rollDur, this.rollT + dt); const u = this.rollT / this.rollDur, e = 1 - (1 - u) * (1 - u);
+        this.taw.position.x = lerp(this.fromX, this.ringX, e); this.taw.position.z = lerp(this.fromZ, this.ringZ, e);
+        this.taw.rotation.x += dt * 14 * (1 - u);
+        shoot.sh.rotation.x = damp(shoot.sh.rotation.x, -0.75, 6, dt); shoot.el.rotation.x = damp(shoot.el.rotation.x, -0.65, 6, dt);
+        if (this.rollT >= this.rollDur) { SFX.thunk(); this.state = 'settle'; this.timer = rnd.range(0.9, 1.5); }
+      } else {   // settle: the taw sits in the ring a moment, then vanishes back to the waiting hand for the next shot
+        this.timer -= dt;
+        if (this.timer <= 0) { this.taw.visible = false; this.held.visible = true; this.state = 'aim'; this.timer = rnd.range(1.4, 2.2); }
+      }
+    }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
 class WindupRobot {
   constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖', t0 = null, windT0 = null, cryT0 = null }) {

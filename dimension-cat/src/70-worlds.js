@@ -31819,6 +31819,37 @@ function buildVictorian(game, entry) {
     // the dancer stands between the two poles, same spot and facing as the bar itself, leaning back under the crossbar
     game.npcs.push(new LimboDancer(game, dancerV, { x: vbx, z: vbz, ry: vbry,
       cries: ['\ud83d\udd7a "How low can you go, puss? I\u2019ve gone under lower than this with a parasol in each hand."', '\ud83d\udc4b "Bar never comes down for the cat division. Not once."', '\ud83c\udf89 "One more dip and I\u2019m calling it a personal best, same as every evening this week."'] })); }
+
+  // A brand new vignette: a street urchin playing marbles, kneeling behind a chalk ring with a
+  // scatter of marbles already in it, knuckling down and flicking his own taw at them on a loop.
+  // `MarbleShooter` (55-npcs.js) is a new controller, built the same kneeling way `Kneeler`,
+  // `Conkers` and `CatsCradle` already are (shins flat, hips low), with a small state machine
+  // (aim, flick, roll, settle) borrowed from `TopSpinner`'s own wind-up-and-release shape, and the
+  // same vanish-and-reappear reset `WindupRobot` and `SnowballRoller` both use for their own toys.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every one of
+  // this town's own NPCs had already settled) swept a 2 m grid of the open ground between radius 20
+  // and 84 — short of the radius (88) where `victorianRegion()`'s own procedural fill takes over —
+  // against `game.zones.blocked()` and every live physics box and circle, ranked candidates by
+  // distance to the nearest one, then refined the leading candidate on a 0.5 m grid and tracked it
+  // over 9000 more frames sampling every live `game.physics.circles` entry every 15th frame for its
+  // closest approach to any wandering soul. `(60.5, -23.5)` came back clearest: 8.26 m from the
+  // nearest box or circle at the settle snapshot and never closer than 7.67 m across the whole
+  // tracked window, at radius 64.6 — well clear of the jacks game at (60, -32) and the tug-of-war at
+  // (67 to 75, -29), with Victorian's own flat ground (`ground0` reads a plain 0 there) underfoot.
+  //
+  // Built dead last, right after the limbo bar above, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this town's own shared `r()` sequence unconditionally, and
+  // anything built earlier would have had its own timing-sensitive pick shifted by it.
+  { const mbx = 60.5, mbz = -23.5, mbry = atan2(-mbx, -mbz);
+    game.zones.addCircle(mbx, mbz, 1.3);
+    const marbleWard = makeWardrobe(r, { shirts: [0x6a5a4a, 0x5a4a3a, 0x8a6a4a], pants: [0x2a2420, 0x3c342a], shoes: [0x2a2018] });
+    const shooter = makeHuman({ ...randomPerson(r, { female: false, child: true, elder: false, wardrobe: marbleWard }),
+      hat: 'flatcap', hatColor: 0x3a3327, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(shooter.group);
+    game.npcs.push(new MarbleShooter(game, shooter, { x: mbx, z: mbz, ry: mbry,
+      cries: ['\ud83d\udd35 "Knuckle down, puss \u2014 that\u2019s my best taw, mind your paws off it."', '\ud83d\udc4b "Won six off Tommy this morning. Fair and square, funsies only."', '\ud83c\udfaf "One more shot and the whole ring\u2019s mine."'] })); }
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

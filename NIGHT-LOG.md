@@ -54261,3 +54261,41 @@ was possible (no browser, no Playwright), so whether the firefly-glow bar and he
 clearly against this wood's own gloom is unverified — the usual caveat every round like this
 carries. All seven worlds now have their own limbo bar; the rollout that started at round 1920 is
 complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1927 — a street urchin plays marbles in Victorian, a genuinely new vignette
+
+With the limbo bar rollout closed out last round, this one starts something new instead of
+continuing an old one: **a boy in a flatcap kneels behind a chalk ring scattered with marbles,
+knuckling down and flicking his own taw at them on a loop** — aim with the taw pinned under his
+thumb, a quick knuckle-snap, the taw rolls into the ring and knocks, sits a moment, then vanishes
+back into his waiting hand for the next shot. `MarbleShooter` (`55-npcs.js`) is a brand new
+controller, built the same kneeling way `Kneeler`, `Conkers` and `CatsCradle` already are (shins
+flat, hips low), with a small aim/flick/roll/settle state machine borrowed from `TopSpinner`'s own
+wind-up-and-release shape, and the same vanish-and-reappear reset `WindupRobot` and
+`SnowballRoller` both already use for their own toys. The ring itself is new geometry: a thin
+chalk-white torus laid flat on the ground (`noInk()`-wrapped, since anything this thin would
+otherwise draw as solid ink) with five coloured marbles already scattered inside it as the ante.
+
+*"Knuckle down, puss — that's my best taw, mind your paws off it."* *"Won six off Tommy this
+morning. Fair and square, funsies only."* *"One more shot and the whole ring's mine."* Saying
+hello to him raised Victorian's own friend count by one (273 to 274).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-prev')` directly, 3600 settling frames so every one of this town's own NPCs
+had already settled) swept a 2 m grid of the open ground between radius 20 and 84 — short of the
+radius (88) where `victorianRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every live physics box and circle, ranked candidates by distance to the
+nearest one, then refined the leading candidate on a 0.5 m grid and tracked it over 9000 more
+frames sampling every live `game.physics.circles` entry every 15th frame for its closest approach
+to any wandering soul. `(60.5, -23.5)` came back clearest: 8.26 m from the nearest box or circle at
+the settle snapshot and never closer than 7.67 m across the whole tracked window, at radius 64.6 —
+well clear of the jacks game at (60, -32) and the tug-of-war at (67 to 75, -29), on Victorian's own
+flat ground (`ground0` reads a plain 0 there, no terrain work needed).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 3: 274 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new ring and marbles don't block any road or
+path. No visual check was possible (no browser, no Playwright), so whether the chalk ring and the
+scattered marbles actually read clearly against this town's own paving, and whether the taw's roll
+looks like a flick rather than a glide, is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
