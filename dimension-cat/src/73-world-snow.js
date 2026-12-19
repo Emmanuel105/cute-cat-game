@@ -7064,6 +7064,62 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new MarbleShooter(game, shooterF, { x: mbx, z: mbz, ry: mbry, hues: [0xeef3f8, 0x6fb8e0, 0x9fe8d8, 0xc7d6e0, 0xc23b4a],
       cries: ['\ud83d\udd35 "Careful, puss \u2014 my fingers go stiff out here faster than the marbles do."', '\ud83d\udc4b "Ring\u2019s drawn fresh every morning. Chalk doesn\u2019t take to frost, so I scratch it in with a stick instead."', '\ud83c\udfaf "One more good flick and that cranberry one\u2019s mine for the season."'] })); }
 
+  // The cup-and-ball rollout's sixth stop, after Candy Land (round 1934, the original), the
+  // Neighborhood (round 1935), Robot City (round 1936), Victorian (round 1937) and Sunny Shore
+  // (round 1938). Same `CupAndBall` controller (55-npcs.js, no changes) and the same held-toy
+  // build as every earlier stop — it already places both the kid and the whole toy off
+  // `game.physics.ground0()`, so this mountain's own sloped shoulders need no special handling,
+  // the same way they already didn't for the limbo bar and the marble ring above. Costume swaps to
+  // a bundled coat, beanie and scarf against the cold, same shape as the marble-shooter and
+  // sign-spinner above, and the cup itself gets a plain varnished-wood repaint rather than any
+  // climate-specific reskin — a wooden toy travels just as well up a mountain as down a high
+  // street.
+  //
+  // **A kid bundled in a coat and beanie stands on the open snow, flicking a cup-and-ball toy, the
+  // ball swinging up above the cup and back down, catching more often than not.** *"Ten in a row's
+  // my own best, puss — don't you dare go jinxing it."* *"Miss the catch and I start the count
+  // again from nought. House rules, such as they are."* *"One more good flick and that's win
+  // number ten, mark my words."* Saying hello to him raises Frosty Peak's own friend count by one.
+  //
+  // A headless probe (a scratch script against the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every
+  // one of this mountain's own 208 NPCs had already settled) swept a 1 m grid of the open snowfield
+  // between radius 15 and 55 — short of the radius (58) where `snowRegion()`'s own procedural fill
+  // takes over — against `game.zones.blocked()` and every live physics box in the knee-to-head
+  // band, ranked candidates by distance to the nearest one, refined the leading candidates on a
+  // 0.5 m grid, then tracked several of them over 9000 more simulated frames sampling every live
+  // NPC's own rig position and every `game.physics.circles` entry every 15th frame for closest
+  // approach to any wandering soul (the coarse leader near (32, 5) looked clear at the settle
+  // snapshot but a wanderer swept within 0.88 m of it once tracked, so it was dropped). `(8.5,
+  // -31.5)` came back clearest of what held up for the whole window: 4.5 m from the nearest static
+  // box at the settle snapshot and never closer than 5.6 m to any wandering soul or moving prop
+  // across the whole tracked window, at radius 32.6 — comfortably short of the 58 m hand-off, well
+  // clear of the sled run (`sledTop` at (-68, -44) down to (-46, -26)) and the cave's own flat
+  // strip (confined to |x| < 7). `ry` faces back toward the village, the same "face the
+  // passers-by" convention the other hand-placed buskers already use.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — Frosty Peak's own friend total confirmed up by exactly one over the previous
+  // floor. No visual check was possible here (no browser, no Playwright), so whether the beanie and
+  // the cup-and-ball's arc read clearly against this mountain's own snow is unverified — the usual
+  // caveat every round like this carries. One world still owes its own cup-and-ball kid: Whisper
+  // Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the marble-shooter above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  // Beanie, scarf, cup and ball colours (0xe85d75, 0xf2c94c, 0x6a3f2a, 0xf2e6c9) checked against
+  // every `0x`-literal already drawn above in this file — no clash.
+  { const cbx = 8.5, cbz = -31.5, cbry = atan2(-cbx, -cbz);
+    game.zones.addCircle(cbx, cbz, 0.6);
+    const cupWardF = makeWardrobe(r, { shirts: [0x6a4a3a, 0x4a5a6a, 0x5a6a4a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const cupKidF = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: cupWardF }),
+      hat: 'beanie', hatColor: 0xe85d75, coat: true, scarf: 0xf2c94c, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false });
+    W.add(cupKidF.group);
+    game.npcs.push(new CupAndBall(game, cupKidF, { x: cbx, z: cbz, ry: cbry, cupColor: 0x6a3f2a, ballColor: 0xf2e6c9,
+      cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

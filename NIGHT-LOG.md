@@ -54707,3 +54707,39 @@ visual check was possible (no browser, no Playwright), so whether the rash guard
 cup-and-ball's arc read clearly against this coast's own dune sand is unverified — the usual
 caveat every round like this carries. Two worlds still owe their own cup-and-ball kid: Frosty Peak
 and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1939 — the cup-and-ball rollout reaches Frosty Peak
+
+Sixth stop for the `CupAndBall` vignette, after Candy Land (round 1934, the original), the
+Neighborhood (round 1935), Robot City (round 1936), Victorian (round 1937) and Sunny Shore (round
+1938). Same controller (55-npcs.js, no changes) and the same held-toy build; the kid trades knee
+breeches and a rash guard for a bundled coat, beanie and scarf, and the cup goes back to plain
+varnished wood — a toy that doesn't need a climate-specific reskin to belong on a mountain.
+
+**A kid bundled in a coat and beanie stands on the open snow, flicking a cup-and-ball toy, the
+ball swinging up above the cup and back down, catching more often than not.** *"Ten in a row's my
+own best, puss — don't you dare go jinxing it."* *"Miss the catch and I start the count again from
+nought. House rules, such as they are."* *"One more good flick and that's win number ten, mark my
+words."* Saying hello to him raised Frosty Peak's own friend count by one (232 to 233).
+
+A headless probe (a scratch script against the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so all 208 of this
+mountain's own NPCs had already settled) swept a 1 m grid of the open snowfield between radius 15
+and 55 — short of the radius (58) where `snowRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every live physics box, ranked candidates by distance to the nearest
+one, refined the leading three on a 0.5 m grid, then tracked them over 9000 more frames sampling
+every live NPC's own position and every `game.physics.circles` entry every 15th frame for closest
+approach to any wandering soul (the coarse leader near (32, 5) looked clear at the settle snapshot
+but a wanderer swept within 0.88 m of it once tracked, so it was dropped). `(8.5, -31.5)` came back
+clearest of what held up: 4.5 m from the nearest static box at the settle snapshot, never closer
+than 5.6 m to any wandering soul or moving prop across the whole tracked window, at radius 32.6 —
+well clear of the sled run (`sledTop` at (-68, -44) down to (-46, -26)) and the cave's own flat
+strip.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 5: 233 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms the new kid doesn't block anything. No visual
+check was possible (no browser, no Playwright), so whether the beanie and the cup-and-ball's arc
+read clearly against this mountain's own snow is unverified — the usual caveat every round like
+this carries. One world still owes its own cup-and-ball kid: Whisper Woods. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
