@@ -54781,3 +54781,37 @@ visual check was possible (no browser, no Playwright), so whether the bare feet 
 cup-and-ball's arc read clearly against this wood's own gloom is unverified — the usual caveat
 every round like this carries. All seven worlds now have their own cup-and-ball kid; the rollout
 is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1941 — a message in a bottle on Sunny Shore
+
+A keyword sweep across the whole game for a shore activity not yet built — after the fisherman, the
+lifeguard, the stone skipper and the kite flyer, nobody on this whole long coast had ever actually
+sent anything *out* to sea. **A kid now stands on a quieter stretch of sand further up the beach,
+corking a note into a little glass bottle and lobbing it out in one overhand arc.** It clears the
+tideline, lands with a splash, bobs there a while drifting a touch further out on its own, then the
+tide finally takes it under — and she starts rolling the next note. *"Who do you think will find
+this one, puss?"* *"Short note this time — I'm nearly out of paper."* *"There it goes. Can't exactly
+fetch that one back."* New `BottleTosser` controller in `55-npcs.js`, right after `Scooterer`: the
+same wind-up and lerped `from`/`to` throw arc `StoneSkipper` and `PaperPlaneKid` already use, just a
+corked bottle instead of a stone or paper dart, with a bobbing hold state after landing instead of
+an instant sink or tumble-to-a-stop. Saying hello to her is the usual kind of friend.
+
+A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so all of this shore's own vignettes had
+already settled) swept the dry sand just short of the tideline along the coast outside the busy
+pier/lifeguard bay, ranked candidates by distance to the nearest physics box and NPC at the settle
+snapshot, then tracked the leading twelve over 9000 more frames sampling every live NPC and physics
+circle every 10th frame for closest approach — the settle-snapshot leader, (22, -16), turned out to
+sit on a wanderer's own path once tracked (closest approach 0.35 m), the same trap earlier rounds'
+probes have hit. `(22, 43)` held up best of everything tracked: 8.82 m clear of the nearest physics
+box and 5.83 m clear of the nearest NPC at the settle snapshot, never closer than 3.56 m to any
+wandering soul or physics circle across the whole tracked window, dry at 0.26 m with the throw's own
+landing spot reading a shallow −0.10 m underwater, at radius 48.3 m — short of the radius (58) where
+`beachRegion`'s own procedural fill takes over.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere — `world 4: 241 to meet` confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms nothing new blocks any path. No visual check was
+possible (no browser, no Playwright), so whether the bottle's glassy tint and its bob on the water
+read clearly against this shore's own waves is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

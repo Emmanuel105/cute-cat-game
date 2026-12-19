@@ -3963,3 +3963,58 @@ class Scooterer {
   }
 }
 
+// ---------------------------------------------------------------- bottle tosser: the same overhand wind-up and lerped from/to arc `StoneSkipper` and `PaperPlaneKid` already use, but the payload is a corked bottle lobbed into the sea rather than a stone skipped across it or a paper dart glided over grass — on landing it doesn't sink or tumble to a stop straight away, it bobs in place a while (a small sine heave, slowly carried a little further out by its own drift) before the tide finally takes it under for good
+class BottleTosser {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍾', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.bottle = group(0, 0, 0);
+    const glassM = mat(0x2e7d5b, { roughness: 0.3, transparent: true, opacity: 0.75 });
+    mesh(G.cyl(0.035, 0.045, 0.14, 8), glassM, { y: 0.07, parent: this.bottle });
+    mesh(G.cyl(0.016, 0.02, 0.05, 8), glassM, { y: 0.165, parent: this.bottle });
+    mesh(G.cyl(0.017, 0.017, 0.022, 8), mat(0xc9a66b, { roughness: 0.9 }), { y: 0.2, parent: this.bottle });   // the cork
+    this.bottle.visible = false; this.bottle.rotation.y = ry; game.world.add(this.bottle);
+    this.flying = false; this.flightT = 0; this.flightDur = 0.95; this.dist = 3.0; this.height = 1.3;
+    this.bobbing = false; this.bobT = 0; this.bobDur = rnd.range(2.6, 3.6); this.bobX = 0; this.bobZ = 0;
+    this.wait = rnd.range(1.8, 3.4);
+    this.from = V3(); this.to = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  throwBottle() {
+    const k = this.rig.k;
+    this.from.set(this.x + this.fx * 0.3, 0.85 * k, this.z + this.fz * 0.3);
+    this.to.set(this.x + this.fx * this.dist, 0, this.z + this.fz * this.dist);
+    this.bobX = this.to.x; this.bobZ = this.to.z;
+    this.flightT = 0; this.flying = true; this.bottle.visible = true;
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (this.flying) {
+      this.flightT += dt; const u = min(1, this.flightT / this.flightDur);
+      this.bottle.position.copy(this.from).lerp(this.to, u); this.bottle.position.y += sin(u * PI) * this.height;
+      this.bottle.rotation.x += dt * 7; this.bottle.rotation.z += dt * 4;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, 0.15, 20, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.1, 14, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 14, dt); }
+      if (u >= 1) {
+        this.game.fx.emit(this.to.x, 0.03, this.to.z, { count: 9, colors: [0xdff3ff, 0xffffff], speed: 1.2, up: 0.8, life: 0.5, gravity: 4 });
+        SFX.bounce(); this.flying = false; this.bobbing = true; this.bobT = 0; this.bottle.rotation.z = 0.35;
+      }
+    } else if (this.bobbing) {
+      this.bobT += dt; this.bobX += this.fx * dt * 0.06; this.bobZ += this.fz * dt * 0.06;   // the current easing it a little further out while it bobs
+      this.bottle.position.set(this.bobX, sin(this.bobT * 2.6) * 0.03, this.bobZ);
+      this.bottle.rotation.x = sin(this.bobT * 1.7) * 0.12; this.bottle.rotation.z = 0.35 + sin(this.bobT * 2.1) * 0.1;
+      if (this.bobT >= this.bobDur) { this.bottle.visible = false; this.bobbing = false; this.wait = rnd.range(2.6, 4); }
+    } else {
+      this.wait -= dt; const windup = this.wait < 0.6;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.4 : -0.2, windup ? 6 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, windup ? 0.45 : 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, windup ? -0.3 : -0.15, 8, dt); }
+      if (this.wait <= 0) { SFX.click(); this.throwBottle(); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+

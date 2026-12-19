@@ -2377,6 +2377,36 @@ function buildBeach(game, entry) {
     const skipper = beachPerson(r.chance(0.5), false);
     game.npcs.push(new StoneSkipper(game, skipper, { x: skipX, z: skipZ, ry: PI / 2,
       cries: ["Takes a flat one - that's the whole trick.", 'Careful, puss, you\'ll end up in the sea chasing that.', "Best skip all week, and no one else here to see it."] })); }
+  // every other shore vignette here throws something *at* the sea only to watch it come straight back
+  // (the stone skipper above) or never touches the water at all — nobody has ever actually sent
+  // anything *out*. A kid now stands on a quieter stretch of dry sand further up the coast, corking a
+  // note into a little glass bottle and lobbing it out in a single overhand arc: it clears the
+  // tideline, lands with a splash, then bobs there a while — a small up-and-down heave, drifting a
+  // touch further out on its own current — before the tide finally takes it under and she starts
+  // rolling the next note. New `BottleTosser` controller in `55-npcs.js`, right after `Scooterer`:
+  // the same wind-up and lerped `from`/`to` arc `StoneSkipper` and `PaperPlaneKid` already use for a
+  // thrown object, just a corked bottle instead of a stone or a paper dart, and a bobbing hold state
+  // after landing instead of an instant sink or tumble-to-a-stop.
+  //
+  // Placed at (22, 43), facing +x out to sea: a headless probe (`game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, 3600 settling frames so all of this shore's own vignettes —
+  // the stone skipper above chief among them — had already settled) swept the dry sand just short of
+  // the tideline the full length of the coast outside the busy pier/lifeguard bay (z 15-36, where the
+  // stone skipper, the fisherman and the lifeguard chair already crowd the shore), ranked candidates
+  // by distance to the nearest physics box and the nearest NPC at the settle snapshot, then tracked
+  // the leading twelve over 9000 more frames sampling every live NPC and physics circle every 10th
+  // frame for closest approach. (22, -16), the leader at the settle snapshot, turned out to sit on a
+  // wanderer's own path once tracked (closest approach 0.35 m) — the same trap earlier rounds' own
+  // probes have hit. (22, 43) held up best of everything tracked: 8.82 m clear of the nearest physics
+  // box and 5.83 m clear of the nearest NPC at the settle snapshot, never closer than 3.56 m to any
+  // wandering soul or physics circle across the whole tracked window, dry at 0.26 m with the throw's
+  // own landing spot three metres out reading a shallow −0.10 m (underwater, same shallow depth the
+  // stone skipper's own first touchdown already uses), at radius 48.3 m from the origin — short of the
+  // radius (58) where `beachRegion`'s own procedural fill below takes over.
+  { const bottleX = 22, bottleZ = 43;
+    const tosser = beachPerson(r.chance(0.5), r.chance(0.4));
+    game.npcs.push(new BottleTosser(game, tosser, { x: bottleX, z: bottleZ, ry: PI / 2,
+      cries: ['Who do you think will find this one, puss?', "Short note this time — I'm nearly out of paper.", "There it goes. Can't exactly fetch that one back."] })); }
   // Victorian, the Neighborhood, Candy Land and Robot City all have their own `RockingHorseKid`
   // (55-npcs.js, round 1575 onward) by now — Sunny Shore never got one. A quiet dune west of the
   // main stretch, in the shade of the dune's one hill palm, is exactly the spot a family would park
