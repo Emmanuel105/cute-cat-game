@@ -35847,6 +35847,83 @@ function buildRobotCity(game, entry) {
     let htRCryT = r.range(4, 9);
     U.push((dt) => { htRCryT -= dt; if (htRCryT <= 0) { htRCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htRx0 + htRx1) / 2, htRz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htRLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // The noughts-and-crosses rollout's second stop, after Candy Land (round 1957, the original and
+  // still the only other one so far). Same pairing as there: two `Kneeler` (55-npcs.js) rigs faced
+  // toward each other across a scratched-flat board, `ry`/`ry+PI` and `gap/2` either way exactly as
+  // Candy Land already worked out by hand. The board swaps Candy Land's cream frosting and
+  // licorice/peppermint markers for a scrap-metal plate with welded dividers and two scavenged
+  // bottle-cap marker sets (copper O's, chrome-wire X's), to read as a factory-floor pastime rather
+  // than a sweet-lands one; the two kids wear this city's own sector-coverall palette.
+  //
+  // **Two kids in sector coveralls kneel face to face over a scratched metal plate out past the
+  // hoop trundler's own beat, playing noughts and crosses in bottle caps and bent wire — O already
+  // has two down the top row and nobody's blocked the third yet.** *"Noughts and crosses, puss —
+  // scrap caps instead of chalk, but the rules don't change."* *"One more O and that row's mine. He
+  // hasn't even noticed."* *"Loser oils the winner's bike chain. Same bet every shift."* Saying
+  // hello to either of them is the usual kind of friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every one of this city's own
+  // robots, wanderers and dancers had already settled) swept a 2 m grid of the open factory floor
+  // between radius 15 and 90 — short of the radius (98) where `robotRegion()`'s own procedural fill
+  // takes over — against `game.zones.blocked()` and every live physics box and circle (1.3 m
+  // clearance, enough for the board plus both kneeling kids), staying at least 10 m clear of the
+  // sign-spinner at (-40, -8), the limbo bar at (-38, -20), the marble-shooter's ring at (-31.5,
+  // 49.5), the cup-and-ball kid at (-74, 26), the hoop-trundler's beat at (-64, 52.5) and the plaza
+  // tower at the origin, then tracked the three leading candidates over 9000 more frames sampling
+  // every live `game.physics.circles` entry every 15th frame for closest approach to any wandering
+  // soul. `(72, 54)` came back clearest: 8.49 m from the nearest wandering soul across the whole
+  // tracked window, at radius 90 exactly — comfortably short of the procedural-fill boundary and
+  // clear of every hand-placed fixture in this city. Robot City's factory floor never uses terrain
+  // height (`ground0` reads a plain 0 there), so no terrain work was needed; `ry` faces back toward
+  // downtown, the same "look toward the plaza" convention every other stall in this city already
+  // uses, and the two kids face each other across the board rather than out toward the cat.
+  //
+  // Built dead last of everything this city adds, right after the hoop trundler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. No physics box of its own — the board sits flush with the
+  // ground, same as the hopscotch chalk squares and the marble ring elsewhere in this city — but
+  // `game.zones.addCircle` keeps `robotRegion()`'s own procedural scatter off the spot.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the board reads as noughts and crosses against this city's
+  // own factory floor, and whether the two kids' kneeling poses read as facing each other, is
+  // unverified — the usual caveat every round like this carries. Five worlds still owe their own
+  // noughts-and-crosses board: the Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper
+  // Woods.
+  { const ttRx = 72, ttRz = 54, ttRry = atan2(-ttRx, -ttRz), ttRGap = 1.6;
+    game.zones.addCircle(ttRx, ttRz, 1.3);
+    const board = group(ttRx, 0, ttRz, W); board.rotation.y = ttRry;
+    mesh(G.plane(1.0, 1.0), mat(0x6e7278, { roughness: 0.5, metalness: 0.4 }), { rx: -PI / 2, y: 0.012, shadow: 'none', parent: board });
+    const ttRLineM = mat(0x2a2c30, { roughness: 0.4, metalness: 0.5 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttRLineM, { x: off, y: 0.018, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttRLineM, { z: off, y: 0.018, shadow: 'none', parent: board });
+    }
+    const ttRCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttROM = mat(0xc9824a, { roughness: 0.35, metalness: 0.6 });
+    for (const [cx, cz] of [[1, -1], [0, -1], [-1, 1]]) { const [lx, lz] = ttRCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttROM, { x: lx, y: 0.034, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    for (const [cx, cz] of [[-1, -1], [1, 1]]) { const [lx, lz] = ttRCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttRLineM, { x: lx, y: 0.026, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttRLineM, { x: lx, y: 0.026, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttRWardA = makeWardrobe(r, { shirts: [0x6e7278, 0x4a4e54], pants: [0x3a3d42, 0x2a2c30], shoes: [0x3a3a3a, 0x1e1e1e] });
+    const ttRKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttRWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ttRKidA.group);
+    const ttRWardB = makeWardrobe(r, { shirts: [0x8a6a3a, 0x4a4e54], pants: [0x2a2c30, 0x3a3d42], shoes: [0x1e1e1e, 0x3a3a3a] });
+    const ttRKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttRWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ttRKidB.group);
+    const [ttRAx, ttRAz] = [ttRx + sin(ttRry) * -1 * (ttRGap / 2), ttRz + cos(ttRry) * -1 * (ttRGap / 2)];
+    const [ttRBx, ttRBz] = [ttRx + sin(ttRry) * 1 * (ttRGap / 2), ttRz + cos(ttRry) * 1 * (ttRGap / 2)];
+    game.npcs.push(new Kneeler(game, ttRKidA, { x: ttRAx, z: ttRAz, ry: ttRry,
+      cries: ['Noughts and crosses, puss — scrap caps instead of chalk, but the rules don\u2019t change.', 'One more O and that row\u2019s mine. He hasn\u2019t even noticed.'] }));
+    game.npcs.push(new Kneeler(game, ttRKidB, { x: ttRBx, z: ttRBz, ry: ttRry + PI,
+      cries: ['Loser oils the winner\u2019s bike chain. Same bet every shift.', 'Block the row or lose the game — same choice every round, and I still hesitate.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

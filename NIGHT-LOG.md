@@ -55426,3 +55426,35 @@ rather than two unrelated vignettes placed too close together, is unverified —
 round like this carries. No commitment yet to carry this to the other six worlds; unlike the recent
 rollouts, this was built as a one-off to see whether the idea reads before deciding whether it's worth
 repeating six more times. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1958 — noughts and crosses reaches Robot City
+
+A follow-up to last round's one-off: rather than inventing something new, this round tested whether
+the noughts-and-crosses board was worth repeating by taking it to a second world. **Two kids in sector
+coveralls now kneel face to face over a scratched metal plate out past the hoop trundler's own beat on
+Robot City's factory floor, playing it out in bottle caps and bent wire instead of licorice and
+peppermint — O already has two down the top row and nobody's blocked the third yet.** Same `Kneeler`
+(55-npcs.js) pairing as Candy Land's original, no code changes there; only the board's materials
+(scrap-metal plate, welded dividers, copper-cap O's and chrome-wire X's) and the two kids' wardrobes
+changed, to read as a factory pastime rather than a sweet-lands one. *"Noughts and crosses, puss —
+scrap caps instead of chalk, but the rules don't change."* *"One more O and that row's mine. He hasn't
+even noticed."* *"Loser oils the winner's bike chain. Same bet every shift."* Saying hello to either
+kid is the usual kind of friend.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so every one
+of this city's own robots, wanderers and dancers had already settled) swept a 2 m grid of the open
+factory floor between radius 15 and 90 — short of the radius (98) where `robotRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()` and every live physics box and circle (1.3
+m clearance), staying at least 10 m clear of every hand-placed fixture in this city, then tracked the
+three leading candidates over 9000 more frames for closest approach to any wandering soul. `(72, 54)`
+came back clearest: 8.49 m from the nearest wandering soul across the whole tracked window, radius 90
+exactly, clear of everything else hand-placed here.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Robot City's own "to meet" count moved up by exactly two (234 → 236), confirmed against the
+unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the board reads as noughts and crosses against this city's own factory floor is
+unverified, same caveat every round like this carries. Five worlds still owe their own board: the
+Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — no commitment yet on whether to
+keep rolling it out or leave it at two. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
