@@ -20694,6 +20694,85 @@ function buildNeighborhood(game, entry) {
       cries: ['Started it all, this grid — about time somebody hopped it.', 'Careful, puss — four is the lucky square!', "She draws them, I jump them. Been that way since round 141."] }));
   }
 
+  // The noughts-and-crosses rollout's fourth stop, after Candy Land (round 1957, the original), Robot
+  // City (round 1958) and Victorian (round 1959). Same pairing all three earlier stops already use: two
+  // `Kneeler` (55-npcs.js) rigs faced toward each other across a scratched-flat board, `ry`/`ry+PI` and
+  // `gap/2` either way worked out by hand exactly as every earlier round already did. The board swaps
+  // Candy Land's sweet-grass scratch, Robot City's scrap-metal plate and Victorian's chalked flagstone
+  // for a patch of bare dirt scratched into this street's own back lawn — ordinary back-yard fare: a
+  // scuffed dirt square with the grid gouged in by a stick, crossed twigs for X and soda-bottle caps for
+  // O — and the two kids wear this street's own everyday palette rather than any earlier set's colours.
+  // The winning line is a column this time, not a row or a diagonal, the two earlier rollout stops that
+  // used a row having already covered that shape twice.
+  //
+  // **Two kids kneel face to face over a scratched dirt patch out past the leaf raker's own back fence,
+  // playing noughts and crosses in soda-bottle caps and crossed twigs — O already has two down the left
+  // column and nobody's blocked the third yet.** *"Noughts and crosses, puss — caps off the recycling
+  // bin, so don't go chewing one."* *"One more O and that column's mine. He's too busy watching the
+  // squirrels to notice."* *"Loser takes the bins out next week. Same bet every game, and I keep
+  // losing."* Saying hello to either kid is the usual kind of friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot already
+  // lands on the Neighborhood, 3600 settling frames so every one of this street's own wanderers,
+  // sitters and playground kids had already settled) swept a 2 m grid of the street's own walkable
+  // ground between radius 20 and 85 — this world's own hard limit is 95, so that stays a clean 10 m
+  // short of it — against `game.zones.blocked()` and `game.physics.blocked()` (1.3 m clearance, enough
+  // for the board plus both kneeling kids), turning up 3093 open candidates, then tracked 40 of them
+  // over 9000 more frames, sampling every live NPC's own position every 15th frame, for closest
+  // approach to any wandering soul. `(-31, -61)` came back clearest of the spots away from the back
+  // fence line of the houses at (-63, 28) and (-45, 28): 9 m from the nearest wandering soul across the
+  // whole tracked window, at radius 68.4, and 7 m clear of the lone pine at (-36, -66) — the nearest
+  // hand-placed thing anywhere near it, with the lake's own keep-out circle at (-34, -48) well short of
+  // reaching this far south. The Neighborhood never uses terrain height outside its own hills (`ground0`
+  // reads a plain 0 on this stretch of lawn), so no terrain work was needed; `ry` faces back toward the
+  // street's own centre, the same "look toward downtown" convention every earlier rollout stop already
+  // uses, and the two kids face each other across the board rather than out toward the cat.
+  //
+  // Built dead last of everything this street adds, right after the hopscotch hopper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No physics box of its own — the board sits flush with the ground, same as the
+  // hopscotch chalk squares and the marbles ring elsewhere on this street — but `game.zones.addCircle`
+  // keeps this world's own hand-built lawn clear of anything planted here later.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the board reads as noughts and crosses against this street's own dirt patch,
+  // and whether the two kids' kneeling poses read as facing each other, is unverified — the usual
+  // caveat every round like this carries. Three worlds still owe their own board: Sunny Shore, Frosty
+  // Peak and Whisper Woods.
+  { const ttNx = -31, ttNz = -61, ttNry = atan2(-ttNx, -ttNz), ttNGap = 1.6;
+    game.zones.addCircle(ttNx, ttNz, 1.3);
+    const board = group(ttNx, P.ground0(ttNx, ttNz) + 0.012, ttNz, W); board.rotation.y = ttNry;
+    mesh(G.plane(1.0, 1.0), mat(0x6b5338, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttNLineM = mat(0xcbbfa0, { roughness: 0.85 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttNLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttNLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttNCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttNOM = mat(0xb5302a, { roughness: 0.4, metalness: 0.55 });
+    for (const [cx, cz] of [[-1, -1], [-1, 0]]) { const [lx, lz] = ttNCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttNOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    const ttNXM = mat(0x5a3f22, { roughness: 0.85 });
+    for (const [cx, cz] of [[1, -1], [0, 1]]) { const [lx, lz] = ttNCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttNXM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttNXM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttNWardA = makeWardrobe(r, { shirts: [0x5fb87a, 0xe8b84a], pants: [0x3a3a4a, 0x4a4a4a] });
+    const ttNKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttNWardA }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(ttNKidA.group);
+    const ttNWardB = makeWardrobe(r, { shirts: [0x6fa8dc, 0xe0785a], pants: [0x4a4a4a, 0x3a3a4a] });
+    const ttNKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttNWardB }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(ttNKidB.group);
+    const [ttNAx, ttNAz] = [ttNx + sin(ttNry) * -1 * (ttNGap / 2), ttNz + cos(ttNry) * -1 * (ttNGap / 2)];
+    const [ttNBx, ttNBz] = [ttNx + sin(ttNry) * 1 * (ttNGap / 2), ttNz + cos(ttNry) * 1 * (ttNGap / 2)];
+    game.npcs.push(new Kneeler(game, ttNKidA, { x: ttNAx, z: ttNAz, ry: ttNry,
+      cries: ['Noughts and crosses, puss \u2014 caps off the recycling bin, so don\u2019t go chewing one.', 'One more O and that column\u2019s mine. He\u2019s too busy watching the squirrels to notice.'] }));
+    game.npcs.push(new Kneeler(game, ttNKidB, { x: ttNBx, z: ttNBz, ry: ttNry + PI,
+      cries: ['Loser takes the bins out next week. Same bet every game, and I keep losing.', 'Block the column or lose the game \u2014 same choice every round, and I still hesitate.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

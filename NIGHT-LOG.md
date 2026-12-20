@@ -55497,3 +55497,44 @@ City") — a leftover from however an earlier sandbox session's git state got le
 local `main` to match HEAD and confirmed `origin/main` already had every one of those 39 commits
 before touching anything else, so no work was at risk; this round's own commit now lands cleanly on
 top. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1960 — noughts and crosses reaches the Neighborhood
+
+A fourth stop for the rollout, after Candy Land (round 1957, the original), Robot City (round 1958)
+and Victorian (round 1959). **Two kids now kneel face to face over a scratched dirt patch on the
+Neighborhood's own back lawn, out past the leaf raker's own fence, playing noughts and crosses in
+soda-bottle caps and crossed twigs — O already has two down the left column and nobody's blocked the
+third yet.** Same `Kneeler` (55-npcs.js) pairing every earlier stop already uses, no code changes
+there; only the board's materials (scratched dirt, bottle-cap O's, twig X's) and the two kids'
+everyday wardrobes changed, and the winning line moved to a column this round instead of the row the
+two middle stops already used or the diagonal the original used. *"Noughts and crosses, puss — caps
+off the recycling bin, so don't go chewing one."* *"One more O and that column's mine. He's too busy
+watching the squirrels to notice."* *"Loser takes the bins out next week. Same bet every game, and I
+keep losing."* Saying hello to either kid is the usual kind of friend.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot already lands
+on the Neighborhood, 3600 settling frames so every one of this street's own wanderers, sitters and
+playground kids had already settled) swept a 2 m grid of the street's own walkable ground between
+radius 20 and 85 — a clean 10 m short of this world's own hard limit of 95 — against
+`game.zones.blocked()` and `game.physics.blocked()` (1.3 m clearance), turning up 3093 open
+candidates, then tracked 40 of them over 9000 more frames for closest approach to any wandering soul.
+`(-31, -61)` came back clearest of the spots away from the back fence line of the houses further
+north: 9 m from the nearest wandering soul across the whole tracked window, 7 m clear of the lone
+pine at (-36, -66) — the nearest hand-placed thing anywhere near it — and well clear of the lake's own
+keep-out circle to the north.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — the Neighborhood's own "to meet" count moved up by exactly two (223 → 225), confirmed
+against the unmodified tree via `git stash`. No visual check was possible in this environment (no
+browser, no Playwright), so whether the board reads as noughts and crosses against this street's own
+dirt patch is unverified, same caveat every round like this carries. Two worlds still owe their own
+board: Sunny Shore and Frosty Peak (Whisper Woods got folded into the hopscotch and hoop-and-stick
+sweeps already, but this particular game hasn't reached it yet either, so make that three: Sunny
+Shore, Frosty Peak and Whisper Woods).
+
+While orienting for this round, local `main` was found detached and 40 commits behind `origin/main`
+after a `git fetch` (the cached `origin/main` ref read stale before the fetch, making it look the
+other way round at first) — another leftover from however this sandbox's git state gets handed
+between sessions. Fast-forwarded local `main` onto `origin/main` before building on top of it, so
+this round's commit lands cleanly rather than on a detached head. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
