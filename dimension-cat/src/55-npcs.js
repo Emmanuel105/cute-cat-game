@@ -1222,6 +1222,23 @@ class TightropeWalker extends Patroller {
   }
 }
 
+// ---------------------------------------------------------------- ice skater: an ordinary Patroller given its own gait instead of the running stride every other Patroller borrows verbatim — legs pushed outward and barely bent rather than swung front to back, arms swept back for balance instead of pumping opposite the stride, and the walk's own double-bob-per-step flattened to one gentle rise per glide, same `!rig.gesture` guard every other gait override in this file already uses so a wave still wins. Frosty Peak's own bolder kid, gliding back and forth across the pond since this world was new while the other two still work up the nerve on the bank, has run rather than skated the whole time — its own build notes flagged the borrowed `Patroller` gait as a stand-in from day one.
+class IceSkater extends Patroller {
+  update(dt) {
+    super.update(dt);
+    const rig = this.rig, k = rig.k, moving = this.wait <= 0;
+    if (rig.gesture) return;
+    for (let i = 0; i < 2; i++) {
+      const p = this.phase + i * PI, L = rig.legs[i], A = rig.arms[i], side = i ? 1 : -1, push = moving ? sin(p) : 0;
+      L.hip.rotation.x = -push * 0.28; L.hip.rotation.z = max(0, -push) * 0.22 * side; L.knee.rotation.x = 0.1 + max(0, push) * 0.12; L.ankle.rotation.x = 0.04;
+      A.sh.rotation.x = damp(A.sh.rotation.x, moving ? -0.3 : 0, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, moving ? side * (0.5 + push * 0.1) : 0, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, moving ? -0.3 : -0.34, 8, dt);
+    }
+    if (moving) rig.body.position.y = abs(sin(this.phase * 0.5)) * 0.015 * k;
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, moving ? -0.16 : 0, 6, dt);
+    rig.group.rotation.z = damp(rig.group.rotation.z, moving ? sin(this.phase) * 0.07 : 0, 8, dt);
+  }
+}
+
 // ---------------------------------------------------------------- loader: a robot at the end of a conveyor, lifting each crate off as it arrives
 class Loader {
   constructor(game, rig, conveyor) {

@@ -55116,3 +55116,45 @@ wood's own gloom, and whether its tumble looks like rolling rather than wobbling
 the usual caveat every round like this carries. All seven worlds now have their own hoop and
 stick; the rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1949 — Frosty Peak's bolder kid actually skates now, instead of running on ice
+
+With the hoop-and-stick rollout closed out everywhere, this round went looking for a gap rather
+than a new activity — a keyword sweep for playground and pond games not yet in the game (ice
+skating, relay races, balance beams, lawn darts, bocce) turned up nothing built for any of them,
+but one of those gaps, ice skating, turned out to already be half-built and flagged as a known
+compromise: Frosty Peak's own bolder kid has glided back and forth across the village pond since
+this world was new, while her two friends (`skaterA`/`skaterB`, via `Talkers`) stand frozen on the
+bank working up the nerve to join her. That kid was built as a plain `Patroller`, and the build
+notes next to her said so outright: "nothing here builds a skating gait, so the glide reads as a
+brisk run rather than a true skate." Nobody had ever gone back to fix it.
+
+**New `IceSkater` controller (55-npcs.js, right after `TightropeWalker`): an ordinary `Patroller`
+route with its own gait instead of the borrowed running stride.** Same constructor as `Patroller`
+— no new options, nothing for a caller to pass — so swapping the one line in Frosty Peak's own
+build (`new Patroller(...)` to `new IceSkater(...)`) is the entire change outside `55-npcs.js`.
+Every frame, after `super.update(dt)` runs the normal walk logic, `IceSkater` overwrites the legs
+and arms it just set: hips swing out to the side instead of front-to-back, knees barely bend, the
+arms sweep back together for balance instead of pumping opposite the stride, and the walk's own
+double-bob-per-step (`abs(sin(phase))`, two bumps per stride) is flattened to one slow half-speed
+rise per glide. A slight forward lean (`spine.rotation.x`) and a gentle side-to-side bank
+(`group.rotation.z`, synced to the stride) round it out. Guarded by `!rig.gesture`, the same check
+every other gait override in this file already uses, so a wave to the cat still wins; guarded by
+`this.wait <= 0` too, so she settles into a level stance rather than still pumping her legs during
+the pause at each end of her route.
+
+No new mesh, no new physics box, no new `rnd()` draw anywhere — `IceSkater` takes no constructor
+options of its own, so her position (patrolling (14.5, 8) to (21.5, 8)), wardrobe and every other
+field are exactly what they were as a `Patroller`. The only thing that changed is what her limbs do
+while she covers that ground.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (world 5's own "to meet"
+count still 234, unchanged, since nobody new was added), 0 console warnings, no `FAIL` anywhere —
+"the patroller is on the move" and "walked around, still inside the world" both still pass, since
+nothing about her route, speed or collision circle changed. No visual check was possible in this
+environment (no browser, no Playwright), so whether the new gait actually reads as skating rather
+than an odd, straight-legged shuffle is unverified — the usual caveat every round like this
+carries, and more so here than most, since gait work is exactly the kind of thing that lives or
+dies on how it looks rather than on where anything is standing. `IceSkater` is Frosty Peak's own
+for now; no commitment yet to carry it anywhere else; no other world has an ice rink for it to
+glide across. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
