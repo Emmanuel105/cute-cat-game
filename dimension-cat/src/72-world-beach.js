@@ -7214,6 +7214,77 @@ function buildBeach(game, entry) {
       cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, same as every beach I've tried it on."] }));
   }
 
+  // The noughts-and-crosses rollout's fifth stop, after Candy Land (round 1957, the original), Robot
+  // City (round 1958), Victorian (round 1959) and the Neighborhood (round 1960). Same pairing all
+  // four earlier stops already use: two `Kneeler` (55-npcs.js) rigs faced toward each other across a
+  // board, `ry`/`ry+PI` and `gap/2` either way worked out by hand exactly as every earlier round
+  // already did. The board swaps Candy Land's sweet-grass scratch, Robot City's scrap-metal plate,
+  // Victorian's chalked flagstone and the Neighborhood's scuffed dirt for a patch of smoothed dry
+  // sand — a sand square scored with a stick for the grid, bleached driftwood twigs for X and
+  // sun-whitened shells for O — and the two kids wear this coast's own `beachPerson()` wardrobe
+  // helper rather than any earlier set's hand-picked colours. The winning line is the anti-diagonal
+  // this time, the first rollout stop to use either diagonal since Candy Land's own main diagonal.
+  //
+  // **Two kids kneel face to face over a smoothed sand square south-west of the frisbee thrower,
+  // playing noughts and crosses in bleached driftwood and sun-whitened shells — X already has two
+  // down the corner-to-corner line and nobody's blocked it yet.** *"Noughts and crosses, puss —
+  // driftwood off the tideline, mind you don't chew it."* *"One more X and that corner's mine. She's
+  // too busy minding the shells to notice."* *"Loser carries the shell bucket home. Same bet every
+  // game, and I keep losing it."* *"Block the corner or lose the game. I know which one I ought to
+  // do."* Saying hello to either kid is the usual kind of friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(4, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+  // frames so every one of this coast's own wanderers, sunbathers and diggers had already settled)
+  // swept a 2 m grid of the open sand between radius 15 and 50 — short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over — against `game.physics.blocked()` (1.3 m
+  // clearance, enough for the board plus both kneeling kids) and `game.zones.blocked()`, turning up
+  // 607 open candidates, then tracked every one of them over 9000 more frames, sampling every live
+  // NPC's own position every 15th frame, for closest approach to any wandering soul. `(-13, -13)`
+  // came back clearest: 6.08 m from the nearest wandering soul (the frisbee thrower at (-19, -14))
+  // across the whole tracked window, at radius 18.4 — flat, dry sand (ground height 0.67 m) well
+  // short of the dune palms (15 m clear of the nearest) and the swim-flag/volleyball cluster to the
+  // north-east.
+  //
+  // Built dead last of everything this coast adds, right after the hopscotch hopper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No physics box of its own — the board sits flush with the sand, same as the
+  // jacks game and the hopscotch chalk squares elsewhere on this coast — but `game.zones.addCircle`
+  // keeps this stretch of sand clear of anything planted here later.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the board reads as noughts and crosses against this coast's
+  // own sand, and whether the two kids' kneeling poses read as facing each other, is unverified —
+  // the usual caveat every round like this carries. Two worlds still owe their own board: Frosty Peak
+  // and Whisper Woods.
+  { const ttSx = -13, ttSz = -13, ttSry = atan2(-ttSx, -ttSz), ttSGap = 1.6;
+    game.zones.addCircle(ttSx, ttSz, 1.3);
+    const board = group(ttSx, P.ground0(ttSx, ttSz) + 0.012, ttSz, W); board.rotation.y = ttSry;
+    mesh(G.plane(1.0, 1.0), mat(0xd9c49a, { roughness: 0.92 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttSLineM = mat(0x8a6a42, { roughness: 0.85 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttSLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttSLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttSCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttSXM = mat(0x9c8a6e, { roughness: 0.9 });
+    for (const [cx, cz] of [[1, -1], [0, 0]]) { const [lx, lz] = ttSCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttSXM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttSXM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttSOM = mat(0xf0e4d8, { roughness: 0.5 });
+    for (const [cx, cz] of [[-1, -1], [1, 1]]) { const [lx, lz] = ttSCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttSOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    const ttSKidA = beachPerson(r.chance(0.5), true);
+    const ttSKidB = beachPerson(r.chance(0.5), true);
+    const [ttSAx, ttSAz] = [ttSx + sin(ttSry) * -1 * (ttSGap / 2), ttSz + cos(ttSry) * -1 * (ttSGap / 2)];
+    const [ttSBx, ttSBz] = [ttSx + sin(ttSry) * 1 * (ttSGap / 2), ttSz + cos(ttSry) * 1 * (ttSGap / 2)];
+    game.npcs.push(new Kneeler(game, ttSKidA, { x: ttSAx, z: ttSAz, ry: ttSry,
+      cries: ["Noughts and crosses, puss \u2014 driftwood off the tideline, mind you don't chew it.", "One more X and that corner's mine. She's too busy minding the shells to notice."] }));
+    game.npcs.push(new Kneeler(game, ttSKidB, { x: ttSBx, z: ttSBz, ry: ttSry + PI,
+      cries: ["Loser carries the shell bucket home. Same bet every game, and I keep losing it.", "Block the corner or lose the game. I know which one I ought to do."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

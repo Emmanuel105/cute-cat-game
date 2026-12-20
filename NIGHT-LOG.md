@@ -55538,3 +55538,44 @@ other way round at first) — another leftover from however this sandbox's git s
 between sessions. Fast-forwarded local `main` onto `origin/main` before building on top of it, so
 this round's commit lands cleanly rather than on a detached head. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1961 — noughts and crosses reaches Sunny Shore
+
+A fifth stop for the rollout, after Candy Land (round 1957, the original), Robot City (round 1958),
+Victorian (round 1959) and the Neighborhood (round 1960). **Two kids now kneel face to face over a
+smoothed patch of dry sand south-west of the frisbee thrower, playing noughts and crosses in
+bleached driftwood twigs and sun-whitened shells — X already has two down the corner-to-corner line
+and nobody's blocked it yet.** Same `Kneeler` (55-npcs.js) pairing every earlier stop already uses,
+no code changes there; only the board's materials (smoothed sand, driftwood X's, shell O's) changed,
+and the two kids use this coast's own `beachPerson()` wardrobe helper rather than a hand-picked set.
+The winning line is the anti-diagonal this time — the first rollout stop to use either diagonal
+since Candy Land's own main diagonal. *"Noughts and crosses, puss — driftwood off the tideline, mind
+you don't chew it."* *"One more X and that corner's mine. She's too busy minding the shells to
+notice."* *"Loser carries the shell bucket home. Same bet every game, and I keep losing it."*
+*"Block the corner or lose the game. I know which one I ought to do."* Saying hello to either kid is
+the usual kind of friend.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(4, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+frames so every one of this coast's own wanderers, sunbathers and diggers had already settled) swept
+a 2 m grid of the open sand between radius 15 and 50 — short of the radius (58) where
+`beachRegion()`'s own procedural fill takes over — against `game.physics.blocked()` (1.3 m
+clearance) and `game.zones.blocked()`, turning up 607 open candidates, then tracked every one of
+them over 9000 more frames for closest approach to any wandering soul. `(-13, -13)` came back
+clearest: 6.08 m from the nearest wandering soul (the frisbee thrower at (-19, -14)) across the
+whole tracked window, at radius 18.4 — flat, dry sand (ground height 0.67 m), 15 m clear of the
+nearest dune palm and well clear of the swim-flag and volleyball cluster to the north-east.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Sunny Shore's own "to meet" count moved up by exactly two (243 → 245), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser,
+no Playwright), so whether the board reads as noughts and crosses against this coast's own sand is
+unverified, same caveat every round like this carries. Two worlds still owe their own board: Frosty
+Peak and Whisper Woods.
+
+While orienting for this round, local `main` was again found pointing at an older commit (the
+"sign-spinner" round) while `HEAD` and `origin/main` were already 1 commit further on — the same
+recurring leftover these logs keep noting from however this sandbox's git state gets handed between
+sessions. Fast-forwarded local `main` onto `origin/main`'s tip before building on top of it, so this
+round's commit lands cleanly. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
