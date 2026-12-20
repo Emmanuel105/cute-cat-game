@@ -55777,3 +55777,37 @@ Local `main` was found behind `origin/main` by 46 commits on waking (detached HE
 commit from a prior run's fetch), cleared with `git checkout main && git merge --ff-only origin/main`
 — a plain fast-forward, nothing to rebase — before building on top of it. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1967 — the card trick reaches Victorian
+
+Fourth stop on the card-trick rollout, same pattern as the last two rounds. **A top-hatted busker now
+works the green west of the market square, dressed for the gaslight town (deep green shirt, brass hat
+band in place of the Neighborhood's black-and-red), flicking a single card straight up off one palm
+and catching it clean, over and over, while three spares sit untouched in a fan in the other hand.**
+*"Pick a card, puss — go on, any one... oh, you've no hands for it."* *"Forty years under gaslight and
+not a soul's ever caught the sleight by lamplight."* *"Caught it. Every single time. Ask the beat
+constable himself."* Saying hello to him is the usual kind of friend.
+
+No new code: just a fourth `new CardSharp(...)` call (55-npcs.js), this time dressed for Victorian and
+given three new lines, the same reskin-only pattern the noughts-and-crosses rollout already set.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so
+every one of this town's own chimney-sweeps, carters and street performers had already settled) swept
+a 2 m grid of the green between radius 15 and 85 (short of the radius (88) where `victorianRegion()`'s
+own procedural fill takes over) against `game.zones.blocked()` and every live physics box and circle,
+then tracked the top eight candidates over 9000 more frames for closest approach to any NPC or
+squirrel. `(-18, 24)` came back clearest: its 14.14 m gap to the nearest wandering soul never once
+closed across the whole tracked window, at radius 30 — well inside the hand-built town, clear of the
+noughts-and-crosses board at (-70, 36) and everything else this file packs into the west and south of
+the green. Victorian keeps `ground0` flat at 0 out here, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Victorian's own "to meet" count moved up by exactly one (279 → 280), confirmed against the
+unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the card's toss-and-catch arc reads against this town's own gaslit palette is
+unverified, the usual caveat every round like this carries.
+
+Local `main` was found up to date with `origin/main` on waking (47 commits ahead of the detached HEAD
+left over from the previous run; `git checkout main && git merge --ff-only origin/main` cleared it), so
+no fast-forward was needed before building on top of it. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

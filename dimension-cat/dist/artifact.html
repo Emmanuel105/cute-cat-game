@@ -44663,6 +44663,41 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Kneeler(game, ttVKidB, { x: ttVBx, z: ttVBz, ry: ttVry + PI,
       cries: ['Loser turns the washing mangle all week. Same bet every game, and I always seem to lose it.', 'Block the row or lose the game \u2014 same choice every round, and I still hesitate.'] })); }
 
+  // The street magician's card trick (round 1964, built for the Neighborhood; rolled out to Candy
+  // Land round 1965 and Robot City round 1966) rolls out here next. Same `CardSharp` controller
+  // (55-npcs.js) as all three earlier stops, no new code: a performer flicks a single card straight up
+  // off one open palm and catches it clean, over and over, with a loose fan of three spares untouched
+  // in the other hand. Only the clothes (a deep gaslight-green shirt and a brass hat band, in place of
+  // the Neighborhood's black-and-red) and the three lines of chatter are new, reskinned for this town
+  // the same way the noughts-and-crosses board above already was.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames
+  // so every one of this town's own chimney-sweeps, carters and street performers had already
+  // settled) swept a 2 m grid of the green between radius 15 and 85 (short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and every
+  // live physics box and circle in the knee-to-head band, then tracked the top eight candidates over
+  // 9000 more frames for closest approach to any NPC or squirrel. `(-18, 24)` came back clearest: its
+  // 14.14 m gap to the nearest wandering soul never once closed across the whole tracked window, at
+  // radius 30 \u2014 well inside the hand-built town, clear of the noughts-and-crosses board at (-70,
+  // 36) and everything else this file packs into the west and south of the green. Victorian's own
+  // green never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was needed;
+  // `ry` points the performer back toward the market square, the same convention the other hand-placed
+  // buskers in this town already follow.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere \u2014 Victorian's own "to meet" count moved up by exactly one. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the card's
+  // toss-and-catch arc reads against this town's own gaslit palette is unverified, the usual caveat
+  // every round like this carries.
+  { const csx = -18, csz = 24, csry = atan2(0 - csx, 0 - csz);
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5) }),
+      shirt: 0x2e4d3a, pants: 0x1a1a1a, shoes: 0x241a12, jacket: null, scarf: null, coat: null, bag: null, backpack: null,
+      hat: 'top', hatColor: 0x1a1a1a, hatBand: 0xb08d46, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ['Pick a card, puss \u2014 go on, any one... oh, you\u2019ve no hands for it.', 'Forty years under gaslight and not a soul\u2019s ever caught the sleight by lamplight.', 'Caught it. Every single time. Ask the beat constable himself.'];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
