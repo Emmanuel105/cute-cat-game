@@ -54982,3 +54982,45 @@ floor, and whether its tumble looks like rolling rather than wobbling, is unveri
 caveat every round like this carries. Three worlds still owe their own hoop and stick: Sunny Shore,
 Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1946 — the hoop-and-stick rollout reaches Sunny Shore
+
+Fifth stop for the `HoopTrundler` vignette, after Victorian, the Neighborhood, Candy Land and Robot
+City. No code changes to 55-npcs.js or 60-props.js at all — same controller, same iron-hoop build,
+repainted. The hoop is bright coral plastic rather than iron grey, candy pink or scrap chrome —
+something that washed up rather than something forged — and the kid wears a teal rash guard with
+sand-tan shorts, the same `shorts: true` convention this coast's own marble-shooter and cup-and-ball
+kids already use.
+
+**A kid in a teal rash guard runs a short beat back and forth on the dry dune sand, bowling a coral
+hoop along in front of them with a stick, the hoop genuinely tumbling end over end rather than
+sliding.** *"Six lengths of the tideline, if the surf doesn't catch it."* *"Mind your tail, puss — run
+under it and we're both down in the sand."* *"Found it half-buried in the dunes after a storm,
+scrubbed off the rust myself. Outlasted two of my brothers' already."* Saying hello to them raised
+this coast's own friend count by one (241 to 242).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so every one of this coast's own 218 NPCs
+had already settled) swept the dry dune sand (`ground0` height above 0.1 m to stay off the wet sand
+and sea, radius 10-54, short of the radius (58) where `beachRegion()`'s own procedural fill takes
+over) against `game.zones.blocked()` and every live physics box and circle, scored a 9 m patrol line
+centred on each leading candidate along both axes, refined the best on a 0.5 m grid, then re-ran the
+same line check over a further 9000 frames sampling every live physics circle and NPC position every
+15th frame. This coast is the most built-up of the three this vignette hadn't yet reached, so the
+clearance came back tighter than the other four worlds' own clear runs: `(-25.5, -34.5)` held up
+best, 3.2 m from the nearest physics box or circle at the settle snapshot and never closer than
+3.06 m across the whole tracked window — the margin barely moved — at radius 42.9, comfortably short
+of the procedural-fill boundary. The closest neighbour throughout was the dog-walker's own leashed
+circuit centred on (-30, -36); the patrol line runs near that same wander but never crosses it.
+Sunny Shore's terrain does carry real height (unlike the four flat-floored worlds this vignette had
+visited so far), but `HoopTrundler` already calls `game.physics.ground0()` for the hoop every frame
+and `Patroller` already does the same for the kid, so nothing terrain-specific needed writing — the
+controller was terrain-ready from the day Victorian built it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — "world 4: 242 to meet" confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms nothing new blocks any path. No visual check was possible
+(no browser, no Playwright), so whether the coral hoop reads clearly against this coast's own sand,
+and whether its tumble looks like rolling rather than wobbling, is unverified — the usual caveat
+every round like this carries. Two worlds still owe their own hoop and stick: Frosty Peak and
+Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

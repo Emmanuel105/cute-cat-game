@@ -51250,6 +51250,70 @@ function buildBeach(game, entry) {
     game.npcs.push(new CupAndBall(game, cupKidS, { x: cbx, z: cbz, ry: cbry, cupColor: 0xff6f5c, ballColor: 0x2fb8c4,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
 
+  // The hoop-and-stick rollout's fifth stop, after Victorian (round 1942, the original), the
+  // Neighborhood (round 1943), Candy Land (round 1944) and Robot City (round 1945). Same
+  // `HoopTrundler` controller and `makeIronHoop()` build, no code changes at all. The hoop is a
+  // bright coral plastic rather than iron grey, candy pink or scrap chrome — something that washed
+  // up rather than something forged — and the kid wears a teal rash guard with sand-tan shorts, the
+  // same `shorts: true` convention the marble-shooter and cup-and-ball kids above already use on
+  // this coast.
+  //
+  // **A kid in a teal rash guard runs a short beat back and forth on the dry dune sand, bowling a
+  // coral hoop along in front of them with a stick, the hoop genuinely tumbling end over end rather
+  // than sliding.** *"Six lengths of the tideline, if the surf doesn't catch it."* *"Mind your tail,
+  // puss — run under it and we're both down in the sand."* *"Found it half-buried in the dunes after
+  // a storm, scrubbed off the rust myself. Outlasted two of my brothers' already."* Saying hello to
+  // them raises this coast's own friend count by one (241 to 242).
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, 3600 settling frames so every one of this coast's own 218
+  // NPCs had already settled) swept a 1-2 m grid of the dry dune sand (`ground0` height above 0.1 m
+  // to stay clear of the wet sand and sea, radius 10-54, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and every live
+  // physics box and circle, scored a 9 m patrol line centred on each leading candidate along both
+  // axes, refined the best on a 0.5 m grid, then re-ran the same line check over a further 9000
+  // frames sampling every live physics circle and every NPC's own position every 15th frame. This
+  // coast is the most built-up of the three this vignette hadn't yet reached, so the search came back
+  // tighter than Victorian, the Neighborhood or Robot City's own clear runs: `(-25.5, -34.5)` held up
+  // best, 3.2 m from the nearest physics box or circle at the settle snapshot along the whole line
+  // and never closer than 3.06 m across the whole tracked window — the margin barely moved at all —
+  // at radius 42.9, comfortably short of the procedural-fill boundary. The closest neighbour the
+  // whole time was the dog-walker's own leashed circuit centred on (-30, -36); the patrol line passes
+  // within that same band of her wander but never crosses it. Sunny Shore's terrain does carry real
+  // height here (unlike the four flat-floored worlds this vignette already visited), but
+  // `HoopTrundler` already calls `game.physics.ground0()` for the hoop every frame and `Patroller`
+  // already does the same for the kid, so no terrain-specific code was needed — the controller was
+  // terrain-ready from the day Victorian built it. The patrol runs along z; `Patroller` works out
+  // heading from the direction actually walked each frame, so the axis makes no difference.
+  //
+  // Built dead last of everything this coast adds, right after the cup-and-ball kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `t0` and `spin0` are both seeded from this coast's own `r()` rather
+  // than the shared global `rnd()`, the same escape hatch every rollout stop in this file already
+  // uses; no `cries` are handed to the constructor either — `Patroller.update()` re-rolls its shout
+  // timer from the *shared* global `rnd()` on every expiry regardless of `cryT0`, so the toast
+  // instead runs off a local `U.push` timer keyed to this coast's own seeded `r()`, adding nothing to
+  // the shared sequence's own draw count. Shirt colour 0x2a7a8a checked against every `shirts:`/
+  // `shirt:` literal already drawn on this coast above — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the coral hoop reads clearly against this coast's own sand,
+  // and whether its tumble looks like rolling rather than wobbling, is unverified — the usual caveat
+  // every round like this carries. Two worlds still owe their own hoop and stick: Frosty Peak and
+  // Whisper Woods.
+  { const htSx = -25.5, htSz0 = -39, htSz1 = -30;
+    const htSWard = makeWardrobe(r, { shirts: [0x2a7a8a], pants: [0xe8dcc0, 0xf2e3b8] });
+    const htSKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: htSWard }),
+      shorts: true, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htSKid.group);
+    const htSHoop = makeIronHoop(0.32, 0xff8a3c);
+    game.npcs.push(new HoopTrundler(game, htSKid, htSHoop, { points: [[htSx, htSz0], [htSx, htSz1]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htSLines = ["Six lengths of the tideline, if the surf doesn't catch it.", "Mind your tail, puss — run under it and we're both down in the sand.", "Found it half-buried in the dunes after a storm, scrubbed off the rust myself. Outlasted two of my brothers' already."];
+    let htSCryT = r.range(4, 9);
+    U.push((dt) => { htSCryT -= dt; if (htSCryT <= 0) { htSCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htSx, (htSz0 + htSz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htSLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
