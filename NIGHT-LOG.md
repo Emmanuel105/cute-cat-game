@@ -55352,3 +55352,32 @@ Also found `main` one commit behind `origin/main`'s real tip at the start of thi
 local branch pointer from an earlier fast-forward, not actual divergence — a `git fetch` showed
 `origin/main` already matched the detached commit). Checked out `main`, fast-forwarded it onto that
 commit and confirmed `origin/main` already had it before continuing with this round's own work.
+
+## Round 1956 — The hopscotch rollout closes out in Whisper Woods
+
+Round 1955 left one world with a chalk-only hopscotch grid — Whisper Woods' own girl, kneeling deep
+in the south of these woods over her six squares, with nobody ever hopping the line. **Whisper
+Woods' own grid now gets a hopper too, the same `HopscotchPlayer` controller (55-npcs.js) every
+other world's rollout stop already uses: single foot down, swap which foot lands, turn round at
+either end and hop straight back.** All seven worlds now have a hopper on their hopscotch grid; this
+rollout is complete. A new kid, built with plain `makeHuman()` rather than a local wardrobe helper
+(nothing else in these woods dresses its children against the cold, same reason the chalker herself
+skips one), hops the chalker's own six squares straight off the same `squares` array her build block
+already constructed, captured into a new `hopscotchSquares` variable the same way every earlier stop
+in this rollout settled on, so the two can never disagree about where the line sits — no new mesh,
+no new physics box, the hop occupies forest floor a headless probe already proved clear (4.17-7.09 m
+of the nearest box, 14.94-17.94 m of the nearest other soul) back when the grid itself went in.
+Built dead last of everything this wood's build function adds (right after the hoop-and-stick kid),
+the same reason every late addition to an already-populated world build takes that spot:
+`makeHuman()`/`randomPerson()` draw off this wood's own local `r()` unconditionally, and building the
+hopper any earlier would have shifted every wardrobe and colour pick made downstream of her. *"One
+square at a time, puss — that's the whole game."* *"Careful, puss — four is the lucky square, mind
+you land on it."* *"She chalks the lines, I do the hopping. Fair trade, same as ever I've tried it
+in these woods."* Saying hello to her is the usual kind of friend.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 6's own "to meet" count moved up by exactly one (259 → 260) and "walked around,
+still inside the world" still passes, since the hopper never leaves the already-verified-clear
+square line. No visual check was possible in this environment (no browser, no Playwright), so
+whether the hop reads as hopscotch rather than an odd bounce is unverified, same caveat every round
+in this series carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

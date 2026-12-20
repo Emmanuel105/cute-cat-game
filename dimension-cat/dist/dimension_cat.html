@@ -58667,6 +58667,7 @@ function buildSnowVillage(game, entry) {
 // ---------------------------------------------------------------- 7. WHISPER WOODS
 function buildForest(game, entry) {
   const W = game.world, P = game.physics, r = seeded(707), U = [];
+  let hopscotchSquares = null;   // set by the chalker's own block below; a second kid hops it, built dead last so the extra randomPerson() draw can't shift anything downstream's wardrobe pick
   P.setLimit(WOODS_LIMIT);
   game.applySky({ top: 0x0e1e3a, horizon: 0x4a7a5a, bottom: 0x1a2a1a, sun: [-0.6, 0.2, 0.5], sunColor: 0xffc07a, sunSize: 800, halo: 0.5, stars: 0.5 });
   game.setLighting({ ambient: [0x7a9ab0, 0.7], hemi: [0x9ac0b0, 0x2a3a1a, 0.9], sun: [0xffcf8a, 1.5, -50, 45, 35], fog: [0x223826, 45, 310], exposure: 1.05 });
@@ -60439,7 +60440,8 @@ function buildForest(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the dew comes back.', 'Careful, puss — mind the chalk lines!', "Quietest spot in the whole wood for it."] })); }
+      cries: ['Six squares, dry before the dew comes back.', 'Careful, puss — mind the chalk lines!', "Quietest spot in the whole wood for it."] }));
+    hopscotchSquares = squares; }
 
   // Rounds 1331-1335 gave the Neighborhood's, Candy Land's, Robot City's, Victorian's and Sunny Shore's
   // own hopscotch chalkers a first watcher, sixth and last of the hopscotch-watcher set started in
@@ -66668,6 +66670,27 @@ function buildForest(game, entry) {
     const htWLines = ["Six laps round the clearing, if the brambles don't catch it.", "Mind your tail, puss — run under it and we're both down in the leaves.", "Found the rim half-swallowed by a bramble thicket, scrubbed the rust off myself. Outlasted two of my brothers' already."];
     let htWCryT = r.range(4, 9);
     U.push((dt) => { htWCryT -= dt; if (htWCryT <= 0) { htWCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htWx0 + htWx1) / 2, htWz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htWLines) + '"', 2400); SFX.talk(); } } }); }
+
+  // The Neighborhood's, Robot City's, Candy Land's, Victorian's, Sunny Shore's and Frosty Peak's own
+  // hopscotch grids have all picked up a second kid who actually hops the line by now — single foot
+  // down, swap, turn at either end, the `HopscotchPlayer` controller (55-npcs.js) that rollout built.
+  // Whisper Woods' own grid, chalked onto the forest floor deep in the south a few thousand lines up,
+  // was the last of the seven left chalk-only. **This wood's grid now has a hopper of its own.** No
+  // new mesh and no new physics box: she reuses the exact `squares` array the chalker's own block
+  // already built and captured into `hopscotchSquares`, so the two can never disagree about where the
+  // line sits — the hop occupies forest floor a headless probe already proved clear (4.17-7.09 m of
+  // the nearest box, 14.94-17.94 m of the nearest other soul) back when the grid itself went in
+  // earlier in this build. Built with plain `makeHuman()` rather than a local `kid()` wardrobe helper,
+  // same as the chalker herself, since nothing else in these woods dresses its children against the
+  // cold. Built dead last of everything this wood adds, the same place every other late addition to a
+  // world already mid-build lands, so the extra `randomPerson()` draw here can't shift any earlier
+  // wardrobe pick.
+  if (hopscotchSquares) {
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false }), hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares: hopscotchSquares,
+      cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, same as ever I've tried it in these woods."] }));
+  }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
