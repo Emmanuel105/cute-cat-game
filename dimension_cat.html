@@ -44360,6 +44360,85 @@ function buildVictorian(game, entry) {
     const htVLines = ["Six streets without a stop, if the cobbles don't catch it.", "Mind your tail, puss — run under it and we're both down in the dirt.", "Bought off a tinker for tuppence. Outlasted two of my brothers' already."];
     let htVCryT = r.range(4, 9);
     U.push((dt) => { htVCryT -= dt; if (htVCryT <= 0) { htVCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htVx0 + htVx1) / 2, htVz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htVLines) + '"', 2400); SFX.talk(); } } }); }
+
+  // The noughts-and-crosses rollout's third stop, after Candy Land (round 1957, the original) and
+  // Robot City (round 1958). Same pairing both earlier stops already use: two `Kneeler` (55-npcs.js)
+  // rigs faced toward each other across a scratched-flat board, `ry`/`ry+PI` and `gap/2` either way
+  // worked out by hand exactly as both earlier rounds already did. The board swaps Candy Land's cream
+  // frosting and Robot City's scrap-metal plate for a chalked-up flagstone — street-urchin fare: a
+  // slate-grey square scored with chalk lines, brass buttons for O and crossed matchsticks for X — and
+  // the two kids wear this town's own ragamuffin palette rather than either earlier set's colours.
+  //
+  // **Two kids in patched coats kneel face to face over a chalked flagstone out past the hoop
+  // trundler's own beat, playing noughts and crosses in brass buttons and crossed matchsticks — X
+  // already has two down the top row and nobody's blocked the third yet.** *"Noughts and crosses,
+  // puss — buttons off my own coat, so mind you don't scatter them."* *"One more X and that row's
+  // mine. She's too busy watching you to notice."* *"Loser turns the washing mangle all week. Same
+  // bet every game, and I always seem to lose it."* Saying hello to either kid is the usual kind of
+  // friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of this town's own
+  // chimney-sweeps, carters and street performers had already settled) swept a 2 m grid of the green
+  // between radius 20 and 85 — short of the radius (88) where `victorianRegion()`'s own procedural
+  // fill takes over — against `game.zones.blocked()` and `game.physics.blocked()` (1.3 m clearance,
+  // enough for the board plus both kneeling kids), then tracked 40 of the 3115 surviving candidates
+  // over 9000 more frames, sampling every live NPC's position every 15th frame, for closest approach
+  // to any wandering soul. `(-70, 36)` came back clearest: 12.96 m from the nearest wandering soul
+  // across the whole tracked window, at radius 78.7 — comfortably short of the procedural-fill
+  // boundary and clear of every hand-placed fixture in this town (the dense cluster of stalls and
+  // vignettes this file packs into the west and south of the green left this stretch of the
+  // north-west green untouched). Victorian's own green never uses terrain height (`ground0` reads a
+  // plain 0 there, same as the rest of the hand-built town), so no terrain work was needed; `ry`
+  // faces back toward the market square, the same "look toward downtown" convention both earlier
+  // rollout stops already use, and the two kids face each other across the board rather than out
+  // toward the cat.
+  //
+  // Built dead last of everything this town adds, right after the hoop trundler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No physics box of its own — the board sits flush with the ground, same as the
+  // hopscotch chalk squares and the marble ring elsewhere in this town — but `game.zones.addCircle`
+  // keeps `victorianRegion()`'s own procedural scatter off the spot.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the board reads as noughts and crosses against this town's
+  // own flagstones, and whether the two kids' kneeling poses read as facing each other, is unverified
+  // — the usual caveat every round like this carries. Four worlds still owe their own board: the
+  // Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const ttVx = -70, ttVz = 36, ttVry = atan2(-ttVx, -ttVz), ttVGap = 1.6;
+    game.zones.addCircle(ttVx, ttVz, 1.3);
+    const board = group(ttVx, P.ground0(ttVx, ttVz) + 0.012, ttVz, W); board.rotation.y = ttVry;
+    mesh(G.plane(1.0, 1.0), mat(0x6e6a62, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttVLineM = mat(0xdcd6c4, { roughness: 0.8 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttVLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttVLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttVCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttVXM = mat(0x3a2a1a, { roughness: 0.7 });
+    for (const [cx, cz] of [[1, -1], [0, -1], [-1, 1]]) { const [lx, lz] = ttVCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttVXM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttVXM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttVOM = mat(0xb08d46, { roughness: 0.35, metalness: 0.6 });
+    for (const [cx, cz] of [[-1, -1], [1, 1]]) { const [lx, lz] = ttVCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttVOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    const ttVWardA = makeWardrobe(r, { shirts: [0x6a5a4a, 0x8a6a4a], pants: [0x2a2420, 0x3a3327], shoes: [0x2a2018, 0x1e1a16] });
+    const ttVKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttVWardA }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(ttVKidA.group);
+    const ttVWardB = makeWardrobe(r, { shirts: [0x4a5a6a, 0x6a5a3a], pants: [0x3a3327, 0x2a2420], shoes: [0x1e1a16, 0x2a2018] });
+    const ttVKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttVWardB }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false });
+    W.add(ttVKidB.group);
+    const [ttVAx, ttVAz] = [ttVx + sin(ttVry) * -1 * (ttVGap / 2), ttVz + cos(ttVry) * -1 * (ttVGap / 2)];
+    const [ttVBx, ttVBz] = [ttVx + sin(ttVry) * 1 * (ttVGap / 2), ttVz + cos(ttVry) * 1 * (ttVGap / 2)];
+    game.npcs.push(new Kneeler(game, ttVKidA, { x: ttVAx, z: ttVAz, ry: ttVry,
+      cries: ['Noughts and crosses, puss \u2014 buttons off my own coat, so mind you don\u2019t scatter them.', 'One more X and that row\u2019s mine. She\u2019s too busy watching you to notice.'] }));
+    game.npcs.push(new Kneeler(game, ttVKidB, { x: ttVBx, z: ttVBz, ry: ttVry + PI,
+      cries: ['Loser turns the washing mangle all week. Same bet every game, and I always seem to lose it.', 'Block the row or lose the game \u2014 same choice every round, and I still hesitate.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

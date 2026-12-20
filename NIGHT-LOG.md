@@ -55458,3 +55458,42 @@ unverified, same caveat every round like this carries. Five worlds still owe the
 Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — no commitment yet on whether to
 keep rolling it out or leave it at two. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1959 — noughts and crosses reaches Victorian
+
+A third stop for the rollout, after Candy Land (round 1957, the original) and Robot City (round
+1958). **Two kids in patched coats now kneel face to face over a chalked-up flagstone out past the
+Victorian hoop trundler's own beat, playing noughts and crosses in brass buttons and crossed
+matchsticks instead of licorice or bottle caps — X already has two down the top row and nobody's
+blocked the third yet.** Same `Kneeler` (55-npcs.js) pairing both earlier stops already use, no code
+changes there; only the board's materials (chalked slate-grey flagstone, brass-button O's, matchstick
+X's) and the two kids' ragamuffin wardrobes changed, to read as a street-urchin pastime rather than a
+sweet-lands or factory one. *"Noughts and crosses, puss — buttons off my own coat, so mind you don't
+scatter them."* *"One more X and that row's mine. She's too busy watching you to notice."* *"Loser
+turns the washing mangle all week. Same bet every game, and I always seem to lose it."* Saying hello
+to either kid is the usual kind of friend.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-hub')` directly, 3600 settling frames so every one of this town's own
+chimney-sweeps, carters and street performers had already settled) swept a 2 m grid of the green
+between radius 20 and 85 — short of the radius (88) where `victorianRegion()`'s own procedural fill
+takes over — against `game.zones.blocked()` and `game.physics.blocked()` (1.3 m clearance), turning
+up 3115 open candidates, then tracked 40 of them over 9000 more frames for closest approach to any
+wandering soul. `(-70, 36)` came back clearest: 12.96 m from the nearest wandering soul across the
+whole tracked window, at radius 78.7 — a stretch of the north-west green this dense town's own
+hand-placed stalls and vignettes had left untouched.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Victorian's own "to meet" count moved up by exactly two (277 → 279), confirmed against the
+unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the board reads as noughts and crosses against this town's own flagstones is
+unverified, same caveat every round like this carries. Four worlds still owe their own board: the
+Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods.
+
+While orienting for this round, a stale local `main` branch pointer was found holding HEAD in a
+detached state 39 commits behind the actual tip (`main` pointed at the "sign-spinner" round while
+HEAD and `origin/main` were already 39 rounds further on at "noughts and crosses reaches Robot
+City") — a leftover from however an earlier sandbox session's git state got left. Fast-forwarded
+local `main` to match HEAD and confirmed `origin/main` already had every one of those 39 commits
+before touching anything else, so no work was at risk; this round's own commit now lands cleanly on
+top. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
