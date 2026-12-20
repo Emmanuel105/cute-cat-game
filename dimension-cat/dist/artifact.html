@@ -28564,6 +28564,43 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Kneeler(game, ttKidB, { x: ttBx, z: ttBz, ry: ttry + PI,
       cries: ['Loser owes the winner a licorice stick. Same stakes every game, dead serious about it too.', 'Block the corner or lose the game — same choice every round, puss, and I still hesitate.'] })); }
 
+  // The street magician's card trick (round 1964, built for the Neighborhood) rolls out here next.
+  // Same `CardSharp` controller (55-npcs.js) as before, no new code at all: a top-hatted performer
+  // flicks a single card straight up off one open palm and catches it clean, over and over, while a
+  // loose fan of three spares sits untouched in the other hand. Only the clothes (candy-cane striped
+  // hat band over a cream shirt rather than the Neighborhood's black-and-red) and the three lines of
+  // chatter are new, reskinned for the sweet-lands the same way the magician, the horseshoes and the
+  // noughts-and-crosses board above all already were.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames
+  // so every wanderer already in this land — the pin swinger's watcher and the net-kid with her
+  // butterfly chief among them — had settled) swept a 2 m grid of open ground between radius 15 and
+  // 75 (the same cutoff the noughts-and-crosses probe above used to stay short of `candyRegion()`'s
+  // own fill ring at 92), skipping the dressed meadow box (x -47..47, z -52..42), the chocolate
+  // river's keep-out band (|z + 18| < 10) and an 8 m ring round the tic-tac-toe board at (62, 42),
+  // against `game.zones.blocked()` and every live physics box and circle in the knee-to-head band,
+  // then tracked the best five candidates over 9000 more frames for closest approach to any NPC or
+  // squirrel. `(-1, 67)` came back clearest: 13.22 m from the nearest wandering soul across the whole
+  // tracked window, at radius 67 — comfortably inside the 75 m cutoff — 11 m clear of the wishing-well
+  // post at (0, 56) and well short of the pin-swinger's watcher (11.5, 71.3) and the net-kid (-13, 73)
+  // either side of it. Candy Land keeps `ground0` flat at 0 out here, so no terrain work was needed;
+  // `ry` points the performer back toward the sweet-lands' own centre, the same convention the other
+  // hand-placed buskers in this land already follow.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere — Candy Land's own "to meet" count moved up by exactly one. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the card's toss-
+  // and-catch arc reads against this land's own bright palette is unverified, the usual caveat every
+  // round like this carries.
+  { const csx = -1, csz = 67, csry = atan2(0 - csx, 0 - csz);
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5) }),
+      shirt: 0xf5f0e6, pants: 0xd9342c, shoes: 0x3a2410, jacket: null, scarf: null, bag: null, backpack: null,
+      hat: 'top', hatColor: 0xf5f0e6, hatBand: 0xd9342c, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ['Pick a card, puss \u2014 go on, any one... oh, you\u2019ve no hands for it.', 'Forty years at this and not one gumdrop\u2019s ever gone missing off the top of this hat.', 'Caught it. Every single time. Ask the Candy Queen herself.'];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

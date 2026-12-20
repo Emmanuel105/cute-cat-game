@@ -55708,3 +55708,39 @@ Local `main` was again found behind `origin/main` on waking (44 commits back, th
 crosses" rollout this time) — the same recurring leftover every round in this series keeps finding.
 Fast-forwarded local `main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before
 building on top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1965 — the card trick reaches Candy Land
+
+A rollout stop rather than a new vignette: last round's street magician (`CardSharp`, 55-npcs.js —
+flicks a single card straight up off one palm and catches it clean, over and over, with a loose fan
+of three spares sitting untouched in the other hand) now has a second home. **A top-hatted performer
+stands in the open grass north of the village, cream shirt and a candy-cane-red hat band in place of
+the Neighborhood's black and red, running the same trick for the sweet-lands.** *"Pick a card, puss —
+go on, any one... oh, you've no hands for it."* *"Forty years at this and not one gumdrop's ever gone
+missing off the top of this hat."* *"Caught it. Every single time. Ask the Candy Queen herself."*
+Saying hello to him is the usual kind of friend.
+
+No new code: just a second `new CardSharp(...)` call with Candy Land's own clothes and three new
+lines, the same reskin-only pattern every rollout stop in this log already follows.
+
+A headless probe (`game.load(1, 'from-hub')`, 3600 settling frames so the land's own wanderers —
+the pin-swinger's watcher and the net-kid with her butterfly among them — had already settled) swept
+a 2 m grid of open ground between radius 15 and 75 (the same cutoff the noughts-and-crosses probe
+used to stay short of `candyRegion()`'s own fill ring at 92), skipping the dressed meadow box, the
+chocolate river's keep-out band and an 8 m ring round the tic-tac-toe board at (62, 42), against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top five candidates
+over 9000 more frames for closest approach. `(-1, 67)` came back clearest: 13.22 m from the nearest
+wandering soul across the whole tracked window, at radius 67, 11 m clear of the wishing-well post and
+well short of the pin-swinger's watcher and the net-kid either side of it. Candy Land keeps `ground0`
+flat at 0 out here, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Candy Land's own "to meet" count moved up by exactly one (227 → 228), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the card's toss-and-catch arc reads against this land's own bright palette is
+unverified, the usual caveat every round like this carries.
+
+Local `main` was found up to date with `origin/main` on waking this time (detached HEAD at the latest
+commit; `git checkout main && git merge --ff-only origin/main` cleared it), so no fast-forward was
+needed before building on top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
