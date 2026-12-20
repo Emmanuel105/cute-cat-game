@@ -58462,6 +58462,70 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new CupAndBall(game, cupKidF, { x: cbx, z: cbz, ry: cbry, cupColor: 0x6a3f2a, ballColor: 0xf2e6c9,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my own best, puss \u2014 don\u2019t you dare go jinxing it."', '\ud83d\udc4b "Miss the catch and I start the count again from nought. House rules, such as they are."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten, mark my words."'] })); }
 
+  // The hoop-and-stick rollout's sixth stop, after Victorian (round 1942, the original), the
+  // Neighborhood (round 1943), Candy Land (round 1944), Robot City (round 1945) and Sunny Shore
+  // (round 1946). Same `HoopTrundler` controller and `makeIronHoop()` build, no code changes at
+  // all. The hoop is painted a glacier-blue enamel rather than iron grey, candy pink, scrap
+  // chrome or coral plastic — something a tinsmith up here would actually paint it — and the kid
+  // wears a violet shirt under a bundled coat, teal beanie and orange scarf, the same `coat: true`
+  // / `hat: 'beanie'` convention the marble-shooter and cup-and-ball kids already use on this
+  // mountain, rather than the `shorts: true` the coastal and city stops used.
+  //
+  // **A kid bundled against the cold runs a short beat back and forth on the open snowfield,
+  // bowling a glacier-blue hoop along in front of them with a stick, the hoop genuinely tumbling
+  // end over end rather than sliding.** *"Six laps round the fire pit, if the wind doesn't catch
+  // it."* *"Mind your tail, puss — run under it and we're both down in the snow."* *"Dug the rim
+  // out of last winter's drift myself, scrubbed off the rust. Outlasted two of my brothers'
+  // already."* Saying hello to them raises this mountain's own friend count by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every one of
+  // this mountain's own 209 NPCs had already settled) swept a 2 m grid of the open snowfield
+  // between the village's own keep-out circle (radius 26) and radius 54 — short of the radius (58)
+  // where `snowRegion()`'s own procedural fill takes over — clear of the cave's flat strip
+  // (confined to |x| < 8) and the sled run (`sledTop` (-68, -44) down to (-46, -26)), against
+  // `game.zones.blocked()` and every live physics box and circle, scored a 9 m patrol line
+  // centred on each leading candidate along both axes, refined the best several on a 0.5 m grid,
+  // then re-ran the line check over a further 9000 frames sampling every live physics circle and
+  // every NPC's own rig position every 15th frame. `(-47.5, 26)` held up best: 3.35 m from the
+  // nearest physics box or circle at the settle snapshot along the whole line and never closer
+  // than 3.6 m to any other soul across the whole tracked window, at radius 54.2 from this
+  // mountain's own origin — the nearest soul throughout was one of the wanderers drifting through
+  // the open snow south of the second igloo, 7 m off at the settle snapshot and never any closer
+  // than that 3.6 m margin once tracked moving. The ground does slope gently there (`ground0`
+  // drifts from 0.51 m to 0.69 m across the whole 9 m line), but `HoopTrundler` already calls
+  // `game.physics.ground0()` for the hoop every frame and `Patroller` already does the same for
+  // the kid, so no terrain-specific code was needed — the controller was terrain-ready from the
+  // day Victorian built it, same as it already was for Sunny Shore above. The patrol runs along x;
+  // `Patroller` works out heading from the direction actually walked each frame, so the axis makes
+  // no difference.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the glacier-blue hoop reads clearly against this
+  // mountain's own snow, and whether its tumble looks like rolling rather than wobbling, is
+  // unverified — the usual caveat every round like this carries. One world still owes its own
+  // hoop and stick: Whisper Woods.
+  //
+  // Built dead last of everything this mountain adds, right after the cup-and-ball kid above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and
+  // a fresh rig built any earlier would have shifted every random pick already placed above it.
+  // `t0` and `spin0` are both seeded from this mountain's own `r()` rather than the shared global
+  // `rnd()`, the same escape hatch every rollout stop in this file already uses. Shirt, beanie,
+  // scarf and hoop colours (0x8a5ea8, 0x3fae7a, 0xf2a65a, 0x8fd4e8) checked against every
+  // `0x`-literal already drawn above in this file — no clash.
+  { const htPz = 26, htPx0 = -52, htPx1 = -43;
+    const htPWard = makeWardrobe(r, { shirts: [0x8a5ea8], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const htPKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: htPWard }),
+      hat: 'beanie', hatColor: 0x3fae7a, coat: true, scarf: 0xf2a65a, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htPKid.group);
+    const htPHoop = makeIronHoop(0.32, 0x8fd4e8);
+    game.npcs.push(new HoopTrundler(game, htPKid, htPHoop, { points: [[htPx0, htPz], [htPx1, htPz]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htPLines = ["Six laps round the fire pit, if the wind doesn't catch it.", "Mind your tail, puss — run under it and we're both down in the snow.", "Dug the rim out of last winter's drift myself, scrubbed off the rust. Outlasted two of my brothers' already."];
+    let htPCryT = r.range(4, 9);
+    U.push((dt) => { htPCryT -= dt; if (htPCryT <= 0) { htPCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htPx0 + htPx1) / 2, htPz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htPLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

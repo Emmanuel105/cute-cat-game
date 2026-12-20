@@ -55024,3 +55024,49 @@ around, still inside the world" confirms nothing new blocks any path. No visual 
 and whether its tumble looks like rolling rather than wobbling, is unverified — the usual caveat
 every round like this carries. Two worlds still owe their own hoop and stick: Frosty Peak and
 Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1947 — the hoop-and-stick rollout reaches Frosty Peak
+
+Sixth stop for the `HoopTrundler` vignette, after Victorian (round 1942, the original), the
+Neighborhood (round 1943), Candy Land (round 1944), Robot City (round 1945) and Sunny Shore
+(round 1946). No code changes to 55-npcs.js or 60-props.js at all — same controller, same
+iron-hoop build. The hoop is painted glacier-blue enamel rather than iron grey, candy pink, scrap
+chrome or coral plastic, and the kid wears a violet shirt under a bundled coat, teal beanie and
+orange scarf — the same cold-weather `coat: true` / `hat: 'beanie'` look the marble-shooter and
+cup-and-ball kids already wear up here, rather than the `shorts: true` the coastal and city stops
+used.
+
+**A kid bundled against the cold runs a short beat back and forth on the open snowfield, bowling a
+glacier-blue hoop along in front of them with a stick, the hoop genuinely tumbling end over end
+rather than sliding.** *"Six laps round the fire pit, if the wind doesn't catch it."* *"Mind your
+tail, puss — run under it and we're both down in the snow."* *"Dug the rim out of last winter's
+drift myself, scrubbed off the rust. Outlasted two of my brothers' already."* Saying hello to them
+raised this mountain's own friend count by one (233 to 234).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` directly, 3600 settling frames so every one of this mountain's own 209
+NPCs had already settled) swept a 2 m grid of the open snowfield between the village's own
+keep-out circle (radius 26) and radius 54 — short of the radius (58) where `snowRegion()`'s own
+procedural fill takes over — clear of the cave's flat strip (confined to |x| < 8) and the sled run
+(`sledTop` (-68, -44) down to (-46, -26)), against `game.zones.blocked()` and every live physics
+box and circle, scored a 9 m patrol line centred on each leading candidate along both axes,
+refined the best several on a 0.5 m grid, then re-ran the line check over a further 9000 frames
+sampling every live physics circle and every NPC's own rig position every 15th frame. `(-47.5, 26)`
+held up best: 3.35 m from the nearest physics box or circle at the settle snapshot along the whole
+line and never closer than 3.6 m to any other soul across the whole tracked window, at radius 54.2
+from this mountain's own origin. The nearest soul throughout was one of the wanderers drifting
+through the open snow, 7 m off at the settle snapshot and never any closer than that 3.6 m margin
+once tracked moving. The ground does slope gently there (`ground0` drifts from 0.51 m to 0.69 m
+across the whole 9 m line), but `HoopTrundler` already calls `game.physics.ground0()` for the hoop
+every frame and `Patroller` already does the same for the kid, so no terrain-specific code was
+needed — the controller was terrain-ready from the day Victorian built it, same as it already was
+for Sunny Shore. The patrol runs along x; `Patroller` works out heading from the direction actually
+walked each frame, so the axis makes no difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — "world 5: 234 to meet" confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms nothing new blocks any path. No visual check was
+possible (no browser, no Playwright), so whether the glacier-blue hoop reads clearly against this
+mountain's own snow, and whether its tumble looks like rolling rather than wobbling, is unverified
+— the usual caveat every round like this carries. One world still owes its own hoop and stick:
+Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
