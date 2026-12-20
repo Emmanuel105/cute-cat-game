@@ -55381,3 +55381,48 @@ still inside the world" still passes, since the hopper never leaves the already-
 square line. No visual check was possible in this environment (no browser, no Playwright), so
 whether the hop reads as hopscotch rather than an odd bounce is unverified, same caveat every round
 in this series carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1957 — noughts and crosses, a genuinely new vignette, Candy Land
+
+The last seven rounds closed out the hopscotch rollout — every world now has a hopper on its grid —
+so this round went looking for a fresh gap rather than another lap of an existing rollout. A keyword
+sweep of `55-npcs.js` and `70-worlds.js` for "noughts", "tic-tac-toe", "hide and seek", "duck duck
+goose", "jenga", "pin the tail" and a dozen other playground classics (this project has built
+marbles, jacks, tiddlywinks, jump rope, hopscotch, tug of war, arm wrestling and a great deal more by
+now) turned up exactly one real find: nobody had ever built noughts and crosses. **Two kids now kneel
+face to face over a small board scratched flat into the sweet-grass east of Candy Land's own hoop
+trundler, playing it out with crossed licorice sticks for X and peppermint rings for O — X already
+has two down on the corner-to-corner diagonal, and nobody's blocked the third yet.** No new
+controller: the same `Kneeler` (55-npcs.js) every other kneeling game in this file already leans on
+reads perfectly well as two players taking turns, just built twice and faced toward each other across
+the board the same "`ry` and `ry+PI`, offset by `gap/2` either way" trick `TugOfWar`'s own two rigs
+already use for its rope — worked out by hand here since `Kneeler` only takes one rig at a time. The
+board itself is a plain cream-frosting square with four dark-chocolate dividers and the same
+primitive shapes for markers (a flattened torus for each O, two crossed thin cylinders for each X) no
+new mesh class needed. *"Noughts and crosses, puss — mind you don't swipe a peppermint off the board,
+that's cheating."* *"She's one X from winning and doesn't even know it."* *"Loser owes the winner a
+licorice stick. Same stakes every game, dead serious about it too."* Saying hello to either of them is
+the usual kind of friend; Candy Land's own "to meet" count rose from 225 to 227.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own NPCs —
+the hoop trundler included — had already settled) swept a 2 m grid of the open ground between radius
+15 and 75, skipping the dressed meadow box (x -47..47, z -52..42) and the chocolate river's own
+keep-out band (|z + 18| < 10), against `game.zones.blocked()` and every live physics box and circle,
+then tracked the leading candidate over 9000 more frames for its closest approach to any wandering
+soul. `(62, 42)` came back clearest: over 120 m from every other hand-placed spot in this land (the
+northeast corner of the hand-built core had nothing else in it), never closer than 6.3 m to any
+wandering soul across the tracked window, at radius 74.9 — just inside the 75 m cutoff the probe
+itself enforced to stay clear of `candyRegion()`'s own procedural fill. `game.zones.addCircle` keeps
+that spot clear of any future procedural scatter; no physics box of its own, since the board sits
+flush with the ground the same way the hopscotch chalk squares and marble ring already do.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere; diffed the "to meet" count against the unmodified tree via `git stash` (225 to 227, exactly
+two) to confirm both kids actually count as friends. No visual check was possible in this environment
+(no browser, no Playwright), so whether the board reads as noughts and crosses rather than a stray
+patch of dark lines and candy, and whether the two kids' kneeling poses read as facing each other
+rather than two unrelated vignettes placed too close together, is unverified — the usual caveat every
+round like this carries. No commitment yet to carry this to the other six worlds; unlike the recent
+rollouts, this was built as a one-off to see whether the idea reads before deciding whether it's worth
+repeating six more times. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

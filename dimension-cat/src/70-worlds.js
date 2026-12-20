@@ -16561,6 +16561,80 @@ function buildCandyLand(game, entry) {
     let htCCryT = r.range(4, 9);
     U.push((dt) => { htCCryT -= dt; if (htCCryT <= 0) { htCCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htCx, (htCz0 + htCz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htCLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // A genuinely new vignette: tic-tac-toe ("noughts and crosses" everywhere else in this game's own
+  // dialogue) has never been built anywhere in seven worlds and some 1950-odd rounds — a keyword sweep
+  // of 55-npcs.js and 70-worlds.js for "noughts", "tic-tac-toe", "hide and seek", "duck duck goose",
+  // "jenga" and a dozen other playground classics still missing turned up exactly one real gap. Two
+  // kids kneel face to face over a small board scratched flat into the sweet-grass, playing it out with
+  // crossed licorice sticks for X and peppermint rings for O. No new controller: the same `Kneeler`
+  // (55-npcs.js) every other kneeling game in this file already uses reads perfectly well as two
+  // players taking turns, just built twice and faced toward each other across the board the same way
+  // `TugOfWar`'s own two rigs face each other across its rope — `side`, `gap` and the `ry`/`ry+PI`
+  // facing trick are all borrowed straight from that constructor, just worked out by hand here since
+  // `Kneeler` takes one rig at a time.
+  //
+  // **Two kids kneel across a board scratched into the sweet-grass east of the hoop trundler's own
+  // patrol line, playing out a game of noughts and crosses in licorice sticks and peppermint rings —
+  // X has two down on the corner-to-corner diagonal already, and nobody's blocked the third yet.**
+  // *"Noughts and crosses, puss — mind you don't swipe a peppermint off the board, that's cheating."*
+  // *"She's one X from winning and doesn't even know it."* *"Loser owes the winner a licorice stick.
+  // Same stakes every game, dead serious about it too."* Saying hello to either of them is the usual
+  // kind of friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every one of the sweet-lands' own
+  // NPCs — the hoop trundler included — had already settled) swept a 2 m grid of the open ground
+  // between radius 15 and 75, skipping the dressed meadow box (x -47..47, z -52..42) and the chocolate
+  // river's own keep-out band (|z + 18| < 10) the earlier probes in this file already flag, against
+  // `game.zones.blocked()` and every live physics box and circle in the knee-to-head band, then tracked
+  // the leading candidate over 9000 more frames sampling every live `game.physics.circles` entry every
+  // 15th frame for its closest approach to any wandering soul. `(62, 42)` came back clearest: over
+  // 120 m from every other hand-placed spot in this land (the northeast corner of the hand-built core
+  // has nothing else in it), never closer than 6.3 m to any wandering soul across the whole tracked
+  // window, at radius 74.9 — just inside the 75 m cutoff the probe itself enforced to stay well short
+  // of the radius (92) where `candyRegion()`'s own procedural fill takes over. Candy Land never uses
+  // terrain height (`ground0` reads a plain 0 there), so no terrain work was needed; `ry` points the
+  // board back toward the sweet-lands' own centre, the same convention every other hand-placed busker
+  // in this land already follows, and the two kids face each other across it rather than out toward
+  // the cat.
+  //
+  // Built dead last of everything this land adds, right after the hoop trundler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No physics box of its own — the board sits flush with the ground, same as the
+  // hopscotch chalk squares and the marble ring elsewhere in this file — but `game.zones.addCircle`
+  // keeps `fillRing`'s own procedural scatter off the spot so nothing sprouts through the board later.
+  { const ttx = 62, ttz = 42, ttry = atan2(-ttx, -ttz), ttGap = 1.6;
+    game.zones.addCircle(ttx, ttz, 1.3);
+    const board = group(ttx, P.ground0(ttx, ttz) + 0.012, ttz, W); board.rotation.y = ttry;
+    mesh(G.plane(1.0, 1.0), mat(0xf5e6d8, { roughness: 0.9 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttLineM = mat(0x4a2a1a, { roughness: 0.6 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttOM = mat(0xd9342c, { roughness: 0.4 });
+    for (const [cx, cz] of [[1, -1], [-1, 1]]) { const [lx, lz] = ttCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    for (const [cx, cz] of [[-1, -1], [0, 0]]) { const [lx, lz] = ttCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttLineM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttLineM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttWardA = makeWardrobe(r, { shirts: [0x2e9e6e, 0xf5f0e6], pants: [0xf5f0e6, 0x7fd7ff] });
+    const ttKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ttKidA.group);
+    const ttWardB = makeWardrobe(r, { shirts: [0xffd54a, 0xf5f0e6], pants: [0x7fd7ff, 0xffd54a] });
+    const ttKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ttKidB.group);
+    const [ttAx, ttAz] = [ttx + sin(ttry) * -1 * (ttGap / 2), ttz + cos(ttry) * -1 * (ttGap / 2)];
+    const [ttBx, ttBz] = [ttx + sin(ttry) * 1 * (ttGap / 2), ttz + cos(ttry) * 1 * (ttGap / 2)];
+    game.npcs.push(new Kneeler(game, ttKidA, { x: ttAx, z: ttAz, ry: ttry,
+      cries: ['Noughts and crosses, puss — mind you don\u2019t swipe a peppermint off the board, that\u2019s cheating.', 'One more X and that corner\u2019s mine. She hasn\u2019t even noticed yet.'] }));
+    game.npcs.push(new Kneeler(game, ttKidB, { x: ttBx, z: ttBz, ry: ttry + PI,
+      cries: ['Loser owes the winner a licorice stick. Same stakes every game, dead serious about it too.', 'Block the corner or lose the game — same choice every round, puss, and I still hesitate.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
