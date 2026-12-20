@@ -59032,6 +59032,78 @@ function buildSnowVillage(game, entry) {
       cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, even with the cold."] }));
   }
 
+  // The noughts-and-crosses rollout's sixth stop, after Candy Land (round 1957, the original), Robot
+  // City (round 1958), Victorian (round 1959), the Neighborhood (round 1960) and Sunny Shore (round
+  // 1961). Same pairing all five earlier stops already use: two `Kneeler` (55-npcs.js) rigs faced
+  // toward each other across a board, `ry`/`ry+PI` and `gap/2` either way worked out by hand exactly
+  // as every earlier round already did. The board swaps Candy Land's sweet-grass scratch, Robot
+  // City's scrap-metal plate, Victorian's chalked flagstone, the Neighborhood's scuffed dirt and
+  // Sunny Shore's smoothed sand for a square of packed snow — grid lines gouged into the crust with a
+  // stick, crossed twigs kept back from the firewood pile for X and coal nuggets kept back from a
+  // snowman's own button supply for O — and the two kids wear this mountain's own `kid()` beanie-and-
+  // coat wardrobe rather than any earlier set's hand-picked colours or `beachPerson()`. The winning
+  // line is the top row this time, the first rollout stop to use a plain row rather than a column or
+  // either diagonal.
+  //
+  // **Two kids kneel face to face over a gouged square of packed snow north-west of the swing set,
+  // playing noughts and crosses in firewood twigs and snowman coal — X already has two along the top
+  // row and nobody's blocked the third yet.** *"Noughts and crosses, puss — twigs off the firewood
+  // pile, mind you don't chew them."* *"One more X and that row's mine. He's too busy watching the
+  // yeti cub to notice."* *"Loser digs the toboggan out of the shed tomorrow. Same bet every game, and
+  // I keep losing it."* *"Block the row or lose the game. I know which one I ought to do."* Saying
+  // hello to either kid is the usual kind of friend.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+  // frames so every one of this mountain's own wanderers, skaters and sitters had already settled)
+  // swept a 2 m grid of open snow between radius 15 and 55 — short of this mountain's own radius-58
+  // fill boundary where the procedural scatter takes over — against `game.physics.blocked()` (1.3 m
+  // clearance, enough for the board plus both kneeling kids) and `game.zones.blocked()`, turning up
+  // 1012 open candidates, ranked them by distance to the nearest live NPC at the settle snapshot, then
+  // tracked the best 40 over a further 9000 frames, sampling every live NPC's own rig position every
+  // 15th frame, for closest approach. `(-18, 26)` came back clearest: 8.38 m from the nearest
+  // wandering soul, a distance that never once closed across the whole tracked window, at radius 31.6
+  // from this mountain's own origin — flat-ish packed snow (ground height 0.74 m), well clear of both
+  // igloos, the campfire, the sled run at (-68, -44)-(-46, -26) and the ski-patrol marshal at (4, 27).
+  //
+  // Built dead last of everything this mountain adds, right after the hopscotch hopper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. No physics box of its own — the board sits flush with the snow, same as
+  // every other rollout stop — but `game.zones.addCircle` keeps this patch clear of anything planted
+  // here later.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the board reads as noughts and crosses against this mountain's
+  // own snow, and whether the two kids' kneeling poses read as facing each other, is unverified — the
+  // usual caveat every round like this carries. One world still owes its own board: Whisper Woods.
+  { const ttFx = -18, ttFz = 26, ttFry = atan2(-ttFx, -ttFz), ttFGap = 1.6;
+    game.zones.addCircle(ttFx, ttFz, 1.3);
+    const board = group(ttFx, P.ground0(ttFx, ttFz) + 0.012, ttFz, W); board.rotation.y = ttFry;
+    mesh(G.plane(1.0, 1.0), mat(0xdfe6ec, { roughness: 0.85 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttFLineM = mat(0x7d93a8, { roughness: 0.8 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttFLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttFLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttFCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttFXM = mat(0x4a3323, { roughness: 0.9 });
+    for (const [cx, cz] of [[-1, -1], [0, -1]]) { const [lx, lz] = ttFCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttFXM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttFXM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttFOM = mat(0x111111, { roughness: 0.5 });
+    for (const [cx, cz] of [[-1, 1], [1, 1]]) { const [lx, lz] = ttFCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttFOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    const ttFKidA = kid(r.chance(0.5));
+    const ttFKidB = kid(r.chance(0.5));
+    const [ttFAx, ttFAz] = [ttFx + sin(ttFry) * -1 * (ttFGap / 2), ttFz + cos(ttFry) * -1 * (ttFGap / 2)];
+    const [ttFBx, ttFBz] = [ttFx + sin(ttFry) * 1 * (ttFGap / 2), ttFz + cos(ttFry) * 1 * (ttFGap / 2)];
+    game.npcs.push(new Kneeler(game, ttFKidA, { x: ttFAx, z: ttFAz, ry: ttFry,
+      cries: ["Noughts and crosses, puss \u2014 twigs off the firewood pile, mind you don't chew them.", "One more X and that row's mine. He's too busy watching the yeti cub to notice."] }));
+    game.npcs.push(new Kneeler(game, ttFKidB, { x: ttFBx, z: ttFBz, ry: ttFry + PI,
+      cries: ["Loser digs the toboggan out of the shed tomorrow. Same bet every game, and I keep losing it.", "Block the row or lose the game. I know which one I ought to do."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

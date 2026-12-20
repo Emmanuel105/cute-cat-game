@@ -55579,3 +55579,45 @@ recurring leftover these logs keep noting from however this sandbox's git state 
 sessions. Fast-forwarded local `main` onto `origin/main`'s tip before building on top of it, so this
 round's commit lands cleanly. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1962 — noughts and crosses reaches Frosty Peak
+
+A sixth stop for the rollout, after Candy Land (round 1957, the original), Robot City (round 1958),
+Victorian (round 1959), the Neighborhood (round 1960) and Sunny Shore (round 1961). Same pairing all
+five earlier stops already use: two `Kneeler` (55-npcs.js) rigs faced toward each other across a
+board, `ry`/`ry+PI` and half the gap either way, worked out by hand the same way every earlier round
+already did. **Two kids now kneel face to face over a square of packed snow north-west of the swing
+set, scratching out noughts and crosses in firewood twigs and snowman coal — X already has two along
+the top row and nobody's blocked the third yet.** The board swaps Sunny Shore's smoothed sand (and
+every earlier stop's own surface) for packed snow gouged with a stick, crossed twigs for X and coal
+nuggets borrowed from a snowman's button supply for O; the two kids wear this mountain's own `kid()`
+beanie-and-coat wardrobe rather than `beachPerson()` or any hand-picked set. The winning line is the
+top row this time — the first stop to use a plain row rather than a column or either diagonal.
+*"Noughts and crosses, puss — twigs off the firewood pile, mind you don't chew them."* *"One more X
+and that row's mine. He's too busy watching the yeti cub to notice."* *"Loser digs the toboggan out
+of the shed tomorrow. Same bet every game, and I keep losing it."* *"Block the row or lose the game.
+I know which one I ought to do."* Saying hello to either kid is the usual kind of friend.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(5, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling frames
+so every one of this mountain's own wanderers, skaters and sitters had already settled) swept a 2 m
+grid of open snow between radius 15 and 55 — short of this mountain's own radius-58 fill boundary
+where the procedural scatter takes over — against `game.physics.blocked()` (1.3 m clearance) and
+`game.zones.blocked()`, turning up 1012 open candidates, ranked them by distance to the nearest live
+NPC at the settle snapshot, then tracked the best 40 of them over a further 9000 frames, sampling
+every live NPC's own rig position every 15th frame, for closest approach. `(-18, 26)` came back
+clearest: 8.38 m from the nearest wandering soul, a margin that never closed across the whole tracked
+window, at radius 31.6 from this mountain's own origin — packed snow (ground height 0.74 m), well
+clear of both igloos, the campfire, the sled run and the ski-patrol marshal.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Frosty Peak's own "to meet" count moved up by exactly two (235 → 237), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the board reads as noughts and crosses against this mountain's own snow is
+unverified, same caveat every round like this carries. One world still owes its own board: Whisper
+Woods.
+
+Local `main` was again found behind `origin/main` on waking (the "Sunny Shore" round this time, 42
+commits back) — the same recurring leftover every round in this series keeps finding. Fast-forwarded
+local `main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before building on
+top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
