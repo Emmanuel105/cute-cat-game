@@ -5206,6 +5206,45 @@ class SackRace {
   }
 }
 
+// ---------------------------------------------------------------- hopscotch player: hops down a chalked line of squares on a single foot at a time, swapping which foot lands every square, then turns round at either end and hops straight back — every world's own hopscotch grid (`Kneeler`, above) has sat there chalked since round 141 with nobody ever actually playing it, chalker and watcher alike just kneeling or standing by. Takes the same squares array the caller already built for the chalker, so the two never disagree about where the grid is.
+class HopscotchPlayer {
+  constructor(game, rig, { squares, cries = null, cryIcon = '🤸', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.squares = squares; this.i = 0; this.dir = 1; this.cyc = 0.6;
+    this.t = t0 ?? rnd() * 10; this.hop = this.t % this.cyc; this.look = 0; this.lookW = 0;
+    this.ry = atan2(squares[squares.length - 1][0] - squares[0][0], squares[squares.length - 1][1] - squares[0][1]);
+    this.from = squares[0]; this.to = squares[0];
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    const [px, pz] = squares[0];
+    rig.group.position.set(px, game.physics.ground0(px, pz), pz); rig.group.rotation.y = this.ry;
+    this.circle = game.physics.addCircle(this, px, pz, 0.3); this.x = px; this.z = pz;
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, prev = this.hop;
+    this.hop = (this.hop + dt) % this.cyc; const ph = this.hop / this.cyc;
+    if (this.hop < prev) {   // landed: pick the next square, turning round at either end of the line rather than running off it
+      this.from = this.to;
+      let ni = this.i + this.dir;
+      if (ni >= this.squares.length) { ni = this.squares.length - 1; this.dir = -1; } else if (ni < 0) { ni = 0; this.dir = 1; }
+      this.i = ni; this.to = this.squares[ni];
+    }
+    const k = sin(ph * PI);   // 0 at landing and launch, 1 at the peak of the hop between squares
+    const px = lerp(this.from[0], this.to[0], ph), pz = lerp(this.from[1], this.to[1], ph);
+    rig.group.position.set(px, this.game.physics.ground0(px, pz) + k * 0.22, pz);
+    rig.group.rotation.y = this.ry + (this.dir < 0 ? PI : 0);
+    this.circle.x = px; this.circle.z = pz; this.x = px; this.z = pz;
+    rig.animate(0, false, dt, this.t);
+    const single = this.i % 2 === 0;   // alternates which one foot takes the landing, the real game's own tell — every other kneeling pavement game in this file plants both feet or none at all
+    rig.legs.forEach((L, li) => { const down = (li === 0) === single;
+      L.hip.rotation.x = -0.1 - k * (down ? 0.35 : 0.85); L.knee.rotation.x = 0.1 + k * (down ? 0.5 : 1.1); L.ankle.rotation.x = 0.05; });
+    if (!rig.gesture) rig.arms.forEach((A, ai) => { A.sh.rotation.x = damp(A.sh.rotation.x, -0.5 - k * 0.45, 10, dt); A.sh.rotation.z = (ai ? -1 : 1) * (0.35 + k * 0.2); A.el.rotation.x = damp(A.el.rotation.x, -1.05, 10, dt); });   // arms out for balance, same shape every hop
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, -k * 0.12, 7, dt);
+    rig.spine.rotation.z = damp(rig.spine.rotation.z, (single ? 1 : -1) * 0.1 * k, 6, dt);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- painter: at an easel, brush in one hand, palette in the other, the picture filling in as the cat watches
 class Painter {
   constructor(game, rig, easel, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {
@@ -29514,7 +29553,12 @@ function buildRobotCity(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the next shift.', 'Careful, puss — mind the chalk lines!', "Robots just roll straight over them. No idea what they're missing."] })); }
+      cries: ['Six squares, dry before the next shift.', 'Careful, puss — mind the chalk lines!', "Robots just roll straight over them. No idea what they're missing."] }));
+    // the chalk dries while she's still drawing the next square, so a second kid — not the chalker herself — hops the finished line: single foot down, swap, turn at either end, same `HopscotchPlayer` (55-npcs.js) every other world's own grid still lacks
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0x8e5fd1, backpack: null, hat: null, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares,
+      cries: ['One, two, skip the crack — never has been one, but you skip it anyway.', "Careful, puss — four's the lucky square, don't you dare sit on it.", 'She chalks them, I hop them. Fair division of labour, if you ask me.'] })); }
   // the giant robot statue in the plaza never got so much as a wipe — every worker in this city tends
   // a machine of some kind, but nobody tended the one standing still long enough to need it. A line
   // worker now gives its chrome foot a scrub with a bucket of suds, `Washer` doing the same wiping

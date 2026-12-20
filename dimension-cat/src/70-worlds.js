@@ -17785,7 +17785,12 @@ function buildRobotCity(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the next shift.', 'Careful, puss — mind the chalk lines!', "Robots just roll straight over them. No idea what they're missing."] })); }
+      cries: ['Six squares, dry before the next shift.', 'Careful, puss — mind the chalk lines!', "Robots just roll straight over them. No idea what they're missing."] }));
+    // the chalk dries while she's still drawing the next square, so a second kid — not the chalker herself — hops the finished line: single foot down, swap, turn at either end, same `HopscotchPlayer` (55-npcs.js) every other world's own grid still lacks
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0x8e5fd1, backpack: null, hat: null, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares,
+      cries: ['One, two, skip the crack — never has been one, but you skip it anyway.', "Careful, puss — four's the lucky square, don't you dare sit on it.", 'She chalks them, I hop them. Fair division of labour, if you ask me.'] })); }
   // the giant robot statue in the plaza never got so much as a wipe — every worker in this city tends
   // a machine of some kind, but nobody tended the one standing still long enough to need it. A line
   // worker now gives its chrome foot a scrub with a bucket of suds, `Washer` doing the same wiping

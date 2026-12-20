@@ -55158,3 +55158,46 @@ carries, and more so here than most, since gait work is exactly the kind of thin
 dies on how it looks rather than on where anything is standing. `IceSkater` is Frosty Peak's own
 for now; no commitment yet to carry it anywhere else; no other world has an ice rink for it to
 glide across. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1950 — Somebody finally plays the hopscotch
+
+Every one of the seven worlds has had a girl kneeling over six chalked squares since round 141
+(the game spread to the other six over the following hundred-odd rounds), and every one of them
+got a bystander watching her chalk by round 1334. Nobody had ever actually hopped the squares —
+grepping the whole source tree for "hopscotch" alongside "duck duck goose", "hide and seek",
+"tic-tac-toe", "jenga" and a dozen other playground classics turned up a lot of near misses (this
+project has built marbles, jacks, jump rope, hula hoop, tag, cat's cradle, arm wrestling and tug of
+war already) but this was the one real, clean gap: a drawn grid with nobody playing the game it's
+for.
+
+**New `HopscotchPlayer` controller (55-npcs.js, right after `SackRace`): hops a line of squares one
+foot at a time, swapping which foot lands every square, turning round at either end instead of
+running off the line.** Takes the exact same `squares` array a world's own chalker (`Kneeler`)
+already builds, so the two can never disagree about where the grid sits. Each hop lerps smoothly
+from the current square to the next over a fixed 0.6 s cycle with a sine arc for height (same
+`k = sin(phase * PI)` shape `SackRace`'s own hop already uses), and alternates which leg is "down"
+on landing versus tucked up — the one visual tell that actually makes hopscotch read as hopscotch
+rather than a two-footed bounce, which is all `SackRace`'s own gait does. Arms swing out for
+balance on every landing. Guarded by `!rig.gesture`, same as every other gait override in this
+file, so a wave to the cat still wins.
+
+**Robot City's own hopscotch grid at (-50 to -47.1, 52) gets a second kid** — a new rig, not the
+chalker herself, hopping the same six squares the chalker (shirt 0xff9f43) and the watcher (shirt
+0x6a9a8a, standing at -46,52) already share that stretch of factory floor with. New shirt colour
+(0x8e5fd1, purple) so she doesn't echo either. The watcher sits about 0.9 m past the last square,
+the same kind of tight-but-clear gap the Neighborhood's own hopscotch watcher has lived with since
+round 1331 (0.6 m there), and `SackRace`-style scripted movement never calls `game.physics.blocked()`
+against another NPC's circle, so there's nothing for that closeness to break. *"One, two, skip the
+crack — never has been one, but you skip it anyway."* *"Four's the lucky square, don't you dare sit
+on it."* *"She chalks them, I hop them. Fair division of labour, if you ask me."* Saying hello to
+her is the usual kind of friend.
+
+Only Robot City got the new kid this round — the other six worlds' grids are untouched, still
+chalk-only, same as every rollout in this series starts with one world before the other six follow.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 2's own "to meet" count moved up by exactly one and "walked around, still inside
+the world" still passes, since the new hop line sits on open factory floor, not a road or a path.
+No visual check was possible in this environment (no browser, no Playwright), so whether the
+single-leg landing actually reads as hopping square to square, rather than an odd lopsided bounce,
+is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
