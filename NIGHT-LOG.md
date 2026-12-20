@@ -55621,3 +55621,46 @@ Local `main` was again found behind `origin/main` on waking (the "Sunny Shore" r
 commits back) — the same recurring leftover every round in this series keeps finding. Fast-forwarded
 local `main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before building on
 top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1963 — noughts and crosses reaches Whisper Woods, rollout complete
+
+The seventh and last stop for the rollout, after Candy Land (round 1957, the original), Robot City
+(round 1958), Victorian (round 1959), the Neighborhood (round 1960), Sunny Shore (round 1961) and
+Frosty Peak (round 1962). Same pairing every earlier stop already uses: two `Kneeler` (55-npcs.js)
+rigs faced toward each other across a board. **Two kids now kneel face to face over a patch of bare
+earth scuffed clear of moss and leaf litter deep in the woods, scratching out noughts and crosses in
+bark twigs and pale toadstool-cream rings — X already has two along the bottom row and nobody's
+blocked the third yet.** The board swaps every earlier stop's own surface (sweet grass, scrap metal,
+chalked flagstone, scuffed dirt, smoothed sand, packed snow) for bare forest earth gouged with a
+stick; bark-brown twigs for X, pale toadstool-cream rings for O. This wood never built a shared
+`kid()`/`beachPerson()` wardrobe helper the way the mountain and coast did, so the two kids are
+dressed by hand instead. The winning line is the bottom row, after Candy Land's main diagonal, Sunny
+Shore's anti-diagonal and Frosty Peak's top row. *"Noughts and crosses, puss — bark-twigs off the
+deadfall, mind you don't chew them."* *"One more X and that row's mine. She's too busy watching the
+fireflies to notice."* *"Loser untangles the lantern strings tomorrow. Same bet every game, and I
+keep losing it."* *"Block the row or lose the game. I know which one I ought to do."* Saying hello to
+either kid is the usual kind of friend.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(6, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+frames so every one of this wood's own wanderers, sitters and kneelers had already settled) swept a
+2 m grid of open forest floor between radius 10 and 54 — short of this wood's own radius-58 fill
+boundary where `forestRegion()`'s own procedural scatter takes over — against `game.physics.blocked()`
+(1.3 m clearance) and `game.zones.blocked()`, turning up 1317 open candidates, ranked the top 25 by
+distance to the nearest live NPC at the settle snapshot, then tracked the best 15 over a further 9000
+frames for closest approach. `(-32, -34)` came back clearest: 7.62 m from the nearest wandering soul
+across the whole tracked window, at radius 46.7 — fairly flat forest earth (ground height 1.23-1.31 m
+across the 2 m square the board sits on), comfortably short of the 58 m hand-off and clear of every
+other hand-placed prop or NPC in this wood.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Whisper Woods' own "to meet" count moved up by exactly two (260 → 262), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the board reads as noughts and crosses against this wood's own gloom is
+unverified, same caveat every round like this carries. **All seven worlds now have their own
+noughts-and-crosses board — this rollout is complete.**
+
+Local `main` was again found behind `origin/main` on waking (43 commits back, the "sign-spinner"
+round) — the same recurring leftover every round in this series keeps finding. Fast-forwarded local
+`main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before building on top of
+it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

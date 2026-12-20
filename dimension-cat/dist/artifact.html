@@ -67137,6 +67137,85 @@ function buildForest(game, entry) {
       cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, same as ever I've tried it in these woods."] }));
   }
 
+  // The noughts-and-crosses rollout's seventh and last stop, after Candy Land (round 1957, the
+  // original), Robot City (round 1958), Victorian (round 1959), the Neighborhood (round 1960), Sunny
+  // Shore (round 1961) and Frosty Peak (round 1962). Same pairing all six earlier stops already use:
+  // two `Kneeler` (55-npcs.js) rigs faced toward each other across a board, `ry`/`ry+PI` and
+  // `gap/2` either way worked out by hand exactly as every earlier round already did. The board
+  // swaps Candy Land's sweet-grass scratch, Robot City's scrap-metal plate, Victorian's chalked
+  // flagstone, the Neighborhood's scuffed dirt, Sunny Shore's smoothed sand and Frosty Peak's packed
+  // snow for a patch of bare forest earth scuffed clear of moss and leaf litter — grid lines gouged
+  // into the dirt with a stick, bark-brown twigs picked off the deadfall for X and pale
+  // toadstool-cream rings for O. This wood never built a shared `kid()`/`beachPerson()` wardrobe
+  // helper the way the mountain and the coast did, so the two kids are dressed by hand instead, in
+  // colours not drawn from any wardrobe already placed nearby in this file. The winning line is the
+  // bottom row this time, after Candy Land's main diagonal, Sunny Shore's anti-diagonal and Frosty
+  // Peak's top row.
+  //
+  // **Two kids kneel face to face over a scuffed patch of bare earth deep in the woods south-west of
+  // the hiking pair's own trail junction, playing noughts and crosses in bark twigs and pale
+  // toadstool-cream rings — X already has two along the bottom row and nobody's blocked the third
+  // yet.** *"Noughts and crosses, puss — bark-twigs off the deadfall, mind you don't chew them."*
+  // *"One more X and that row's mine. She's too busy watching the fireflies to notice."* *"Loser
+  // untangles the lantern strings tomorrow. Same bet every game, and I keep losing it."* *"Block the
+  // row or lose the game. I know which one I ought to do."* Saying hello to either kid is the usual
+  // kind of friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against `game.worldIndex`,
+  // then 3600 settling frames so every one of this wood's own wanderers, sitters and kneelers had
+  // already settled) swept a 2 m grid of open forest floor between radius 10 and 54 — short of this
+  // wood's own radius-58 fill boundary where `forestRegion()`'s own procedural scatter takes over —
+  // against `game.physics.blocked()` (1.3 m clearance, enough for the board plus both kneeling kids)
+  // and `game.zones.blocked()`, turning up 1317 open candidates, ranked the top 25 by distance to the
+  // nearest live NPC at the settle snapshot, then tracked the best 15 over a further 9000 frames,
+  // sampling every live NPC's own rig position every 15th frame, for closest approach. `(-32, -34)`
+  // came back clearest of everything tracked: 7.62 m from the nearest wandering soul, a margin that
+  // never closed across the whole tracked window, at radius 46.7 from this wood's own origin — fairly
+  // flat forest earth (ground height 1.23-1.31 m across the 2 m square the board sits on), comfortably
+  // short of the 58 m hand-off and clear of every hand-placed prop or NPC elsewhere in this file.
+  //
+  // Built dead last of everything this wood adds, right after the hopscotch hopper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. No physics box of its own — the board sits flush with the earth, same as every
+  // other rollout stop — but `game.zones.addCircle` keeps this patch clear of anything planted here
+  // later.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the board reads as noughts and crosses against this wood's
+  // own gloom, and whether the two kids' kneeling poses read as facing each other, is unverified —
+  // the usual caveat every round like this carries. All seven worlds now have their own
+  // noughts-and-crosses board; the rollout is complete.
+  { const ttWx = -32, ttWz = -34, ttWry = atan2(-ttWx, -ttWz), ttWGap = 1.6;
+    game.zones.addCircle(ttWx, ttWz, 1.3);
+    const board = group(ttWx, P.ground0(ttWx, ttWz) + 0.012, ttWz, W); board.rotation.y = ttWry;
+    mesh(G.plane(1.0, 1.0), mat(0x4a3b2c, { roughness: 0.95 }), { rx: -PI / 2, shadow: 'none', parent: board });
+    const ttWLineM = mat(0x2e2318, { roughness: 0.9 });
+    for (const off of [-0.15, 0.15]) {
+      mesh(G.box(0.035, 0.012, 0.84), ttWLineM, { x: off, y: 0.006, shadow: 'none', parent: board });
+      mesh(G.box(0.84, 0.012, 0.035), ttWLineM, { z: off, y: 0.006, shadow: 'none', parent: board });
+    }
+    const ttWCell = (cx, cz) => [cx * 0.3, cz * 0.3];
+    const ttWXM = mat(0x5a3c22, { roughness: 0.85 });
+    for (const [cx, cz] of [[-1, 1], [0, 1]]) { const [lx, lz] = ttWCell(cx, cz);
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttWXM, { x: lx, y: 0.02, z: lz, rz: PI / 4, shadow: 'none', parent: board });
+      mesh(G.cyl(0.012, 0.012, 0.22, 6), ttWXM, { x: lx, y: 0.02, z: lz, rz: -PI / 4, shadow: 'none', parent: board }); }
+    const ttWOM = mat(0xe6d9c4, { roughness: 0.55 });
+    for (const [cx, cz] of [[-1, -1], [1, -1]]) { const [lx, lz] = ttWCell(cx, cz);
+      mesh(G.torus(0.09, 0.022, 6, 16), ttWOM, { x: lx, y: 0.028, z: lz, rx: PI / 2, shadow: 'none', parent: board }); }
+    const ttWWard = makeWardrobe(r, { shirts: [0x5a4a8a, 0x8a4a3a], pants: [0x3a2a1e, 0x2a2018], shoes: [0x2a2018] });
+    const ttWKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: ttWWard }), hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const ttWKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: ttWWard }), hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(ttWKidA.group); W.add(ttWKidB.group);
+    const [ttWAx, ttWAz] = [ttWx + sin(ttWry) * -1 * (ttWGap / 2), ttWz + cos(ttWry) * -1 * (ttWGap / 2)];
+    const [ttWBx, ttWBz] = [ttWx + sin(ttWry) * 1 * (ttWGap / 2), ttWz + cos(ttWry) * 1 * (ttWGap / 2)];
+    game.npcs.push(new Kneeler(game, ttWKidA, { x: ttWAx, z: ttWAz, ry: ttWry,
+      cries: ["Noughts and crosses, puss \u2014 bark-twigs off the deadfall, mind you don't chew them.", "One more X and that row's mine. She's too busy watching the fireflies to notice."] }));
+    game.npcs.push(new Kneeler(game, ttWKidB, { x: ttWBx, z: ttWBz, ry: ttWry + PI,
+      cries: ["Loser untangles the lantern strings tomorrow. Same bet every game, and I keep losing it.", "Block the row or lose the game. I know which one I ought to do."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
