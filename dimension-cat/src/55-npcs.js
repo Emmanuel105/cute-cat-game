@@ -2002,6 +2002,44 @@ class PaperPlaneKid {
   }
 }
 
+// ---------------------------------------------------------------- card sharp: a loose fan of spare cards held flat in one hand, never touched again; the same overhand wind-up `StoneSkipper` and `PaperPlaneKid` already use, flicking a single card straight up off the other palm instead of out — it spins through the air and drops back into that same open hand, caught clean every time
+class CardSharp {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🃏', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const backM = mat(0xb5243a, { roughness: 0.6 }), faceM = mat(0xf0e9d8, { roughness: 0.8 });
+    const fan = rig.hands[0];   // the held fan: three spare cards, fixed flat in the off-hand for good
+    for (let i = 0; i < 3; i++) mesh(G.box(0.085, 0.003, 0.125), i === 1 ? faceM : backM, { y: 0.02, z: 0.03, rz: -0.26 + i * 0.26, parent: fan });
+    this.card = mesh(G.box(0.085, 0.003, 0.125), backM); game.world.add(this.card);   // the one card that actually flies
+    this.state = 'hold'; this.tossT = 0; this.tossDur = 0.8; this.wait = rnd.range(1.6, 3.2);
+    this.hand = V3(); this.from = V3(); this.spin = rnd.range(9, 14) * (rnd.chance(0.5) ? 1 : -1);
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    rig.hands[1].getWorldPosition(this.hand);
+    if (this.state === 'hold') {
+      this.wait -= dt; const windup = this.wait < 0.45;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.4 : -0.85, windup ? 7 : 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.0, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.2, 8, dt); }
+      this.card.position.copy(this.hand); this.card.position.y += 0.03;
+      this.card.rotation.set(-PI / 2 + sin(this.t * 2) * 0.05, this.t * 0.4, 0);
+      if (this.wait <= 0) { SFX.rustle(); this.state = 'toss'; this.tossT = 0; this.from.copy(this.hand); }
+    } else {
+      this.tossT += dt; const u = min(1, this.tossT / this.tossDur);
+      this.card.position.set(this.from.x, this.from.y + sin(u * PI) * 1.05, this.from.z);
+      this.card.rotation.x += dt * this.spin; this.card.rotation.z += dt * this.spin * 0.6;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.5, 12, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 12, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0, 10, dt); }
+      if (u >= 1) { SFX.click(); this.state = 'hold'; this.wait = rnd.range(2.6, 4.2); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- top spinner: winds up with the same overhand pull `StoneSkipper` and `PaperPlaneKid` already use, then flings a wooden top straight down instead of forward — it spins fast underfoot, the wobble widening as it loses speed, until it keels over and lies still for a beat before the whole cycle starts again
 class TopSpinner {
   constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀', t0 = null, cryT0 = null }) {

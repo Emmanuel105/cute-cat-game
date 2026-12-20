@@ -9005,6 +9005,50 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, ttNKidB, { x: ttNBx, z: ttNBz, ry: ttNry + PI,
       cries: ['Loser takes the bins out next week. Same bet every game, and I keep losing.', 'Block the column or lose the game \u2014 same choice every round, and I still hesitate.'] })); }
 
+  // A genuinely new vignette rather than another rollout stop. A `grep` across every source file and
+  // this whole log for the long list of party tricks round 1590 once found still unused (`tai chi`,
+  // `handstand`, `cartwheel`, `card trick`, `origami`, `tambourine`, `shoe shin`) found two of the seven
+  // already rolled out everywhere since (`tai chi`, `tambourine`) and `card trick` still nowhere in the
+  // source. **A street magician now stands on the open field south of the side road, top hat and all,
+  // flicking a single card straight up off one open palm — it spins through the air and drops back into
+  // that very same hand, caught clean every time, while a loose fan of three spares sits untouched in
+  // the other.** *"Pick a card, puss — go on, any one... oh, you've no hands for it."* *"Forty years at
+  // this and I still can't do a riffle shuffle without dropping half the deck."* *"Caught it. Every
+  // single time. Ask anyone."* Saying hello to him is the usual kind of friend.
+  //
+  // New controller `CardSharp` (55-npcs.js), right after `PaperPlaneKid`: the same overhand wind-up
+  // idiom `StoneSkipper` and `PaperPlaneKid` already use for their own thrown prop, just straight up off
+  // one palm (tracked every frame with `getWorldPosition`, the same trick `KiteFlyer`'s own hand-to-kite
+  // string already uses) and lerped back down into that same hand rather than landing somewhere else or
+  // sinking. His own lines are timed off this street's local `r()` rather than `CardSharp`'s usual
+  // `cries` (which draws from the *shared* global `rnd()` every few seconds), the same reason the dog
+  // groomer and the hula hooper above both roll their own loop instead of passing `cries` straight to
+  // their controller.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on the
+  // Neighborhood, 3600 settling frames so every one of this street's own wanderers, sitters and
+  // playground kids had already settled) swept a 2 m grid of the open south field between x=-60..60,
+  // z=-70..-40 against `game.physics.blocked()` (0.4 m clearance) and `game.zones.blocked()`, ranked the
+  // survivors by distance to the nearest NPC or squirrel at the settle snapshot, then tracked the best
+  // five over a further 9000 frames, sampling every live NPC's and the squirrel's own position every
+  // 15th frame, for closest approach. `(52, -60)` came back clearest: 11.04 m from the nearest wandering
+  // soul across the whole tracked window, flat open lawn (`ground0` reads a plain 0 out here), at radius
+  // 79.4 — inside this world's own 95 m hard limit — well east of the side road at x=44 and clear of the
+  // hula hooper at (32, -55) and everything else this street has placed nearby.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the card's toss-and-catch arc actually reads as a trick, rather than a card
+  // just bobbing in place over his hand, is unverified — the usual caveat every round like this carries.
+  { const csx = 52, csz = -60, csry = atan2(0 - csx, 0 - csz);
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5) }),
+      shirt: 0x2a2a3a, pants: 0x1a1a1a, shoes: 0x1a1612, jacket: null, scarf: null, bag: null, backpack: null,
+      hat: 'top', hatColor: 0x14141a, hatBand: 0xb5243a, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ["Pick a card, puss \u2014 go on, any one... oh, you've no hands for it.", "Forty years at this and I still can't do a riffle shuffle without dropping half the deck.", "Caught it. Every single time. Ask anyone."];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

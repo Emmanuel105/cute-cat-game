@@ -55664,3 +55664,47 @@ Local `main` was again found behind `origin/main` on waking (43 commits back, th
 round) — the same recurring leftover every round in this series keeps finding. Fast-forwarded local
 `main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before building on top of
 it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1964 — a street magician's card trick, a genuinely new vignette
+
+A genuinely new vignette rather than another rollout stop. A `grep` across every source file and this
+whole log for the long list of party tricks round 1590 once found still unused (`tai chi`, `handstand`,
+`cartwheel`, `card trick`, `origami`, `tambourine`, `shoe shin`) found two of the seven already rolled
+out everywhere since (`tai chi`, `tambourine`) and `card trick` still nowhere in the source. **A street
+magician now stands on the open field south of the side road, top hat and all, flicking a single card
+straight up off one open palm — it spins through the air and drops back into that very same hand,
+caught clean every time, while a loose fan of three spares sits untouched in the other.** *"Pick a
+card, puss — go on, any one... oh, you've no hands for it."* *"Forty years at this and I still can't
+do a riffle shuffle without dropping half the deck."* *"Caught it. Every single time. Ask anyone."*
+Saying hello to him is the usual kind of friend.
+
+New controller `CardSharp` (55-npcs.js), right after `PaperPlaneKid`: the same overhand wind-up idiom
+`StoneSkipper` and `PaperPlaneKid` already use for their own thrown prop, just straight up off one palm
+(tracked every frame with `getWorldPosition`, the same trick `KiteFlyer`'s own hand-to-kite string
+already uses) and lerped back down into that same hand rather than landing somewhere else or sinking.
+His own lines are timed off the Neighborhood's local `r()` rather than `CardSharp`'s usual `cries`
+(which draws from the *shared* global `rnd()` every few seconds), the same reason the dog groomer and
+the hula hooper there both roll their own loop instead of passing `cries` straight to their controller.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on the
+Neighborhood, 3600 settling frames so every one of this street's own wanderers, sitters and playground
+kids had already settled) swept a 2 m grid of the open south field between x=-60..60, z=-70..-40
+against `game.physics.blocked()` (0.4 m clearance) and `game.zones.blocked()`, ranked the survivors by
+distance to the nearest NPC or squirrel at the settle snapshot, then tracked the best five over a
+further 9000 frames, sampling every live NPC's and the squirrel's own position every 15th frame, for
+closest approach. `(52, -60)` came back clearest: 11.04 m from the nearest wandering soul across the
+whole tracked window, flat open lawn (`ground0` reads a plain 0 out here), at radius 79.4 — inside this
+world's own 95 m hard limit — well east of the side road at x=44 and clear of the hula hooper at
+(32, -55) and everything else this street has placed nearby.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — the Neighborhood's own "to meet" count moved up by exactly one (225 to 226), confirmed
+against the unmodified tree via `git stash`. No visual check was possible in this environment (no
+browser, no Playwright), so whether the card's toss-and-catch arc actually reads as a trick, rather
+than a card just bobbing in place over his hand, is unverified — the usual caveat every round like
+this carries.
+
+Local `main` was again found behind `origin/main` on waking (44 commits back, the "noughts and
+crosses" rollout this time) — the same recurring leftover every round in this series keeps finding.
+Fast-forwarded local `main` onto `origin/main`'s tip (a plain fast-forward, nothing to rebase) before
+building on top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
