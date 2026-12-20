@@ -51997,6 +51997,42 @@ function buildBeach(game, entry) {
     game.npcs.push(new Kneeler(game, ttSKidB, { x: ttSBx, z: ttSBz, ry: ttSry + PI,
       cries: ["Loser carries the shell bucket home. Same bet every game, and I keep losing it.", "Block the corner or lose the game. I know which one I ought to do."] })); }
 
+  // ---------------------------------------------------------------- the card-trick rollout (Candy Land
+  // round 1964, Robot City round 1965, Victorian round 1966) reaches Sunny Shore next. Same `CardSharp`
+  // controller (55-npcs.js) as every earlier stop, no new code: a performer flicks a single card
+  // straight up off one open palm and catches it clean, over and over, with a loose fan of three spares
+  // untouched in the other hand. Only the clothes (sun-bleached shirt, rolled tan trousers, a turquoise
+  // band in place of the top hat's usual black-and-red — the hat itself stays on, every stop on this
+  // rollout so far has kept it regardless of climate) and the three lines of chatter are new, reskinned
+  // for the coast the same way the noughts-and-crosses board above already was.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')` waited out for real against
+  // `game.worldIndex`, then 3600 settling frames so every one of this coast's own wanderers,
+  // sunbathers and diggers had already settled) swept a 2 m grid of open sand within radius 52 — short
+  // of the radius (58) where `beachRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()` and every live physics box, then tracked the top ten candidates over 9000
+  // more frames for closest approach to any wandering soul. `(-42, 2)` came back clearest among those
+  // that held up over time: never closer than 6.08 m to the nearest wandering soul across the whole
+  // tracked window, at radius 42 — in the dune grove on the inland side, 2 m past the west palm's own
+  // trunk (clear of its collider) and well clear of the noughts-and-crosses board at (-13, -13) and the
+  // swim-flag/volleyball cluster to the north-east. Ground height there runs a gentle 0.80–0.94 m
+  // across a few metres either side, no cliff or step, so `CardSharp`'s own `ground0` placement needed
+  // no extra terrain work.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere — Sunny Shore's own "to meet" count moved up by exactly one. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the card's toss-and-
+  // catch arc reads against this coast's own palm-and-sand palette is unverified, the usual caveat
+  // every round like this carries. Two worlds still owe their own stop: Frosty Peak and Whisper Woods.
+  { const csx = -42, csz = 2, csry = atan2(0 - csx, 0 - csz);
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5) }),
+      shirt: 0xf2ead6, pants: 0xc9ac7a, shoes: 0xd7a86e, jacket: null, scarf: null, bag: null, backpack: null,
+      hat: 'top', hatColor: 0xc9ac7a, hatBand: 0x2ec4b6, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ['Pick a card, puss \u2014 go on, any one... oh, you\u2019ve no hands for it.', 'Forty years on this sand and not one gull\u2019s ever swiped a card off me yet.', 'Caught it. Every single time. Ask the lifeguard himself.'];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

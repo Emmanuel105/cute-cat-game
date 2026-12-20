@@ -55811,3 +55811,37 @@ Local `main` was found up to date with `origin/main` on waking (47 commits ahead
 left over from the previous run; `git checkout main && git merge --ff-only origin/main` cleared it), so
 no fast-forward was needed before building on top of it. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1968 — the card trick reaches Sunny Shore
+
+Fifth stop on the card-trick rollout, after Candy Land (round 1964), Robot City (round 1965) and
+Victorian (round 1966). **A busker in a sun-bleached shirt and rolled tan trousers now works the dune
+grove on the coast's inland side, top hat still firmly on his head (every stop on this rollout so far
+has kept it, regardless of climate), flicking a single card straight up off one palm and catching it
+clean, over and over, while three spares sit untouched in a fan in the other hand.** *"Pick a card,
+puss — go on, any one... oh, you've no hands for it."* *"Forty years on this sand and not one gull's
+ever swiped a card off me yet."* *"Caught it. Every single time. Ask the lifeguard himself."* Saying
+hello to him is the usual kind of friend.
+
+No new code: just a fifth `new CardSharp(...)` call (72-world-beach.js), this time dressed for the
+coast (cream shirt, tan trousers, a turquoise hat band in place of Victorian's brass) and given three
+new lines, the same reskin-only pattern the rollout has used at every stop so far.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every one of this coast's own wanderers, sunbathers
+and diggers had already settled) swept a 2 m grid of open sand within radius 52 — short of the radius
+(58) where `beachRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every
+live physics box, then tracked the top ten candidates over 9000 more frames for closest approach to
+any wandering soul. `(-42, 2)` came back clearest among those that held up over time: never closer
+than 6.08 m to the nearest wandering soul across the whole tracked window, at radius 42 — in the dune
+grove, 2 m past the west palm's own trunk (clear of its collider) and well clear of the noughts-and-
+crosses board at (-13, -13) and the swim-flag/volleyball cluster to the north-east. Ground height
+there runs a gentle 0.80–0.94 m across a few metres either side, no cliff or step, so no extra terrain
+work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Sunny Shore's own "to meet" count moved up by exactly one (245 → 246), confirmed by the
+test's own count before and after this change. No visual check was possible in this environment (no
+browser, no Playwright), so whether the card's toss-and-catch arc reads against this coast's own
+palm-and-sand palette is unverified, the usual caveat every round like this carries. Two worlds still
+owe their own stop: Frosty Peak and Whisper Woods.
