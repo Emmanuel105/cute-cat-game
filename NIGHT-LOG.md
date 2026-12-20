@@ -55744,3 +55744,36 @@ Local `main` was found up to date with `origin/main` on waking this time (detach
 commit; `git checkout main && git merge --ff-only origin/main` cleared it), so no fast-forward was
 needed before building on top of it. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1966 — the card trick reaches Robot City
+
+Another rollout stop, same pattern as last round's trip to Candy Land. **A chrome-jacketed busker now
+works the open city floor, cyan hat band standing in for the Neighborhood's black-and-red, flicking
+a single card straight up off one palm and catching it clean, over and over, while three spares sit
+untouched in a fan in the other hand.** *"Pick a card, puss — go on, any one... oh, you've no hands
+for it."* *"Forty years at this and not one scrap-bot's ever clocked the sleight of hand."* *"Caught
+it. Every single time. Ask the city's own cameras."* Saying hello to him is the usual kind of friend.
+
+No new code: just a third `new CardSharp(...)` call (55-npcs.js), this time dressed for the city and
+given three new lines, the same reskin-only pattern the noughts-and-crosses rollout already set.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so
+every wanderer already here — the off-shift robots, RoboDog's patrol, the Ferris wheel's own queue
+among them — had settled) swept a 2 m grid of open ground between radius 15 and 90 (short of this
+city's own `robotRegion()` fill ring, which starts at 98) against `game.zones.blocked()` and every
+live physics box and circle, then tracked the top five candidates over 9000 more frames for closest
+approach to any NPC or squirrel. `(74, 30)` came back clearest: 20.16 m from the nearest wandering
+soul across the whole tracked window, at radius 79.8 — comfortably inside the 90 m cutoff — well
+clear of the Ferris wheel's queue, RoboDog's patrol box and the tic-tac-toe board at (62, 42). Robot
+City keeps `ground0` flat at 0 out here, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Robot City's own "to meet" count moved up by exactly one (236 → 237), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the card's toss-and-catch arc reads against this city's own neon palette is
+unverified, the usual caveat every round like this carries.
+
+Local `main` was found behind `origin/main` by 46 commits on waking (detached HEAD at the latest
+commit from a prior run's fetch), cleared with `git checkout main && git merge --ff-only origin/main`
+— a plain fast-forward, nothing to rebase — before building on top of it. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

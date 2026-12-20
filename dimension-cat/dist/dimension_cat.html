@@ -36129,6 +36129,39 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Kneeler(game, ttRKidB, { x: ttRBx, z: ttRBz, ry: ttRry + PI,
       cries: ['Loser oils the winner\u2019s bike chain. Same bet every shift.', 'Block the row or lose the game — same choice every round, and I still hesitate.'] })); }
 
+  // The street magician's card trick (round 1964, built for the Neighborhood; rolled out to Candy Land
+  // round 1965) rolls out here next. Same `CardSharp` controller (55-npcs.js) as both earlier stops, no
+  // new code: a performer flicks a single card straight up off one open palm and catches it clean, over
+  // and over, with a loose fan of three spares untouched in the other hand. Only the clothes (chrome
+  // jacket and a cyan hat band in place of the Neighborhood's black-and-red) and the three lines of
+  // chatter are new, reskinned for the city the same way the noughts-and-crosses board above already was.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so
+  // every wanderer already here — the off-shift robots, RoboDog's patrol, the wheel's own queue among
+  // them — had settled) swept a 2 m grid of open ground between radius 15 and 90 (short of this city's
+  // own `robotRegion()` fill ring, which starts at 98) against `game.zones.blocked()` and every live
+  // physics box and circle, then tracked the top five candidates over 9000 more frames for closest
+  // approach to any NPC or squirrel. `(74, 30)` came back clearest: 20.16 m from the nearest wandering
+  // soul across the whole tracked window, at radius 79.8 — comfortably inside the 90 m cutoff — well
+  // clear of the Ferris wheel's queue, RoboDog's patrol box and the tic-tac-toe board at (62, 42).
+  // Robot City keeps `ground0` flat at 0 out here, so no terrain work was needed; `ry` points the
+  // performer back toward the city's own centre, the same convention the other hand-placed buskers here
+  // already follow.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere — Robot City's own "to meet" count moved up by exactly one. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the card's toss-and-
+  // catch arc reads against this city's own neon palette is unverified, the usual caveat every round
+  // like this carries.
+  { const csx = 74, csz = 30, csry = atan2(0 - csx, 0 - csz);
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5) }),
+      shirt: 0x6e7278, pants: 0x2a2c30, shoes: 0x1e1e1e, jacket: null, scarf: null, bag: null, backpack: null,
+      hat: 'top', hatColor: 0x2a2c30, hatBand: 0x00e5ff, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ['Pick a card, puss \u2014 go on, any one... oh, you\u2019ve no hands for it.', 'Forty years at this and not one scrap-bot\u2019s ever clocked the sleight of hand.', 'Caught it. Every single time. Ask the city\u2019s own cameras.'];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
