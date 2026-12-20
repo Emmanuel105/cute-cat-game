@@ -11846,6 +11846,7 @@ function flatPlane(game, w, h, m, x, z, ry = 0, y = 0.01) { const p = mesh(G.pla
 // ---------------------------------------------------------------- 1. NEIGHBORHOOD
 function buildNeighborhood(game, entry) {
   const W = game.world, P = game.physics, r = seeded(101), U = [];
+  let hopscotchSquares = null;   // set by the chalker's own block below; a second kid hops it, built dead last (round 1951) so the extra randomPerson() draw can't shift anything upstream's wardrobe pick
   P.setLimit(95);
   game.applySky({ top: 0x2f6fd8, horizon: 0xbfe0ff, bottom: 0x6f9e5c, sun: [0.45, 0.6, 0.3], sunColor: 0xfff1c9, sunSize: 600, halo: 0.45 });
   game.setLighting({ ambient: [0xbcd8ff, 0.3], hemi: [0x9ec9ff, 0x4f7a34, 0.55], sun: [0xfff2d9, 2.6, 40, 60, 26], fog: [0xbfe0ff, 60, 260], exposure: 1.0 });
@@ -13943,7 +13944,8 @@ function buildNeighborhood(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['One more square and the whole set is done!', 'Careful, puss — mind the chalk lines!', 'Six squares, dry before supper.'] })); }
+      cries: ['One more square and the whole set is done!', 'Careful, puss — mind the chalk lines!', 'Six squares, dry before supper.'] }));
+    hopscotchSquares = squares; }
   // two kids play catch on the open lawn south of the street — BallGame already does duty on Sunny
   // Shore, but the Neighborhood only had tag; nobody was actually throwing anything (own explicit shirt
   // colours, not the street's shared `ward` bag, which is sized exactly to its 18 users already; placed
@@ -20679,6 +20681,25 @@ function buildNeighborhood(game, entry) {
     const htNLines = ["Six streets without a stop, if the sidewalk cracks don't catch it.", "Mind your tail, puss — run under it and we're both down in the grass.", "Picked it up at a yard sale for a dollar. Outlasted two of my brothers' already."];
     let htNCryT = r.range(4, 9);
     U.push((dt) => { htNCryT -= dt; if (htNCryT <= 0) { htNCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htNx, (htNz0 + htNz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htNLines) + '"', 2400); SFX.talk(); } } }); }
+
+  // This is the grid that started the whole hopscotch set back at round 141, but the chalker herself has knelt
+  // over it ever since without anyone ever hopping it. Robot City's own grid picked up a second kid, not the
+  // chalker, who hops the line (single foot down, swap, turn at either end, `HopscotchPlayer`, 55-npcs.js) at
+  // round 1950, and this round brings that same rollout back to the original street. Built dead last of
+  // everything this street adds, same reason as always: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own local `r()` unconditionally, and anything built earlier would have had its own
+  // timing-sensitive pick shifted by it (the chalker's own block only records the squares' positions in
+  // `hopscotchSquares`, it draws nothing new). Nearest other soul on this stretch of pavement is the chalker
+  // herself, 0.91 m clear of the hop line's own near end (58.6 to 59.5, radii 0.35+0.3 summed), and the
+  // round-1331 watcher at (63, 17.75), 0.62 m from the line's far end — tight, but she only stands, never
+  // walks (leash 0.5, timer fixed at 1e9), and `HopscotchPlayer`'s own scripted hop never calls
+  // `game.physics.blocked()` against another NPC's circle, so there's nothing there for that closeness to break.
+  if (hopscotchSquares) {
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0x5fb87a, backpack: null, hat: null, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares: hopscotchSquares,
+      cries: ['Started it all, this grid — about time somebody hopped it.', 'Careful, puss — four is the lucky square!', "She draws them, I jump them. Been that way since round 141."] }));
+  }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

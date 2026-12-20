@@ -55201,3 +55201,32 @@ No visual check was possible in this environment (no browser, no Playwright), so
 single-leg landing actually reads as hopping square to square, rather than an odd lopsided bounce,
 is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1951 — The Neighborhood's own hopscotch grid finally gets a hopper
+
+Round 141 built the very first hopscotch grid — a girl kneeling on the Neighborhood's north
+pavement, chalking six squares — and round 1950 gave Robot City's own copy of that grid a second
+kid who actually hops it, one foot at a time, with the new `HopscotchPlayer` controller
+(55-npcs.js). The other six worlds' grids, chalk-only since the rollout started, were left for
+later. This round starts that follow-up where it belongs: **the Neighborhood's own grid, the one
+that started the whole series, now has a kid hopping it too.**
+
+No new mesh, no new physics box: the hopper reuses the exact `squares` array the chalker's own
+block already builds, so the two can never disagree about where the line sits. The only wrinkle was
+where in the file to build her — the chalker's own block sits in the middle of a very long world
+build function, and a first attempt that drew her `randomPerson()` right there shifted every later
+wardrobe pick downstream, enough to land two unrelated neighbours in the same shirt colour and fail
+the no-two-neighbours-share-a-shirt check. Fixed by having the chalker's block just record the
+squares in a new `hopscotchSquares` variable and building the hopper dead last in the function,
+after everything else that draws off the street's local `r()` — the same trick every late addition
+to this street has used since round 141 itself. *"Started it all, this grid — about time somebody
+hopped it."* *"Four is the lucky square!"* *"She draws them, I jump them. Been that way since round
+141."* Saying hello to her is the usual kind of friend.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 0's own "to meet" count moved up by exactly one (222 → 223) and the no-two-shirts
+check passed once the hopper moved to the tail of the build. No visual check was possible in this
+environment (no browser, no Playwright), so whether the hop actually reads as hopscotch rather than
+an odd bounce is unverified, same caveat as round 1950's own Robot City rollout. Five worlds —
+Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods — still have chalk-only grids;
+their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
