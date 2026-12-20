@@ -55253,3 +55253,32 @@ whether the hop reads as hopscotch rather than an odd bounce is unverified, same
 in this series carries. Four worlds — Victorian, Sunny Shore, Frosty Peak, Whisper Woods — still
 have chalk-only grids; their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1953 — The hopscotch rollout reaches Victorian
+
+Rounds 1950-1952 gave Robot City's, the Neighborhood's and Candy Land's own hopscotch grids a
+second kid who actually hops the line, one foot at a time, with the `HopscotchPlayer` controller
+(55-npcs.js). **Victorian's own grid — six squares chalked onto the quiet cobblestones south-west
+of the market square since round 1333, a boy kneeling over them in a flatcap — gets the same
+treatment.** A new rig (shirt 0xd4874a, a burnt orange not used anywhere else in this town's build)
+hops the chalker's own six squares straight off the same `squares` array his build block already
+constructed, so the two can never disagree about where the line sits — no new mesh, no new physics
+box, the same "placement, not a build" logic every rollout stop in this series has settled on, since
+the hop line occupies cobblestones a headless probe already proved clear of every box and wandering
+soul by 29 m back when the grid itself went in (round 1333). The new rig was added inline right
+after the chalker, same as Candy Land's own stop in this rollout, rather than pushed to the tail of
+the build function the way the Neighborhood's stop needed — Victorian's chalker block sits well
+short of the function's end, with plenty more people built after it, and the test suite's own
+no-two-neighbours-share-a-shirt check came through clean regardless, so no reordering was needed
+this time. *"One square at a time, puss — that's the whole game."* *"Four is the lucky square, mind
+you land on it."* *"He chalks them, I hop them. Fair enough trade, cobblestones being what they
+are."* Saying hello to her is the usual kind of friend.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 3's own "to meet" count moved up by exactly one (276 → 277) and "walked around,
+still inside the world" still passes, since the hopper never leaves the already-verified-clear
+square line. No visual check was possible in this environment (no browser, no Playwright), so
+whether the hop reads as hopscotch rather than an odd bounce is unverified, same caveat every round
+in this series carries. Three worlds — Sunny Shore, Frosty Peak, Whisper Woods — still have
+chalk-only grids; their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

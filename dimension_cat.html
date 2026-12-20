@@ -38043,7 +38043,12 @@ function buildVictorian(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the rain comes back.', "Careful, puss — mind the chalk lines!", "Found the stub behind the schoolhouse. Nobody's missed it yet."] })); }
+      cries: ['Six squares, dry before the rain comes back.', "Careful, puss — mind the chalk lines!", "Found the stub behind the schoolhouse. Nobody's missed it yet."] }));
+    // the Neighborhood, Robot City and Candy Land each picked up a second kid who hops the finished line, single foot down, swap, turn at either end, same `HopscotchPlayer` (55-npcs.js) — Victorian's own grid, chalk-only since the line above, gets the same treatment
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0xd4874a, backpack: null, hat: null, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares,
+      cries: ["One square at a time, puss — that's the whole game.", 'Careful, puss — four is the lucky square, mind you land on it.', "He chalks them, I hop them. Fair enough trade, cobblestones being what they are."] })); }
   // Robot City and the Neighborhood both picked up the oldest pavement game of all two rounds back —
   // marbles — but Victorian, for all ten of its own games and vignettes on the north bank by now, never
   // had a ring of its own. A boy now kneels on the grass south-west of the seesaw, flicking marbles at
