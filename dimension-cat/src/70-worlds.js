@@ -10714,7 +10714,12 @@ function buildCandyLand(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the gingerbread men march past.', 'Careful, puss — mind the chalk lines!', "Nobody else out here to play it with, but I like the quiet."] })); }
+      cries: ['Six squares, dry before the gingerbread men march past.', 'Careful, puss — mind the chalk lines!', "Nobody else out here to play it with, but I like the quiet."] }));
+    // the chalk dries while she's still drawing the next square, so a second kid — not the chalker herself — hops the finished line: single foot down, swap, turn at either end, same `HopscotchPlayer` (55-npcs.js) Robot City and the Neighborhood already use
+    const hopper = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }), shirt: 0x5fb87a, backpack: null, hat: null, scarf: null, jacket: null, bag: null, glasses: false });
+    W.add(hopper.group);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares,
+      cries: ["One square at a time, puss — that's the whole game.", 'Careful, puss — four is the lucky square, mind you land on it.', "She draws the lines, I do the hopping. Sweetest division of labour on this whole street."] })); }
   // Robot City, the Neighborhood and Victorian have each picked up marbles by now — the oldest pavement
   // game of all — but Candy Land, for all its hula hoop, scooter kid, dog walker and hopscotch grid a
   // few lines up, never had a ring of its own. A boy now kneels on the open sweet-lands south-west of

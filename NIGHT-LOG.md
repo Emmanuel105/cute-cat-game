@@ -55230,3 +55230,26 @@ environment (no browser, no Playwright), so whether the hop actually reads as ho
 an odd bounce is unverified, same caveat as round 1950's own Robot City rollout. Five worlds —
 Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods — still have chalk-only grids;
 their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1952 — The hopscotch rollout reaches Candy Land
+
+Rounds 1950 and 1951 gave Robot City's and the Neighborhood's own hopscotch grids a second kid who
+actually hops the line, one foot at a time, with the `HopscotchPlayer` controller (55-npcs.js) built
+for the rollout. **Candy Land's own grid — six squares chalked onto the open sweet-lands west of the
+cane ring since round 1332 — gets the same treatment.** A new rig (shirt 0x5fb87a, a leaf green not
+used anywhere else on this patch of grass) hops the chalker's own six squares straight off the same
+`squares` array her build block already constructed, so the two can never disagree about where the
+line sits — no new mesh, no new physics box, the same "placement, not a build" logic round 1950
+settled on, since the hop line occupies ground a headless probe already proved clear back when the
+grid itself went in. *"One square at a time, puss — that's the whole game."* *"She draws the lines,
+I do the hopping. Sweetest division of labour on this whole street."* Saying hello to her is the
+usual kind of friend.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 1's own "to meet" count moved up by exactly one (224 → 225) and "walked around,
+still inside the world" still passes, since the hopper never leaves the already-verified-clear
+square line. No visual check was possible in this environment (no browser, no Playwright), so
+whether the hop reads as hopscotch rather than an odd bounce is unverified, same caveat every round
+in this series carries. Four worlds — Victorian, Sunny Shore, Frosty Peak, Whisper Woods — still
+have chalk-only grids; their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
