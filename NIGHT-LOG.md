@@ -55282,3 +55282,40 @@ whether the hop reads as hopscotch rather than an odd bounce is unverified, same
 in this series carries. Three worlds — Sunny Shore, Frosty Peak, Whisper Woods — still have
 chalk-only grids; their turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1954 — The hopscotch rollout reaches Sunny Shore
+
+Rounds 1950-1953 gave Robot City's, the Neighborhood's, Candy Land's and Victorian's own hopscotch
+grids a second kid who actually hops the line, one foot at a time, with the `HopscotchPlayer`
+controller (55-npcs.js). **Sunny Shore's own grid — six squares chalked straight onto the dune sand
+south-west of the dog walker's route — gets the same treatment.** A new rig (drawn from this
+beach's own shared `beachWard` wardrobe, same helper every other background kid on this shore
+already uses, rather than a hand-picked shirt colour) hops the chalker's own six squares straight
+off the same `squares` array her build block already constructed, captured into a new
+`hopscotchSquares` variable the same way the Neighborhood's own stop in this rollout settled on, so
+the two can never disagree about where the line sits — no new mesh, no new physics box, the hop
+occupies sand a headless probe already proved clear of every box and wandering soul back when the
+grid itself went in. Built dead last of everything this coast's build function adds (right after the
+hoop-and-stick kid), the same reason every late addition to an already-populated world build takes
+that spot: `makeHuman()`/`randomPerson()` draw off this coast's own local `r()` unconditionally, and
+building the hopper any earlier would have shifted every wardrobe and colour pick made downstream of
+her. The sand's real slope is no obstacle either way — `HopscotchPlayer` already calls
+`game.physics.ground0()` for the rig's height every frame, the same terrain-aware lookup every other
+controller on this shore leans on, so no terrain-specific code was needed. *"One square at a time,
+puss — that's the whole game."* *"Careful, puss — four is the lucky square, mind you land on it."*
+*"She chalks the lines, I do the hopping. Fair trade, same as ever I've tried it on."* Saying hello
+to her is the usual kind of friend.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 4's own "to meet" count moved up by exactly one (242 → 243) and "walked around,
+still inside the world" still passes, since the hopper never leaves the already-verified-clear
+square line. No visual check was possible in this environment (no browser, no Playwright), so
+whether the hop reads as hopscotch rather than an odd bounce is unverified, same caveat every round
+in this series carries. Two worlds — Frosty Peak, Whisper Woods — still have chalk-only grids; their
+turn comes later. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+Also recovered from an earlier session mishap this round: `main` had drifted 34 commits behind a
+detached `HEAD` that several previous overnight rounds had quietly been committing onto without ever
+landing back on a branch or reaching `origin`. Fast-forwarded `main` onto that work and pushed it —
+nothing in those 34 rounds was lost, but it's worth a look if a future round ever finds itself on a
+detached `HEAD` again.

@@ -44217,6 +44217,7 @@ function buildVictorian(game, entry) {
 // ---------------------------------------------------------------- 5. SUNNY SHORE
 function buildBeach(game, entry) {
   const W = game.world, P = game.physics, r = seeded(505), U = [];
+  let hopscotchSquares = null;   // set by the chalker's own block below; a second kid hops it, built dead last so the extra randomPerson() draw can't shift anything downstream's wardrobe pick
   P.setLimit(SHORE_LIMIT);
   game.applySky({ top: 0x1f7fe0, horizon: 0xcfefff, bottom: 0x6fc8e8, sun: [0.3, 0.7, -0.4], sunColor: 0xfff6d5, sunSize: 700, halo: 0.5 });
   game.setLighting({ ambient: [0xcfe8ff, 0.45], hemi: [0xbfe8ff, 0xd9c48a, 0.7], sun: [0xfff3dc, 2.8, 30, 70, -40], fog: [0xcfefff, 100, 540], exposure: 1.05 });
@@ -45534,7 +45535,8 @@ function buildBeach(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, dry before the tide turns.', 'Careful, puss — mind the chalk lines!', "Sand draws better than pavement, honestly — smoother lines."] })); }
+      cries: ['Six squares, dry before the tide turns.', 'Careful, puss — mind the chalk lines!', "Sand draws better than pavement, honestly — smoother lines."] }));
+    hopscotchSquares = squares; }
   // Robot City, the Neighborhood, Victorian and Candy Land have all had a marbles ring by now — the
   // oldest pavement game of all — but Sunny Shore never had one. A boy kneels in the dry dune sand
   // north of the dog walker's own route, flicking marbles at a chalked ring drawn straight onto the
@@ -51412,6 +51414,21 @@ function buildBeach(game, entry) {
     const htSLines = ["Six lengths of the tideline, if the surf doesn't catch it.", "Mind your tail, puss — run under it and we're both down in the sand.", "Found it half-buried in the dunes after a storm, scrubbed off the rust myself. Outlasted two of my brothers' already."];
     let htSCryT = r.range(4, 9);
     U.push((dt) => { htSCryT -= dt; if (htSCryT <= 0) { htSCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [htSx, (htSz0 + htSz1) / 2]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htSLines) + '"', 2400); SFX.talk(); } } }); }
+  // The Neighborhood's, Robot City's, Candy Land's and Victorian's own hopscotch grids each picked up
+  // a second kid who actually hops the line, single foot down, swap, turn at either end, with the
+  // `HopscotchPlayer` controller (55-npcs.js) built for that rollout — Sunny Shore's own grid, chalked
+  // straight onto the dune sand back a few lines up, was left chalk-only. **This stretch of sand now
+  // has a hopper of its own.** No new mesh and no new physics box: she reuses the exact `squares`
+  // array the chalker's own block already built and captured into `hopscotchSquares`, so the two can
+  // never disagree about where the line sits — the hop occupies ground a headless probe already
+  // proved clear back when the grid itself went in earlier in this build. Built dead last of
+  // everything this coast adds, the same place every other late addition to a world already mid-build
+  // lands, so the extra `randomPerson()` draw here can't shift any earlier wardrobe pick.
+  if (hopscotchSquares) {
+    const hopper = beachPerson(r.chance(0.5), true);
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares: hopscotchSquares,
+      cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, same as every beach I've tried it on."] }));
+  }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
