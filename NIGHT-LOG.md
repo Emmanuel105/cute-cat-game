@@ -54941,3 +54941,44 @@ and whether its tumble looks like rolling rather than wobbling, is unverified �
 every round like this carries. Four worlds still owe their own hoop and stick: Robot City, Sunny
 Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1945 — the hoop-and-stick rollout reaches Robot City
+
+Fourth stop for the `HoopTrundler` vignette, after Victorian (round 1942, the original), the
+Neighborhood (round 1943) and Candy Land (round 1944). No code changes to 55-npcs.js or 60-props.js
+at all — same controller, same iron-hoop build. The hoop is painted scrap-chrome silver rather than
+plain iron grey or candy pink, and the kid wears the same sector-coverall palette the marble-shooter
+and cup-and-ball kids already wear in this city, to read as a factory-floor toy rather than a
+Victorian street one.
+
+**A kid in a sector coverall runs a short beat back and forth on the open factory floor, bowling a
+chrome hoop along in front of them with a stick, the hoop genuinely tumbling end over end rather than
+sliding.** *"Six laps round the scrap yard, if the conveyor belts don't catch it."* *"Mind your tail,
+puss — run under it and we're both down on the factory floor."* *"Welded it myself from an old wheel
+rim. Outlasted two of my brothers' already."* Saying hello to them raised this city's own friend count
+by one (232 to 233).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's own robots,
+wanderers and dancers had already settled) swept a 3 m grid of the open factory floor between radius
+15 and 92 — short of the radius (98) where `robotRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every live physics box and circle in the knee-to-head band, scored a 9 m
+patrol line centred on each leading candidate along both axes, refined the best on a 0.5 m grid, then
+re-ran the same line check over a further 9000 frames sampling every live NPC and
+`game.physics.circles` entry every 15th frame. `(-64, 52.5)` held up best: 5.82 m from the nearest
+physics box or circle at the settle snapshot along the whole line, radius 82.8 from this city's own
+origin, comfortably short of the procedural-fill boundary — and never closer than 8.61 m to any other
+soul across the whole tracked window, clear of the sign-spinner, the limbo bar, the marble-shooter's
+ring, the cup-and-ball kid, the east-yard towers and every other hand-placed fixture in this city.
+Robot City's factory floor never uses terrain height (`ground0` reads a plain 0 there), so no terrain
+work was needed. The patrol runs along x; `Patroller` works out heading from the direction actually
+walked each frame, so the axis makes no difference.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — "world 2: 233 to meet" confirms the friend count moved up by exactly one, and "walked
+around, still inside the world" confirms nothing new blocks any path. No visual check was possible
+(no browser, no Playwright), so whether the chrome hoop reads clearly against this city's own factory
+floor, and whether its tumble looks like rolling rather than wobbling, is unverified — the usual
+caveat every round like this carries. Three worlds still owe their own hoop and stick: Sunny Shore,
+Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

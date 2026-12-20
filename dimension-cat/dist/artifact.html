@@ -35626,6 +35626,66 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new CupAndBall(game, cupKidR, { x: cbx, z: cbz, ry: cbry, cupColor: 0x6e7278, ballColor: 0xc9824a,
       cries: ['\ud83e\udd64 "Ten in a row\u2019s my record, puss \u2014 don\u2019t go jinxing it now."', '\ud83d\udc4b "Miss the catch and the count starts right back at zero. Sector rules."', '\ud83c\udfaf "One more good flick and that\u2019s win number ten."'] })); }
 
+  // Fourth stop for the `HoopTrundler` vignette, after Victorian (round 1942, the original), the
+  // Neighborhood (round 1943) and Candy Land (round 1944). Same controller and the same
+  // `makeIronHoop()` build, no code changes to 55-npcs.js or 60-props.js at all. The hoop itself is
+  // painted a scrap-chrome silver rather than Victorian/Neighborhood's plain iron grey or Candy
+  // Land's candy pink, and the kid wears the same sector-coverall palette the marble-shooter and
+  // cup-and-ball kids above already wear, to read as a factory-floor toy rather than a Victorian
+  // street one.
+  //
+  // **A kid in a sector coverall runs a short beat back and forth on the open factory floor,
+  // bowling a chrome hoop along in front of them with a stick, the hoop genuinely tumbling end over
+  // end rather than sliding.** *"Six laps round the scrap yard, if the conveyor belts don't catch
+  // it."* *"Mind your tail, puss — run under it and we're both down on the factory floor."* *"Welded
+  // it myself from an old wheel rim. Outlasted two of my brothers' already."* Saying hello to them
+  // raised this city's own friend count by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-prev')` directly, 3600 settling frames so every one of this city's own
+  // robots, wanderers and dancers had already settled) swept a 3 m grid of the open factory floor
+  // between radius 15 and 92 — short of the radius (98) where `robotRegion()`'s own procedural fill
+  // takes over — against `game.zones.blocked()` and every live physics box and circle in the
+  // knee-to-head band, scored a 9 m patrol line centred on each leading candidate along both axes,
+  // refined the best on a 0.5 m grid, then re-ran the same line check over a further 9000 frames
+  // sampling every live NPC and `game.physics.circles` entry every 15th frame. `(-64, 52.5)` held up
+  // best: 5.82 m from the nearest physics box or circle at the settle snapshot along the whole line,
+  // radius 82.8 from this city's own origin, comfortably short of the procedural-fill boundary — and
+  // never closer than 8.61 m to any other soul across the whole tracked window, clear of the
+  // sign-spinner at (-40, -8), the limbo bar at (-38, -20), the marble-shooter's ring at (-31.5,
+  // 49.5), the cup-and-ball kid at (-74, 26), the east-yard tower at (-34, 26) and every other
+  // hand-placed fixture in this city. Robot City's factory floor never uses terrain height
+  // (`ground0` reads a plain 0 there), so no terrain work was needed. The patrol runs along x; `ry`
+  // is left unset, same as every earlier stop — `Patroller` works out heading from the direction
+  // actually walked each frame, so the axis makes no difference.
+  //
+  // Built dead last of everything this city adds, right after the cup-and-ball kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0` and `spin0` are both seeded from this city's own `r()` rather than the
+  // shared global `rnd()`, the same escape hatch every rollout stop in this file already uses; no
+  // `cries` are handed to the constructor either — `Patroller.update()` re-rolls its shout timer
+  // from the *shared* global `rnd()` on every expiry regardless of `cryT0`, so the toast instead runs
+  // off a local `U.push` timer keyed to this city's own seeded `r()`, adding nothing to the shared
+  // sequence's own draw count.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the chrome hoop reads clearly against this city's own factory
+  // floor, and whether its tumble looks like rolling rather than wobbling, is unverified — the usual
+  // caveat every round like this carries. Three worlds still owe their own hoop and stick: Sunny
+  // Shore, Frosty Peak and Whisper Woods.
+  { const htRx0 = -68.5, htRx1 = -59.5, htRz = 52.5;
+    const htRWard = makeWardrobe(r, { shirts: [0x6e7278, 0x4a4e54], pants: [0x3a3d42, 0x2a2c30] });
+    const htRKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, elder: false, wardrobe: htRWard }),
+      hat: null, scarf: null, jacket: null, coat: null, bag: null, backpack: null, glasses: false, hoopStick: true });
+    W.add(htRKid.group);
+    const htRHoop = makeIronHoop(0.32, 0xc9ccd0);
+    game.npcs.push(new HoopTrundler(game, htRKid, htRHoop, { points: [[htRx0, htRz], [htRx1, htRz]], speed: 2.2, pause: [0.5, 1.1], t0: r() * 10, spin0: r() * TAU }));
+    const htRLines = ["Six laps round the scrap yard, if the conveyor belts don't catch it.", "Mind your tail, puss — run under it and we're both down on the factory floor.", "Welded it myself from an old wheel rim. Outlasted two of my brothers' already."];
+    let htRCryT = r.range(4, 9);
+    U.push((dt) => { htRCryT -= dt; if (htRCryT <= 0) { htRCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htRx0 + htRx1) / 2, htRz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htRLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
