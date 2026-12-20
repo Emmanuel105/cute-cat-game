@@ -55070,3 +55070,49 @@ possible (no browser, no Playwright), so whether the glacier-blue hoop reads cle
 mountain's own snow, and whether its tumble looks like rolling rather than wobbling, is unverified
 — the usual caveat every round like this carries. One world still owes its own hoop and stick:
 Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1948 — the hoop-and-stick rollout closes out in Whisper Woods
+
+Seventh and last stop for the `HoopTrundler` vignette, after Victorian (round 1942, the
+original), the Neighborhood (round 1943), Candy Land (round 1944), Robot City (round 1945),
+Sunny Shore (round 1946) and Frosty Peak (round 1947). No code changes to 55-npcs.js or
+60-props.js at all — same controller, same iron-hoop build. The hoop is repainted a weathered
+moss-bronze rather than iron grey, candy pink, scrap chrome, coral plastic or glacier-blue
+enamel, and the kid goes barefoot in a plain earthy shirt with no hat, coat or scarf — the same
+undressed look the marble-shooter and cup-and-ball kids already wear in these woods, rather than
+the bundled-up look Frosty Peak needed.
+
+**A kid runs a short beat back and forth on the open forest floor, bowling a weathered bronze
+hoop along in front of them with a stick, the hoop genuinely tumbling end over end rather than
+sliding.** *"Six laps round the clearing, if the brambles don't catch it."* *"Mind your tail,
+puss — run under it and we're both down in the leaves."* *"Found the rim half-swallowed by a
+bramble thicket, scrubbed the rust off myself. Outlasted two of my brothers' already."* Saying
+hello to them raised this wood's own friend count by one (258 to 259).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so every one of this wood's own 226
+NPCs had already settled) swept a 2 m grid of the open forest floor between radius 10 and 54 —
+short of the radius (58) where `forestRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every live physics box and circle, ranked the leading twenty
+candidates by distance to the nearest one, refined them on a 0.5 m grid, then tracked the best
+ten (after collapsing near-duplicates) over 9000 more frames sampling every live NPC's own rig
+position and every `game.physics.circles` entry every 15th frame. Several coarse leaders near
+(-8 to -10, -28 to -30) and (22.5, 8) looked fine at the settle snapshot but turned out to sit on
+a wanderer's own path once tracked, dropping to a negative margin — the same trap the
+marble-ring and cup-and-ball probes hit the last two rounds. `(30, 42)` held up clearest of
+everything tracked: 3.52 m from the nearest box or circle at the settle snapshot and never closer
+than 3.2 m to any wandering soul across the whole tracked window, at radius 51.6, clear of the
+cup-and-ball kid, the glow-worm jar and the banjo picker, all well off to the west. The ground
+does rise a mild 0.87 m to 0.95 m across the 9 m line, but `HoopTrundler` already calls
+`game.physics.ground0()` for the hoop every frame and `Patroller` already does the same for the
+kid, so nothing terrain-specific needed writing — the controller was terrain-ready from the day
+Victorian built it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — "world 6: 259 to meet" confirms the friend count moved up by exactly one, and
+"walked around, still inside the world" confirms nothing new blocks any path. No visual check was
+possible (no browser, no Playwright), so whether the bronze hoop reads clearly against this
+wood's own gloom, and whether its tumble looks like rolling rather than wobbling, is unverified —
+the usual caveat every round like this carries. All seven worlds now have their own hoop and
+stick; the rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
