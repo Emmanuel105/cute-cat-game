@@ -51447,6 +51447,7 @@ function addHutFlag(game, U, x, z, color, i) {
 const ZIP_PEAK = [-86, -84], ZIP_TOP = [-72, -70], ZIP_LANDING = [-24, -22];
 function buildSnowVillage(game, entry) {
   const W = game.world, P = game.physics, r = seeded(606), U = [];
+  let hopscotchSquares = null;   // set by the chalker's own block below; a second kid hops it, built dead last so the extra randomPerson() draw can't shift anything downstream's wardrobe pick
   P.setLimit(PEAK_LIMIT);
   game.applySky({ top: 0x0d1a3d, horizon: 0x8fb4e8, bottom: 0x3a4a6a, sun: [-0.5, 0.25, -0.6], sunColor: 0xcfe0ff, sunSize: 1500, halo: 0.25, stars: 0.9, moon: [200, 200, -220] });
   game.setLighting({ ambient: [0x9fb8ff, 0.75], hemi: [0xbfd8ff, 0x6a7a9a, 0.9], sun: [0xdfe8ff, 1.7, -40, 55, -40], fog: [0x6a86b8, 80, 450], exposure: 1.05 });
@@ -52563,7 +52564,8 @@ function buildSnowVillage(game, entry) {
     const chalk = group(0, 0.02, 0.09, chalker.hands[0]); chalk.rotation.x = -0.5;
     mesh(G.cyl(0.014, 0.014, 0.09, 6), mat(0xf7f3ec, { roughness: 0.9 }), { y: 0.045, parent: chalk });
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
-      cries: ['Six squares, drawn before the next snowfall covers them.', 'Careful, puss — mind the chalk lines!', "Doesn't last long up here, but worth it anyway."] })); }
+      cries: ['Six squares, drawn before the next snowfall covers them.', 'Careful, puss — mind the chalk lines!', "Doesn't last long up here, but worth it anyway."] }));
+    hopscotchSquares = squares; }
   // Robot City, the Neighborhood, Victorian, Candy Land and Sunny Shore all have a marbles ring by now —
   // the oldest pavement game of all — but Frosty Peak was the only world left without one. A child now
   // kneels on the open snowfield east of the village, flicking marbles at a ring chalked straight onto the
@@ -58630,6 +58632,25 @@ function buildSnowVillage(game, entry) {
     const htPLines = ["Six laps round the fire pit, if the wind doesn't catch it.", "Mind your tail, puss — run under it and we're both down in the snow.", "Dug the rim out of last winter's drift myself, scrubbed off the rust. Outlasted two of my brothers' already."];
     let htPCryT = r.range(4, 9);
     U.push((dt) => { htPCryT -= dt; if (htPCryT <= 0) { htPCryT = r.range(9, 16); const c = game.cat.group.position; const [x, z] = [(htPx0 + htPx1) / 2, htPz]; if (dist2(x, z, c.x, c.z) < 400) { game.toast('🎡 "' + r.pick(htPLines) + '"', 2400); SFX.talk(); } } }); }
+  // The Neighborhood's, Robot City's, Candy Land's, Victorian's and Sunny Shore's own hopscotch
+  // grids have all picked up a second kid who actually hops the line by now — single foot down,
+  // swap, turn at either end, the `HopscotchPlayer` controller (55-npcs.js) that rollout built.
+  // Frosty Peak's own grid, chalked onto the packed snow north-west of the swing-and-seesaw
+  // cluster a few hundred lines up, was left chalk-only. **This mountain's grid now has a hopper
+  // of its own.** No new mesh and no new physics box: she reuses the exact `squares` array the
+  // chalker's own block already built and captured into `hopscotchSquares`, so the two can never
+  // disagree about where the line sits — the hop occupies snow a headless probe already proved
+  // clear (7.94-9.09 m of the nearest box, 12.62-16.06 m of the nearest other soul) back when the
+  // grid itself went in earlier in this build. Reuses this mountain's own `kid()` wardrobe helper
+  // rather than a bare-headed chalker, same as the chalker herself, since every child here already
+  // wears a coat and beanie against the cold. Built dead last of everything this mountain adds,
+  // the same place every other late addition to a world already mid-build lands, so the extra
+  // `randomPerson()` draw here can't shift any earlier wardrobe pick.
+  if (hopscotchSquares) {
+    const hopper = kid(r.chance(0.5));
+    game.npcs.push(new HopscotchPlayer(game, hopper, { squares: hopscotchSquares,
+      cries: ["One square at a time, puss — that's the whole game.", "Careful, puss — four is the lucky square, mind you land on it.", "She chalks the lines, I do the hopping. Fair trade, even with the cold."] }));
+  }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
