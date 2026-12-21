@@ -55878,3 +55878,36 @@ the unmodified tree via `git stash`. No visual check was possible in this enviro
 Playwright), so whether the card's toss-and-catch arc reads against this mountain's own snow, or
 whether the coat looks right on a performer mid-trick, is unverified, the usual caveat every round
 like this carries.
+
+## Round 1970 — the card trick rollout closes out in Whisper Woods
+
+Seventh and last stop on the card-trick rollout, after the Neighborhood, Candy Land, Robot City,
+Victorian, Sunny Shore and Frosty Peak. **A busker in a mossy-green shirt now works a quiet corner of
+the forest floor, top hat still firmly on his head — the one running joke this rollout has kept at
+every stop regardless of climate, forest included — flicking a single card straight up off one palm
+and catching it clean, over and over, while three spares sit untouched in a fan in the other hand.**
+*"Pick a card, puss — go on, any one... oh, you've no hands for it."* *"Forty years at this trick, and
+not one fairy's ever swapped the card on me mid-air — mind, they've tried."* *"Caught it. Every single
+time. Ask the owl on that branch — he's watched more tosses than I've lost count of."* Saying hello to
+him is the usual kind of friend. All seven worlds now have their own card trick; the rollout is
+complete.
+
+No new code: just a seventh `new CardSharp(...)` call (74-world-forest.js), reskinned for the wood
+(mossy green over dark earth tones, an acorn-brown hat band in place of any earlier stop's colour) and
+given three new lines.
+
+A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every one of this wood's own wanderers, skaters and
+kneelers had already settled) swept a 2 m grid of the forest floor between radius 8 and 58 — short of
+the radius (58) where `forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box, then tracked the top twelve candidates over 9000 more frames for closest
+approach to any wandering soul. `(-28, -48)` came back clearest among those that held up over time:
+never closer than 9.34 m to the nearest wandering soul across the whole tracked window, at radius
+55.6 — flat forest floor (ground height 1.04 m), well clear of every hand-placed landmark in this
+wood, none of which sit anywhere near that corner.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Whisper Woods' own "to meet" count moved up by exactly one (262 → 263), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the card's toss-and-catch arc reads against this wood's own gloom is
+unverified, the usual caveat every round like this carries.

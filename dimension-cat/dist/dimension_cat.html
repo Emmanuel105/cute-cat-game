@@ -67481,6 +67481,42 @@ function buildForest(game, entry) {
     game.npcs.push(new Kneeler(game, ttWKidB, { x: ttWBx, z: ttWBz, ry: ttWry + PI,
       cries: ["Loser untangles the lantern strings tomorrow. Same bet every game, and I keep losing it.", "Block the row or lose the game. I know which one I ought to do."] })); }
 
+  // The card-trick rollout's seventh and last stop, after Neighborhood (round 1963), Candy Land
+  // (round 1964), Robot City (round 1965), Victorian (round 1966), Sunny Shore (round 1968) and
+  // Frosty Peak (round 1969). Same `CardSharp` controller (55-npcs.js) as every earlier stop, no
+  // new code: a performer flicks a single card straight up off one open palm and catches it clean,
+  // over and over, with a loose fan of three spares untouched in the other hand. Reskinned for the
+  // wood (a mossy-green shirt and an acorn-brown hat band, in place of any earlier stop's colours)
+  // and given three new lines; the top hat stays on regardless of climate, the one running joke
+  // the whole rollout has kept at every stop so far — forest included.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against
+  // `game.worldIndex`, then 3600 settling frames so every one of this wood's own wanderers, skaters
+  // and kneelers had already settled) swept a 2 m grid of the wood's floor between radius 8 and 58 —
+  // short of the radius (58) where `forestRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()` and every live physics box (1.4 m clearance, enough for the performer
+  // plus the card's own toss arc), then tracked the top twelve candidates over 9000 more frames for
+  // closest approach to any wandering soul. `(-28, -48)` came back clearest among those that held up
+  // over time: never closer than 9.34 m to the nearest wandering soul across the whole tracked
+  // window, at radius 55.6 — flat forest floor (ground height 1.04 m), well clear of every
+  // hand-placed landmark in this wood, none of which sit anywhere near that corner.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere — Whisper Woods' own "to meet" count moved up by exactly
+  // one. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the card's toss-and-catch arc reads against this wood's own gloom is unverified, the usual
+  // caveat every round like this carries. All seven worlds now have their own card trick; the
+  // rollout is complete.
+  { const csx = -28, csz = -48, csry = atan2(0 - csx, 0 - csz);
+    const csWard = makeWardrobe(r, { shirts: [0x2e4a32, 0x4a3a6a], pants: [0x2a2018, 0x3a2a1e], shoes: [0x1e1a12] });
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: csWard }),
+      hat: 'top', hatColor: 0x1a1a1a, hatBand: 0x8a5a2e, coat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ["Pick a card, puss \u2014 go on, any one... oh, you've no hands for it.", "Forty years at this trick, and not one fairy's ever swapped the card on me mid-air \u2014 mind, they've tried.", "Caught it. Every single time. Ask the owl on that branch \u2014 he's watched more tosses than I've lost count of."];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
