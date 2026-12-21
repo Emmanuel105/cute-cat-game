@@ -56341,3 +56341,40 @@ browser, no Playwright), so whether the donkey reads clearly against this city's
 is unverified, the usual caveat every round like this carries. Victorian still owes its own stop, and
 Frosty Peak is the only terrain world left without one. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1983 — pin the tail on the donkey reaches Victorian
+
+Sixth stop for "pin the tail on the donkey" (Whisper Woods round 1978, Sunny Shore round 1979, the
+Neighborhood round 1980, Candy Land round 1981, Robot City round 1982): **a kid now spins blindfolded
+on open green out past the yo-yo watcher, arms out for balance, before staggering to a stop and
+groping forward with a spare paper tail, pinning it to a donkey board propped on an easel a half-step
+away** — the rump about three times in ten, somewhere comic the rest of the time (the head, a leg,
+upside down on its own back), holding it up a beat either way before peeling it back off and spinning
+again for the next go. *"Same patch of green every single spin, puss — you'd think she'd learn its
+smell by now."* *"Rump again! That's two in a row — nobody's counting, but it ought to be a record."*
+*"Mind the fog, puss — she's not looking where she's going, blindfold or not."* Victorian's own "to
+meet" count moved up by exactly one, 281 to 282. Victorian was the last of the five flat-floored worlds
+still owing this vignette; only Frosty Peak, the one terrain world, is left without a stop of its own.
+
+No new controller or prop: this reuses `PinTheTail` and `makeDonkeyBoard()` (both from the Whisper
+Woods round) outright, just a new call site. A headless probe (`game.start('new')`, `game.travel(3,
+'from-prev')`, waited out through the real 520 ms portal-fade timer rather than a guessed delay — a
+first pass at this probe skipped that wait and swept a world that hadn't actually finished loading,
+coming back with a stale box count until the mistake was caught and the probe rerun properly — then
+3600 settling frames so every wanderer, sitter, talker and tag pair in this very busy town had settled,
+then a 2 m grid sweep of open ground — radius 15-84, short of the 88 where `victorianRegion()`'s own
+procedural fill takes over — against `game.zones.blocked()` and every live physics box, then a tracked
+9000-frame re-check of the clearest candidates for closest approach to any wandering soul) found
+`(58, 60)` held up best: never closer than 6.71 m to any wandering soul across the whole tracked window
+(the yo-yo watcher at (62, 54) is the nearest fixed point, a touch over 7 m off), and 16.32 m from the
+nearest static box at the outset, at radius 83.5 from the world's own origin. Victorian keeps
+`ground0` flat at 0 out here, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one (281 to 282) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the donkey reads clearly against this town's own
+green is unverified, the usual caveat every round like this carries. Frosty Peak is now the only world
+left without a pin-the-tail stop, and being a terrain world rather than a flat floor, it'll need its own
+placement logic rather than a straight copy of this call site. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
