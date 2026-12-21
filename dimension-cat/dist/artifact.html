@@ -20905,6 +20905,56 @@ function buildNeighborhood(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1971 gave Frosty Peak an old woman creasing paper squares into tiny paper cranes
+  // (`Origami`, 55-npcs.js); rounds 1972 and 1973 reskinned her for Candy Land and Robot City. This
+  // is the third of the four worlds still owed their own stop, in the game's own fixed world order
+  // (Victorian, Sunny Shore and Whisper Woods are the three still left after this one).
+  // **An old woman now sits cross-legged on the open field far west of the street, a scrap of
+  // leftover wrapping paper \u2014 cream, sky-blue, leaf-green or brick-red \u2014 creasing smaller in
+  // her lap with every fold \u2014 four folds and it's a tiny paper crane, held up a moment before it
+  // comes apart in a puff and a fresh scrap starts again.** *"Wrapping paper, not proper origami
+  // stock \u2014 scraps from every birthday this street's ever had."* *"Four folds and it flies off
+  // the hand. Taught myself off a library book, years before any of you lot were born."* *"Watch
+  // close, puss \u2014 blink and you'll miss the bird for the paper it leaves behind."* Saying hello
+  // to her is the usual kind of friend.
+  //
+  // No new code at all: the same `Origami` controller as all three earlier stops, only the clothes
+  // (a lilac cardigan over a cream blouse, no hat, coat or scarf) and the paper's own palette (cream,
+  // sky-blue, leaf-green, brick-red \u2014 leftover wrapping paper rather than craft stock or foil) are
+  // new, the same reskin-not-rebuild every rollout round in this log already does.
+  //
+  // A headless probe (`game.start('new')`, default boot straight onto the Neighborhood, 3600
+  // settling frames so every wanderer, sitter and playground kid on this street had already
+  // settled) swept a 2 m grid of open ground between radius 15 and 90 \u2014 inside `P.setLimit(95)`'s
+  // own hard wall \u2014 against `game.zones.blocked()` and every live physics box and circle (1.4 m
+  // clearance), then tracked the top fifteen candidates over 9000 more frames sampling every live
+  // NPC and squirrel every 15th frame for closest approach to any wandering soul. `(-86, 24)` came
+  // back clearest: never closer than 20.35 m to the nearest wandering soul across the whole tracked
+  // window, at radius 89.3, well past the back-fence line of the houses at (-63, 28) and (-45, 28)
+  // and clear of every hand-placed fixture on this street. The Neighborhood keeps `ground0` flat at
+  // 0 everywhere, so no terrain work was needed; `ry` points her back toward the street, the same
+  // "look toward the village" convention every other seated vignette in this game already uses.
+  //
+  // Built dead last of everything this street adds, right after the card-trick performer above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere \u2014 the Neighborhood's own "to meet" count moved up by
+  // exactly one. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the four-fold paper crane reads against this street's own homely palette is unverified,
+  // the usual caveat every round like this carries. Three more worlds still owe this vignette its
+  // own stop: Victorian, Sunny Shore and Whisper Woods.
+  { const ogx = -86, ogz = 24, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0xf2ead8], pants: [0x5a4a62, 0x4a4a52], shoes: [0x3a322c] });
+    const origamiGran = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      jacket: 0x8a7aa0, bag: null, backpack: null, scarf: null, hat: null, glasses: r.chance(0.4) });
+    W.add(origamiGran.group);
+    game.npcs.push(new Origami(game, origamiGran, { x: ogx, z: ogz, ry: ogry,
+      papers: [0xf4e3c1, 0x9ecbe0, 0x8fcf8f, 0xe0847a],
+      cries: ["Wrapping paper, not proper origami stock \u2014 scraps from every birthday this street's ever had.", "Four folds and it flies off the hand. Taught myself off a library book, years before any of you lot were born.", "Watch close, puss \u2014 blink and you'll miss the bird for the paper it leaves behind."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

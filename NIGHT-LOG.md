@@ -56021,3 +56021,35 @@ Playwright), so whether the four-fold foil crane reads against this city's own n
 whether foil instead of paper was the right call for a scrapyard vignette, is unverified, the usual
 caveat every round like this carries. Four more worlds still owe this vignette its own stop: the
 Neighborhood, Victorian, Sunny Shore and Whisper Woods.
+
+## Round 1974 — the origami grandmother reaches the Neighborhood, now folding wrapping paper
+
+The third of the four worlds the `Origami` vignette (round 1971, Frosty Peak) still owed a stop, in
+the game's fixed world order. **An old woman now sits cross-legged on the open field far west of
+the street, a scrap of leftover wrapping paper — cream, sky-blue, leaf-green or brick-red —
+creasing smaller in her lap with every fold — four folds and it's a tiny paper crane, held up a
+moment before it comes apart in a puff and a fresh scrap starts again.** *"Wrapping paper, not
+proper origami stock — scraps from every birthday this street's ever had."* *"Four folds and it
+flies off the hand. Taught myself off a library book, years before any of you lot were born."*
+*"Watch close, puss — blink and you'll miss the bird for the paper it leaves behind."* Saying hello
+to her is the usual kind of friend.
+
+No new code: the same `Origami` controller as the three earlier stops, just reskinned — a lilac
+cardigan over a cream blouse (no hat, coat or scarf) and a homely wrapping-paper palette (cream,
+sky-blue, leaf-green, brick-red in place of the mountain's pastels, the sweets' palette or the
+scrapyard's foil).
+
+A headless probe (`game.start('new')`, default boot straight onto the Neighborhood, 3600 settling
+frames so every wanderer, sitter and playground kid on this street had already settled) swept a 2 m
+grid of open ground between radius 15 and 90 — inside `P.setLimit(95)`'s own hard wall — against
+`game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked the top
+fifteen candidates over 9000 more frames for closest approach to any wandering soul. `(-86, 24)`
+came back clearest: never closer than 20.35 m to the nearest wandering soul across the whole tracked
+window, at radius 89.3, well past the back-fence line of the houses at (-63, 28) and (-45, 28).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — the Neighborhood's own "to meet" count moved up by exactly one (226 → 227), confirmed
+against the unmodified tree via `git stash`. No visual check was possible in this environment (no
+browser, no Playwright), so whether the four-fold paper crane reads against this street's own homely
+palette is unverified, the usual caveat every round like this carries. Three more worlds still owe
+this vignette its own stop: Victorian, Sunny Shore and Whisper Woods.
