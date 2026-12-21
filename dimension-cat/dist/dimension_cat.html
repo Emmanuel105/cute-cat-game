@@ -44911,6 +44911,60 @@ function buildVictorian(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1971 gave Frosty Peak an old woman creasing paper squares into tiny paper cranes
+  // (`Origami`, 55-npcs.js); rounds 1972-1974 reskinned her for Candy Land, Robot City and the
+  // Neighborhood. This is the fourth of the five worlds still owed their own stop, in the game's own
+  // fixed world order (Sunny Shore and Whisper Woods are the two still left after this one).
+  // **An old woman sits cross-legged on open ground out past the card-trick performer, a scrap of
+  // old newsprint or leftover parcel paper \u2014 slate grey, burgundy, bottle green or parcel brown
+  // \u2014 creasing smaller in her lap with every fold \u2014 four folds and it's a tiny paper crane,
+  // held up a moment before it comes apart in a puff and a fresh scrap starts again.** *"Old
+  // newsprint, puss \u2014 nothing finer to hand round here, and plenty of it to spare."* *"Four
+  // folds and it's off the hand. My grandmother showed me the very same trick, long before any
+  // gaslight lit this street."* *"Watch close, puss \u2014 blink and you'll miss the bird for the
+  // paper it leaves behind."* Saying hello to her is the usual kind of friend.
+  //
+  // No new code at all: the same `Origami` controller as all four earlier stops, only the clothes (a
+  // dark Victorian dress with a pale scarf knotted over the shoulders in place of a shawl, no hat,
+  // jacket, bag or cane) and the paper's own palette (newsprint grey, burgundy, bottle green, parcel
+  // brown in place of the mountain's pastels, the sweets' palette, the scrapyard's foil or the
+  // Neighborhood's wrapping paper) are new, the same reskin-not-rebuild every rollout round in this
+  // log already does.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames
+  // so every one of this town's own chimney-sweeps, carters and street performers \u2014 including
+  // the card-trick performer above \u2014 had already settled) swept a 2 m grid of open ground
+  // between radius 15 and 85 \u2014 short of the radius (88) where `victorianRegion()`'s own
+  // procedural fill takes over \u2014 against `game.zones.blocked()` and every live physics box and
+  // circle (1.3 m clearance), then tracked the top fifteen candidates over 9000 more frames, sampling
+  // every live NPC's own position every 15th frame, for closest approach to any wandering soul.
+  // `(49, 21)` came back clearest: never closer than 12.01 m to the nearest wandering soul across the
+  // whole tracked window, at radius 53.3 \u2014 well clear of the lamp row at z=25.3, the oak at (36,
+  // 22), the kite kid at (50, 55) and every other hand-placed fixture on this side of town. Victorian
+  // never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was needed; `ry`
+  // points her back toward the market square, the same "look toward downtown" convention every other
+  // seated vignette in this town already uses.
+  //
+  // Built dead last of everything this town adds, right after the card-trick performer above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere \u2014 Victorian's own "to meet" count moved up by exactly
+  // one. No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // four-fold paper crane reads against this town's own gaslit palette is unverified, the usual
+  // caveat every round like this carries. Two more worlds still owe this vignette its own stop:
+  // Sunny Shore and Whisper Woods.
+  { const ogx = 49, ogz = 21, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0x2a2a38], pants: [0x2a2a38], shoes: [0x241e1a] });
+    const origamiGran = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      dress: 0x3a3042, scarf: 0xe8dcc0, jacket: null, coat: null, bag: null, backpack: null, hat: null, cane: false, glasses: r.chance(0.4) });
+    W.add(origamiGran.group);
+    game.npcs.push(new Origami(game, origamiGran, { x: ogx, z: ogz, ry: ogry,
+      papers: [0x8a8a82, 0x6a1f2a, 0x2a4a32, 0xcdbb94],
+      cries: ["Old newsprint, puss \u2014 nothing finer to hand round here, and plenty of it to spare.", "Four folds and it's off the hand. My grandmother showed me the very same trick, long before any gaslight lit this street.", "Watch close, puss \u2014 blink and you'll miss the bird for the paper it leaves behind."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -56053,3 +56053,37 @@ against the unmodified tree via `git stash`. No visual check was possible in thi
 browser, no Playwright), so whether the four-fold paper crane reads against this street's own homely
 palette is unverified, the usual caveat every round like this carries. Three more worlds still owe
 this vignette its own stop: Victorian, Sunny Shore and Whisper Woods.
+
+## Round 1975 — the origami grandmother reaches Victorian, now folding old newsprint
+
+The fourth of the five worlds the `Origami` vignette (round 1971, Frosty Peak) still owed a stop,
+in the game's fixed world order. **An old woman now sits cross-legged on open ground out past the
+card-trick performer, a scrap of old newsprint or leftover parcel paper — slate grey, burgundy,
+bottle green or parcel brown — creasing smaller in her lap with every fold — four folds and it's a
+tiny paper crane, held up a moment before it comes apart in a puff and a fresh scrap starts again.**
+*"Old newsprint, puss — nothing finer to hand round here, and plenty of it to spare."* *"Four folds
+and it's off the hand. My grandmother showed me the very same trick, long before any gaslight lit
+this street."* *"Watch close, puss — blink and you'll miss the bird for the paper it leaves
+behind."* Saying hello to her is the usual kind of friend.
+
+No new code: the same `Origami` controller as the four earlier stops, just reskinned — a dark dress
+with a pale scarf knotted over the shoulders in place of a shawl (no hat, jacket, bag or cane) and a
+newsprint-and-parcel palette for the paper itself (slate grey, burgundy, bottle green, parcel brown
+in place of the mountain's pastels, Candy Land's sweets, Robot City's foil or the Neighborhood's
+wrapping paper).
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, then 3600 settling
+frames so every chimney-sweep, carter and street performer in this town — including the card-trick
+performer built earlier — had all settled) swept a 2 m grid of open ground between radius 15 and
+85 — short of the radius (88) where `victorianRegion()`'s own procedural fill takes over — against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen
+candidates over 9000 more frames for closest approach to any wandering soul. `(49, 21)` came back
+clearest: never closer than 12.01 m to the nearest wandering soul across the whole tracked window,
+at radius 53.3, well clear of the lamp row, the oak at (36, 22) and the kite kid at (50, 55).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Victorian's own "to meet" count moved up by exactly one (280 → 281), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser,
+no Playwright), so whether the four-fold paper crane reads against this town's own gaslit palette is
+unverified, the usual caveat every round like this carries. Two more worlds still owe this vignette
+its own stop: Sunny Shore and Whisper Woods.
