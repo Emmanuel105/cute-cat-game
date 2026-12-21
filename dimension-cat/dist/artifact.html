@@ -36257,6 +36257,60 @@ function buildRobotCity(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1971 gave Frosty Peak an old woman creasing paper squares into tiny paper cranes
+  // (`Origami`, 55-npcs.js); round 1972 reskinned her for Candy Land. This is the second of the
+  // five worlds still owed their own stop, in the game's own fixed world order (Neighborhood,
+  // Victorian, Sunny Shore and Whisper Woods are the four still left after this one).
+  // **An old woman now sits cross-legged on open ground west of downtown, a scrap of chrome,
+  // cyan, amber or magenta foil creasing smaller in her lap with every fold \u2014 four folds and
+  // it's a tiny foil crane, held up a moment before it comes apart in a puff and a fresh scrap
+  // starts again.** *"Foil, not paper \u2014 doesn't hold a crease half as clean, but it's what's
+  // underfoot out here."* *"Four folds and it flies off the hand. My mother showed me the same
+  // trick on the line, long before any of this was built."* *"Watch close, puss \u2014 blink and
+  // you'll miss the bird for the scrap it leaves behind."* Saying hello to her is the usual kind
+  // of friend, Robot City's own count rising by one.
+  //
+  // No new code at all: same `Origami` controller as both earlier stops, only the clothes (grey
+  // coveralls over a darker undershirt, no hat, coat or scarf) and the foil's own palette (chrome
+  // silver, cyan, amber, magenta in place of pastel paper) are new, the same reskin-not-rebuild
+  // every rollout round in this log already does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every
+  // robot, wanderer, dancer and busker already built above \u2014 the card-trick performer among
+  // them \u2014 had settled) swept a 2 m grid of open ground between radius 15 and 90, short of the
+  // radius (98) where `robotRegion()`'s own procedural fill takes over, against
+  // `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), staying clear
+  // of every hand-placed fixture in this city \u2014 the skyline towers, the sign-spinner, the limbo
+  // bar, the marble-shooter's ring, the cup-and-ball kid, the hoop-trundler's beat, the plaza
+  // tower, the noughts-and-crosses board and the card-trick performer above \u2014 then tracked the
+  // top twelve candidates over 9000 more frames sampling every live NPC and squirrel every 15th
+  // frame for closest approach to any wandering soul. `(-88, 12)` came back clearest: never
+  // closer than 19.59 m to the nearest wandering soul across the whole tracked window, at radius
+  // 88.8 \u2014 comfortably short of the procedural-fill boundary. Robot City keeps `ground0` flat
+  // at 0 everywhere, so no terrain work was needed; `ry` points her back toward downtown, the
+  // same "look toward the plaza" convention every other stall in this city already uses.
+  //
+  // Built dead last of everything this city adds, right after the card-trick performer above,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared
+  // `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+  // random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere \u2014 Robot City's own "to meet" count moved up by exactly
+  // one. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the four-fold foil crane reads against this city's own neon palette is unverified, the usual
+  // caveat every round like this carries. Four more worlds still owe this vignette its own stop:
+  // the Neighborhood, Victorian, Sunny Shore and Whisper Woods.
+  { const ogx = -88, ogz = 12, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0x4a4e54], pants: [0x2a2c30, 0x3a3d42], shoes: [0x1e1e1e] });
+    const origamiGran = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      jacket: 0x6e7278, bag: null, backpack: null, scarf: null, hat: null, glasses: r.chance(0.4) });
+    W.add(origamiGran.group);
+    game.npcs.push(new Origami(game, origamiGran, { x: ogx, z: ogz, ry: ogry,
+      papers: [0xb9c4cc, 0x00e5ff, 0xffb347, 0xff4fd8],
+      cries: ["Foil, not paper \u2014 doesn't hold a crease half as clean, but it's what's underfoot out here.", 'Four folds and it flies off the hand. My mother showed me the same trick on the line, long before any of this was built.', "Watch close, puss \u2014 blink and you'll miss the bird for the scrap it leaves behind."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

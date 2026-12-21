@@ -55987,3 +55987,37 @@ unmodified tree via `git stash`. No visual check was possible in this environmen
 Playwright), so whether the four-fold paper crane reads against these sweet-lands' own bright palette
 is unverified, the usual caveat every round like this carries. Five more worlds still owe this
 vignette its own stop.
+
+## Round 1973 — the origami grandmother reaches Robot City, as foil instead of paper
+
+The second of the five worlds the `Origami` vignette (round 1971, Frosty Peak) still owed a stop, in
+the game's fixed world order. **An old woman now sits cross-legged on open ground west of downtown,
+a scrap of chrome, cyan, amber or magenta foil creasing smaller in her lap with every fold — four
+folds and it's a tiny foil crane, held up a moment before it comes apart in a puff and a fresh scrap
+starts again.** *"Foil, not paper — doesn't hold a crease half as clean, but it's what's underfoot
+out here."* *"Four folds and it flies off the hand. My mother showed me the same trick on the line,
+long before any of this was built."* *"Watch close, puss — blink and you'll miss the bird for the
+scrap it leaves behind."* Saying hello to her is the usual kind of friend.
+
+No new code: the same `Origami` controller as before, just reskinned — grey coveralls over a darker
+undershirt (no hat, coat or scarf) and a scrapyard palette for the foil itself (chrome silver, cyan,
+amber, magenta in place of the mountain's pale pastels and Candy Land's sweets).
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, then 3600 settling
+frames so every robot, wanderer, dancer and the card-trick performer built earlier in this city had
+all settled) swept a 2 m grid of open ground between radius 15 and 90 — short of the radius (98)
+where `robotRegion()`'s own procedural fill takes over — clear of the skyline towers, the
+sign-spinner, the limbo bar, the marble-shooter's ring, the cup-and-ball kid, the hoop-trundler's
+beat, the plaza tower, the noughts-and-crosses board and the card-trick performer, against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top twelve candidates
+over 9000 more frames for closest approach to any wandering soul. `(-88, 12)` came back clearest:
+never closer than 19.59 m to the nearest wandering soul across the whole tracked window, at radius
+88.8, well inside the procedural-fill boundary.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Robot City's own "to meet" count moved up by exactly one (237 → 238), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the four-fold foil crane reads against this city's own neon palette, or
+whether foil instead of paper was the right call for a scrapyard vignette, is unverified, the usual
+caveat every round like this carries. Four more worlds still owe this vignette its own stop: the
+Neighborhood, Victorian, Sunny Shore and Whisper Woods.
