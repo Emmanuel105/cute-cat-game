@@ -56522,3 +56522,40 @@ town's own gaslit palette — rather than two children just standing close — i
 caveat every round like this carries. Three worlds now share this vignette (Robot City, Candy Land,
 Victorian); Sunny Shore, Frosty Peak and Whisper Woods don't have it yet. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+
+## Round 1988 — thumb war reaches Sunny Shore
+
+Fourth stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round 1987):
+**two kids now stand close together in the dry dune sand west of the origami lady, one hand each
+clasped together at chest height, rocking through a four-beat count-off before circling their thumbs
+against each other** — never quite pinning, so the next count-off always starts fresh. *"One, two,
+three, four, I declare a thumb war, puss!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a
+hundred, easy — we're not getting back in that water till Mom calls us."* Sunny Shore's own "to meet"
+count moved up by two, 248 to 250 (the duel needs both kids, same as the three earlier stops).
+
+No new controller or prop: this reuses the exact same `ThumbWar` (55-npcs.js) Robot City, Candy Land
+and Victorian already use, just a new call site at the end of `buildBeach` — no table or rope, so
+nothing needed building beyond the two rigs themselves. `ThumbWar`'s own constructor sets each rig's
+position with `game.physics.ground0()`, so no `placeT`/`boxT` wrapping was needed even on this terrain
+world. Shirt colours (0x9a3a6a, 0x3a9a5a) checked against every `shirts:` literal already in this
+coast's own build — no exact clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+surfer, racer and the origami lady had already settled) swept a 2 m grid of dry dune sand (x -52..-8,
+clear of the wet sand/sea line at x=12) between radius 10 and 54, short of the radius (58) where
+`beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live physics
+box and circle, then tracked the top twelve candidates over 9000 more frames for closest approach to
+any wandering soul. `(-40, -30)` came back clearest: 7.25 m from the nearest static box or circle at
+settle and never closer than 8.25 m to any wandering soul across the whole tracked window. Ground there
+reads a flat 0.000 across a 2 m square, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly two (248 to 250) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the clasped hands read as a thumb war against this
+coast's own sand — rather than two kids just standing close — is unverified, the usual caveat every
+round like this carries. All four hub-portal worlds now share this vignette (Robot City, Candy Land,
+Victorian, Sunny Shore); Frosty Peak and Whisper Woods don't have it yet. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

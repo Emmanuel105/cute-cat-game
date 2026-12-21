@@ -7414,6 +7414,57 @@ function buildBeach(game, entry) {
       papers: [0xf2ead6, 0x2ec4b6, 0xff6f59, 0xb8e0d2],
       cries: ["Old postcards, puss \u2014 the gift shop sells them three for a dollar and nobody ever posts the fourth.", 'Four folds and off she goes. My mother folded them the same way, on this very same stretch of sand.', "Watch close, puss \u2014 blink and you'll miss the bird for the card it leaves behind."] })); }
 
+  // Fourth stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round 1987):
+  // **two kids sit cross-legged in the dry dune sand west of the origami lady above, one hand each
+  // clasped together at chest height, rocking through a four-beat count-off before circling their
+  // thumbs against each other** \u2014 never quite pinning, so the next count-off always starts fresh.
+  // *"One, two, three, four, I declare a thumb war, puss!"* *"Pinned it! ...no? Fine, go again."*
+  // *"Best out of a hundred, easy \u2014 we're not getting back in that water till Mom calls us."*
+  // Sunny Shore's own "to meet" count moves up by two, the duel needing both kids rather than one.
+  //
+  // No new controller or prop: the exact same `ThumbWar` (55-npcs.js) the three earlier stops already
+  // use, just a new call site \u2014 no table or rope, so nothing needed building beyond the two rigs
+  // themselves, and `ThumbWar` sits both rigs standing the same way every earlier stop does (there is
+  // no seated pose in the shared rig to ask for instead). Shirt colours (0x9a3a6a, 0x3a9a5a) checked
+  // against every `shirts:` literal already in this coast's own build \u2014 no exact clash with either.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, surfer, racer and the origami lady above had already settled) swept a 2 m grid of dry
+  // dune sand (x -52..-8, away from the wet sand/sea line at x=12) between radius 10 and 54, short of
+  // the radius (58) where `beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()`
+  // and every live physics box and circle (1.3 m clearance), then tracked the top twelve candidates
+  // over 9000 more frames sampling every live NPC and squirrel every 15th frame for closest approach to
+  // any wandering soul. `(-40, -30)` came back clearest: 7.25 m from the nearest static box or circle
+  // at the settle snapshot, radius 50.0, and never closer than 8.25 m to any wandering soul across the
+  // whole tracked window. Ground there reads a flat 0.000 across a 2 m square (checked directly), so no
+  // terrain work was needed \u2014 `ThumbWar`'s own constructor already calls `game.physics.ground0()`
+  // to settle each rig, the same as every earlier stop. `ry` points the pair back toward the boardwalk,
+  // the same "look toward the pier" convention every other stall on this coast already uses.
+  //
+  // Built dead last of everything this coast adds, right after the origami lady above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // against this coast's own sand \u2014 rather than two kids just sitting close \u2014 is unverified,
+  // the usual caveat every round like this carries. All four hub-portal worlds now share this vignette
+  // (Robot City, Candy Land, Victorian, Sunny Shore); Frosty Peak and Whisper Woods don't have it yet.
+  { const twx = -40, twz = -30, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x9a3a6a], pants: [0x2a2a30, 0x3a3228] });
+    const twWardB = makeWardrobe(r, { shirts: [0x3a9a5a], pants: [0x2a2a30, 0x3a3228] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war, puss!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy \u2014 we're not getting back in that water till Mom calls us."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
