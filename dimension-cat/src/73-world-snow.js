@@ -7419,6 +7419,59 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Origami(game, origamiLady, { x: ogx, z: ogz, ry: ogry,
       cries: ["My grandmother's grandmother knew this one. I still don't know where she learned it.", 'Four folds and a prayer, puss. Works more often than not.', "Watch close \u2014 blink and you'll miss the bird for the mess it leaves behind."] })); }
 
+  // Fifth stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round 1987,
+  // Sunny Shore round 1988): same `ThumbWar` controller (55-npcs.js), no new code — two kids stand
+  // close on open snow, one hand each clasped together at chest height, rocking through a four-beat
+  // count-off before circling their thumbs against each other, never quite pinning so the next
+  // count-off always starts fresh. *"One, two, three, four, I declare a thumb war, puss!"* *"Pinned
+  // it! ...no? Fine, go again."* *"Best out of a hundred, easy \u2014 my mittens are the only thing
+  // keeping my hand warm enough to lose with."* Frosty Peak's own "to meet" count moves up by two, the
+  // duel needing both kids rather than one.
+  //
+  // No coat on either kid, the same bare-sleeves pattern the conkers duel (`Conkers`, above, round
+  // 1943) already set for this mountain's own children \u2014 apparently snow-proof where the grown
+  // adults (the fiddler, the patroller, the knitter) all reach for one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(5, 'from-hub')`, 3600 settling frames so every one of this mountain's own wanderers,
+  // skaters and patrollers had already settled) swept a 2 m grid of open snow between radius 15 and
+  // 55 \u2014 short of the radius (58) where `snowRegion()`'s own fill takes over \u2014 against
+  // `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked the
+  // top fifteen candidates over 9000 more frames sampling every live NPC and squirrel every 15th frame
+  // for closest approach to any wandering soul. `(31, 23)` came back clearest: 7.50 m from the nearest
+  // static box or circle at the settle snapshot, radius 38.6, and never closer than 7.50 m to any
+  // wandering soul across the whole tracked window \u2014 north-east of the village, clear of the
+  // card-trick performer at (37, 1), the origami lady at (37, -15) and every other hand-placed prop on
+  // this mountain. Ground there reads a flat band from -0.13 to 0.27 m across a 2 m square (checked
+  // directly), close enough to flat that no terrain work was needed \u2014 `ThumbWar`'s own
+  // constructor already calls `game.physics.ground0()` to settle each rig. Shirt colours (0x3a8acf,
+  // 0xcf6a3a) checked against every `shirts:` literal already in this mountain's own build \u2014 no
+  // exact clash with either.
+  //
+  // Built dead last of everything this mountain adds, right after the origami lady above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // against this mountain's own snow \u2014 rather than two kids just standing close \u2014 is
+  // unverified, the usual caveat every round like this carries. Five of six worlds now share this
+  // vignette (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak); only Whisper Woods doesn't
+  // have it yet.
+  { const twx = 31, twz = 23, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x3a8acf], pants: [0x2a2a30, 0x3a3228] });
+    const twWardB = makeWardrobe(r, { shirts: [0xcf6a3a], pants: [0x2a2a30, 0x3a3228] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war, puss!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy \u2014 my mittens are the only thing keeping my hand warm enough to lose with."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

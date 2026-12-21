@@ -56559,3 +56559,37 @@ coast's own sand — rather than two kids just standing close — is unverified,
 round like this carries. All four hub-portal worlds now share this vignette (Robot City, Candy Land,
 Victorian, Sunny Shore); Frosty Peak and Whisper Woods don't have it yet. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+
+## Round 1989 — thumb war reaches Frosty Peak
+
+Fifth stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round 1987, Sunny
+Shore round 1988): **two kids stand close together on open snow north-east of the village, one hand
+each clasped together at chest height, rocking through a four-beat count-off before circling their
+thumbs against each other** — never quite pinning, so the next count-off always starts fresh. *"One,
+two, three, four, I declare a thumb war, puss!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a
+hundred, easy — my mittens are the only thing keeping my hand warm enough to lose with."* Frosty Peak's
+own "to meet" count moved up by two, 240 to 242 (confirmed against the unmodified tree via `git stash`).
+
+No new controller: the exact same `ThumbWar` (55-npcs.js) the four earlier stops already use, just a new
+call site at the end of `buildSnowVillage` — no table or rope needed, just the two rigs. Neither kid gets
+a coat, following the bare-sleeves pattern the conkers duel already set for this mountain's children, even
+though every grown adult here (the fiddler, the patroller, the knitter) reaches for one. Shirt colours
+(0x3a8acf, 0xcf6a3a) checked against every `shirts:` literal already in this mountain's build — no clash.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.travel(5, 'from-hub')`, 3600
+settling frames so every wanderer, skater and patroller had already settled) swept a 2 m grid of open
+snow between radius 15 and 55, short of the radius (58) where `snowRegion()`'s own fill takes over,
+against `game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen
+candidates over 9000 more frames for closest approach to any wandering soul. `(31, 23)` came back
+clearest: 7.50 m from the nearest static box or circle at settle, radius 38.6, and never closer than
+7.50 m to any wandering soul across the whole tracked window — clear of the card-trick performer, the
+origami lady and every other hand-placed prop on this mountain. Ground there is close enough to flat
+(-0.13 to 0.27 m across a 2 m square) that no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether the
+clasped hands read as a thumb war against this mountain's own snow — rather than two kids just standing
+close — is unverified, the usual caveat every round like this carries. Five of six portal worlds now
+share this vignette (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak); only Whisper Woods
+doesn't have it yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
