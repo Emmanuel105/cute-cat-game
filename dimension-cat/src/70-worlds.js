@@ -16946,6 +16946,58 @@ function buildCandyLand(game, entry) {
       papers: [0xffb6c8, 0xbdf2d6, 0xfff3b0, 0xd8c8ff],
       cries: ["Gumdrop-pink, mint, lemon \u2014 whichever one's left over from the wrapping bin, never the same square twice.", 'Four folds and it flies off, just like that. The Candy Queen herself taught me, more years back than I can count.', "Watch close, puss \u2014 blink and you'll miss the bird for the mess it leaves behind."] })); }
 
+  // "Pin the tail on the donkey" (built in Whisper Woods round 1978, carried to Sunny Shore round
+  // 1979 and the Neighborhood round 1980) makes its fourth stop here, the second of the four flat,
+  // open worlds still owed one. Robot City and Victorian still owe theirs, and Frosty Peak remains
+  // the only terrain world without one. **A kid now spins blindfolded on the open sweet-grass east
+  // of downtown, arms out for balance, before staggering to a stop and groping forward with a spare
+  // paper tail, pinning it to a donkey board propped on an easel a half-step away** \u2014 the rump
+  // about three times in ten, somewhere comic the rest of the time (the head, a leg, upside down on
+  // its own back) \u2014 holding it up a beat either way before peeling it back off and spinning
+  // again for the next go. *"Same patch of sugar-grass every single spin, puss \u2014 you'd think
+  // she'd learn its smell by now."* *"Rump again! That's two in a row \u2014 sweet-lands record, if
+  // anyone were counting."* *"Mind the gumdrops, puss \u2014 she's not looking where she's going,
+  // blindfold or not."* Candy Land's own "to meet" count moves up by exactly one.
+  //
+  // No new controller or prop: this reuses `PinTheTail` (55-npcs.js) and `makeDonkeyBoard()`
+  // (60-props.js) outright, just a new call site, the same way the other three stops already do.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle
+  // race, both scooter kids, the raker, the windup toy, the card-trick performer and the origami
+  // grandmother above had all settled) swept a 2 m grid of open ground (radius 15-88, short of the 92
+  // where `candyRegion()`'s own procedural fill takes over, skipping the chocolate river's keep-out
+  // band at |z+18|<10) against `game.zones.blocked()` and every live physics box and circle (1.4 m
+  // clearance), then tracked the top eight candidates over 9000 more frames for closest approach to
+  // any wandering soul. `(57, 63)` came back clearest among those that held up over time: never
+  // closer than 15.75 m to the nearest wandering soul across the whole tracked window, at radius 85.0,
+  // comfortably short of the fill ring and clear of every hand-placed fixture in these sweet-lands.
+  // Ground there (`ground0`) reads a plain 0, this land's whole floor being one flat plane outside the
+  // river, so no terrain work was needed.
+  //
+  // Built dead last of everything this land adds, right after the origami grandmother above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the donkey reads clearly against this
+  // land's own bright pink ground is unverified, the usual caveat every round like this carries. Robot
+  // City and Victorian still owe their own stop, and Frosty Peak is the only terrain world left
+  // without one.
+  { const ptx = 57, ptz = 63, ptry = atan2(0 - ptx, 0 - ptz), ptdist = 0.9;
+    const bx = ptx + sin(ptry) * ptdist, bz = ptz + cos(ptry) * ptdist;
+    const board = makeDonkeyBoard(); board.position.set(bx, 0, bz); board.rotation.y = ptry + PI; W.add(board);
+    P.addBox(bx, 0.8, bz, 0.7, 1.6, 0.5, { cam: false });
+    const ptWard = makeWardrobe(r, { shirts: [0xffa6d9, 0x9ad9ff], pants: [0x6a4a8a] });
+    const blindKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(blindKid.group);
+    game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
+      cries: ["Same patch of sugar-grass every single spin, puss \u2014 you'd think she'd learn its smell by now.", "Rump again! That's two in a row \u2014 sweet-lands record, if anyone were counting.", "Mind the gumdrops, puss \u2014 she's not looking where she's going, blindfold or not."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

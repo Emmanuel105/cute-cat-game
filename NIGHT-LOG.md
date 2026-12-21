@@ -56280,3 +56280,34 @@ move by exactly one and nothing else shifted. No visual check was possible in th
 browser, no Playwright), so whether the donkey reads clearly on open grass is unverified, the usual
 caveat every round like this carries. Candy Land, Robot City and Victorian still owe their own
 pin-the-tail, and Frosty Peak is the only terrain world left without one.
+
+## Round 1981 — pin the tail on the donkey reaches Candy Land
+
+Fourth stop for "pin the tail on the donkey" (built in Whisper Woods round 1978, carried to Sunny
+Shore round 1979 and the Neighborhood round 1980): **a kid now spins blindfolded on the open
+sweet-grass east of downtown, arms out for balance, before staggering to a stop and groping forward
+with a spare paper tail, pinning it to a donkey board propped on an easel a half-step away** — the
+rump about three times in ten, somewhere comic the rest of the time (the head, a leg, upside down on
+its own back), holding it up a beat either way before peeling it back off and spinning again for the
+next go. *"Same patch of sugar-grass every single spin, puss — you'd think she'd learn its smell by
+now."* *"Rump again! That's two in a row — sweet-lands record, if anyone were counting."* *"Mind the
+gumdrops, puss — she's not looking where she's going, blindfold or not."* Candy Land's own "to meet"
+count moved up by exactly one, 229 to 230.
+
+No new controller or prop: this reuses `PinTheTail` and `makeDonkeyBoard()` (both already built for
+Whisper Woods) outright, just a new call site. A headless probe (`game.start('new')`,
+`game.travel(1, 'from-prev')`, 3600 settling frames so the gumdrop-beetle race, both scooter kids, the
+raker, the windup toy, the card-trick performer and the origami grandmother had all settled, then a 2 m
+grid sweep of open ground — radius 15-88, short of the 92 where `candyRegion()`'s own procedural fill
+takes over, skipping the chocolate river's keep-out band — against `game.zones.blocked()` and every
+live physics box and circle) found `(57, 63)` clearest, and a follow-up 9000-frame tracked re-check
+never put it closer than 15.75 m to any wandering soul. Ground there reads a plain 0, this land's whole
+floor being one flat plane outside the river, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one and nothing else shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the donkey reads clearly against this land's own bright pink ground
+is unverified, the usual caveat every round like this carries. Robot City and Victorian still owe their
+own stop, and Frosty Peak is the only terrain world left without one. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
