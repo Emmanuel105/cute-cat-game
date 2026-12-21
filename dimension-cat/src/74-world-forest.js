@@ -8141,6 +8141,49 @@ function buildForest(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // The origami rollout's fifth and last stop, after Frosty Peak (round 1971, the vignette's debut),
+  // Candy Land (round 1972), Robot City (round 1973), the Neighborhood (round 1974), Victorian
+  // (round 1975) and Sunny Shore (round 1976). Same `Origami` controller (55-npcs.js) as every
+  // earlier stop, no new code: a flat paper square rides the left hand and shrinks a notch with
+  // every fold, four folds in it swaps for a tiny paper-bird mesh held up a moment, then
+  // `SFX.poof()` and a scatter of particles bring the flat square back to start over. Only the
+  // clothes (a bark-brown dress under a moss-green shawl, no hat, jacket, bag or cane) and the
+  // paper's own palette (bracken gold, moss green, toadstool red, bark brown, in place of every
+  // earlier stop's own palette) are new, the same reskin-not-rebuild every rollout round in this log
+  // already does.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against
+  // `game.worldIndex`, then 3600 settling frames so every one of this wood's own wanderers, skaters,
+  // kneelers and the card-trick performer above had already settled) swept a 2 m grid of the wood's
+  // floor between radius 8 and 54 \u2014 short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over \u2014 against `game.zones.blocked()` and every live physics box and
+  // circle (1.4 m clearance), then tracked twenty candidates spread across the whole open set over
+  // 9000 more frames for closest approach to any wandering soul. `(44, -2)` came back clearest: never
+  // closer than 5.16 m to the nearest wandering soul across the whole tracked window, at radius 44.0,
+  // 2.32 m clear of the Ferris wheel's own box at (48, -3.5) and well clear of everything else this
+  // wood hand-places. Ground height there runs a gentle 0.90 m, no cliff or step, so no extra terrain
+  // work was needed.
+  //
+  // Built dead last of everything this wood adds, right after the card-trick performer above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere \u2014 Whisper Woods' own "to meet" count moved up by exactly
+  // one. No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // four-fold paper crane reads against this wood's own dappled gloom is unverified, the usual
+  // caveat every round like this carries. All seven worlds now have their own origami grandmother;
+  // the rollout is complete.
+  { const ogx = 44, ogz = -2, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0x5a4a32, 0x3a4a2e], pants: [0x3a2a1e], shoes: [0x2a2018] });
+    const origamiLady = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard, hairStyle: 'bun' }),
+      dress: 0x5a4a32, scarf: 0x6b8a4a, jacket: null, coat: null, bag: null, backpack: null, hat: null, cane: false, glasses: r.chance(0.4) });
+    W.add(origamiLady.group);
+    game.npcs.push(new Origami(game, origamiLady, { x: ogx, z: ogz, ry: ogry,
+      papers: [0xc9a24a, 0x5a7a4a, 0xb33a2a, 0x6b4a32],
+      cries: ['Old bracken leaves, puss \u2014 dried flat under a stone all winter, there\u2019s no finer paper in this wood.', 'Four folds and off she goes. The fireflies never seem to mind another bird dropping in on them.', "Watch close, puss \u2014 blink and you'll miss the crane for the leaf it leaves behind."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

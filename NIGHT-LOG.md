@@ -56121,3 +56121,38 @@ against the unmodified tree via `git stash`. No visual check was possible in thi
 browser, no Playwright), so whether the four-fold paper crane reads against this coast's own
 sand-and-sun palette is unverified, the usual caveat every round like this carries. One world still
 owes this vignette its own stop: Whisper Woods.
+
+## Round 1977 — the origami grandmother reaches Whisper Woods, rollout complete
+
+The fifth and last of the five worlds the `Origami` vignette (round 1971, Frosty Peak) still owed a
+stop, in the game's fixed world order. **An old woman now sits cross-legged on open forest floor out
+past the Ferris wheel, a scrap of old leaf or bracken — bracken gold, moss green, toadstool red or
+bark brown — creasing smaller in her lap with every fold — four folds and it's a tiny paper crane,
+held up a moment before it comes apart in a puff and a fresh scrap starts again.** *"Old bracken
+leaves, puss — dried flat under a stone all winter, there's no finer paper in this wood."* *"Four
+folds and off she goes. The fireflies never seem to mind another bird dropping in on them."* *"Watch
+close, puss — blink and you'll miss the crane for the leaf it leaves behind."* Saying hello to her is
+the usual kind of friend.
+
+No new code: the same `Origami` controller as the five earlier stops, just reskinned — a bark-brown
+dress under a moss-green shawl (no hat, jacket, bag or cane) and a woodland palette for the paper
+itself (bracken gold, moss green, toadstool red, bark brown in place of every earlier stop's own
+colours).
+
+A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every one of this wood's own wanderers, skaters,
+kneelers and the card-trick performer had all settled) swept a 2 m grid of the wood's floor between
+radius 8 and 54 — short of the radius (58) where `forestRegion()`'s own procedural fill takes over —
+against `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked
+twenty candidates spread across the whole open set over 9000 more frames for closest approach to any
+wandering soul. `(44, -2)` came back clearest: never closer than 5.16 m to the nearest wandering soul
+across the whole tracked window, at radius 44.0, 2.32 m clear of the Ferris wheel's own box at
+(48, -3.5) and well clear of everything else this wood hand-places. Ground height there runs a gentle
+0.90 m, no cliff or step, so no extra terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Whisper Woods' own "to meet" count moved up by exactly one (263 → 264), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the four-fold paper crane reads against this wood's own dappled gloom is
+unverified, the usual caveat every round like this carries. All seven worlds now have their own
+origami grandmother; the rollout is complete.
