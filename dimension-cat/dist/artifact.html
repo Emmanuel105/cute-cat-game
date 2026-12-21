@@ -36544,6 +36544,54 @@ function buildRobotCity(game, entry) {
       papers: [0xb9c4cc, 0x00e5ff, 0xffb347, 0xff4fd8],
       cries: ["Foil, not paper \u2014 doesn't hold a crease half as clean, but it's what's underfoot out here.", 'Four folds and it flies off the hand. My mother showed me the same trick on the line, long before any of this was built.', "Watch close, puss \u2014 blink and you'll miss the bird for the scrap it leaves behind."] })); }
 
+  // Fifth stop for "pin the tail on the donkey" (Whisper Woods round 1978, Sunny Shore round 1979,
+  // the Neighborhood round 1980, Candy Land round 1981). This is the first of the two remaining flat,
+  // open worlds (Victorian is the other) \u2014 Frosty Peak is still the only terrain world without one.
+  // **A kid now spins blindfolded on open scrap-yard ground north-west of downtown, arms out for
+  // balance, before staggering to a stop and groping forward with a spare paper tail, pinning it to a
+  // donkey board propped on an easel a half-step away** \u2014 the rump about three times in ten,
+  // somewhere comic the rest of the time (the head, a leg, upside down on its own back), holding it up
+  // a beat either way before peeling it back off and spinning again for the next go. *"Same patch of
+  // scrap-yard every single spin, puss \u2014 you'd think she'd learn its smell by now."* *"Rump again!
+  // That's two in a row \u2014 depot record, if anyone were counting."* *"Mind the conduit, puss \u2014
+  // she's not looking where she's going, blindfold or not."* Robot City's own "to meet" count moves up
+  // by exactly one.
+  //
+  // No new controller or prop: this reuses `PinTheTail` (55-npcs.js) and `makeDonkeyBoard()`
+  // (60-props.js) outright, just a new call site, the same way the first four stops did.
+  //
+  // A headless probe (`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot,
+  // wanderer, dancer and busker already built above had settled) swept a 1-2 m grid of open floor
+  // (radius 15-95, short of the radius (98) where `robotRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()` and every live physics box, then tracked the top candidates over
+  // 12000 more frames for closest approach to any wandering soul. `(-51, 47)` came back clearest:
+  // 11.11 m from the nearest static box or circle, radius 69.4, well inside the fill boundary, and
+  // never closer than 5.10 m to any wandering soul across the whole tracked window. Robot City keeps
+  // `ground0` flat at 0 out here, so no terrain work was needed; `ry` points the kid back toward
+  // downtown, the same convention every other hand-placed stop in this city already follows.
+  //
+  // Built dead last of everything this city adds, right after the foil-crane grandmother above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the donkey reads clearly against this
+  // city's own scrap-yard ground is unverified, the usual caveat every round like this carries.
+  // Victorian still owes its own stop, and Frosty Peak is the only terrain world left without one.
+  { const ptx = -51, ptz = 47, ptry = atan2(0 - ptx, 0 - ptz), ptdist = 0.9;
+    const bx = ptx + sin(ptry) * ptdist, bz = ptz + cos(ptry) * ptdist;
+    const board = makeDonkeyBoard(); board.position.set(bx, 0, bz); board.rotation.y = ptry + PI; W.add(board);
+    P.addBox(bx, 0.8, bz, 0.7, 1.6, 0.5, { cam: false });
+    const ptWard = makeWardrobe(r, { shirts: [0x6e7278, 0x4a4e54], pants: [0x3a3d42], shoes: [0x1e1e1e] });
+    const blindKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(blindKid.group);
+    game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
+      cries: ["Same patch of scrap-yard every single spin, puss \u2014 you'd think she'd learn its smell by now.", "Rump again! That's two in a row \u2014 depot record, if anyone were counting.", "Mind the conduit, puss \u2014 she's not looking where she's going, blindfold or not."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
