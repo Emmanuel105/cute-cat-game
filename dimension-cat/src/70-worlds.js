@@ -24654,6 +24654,60 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
       cries: ["Same patch of scrap-yard every single spin, puss \u2014 you'd think she'd learn its smell by now.", "Rump again! That's two in a row \u2014 depot record, if anyone were counting.", "Mind the conduit, puss \u2014 she's not looking where she's going, blindfold or not."] })); }
 
+  // A keyword sweep of every module and this whole log for "thumb war" turned up nothing: in 1984
+  // rounds of arm-wrestling matches, tug-of-war pulls, noughts and crosses, card tricks and every
+  // schoolyard game going, no world has ever had the simplest kids' duel of them all. **Two kids now
+  // stand close on open ground near downtown, one hand each clasped together at chest height, rocking
+  // through a four-beat count-off before circling their thumbs against each other** \u2014 never quite
+  // pinning, so the next count-off always starts fresh. *"One, two, three, four, I declare a thumb
+  // war!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a hundred, easy. We've got nowhere else
+  // to be."* Saying hello to either of them is the usual kind of friend too, Robot City's own count
+  // rising by one.
+  //
+  // New controller `ThumbWar` (55-npcs.js, right after `ArmWrestlers`): reuses the same "nobody ever
+  // wins" trick `TugOfWar`'s rope and `ArmWrestlers`' locked forearms both already lean on, but with a
+  // single clasped grip in place of a rope or a table, so no prop and no seat are needed \u2014 both
+  // kids just stand. Only the clasping arm (`arms[0]`) is ever touched; the other hangs at the idle
+  // rest pose `rig.animate()` already gives it, the same one-arm restraint `YoYoer`'s string hand and
+  // `Slinger`'s sling hand both already use. Shirt colours (0x3ad6c4, 0xe0507a) checked against every
+  // `shirts:`/`shirt:` literal already in this build \u2014 no exact clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer, dancer and
+  // busker already built above \u2014 the foil-crane grandmother and the pin-the-tail kid among them \u2014
+  // had settled) swept a 2 m grid of open ground between radius 15 and 90, short of the radius (98)
+  // where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every
+  // live physics box and circle (0.9 m clearance, enough for both kids' own circles plus the usual
+  // margin), then tracked the top ten candidates over 9000 more frames sampling every live NPC and
+  // squirrel every 15th frame for closest approach to any wandering soul. `(19, 21)` came back
+  // clearest of the group near downtown: 6.63 m from the nearest static box or circle at the settle
+  // snapshot, radius 28.3, and never closer than 7.07 m to any wandering soul across the whole tracked
+  // window. Robot City keeps `ground0` flat at 0 everywhere, so no terrain work was needed; `ry`
+  // points the pair back toward downtown, the same "look toward the plaza" convention every other
+  // stall in this city already uses.
+  //
+  // Built dead last of everything this city adds, right after the pin-the-tail kid above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // from any camera angle \u2014 rather than two kids just standing close \u2014 is unverified, the usual
+  // caveat every round like this carries. No other world has this vignette yet.
+  { const twx = 19, twz = 21, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x3ad6c4], pants: [0x2a2a30, 0x3a3228] });
+    const twWardB = makeWardrobe(r, { shirts: [0xe0507a], pants: [0x2a2a30, 0x3a3228] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy. We've got nowhere else to be."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

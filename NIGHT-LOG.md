@@ -56413,3 +56413,43 @@ move by exactly one (239 to 240) and nothing else shifted. No visual check was p
 environment (no browser, no Playwright), so whether the donkey reads clearly against this mountain's
 own snow is unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1985 — thumb war, a genuinely new vignette in Robot City
+
+A keyword sweep of every module and this whole 1984-round log for "thumb war" turned up nothing: in
+all that time, no world ever got the simplest kids' duel of them all — arm wrestling, tug of war,
+noughts and crosses, card tricks and every schoolyard game going had a turn, but not this one. **Two
+kids now stand close on open ground near downtown, one hand each clasped together at chest height,
+rocking through a four-beat count-off before circling their thumbs against each other** — never quite
+pinning, so the next count-off always starts fresh. *"One, two, three, four, I declare a thumb war!"*
+*"Pinned it! ...no? Fine, go again."* *"Best out of a hundred, easy. We've got nowhere else to be."*
+Saying hello to either of them is the usual kind of friend too, Robot City's own count rising from 239
+to 241 (two new people this time, not one — the duel needs both).
+
+New controller `ThumbWar` (55-npcs.js, right after `ArmWrestlers`): reuses the same "nobody ever wins"
+trick `TugOfWar`'s rope and `ArmWrestlers`' locked forearms both already lean on, but with a single
+clasped grip in place of a rope or a table, so no prop and no seat are needed — both kids just stand.
+Only the clasping arm (`arms[0]`) is ever touched; the other hangs at the idle rest pose `rig.animate()`
+already gives it, the same one-arm restraint `YoYoer`'s string hand and `Slinger`'s sling hand both
+already use. Shirt colours (0x3ad6c4, 0xe0507a) checked against every `shirts:`/`shirt:` literal already
+in Robot City's own build — no exact clash.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer, dancer and busker
+already built — the foil-crane grandmother and the pin-the-tail kid among them — had settled) swept a
+2 m grid of open ground between radius 15 and 90, short of the radius (98) where `robotRegion()`'s own
+procedural fill takes over, against `game.zones.blocked()` and every live physics box and circle (0.9 m
+clearance), then tracked the top ten candidates over 9000 more frames sampling every live NPC and
+squirrel every 15th frame for closest approach to any wandering soul. `(19, 21)` came back clearest of
+the group near downtown: 6.63 m from the nearest static box or circle at the settle snapshot, radius
+28.3, and never closer than 7.07 m to any wandering soul across the whole tracked window. Robot City
+keeps `ground0` flat at 0 everywhere, so no terrain work was needed; `ry` points the pair back toward
+downtown, the same "look toward the plaza" convention every other stall in this city already uses.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, confirmed against the unmodified tree via `git stash` that the "to meet" count really did move
+by exactly two (239 to 241, the pair being two brand-new people rather than one) and nothing else
+shifted. No visual check was possible in this environment (no browser, no Playwright), so whether the
+clasped hands read as a thumb war from any camera angle — rather than two kids just standing oddly
+close — is unverified, the usual caveat every round like this carries. No other world has this vignette
+yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

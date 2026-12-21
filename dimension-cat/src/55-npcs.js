@@ -3401,6 +3401,41 @@ class ArmWrestlers {
   }
 }
 
+// ---------------------------------------------------------------- thumb war: two kids stand close and clasp one hand each at chest height, rocking through a four-beat count-off ("one, two, three, four, I declare a thumb war") before circling their thumbs against each other for a few seconds, bounded well short of an actual pin so the match never resolves — `TugOfWar`'s own "nobody wins" trick, with a single clasped grip in place of a rope and no table needed, so both players just stand. Only the clasping arm (`arms[0]`) is ever touched; the other hangs at the idle rest pose `rig.animate()` already gives it, the same one-arm restraint `YoYoer`'s string hand and `Slinger`'s sling hand both already use.
+class ThumbWar {
+  constructor(game, rigA, rigB, { x, z, ry = 0, gap = 0.72, cries = null, cryIcon = '\ud83d\udc4d', t0 = null, cryT0 = null }) {
+    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.ctls = this.rigs.map((rig, i) => {
+      const side = i ? 1 : -1, px = x + sin(ry) * side * (gap / 2), pz = z + cos(ry) * side * (gap / 2);
+      rig.group.position.set(px, game.physics.ground0(px, pz), pz); rig.group.rotation.y = ry + (i ? PI : 0);   // facing each other across the clasped grip
+      const ctl = { game, rig, x: px, z: pz, look: 0, lookW: 0, tipT: 0, tipped: false, circle: game.physics.addCircle(this, px, pz, 0.3) };
+      greetable(game, ctl); return ctl;
+    });
+    this.rig = rigA;
+  }
+  update(dt) {
+    this.t += dt;
+    // a six-second cycle: a 2.2s count-off of four short downward pumps, then circling thumbs for the
+    // rest, the circle kept small and the pump short of a real downstroke so the clasp never actually
+    // breaks apart or pins flat
+    const cyc = this.t % 6.0, counting = cyc < 2.2;
+    const pump = counting ? sin(cyc * (PI / 0.55)) * 0.5 + 0.5 : 0, swirl = this.t * 2.6;
+    this.rigs.forEach((rig, i) => {
+      rig.animate(0, false, dt, this.t);
+      if (!rig.gesture) {
+        const fist = rig.arms[0];
+        fist.sh.rotation.x = damp(fist.sh.rotation.x, -1.2 - pump * 0.2, 10, dt); fist.el.rotation.x = damp(fist.el.rotation.x, -1.3, 10, dt);
+        fist.sh.rotation.z = (i ? -1 : 1) * (0.3 + (counting ? 0 : cos(swirl) * 0.12));
+        fist.sh.rotation.y = counting ? 0 : sin(swirl) * 0.1;
+        rig.head.rotation.x = damp(rig.head.rotation.x, -0.12, 8, dt);
+      }
+      Wanderer.prototype.lookAtCat.call(this.ctls[i], dt);
+    });
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {
