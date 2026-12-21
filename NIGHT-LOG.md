@@ -56453,3 +56453,35 @@ shifted. No visual check was possible in this environment (no browser, no Playwr
 clasped hands read as a thumb war from any camera angle — rather than two kids just standing oddly
 close — is unverified, the usual caveat every round like this carries. No other world has this vignette
 yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1986 — thumb war reaches Candy Land
+
+Second stop for "thumb war" (Robot City, round 1985): **two kids now stand close on the open
+sugar-grass near the western edge of Candy Land, one hand each clasped together at chest height,
+rocking through a four-beat count-off before circling their thumbs against each other** — never quite
+pinning, so the next count-off always starts fresh. *"One, two, three, four, I declare a thumb war!"*
+*"Pinned it! ...no? Fine, go again."* *"Best out of a hundred, easy. We've got nowhere else to be."*
+Candy Land's own "to meet" count moved up by two, 230 to 232 (the duel needs both kids, same as Robot
+City's own stop).
+
+No new controller or prop: this reuses the exact same `ThumbWar` (55-npcs.js) Robot City already built,
+just a new call site in `buildCandyLand` — no table or rope, so nothing needed building beyond the two
+rigs themselves. A headless probe (same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.travel(1, 'from-prev')`, 3600 settling frames so every fixture already in this land — the
+pin-the-tail kid included — had settled) swept a 2 m grid of open ground (radius 15-88, short of the 92
+where `candyRegion()`'s own procedural fill takes over, clear of the chocolate river's keep-out band at
+|z+18|<10) against `game.zones.blocked()` and every live physics box and circle, then tracked the top
+twelve candidates over 9000 more frames for closest approach to any wandering soul. `(-88, 0)` came back
+clearest: 8.59 m from the nearest static box or circle at settle and never closer than 10.79 m to any
+wandering soul across the whole tracked window — right at the edge of this land's hand-built heart,
+since the ground nearer downtown is already this crowded with fixtures. Ground there reads a plain 0
+(checked directly), so no terrain work was needed. Shirt colours (0x5ad67a, 0xd65a9e) checked against
+every `shirts:`/`shirt:` literal already in this build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly two (230 to 232) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the clasped hands read as a thumb war against this
+land's own bright ground — rather than two kids just standing close — is unverified, the usual caveat
+every round like this carries. Robot City and Candy Land now share this vignette; the other five worlds
+don't have it yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
