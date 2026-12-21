@@ -36826,6 +36826,48 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
       cries: ['One, two, three, four, I declare a thumb war!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy. We've got nowhere else to be."] })); }
 
+  // Rock, paper, scissors rollout, stop one of six: round 1991 introduced `RockPaperScissors`
+  // (55-npcs.js, right after `ThumbWar`) in the Neighborhood; Robot City is next in the same order
+  // `ThumbWar`'s own rollout already used (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak,
+  // Whisper Woods). No new controller or prop: the exact same `RockPaperScissors` the Neighborhood
+  // already uses, just a new pair of kids and a new spot. Shirt colours (0x2ab5c4, 0xe0a02a, the same
+  // pair the Neighborhood's own pair wears) checked against every `shirts:`/`shirt:` literal already in
+  // this city's build \u2014 no exact clash (the ThumbWar kid's own 0xe0507a is close in hue to neither).
+  //
+  // A headless probe (`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot,
+  // wanderer, dancer, busker and every hand-placed performer already built above \u2014 the thumb-war
+  // pair among them \u2014 had settled) swept a 2 m grid of open ground between radius 20 and 90, short
+  // of the radius (98) where `robotRegion()`'s own procedural fill takes over, against `game.physics`
+  // and `game.zones.blocked()`, rejecting anything within 4 m of any already-settled NPC rig, then
+  // tracked the top twelve candidates over 9000 more frames sampling every live NPC every 15th frame
+  // for closest approach to any wandering soul. `(-14, 88)` came back clearest: 6.64 m from the nearest
+  // static box or circle at the settle snapshot, radius 89.1, and never closer than 10.21 m to any
+  // wandering soul across the whole tracked window \u2014 comfortably inside the 98 m fill boundary and
+  // nowhere near the thumb-war pair at (19, 21). Ground there reads flat 0, so no terrain work was
+  // needed; `ry` points the pair back toward downtown, the usual convention.
+  //
+  // Built dead last of everything this city adds, right after the thumb-war pair above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the pair reads clearly this far out
+  // from downtown is unverified, the usual caveat every round like this carries. Candy Land, Victorian,
+  // Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop.
+  { const rpx = -14, rpz = 88, rpry = atan2(0 - rpx, 0 - rpz);
+    const rpWardA = makeWardrobe(r, { shirts: [0x2ab5c4], pants: [0x2a2a30, 0x3a3228] });
+    const rpWardB = makeWardrobe(r, { shirts: [0xe0a02a], pants: [0x2a2a30, 0x3a3228] });
+    const rpA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const rpB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rpA.group); W.add(rpB.group);
+    game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
+      cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

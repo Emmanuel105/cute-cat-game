@@ -56666,3 +56666,32 @@ Playwright), so whether the lockstep fist-pump reads as rock, paper, scissors �
 just bobbing their fists at each other — is unverified, the usual caveat every round like this
 carries. No other world has this vignette yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 1992 — rock, paper, scissors reaches Robot City
+
+Rollout stop one of six for last round's brand-new vignette, in the same order `ThumbWar`'s own
+rollout already used: Robot City, then Candy Land, Victorian, Sunny Shore, Frosty Peak and Whisper
+Woods still to come. **A second pair of kids now plays rock, paper, scissors far out from downtown**,
+reusing the exact same `RockPaperScissors` controller (55-npcs.js) the Neighborhood introduced last
+round — no new code, just a new pair of rigs, a new spot, and the same three lines of dialogue. Robot
+City's own "to meet" count rises by two, 241 to 243.
+
+A headless probe (`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer,
+dancer, busker and hand-placed performer already built — the thumb-war pair among them — had settled)
+swept a 2 m grid of open ground between radius 20 and 90, short of the radius (98) where
+`robotRegion()`'s own procedural fill takes over, against `game.physics` and `game.zones.blocked()`,
+rejecting anything within 4 m of an already-settled NPC rig, then tracked the top twelve candidates
+over 9000 more frames for closest approach to any wandering soul. `(-14, 88)` came back clearest:
+6.64 m from the nearest static box or circle at the settle snapshot, radius 89.1, and never closer than
+10.21 m to any wandering soul across the tracked window — well clear of the thumb-war pair at (19, 21)
+and everything else downtown. Ground there is flat at 0, so no terrain work was needed. Shirt colours
+reuse the Neighborhood pair's own (0x2ab5c4, 0xe0a02a) — checked against every `shirts:`/`shirt:`
+literal already in this city's build, no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that world 2's "to meet" count really
+did move by exactly two (241 to 243) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the pair reads clearly this far out from downtown
+is unverified, the usual caveat every round like this carries. Candy Land, Victorian, Sunny Shore,
+Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
