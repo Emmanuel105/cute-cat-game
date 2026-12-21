@@ -7280,6 +7280,41 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Kneeler(game, ttFKidB, { x: ttFBx, z: ttFBz, ry: ttFry + PI,
       cries: ["Loser digs the toboggan out of the shed tomorrow. Same bet every game, and I keep losing it.", "Block the row or lose the game. I know which one I ought to do."] })); }
 
+  // The card-trick rollout's sixth stop, after Candy Land, Robot City, Victorian and Sunny Shore. Same
+  // `CardSharp` controller (55-npcs.js) as every earlier stop, no new code: a performer flicks a single
+  // card straight up off one open palm and catches it clean, over and over, with a loose fan of three
+  // spares untouched in the other hand. Unlike the four reskins so far, this one gets a coat (`coat:
+  // true`, cream scarf) rather than bare shirtsleeves, since every grown adult this mountain already
+  // places — the fiddler, the patroller, the knitter — wears one against the cold; the top hat stays on
+  // regardless, the one running joke the whole rollout has kept at every climate so far.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')` waited out for real against `game.worldIndex`,
+  // then 3600 settling frames so every one of this mountain's own wanderers, skaters and patrollers had
+  // already settled) swept a 2 m grid of open snow between radius 15 and 55 — short of the radius (58)
+  // where `snowRegion`'s own fill takes over — against `game.zones.blocked()` and every live physics
+  // box (1.4 m clearance, enough for the performer plus the card's own toss arc), then tracked the top
+  // ten candidates over 9000 more frames for closest approach to any wandering soul. `(37, 1)` came back
+  // clearest among those that held up over time: never closer than 5.79 m to the nearest wandering soul
+  // across the whole tracked window, at radius 37 — east of the village on flat-ish snow (ground height
+  // 1.38 m), well clear of the spiderweb at (35, -5), the paper-plane kid at (37, -6) and the ice
+  // sculpture at (50, -14).
+  //
+  // `node test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the card's toss-and-catch arc reads against this mountain's own snow, or whether the coat
+  // looks right on a performer mid-trick, is unverified, the usual caveat every round like this
+  // carries. One world still owes its own stop: Whisper Woods.
+  { const csx = 37, csz = 1, csry = atan2(0 - csx, 0 - csz);
+    const csWard = makeWardrobe(r, { shirts: [0x5a3a2a, 0x3a4a5a], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x241a12] });
+    const performer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: csWard }),
+      coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, jacket: null,
+      hat: 'top', hatColor: 0x1a1a1a, hatBand: 0x8fd4f0, glasses: r.chance(0.2) }); W.add(performer.group);
+    game.npcs.push(new CardSharp(game, performer, { x: csx, z: csz, ry: csry }));
+    const csCries = ["Pick a card, puss \u2014 go on, any one... oh, you've no hands for it.", "Forty years at this, and the cold's never once stiffened these fingers enough to drop it.", "Caught it. Every single time. Ask the yeti \u2014 he's seen it twice and still hasn't worked out how."];
+    let csCryT = r.range(4, 9);
+    U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

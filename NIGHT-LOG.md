@@ -55845,3 +55845,36 @@ test's own count before and after this change. No visual check was possible in t
 browser, no Playwright), so whether the card's toss-and-catch arc reads against this coast's own
 palm-and-sand palette is unverified, the usual caveat every round like this carries. Two worlds still
 owe their own stop: Frosty Peak and Whisper Woods.
+
+## Round 1969 — the card trick reaches Frosty Peak
+
+Sixth stop on the card-trick rollout, after Candy Land, Robot City, Victorian and Sunny Shore (one
+world left after this: Whisper Woods). **A busker bundled against the mountain cold — coat and cream
+scarf this time, rather than the bare shirtsleeves every earlier stop wore, but the top hat stays on
+regardless of climate, the rollout's one running joke — now works the open snow east of the village,
+flicking a single card straight up off one palm and catching it clean, over and over, while three
+spares sit untouched in a fan in the other hand.** *"Pick a card, puss — go on, any one... oh, you've
+no hands for it."* *"Forty years at this, and the cold's never once stiffened these fingers enough to
+drop it."* *"Caught it. Every single time. Ask the yeti — he's seen it twice and still hasn't worked
+out how."* Saying hello to him is the usual kind of friend.
+
+No new code: just a sixth `new CardSharp(...)` call (55-npcs.js), reskinned for the mountain (a coat
+and scarf like every other grown adult this world already places, an icy-pale hat band in place of the
+earlier stops' red, brass or turquoise) and given three new lines.
+
+A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every one of this mountain's own wanderers, skaters
+and patrollers had already settled) swept a 2 m grid of open snow between radius 15 and 55 — short of
+the radius (58) where `snowRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box, then tracked the top ten candidates over 9000 more frames for closest
+approach to any wandering soul. `(37, 1)` came back clearest among those that held up over time: never
+closer than 5.79 m to the nearest wandering soul across the whole tracked window, at radius 37 — flat
+snow (ground height 1.38 m), well clear of the spiderweb at (35, -5), the paper-plane kid at (37, -6)
+and the ice sculpture at (50, -14).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Frosty Peak's own "to meet" count moved up by exactly one (237 → 238), confirmed against
+the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the card's toss-and-catch arc reads against this mountain's own snow, or
+whether the coat looks right on a performer mid-trick, is unverified, the usual caveat every round
+like this carries.
