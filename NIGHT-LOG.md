@@ -56378,3 +56378,38 @@ green is unverified, the usual caveat every round like this carries. Frosty Peak
 left without a pin-the-tail stop, and being a terrain world rather than a flat floor, it'll need its own
 placement logic rather than a straight copy of this call site. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1984 — pin the tail on the donkey closes out in Frosty Peak
+
+Seventh and last stop for "pin the tail on the donkey" (Whisper Woods round 1978, Sunny Shore round
+1979, the Neighborhood round 1980, Candy Land round 1981, Robot City round 1982, Victorian round
+1983): **a kid now spins blindfolded on the open snowfield south-east of the square, arms out for
+balance, before staggering to a stop and groping forward with a spare paper tail, pinning it to a
+donkey board propped on an easel a half-step away** — the rump about three times in ten, somewhere
+comic the rest of the time (the head, a leg, upside down on its own back), holding it up a beat either
+way before peeling it back off and spinning again for the next go. *"Same patch of snow every single
+spin, puss — you'd think she'd learn its smell by now."* *"Rump again! That's two in a row — summit
+record, if anyone kept one."* *"Mind the ice, puss — she's not looking where she's going, blindfold or
+not."* Frosty Peak's own "to meet" count moved up by exactly one, 239 to 240. Every world now has its
+own pin-the-tail stop; this closes the rollout out.
+
+No new controller or prop: this reuses `PinTheTail` and `makeDonkeyBoard()` (both already built for
+Whisper Woods) outright, just `placeT`/`boxT` in place of the five flat-floored worlds' own plain
+`.set()`/`addBox()`, since Frosty Peak is a terrain world, the same swap Sunny Shore's own stop needed.
+A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')` directly, 3600 settling frames so
+every skier, husky, courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris wheel and
+the conkers pair had all settled, then a 2 m grid sweep of the band clear of `game.zones.blocked()` —
+radius 20-54, short of the radius (58) where `snowRegion()`'s own procedural fill takes over, each
+candidate kept at least 6 m clear of every hand-placed vignette already on this mountain — against
+every live physics box and circle, the top 40 candidates tracked across a further 9000-frame window for
+closest approach to any wandering soul) found `(20, -22)` clearest: 7.51 m from the nearest static box
+or circle at settle and never closer than 7.12 m to any wandering soul across the whole tracked window,
+at radius 29.7 from the square. Ground there is dead flat (`ground0` returns exactly 0 across a 4 m
+square centred on it), so no terrain work was needed beyond the usual `placeT`/`boxT` calls.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one (239 to 240) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the donkey reads clearly against this mountain's
+own snow is unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
