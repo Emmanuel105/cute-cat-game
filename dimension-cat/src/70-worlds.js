@@ -33394,6 +33394,56 @@ function buildVictorian(game, entry) {
       papers: [0x8a8a82, 0x6a1f2a, 0x2a4a32, 0xcdbb94],
       cries: ["Old newsprint, puss \u2014 nothing finer to hand round here, and plenty of it to spare.", "Four folds and it's off the hand. My grandmother showed me the very same trick, long before any gaslight lit this street.", "Watch close, puss \u2014 blink and you'll miss the bird for the paper it leaves behind."] })); }
 
+  // Third stop for "thumb war" (Robot City round 1985, Candy Land round 1986): **two children stand
+  // close together on open ground past the origami grandmother above, one hand each clasped together
+  // at chest height, rocking through a four-beat count-off before circling their thumbs against each
+  // other** \u2014 never quite pinning, so the next count-off always starts fresh. *"One, two, three,
+  // four, I declare a thumb war, puss!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a
+  // hundred, easy \u2014 we've nowhere else to be before the lamps go out."* Victorian's own "to meet"
+  // count moves up by two, the duel needing both children rather than one.
+  //
+  // No new controller or prop: the exact same `ThumbWar` (55-npcs.js) Robot City and Candy Land
+  // already use, just a new call site \u2014 no table or rope, so nothing needed building beyond the
+  // two rigs themselves. Shirt colours (0x6a3a4a, 0x3a6a3a) checked against every `shirts:`/`shirt:`
+  // literal already in this town's own build \u2014 close to several of this town's muted period tones
+  // but no exact clash with either.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every chimney-sweep,
+  // carter, street performer and the origami grandmother above had already settled) swept a 2 m grid
+  // of open ground between radius 15 and 84, short of the radius (88) where `victorianRegion()`'s own
+  // procedural fill takes over, against `game.zones.blocked()` and every live physics box and circle,
+  // then tracked the top ten candidates over 9000 more frames sampling every live NPC and squirrel
+  // every 15th frame for closest approach to any wandering soul. `(34, 42)` came back clearest: 7.40 m
+  // from the nearest static box or circle at the settle snapshot, radius 54.0, and never closer than
+  // 7.32 m to any wandering soul across the whole tracked window. Victorian never uses terrain height
+  // (`ground0` reads a plain 0 there), so no terrain work was needed; `ry` points the pair back toward
+  // downtown, the same "look toward the market square" convention every other stall in this town
+  // already uses.
+  //
+  // Built dead last of everything this town adds, right after the origami grandmother above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // against this town's own gaslit palette \u2014 rather than two children just standing close \u2014 is
+  // unverified, the usual caveat every round like this carries. Three worlds now share this vignette
+  // (Robot City, Candy Land, Victorian); Sunny Shore, Frosty Peak and Whisper Woods don't have it yet.
+  { const twx = 34, twz = 42, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x6a3a4a], pants: [0x2a2a30, 0x3a3228] });
+    const twWardB = makeWardrobe(r, { shirts: [0x3a6a3a], pants: [0x2a2a30, 0x3a3228] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war, puss!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy \u2014 we've nowhere else to be before the lamps go out."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -56485,3 +56485,40 @@ environment (no browser, no Playwright), so whether the clasped hands read as a 
 land's own bright ground — rather than two kids just standing close — is unverified, the usual caveat
 every round like this carries. Robot City and Candy Land now share this vignette; the other five worlds
 don't have it yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1987 — thumb war reaches Victorian
+
+Third stop for "thumb war" (Robot City round 1985, Candy Land round 1986): **two children now stand
+close together on open ground past the origami grandmother, one hand each clasped together at chest
+height, rocking through a four-beat count-off before circling their thumbs against each other** —
+never quite pinning, so the next count-off always starts fresh. *"One, two, three, four, I declare a
+thumb war, puss!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a hundred, easy — we've nowhere
+else to be before the lamps go out."* Victorian's own "to meet" count moved up by two, 282 to 284 (the
+duel needs both children, same as the two earlier stops).
+
+No new controller or prop: this reuses the exact same `ThumbWar` (55-npcs.js) Robot City and Candy Land
+already use, just a new call site at the end of `buildVictorian` — no table or rope, so nothing needed
+building beyond the two rigs themselves. Shirt colours (0x6a3a4a, 0x3a6a3a) checked against every
+`shirts:`/`shirt:` literal already in this town's own build — close to several of its muted period
+tones but no exact clash with either.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every chimney-sweep,
+carter, street performer and the origami grandmother already settled) swept a 2 m grid of open ground
+between radius 15 and 84, short of the radius (88) where `victorianRegion()`'s own procedural fill
+takes over, against `game.zones.blocked()` and every live physics box and circle, then tracked the top
+ten candidates over 9000 more frames sampling every live NPC and squirrel every 15th frame for closest
+approach to any wandering soul. `(34, 42)` came back clearest: 7.40 m from the nearest static box or
+circle at the settle snapshot, radius 54.0, and never closer than 7.32 m to any wandering soul across
+the whole tracked window. Victorian never uses terrain height (`ground0` reads a plain 0 there), so no
+terrain work was needed; `ry` points the pair back toward downtown, the same "look toward the market
+square" convention every other stall in this town already uses.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly two (282 to 284) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the clasped hands read as a thumb war against this
+town's own gaslit palette — rather than two children just standing close — is unverified, the usual
+caveat every round like this carries. Three worlds now share this vignette (Robot City, Candy Land,
+Victorian); Sunny Shore, Frosty Peak and Whisper Woods don't have it yet. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
