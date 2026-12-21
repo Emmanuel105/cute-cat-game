@@ -9148,6 +9148,64 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
       cries: ["Same corner of the field every single spin, puss \u2014 you'd think she'd learn its smell by now.", "Rump again! That's two in a row \u2014 street record, if anyone were counting.", "Mind the fence line, puss \u2014 she's not looking where she's going, blindfold or not."] })); }
 
+  // A genuinely new vignette rather than another rollout stop. The thumb war rollout that round 1990
+  // just finished (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods) left the
+  // schoolyard's other great hand game untouched \u2014 a fresh `grep` across every source file and this
+  // whole log for "rock, paper, scissors" turned up nothing at all. **Two kids now face off on open
+  // ground far west along the street, pumping a raised fist in lockstep through three beats \u2014 rock,
+  // paper, scissors \u2014 before both arms thrust out straight on the fourth and hold there a moment,
+  // then reset for the next round.** *"Rock, paper, scissors, shoot! ...rock again? We both always
+  // throw rock, puss."* *"Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything
+  // but a fist."* *"Paper beats rock, so they say. Try telling either of our hands that."* Saying hello
+  // to either of them is the usual kind of friend, the Neighborhood's own "to meet" count rising by two.
+  //
+  // New controller `RockPaperScissors` (55-npcs.js, right after `ThumbWar`): reuses `ThumbWar`'s own
+  // "nobody wins" trick outright \u2014 the throw is never actually resolved, so the dialogue leans
+  // straight into it ("we both always throw rock") rather than trying to fake a verdict. Same one-arm
+  // restraint every other hand-game controller in this file already uses (`arms[0]` only; the other
+  // hangs at `rig.animate()`'s own idle rest pose), and the same reason the hand shape itself never
+  // changes: this rig's mitten hand has no fingers to spread into paper or scissors any more than
+  // `ThumbWar`'s own clasped grip can show a thumb circling, so the joke owns the limitation instead of
+  // fighting it. Shirt colours (0x2ab5c4, 0xe0a02a) checked against every `shirts:`/`shirt:` literal
+  // already in this street's build \u2014 no exact clash.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on
+  // the Neighborhood, 3600 settling frames so every wanderer, sitter, playground kid and every
+  // hand-placed performer already built above \u2014 the card-trick magician, the origami grandmother and
+  // the pin-the-tail pair among them \u2014 had all settled) swept a 2 m grid of open ground between
+  // radius 15 and 86 \u2014 inside `P.setLimit(95)`'s own hard wall \u2014 against `game.zones.blocked()`
+  // and every live physics box and circle (0.9 m clearance), then tracked the top fifteen candidates
+  // over 9000 more frames sampling every live NPC every 15th frame for closest approach to any
+  // wandering soul. `(-86, 0)` came back clearest: 8.45 m from the nearest static box or circle at the
+  // settle snapshot and never closer than 8.81 m to any wandering soul across the whole tracked window,
+  // at radius 86.0 \u2014 right at the hub-world's own western edge, clear of the origami grandmother at
+  // (-86, 24) twenty-four metres north and every other hand-placed fixture on this street. The
+  // Neighborhood keeps `ground0` flat at 0 everywhere, so no terrain work was needed; `ry` points the
+  // pair back toward the street, the same "look toward the village" convention every other seated or
+  // standing vignette in this game already uses.
+  //
+  // Built dead last of everything this street adds, right after the pin-the-tail pair above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the lockstep fist-pump reads as rock,
+  // paper, scissors \u2014 rather than two kids just bobbing their fists at each other \u2014 is
+  // unverified, the usual caveat every round like this carries. No other world has this vignette yet.
+  { const rpx = -86, rpz = 0, rpry = atan2(0 - rpx, 0 - rpz);
+    const rpWardA = makeWardrobe(r, { shirts: [0x2ab5c4], pants: [0x2a2a30, 0x3a3228] });
+    const rpWardB = makeWardrobe(r, { shirts: [0xe0a02a], pants: [0x2a2a30, 0x3a3228] });
+    const rpA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const rpB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rpA.group); W.add(rpB.group);
+    game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
+      cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

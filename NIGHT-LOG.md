@@ -56629,3 +56629,40 @@ wood's own dappled gloom — rather than two kids just standing close — is unv
 every round like this carries. All seven worlds now share this vignette (Robot City, Candy Land,
 Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the rollout is complete. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1991 — rock, paper, scissors, a genuinely new vignette in the Neighborhood
+
+The thumb war rollout that finished last round left the schoolyard's other classic hand game
+untouched — a fresh grep across every source file and this whole log for "rock, paper, scissors"
+turned up nothing at all. **Two kids now face off on open ground far west along the street, pumping a
+raised fist in lockstep through three beats — rock, paper, scissors — before both arms thrust out
+straight on the fourth and hold a moment, then reset for the next round.** *"Rock, paper, scissors,
+shoot! ...rock again? We both always throw rock, puss."* *"Best of a hundred, easy — I just can't ever
+bring myself to throw anything but a fist."* *"Paper beats rock, so they say. Try telling either of
+our hands that."* The Neighborhood's own "to meet" count moves up by two, 228 to 230.
+
+New controller `RockPaperScissors` (55-npcs.js, right after `ThumbWar`): reuses `ThumbWar`'s own
+"nobody wins" trick outright, the throw never actually resolved — which is also why the dialogue
+leans straight into "we both always throw rock" rather than trying to fake a verdict. The hand shape
+itself never changes either, for the same reason `ThumbWar`'s own clasped grip can't show a thumb
+circling: this rig's mitten hand has no fingers to spread into paper or scissors, so the joke owns the
+limitation instead of fighting it. Shirt colours (0x2ab5c4, 0xe0a02a) checked against every existing
+`shirts:`/`shirt:` literal on this street — no exact clash.
+
+A headless probe (default boot onto the Neighborhood, 3600 settling frames so every wanderer, sitter
+and hand-placed performer — the card-trick magician, the origami grandmother, the pin-the-tail pair —
+had already settled) swept a 2 m grid of open ground between radius 15 and 86 against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen candidates
+over 9000 more frames for closest approach to any wandering soul. `(-86, 0)` came back clearest: 8.45 m
+from the nearest static collider at settle and never closer than 8.81 m to any wandering soul across
+the tracked window, radius 86.0 — right at the hub world's own western edge, clear of the origami
+grandmother twenty-four metres north and everything else on this street. Ground there is flat at 0,
+so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree that the "to meet" count really did move by exactly
+two and nothing else shifted. No visual check was possible in this environment (no browser, no
+Playwright), so whether the lockstep fist-pump reads as rock, paper, scissors — rather than two kids
+just bobbing their fists at each other — is unverified, the usual caveat every round like this
+carries. No other world has this vignette yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
