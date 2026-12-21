@@ -56252,3 +56252,31 @@ browser, no Playwright), so whether the donkey reads clearly on open sand is unv
 caveat every round like this carries. Four worlds still owe their own pin-the-tail — Neighborhood,
 Candy Land, Robot City and Victorian, all flat and open, should be easier than either terrain world —
 and Frosty Peak is the only terrain world left without one.
+
+## Round 1980 — pin the tail on the donkey reaches the Neighborhood
+
+Third stop for "pin the tail on the donkey" (built in Whisper Woods last round but one, carried to
+Sunny Shore last round): **a kid now spins blindfolded on the open field south-west of the street,
+arms out for balance, before staggering to a stop and groping forward with a spare paper tail, pinning
+it to a donkey board propped on an easel a half-step away** — the rump about three times in ten,
+somewhere comic the rest of the time (the head, a leg, upside down on its own back), holding it up a
+beat either way before peeling it back off and spinning again for the next go. *"Same corner of the
+field every single spin, puss — you'd think she'd learn its smell by now."* *"Rump again! That's two
+in a row — street record, if anyone were counting."* *"Mind the fence line, puss — she's not looking
+where she's going, blindfold or not."* The Neighborhood's own "to meet" count moved up by exactly
+one, 227 to 228.
+
+No new controller or prop: this reuses `PinTheTail` and `makeDonkeyBoard()` (both from the Whisper
+Woods round) outright, just a new call site. A headless probe (default boot straight onto the
+Neighborhood, 3600 settling frames, then a 2 m grid sweep of open ground — radius 15 to 86,
+comfortably inside `P.setLimit(95)`'s own walkable edge — against `game.zones.blocked()` and every
+live physics box and circle) found `(18, -84)` clearest: 8.11 m from the nearest static box or circle,
+and a follow-up 9000-frame tracked re-check never put it closer than 9.06 m to any wandering soul.
+The Neighborhood keeps `ground0` flat at 0 everywhere, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one and nothing else shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the donkey reads clearly on open grass is unverified, the usual
+caveat every round like this carries. Candy Land, Robot City and Victorian still owe their own
+pin-the-tail, and Frosty Peak is the only terrain world left without one.

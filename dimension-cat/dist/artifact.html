@@ -21037,6 +21037,55 @@ function buildNeighborhood(game, entry) {
       papers: [0xf4e3c1, 0x9ecbe0, 0x8fcf8f, 0xe0847a],
       cries: ["Wrapping paper, not proper origami stock \u2014 scraps from every birthday this street's ever had.", "Four folds and it flies off the hand. Taught myself off a library book, years before any of you lot were born.", "Watch close, puss \u2014 blink and you'll miss the bird for the paper it leaves behind."] })); }
 
+  // Round 1978 built "pin the tail on the donkey" as a one-off in Whisper Woods to see whether the idea
+  // read before deciding whether it was worth repeating six more times; round 1979 carried it to Sunny
+  // Shore. This is its third stop, and the first of the four flat, open worlds still owed one
+  // (Neighborhood, Candy Land, Robot City and Victorian) \u2014 Frosty Peak is the only terrain world
+  // left without it. **A kid now spins blindfolded on the open field south-west of the street, arms out
+  // for balance, before staggering to a stop and groping forward with a spare paper tail, pinning it to
+  // a donkey board propped on an easel a half-step away** \u2014 the rump about three times in ten,
+  // somewhere comic the rest of the time (the head, a leg, upside down on its own back) \u2014 holding
+  // it up a beat either way before peeling it back off and spinning again for the next go. *"Same corner
+  // of the field every single spin, puss \u2014 you'd think she'd learn its smell by now."* *"Rump
+  // again! That's two in a row \u2014 street record, if anyone were counting."* *"Mind the fence line,
+  // puss \u2014 she's not looking where she's going, blindfold or not."* The Neighborhood's own "to
+  // meet" count moves up by exactly one.
+  //
+  // No new controller or prop: this reuses `PinTheTail` (55-npcs.js) and `makeDonkeyBoard()`
+  // (60-props.js) outright, just a new call site, the same way `Conkers` already shows up on more than
+  // one shore.
+  //
+  // A headless probe (default boot straight onto the Neighborhood, 3600 settling frames so every
+  // wanderer, sitter and playground kid on this street had already settled) swept a 2 m grid of open
+  // ground (radius 15-86, comfortably inside `P.setLimit(95)`'s own walkable edge) against
+  // `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked the
+  // top fifteen candidates over 9000 more frames for closest approach to any wandering soul. `(18, -84)`
+  // came back clearest: never closer than 9.06 m to the nearest wandering soul across the whole tracked
+  // window, at radius 85.9, well south-west of the side road and every hand-placed fixture on this
+  // street. The Neighborhood keeps `ground0` flat at 0 everywhere, so no terrain work was needed.
+  //
+  // Built dead last of everything this street adds, right after the origami grandmother above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the donkey reads clearly on open grass
+  // is unverified, the usual caveat every round like this carries. Candy Land, Robot City and Victorian
+  // still owe their own stop, and Frosty Peak is the only terrain world left without one.
+  { const ptx = 18, ptz = -84, ptry = atan2(0 - ptx, 0 - ptz), ptdist = 0.9;
+    const bx = ptx + sin(ptry) * ptdist, bz = ptz + cos(ptry) * ptdist;
+    const board = makeDonkeyBoard(); board.position.set(bx, 0, bz); board.rotation.y = ptry + PI; W.add(board);
+    P.addBox(bx, 0.8, bz, 0.7, 1.6, 0.5, { cam: false });
+    const ptWard = makeWardrobe(r, { shirts: [0xd97a4a, 0x4a9ad9], pants: [0x3a4a3a], shoes: [0x3a2a1e] });
+    const blindKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(blindKid.group);
+    game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
+      cries: ["Same corner of the field every single spin, puss \u2014 you'd think she'd learn its smell by now.", "Rump again! That's two in a row \u2014 street record, if anyone were counting.", "Mind the fence line, puss \u2014 she's not looking where she's going, blindfold or not."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
