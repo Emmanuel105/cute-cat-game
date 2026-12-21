@@ -56087,3 +56087,37 @@ the unmodified tree via `git stash`. No visual check was possible in this enviro
 no Playwright), so whether the four-fold paper crane reads against this town's own gaslit palette is
 unverified, the usual caveat every round like this carries. Two more worlds still owe this vignette
 its own stop: Sunny Shore and Whisper Woods.
+
+## Round 1976 — the origami grandmother reaches Sunny Shore, now folding old postcards
+
+The fourth of the five worlds the `Origami` vignette (round 1971, Frosty Peak) still owed a stop,
+in the game's fixed world order. **An old woman now sits cross-legged on open dry sand inland of
+the card-trick performer, a scrap of old postcard or gift-shop flyer — postcard cream, turquoise,
+coral or seafoam — creasing smaller in her lap with every fold — four folds and it's a tiny paper
+crane, held up a moment before it comes apart in a puff and a fresh scrap starts again.** *"Old
+postcards, puss — the gift shop sells them three for a dollar and nobody ever posts the fourth."*
+*"Four folds and off she goes. My mother folded them the same way, on this very same stretch of
+sand."* *"Watch close, puss — blink and you'll miss the bird for the card it leaves behind."*
+Saying hello to her is the usual kind of friend.
+
+No new code: the same `Origami` controller as the four earlier stops, just reskinned — a light
+cotton shift under a straw sunhat (no coat, jacket, bag or cane) and a sand-and-sun palette for the
+paper itself (postcard cream, turquoise, coral, seafoam in place of the mountain's pastels, Candy
+Land's sweets, Robot City's foil, the Neighborhood's wrapping paper or Victorian's newsprint).
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames
+so every wanderer, swimmer and racer on this coast — including the card-trick performer built
+earlier — had all settled) swept a 2 m grid of open dry sand between radius 8 and 52 — short of the
+radius (58) where `beachRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box and circle (1.3 m clearance), then tracked the top fifteen candidates
+over 9000 more frames for closest approach to any wandering soul. `(-19, -33)` came back clearest:
+never closer than 5.73 m to the nearest wandering soul across the whole tracked window, at radius
+38.1, inland of the waterline and well clear of the card-trick performer at (-42, 2) and the
+noughts-and-crosses board at (-13, -13).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — Sunny Shore's own "to meet" count moved up by exactly one (246 → 247), confirmed
+against the unmodified tree via `git stash`. No visual check was possible in this environment (no
+browser, no Playwright), so whether the four-fold paper crane reads against this coast's own
+sand-and-sun palette is unverified, the usual caveat every round like this carries. One world still
+owes this vignette its own stop: Whisper Woods.
