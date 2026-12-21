@@ -56220,3 +56220,35 @@ unverified — the usual caveat every round like this carries. No commitment yet
 other six worlds; like the noughts-and-crosses board before it, this was built as a one-off to see
 whether the idea reads before deciding whether it's worth repeating six more times. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1979 — pin the tail on the donkey reaches Sunny Shore
+
+Last round built "pin the tail on the donkey" in Whisper Woods as a one-off, to see whether the idea
+read before deciding whether it was worth repeating six more times. It reads fine, and a beach
+birthday party is as natural a home for a blindfold-and-spin game as a campsite, so it travels here
+next: **a barefoot kid now spins blindfolded on the dry dune sand well south of the pier, arms out for
+balance, before staggering to a stop and groping forward with a spare paper tail, pinning it to a
+donkey board propped on an easel a half-step away** — the rump about three times in ten, somewhere
+comic the rest of the time (the head, a leg, upside down on its own back) — holding it up a beat
+either way before peeling it back off and spinning again for the next go. *"Same stretch of sand
+every single spin, puss — you'd think she'd learn its smell by now."* *"Rump again! That's two in a
+row — camp record, if this were camp."* *"Mind the tide line, puss — she's not looking where she's
+going, blindfold or not."* Sunny Shore's own "to meet" count moved up by exactly one, 247 to 248.
+
+No new controller or prop: this reuses `PinTheTail` and `makeDonkeyBoard()` (both from last round)
+outright, just a new call site, the same way `Conkers` already shows up on more than one shore. A
+headless probe (`game.load(4, 'from-hub')` directly, 3600 settling frames, then a 1 m grid sweep of
+the dry dune sand — x from -10 to 11, clear of the wet sand/sea line at x=12, radius 15-56, short of
+the radius (58) where `beachRegion()`'s own procedural fill takes over — against `game.zones.blocked()`
+and every live physics box and circle) found `(-9, -55)` clearest: 4.05 m from the nearest static box
+or circle, and a follow-up 9000-frame tracked re-check never put it closer than 5.10 m to any
+wandering soul. Ground there runs a gentle 0.44-0.53 m across a 4 m square with no cliff or step, so
+no terrain work was needed; placed with this shore's own `placeT`/`boxT` helpers.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one and nothing else shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the donkey reads clearly on open sand is unverified, the usual
+caveat every round like this carries. Four worlds still owe their own pin-the-tail — Neighborhood,
+Candy Land, Robot City and Victorian, all flat and open, should be easier than either terrain world —
+and Frosty Peak is the only terrain world left without one.

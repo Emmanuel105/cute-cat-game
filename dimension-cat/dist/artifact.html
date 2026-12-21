@@ -47639,6 +47639,56 @@ function buildBeach(game, entry) {
     const ckSLines = ['🌰 "Found it in a drifter\'s kit bag, washed up same as everything else out here."', '🌰 "Mind your whiskers, puss — the string\'s crusted stiff with salt."', '🌰 "Lost three to the tide already. This one\'s staying on dry sand."'];
     let ckSCryT = r.range(4, 9);
     U.push((dt) => { ckSCryT -= dt; if (ckSCryT <= 0) { ckSCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckSX, ckSZ, c.x, c.z) < 400) { game.toast(r.pick(ckSLines), 2400); SFX.talk(); } } }); }
+  // Whisper Woods got a one-off "pin the tail on the donkey" (a camper, blindfolded, spinning and
+  // groping forward with a spare paper tail) a round ago, built to see whether the idea read before
+  // deciding whether it was worth repeating six more times. It reads fine, and a beach birthday party
+  // is as natural a home for the game as a campsite, so it travels here next rather than waiting on a
+  // committed order. **A barefoot kid now spins blindfolded on the dry dune sand well south of the
+  // pier, arms out for balance, then staggers to a stop and gropes forward with a spare paper tail,
+  // pinning it to a donkey board propped on an easel a half-step away** \u2014 on the rump about three
+  // times in ten, somewhere comic the rest of the time (the head, a leg, upside down on its own back)
+  // \u2014 holds it up a beat either way, peels it back off, and spins again for the next go. Reuses
+  // `PinTheTail` (55-npcs.js) and `makeDonkeyBoard()` (60-props.js) outright; no new controller or prop,
+  // just a new call site, same as `Conkers`' own second and third shores already are.
+  // *"Same stretch of sand every single spin, puss \u2014 you'd think she'd learn its smell by now."*
+  // *"Rump again! That's two in a row \u2014 camp record, if this were camp."* *"Mind the tide line, puss
+  // \u2014 she's not looking where she's going, blindfold or not."*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.load(4, 'from-hub')` directly, 3600 settling frames so every wanderer, busker and the
+  // conkers pair above had all settled) swept a 1 m grid of the dry dune sand (x -10..11, clear of the
+  // wet sand/sea line at x=12, radius 15-56, short of the radius (58) where `beachRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` and every live physics box and circle,
+  // then tracked the top 8 candidates over 9000 more frames for closest approach to any wandering
+  // soul. `(-9, -55)` came back clearest: 4.05 m from the nearest static box or circle, never closer
+  // than 5.10 m to the nearest wandering soul across the whole tracked window, at radius 55.7. Ground
+  // there runs a gentle 0.44-0.53 m across a 4 m square with no cliff or step, so no terrain work was
+  // needed; placed with `placeT`/`boxT` same as the rest of this shore's own hand-placed props. Wardrobe
+  // (shirt 0xffa64a, pants 0x2f4a66) checked against every `shirt:`/`shirts:` literal already in this
+  // shore's own build \u2014 no exact match.
+  //
+  // Built dead last of everything this shore adds, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this shore's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere \u2014 Sunny Shore's own "to meet" count moved up by exactly one, confirmed against
+  // the unmodified tree via `git stash`. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the donkey reads clearly on open sand and whether the blindfold and the
+  // tail's own miss spots look plausible are unverified \u2014 the usual caveat every round like this
+  // carries. Four worlds still owe their own pin-the-tail: Neighborhood, Candy Land, Robot City and
+  // Victorian (flat, open floors there, so placement should be easier than this shore's own dunes);
+  // Frosty Peak is the last terrain world left.
+  { const ptx = -9, ptz = -55, ptry = atan2(0 - ptx, 0 - ptz), ptdist = 0.9;
+    const bx = ptx + sin(ptry) * ptdist, bz = ptz + cos(ptry) * ptdist;
+    const board = makeDonkeyBoard(); placeT(game, U, board, bx, bz, ptry + PI);
+    boxT(game, bx, bz, 0.7, 1.6, 0.5, { cam: false });
+    const ptWard = makeWardrobe(r, { shirts: [0xffa64a], pants: [0x2f4a66], shoes: [0x1a1a1e] });
+    const blindKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(blindKid.group);
+    game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
+      cries: ['Same stretch of sand every single spin, puss \u2014 you\u2019d think she\u2019d learn its smell by now.', 'Rump again! That\u2019s two in a row \u2014 camp record, if this were camp.', 'Mind the tide line, puss \u2014 she\u2019s not looking where she\u2019s going, blindfold or not.'] })); }
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
