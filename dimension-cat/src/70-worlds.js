@@ -16795,6 +16795,58 @@ function buildCandyLand(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // Round 1971 gave Frosty Peak an old woman creasing paper squares into tiny paper cranes
+  // (`Origami`, 55-npcs.js) \u2014 the one world the new controller landed in first. This is the
+  // first of the six still owed their own stop, in the game's own fixed world order.
+  // **An old woman now sits cross-legged on the quiet west field, a gumdrop-pink or mint or
+  // lemon square of paper creasing smaller in her lap with every fold \u2014 four folds and it's a
+  // tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts
+  // again.** *"Gumdrop-pink, mint, lemon \u2014 whichever one's left over from the wrapping bin, never
+  // the same square twice."* *"Four folds and it flies off, just like that. The Candy Queen
+  // herself taught me, more years back than I can count."* *"Watch close, puss \u2014 blink and
+  // you'll miss the bird for the mess it leaves behind."* Saying hello to her makes her the usual
+  // kind of friend, Candy Land's own count rising by one.
+  //
+  // No new code at all: same `Origami` controller as Frosty Peak, only the clothes (a
+  // peppermint-stripe shawl over a cream shirt, no coat or scarf needed in these sweet-lands) and
+  // the paper's own palette (candy pink/mint/lemon/lavender rather than the mountain's pale
+  // pastels) are new, the same reskin-not-rebuild every rollout round in this log already does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')` waited out for real against
+  // `game.worldIndex`, then 3600 settling frames so every marcher, dancer, busker and the
+  // card-trick performer above had all settled) swept a 2 m grid of open ground between radius 15
+  // and 75 \u2014 the same cutoff the card-trick probe above used to stay short of `candyRegion()`'s
+  // own fill ring at 92 \u2014 skipping the dressed meadow box (x -47..47, z -52..42), the chocolate
+  // river's keep-out band (|z + 18| < 10), the tic-tac-toe ring, and 3\u20134 m clearances round the
+  // wishing well, the card performer, the pin-swinger's watcher and the net-kid, against
+  // `game.zones.blocked()` and every live physics box and circle in the knee-to-head band, then
+  // tracked the top twelve candidates over 9000 more frames for closest approach to any NPC or
+  // squirrel. `(-63, -7)` came back clearest among those that held up over time: never closer
+  // than 14.81 m to the nearest wandering soul across the whole tracked window, at radius 63.4 on
+  // Candy Land's own flat floor (`ground0` = 0 everywhere), well clear of every hand-placed
+  // landmark in these sweet-lands.
+  //
+  // Built dead last, right after the card-trick performer above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and anything built earlier would
+  // have had its own timing-sensitive pick shifted by it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere \u2014 Candy Land's own "to meet" count moved up by exactly
+  // one. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the four-fold paper crane reads against these sweet-lands' own bright palette is unverified,
+  // the usual caveat every round like this carries. Five more worlds still owe this vignette its
+  // own stop.
+  { const ogx = -63, ogz = -7, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0xf7f3ec], pants: [0x6a5a7a] });
+    const origamiGran = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      stripes: 0xff6fb5, bag: null, backpack: null, jacket: null, scarf: null, hat: null, glasses: r.chance(0.4) });
+    W.add(origamiGran.group);
+    game.npcs.push(new Origami(game, origamiGran, { x: ogx, z: ogz, ry: ogry,
+      papers: [0xffb6c8, 0xbdf2d6, 0xfff3b0, 0xd8c8ff],
+      cries: ["Gumdrop-pink, mint, lemon \u2014 whichever one's left over from the wrapping bin, never the same square twice.", 'Four folds and it flies off, just like that. The Candy Queen herself taught me, more years back than I can count.', "Watch close, puss \u2014 blink and you'll miss the bird for the mess it leaves behind."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

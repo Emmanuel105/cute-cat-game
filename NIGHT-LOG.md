@@ -55953,3 +55953,37 @@ Playwright), so whether the four-fold paper crane actually reads as a crane, rat
 blob, is unverified, the usual caveat every round like this carries. Two of the three old party tricks
 from round 1590's own list — `handstand` and `cartwheel` — are still nowhere in the source, and this
 new vignette has six more worlds still owed their own stop.
+
+## Round 1972 — the origami grandmother reaches Candy Land
+
+Round 1971's `Origami` controller landed in Frosty Peak first; this is the first of the six other
+worlds still owed their own stop, in the game's fixed world order. **An old woman now sits
+cross-legged on Candy Land's quiet west field, a gumdrop-pink, mint or lemon paper square creasing
+smaller in her lap with every fold — four folds and it's a tiny paper crane, held up a moment before
+it comes apart in a puff and a fresh square starts again.** *"Gumdrop-pink, mint, lemon — whichever
+one's left over from the wrapping bin, never the same square twice."* *"Four folds and it flies off,
+just like that. The Candy Queen herself taught me, more years back than I can count."* *"Watch close,
+puss — blink and you'll miss the bird for the mess it leaves behind."* Saying hello to her is the
+usual kind of friend.
+
+No new code: the same `Origami` controller as before, just reskinned — a peppermint-stripe shawl over
+a cream shirt (no coat or scarf, unlike the mountain) and a candy palette for the paper itself
+(pink/mint/lemon/lavender in place of the mountain's pale pastels).
+
+A headless probe (`game.start('new')`, `game.travel(1, 'from-prev')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every marcher, dancer, busker and this land's own
+card-trick performer had all settled) swept a 2 m grid of open ground between radius 15 and 75 —
+the same cutoff the card-trick probe used to stay short of `candyRegion()`'s own fill ring at 92 —
+skipping the dressed meadow box, the chocolate river's keep-out band, the tic-tac-toe ring, and a few
+metres round the wishing well, the card performer, the pin-swinger's watcher and the net-kid, against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top twelve candidates
+over 9000 more frames for closest approach to any wandering soul. `(-63, -7)` came back clearest: never
+closer than 14.81 m to the nearest wandering soul across the whole tracked window, at radius 63.4 on
+Candy Land's own flat floor, well clear of every hand-placed landmark in these sweet-lands.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Candy Land's own "to meet" count moved up by exactly one (228 → 229), confirmed against the
+unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the four-fold paper crane reads against these sweet-lands' own bright palette
+is unverified, the usual caveat every round like this carries. Five more worlds still owe this
+vignette its own stop.
