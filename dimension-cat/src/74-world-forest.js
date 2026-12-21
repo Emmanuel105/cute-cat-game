@@ -8240,6 +8240,59 @@ function buildForest(game, entry) {
     game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
       cries: ['Rump or nowhere near it, puss \u2014 same odds every single spin.', "Mind your tail, puss \u2014 she's not looking where she's going, blindfold or not.", 'Third spin running and still nowhere close. Camp record stands at two in a row.'] })); }
 
+  // Sixth and last stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round
+  // 1987, Sunny Shore round 1988, Frosty Peak round 1989), closing out the rollout: **two kids stand
+  // close together on open forest floor well east of the hollow oak, one hand each clasped together at
+  // chest height, rocking through a four-beat count-off before circling their thumbs against each
+  // other** \u2014 never quite pinning, so the next count-off always starts fresh. *"One, two, three,
+  // four, I declare a thumb war, puss!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a hundred,
+  // easy \u2014 the fairies always nudge our thumbs apart before either of us properly pins it."*
+  // Whisper Woods' own "to meet" count moves up by two, the duel needing both kids rather than one.
+  //
+  // No new controller or prop: the exact same `ThumbWar` (55-npcs.js) the five earlier stops already
+  // use, just a new call site at the end of `buildForest` \u2014 no table or rope, so nothing needed
+  // building beyond the two rigs themselves; `ThumbWar`'s own constructor already calls
+  // `game.physics.ground0()` for each rig individually, so no `placeT`/`boxT` wrapping was needed even
+  // on this wood's gently rolling floor.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer,
+  // skater, kneeler and every hand-placed performer already built above had all settled) swept a 2 m
+  // grid of the forest floor between radius 15 and 54 \u2014 short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over \u2014 against `game.zones.blocked()` and every
+  // live physics box and circle (1.4 m clearance), then tracked the top twelve candidates over 9000
+  // more frames sampling every settled NPC rig and squirrel every 15th frame for closest approach to
+  // any wandering soul. `(52, 12)` came back clearest: 4.68 m from the nearest box or circle at the
+  // settle snapshot and never closer than 5.10 m to any wandering soul across the whole tracked window,
+  // at radius 53.4 \u2014 comfortably short of the 58 m hand-off and well east of every other
+  // hand-placed fixture in this wood. Ground there reads a flat 0.73-0.89 m band across a 2 m square
+  // (checked directly), close enough to flat that no terrain work was needed. Shirt colours (0x7a3a8a,
+  // 0x4a9a6a) checked against every `shirts:` literal already drawn in this file \u2014 no clash.
+  //
+  // Built dead last of everything this wood adds, right after the pin-the-tail camper above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // against this wood's own dappled gloom \u2014 rather than two kids just standing close \u2014 is
+  // unverified, the usual caveat every round like this carries. All seven worlds now share this
+  // vignette (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the rollout
+  // is complete.
+  { const twx = 52, twz = 12, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x7a3a8a], pants: [0x3a2a1e, 0x2a2018] });
+    const twWardB = makeWardrobe(r, { shirts: [0x4a9a6a], pants: [0x2a2018, 0x3a2a1e] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war, puss!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy \u2014 the fairies always nudge our thumbs apart before either of us properly pins it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

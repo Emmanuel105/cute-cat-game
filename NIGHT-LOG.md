@@ -56593,3 +56593,39 @@ clasped hands read as a thumb war against this mountain's own snow — rather th
 close — is unverified, the usual caveat every round like this carries. Five of six portal worlds now
 share this vignette (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak); only Whisper Woods
 doesn't have it yet. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 1990 — thumb war closes out in Whisper Woods
+
+Sixth and last stop for "thumb war" (Robot City round 1985, Candy Land round 1986, Victorian round
+1987, Sunny Shore round 1988, Frosty Peak round 1989): **two kids stand close together on open forest
+floor well east of the hollow oak, one hand each clasped together at chest height, rocking through a
+four-beat count-off before circling their thumbs against each other** — never quite pinning, so the
+next count-off always starts fresh. *"One, two, three, four, I declare a thumb war, puss!"* *"Pinned
+it! ...no? Fine, go again."* *"Best out of a hundred, easy — the fairies always nudge our thumbs apart
+before either of us properly pins it."* Whisper Woods' own "to meet" count moves up by two, 265 to 267.
+
+No new controller or prop: the exact same `ThumbWar` (55-npcs.js) the five earlier stops already use,
+just a new call site at the end of `buildForest` — no table or rope needed, just the two rigs
+themselves, and `ThumbWar`'s own constructor already calls `game.physics.ground0()` per rig, so no
+`placeT`/`boxT` wrapping was needed even on this wood's own gently rolling floor.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer,
+skater, kneeler and every hand-placed performer this wood already builds had all settled) swept a 2 m
+grid of the forest floor between radius 15 and 54 — short of the radius (58) where `forestRegion()`'s
+own procedural fill takes over — against `game.zones.blocked()` and every live physics box and circle,
+then tracked the top twelve candidates over 9000 more frames sampling every settled NPC rig and
+squirrel every 15th frame for closest approach to any wandering soul. `(52, 12)` came back clearest:
+4.68 m from the nearest box or circle at the settle snapshot and never closer than 5.10 m to any
+wandering soul across the whole tracked window, at radius 53.4 — comfortably short of the 58 m hand-off
+and well east of every other hand-placed fixture in this wood. Ground there reads a flat 0.73-0.89 m
+band across a 2 m square, close enough to flat that no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly two (265 to 267) and nothing else shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the clasped hands read as a thumb war against this
+wood's own dappled gloom — rather than two kids just standing close — is unverified, the usual caveat
+every round like this carries. All seven worlds now share this vignette (Robot City, Candy Land,
+Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the rollout is complete. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
