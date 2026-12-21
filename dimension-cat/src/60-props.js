@@ -1472,6 +1472,36 @@ function makeEasel() {
   g.userData.daubs = daubs;
   return g;
 }
+/** A "pin the tail" board on an easel-style stand, facing +z: a cream panel with a crude donkey
+ * silhouette dabbed on in flat brown patches, the same "painted in flat boxes" trick `makeEasel()`'s
+ * own daubs use, but static — nothing fills in here, the donkey's just missing its tail.
+ * `userData.decal` is the paper tail a `PinTheTail` controller (55-npcs.js) moves and shows;
+ * `userData.hit` is the one spot on the panel that counts as landing on the rump, `userData.misses`
+ * a few more that don't, all in the panel face's own local (x, y), (0, 0) at its centre. */
+function makeDonkeyBoard() {
+  const g = new THREE.Group(), wood = mat(0x8a6a3a, { roughness: 0.9 });
+  for (const sx of [-0.28, 0.28]) mesh(G.cyl(0.02, 0.025, 1.7, 6), wood, { x: sx, y: 0.85, z: 0.06, rz: -sx * 0.32, parent: g });
+  mesh(G.cyl(0.02, 0.025, 1.6, 6), wood, { y: 0.8, z: -0.3, rx: 0.4, parent: g });
+  mesh(G.box(0.62, 0.03, 0.08), wood, { y: 0.62, z: 0.1, parent: g });
+  mesh(G.box(0.56, 0.7, 0.02), mat(0xf2ead8, { roughness: 1 }), { y: 1.0, z: 0.1, parent: g });   // the panel, the same size as the painter's own canvas
+  const face = group(0, 1.0, 0.125, g);   // the panel's own front face, (0, 0) at its centre, for the donkey and the tail alike
+  const hideM = mat(0x6b4a2e, { roughness: 0.9 });
+  const part = (w, h, x, y, rz = 0) => mesh(G.box(w, h, 0.012), hideM, { x, y, rz, shadow: 'none', parent: face });
+  part(0.3, 0.16, -0.02, 0.0);                 // body
+  part(0.13, 0.14, 0.17, 0.1);                 // head
+  part(0.06, 0.045, 0.24, 0.05);                // muzzle
+  part(0.035, 0.1, 0.13, 0.2, -0.3);            // ear
+  part(0.035, 0.1, 0.2, 0.2, 0.3);              // ear
+  for (const lx of [-0.13, -0.05, 0.04, 0.11]) part(0.035, 0.17, lx, -0.13);   // four legs
+  mesh(G.sphere(0.012, 6, 5), mat(0x1a1a1a, { roughness: 0.6 }), { x: 0.21, y: 0.12, z: 0.01, shadow: 'none', parent: face });   // eye
+  const decal = group(0, 0, 0.012, face); decal.visible = false;
+  mesh(G.cyl(0.006, 0.006, 0.05, 6), mat(0x8a8a8a, { metalness: 0.4, roughness: 0.4 }), { z: 0.025, rx: PI / 2, parent: decal });   // the pin
+  mesh(G.cyl(0.015, 0.045, 0.1, 8), mat(0x5a3a22, { roughness: 0.85 }), { y: -0.06, parent: decal });   // the tail, hanging from it
+  g.userData.decal = decal;
+  g.userData.hit = { x: -0.21, y: 0.0 };
+  g.userData.misses = [{ x: 0.2, y: 0.1, r: 0 }, { x: 0.07, y: -0.15, r: 0.4 }, { x: -0.24, y: 0.3, r: 1.6 }, { x: -0.06, y: 0.25, r: PI }];
+  return g;
+}
 /** An old box camera on a tripod, lens facing +z (the subject); the dark focusing cloth drapes off the back (-z), where a photographer standing behind it ducks under to compose the shot. */
 function makeOldCamera() {
   const g = new THREE.Group(), wood = mat(0x3f2a1a, { roughness: 0.85 }), brass = mat(0xc8a45c, { metalness: 0.6, roughness: 0.35 }), black = mat(0x1c1c1c, { roughness: 0.75 });

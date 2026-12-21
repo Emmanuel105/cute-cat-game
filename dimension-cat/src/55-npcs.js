@@ -3091,6 +3091,58 @@ class RopeCoiler {
   }
 }
 
+// ---------------------------------------------------------------- pin the tail: blindfolded, spins in place a few turns (arms out for balance) then staggers to a stop
+// facing the board and gropes forward with the spare tail, wobbling side to side as the search sweeps, before pinning it somewhere on the donkey
+// — the rump if the attempt lands well, anywhere else (the head, a leg, upside down on the back) if it doesn't — holds it up a beat either way,
+// peels it back off, and spins again for the next go.
+class PinTheTail {
+  // t0/cryT0/spinT0 seed the pose clock, first cry countdown and first spin length from a caller's own
+  // seeded `r()` instead of the shared global `rnd()`, the same escape hatch this series has given
+  // every other controller in this file. No current call site uses them.
+  constructor(game, rig, board, { x, z, ry = 0, side = 1, hitChance = 0.3, cries = null, cryIcon = '🙈', t0 = null, cryT0 = null, spinT0 = null }) {
+    this.game = game; this.rig = rig; this.board = board; this.x = x; this.z = z; this.ry = ry; this.side = side; this.hitChance = hitChance;
+    this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.state = 'spin'; this.timer = spinT0 ?? rnd.range(2.2, 3.0); this.spinA = ry; this.hit = false;
+    this.pWorld = V3();
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    mesh(G.box(HEAD_R * 1.7, HEAD_R * 0.34, HEAD_R * 0.1), mat(0x2a2a2a, { roughness: 0.85 }), { y: -HEAD_R * 0.05, z: HEAD_R * 0.86, shadow: 'none', parent: rig.head });   // the blindfold, a dark strip across the eyes, the same depth and height glasses already sit at
+    const hand = rig.hands[side > 0 ? 1 : 0];
+    const tail = group(0, -0.02, 0.08, hand); tail.rotation.x = -1.1;   // the spare tail, held ready, the same "prop rides the hand" trick Origami's own paper and Knitter's own needles use
+    mesh(G.cyl(0.006, 0.006, 0.1, 6), mat(0x8a8a8a, { metalness: 0.4, roughness: 0.4 }), { z: 0.05, parent: tail });
+    mesh(G.cyl(0.015, 0.045, 0.1, 8), mat(0x5a3a22, { roughness: 0.85 }), { z: 0.13, rx: PI / 2, parent: tail });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    this.timer -= dt;
+    if (this.state === 'spin') {   // disorientated by the blindfold alone, not literal dizziness — arms out for balance while the body keeps turning
+      this.spinA += dt * 5.5; rig.group.rotation.y = this.spinA;
+      if (!rig.gesture) { for (const s of [0, 1]) { const A = rig.arms[s]; A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, (s ? -1 : 1) * 1.05, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.2, 9, dt); } }
+      if (this.timer <= 0) { this.state = 'aim'; this.timer = rnd.range(1.3, 1.9); }
+    } else if (this.state === 'aim') {   // eases back to face the board and gropes forward, wobbling blind
+      rig.group.rotation.y = damp(rig.group.rotation.y, this.ry, 5, dt);
+      if (!rig.gesture) {
+        const A = rig.arms[this.side > 0 ? 1 : 0], B = rig.arms[this.side > 0 ? 0 : 1];
+        A.sh.rotation.x = damp(A.sh.rotation.x, -1.3, 10, dt); A.sh.rotation.z = -0.1 + sin(this.t * 6) * 0.3; A.el.rotation.x = damp(A.el.rotation.x, -0.15, 10, dt);
+        B.sh.rotation.x = damp(B.sh.rotation.x, -0.3, 9, dt); B.sh.rotation.z = damp(B.sh.rotation.z, (this.side > 0 ? 1 : -1) * 0.6, 9, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.6, 9, dt);
+      }
+      if (this.timer <= 0) {   // the reach bottoms out: the tail gets pinned, on the rump if this attempt landed, somewhere comic if it didn't
+        this.hit = rnd() < this.hitChance;
+        const spot = this.hit ? this.board.hit : rnd.pick(this.board.misses);
+        this.board.decal.position.set(spot.x, spot.y, 0); this.board.decal.rotation.z = spot.r ?? 0; this.board.decal.visible = true;
+        this.board.decal.getWorldPosition(this.pWorld);
+        if (this.hit) { SFX.chime(); this.game.fx.emit(this.pWorld.x, this.pWorld.y, this.pWorld.z, { count: 6, colors: [0xffd54a, 0xffffff], speed: 0.6, up: 0.6, life: 0.5, gravity: 2 }); }
+        else SFX.poof();
+        this.state = 'show'; this.timer = rnd.range(1.0, 1.6);
+      }
+    } else if (this.timer <= 0) { this.board.decal.visible = false; this.state = 'spin'; this.timer = rnd.range(2.2, 3.0); }   // show: holds the pose a beat, then peels the tail back off and spins again
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- forager: kneels by the mushroom patch, reaching down to pick and lifting each one up before tucking it away
 class Forager {
   /** `t0`/`cryT0` seed the animation clock and first cry countdown from a caller's own seeded `r()` instead of

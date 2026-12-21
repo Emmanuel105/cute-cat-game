@@ -8184,6 +8184,62 @@ function buildForest(game, entry) {
       papers: [0xc9a24a, 0x5a7a4a, 0xb33a2a, 0x6b4a32],
       cries: ['Old bracken leaves, puss \u2014 dried flat under a stone all winter, there\u2019s no finer paper in this wood.', 'Four folds and off she goes. The fireflies never seem to mind another bird dropping in on them.', "Watch close, puss \u2014 blink and you'll miss the crane for the leaf it leaves behind."] })); }
 
+  // Checked first that this was genuinely new: no "pin the tail", "donkey" or "blindfold" (as a party
+  // game rather than a stray line of dialogue) anywhere in the source \u2014 a camp game this treehouse
+  // gang has apparently never once played. A camper now spins in place well south of the camp, arms
+  // out for balance, gropes forward blindfolded with a spare paper tail held ready, and pins it to a
+  // donkey board a half-step in front of her \u2014 on the rump about three times in ten, somewhere
+  // comic the rest of the time (the head, a leg, upside down on its own back) \u2014 holds it up a beat
+  // either way, peels it back off, and spins again for the next go.
+  //
+  // New controller, `PinTheTail` (55-npcs.js): a three-state machine (spin, aim, show) the same shape
+  // `Archer`'s own draw/flight/stuck already takes, except the body's own `rotation.y` is spun
+  // directly every frame rather than set once at construction \u2014 `RingDance`'s own circling dancers
+  // are the one other controller in this file already touching it every frame, for the same reason.
+  // New prop, `makeDonkeyBoard()` (60-props.js, right after `makeEasel()`): the same tripod-and-panel
+  // shape as the painter's own easel, with a donkey dabbed on in flat boxes (the same trick the
+  // easel's own daubs already use) in place of a painting, plus one more hidden group \u2014
+  // `userData.decal`, the tail itself \u2014 toggled visible and moved to whichever spot the current
+  // attempt lands on. Never baked: nothing hand-built in a world's own build function ever is, only
+  // `fillRing()`'s own procedural fill runs `bakeDeep()`, so no `userData.keep` was needed to protect
+  // the decal from a merge that was never going to happen anyway.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames
+  // so every wanderer, skater, kneeler and the two performers built earlier in this function had all
+  // settled) swept a 2 m grid of the wood's floor between radius 8 and 56 \u2014 short of the radius
+  // (58) where `forestRegion()`'s own procedural fill takes over \u2014 against `game.zones.blocked()`
+  // and every live physics box and circle (1.4 m clearance), then tracked the top fifteen candidates
+  // over 9000 more frames for closest approach to any wandering soul. `(0, 54)` came back clearest:
+  // never closer than 9.34 m to the nearest wandering soul across the whole tracked window, at radius
+  // 54.0, well south of the treehouse's own campsite cluster and everything else this wood hand-places.
+  // Ground height there runs a gentle 1.0-1.1 m across a 4 m square with no cliff or step, so no extra
+  // terrain work was needed.
+  //
+  // Built dead last of everything this wood adds, right after the origami grandmother above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere \u2014 Whisper Woods' own "to meet" count moved up by exactly one,
+  // confirmed against the unmodified tree via `git stash`. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the donkey reads as a donkey, whether the
+  // blindfold sits where a blindfold should and whether the tail's own comic miss spots look plausible
+  // rather than simply wrong are all unverified, the usual caveat every round like this carries. No
+  // commitment yet to carry this to the other six worlds; like the noughts-and-crosses board before
+  // it, this was built as a one-off to see whether the idea reads before deciding whether it's worth
+  // repeating six more times.
+  { const ptx = 0, ptz = 54, ptry = atan2(0 - ptx, 0 - ptz), ptdist = 0.9;
+    const bx = ptx + sin(ptry) * ptdist, bz = ptz + cos(ptry) * ptdist, by0 = P.ground0(bx, bz);
+    const board = makeDonkeyBoard(); board.position.set(bx, by0, bz); board.rotation.y = ptry + PI; W.add(board);
+    P.addBox(bx, by0 + 0.8, bz, 0.7, 1.6, 0.5, { cam: false });
+    const ptWard = makeWardrobe(r, { shirts: [0xd97a4a, 0x4a7ad9], pants: [0x3a4a3a], shoes: [0x3a2a1e] });
+    const blindKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(blindKid.group);
+    game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
+      cries: ['Rump or nowhere near it, puss \u2014 same odds every single spin.', "Mind your tail, puss \u2014 she's not looking where she's going, blindfold or not.", 'Third spin running and still nowhere close. Camp record stands at two in a row.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

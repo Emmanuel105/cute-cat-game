@@ -56156,3 +56156,67 @@ the unmodified tree via `git stash`. No visual check was possible in this enviro
 Playwright), so whether the four-fold paper crane reads against this wood's own dappled gloom is
 unverified, the usual caveat every round like this carries. All seven worlds now have their own
 origami grandmother; the rollout is complete.
+
+## Round 1978 — pin the tail on the donkey, a genuinely new vignette, Whisper Woods
+
+The last several rounds closed out the origami rollout across all seven worlds, so this round went
+looking for a fresh gap rather than another lap of an existing one. A keyword sweep of `55-npcs.js`
+and the four world files for "pin the tail", "donkey", "blindfold" (as an actual party game rather than
+a stray line of dialogue — Sunny Shore's own egg-and-spoon racer already jokes about doing her race
+"blindfolded by now"), "musical chairs", "capture the flag" and a dozen other party-game classics (this
+project has built dominoes, marbles, noughts and crosses, card tricks and a great deal more by now)
+turned up exactly one real find: nobody had ever built pin the tail on the donkey. **A camper now
+stands well south of the treehouse's own campsite, blindfolded, spinning on the spot a few turns with
+her arms out for balance, before staggering to a stop facing a donkey board propped on an easel a
+half-step away and groping forward with a spare paper tail — pinning it to the rump about three times
+in ten, and somewhere comic the rest of the time (the head, a front leg, upside down on its own back)
+— holding it up a beat either way before peeling it back off and spinning again for the next go.**
+*"Rump or nowhere near it, puss — same odds every single spin."* *"Mind your tail, puss — she's not
+looking where she's going, blindfold or not."* *"Third spin running and still nowhere close. Camp
+record stands at two in a row."* Saying hello to her is the usual kind of friend, Whisper Woods' own
+count rising from 264 to 265.
+
+New controller, `PinTheTail` (`55-npcs.js`): a three-state machine (spin, aim, show) the same shape
+`Archer`'s own draw/flight/stuck already takes, except the body's own `rotation.y` is spun directly
+every frame rather than set once at construction — `RingDance`'s own circling dancers are the one
+other controller in this file already touching it every frame, for the same reason. The blindfold
+parents straight onto `rig.head` at the same depth and height glasses already sit, so it rides the
+head turn for free. New prop, `makeDonkeyBoard()` (`60-props.js`, right after `makeEasel()`): the same
+tripod-and-panel shape as the painter's own easel (identical canvas size, in fact), with a donkey
+dabbed on in flat boxes — the same trick the easel's own daubs already use — in place of a painting,
+plus one more hidden group, `userData.decal`, the tail itself, toggled visible and moved to whichever
+spot the current attempt lands on. Never baked: nothing hand-built in a world's own build function
+ever is, only `fillRing()`'s own procedural fill runs `bakeDeep()`, so no `userData.keep` was needed to
+protect the decal from a merge that was never going to happen anyway.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every wanderer, skater, kneeler and the two performers already built into this wood had all settled)
+swept a 2 m grid of the wood's floor between radius 8 and 56 — short of the radius (58) where
+`forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every live
+physics box and circle (1.4 m clearance), then tracked the top fifteen candidates over 9000 more
+frames for closest approach to any wandering soul. `(0, 54)` came back clearest: never closer than
+9.34 m to the nearest wandering soul across the whole tracked window, at radius 54.0, well south of
+the treehouse's own campsite cluster and everything else this wood hand-places. Ground height there
+runs a gentle 1.0-1.1 m across a 4 m square with no cliff or step, so no extra terrain work was needed.
+
+Built dead last of everything this wood adds, right after the origami grandmother (round 1977), for
+the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+unconditionally, and a fresh rig built any earlier would have shifted every random pick already placed
+above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the "to meet" count really did
+move by exactly one (264 → 265) and nothing else shifted. Beyond the test suite's own checks, a
+headless harness ran 20,000 frames watching the controller's own state machine (60 full spin-aim-show
+cycles, a 0.23 hit rate against the 0.3 chance it rolls for, well within noise for that sample size),
+confirmed every position and rotation stayed finite throughout, and greeted the camper mid-cycle five
+times in a row to confirm the shared "say hello mid-animation" handling in `greetable()` — which forces
+an unrecognised controller state to `'idle'` — doesn't break this particular state machine (it falls
+into the catch-all `show` branch and recovers to `spin` on schedule, exactly as intended). No visual
+check was possible in this environment (no browser, no Playwright), so whether the donkey actually
+reads as a donkey rather than a loose pile of brown boxes, whether the blindfold sits where a blindfold
+should, and whether the tail's own comic miss spots look plausible rather than simply wrong, are all
+unverified — the usual caveat every round like this carries. No commitment yet to carry this to the
+other six worlds; like the noughts-and-crosses board before it, this was built as a one-off to see
+whether the idea reads before deciding whether it's worth repeating six more times. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
