@@ -55911,3 +55911,45 @@ anywhere — Whisper Woods' own "to meet" count moved up by exactly one (262 →
 the unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
 Playwright), so whether the card's toss-and-catch arc reads against this wood's own gloom is
 unverified, the usual caveat every round like this carries.
+
+## Round 1971 — an origami grandmother in Frosty Peak, a genuinely new vignette
+
+A genuinely new vignette rather than another reskin stop. Round 1964's own `grep` for the old
+round-1590 list of unused party tricks (`tai chi`, `handstand`, `cartwheel`, `card trick`, `origami`,
+`tambourine`, `shoe shin`) found `card trick` — now rolled out across all seven worlds — and left three
+others untouched: `handstand`, `cartwheel` and `origami`. The first two need the human rig turned
+upside down with no way to check it doesn't clip through the ground in an environment with no browser;
+`origami` doesn't. **An old woman now sits cross-legged on a quiet patch of open snow east of the
+village, wrapped against the cold, creasing a small paper square smaller with every fold — four folds
+and it's a tiny paper crane, held up a moment before it comes apart in a puff and a fresh square starts
+again.** *"My grandmother's grandmother knew this one. I still don't know where she learned it."*
+*"Four folds and a prayer, puss. Works more often than not."* *"Watch close — blink and you'll miss the
+bird for the mess it leaves behind."* Saying hello to her is the usual kind of friend.
+
+New controller `Origami` (55-npcs.js), right after `DaisyChainer`: a flat paper square rides the left
+hand and shrinks a discrete notch with every fold rather than growing continuously the way `Knitter`'s
+scarf and `Whittler`'s block do, since a crease is a snap rather than a slide. Four folds in, the flat
+square swaps for a small four-piece paper-bird mesh (held up with a light proud bob) for a second and a
+half, then `SFX.poof()` and a scatter of pale particles bring the flat square back to start over — the
+same cast-off/reset idiom `Knitter` and `Whittler` both already use. `SFX.rustle()` marks every fold
+instead of the usual `SFX.click()`, since paper is what it actually sounds like.
+
+A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')` waited out for real against
+`game.worldIndex`, then 3600 settling frames so every one of this mountain's own wanderers, skaters and
+patrollers had already settled) swept a 2 m grid of open snow between radius 10 and 55 — short of the
+radius (58) where `snowRegion()`'s own fill takes over — against `game.zones.blocked()` and every live
+physics box, then tracked the top twelve candidates over 9000 more frames for closest approach to any
+wandering soul. `(37, -15)` came back clearest among those that held up over time: never closer than
+7.43 m to the nearest wandering soul across the whole tracked window, at radius 39.9 — south of this
+very round's own card-trick performer at (37, 1), on flat snow (ground height 0.41 m), well clear of
+the spiderweb at (35, -5) and the ice sculpture at (50, -14). Built dead last, right before
+`spawnBySquirrel`, the usual place for anything still drawing off this mountain's own shared `r()`
+sequence.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — Frosty Peak's own "to meet" count moved up by exactly one (238 → 239), confirmed against the
+unmodified tree via `git stash`. No visual check was possible in this environment (no browser, no
+Playwright), so whether the four-fold paper crane actually reads as a crane, rather than a small grey
+blob, is unverified, the usual caveat every round like this carries. Two of the three old party tricks
+from round 1590's own list — `handstand` and `cartwheel` — are still nowhere in the source, and this
+new vignette has six more worlds still owed their own stop.

@@ -4768,6 +4768,56 @@ class DaisyChainer {
   }
 }
 
+// ---------------------------------------------------------------- origami: seated, both hands crease a paper square smaller every couple of seconds — four creases and it's a tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts again
+class Origami {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.1, papers = [0xffe3e8, 0xfff3c2, 0xc8ecff, 0xd8f5d0], cries = null, cryIcon = '🕊️', t0 = null, cryT0 = null, foldT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.papers = papers; this.folds = 0; this.maxFolds = 4; this.foldT = foldT0 ?? rnd.range(1.4, 2.2); this.showT = 0; this.done = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const work = group(0, 0.05, 0.14, rig.hands[0]); work.rotation.x = -0.9;   // the paper rides the left hand, same trick Stirrer's spoon and Knitter's needles ride theirs
+    this.paperM = mat(papers[0], { roughness: 0.85, side: THREE.DoubleSide });
+    this.flat = mesh(G.box(0.1, 0.002, 0.1), this.paperM, { parent: work });   // the plain creased square, shrinking a notch with every fold
+    this.crane = group(0, 0, 0, work); this.crane.visible = false;   // swapped in once folding is done: a crude little bird, swapped straight back out again after its moment
+    mesh(G.box(0.05, 0.016, 0.03), this.paperM, { rz: 0.5, parent: this.crane });
+    for (const s of [-1, 1]) mesh(G.box(0.045, 0.002, 0.022), this.paperM, { x: s * 0.028, y: 0.012, ry: s * 0.3, rz: s * 0.45, parent: this.crane });
+    mesh(G.cone(0.008, 0.03, 4), this.paperM, { x: -0.035, y: -0.006, rz: PI / 2 + 0.3, parent: this.crane });
+    this.work = work;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, fold = this.t * 4;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.6 + sin(fold) * 0.1, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.2, 10, dt); A.sh.rotation.z = -0.15;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.6 + sin(fold + PI) * 0.1, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.2, 10, dt); B.sh.rotation.z = 0.15;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.1, 6, dt);
+    if (!this.done) {
+      this.foldT -= dt;
+      if (this.foldT <= 0) {
+        this.folds++; SFX.rustle(); this.foldT = rnd.range(1.3, 1.9);
+        const s = 1 - this.folds * 0.18; this.flat.scale.set(max(0.2, s), 1, max(0.2, s));
+        if (this.folds >= this.maxFolds) { this.done = true; this.showT = 1.6; this.flat.visible = false; this.crane.visible = true; }
+      }
+    } else {
+      this.showT -= dt; this.work.position.y = 0.05 + sin(this.t * 3) * 0.015;   // a little proud bob while it's held up
+      if (this.showT <= 0) {
+        SFX.poof(); const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.8, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, this.papers[0]], speed: 0.6, up: 0.5, life: 0.6, gravity: 3 });
+        this.paperM.color.setHex(rnd.pick(this.papers)); this.folds = 0; this.done = false; this.work.position.y = 0.05;
+        this.flat.scale.set(1, 1, 1); this.flat.visible = true; this.crane.visible = false; this.foldT = rnd.range(1.4, 2.2);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- marshmallow toaster: seated, a stick held out toward the fire slowly browns the marshmallow on its end — cream to gold to char, glowing hotter the closer it gets — until it catches, a puff of grey smoke, and a fresh white one starts again
 class MarshmallowToaster {
   constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🔥', t0 = null, cryT0 = null, toastT0 = null, period0 = null }) {
@@ -59368,6 +59418,57 @@ function buildSnowVillage(game, entry) {
     const csCries = ["Pick a card, puss \u2014 go on, any one... oh, you've no hands for it.", "Forty years at this, and the cold's never once stiffened these fingers enough to drop it.", "Caught it. Every single time. Ask the yeti \u2014 he's seen it twice and still hasn't worked out how."];
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
+
+  // A genuinely new vignette rather than another reskin stop. Round 1964's own `grep` for the old
+  // round-1590 list of unused party tricks (`tai chi`, `handstand`, `cartwheel`, `card trick`,
+  // `origami`, `tambourine`, `shoe shin`) turned up three still nowhere in the source after the card
+  // trick rollout closed out last round: `handstand`, `cartwheel` and `origami`. Of those three,
+  // `origami` is the one a seated hobbyist can do with the same grow/shrink-and-poof idiom `Knitter`
+  // and `Whittler` already use, rather than needing the rig inverted upside down with no way to check
+  // it doesn't clip through the snow. **An old woman now sits cross-legged on a quiet patch of open
+  // snow, wrapped against the cold, creasing a small paper square smaller with every fold — four folds
+  // and it's a tiny paper crane, held up a moment before it comes apart in a puff and a fresh square
+  // starts again.** *"My grandmother's grandmother knew this one. I still don't know where she learned
+  // it."* *"Four folds and a prayer, puss. Works more often than not."* *"Watch close — blink and
+  // you'll miss the bird for the mess it leaves behind."* Saying hello to her is the usual kind of
+  // friend.
+  //
+  // New controller `Origami` (55-npcs.js), right after `DaisyChainer`: a flat paper square rides the
+  // left hand and shrinks a discrete notch every fold instead of growing continuously the way
+  // `Knitter`'s scarf and `Whittler`'s block do, since a crease is a snap, not a slide. Four folds in,
+  // the flat square swaps for a tiny four-piece paper-bird mesh (held up with a small proud bob) for a
+  // second and a half, then `SFX.poof()` and a scatter of pale particles bring back the flat square to
+  // start over, the same reset `Knitter`'s cast-off and `Whittler`'s finished stub both use. `SFX.rustle()`
+  // marks every fold instead of `SFX.click()`, since paper is what it sounds like.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+  // frames so every one of this mountain's own wanderers, skaters and patrollers had already settled)
+  // swept a 2 m grid of open snow between radius 10 and 55 — short of the radius (58) where
+  // `snowRegion()`'s own fill takes over — against `game.zones.blocked()` and every live physics box,
+  // then tracked the top twelve candidates over 9000 more frames for closest approach to any wandering
+  // soul. `(37, -15)` came back clearest among those that held up over time: never closer than 7.43 m
+  // to the nearest wandering soul across the whole tracked window, at radius 39.9 — south of this
+  // round's own card-trick performer at (37, 1), on flat snow (ground height 0.41 m), well clear of
+  // the spiderweb at (35, -5) and the ice sculpture at (50, -14).
+  //
+  // Built dead last, right after the card-trick performer above and right before `spawnBySquirrel`,
+  // for the usual reason: `makeHuman()` and `randomPerson()` both draw off this mountain's own shared
+  // `r()` sequence unconditionally, and anything built earlier would have had its own timing-sensitive
+  // pick shifted by it.
+  //
+  // `node test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the four-fold paper crane reads as a crane at all, rather than a small grey blob, is
+  // unverified, the usual caveat every round like this carries. Two of the three old party tricks from
+  // round 1590's own list — `handstand` and `cartwheel` — are still nowhere in the source.
+  { const ogx = 37, ogz = -15, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0x6a4a5a, 0x4a5a6a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const origamiLady = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      coat: true, scarf: 0x9ab8a0, cuffs: 0x3a3a3a, bag: null, backpack: null, jacket: null, hat: null, glasses: r.chance(0.4) });
+    W.add(origamiLady.group);
+    game.npcs.push(new Origami(game, origamiLady, { x: ogx, z: ogz, ry: ogry,
+      cries: ["My grandmother's grandmother knew this one. I still don't know where she learned it.", 'Four folds and a prayer, puss. Works more often than not.', "Watch close \u2014 blink and you'll miss the bird for the mess it leaves behind."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

@@ -2944,6 +2944,56 @@ class DaisyChainer {
   }
 }
 
+// ---------------------------------------------------------------- origami: seated, both hands crease a paper square smaller every couple of seconds — four creases and it's a tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts again
+class Origami {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.1, papers = [0xffe3e8, 0xfff3c2, 0xc8ecff, 0xd8f5d0], cries = null, cryIcon = '🕊️', t0 = null, cryT0 = null, foldT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.papers = papers; this.folds = 0; this.maxFolds = 4; this.foldT = foldT0 ?? rnd.range(1.4, 2.2); this.showT = 0; this.done = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const work = group(0, 0.05, 0.14, rig.hands[0]); work.rotation.x = -0.9;   // the paper rides the left hand, same trick Stirrer's spoon and Knitter's needles ride theirs
+    this.paperM = mat(papers[0], { roughness: 0.85, side: THREE.DoubleSide });
+    this.flat = mesh(G.box(0.1, 0.002, 0.1), this.paperM, { parent: work });   // the plain creased square, shrinking a notch with every fold
+    this.crane = group(0, 0, 0, work); this.crane.visible = false;   // swapped in once folding is done: a crude little bird, swapped straight back out again after its moment
+    mesh(G.box(0.05, 0.016, 0.03), this.paperM, { rz: 0.5, parent: this.crane });
+    for (const s of [-1, 1]) mesh(G.box(0.045, 0.002, 0.022), this.paperM, { x: s * 0.028, y: 0.012, ry: s * 0.3, rz: s * 0.45, parent: this.crane });
+    mesh(G.cone(0.008, 0.03, 4), this.paperM, { x: -0.035, y: -0.006, rz: PI / 2 + 0.3, parent: this.crane });
+    this.work = work;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, fold = this.t * 4;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.6 + sin(fold) * 0.1, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.2, 10, dt); A.sh.rotation.z = -0.15;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.6 + sin(fold + PI) * 0.1, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.2, 10, dt); B.sh.rotation.z = 0.15;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.1, 6, dt);
+    if (!this.done) {
+      this.foldT -= dt;
+      if (this.foldT <= 0) {
+        this.folds++; SFX.rustle(); this.foldT = rnd.range(1.3, 1.9);
+        const s = 1 - this.folds * 0.18; this.flat.scale.set(max(0.2, s), 1, max(0.2, s));
+        if (this.folds >= this.maxFolds) { this.done = true; this.showT = 1.6; this.flat.visible = false; this.crane.visible = true; }
+      }
+    } else {
+      this.showT -= dt; this.work.position.y = 0.05 + sin(this.t * 3) * 0.015;   // a little proud bob while it's held up
+      if (this.showT <= 0) {
+        SFX.poof(); const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.8, p.z + cos(a) * 0.3, { count: 5, colors: [0xffffff, this.papers[0]], speed: 0.6, up: 0.5, life: 0.6, gravity: 3 });
+        this.paperM.color.setHex(rnd.pick(this.papers)); this.folds = 0; this.done = false; this.work.position.y = 0.05;
+        this.flat.scale.set(1, 1, 1); this.flat.visible = true; this.crane.visible = false; this.foldT = rnd.range(1.4, 2.2);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- marshmallow toaster: seated, a stick held out toward the fire slowly browns the marshmallow on its end — cream to gold to char, glowing hotter the closer it gets — until it catches, a puff of grey smoke, and a fresh white one starts again
 class MarshmallowToaster {
   constructor(game, rig, { x, z, ry = 0, seat = 0.3, side = 1, cries = null, cryIcon = '🔥', t0 = null, cryT0 = null, toastT0 = null, period0 = null }) {

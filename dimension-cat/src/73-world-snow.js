@@ -7315,6 +7315,57 @@ function buildSnowVillage(game, entry) {
     let csCryT = r.range(4, 9);
     U.push((dt) => { csCryT -= dt; if (csCryT <= 0) { csCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(csx, csz, c.x, c.z) < 400) { game.toast('\ud83c\udccf "' + r.pick(csCries) + '"', 2400); SFX.talk(); } } }); }
 
+  // A genuinely new vignette rather than another reskin stop. Round 1964's own `grep` for the old
+  // round-1590 list of unused party tricks (`tai chi`, `handstand`, `cartwheel`, `card trick`,
+  // `origami`, `tambourine`, `shoe shin`) turned up three still nowhere in the source after the card
+  // trick rollout closed out last round: `handstand`, `cartwheel` and `origami`. Of those three,
+  // `origami` is the one a seated hobbyist can do with the same grow/shrink-and-poof idiom `Knitter`
+  // and `Whittler` already use, rather than needing the rig inverted upside down with no way to check
+  // it doesn't clip through the snow. **An old woman now sits cross-legged on a quiet patch of open
+  // snow, wrapped against the cold, creasing a small paper square smaller with every fold — four folds
+  // and it's a tiny paper crane, held up a moment before it comes apart in a puff and a fresh square
+  // starts again.** *"My grandmother's grandmother knew this one. I still don't know where she learned
+  // it."* *"Four folds and a prayer, puss. Works more often than not."* *"Watch close — blink and
+  // you'll miss the bird for the mess it leaves behind."* Saying hello to her is the usual kind of
+  // friend.
+  //
+  // New controller `Origami` (55-npcs.js), right after `DaisyChainer`: a flat paper square rides the
+  // left hand and shrinks a discrete notch every fold instead of growing continuously the way
+  // `Knitter`'s scarf and `Whittler`'s block do, since a crease is a snap, not a slide. Four folds in,
+  // the flat square swaps for a tiny four-piece paper-bird mesh (held up with a small proud bob) for a
+  // second and a half, then `SFX.poof()` and a scatter of pale particles bring back the flat square to
+  // start over, the same reset `Knitter`'s cast-off and `Whittler`'s finished stub both use. `SFX.rustle()`
+  // marks every fold instead of `SFX.click()`, since paper is what it sounds like.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+  // `game.travel(5, 'from-hub')` waited out for real against `game.worldIndex`, then 3600 settling
+  // frames so every one of this mountain's own wanderers, skaters and patrollers had already settled)
+  // swept a 2 m grid of open snow between radius 10 and 55 — short of the radius (58) where
+  // `snowRegion()`'s own fill takes over — against `game.zones.blocked()` and every live physics box,
+  // then tracked the top twelve candidates over 9000 more frames for closest approach to any wandering
+  // soul. `(37, -15)` came back clearest among those that held up over time: never closer than 7.43 m
+  // to the nearest wandering soul across the whole tracked window, at radius 39.9 — south of this
+  // round's own card-trick performer at (37, 1), on flat snow (ground height 0.41 m), well clear of
+  // the spiderweb at (35, -5) and the ice sculpture at (50, -14).
+  //
+  // Built dead last, right after the card-trick performer above and right before `spawnBySquirrel`,
+  // for the usual reason: `makeHuman()` and `randomPerson()` both draw off this mountain's own shared
+  // `r()` sequence unconditionally, and anything built earlier would have had its own timing-sensitive
+  // pick shifted by it.
+  //
+  // `node test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the four-fold paper crane reads as a crane at all, rather than a small grey blob, is
+  // unverified, the usual caveat every round like this carries. Two of the three old party tricks from
+  // round 1590's own list — `handstand` and `cartwheel` — are still nowhere in the source.
+  { const ogx = 37, ogz = -15, ogry = atan2(0 - ogx, 0 - ogz);
+    const ogWard = makeWardrobe(r, { shirts: [0x6a4a5a, 0x4a5a6a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const origamiLady = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: true, wardrobe: ogWard }),
+      coat: true, scarf: 0x9ab8a0, cuffs: 0x3a3a3a, bag: null, backpack: null, jacket: null, hat: null, glasses: r.chance(0.4) });
+    W.add(origamiLady.group);
+    game.npcs.push(new Origami(game, origamiLady, { x: ogx, z: ogz, ry: ogry,
+      cries: ["My grandmother's grandmother knew this one. I still don't know where she learned it.", 'Four folds and a prayer, puss. Works more often than not.', "Watch close \u2014 blink and you'll miss the bird for the mess it leaves behind."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
