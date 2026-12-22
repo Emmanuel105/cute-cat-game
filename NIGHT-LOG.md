@@ -57461,3 +57461,38 @@ possible here (no browser, no Playwright), so whether the two ropes read as rope
 sticks is unverified, the usual caveat every round like this carries. Robot City, Victorian, Sunny
 Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2015 — double dutch reaches Robot City
+
+This round opened with the working tree in detached `HEAD` again, pointed at the tip of round 2014's
+commit while both local `main` and the local `origin/main` tracking ref still sat back at the thumb-war
+round — the same scare round 2014 itself flagged as worth a future round's attention. This time `git
+fetch origin main` showed the remote really had moved on to round 2014's commit (the local tracking ref
+was just stale), so `git checkout -B main origin/main` put local `main` back where it belongs before any
+new work landed on top of it. Still unresolved: why the checkout keeps landing on a detached `HEAD`
+instead of `main` each time this loop starts a fresh container.
+
+Double dutch's own rollout, stalled at Candy Land for one round, picks back up: stop three of six.
+**Two kids now crank a pair of jump ropes on an open stretch of factory floor west of downtown, a third
+hopping clear between them.** *"In, out, in — count the beats, puss, don't trip the turners!"* *"Fourteen
+skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part — ask either of us,
+we'll both say the other one's lying."* All three count as friends, so Robot City's own "to meet" count
+rises from 246 to 249 (confirmed by `git stash`).
+
+No new controller: the same `DoubleDutch` class (55-npcs.js) the Neighborhood and Candy Land already
+use, just three new kids and a new spot. A headless probe (`game.start('new')`, `game.load(2,
+'from-hub')` directly, 3600 settling frames so every robot, wanderer, loader and every hand-placed
+performer already built — the thumb-war pair, the rock-paper-scissors pair, the jacks girl and the
+jenga pair included — had settled, then a 2 m grid sweep of open floor between radius 20 and 90, short
+of the radius (98) where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()`
+and every live physics box and circle, 2.6 m clearance, then 9000 more frames tracking the top twenty
+candidates for closest approach to any wandering soul) found `(-66, 3.5)` clearest: 10.00 m from the
+nearest static box at the settle snapshot, radius 66.1, and never closer than 4.27 m to any wandering
+soul across the whole tracked window — that nearest soul being the hula-hoop kid's own fixed spot at
+(-62, 2), well clear of the dog walker and the mail-cart pair further east. Robot City's own `ground0`
+is flat at 0, so no terrain work was needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings. No visual check was possible here (no browser, no Playwright), so whether
+the two ropes read as ropes rather than two stray sticks, and whether the trio reads clearly against this
+stretch of factory floor, are both unverified, the usual caveat every round like this carries. Victorian,
+Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

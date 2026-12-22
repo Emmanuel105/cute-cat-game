@@ -37599,6 +37599,70 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['That one\u2019s wobbling. I\u2019m not touching that one.', 'One more pull and it\u2019s your turn to panic, not mine.'] })); }
 
+  // Double-dutch rollout, stop three of six: round 2006 introduced `DoubleDutch` (55-npcs.js, right
+  // after `JumpRoper`) in the Neighborhood, and round 2014 carried it to Candy Land. Robot City is
+  // next, the same order every earlier rollout in this file (thumb war, rock-paper-scissors, jacks,
+  // jenga) has already used.
+  //
+  // **Two kids crank a pair of jump ropes egg-beater style on an open stretch of factory floor west
+  // of downtown, a third hopping clear between them, never quite catching a foot on either rope.**
+  // *"In, out, in \u2014 count the beats, puss, don't trip the turners!"* *"Fourteen skips and not a
+  // single miss. Don't you dare jinx it."* *"Turning's the hard part \u2014 ask either of us, we'll
+  // both say the other one's lying."* All three count as friends, so this city's own "to meet" count
+  // rises by three.
+  //
+  // No new controller or prop: the exact same `DoubleDutch` (55-npcs.js) the Neighborhood and Candy
+  // Land already use, just three new kids, the same pale cord colour and a new spot.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames
+  // so every robot, wanderer, loader, dancer and every hand-placed performer already built above \u2014
+  // the thumb-war pair, the rock-paper-scissors pair, the jacks girl and the jenga pair included \u2014
+  // had settled, then a 2 m grid sweep of open floor between radius 20 and 90, short of the radius
+  // (98) where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and
+  // every live physics box and circle (2.6 m clearance, the same generous radius the Neighborhood's
+  // own probe used to cover both turners plus the jumper between them), then tracked the top twenty
+  // candidates over 9000 more frames sampling every live NPC every 15th frame for closest approach to
+  // any wandering soul) found `(-66, 3.5)` clearest once that soul distance was weighed in: 10.00 m
+  // from the nearest static box at the settle snapshot, radius 66.1, and never closer than 4.27 m to
+  // any wandering soul across the whole tracked window \u2014 the hula-hoop kid's own fixed spot at
+  // (-62, 2), well clear of the dog walker at (-54, 4) and the mail-cart pair further east. This
+  // city's floor reads flat 0 everywhere, so no terrain work was needed. `ry` points the trio back
+  // toward downtown, the usual "face the passers-by" convention.
+  //
+  // Shirt colours (0x3ad98a, 0xd93a6a, 0xf2b705) checked against every `shirts:`/`shirt:` literal
+  // already in this city's own build \u2014 no exact clash.
+  //
+  // Following the lesson round 2005 learned the hard way, every random draw this block itself makes
+  // \u2014 three wardrobes, three `randomPerson` calls, three explicit `blinkT0`/`idleT0`/`sway0`
+  // triples, and the controller's own `t0`/`a0`/`cryT0` \u2014 comes from this city's own local `r`,
+  // never the shared global `rnd()`. Built dead last of everything this city adds, right after the
+  // jenga pair above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every
+  // round like this uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this city's own "to meet" count really did move by exactly three and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the two
+  // ropes read as ropes rather than two stray sticks is unverified, the usual caveat every round like
+  // this carries. Victorian, Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop.
+  { const ddx = -66, ddz = 3.5, ddry = atan2(0 - ddx, 0 - ddz);
+    const ddWardA = makeWardrobe(r, { shirts: [0x3ad98a], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardB = makeWardrobe(r, { shirts: [0xd93a6a], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardJ = makeWardrobe(r, { shirts: [0xf2b705], pants: [0x2a2a30, 0x3a3228] });
+    const ddA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddJ = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardJ }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ddA.group); W.add(ddB.group); W.add(ddJ.group);
+    game.npcs.push(new DoubleDutch(game, ddJ, ddA, ddB, 0xece6d8, { x: ddx, z: ddz, ry: ddry,
+      t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
+      cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
