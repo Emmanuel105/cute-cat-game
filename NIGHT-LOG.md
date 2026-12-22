@@ -56695,3 +56695,33 @@ environment (no browser, no Playwright), so whether the pair reads clearly this 
 is unverified, the usual caveat every round like this carries. Candy Land, Victorian, Sunny Shore,
 Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1993 — rock, paper, scissors reaches Candy Land
+
+Rollout stop two of six for the brand-new vignette two rounds ago introduced: Robot City had its turn
+last round, and Candy Land is next in the same order `ThumbWar`'s own rollout already used (Robot
+City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). **A third pair of kids now
+plays rock, paper, scissors on the open sugar-grass south of the chocolate river**, reusing the exact
+same `RockPaperScissors` controller (55-npcs.js) the other two worlds already use — no new code, just
+a new pair of rigs, a new spot, and the same three lines of dialogue. Candy Land's own "to meet" count
+rises by two, 232 to 234.
+
+A headless probe (`game.load(1, 'from-prev')` directly, 3600 settling frames so every duck, wanderer
+and hand-placed fixture already built — both wafer-bridge anglers, the pin-the-tail kid and the
+thumb-war pair among them — had settled) swept a 2 m grid of open ground between radius 15 and 90,
+skipping the chocolate river's own keep-out band at `abs(z + 18) < 10` the same way the thumb-war
+probe already did, against `game.zones.blocked()` and every live physics box and circle, then tracked
+the top fifteen candidates over 9000 more frames for closest approach to any wandering soul. `(6, -28)`
+came back clearest and held steady across the whole window: 19.03 m from the nearest wandering soul at
+both the settle snapshot and every sample after, radius 28.6 — well south of the middle wafer bridge
+(11.7 m off) and the river angler (25 m off), on this land's own flat `ground0 = 0` south bank. Shirt
+colours reuse the other two worlds' own pair (0x2ab5c4, 0xe0a02a) — checked against every
+`shirts:`/`shirt:` literal already in this land's build, no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Candy Land's "to meet" count
+really did move by exactly two (232 to 234) and nothing else shifted. No visual check was possible in
+this environment (no browser, no Playwright), so whether the pair reads clearly this close to the
+river's south bank is unverified, the usual caveat every round like this carries. Victorian, Sunny
+Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

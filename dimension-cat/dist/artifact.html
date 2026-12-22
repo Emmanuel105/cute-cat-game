@@ -29109,6 +29109,49 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
       cries: ['One, two, three, four, I declare a thumb war!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy. We've got nowhere else to be."] })); }
 
+  // Rock, paper, scissors rollout, stop two of six: round 1991 introduced `RockPaperScissors`
+  // (55-npcs.js, right after `ThumbWar`) in the Neighborhood, and round 1992 took it to Robot City.
+  // Candy Land is next in the same order `ThumbWar`'s own rollout already used (Robot City, Candy
+  // Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). No new controller or prop: the exact
+  // same `RockPaperScissors` the other two worlds already use, just a new pair of kids and a new spot.
+  // Shirt colours (0x2ab5c4, 0xe0a02a, the same pair the Neighborhood and Robot City already wear)
+  // checked against every `shirts:`/`shirt:` literal already in this land's build \u2014 no exact
+  // clash (the closest are a greenish 0x2a8a6a and a goldish 0xe8a23a, neither equal).
+  //
+  // A headless probe (`game.load(1, 'from-prev')` directly, 3600 settling frames so every duck, wanderer
+  // and hand-placed fixture already built above \u2014 both wafer-bridge anglers, the pin-the-tail kid
+  // and the thumb-war pair among them \u2014 had settled) swept a 2 m grid of open ground between radius
+  // 15 and 90, skipping the chocolate river's own keep-out band at `abs(z + 18) < 10` the same way the
+  // thumb-war probe already did, against `game.zones.blocked()` and every live physics box and circle
+  // (1.4 m clearance), then tracked the top fifteen candidates over 9000 more frames sampling every
+  // live NPC every 15th frame for closest approach to any wandering soul. `(6, -28)` came back clearest
+  // and held steady across the whole window: 19.03 m from the nearest wandering soul at both the settle
+  // snapshot and every sample after, radius 28.6 \u2014 well south of the middle wafer bridge (11.7 m
+  // off) and the river angler (25 m off), on the land's own flat `ground0 = 0` south bank. `ry` points
+  // the pair back toward the castle, the usual convention.
+  //
+  // Built dead last of everything this land adds, right after the thumb-war pair above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the pair reads clearly this close to the
+  // river's south bank is unverified, the usual caveat every round like this carries. Victorian, Sunny
+  // Shore, Frosty Peak and Whisper Woods still owe their own stop.
+  { const rpx = 6, rpz = -28, rpry = atan2(0 - rpx, 0 - rpz);
+    const rpWardA = makeWardrobe(r, { shirts: [0x2ab5c4], pants: [0x6a4a8a, 0x3a3228] });
+    const rpWardB = makeWardrobe(r, { shirts: [0xe0a02a], pants: [0x6a4a8a, 0x3a3228] });
+    const rpA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const rpB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rpA.group); W.add(rpB.group);
+    game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
+      cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
