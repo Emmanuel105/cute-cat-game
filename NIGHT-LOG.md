@@ -56725,3 +56725,34 @@ this environment (no browser, no Playwright), so whether the pair reads clearly 
 river's south bank is unverified, the usual caveat every round like this carries. Victorian, Sunny
 Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1994 — rock, paper, scissors reaches Victorian
+
+Rollout stop three of six for the brand-new vignette introduced three rounds ago: Robot City and
+Candy Land have had their turn, and Victorian is next in the same order `ThumbWar`'s own rollout
+already used (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). **A fourth
+pair of children now plays rock, paper, scissors on a quiet stretch of ground out past the gaslit
+streets**, reusing the exact same `RockPaperScissors` controller (55-npcs.js) the other three worlds
+already use — no new code, just a new pair of rigs, a new spot, and the same three lines of dialogue:
+*"Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss."* Victorian's own "to
+meet" count rises by two, 284 to 286.
+
+A headless probe (`game.load(3, 'from-prev')` directly, 3600 settling frames so every chimney-sweep,
+carter, street performer, the origami grandmother and the thumb-war pair already built had settled)
+swept a 2 m grid of open ground between radius 15 and 84, short of the radius (88) where
+`victorianRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live
+physics box and circle, then tracked the top twelve candidates over 9000 more frames for closest
+approach to any wandering soul. `(-60, -22)` came back with the best balance of the two: 7.00 m from
+the nearest static collider at settle, radius 63.9, and never closer than 8.54 m to any wandering
+soul across the tracked window — the best minimum-soul-distance of anything checked, well clear of
+the thumb-war pair at (34, 42) and everything else downtown. Victorian never uses terrain height, so
+no terrain work was needed. Shirt colours reuse the other three worlds' own pair (0x2ab5c4, 0xe0a02a)
+— checked against every `shirts:`/`shirt:` literal already in this town's build, no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Victorian's "to meet" count
+really did move by exactly two (284 to 286) and nothing else shifted. No visual check was possible in
+this environment (no browser, no Playwright), so whether the pair reads clearly this far from downtown
+is unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak and Whisper
+Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
