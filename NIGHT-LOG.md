@@ -57116,3 +57116,63 @@ clearly against this wood's own dappled gloom is unverified, the usual caveat ev
 carries. All seven worlds now share this vignette (Candy Land, Robot City, Victorian, Sunny Shore,
 Frosty Peak, Whisper Woods); the rollout is complete. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2005 — jacks finally reaches the Neighborhood, and a real bug caught on the way
+
+Round 2004's own closing line claimed the jacks rollout (round 1999, Candy Land) was complete across
+all seven worlds. It wasn't: a straight grep for `new Jacks` across every world file turns up only six
+call sites — Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods — and never the
+Neighborhood itself, the same gap the thumb war rollout (round 1998) found and closed. This round
+closes it the same way. No new controller: the exact same `Jacks` class (55-npcs.js), just a new kid
+and a new spot. **A kid kneels on open grass well north-east of the thumb-war pair, bouncing a little
+red ball while snatching silvered jacks off the ground.** *"Onesies... twosies... threesies..."*
+*"Don't you dare let it touch the ground twice."* *"One more clean sweep and that's six in a row,
+puss."* The Neighborhood's own "to meet" count rises by one, 232 to 233.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on the
+Neighborhood, 3600 settling frames so every wanderer, sitter, playground kid and every hand-placed
+performer already built — the card-trick magician, the origami grandmother, the pin-the-tail pair, the
+rock-paper-scissors pair and the thumb-war pair among them — had all settled) swept a 2 m grid of open
+ground between radius 15 and 86, inside `P.setLimit(95)`'s own hard wall, against `game.zones.blocked()`
+and every live physics box and circle (0.9 m clearance), then tracked the top twenty candidates over
+9000 more frames sampling every live NPC every 15th frame for closest approach to any wandering soul.
+`(54, 36)` came back clearest: 7.15 m from the nearest static box or circle at the settle snapshot,
+radius 64.9, and never closer than 11.50 m to any wandering soul across the whole tracked window, well
+clear of the rock-paper-scissors pair at (-86, 0), the thumb-war pair at (-52, -54) and the origami
+grandmother at (-86, 24). The Neighborhood keeps `ground0` flat at 0 everywhere, so no terrain work was
+needed; `ry` points her back toward the street, the same "face the passers-by" convention every other
+stop in this rollout uses. Shirt colour (0xff6b3a, a bright orange) checked against all 181
+`shirts:`/`shirt:` literals already in this build — no exact clash.
+
+The first attempt at placing her left `Jacks`'s own scatter, shuffle and pose/cry clocks drawing from
+the shared global `rnd()` sequence, exactly the way every one of the other six placements already does,
+plus `makeHuman()`'s own default `blinkT0`/`idleT0`/`sway0` (also the shared `rnd()` unless a caller
+overrides them — and no earlier placement of anything in this whole file ever has). That first attempt
+ran clean on its own "to meet" count but broke an *unrelated* check further down the suite: "a painter
+at her easel by the pond, two daubs in" started failing, deterministically, every run. Chasing it down:
+the painter's own arm pose comes out right only when `rig.gesture` is still unset at that exact moment,
+and `rig.animate()`'s own idle-gesture picker (55-npcs.js, `rnd.pick(['wave','look','nod','shift',
+'shift'])`) draws from that same shared sequence for *every* rig in the scene, not just the one being
+built. A few extra draws consumed by the new kid shifted which gesture fired when for the painter,
+several hundred frames later, flipping a `FAIL` onto a check this round never touched — confirmed
+against the unmodified tree via `git stash`, which stayed green every time. Swapping `Jacks`'s own
+draws over to the Neighborhood's local `r` fixed the painter but broke a *second*, equally unrelated
+check instead — "a cyclist rides the westbound lane" — because `makeHuman()`'s leftover three draws on
+the shared sequence were still enough to shift something else down the line. The real fix: `Jacks` now
+takes an optional `rand` (defaulting to the shared `rnd()`, so the six existing placements are
+byte-for-byte untouched), the same spare-the-sequence trick `SnowballRoller`'s and `WindupRobot`'s own
+`t0`/`cryT0` params already use, just covering the scatter and shuffle too; this call passes the
+Neighborhood's own local `r`, and the `makeHuman()` call here gets explicit `blinkT0`/`idleT0`/`sway0`
+drawn from that same local `r` instead of left to default. Together those leave the shared `rnd()`
+sequence completely untouched by this round — confirmed by `renders:`/`boxes:` tallies and every other
+check coming out identical to the unmodified tree across six repeated runs.
+
+`node dimension-cat/test/run.mjs` ran clean after the fix: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, across six repeated runs — confirmed against the unmodified tree via
+`git stash` that the Neighborhood's own "to meet" count really did move by exactly one (232 to 233) and
+nothing else shifted. No visual check was possible in this environment (no browser, no Playwright), so
+whether the scatter and the pile read clearly against this stretch of open grass is unverified, the
+usual caveat every round like this carries. All seven worlds now genuinely share this vignette; the
+jacks rollout is complete. The `rand` option this round added to `Jacks` is there for any future round
+that wants to add a timing-sensitive placement to the Neighborhood without this same chase. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

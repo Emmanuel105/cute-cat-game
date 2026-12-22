@@ -4010,9 +4010,14 @@ class CupAndBall {
 // teleports back out to the scatter for another go — the same vanish-and-reappear reset `WindupRobot`'s own spring-wound toy and `SnowballRoller`'s own ball already use, since a round of jacks here
 // never actually finishes any more than a game of `ThumbWar` ever gets won.
 class Jacks {
-  constructor(game, rig, { x, z, ry = 0, spread = 0.3, jackColor = 0xc7ccd2, ballColor = 0xd9342c, cries = null, cryIcon = '🔴', t0 = null, cryT0 = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+  /** `rand` lets a caller hand in its own world-local seeded `r()` instead of the shared global `rnd()` sequence
+   * for the scatter, the shuffle and the pose/cry clocks — the same spare-the-sequence trick `SnowballRoller` and
+   * `WindupRobot` already use for their own seeds, just covering every draw this controller makes rather than only
+   * the first one, so planting it costs nothing on the shared sequence when a caller cares to pass one. Every
+   * existing call site leaves it unset and keeps drawing from the shared `rnd()`, unchanged. */
+  constructor(game, rig, { x, z, ry = 0, spread = 0.3, jackColor = 0xc7ccd2, ballColor = 0xd9342c, cries = null, cryIcon = '🔴', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.rotation.y = ry;
     rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // shins flat on the ground, same kneel as `MarbleShooter`/`Kneeler`
@@ -4022,9 +4027,9 @@ class Jacks {
     const y0 = game.physics.ground0(this.scatterX, this.scatterZ);
     const jackMat = mat(jackColor, { roughness: 0.3, metalness: 0.6 });
     this.jacks = []; this.order = [0, 1, 2, 3, 4, 5];
-    for (let i = this.order.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }   // the pick-up order, shuffled once
+    for (let i = this.order.length - 1; i > 0; i--) { const j = floor(rand() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }   // the pick-up order, shuffled once
     for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU + rnd() * 0.5, rr = spread * rnd.range(0.35, 1);
+      const a = (i / 6) * TAU + rand() * 0.5, rr = spread * rand.range(0.35, 1);
       const sx = this.scatterX + cos(a) * rr, sz = this.scatterZ + sin(a) * rr;
       const m = mesh(G.gem(), jackMat, { x: sx, y: y0 + 0.025, z: sz, sx: 0.045, sy: 0.06, sz: 0.045, parent: game.world });
       this.jacks.push({ mesh: m, sx, sz, sy: y0 + 0.025 });
@@ -4063,7 +4068,7 @@ class Jacks {
       sweep.sh.rotation.x = damp(sweep.sh.rotation.x, -0.3 - grab * 0.65, 14, dt); sweep.el.rotation.x = damp(sweep.el.rotation.x, -0.5 - grab * 0.5, 14, dt); sweep.sh.rotation.z = -0.25;
     }
     Wanderer.prototype.lookAtCat.call(this, dt);
-    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }
 }
 
@@ -21327,6 +21332,82 @@ function buildNeighborhood(game, entry) {
     W.add(twA.group); W.add(twB.group);
     game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
       cries: ['One, two, three, four, I declare a thumb war!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy. We've got nowhere else to be."] })); }
+
+  // Round 2004's own closing line claimed the jacks rollout (round 1999, Candy Land) was complete
+  // across all seven worlds, but a straight grep for `new Jacks` across every world file turns up
+  // only six call sites \u2014 Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper
+  // Woods \u2014 and never the Neighborhood itself, the same gap the thumb war rollout (round 1998)
+  // left behind and this round closes the same way. No new controller: the exact same `Jacks` class
+  // (55-npcs.js), just a new kid and a new spot. **A kid kneels on open grass well north-east of the
+  // thumb-war pair, bouncing a little red ball while snatching silvered jacks off the ground.**
+  // *"Onesies... twosies... threesies..."* *"Don\u2019t you dare let it touch the ground twice."*
+  // *"One more clean sweep and that\u2019s six in a row, puss."* The Neighborhood's own "to meet"
+  // count rises by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on
+  // the Neighborhood, 3600 settling frames so every wanderer, sitter, playground kid and every
+  // hand-placed performer already built above \u2014 the card-trick magician, the origami
+  // grandmother, the pin-the-tail pair, the rock-paper-scissors pair and the thumb-war pair among
+  // them \u2014 had all settled) swept a 2 m grid of open ground between radius 15 and 86, inside
+  // `P.setLimit(95)`'s own hard wall, against `game.zones.blocked()` and every live physics box and
+  // circle (0.9 m clearance), then tracked the top twenty candidates over 9000 more frames sampling
+  // every live NPC every 15th frame for closest approach to any wandering soul. `(54, 36)` came back
+  // clearest: 7.15 m from the nearest static box or circle at the settle snapshot, radius 64.9, and
+  // never closer than 11.50 m to any wandering soul across the whole tracked window \u2014 the best
+  // minimum-soul-distance of everything checked, well clear of the rock-paper-scissors pair at
+  // (-86, 0), the thumb-war pair at (-52, -54) and the origami grandmother at (-86, 24). The
+  // Neighborhood keeps `ground0` flat at 0 everywhere, so no terrain work was needed; `ry` points her
+  // back toward the street, the same "face the passers-by" convention every other stop in this
+  // rollout uses.
+  //
+  // Shirt colour (0xff6b3a, a bright orange not already spoken for on this street \u2014 checked
+  // against all 181 `shirts:`/`shirt:` literals already in this build) keeps the Neighborhood's own
+  // dupe-shirt check happy; the controller's own default jack and ball colours were kept, also with
+  // no clash.
+  //
+  // Built dead last of everything this street adds, right after the thumb-war pair above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // The first attempt at this round left `Jacks`'s own scatter, shuffle and pose/cry clocks drawing
+  // from the shared global `rnd()` sequence the same way every other placement already does, plus
+  // `makeHuman()`'s own default `blinkT0`/`idleT0`/`sway0` (also the shared `rnd()` unless a caller
+  // overrides them, which no earlier placement of anything in this file ever has). Every world but
+  // the Neighborhood only asserts loose things (counts, clearances) that a few extra draws on that
+  // shared sequence never disturbs, but the Neighborhood's own test block carries several exact,
+  // timing-sensitive checks \u2014 a painter's arm mid-damp, a cyclist's lane position to the
+  // centimetre \u2014 that read off whatever the shared sequence happens to hand out several hundred
+  // frames later, because `rig.animate()`'s own idle-gesture picker (55-npcs.js) draws from that same
+  // sequence for every rig in the scene, not just this one. Consuming even a few more draws than the
+  // unmodified tree shifted which gesture fired when for an unrelated rig and flipped a `FAIL` onto a
+  // check this round never touched (first the painter's arm pose, then, after a first fix attempt,
+  // the cyclist's lane position \u2014 confirmed by running `node dimension-cat/test/run.mjs` against
+  // the unmodified tree via `git stash`, which stayed green every time). `Jacks` now takes an optional
+  // `rand` (defaulting to the shared `rnd()`, so the six existing placements are untouched) for every
+  // draw it makes, the same spare-the-sequence trick `SnowballRoller`'s and `WindupRobot`'s own
+  // `t0`/`cryT0` params already use, just covering the scatter and shuffle too; this call passes the
+  // Neighborhood's own local `r` instead, and `makeHuman()` here gets explicit `blinkT0`/`idleT0`/
+  // `sway0` drawn from that same local `r` rather than left to default. Together those leave the
+  // shared `rnd()` sequence completely untouched by this round, confirmed by `renders:`/`boxes:`
+  // tallies and every other check coming out byte-for-byte identical to the unmodified tree across
+  // several repeated runs.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed across six repeated runs (and against the
+  // unmodified tree via `git stash`) that the Neighborhood's own "to meet" count really did move by
+  // exactly one and nothing else shifted. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the scatter and the pile read clearly against this stretch of
+  // open grass is unverified, the usual caveat every round like this carries. All seven worlds now
+  // genuinely share this vignette; the jacks rollout is complete.
+  { const jkx = 54, jkz = 36, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0xff6b3a], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry, rand: r,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

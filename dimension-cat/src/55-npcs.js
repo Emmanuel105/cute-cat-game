@@ -2193,9 +2193,14 @@ class CupAndBall {
 // teleports back out to the scatter for another go — the same vanish-and-reappear reset `WindupRobot`'s own spring-wound toy and `SnowballRoller`'s own ball already use, since a round of jacks here
 // never actually finishes any more than a game of `ThumbWar` ever gets won.
 class Jacks {
-  constructor(game, rig, { x, z, ry = 0, spread = 0.3, jackColor = 0xc7ccd2, ballColor = 0xd9342c, cries = null, cryIcon = '🔴', t0 = null, cryT0 = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+  /** `rand` lets a caller hand in its own world-local seeded `r()` instead of the shared global `rnd()` sequence
+   * for the scatter, the shuffle and the pose/cry clocks — the same spare-the-sequence trick `SnowballRoller` and
+   * `WindupRobot` already use for their own seeds, just covering every draw this controller makes rather than only
+   * the first one, so planting it costs nothing on the shared sequence when a caller cares to pass one. Every
+   * existing call site leaves it unset and keeps drawing from the shared `rnd()`, unchanged. */
+  constructor(game, rig, { x, z, ry = 0, spread = 0.3, jackColor = 0xc7ccd2, ballColor = 0xd9342c, cries = null, cryIcon = '🔴', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.rotation.y = ry;
     rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // shins flat on the ground, same kneel as `MarbleShooter`/`Kneeler`
@@ -2205,9 +2210,9 @@ class Jacks {
     const y0 = game.physics.ground0(this.scatterX, this.scatterZ);
     const jackMat = mat(jackColor, { roughness: 0.3, metalness: 0.6 });
     this.jacks = []; this.order = [0, 1, 2, 3, 4, 5];
-    for (let i = this.order.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }   // the pick-up order, shuffled once
+    for (let i = this.order.length - 1; i > 0; i--) { const j = floor(rand() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }   // the pick-up order, shuffled once
     for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU + rnd() * 0.5, rr = spread * rnd.range(0.35, 1);
+      const a = (i / 6) * TAU + rand() * 0.5, rr = spread * rand.range(0.35, 1);
       const sx = this.scatterX + cos(a) * rr, sz = this.scatterZ + sin(a) * rr;
       const m = mesh(G.gem(), jackMat, { x: sx, y: y0 + 0.025, z: sz, sx: 0.045, sy: 0.06, sz: 0.045, parent: game.world });
       this.jacks.push({ mesh: m, sx, sz, sy: y0 + 0.025 });
@@ -2246,7 +2251,7 @@ class Jacks {
       sweep.sh.rotation.x = damp(sweep.sh.rotation.x, -0.3 - grab * 0.65, 14, dt); sweep.el.rotation.x = damp(sweep.el.rotation.x, -0.5 - grab * 0.5, 14, dt); sweep.sh.rotation.z = -0.25;
     }
     Wanderer.prototype.lookAtCat.call(this, dt);
-    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }
 }
 
