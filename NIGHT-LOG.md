@@ -57274,3 +57274,29 @@ browser, no Playwright), so whether the tower reads clearly against this stretch
 unverified, the usual caveat every round like this carries. Robot City, Victorian, Sunny Shore,
 Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2009 — jenga reaches Robot City
+
+Stop two of six in the jenga rollout. **The same six-layer tower of wooden blocks, with the same
+two kids kneeling across it, now sits on the open metal floor north-east of downtown, well clear
+of the jacks girl and the rock-paper-scissors pair.** *"Don't you dare breathe on it, puss."*
+*"Eighteen blocks still standing — new record, if neither of us sneezes."* *"That one's wobbling.
+I'm not touching that one."* *"One more pull and it's your turn to panic, not mine."* Both kids
+count as the usual kind of friend, so Robot City's own "to meet" count rises from 244 to 246
+(confirmed by `git stash`).
+
+No new controller or prop: the exact same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that the Neighborhood and Candy Land rounds already built, just a
+new pair of kids and a new spot. A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`
+directly, 3600 settling frames so every robot, wanderer and hand-placed performer already there had
+settled, then a 2 m grid sweep of open ground between radius 20 and 90 — short of where
+`robotRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and
+`game.physics.blocked()`, 1.8 m clearance, then 9000 more tracked frames sampling every live NPC and
+squirrel) found `(46, 64)` clean: 4.21 m from the nearest static box at the settle snapshot, radius
+78.8, and never closer than 15.69 m to any wandering soul across the whole tracked window. Robot
+City's floor reads flat 0 everywhere, so no terrain work was needed. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, and the "to meet" count moved by exactly two
+with nothing else shifted. No visual check was possible here (no browser, no Playwright), so whether
+the tower reads clearly against this city's own metal floor is unverified, the usual caveat every
+round like this carries. Victorian, Sunny Shore, Frosty Peak and Whisper Woods still owe their own
+stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

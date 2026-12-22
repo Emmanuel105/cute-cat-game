@@ -25328,6 +25328,74 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
       cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
 
+  // Jenga rollout, stop two of six: round 2007 introduced the tower and `Kneeler`-faced pair
+  // (55-npcs.js, no new controller) in the Neighborhood; round 2008 took it to Candy Land. Robot
+  // City is next, same order the thumb-war and rock-paper-scissors rollouts both already used.
+  // No new controller or prop: the exact same six-layer, 90\u00b0-alternating tower built once as
+  // static scenery (no physics box, `bakeDeep()` folds it in) and the same two `Kneeler`s faced
+  // across it from opposite sides, just a new pair of kids and a new spot.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling
+  // frames so every robot, wanderer, dancer, busker and hand-placed performer already built above
+  // \u2014 the thumb-war pair, the rock-paper-scissors pair and the jacks girl included \u2014 had
+  // settled) swept a 2 m grid of open ground between radius 20 and 90, short of the radius (98)
+  // where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and
+  // `game.physics.blocked()` (1.8 m clearance), then tracked the top fifteen candidates over 9000
+  // more frames sampling every live NPC and squirrel for closest approach. `(46, 64)` came back
+  // clearest: 4.21 m from the nearest static box at the settle snapshot, radius 78.8, and never
+  // closer than 15.69 m to any wandering soul across the whole tracked window \u2014 well clear of
+  // the jacks girl at (49, 41) and the rock-paper-scissors pair at (-14, 88). This city's floor
+  // reads flat 0 everywhere, so no terrain work was needed. `ry` points the pair back toward
+  // downtown, the usual "face the passers-by" convention.
+  //
+  // Shirt colours (0x5a2a8a, 0x2a9a4a, the same pair the Neighborhood and Candy Land both already
+  // wear) checked against every `shirts:`/`shirt:` literal already in this city's own build \u2014
+  // no exact clash.
+  //
+  // Built dead last of everything this city adds, right after the jacks girl above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash`
+  // that this city's own "to meet" count really did move by exactly two and nothing else shifted.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // tower reads as a wobbly stack of blocks against this stretch of open floor is unverified, the
+  // usual caveat every round like this carries. Victorian, Sunny Shore, Frosty Peak and Whisper
+  // Woods still owe their own stop.
+  { const jgx = 46, jgz = 64, jgry = atan2(0 - jgx, 0 - jgz), jgGap = 1.2;
+    const jgWoodM = mat(0xc9a35a, { roughness: 0.75 });
+    const jgTower = group(jgx, P.ground0(jgx, jgz), jgz, W); jgTower.rotation.y = jgry;
+    const jgBL = 0.24, jgBH = 0.05, jgBW = 0.078;
+    for (let layer = 0; layer < 6; layer++) {
+      const along = layer % 2 === 0;
+      const y = jgBH / 2 + layer * jgBH;
+      for (let i = -1; i <= 1; i++) {
+        const pulled = layer === 4 && i === 0;
+        const off = pulled ? jgBL * 0.33 : 0;
+        const x = along ? off : i * jgBW, z = along ? i * jgBW : off;
+        mesh(G.box(along ? jgBL : jgBW, jgBH, along ? jgBW : jgBL), jgWoodM, { x, y, z, parent: jgTower });
+      }
+    }
+    mesh(G.box(jgBW, jgBH, jgBL), jgWoodM, { x: -0.16, y: jgBH / 2, z: 0.22, ry: 0.4, parent: jgTower });
+
+    const jgWardA = makeWardrobe(r, { shirts: [0x5a2a8a], pants: [0x2a2a30, 0x3a3228] });
+    const jgWardB = makeWardrobe(r, { shirts: [0x2a9a4a], pants: [0x2a2a30, 0x3a3228] });
+    const jgKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const jgKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(jgKidA.group); W.add(jgKidB.group);
+    const [jgAx, jgAz] = [jgx + sin(jgry) * -1 * (jgGap / 2), jgz + cos(jgry) * -1 * (jgGap / 2)];
+    const [jgBx, jgBz] = [jgx + sin(jgry) * 1 * (jgGap / 2), jgz + cos(jgry) * 1 * (jgGap / 2)];
+    game.npcs.push(new Kneeler(game, jgKidA, { x: jgAx, z: jgAz, ry: jgry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['Don\u2019t you dare breathe on it, puss.', 'Eighteen blocks still standing \u2014 new record, if neither of us sneezes.'] }));
+    game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['That one\u2019s wobbling. I\u2019m not touching that one.', 'One more pull and it\u2019s your turn to panic, not mine.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
