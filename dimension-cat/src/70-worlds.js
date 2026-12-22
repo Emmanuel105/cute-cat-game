@@ -33773,6 +33773,55 @@ function buildVictorian(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // Jacks rollout, stop three of five: round 1999 introduced `Jacks` (55-npcs.js, right after
+  // `CupAndBall`) in Candy Land, and round 2000 took it to Robot City. Victorian is next in the same
+  // order `ThumbWar` and `RockPaperScissors` both already used (Robot City, Candy Land, Victorian,
+  // Sunny Shore, Frosty Peak, Whisper Woods) \u2014 this town just happens to be visited third this
+  // time, since `Jacks` itself started in Candy Land rather than Robot City. No new controller: the
+  // exact same `Jacks` class (55-npcs.js), just a new kid and a new spot. **A kid kneels on the open
+  // ground south-west of the market square, bouncing a little red ball while snatching silvered jacks
+  // off the cobbles.** *"Onesies... twosies... threesies..."* *"Don\u2019t you dare let it touch the
+  // ground twice."* *"One more clean sweep and that\u2019s six in a row, puss."* Victorian's own "to
+  // meet" count rises by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` directly, 3600 settling frames so every
+  // chimney-sweep, carter, street performer, the origami grandmother, the thumb-war pair and the
+  // rock-paper-scissors pair above had already settled) swept a 2 m grid of open ground between radius
+  // 15 and 84, short of the radius (88) where `victorianRegion()`'s own procedural fill takes over,
+  // against `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then
+  // tracked the top twenty candidates over 9000 more frames sampling every live NPC every 15th frame
+  // for closest approach to any wandering soul. `(-20, -50)` came back clearest: 6.86 m from the
+  // nearest static box or circle at the settle snapshot, radius 53.9, and never closer than 7.70 m to
+  // any wandering soul across the whole tracked window \u2014 the best minimum-soul-distance of
+  // everything checked, comfortably clear of both the thumb-war pair at (34, 42) and the
+  // rock-paper-scissors pair at (-60, -22). Victorian never uses terrain height (`ground0` reads a
+  // plain 0 there), so no terrain work was needed. `ry` points her back toward downtown, the usual
+  // "face the passers-by" convention.
+  //
+  // Shirt colour (0x5a2a4a, a plum not already in this town's own wardrobe) checked against every
+  // `shirts:`/`shirt:` literal already in this town's build \u2014 no exact clash; the controller's own
+  // default jack and ball colours were kept, also with no clash.
+  //
+  // Built dead last of everything this town adds, right after the rock-paper-scissors pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the scatter and the pile read clearly
+  // against the cobbles this far from downtown is unverified, the usual caveat every round like this
+  // carries. Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop.
+  { const jkx = -20, jkz = -50, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0x5a2a4a], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
