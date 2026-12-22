@@ -57331,3 +57331,34 @@ possible here (no browser, no Playwright), so whether the tower reads clearly ag
 open field is unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak
 and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2011 — jenga reaches Sunny Shore
+
+Stop four of six in the jenga rollout. **The same six-layer tower of wooden blocks, with the same
+two kids kneeling across it, now sits on a quiet stretch of dune sand near the beach's own
+treasure-diggers, well clear of the thumb-war pair, the rock-paper-scissors pair, the
+noughts-and-crosses board and the jacks girl.** *"Don't you dare breathe on it, puss."* *"Eighteen
+blocks still standing — new record, if neither of us sneezes."* *"That one's wobbling. I'm not
+touching that one."* *"One more pull and it's your turn to panic, not mine."* Both kids count as
+the usual kind of friend, so Sunny Shore's own "to meet" count rises from 253 to 255 (confirmed by
+`git stash`).
+
+No new controller or prop: the exact same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that the Neighborhood, Candy Land, Robot City and Victorian
+rounds already built, just a new pair of kids and a new spot. A headless probe
+(`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+surfer, digger and every other hand-placed performer on this coast had already settled, then a 2 m
+grid sweep of dry sand between radius 15 and 56 — short of where `beachRegion()`'s own procedural
+fill takes over at 58 — against `game.zones.blocked()` and every live physics box, circle and
+settled NPC, 1.8 m clearance, then 9000 more frames tracking every live NPC and squirrel) found
+`(-52, 2)` clean: 3.72 m from the nearest obstacle at the settle snapshot, radius 52.0, and never
+closer than 5.15 m to any wandering soul across the whole tracked window — 8 m clear of the
+treasure-diggers' own palm tree and 26–42 m clear of every other hand-placed vignette on this
+coast. Sunny Shore's sand rolls gently there (`ground0()` reads 1.133 m and never strays more than
+0.047 m across a 0.8 m radius), flat enough for the tower and both kids to sit without floating or
+sinking. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings,
+and the "to meet" count moved by exactly two with nothing else shifted. No visual check was
+possible here (no browser, no Playwright), so whether the tower reads clearly against this stretch
+of dune sand is unverified, the usual caveat every round like this carries. Frosty Peak and Whisper
+Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
