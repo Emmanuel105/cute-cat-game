@@ -57300,3 +57300,34 @@ with nothing else shifted. No visual check was possible here (no browser, no Pla
 the tower reads clearly against this city's own metal floor is unverified, the usual caveat every
 round like this carries. Victorian, Sunny Shore, Frosty Peak and Whisper Woods still owe their own
 stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2010 — jenga reaches Victorian
+
+Stop three of six in the jenga rollout. **The same six-layer tower of wooden blocks, with the same
+two kids kneeling across it, now sits on the open field south-east of downtown, well clear of the
+thumb-war pair, the rock-paper-scissors pair and the jacks girl.** *"Don't you dare breathe on it,
+puss."* *"Eighteen blocks still standing — new record, if neither of us sneezes."* *"That one's
+wobbling. I'm not touching that one."* *"One more pull and it's your turn to panic, not mine."*
+Both kids count as the usual kind of friend, so Victorian's own "to meet" count rises from 287 to
+289 (confirmed by `git stash`).
+
+No new controller or prop: the exact same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that the Neighborhood, Candy Land and Robot City rounds already
+built, just a new pair of kids and a new spot. Victorian turned out to be more crowded than the
+earlier three worlds — a first pass ranked candidates only against static physics boxes and kept
+landing next to stationary performers (a top-spinner, an accordion player) who register as small
+physics circles with no box at all, so the probe was redone to rank against every box, circle and
+settled NPC position together. A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`
+directly, 3600 settling frames, then a 2 m grid sweep of open ground between radius 20 and 86 —
+short of where `victorianRegion()`'s own procedural fill takes over at 88 — against
+`game.zones.blocked()` and every box/circle/settled-NPC position, 1.8 m clearance, then 9000 more
+frames tracking every live NPC and squirrel) found `(70, 50)` clearest of the spots that weren't
+already hugging a stationary performer: 8.87 m from the nearest obstacle at the settle snapshot,
+radius 86.0, and never closer than 8.45 m to a wandering soul across the whole tracked window — well
+south of the canal (which only spans z 24–36). Victorian's own `ground0` is flat at 0, so no terrain
+work was needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, and the "to meet" count moved by exactly two with nothing else shifted. No visual check was
+possible here (no browser, no Playwright), so whether the tower reads clearly against this stretch of
+open field is unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak
+and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
