@@ -56818,3 +56818,33 @@ this environment (no browser, no Playwright), so whether the pair reads clearly 
 open snow is unverified, the usual caveat every round like this carries. Only Whisper Woods still owes
 its own stop to finish the rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 1997 — rock, paper, scissors closes out in Whisper Woods
+
+Sixth and last stop for the vignette `RockPaperScissors` (55-npcs.js, round 1991): Robot City, Candy
+Land, Victorian, Sunny Shore and Frosty Peak have all had their turn, and Whisper Woods is last in the
+same order `ThumbWar`'s own rollout already used. **A sixth pair of kids now plays rock, paper,
+scissors on a quiet stretch of forest floor southwest of the glade**, reusing the exact same
+`RockPaperScissors` controller every earlier stop already uses — no new code, just a new pair of rigs,
+a new spot, and the same three lines of dialogue: *"Rock, paper, scissors, shoot! ...rock again? We
+both always throw rock, puss."* Whisper Woods' own "to meet" count rises by two, 267 to 269.
+
+A headless probe (`game.travel(6, 'from-hub')` directly, 3600 settling frames so every wanderer,
+hopscotcher and the thumb-war pair this wood already has had settled) swept a 2 m grid of the forest
+floor between radius 15 and 54, short of the radius (58) where `forestRegion()`'s own procedural fill
+takes over, against every live physics box and circle, then tracked the top fifteen candidates over
+9000 more frames for closest approach to any wandering soul. `(-40, -30)` came back clearest: 7.25 m
+from the nearest static collider at the settle snapshot, radius 50.0, and never closer than 8.25 m to
+any wandering soul across the whole tracked window — the best minimum-soul-distance of anything
+checked, comfortably clear of the thumb-war pair at (52, 12) and the hollow oak's own home at (0, 50).
+Ground there reads a flat 0.000, so no terrain work was needed. Shirt colours reuse the other five
+worlds' own pair (0x2ab5c4, 0xe0a02a) — checked against every `shirt:`/`shirts:` literal already in
+this wood's own build, no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Whisper Woods' "to meet" count
+really did move by exactly two (267 to 269) and nothing else shifted. No visual check was possible in
+this environment (no browser, no Playwright), so whether the pair reads clearly against this stretch of
+forest floor is unverified, the usual caveat every round like this carries. All seven worlds now share
+this vignette — the rock-paper-scissors rollout is complete. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
