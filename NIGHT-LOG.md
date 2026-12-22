@@ -57249,3 +57249,28 @@ ran clean: exit 0, every check `ok`, 0 console warnings, and the "to meet" count
 with nothing else shifted. No visual check was possible here (no browser, no Playwright), so whether
 the tower actually reads as a precarious stack of blocks is unverified, the usual caveat every round
 like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2008 — jenga reaches Candy Land
+
+Stop one of six in the jenga rollout started last round. **The same six-layer tower of wooden
+blocks, with the same two kids kneeling across it, now sits on the open sugar-grass south-east of
+the castle, well clear of the jacks girl, the rock-paper-scissors pair and both wafer-bridge
+anglers.** *"Don't you dare breathe on it, puss."* *"Eighteen blocks still standing — new record,
+if neither of us sneezes."* *"That one's wobbling. I'm not touching that one."* *"One more pull and
+it's your turn to panic, not mine."* Both kids count as the usual kind of friend, so Candy Land's
+own "to meet" count rises from 235 to 237 (confirmed by `git stash`).
+
+No new controller or prop: the exact same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that the Neighborhood round already built, just a new pair of kids
+and a new spot. A headless probe (`game.load(1, 'from-hub')` directly, 3600 settling frames, then a
+2 m grid sweep of open ground between radius 15 and 88 — skipping the chocolate river's own keep-out
+band — against every zone and physics box, 1.8 m clearance, then 9000 more tracked frames sampling
+every live NPC) found `(68, 26)` clean: 8.88 m from the nearest static box at the settle snapshot,
+radius 72.8, and never closer than 9.18 m to any wandering soul across the whole tracked window.
+Candy Land's own `ground0` is flat at 0, so no terrain work was needed. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and the "to
+meet" count moved by exactly two with nothing else shifted. No visual check was possible here (no
+browser, no Playwright), so whether the tower reads clearly against this stretch of sugar-grass is
+unverified, the usual caveat every round like this carries. Robot City, Victorian, Sunny Shore,
+Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
