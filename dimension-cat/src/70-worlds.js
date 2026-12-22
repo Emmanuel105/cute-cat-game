@@ -9206,6 +9206,58 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // The thumb war rollout (round 1985, Robot City) only ever ran six stops \u2014 Robot City, Candy
+  // Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods \u2014 and never actually reached the
+  // Neighborhood itself, unlike every other rollout before or since (pin the tail, rock paper scissors,
+  // the hoop trundler, the card trick) which all closed every one of the seven worlds. A straight grep
+  // for `new ThumbWar` across every world file turned up exactly those six call sites and no seventh;
+  // this closes that gap rather than starting anything new. **Two more kids now clasp hands for a
+  // thumb war on open grass in the Neighborhood's own south-west corner**, reusing the exact same
+  // `ThumbWar` controller (55-npcs.js) every other world already uses \u2014 no new code, just a new
+  // pair of rigs, a new spot, and the same three lines of dialogue every other stop reused: *"One, two,
+  // three, four, I declare a thumb war!"* *"Pinned it! ...no? Fine, go again."* *"Best out of a hundred,
+  // easy. We've got nowhere else to be."* The Neighborhood's own "to meet" count rises by two.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // default boot lands on the Neighborhood, 3600 settling frames so every wanderer, sitter, playground
+  // kid and every hand-placed performer already built above \u2014 the card-trick magician, the origami
+  // grandmother, the pin-the-tail pair and the rock-paper-scissors pair among them \u2014 had all
+  // settled) swept a 2 m grid of open ground between radius 15 and 86, inside `P.setLimit(95)`'s own
+  // hard wall, against `game.zones.blocked()` and every live physics box and circle (0.9 m clearance),
+  // then tracked the top fifteen candidates over 9000 more frames sampling every live NPC every 15th
+  // frame for closest approach to any wandering soul. `(-52, -54)` came back with the best balance of
+  // the two: 8.22 m from the nearest static box or circle at the settle snapshot, radius 75.0, and never
+  // closer than 8.94 m to any wandering soul across the whole tracked window \u2014 the best minimum-
+  // soul-distance of anything checked, well clear of the rock-paper-scissors pair at (-86, 0), the
+  // origami grandmother at (-86, 24) and the pin-the-tail board at (18, -84). The Neighborhood keeps
+  // `ground0` flat at 0 everywhere, so no terrain work was needed; `ry` points the pair back toward the
+  // street, the same convention every other seated or standing vignette here already uses. Shirt
+  // colours (0x4ab58a, 0xb54a7a) checked against every `shirts:`/`shirt:` literal already in this
+  // street's build \u2014 no exact clash.
+  //
+  // Built dead last of everything this street adds, right after the rock-paper-scissors pair above,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the clasped hands read as a thumb war
+  // this far into the south-west corner is unverified, the usual caveat every round like this carries.
+  // All seven worlds now share this vignette \u2014 the thumb war rollout is complete, four rounds after
+  // the rest of the game had already moved on to rock, paper, scissors.
+  { const twx = -52, twz = -54, twry = atan2(0 - twx, 0 - twz);
+    const twWardA = makeWardrobe(r, { shirts: [0x4ab58a], pants: [0x2a2a30, 0x3a3228] });
+    const twWardB = makeWardrobe(r, { shirts: [0xb54a7a], pants: [0x2a2a30, 0x3a3228] });
+    const twA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const twB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: twWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(twA.group); W.add(twB.group);
+    game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
+      cries: ['One, two, three, four, I declare a thumb war!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy. We've got nowhere else to be."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

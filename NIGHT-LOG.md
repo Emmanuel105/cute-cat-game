@@ -56848,3 +56848,41 @@ this environment (no browser, no Playwright), so whether the pair reads clearly 
 forest floor is unverified, the usual caveat every round like this carries. All seven worlds now share
 this vignette — the rock-paper-scissors rollout is complete. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1998 — thumb war finally reaches the Neighborhood
+
+Not a rollout stop, a gap closed. The thumb war rollout (round 1985, Robot City) only ever ran six
+stops — Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods — and never
+actually reached the Neighborhood, unlike every other rollout before or since (pin the tail, rock
+paper scissors, the hoop trundler, the card trick), which all closed out every one of the seven
+worlds. A plain grep for `new ThumbWar` across every world file turned up exactly those six call
+sites and no seventh. **Two more kids now clasp hands for a thumb war on open grass in the
+Neighborhood's own south-west corner**, reusing the exact same `ThumbWar` controller (55-npcs.js)
+every other world already uses — no new code, just a new pair of rigs, a new spot, and the same
+three lines every other stop reused: *"One, two, three, four, I declare a thumb war!"* *"Pinned it!
+...no? Fine, go again."* *"Best out of a hundred, easy. We've got nowhere else to be."* The
+Neighborhood's own "to meet" count rises by two, 230 to 232.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: default
+boot lands on the Neighborhood, 3600 settling frames so every wanderer, sitter, playground kid and
+every hand-placed performer already built — the card-trick magician, the origami grandmother, the
+pin-the-tail pair and the rock-paper-scissors pair among them — had all settled) swept a 2 m grid of
+open ground between radius 15 and 86, inside `P.setLimit(95)`'s own hard wall, against
+`game.zones.blocked()` and every live physics box and circle (0.9 m clearance), then tracked the top
+fifteen candidates over 9000 more frames sampling every live NPC every 15th frame for closest
+approach to any wandering soul. `(-52, -54)` came back with the best balance of the two: 8.22 m from
+the nearest static box or circle at the settle snapshot, radius 75.0, and never closer than 8.94 m to
+any wandering soul across the whole tracked window — the best minimum-soul-distance of anything
+checked, well clear of the rock-paper-scissors pair at (-86, 0), the origami grandmother at (-86, 24)
+and the pin-the-tail board at (18, -84). The Neighborhood keeps `ground0` flat at 0 everywhere, so no
+terrain work was needed. Shirt colours (0x4ab58a, 0xb54a7a) checked against every `shirts:`/`shirt:`
+literal already on this street — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that the Neighborhood's own "to meet"
+count really did move by exactly two (230 to 232) and nothing else shifted. No visual check was
+possible in this environment (no browser, no Playwright), so whether the clasped hands read as a
+thumb war this far into the south-west corner is unverified, the usual caveat every round like this
+carries. All seven worlds now share this vignette — the thumb war rollout is finally complete, eight
+rounds after the game had already moved on to rock, paper, scissors. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
