@@ -29675,6 +29675,74 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\u2018That one\u2019s wobbling. I\u2019m not touching that one.\u2019', '\u2018One more pull and it\u2019s your turn to panic, not mine.\u2019'] })); }
 
+  // Round 2006 introduced `DoubleDutch` (55-npcs.js, right after `JumpRoper`) in the Neighborhood
+  // \u2014 two turners cranking a pair of ropes egg-beater style while a third kid hops between them
+  // \u2014 and the rollout stalled there: the very next round moved on to jenga instead, and the six
+  // rounds after that finished jenga's own rollout across every other world before this one circled
+  // back. Candy Land is next, the same order every earlier rollout in this file has used
+  // (Neighborhood first since it's the genuinely-new stop, then Candy Land).
+  //
+  // **Two kids crank a pair of jump ropes egg-beater style on the open sugar-grass south-east of the
+  // raker's own sprinkle pile, a third hopping clear between them, never quite catching a foot on
+  // either rope.** *"In, out, in \u2014 count the beats, puss, don't trip the turners!"* *"Fourteen
+  // skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part \u2014 ask
+  // either of us, we'll both say the other one's lying."* All three count as friends, so Candy
+  // Land's own "to meet" count rises by three.
+  //
+  // No new controller or prop: the exact same `DoubleDutch` (55-npcs.js) the Neighborhood already
+  // uses, just three new kids, the same pale cord colour and a new spot. Candy Land's own `ground0`
+  // is flat at 0 everywhere outside the chocolate river, so no terrain work was needed.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling
+  // frames so every duck, wanderer and every hand-placed fixture above \u2014 both wafer-bridge
+  // anglers, the pin-the-tail kid, the thumb-war pair, the rock-paper-scissors trio, the jacks girl
+  // and the jenga pair included \u2014 had settled, then a 2 m grid sweep between radius 15 and 88,
+  // skipping the chocolate river's own keep-out band at `abs(z + 18) < 13` the same way the jenga
+  // probe already did, against `game.zones.blocked()` and every live physics box (2.6 m clearance,
+  // the same generous radius the Neighborhood's own probe used to cover both turners plus the
+  // jumper between them), then tracked the leading candidates over 9000 more frames sampling every
+  // live NPC every 15th frame for closest approach to any wandering soul) found `(17, -61)`
+  // clearest: 5.56 m from the nearest static box at the settle snapshot, radius 63.3, and never
+  // closer than 13.00 m to any wandering soul across the whole tracked window \u2014 well clear of
+  // the raker's own pile at (48, -71) and the slinger's stump at (-17, -38).
+  //
+  // Shirt colours (0x4aa8d9, 0xd9574a, 0x8ad94a) checked against every `shirts:`/`shirt:` literal
+  // already in this land's build \u2014 no exact clash.
+  //
+  // Following the lesson round 2005 learned the hard way, every random draw this block itself
+  // makes \u2014 three wardrobes, three `randomPerson` calls, three explicit `blinkT0`/`idleT0`/
+  // `sway0` triples, and the controller's own `t0`/`a0`/`cryT0` \u2014 comes from this land's own
+  // local `r`, never the shared global `rnd()`, so the shared sequence (which every rig's own
+  // idle-gesture picker reads off once its timer runs out) is left exactly as it would be without
+  // this round's change. Built dead last of everything this land adds, right after the jenga pair
+  // above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like
+  // this uses.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash`
+  // that Candy Land's own "to meet" count really did move by exactly three and nothing else
+  // shifted. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the two ropes read as ropes rather than two stray sticks is unverified, the usual
+  // caveat every round like this carries. Robot City, Victorian, Sunny Shore, Frosty Peak and
+  // Whisper Woods still owe their own stop.
+  { const ddx = 17, ddz = -61, ddry = atan2(0 - ddx, 0 - ddz);
+    const ddWardA = makeWardrobe(r, { shirts: [0x4aa8d9], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardB = makeWardrobe(r, { shirts: [0xd9574a], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardJ = makeWardrobe(r, { shirts: [0x8ad94a], pants: [0x2a2a30, 0x3a3228] });
+    const ddA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddJ = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardJ }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ddA.group); W.add(ddB.group); W.add(ddJ.group);
+    game.npcs.push(new DoubleDutch(game, ddJ, ddA, ddB, 0xece6d8, { x: ddx, z: ddz, ry: ddry,
+      t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
+      cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

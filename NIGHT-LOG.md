@@ -57423,3 +57423,41 @@ against this stretch of forest floor is unverified, the usual caveat every round
 carries. All seven worlds now share this vignette (Neighborhood, Candy Land, Robot City,
 Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the jenga rollout is complete. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2014 — double dutch finally reaches Candy Land, and 24 rounds of work nearly got lost
+
+This round opened on a detached `HEAD`: the working checkout was 24 commits ahead of both the local
+`main` branch and `origin/main`, with every round from "rock, paper, scissors closes out in Whisper
+Woods" through "jenga closes out in Whisper Woods" sitting there unreachable from either. That's the
+entire rock-paper-scissors, thumb-war, jacks, double-dutch and jenga work from the last several
+sessions. Before touching anything else, `main` was fast-forwarded onto that `HEAD` and pushed; it
+turned out `origin/main` already had the commits (a stale local remote-tracking ref had just made it
+look otherwise), so nothing was actually at risk this time — but the branch/`HEAD` mismatch itself is
+worth a future round's attention so this scare doesn't repeat.
+
+With that settled: round 2006 introduced `DoubleDutch` (55-npcs.js) in the Neighborhood — two turners
+cranking a pair of ropes egg-beater style while a third kid hops between them — and then the very next
+round moved straight on to jenga instead, leaving double dutch a rollout of exactly one world for eight
+rounds running. This picks it back up. **Two kids now crank a pair of jump ropes on the open sugar-
+grass south-east of the raker's own sprinkle pile, a third hopping clear between them.** *"In, out,
+in — count the beats, puss, don't trip the turners!"* *"Fourteen skips and not a single miss. Don't
+you dare jinx it."* *"Turning's the hard part — ask either of us, we'll both say the other one's
+lying."* All three count as friends, so Candy Land's own "to meet" count rises from 237 to 240
+(confirmed by `git stash`).
+
+No new controller: the exact same `DoubleDutch` class the Neighborhood already uses, just three new
+kids, the same pale rope colour and a new spot. A headless probe (`game.start('new')`, `game.load(1,
+'from-hub')` directly, 3600 settling frames so every duck, wanderer and hand-placed fixture already
+built — both wafer-bridge anglers, the pin-the-tail kid, the thumb-war pair, the rock-paper-scissors
+trio, the jacks girl and the jenga pair included — had settled, then a 2 m grid sweep between radius 15
+and 88, skipping the chocolate river's own keep-out band, against `game.zones.blocked()` and every live
+physics box (2.6 m clearance, the same radius the Neighborhood's own probe used to cover both turners
+plus the jumper between them), then 9000 more frames tracking every live NPC for closest approach)
+found `(17, -61)` clearest: 5.56 m from the nearest static box at the settle snapshot, radius 63.3, and
+never closer than 13.00 m to any wandering soul across the whole tracked window. Candy Land's own
+`ground0` is flat at 0 outside the chocolate river, so no terrain work was needed. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings. No visual check was
+possible here (no browser, no Playwright), so whether the two ropes read as ropes rather than two stray
+sticks is unverified, the usual caveat every round like this carries. Robot City, Victorian, Sunny
+Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
