@@ -8385,6 +8385,89 @@ function buildForest(game, entry) {
     game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
       cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
 
+  // Jenga rollout's sixth and last stop, closing it out: round 2007 introduced the six-layer,
+  // 90\u00b0-alternating tower and the two `Kneeler`-faced kids (55-npcs.js, no new controller) in
+  // the Neighborhood, and rounds 2008-2012 carried it to Candy Land, Robot City, Victorian, Sunny
+  // Shore and Frosty Peak in turn. Whisper Woods is the one world still owed its own. No new
+  // controller or prop: the exact same static eighteen-block tower (plain scenery, no physics box
+  // of its own, `bakeDeep()` folds it in) and the same two `Kneeler` rigs faced across it, just a
+  // new pair of kids and a new spot. **Two kids now kneel across a six-layer tower of wooden blocks
+  // on open forest floor northeast of the glade, one block pulled a third of the way out of the
+  // stack and another lying loose on the ground where it was set down a turn ago.** *"Don\u2019t you
+  // dare breathe on it, puss."* *"Eighteen blocks still standing \u2014 new record, if neither of us
+  // sneezes."* *"That one\u2019s wobbling. I\u2019m not touching that one."* *"One more pull and
+  // it\u2019s your turn to panic, not mine."* Both kids count as the usual kind of friend, so
+  // Whisper Woods' own "to meet" count rises by two.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer, skater, kneeler,
+  // the card-trick performer, the origami lady, the pin-the-tail camper, the thumb-war pair, the
+  // rock-paper-scissors pair and the jacks girl above had all settled) swept a 2 m grid of the
+  // forest floor between radius 15 and 54 \u2014 short of the radius (58) where `forestRegion()`'s
+  // own procedural fill takes over \u2014 against `game.zones.blocked()` and every live physics box
+  // and circle (1.8 m clearance), ranked by distance to the nearest box, circle or settled NPC, then
+  // tracked the top twenty candidates over 9000 more frames sampling every live NPC and squirrel
+  // every 15th frame for closest approach to any wandering soul. `(18, 30)` came back clearest once
+  // the wandering-soul tracking was weighed in: 4.27 m from the nearest static box, circle or
+  // settled NPC at the settle snapshot, radius 35.0, and never closer than 6.00 m to a wandering
+  // soul across the whole tracked window \u2014 the best minimum-soul-distance of every candidate
+  // checked, 26.9 m clear of the hollow oak at (0, 50), 28.1 m clear of the jacks girl at (46, 28)
+  // and well clear of the thumb-war pair, the rock-paper-scissors pair and everything else this
+  // wood hand-places. Ground there reads 1.099 m and never strays more than 0.082 m across a 0.8 m
+  // radius (checked directly), flat enough that the tower and both kneeling kids (sharing one
+  // `ground0()` sample the same way every other stop in this rollout does) shouldn't visibly float
+  // or sink. `ry` points the pair back toward the origin, the same convention every other stop in
+  // this rollout uses.
+  //
+  // Shirt colours (0x5a2a8a, 0x2a9a4a, the same pair every earlier stop in this rollout already
+  // wears) checked against every `shirt:`/`shirts:` literal already drawn in this file \u2014 no
+  // exact clash.
+  //
+  // Built dead last of everything this wood adds, right after the jacks girl above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // Whisper Woods' own "to meet" count really did move by exactly two and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the tower
+  // reads as a wobbly stack of blocks against this wood's own dappled gloom is unverified, the usual
+  // caveat every round like this carries. All seven worlds now share this vignette (Neighborhood,
+  // Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the rollout is
+  // complete.
+  { const jgx = 18, jgz = 30, jgry = atan2(0 - jgx, 0 - jgz), jgGap = 1.2;
+    const jgWoodM = mat(0xc9a35a, { roughness: 0.75 });
+    const jgTower = group(jgx, P.ground0(jgx, jgz), jgz, W); jgTower.rotation.y = jgry;
+    const jgBL = 0.24, jgBH = 0.05, jgBW = 0.078;
+    for (let layer = 0; layer < 6; layer++) {
+      const along = layer % 2 === 0;
+      const y = jgBH / 2 + layer * jgBH;
+      for (let i = -1; i <= 1; i++) {
+        const pulled = layer === 4 && i === 0;
+        const off = pulled ? jgBL * 0.33 : 0;
+        const x = along ? off : i * jgBW, z = along ? i * jgBW : off;
+        mesh(G.box(along ? jgBL : jgBW, jgBH, along ? jgBW : jgBL), jgWoodM, { x, y, z, parent: jgTower });
+      }
+    }
+    mesh(G.box(jgBW, jgBH, jgBL), jgWoodM, { x: -0.16, y: jgBH / 2, z: 0.22, ry: 0.4, parent: jgTower });
+
+    const jgWardA = makeWardrobe(r, { shirts: [0x5a2a8a], pants: [0x2a2a30, 0x3a3228] });
+    const jgWardB = makeWardrobe(r, { shirts: [0x2a9a4a], pants: [0x2a2a30, 0x3a3228] });
+    const jgKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const jgKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(jgKidA.group); W.add(jgKidB.group);
+    const [jgAx, jgAz] = [jgx + sin(jgry) * -1 * (jgGap / 2), jgz + cos(jgry) * -1 * (jgGap / 2)];
+    const [jgBx, jgBz] = [jgx + sin(jgry) * 1 * (jgGap / 2), jgz + cos(jgry) * 1 * (jgGap / 2)];
+    game.npcs.push(new Kneeler(game, jgKidA, { x: jgAx, z: jgAz, ry: jgry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['Don\u2019t you dare breathe on it, puss.', 'Eighteen blocks still standing \u2014 new record, if neither of us sneezes.'] }));
+    game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['That one\u2019s wobbling. I\u2019m not touching that one.', 'One more pull and it\u2019s your turn to panic, not mine.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -57390,3 +57390,36 @@ visual check was possible here (no browser, no Playwright), so whether the tower
 against this stretch of open snow is unverified, the usual caveat every round like this carries.
 Whisper Woods still owes its own stop, the last of the six. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2013 — jenga closes out in Whisper Woods
+
+Stop six of six, closing out the jenga rollout: round 2007 introduced the six-layer,
+90°-alternating tower and the two `Kneeler`-faced kids in the Neighborhood, and rounds 2008-2012
+carried it to Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak. Whisper Woods was
+the one world still owed its own. **Two kids now kneel across the same six-layer tower of wooden
+blocks on open forest floor northeast of the glade,** one block pulled a third of the way out and
+another lying loose on the ground. *"Don't you dare breathe on it, puss."* *"Eighteen blocks still
+standing — new record, if neither of us sneezes."* *"That one's wobbling. I'm not touching that
+one."* *"One more pull and it's your turn to panic, not mine."* Both kids count as the usual kind
+of friend, so Whisper Woods' own "to meet" count rises from 270 to 272 (confirmed by `git stash`).
+
+No new controller or prop: the exact same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that every earlier stop in this rollout already built, just a
+new pair of kids and a new spot. A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`
+directly, 3600 settling frames so every wanderer, skater, kneeler, the card-trick performer, the
+origami lady, the pin-the-tail camper, the thumb-war pair, the rock-paper-scissors pair and the
+jacks girl had all settled, then a 2 m grid sweep of the forest floor between radius 15 and 54 —
+short of where `forestRegion()`'s own procedural fill takes over at 58 — against
+`game.zones.blocked()` and every box/circle/settled-NPC position, 1.8 m clearance, then 9000 more
+frames tracking every live NPC and squirrel) found `(18, 30)` clearest once wandering-soul distance
+was weighed in: 4.27 m from the nearest obstacle at the settle snapshot, radius 35.0, and never
+closer than 6.00 m to any wandering soul across the whole tracked window — 26.9 m clear of the
+hollow oak and 28.1 m clear of the jacks girl. Ground there reads 1.099 m and never strays more
+than 0.082 m across a 0.8 m radius, flat enough for the tower and both kids to sit without
+floating or sinking. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings, and the "to meet" count moved by exactly two with nothing else shifted. No
+visual check was possible here (no browser, no Playwright), so whether the tower reads clearly
+against this stretch of forest floor is unverified, the usual caveat every round like this
+carries. All seven worlds now share this vignette (Neighborhood, Candy Land, Robot City,
+Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the jenga rollout is complete. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
