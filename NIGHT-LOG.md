@@ -57226,3 +57226,26 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 read as ropes rather than two stray sticks, and whether the jumper's hop looks plausibly timed to
 either one, are both unverified, the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2007 — jenga, the standoff this game never built
+
+Every "nobody wins" game already in this file — tug of war, arm wrestle, thumb war — is exactly the
+shape jenga needs: a contest that keeps going without ever resolving, yet nobody had ever built one.
+**Two kids now kneel across a six-layer tower of wooden blocks on the open grass east of the jacks
+girl, one block pulled a third of the way out of the stack and another lying loose on the grass
+where it was set down a turn ago.** *"Don't you dare breathe on it, puss."* *"Eighteen blocks still
+standing — new record, if neither of us sneezes."* Saying hello to either of them is the usual kind
+of friend, so the Neighborhood's own "to meet" count rises from 236 to 238 (confirmed by `git
+stash`).
+
+No new controller: the same `Kneeler` (55-npcs.js) every other kneeling game already uses, faced
+across the tower the same hand-worked way the tic-tac-toe round faced its two kids across a board.
+The tower is plain static scenery — eighteen boxes in six layers of three, each layer turned 90° from
+the one below like a real stack — with no physics box of its own, same as the tic-tac-toe board and
+the marble ring. A headless probe (3600 settling frames, then a 2 m grid sweep of open ground against
+every zone, physics box and circle, 1.8 m clearance) found `(78, 6)` clean and quiet: never closer
+than 15.6 m to any wandering soul over 9000 more tracked frames. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, and the "to meet" count moved by exactly two
+with nothing else shifted. No visual check was possible here (no browser, no Playwright), so whether
+the tower actually reads as a precarious stack of blocks is unverified, the usual caveat every round
+like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

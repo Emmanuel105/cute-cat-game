@@ -9407,6 +9407,81 @@ function buildNeighborhood(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // A genuinely new vignette: jenga has never been built anywhere in seven worlds and over 2000
+  // rounds \u2014 a keyword sweep for "jenga" across every world file turned up nothing, even though
+  // every "nobody wins" standoff this file already knows (tug of war, arm wrestle, thumb war) is
+  // exactly the shape jenga needs: a contest that keeps going without ever actually resolving.
+  // **Two kids kneel across a six-layer tower of wooden blocks on the open grass east of the jacks
+  // girl \u2014 one block pulled a third of the way out of the stack, another already lying loose on
+  // the grass where it was set down a turn ago.** *"Don\u2019t you dare breathe on it, puss."* *"That
+  // one\u2019s wobbling. I\u2019m not touching that one."* *"Eighteen blocks still standing \u2014 new
+  // record, if neither of us sneezes."* Saying hello to either of them is the usual kind of friend,
+  // so the Neighborhood's own "to meet" count rises by two.
+  //
+  // No new controller needed: the same `Kneeler` (55-npcs.js) every other kneeling game in this file
+  // already uses \u2014 the tic-tac-toe round's own two-kids-facing-a-board trick (`side`/`gap`/
+  // `ry`+`PI`, worked out by hand since `Kneeler` only ever takes one rig at a time) reused
+  // unchanged. The tower itself is plain static scenery: eighteen boxes in six layers of three, each
+  // layer rotated 90\u00b0 from the one below it like a real jenga stack, built once and left for
+  // `bakeDeep()` to fold in \u2014 no physics box of its own, the same "flush with the ground,
+  // nothing to collide with" convention the tic-tac-toe board and the marble ring both already use.
+  //
+  // A headless probe (default boot on the Neighborhood, 3600 settling frames so every wanderer and
+  // every hand-placed performer above \u2014 the jacks girl and the double-dutch trio included \u2014
+  // had settled) swept a 2 m grid of open ground between radius 15 and 86 against
+  // `game.zones.blocked()` and every live physics box and circle (1.8 m clearance, generous enough
+  // for both kneeling kids plus the tower between them), then tracked the leading candidates over
+  // 9000 more frames for closest approach to any wandering soul. `(78, 6)` came back clean: never
+  // closer than 15.6 m to any wandering soul across the whole tracked window, at radius 78.2, clear
+  // of every other hand-placed spot on this street.
+  //
+  // Shirt colours (0x5a2a8a, 0x2a9a4a) checked against every `shirts:`/`shirt:` literal already in
+  // this file \u2014 no clash. Built dead last of everything this street adds, right after the
+  // double-dutch trio above, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. Following the lesson rounds 2005 and 2006
+  // both learned the hard way, every random draw this block makes \u2014 both wardrobes, both
+  // `randomPerson` calls, both explicit `blinkT0`/`idleT0`/`sway0` triples, and `Kneeler`'s own
+  // `t0`/`cryT0` \u2014 comes from this street's own local `r`, never the shared global `rnd()`.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // the Neighborhood's own "to meet" count really did move by exactly two and nothing else shifted.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // tower reads as a wobbly stack of blocks rather than a dollhouse brick pile is unverified, the
+  // usual caveat every round like this carries.
+  { const jgx = 78, jgz = 6, jgry = atan2(0 - jgx, 0 - jgz), jgGap = 1.2;
+    const jgWoodM = mat(0xc9a35a, { roughness: 0.75 });
+    const jgTower = group(jgx, P.ground0(jgx, jgz), jgz, W); jgTower.rotation.y = jgry;
+    const jgBL = 0.24, jgBH = 0.05, jgBW = 0.078;
+    for (let layer = 0; layer < 6; layer++) {
+      const along = layer % 2 === 0;   // alternates which way each layer's three blocks run, like a real tower
+      const y = jgBH / 2 + layer * jgBH;
+      for (let i = -1; i <= 1; i++) {
+        const pulled = layer === 4 && i === 0;   // the one block someone's already tested
+        const off = pulled ? jgBL * 0.33 : 0;
+        const x = along ? off : i * jgBW, z = along ? i * jgBW : off;
+        mesh(G.box(along ? jgBL : jgBW, jgBH, along ? jgBW : jgBL), jgWoodM, { x, y, z, parent: jgTower });
+      }
+    }
+    mesh(G.box(jgBW, jgBH, jgBL), jgWoodM, { x: -0.16, y: jgBH / 2, z: 0.22, ry: 0.4, parent: jgTower });   // the one pulled loose, set down on the grass
+
+    const jgWardA = makeWardrobe(r, { shirts: [0x5a2a8a], pants: [0x2a2a30, 0x3a3228] });
+    const jgWardB = makeWardrobe(r, { shirts: [0x2a9a4a], pants: [0x2a2a30, 0x3a3228] });
+    const jgKidA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const jgKidB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: jgWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(jgKidA.group); W.add(jgKidB.group);
+    const [jgAx, jgAz] = [jgx + sin(jgry) * -1 * (jgGap / 2), jgz + cos(jgry) * -1 * (jgGap / 2)];
+    const [jgBx, jgBz] = [jgx + sin(jgry) * 1 * (jgGap / 2), jgz + cos(jgry) * 1 * (jgGap / 2)];
+    game.npcs.push(new Kneeler(game, jgKidA, { x: jgAx, z: jgAz, ry: jgry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['Don\u2019t you dare breathe on it, puss.', 'Eighteen blocks still standing \u2014 new record, if neither of us sneezes.'] }));
+    game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['That one\u2019s wobbling. I\u2019m not touching that one.', 'One more pull and it\u2019s your turn to panic, not mine.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
