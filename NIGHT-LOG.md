@@ -56923,3 +56923,38 @@ possible in this environment (no browser, no Playwright), so whether the scatter
 clearly against this stretch of sugar-grass, or whether the jack shape reads as a jack at all rather
 than a handful of tiny gems, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2000 — jacks reaches Robot City
+
+A rollout stop, not a new game: round 1999's `Jacks` (a kid kneeling on the ground, bouncing a ball
+and snatching up jacks before it falls) only ever played in Candy Land. Robot City goes next, the
+same order `ThumbWar` and `RockPaperScissors` both already toured (Robot City, Candy Land, Victorian,
+Sunny Shore, Frosty Peak, Whisper Woods) — this city just happens to be visited second this time,
+since `Jacks` itself started in Candy Land rather than here. No new controller: the exact same `Jacks`
+class (55-npcs.js), just a new kid and a new spot. **A kid kneels on the open floor of Robot City's
+east side, bouncing a little red ball while snatching silvered jacks off the metal deck.** *"Onesies...
+twosies... threesies..."* *"Don't you dare let it touch the ground twice."* *"One more clean sweep and
+that's six in a row, puss."* Robot City's own "to meet" count rises by one, 243 to 244.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot,
+wanderer, dancer, busker and every hand-placed performer already built — the thumb-war pair and the
+rock-paper-scissors pair among them — had settled) swept a 2 m grid of open ground between radius 20
+and 90, short of the radius (98) where `robotRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box and circle (1.0 m clearance), then tracked the top
+twenty candidates over 9000 more frames sampling every live NPC every 15th frame for closest approach
+to any wandering soul. `(49, 41)` came back clearest: 5.78 m from the nearest static box or circle at
+the settle snapshot, radius 64.0, and never closer than 8.70 m to any wandering soul across the whole
+tracked window — comfortably clear of both the thumb-war pair at (19, 21) and the rock-paper-scissors
+pair at (-14, 88). Robot City keeps its floor flat at 0 everywhere, so no terrain work was needed.
+Shirt colours (0x3ac9d9, 0xff9a5a) checked against every `shirts:`/`shirt:` literal already in this
+city's build — no exact clash; the controller's own default jack and ball colours were kept, also
+with no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Robot City's own "to meet" count
+really did move by exactly one (243 to 244) and nothing else shifted. No visual check was possible in
+this environment (no browser, no Playwright), so whether the scatter and the pile read clearly against
+the metal deck floor is unverified, the usual caveat every round like this carries. Candy Land has had
+its stop; Victorian, Sunny Shore, Frosty Peak and Whisper Woods still owe their own. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

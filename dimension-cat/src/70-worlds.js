@@ -24995,6 +24995,49 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // Jacks rollout, stop one of six: round 1999 introduced `Jacks` (55-npcs.js, right after
+  // `CupAndBall`) in Candy Land; Robot City is next in the same order `ThumbWar` and
+  // `RockPaperScissors` both already used (Robot City, Candy Land, Victorian, Sunny Shore, Frosty
+  // Peak, Whisper Woods) \u2014 this city just happens to be visited second in that order rather than
+  // first, since Jacks itself started in Candy Land. No new controller or prop: the exact same `Jacks`
+  // Candy Land already uses, just a new kid and a new spot. Jack colour (0xc7ccd2) and ball colour
+  // (0xd9342c) are the controller's own defaults, checked against every `shirts:`/`shirt:` literal
+  // already in this city's build \u2014 no exact clash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot,
+  // wanderer, dancer, busker and every hand-placed performer already built above \u2014 the thumb-war
+  // pair and the rock-paper-scissors pair among them \u2014 had settled) swept a 2 m grid of open
+  // ground between radius 20 and 90, short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over, against `game.zones.blocked()` and every live physics box and circle (1.0 m
+  // clearance), then tracked the top twenty candidates over 9000 more frames sampling every live NPC
+  // every 15th frame for closest approach to any wandering soul. `(49, 41)` came back clearest: 5.78 m
+  // from the nearest static box or circle at the settle snapshot, radius 64.0, and never closer than
+  // 8.70 m to any wandering soul across the whole tracked window \u2014 the best minimum-soul-distance
+  // of anything checked, comfortably clear of both the thumb-war pair at (19, 21) and the
+  // rock-paper-scissors pair at (-14, 88). This city's floor reads flat 0 everywhere, so no terrain
+  // work was needed. `ry` points her back toward downtown, the usual "face the passers-by" convention.
+  //
+  // Built dead last of everything this city adds, right after the rock-paper-scissors pair above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that this city's own "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the scatter and the pile read clearly
+  // against this stretch of open floor is unverified \u2014 the usual caveat every round like this
+  // carries. Candy Land has had its stop; Victorian, Sunny Shore, Frosty Peak and Whisper Woods still
+  // owe their own.
+  { const jkx = 49, jkz = 41, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0x3ac9d9, 0xff9a5a], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
