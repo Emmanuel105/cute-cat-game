@@ -17197,6 +17197,52 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // A genuinely new vignette: `Jacks` (55-npcs.js, right after `CupAndBall`) is a kid kneeling with
+  // shins flat on the ground, the same kneel `MarbleShooter`/`Kneeler` already use, bouncing a small
+  // rubber ball up from one palm while the other hand darts down to snatch a jack off the ground
+  // before the ball falls back. Six scattered jacks (`G.gem()`, the same faceted octahedron
+  // `makeCutGem` already borrows for a cut gem, scaled down small and silvered) disappear one at a
+  // time into a little pile at her side on a 1.3 s cycle; once the pile holds all six, the whole lot
+  // teleports back out to the scatter for another go (the same vanish-and-reappear reset `WindupRobot`
+  // and `SnowballRoller` already use elsewhere) — a round of jacks here never actually finishes any
+  // more than a game of `ThumbWar` ever gets won.
+  //
+  // **A kid kneels on the sugar-grass south-west of the castle, bouncing a little red ball and
+  // snatching up jacks one by one before it falls.** *"Onesies... twosies... threesies..."* *"Don't
+  // you dare let it touch the ground twice."* *"One more clean sweep and that's six in a row, puss."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck, wanderer and hand-placed
+  // fixture already built above — both wafer-bridge anglers, the pin-the-tail kid, the thumb-war pair
+  // and the rock-paper-scissors trio among them — had settled) swept a 2 m grid of open ground between
+  // radius 15 and 70, inside the 92 m radius where `candyRegion()`'s own procedural fill takes over,
+  // against `game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen
+  // candidates over 9000 more frames sampling every live NPC every 15th frame for closest approach to
+  // any wandering soul. `(-26, -30)` came back clearest: 7.53 m from the nearest static box at the
+  // settle snapshot, radius 39.7, and never closer than 12.81 m to any wandering soul across the whole
+  // tracked window — comfortably clear of the marshmallow bush at (-34, -32) and the rock-paper-scissors
+  // trio at (6, -28). Candy Land never uses terrain height (`ground0` reads a plain 0 there), so no
+  // terrain work was needed. `ry` points her back toward the castle, the usual "face the passers-by"
+  // convention. Jack colour (0xc7ccd2, a plain pewter) and ball colour (0xd9342c) checked against
+  // every `jackColor:`/`ballColor:` literal already in this land's build — no exact clash (this is the
+  // only use of either so far).
+  //
+  // Built dead last of everything this land adds, right after the rock-paper-scissors trio above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this land's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node test/run.mjs` ran
+  // clean after this change. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the scatter and the pile read clearly against this stretch of sugar-grass
+  // is unverified — the usual caveat every round like this carries.
+  { const jkx = -26, jkz = -30, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0xf2c744, 0xff7fb0], pants: [0x4a6fa5, 0x6a4a8a] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

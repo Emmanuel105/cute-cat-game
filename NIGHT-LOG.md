@@ -56886,3 +56886,40 @@ thumb war this far into the south-west corner is unverified, the usual caveat ev
 carries. All seven worlds now share this vignette — the thumb war rollout is finally complete, eight
 rounds after the game had already moved on to rock, paper, scissors. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 1999 — jacks, a genuinely new vignette in Candy Land
+
+A fresh game this time, not another rollout stop: every classic playground vignette added lately
+(thumb war, rock-paper-scissors, pin-the-tail, the origami grandmother, the card trick) has now
+toured all seven worlds, so this round starts a new one instead. **A kid kneels on the sugar-grass
+south-west of the castle, bouncing a little red ball from one palm while the other hand darts down to
+snatch a jack off the ground before it falls.** Six scattered jacks — small silvered octahedra
+(`G.gem()`, the same faceted shape `60-props.js` already borrows for a cut gem, just scaled down and
+toned pewter) — disappear one at a time into a little pile at her side on a 1.3 s bounce-and-grab
+cycle; once the pile holds all six, the whole lot teleports back out to the scatter for another go,
+the same vanish-and-reappear trick `WindupRobot`'s spring-wound toy and `SnowballRoller`'s ball
+already use elsewhere, since a round of jacks here never actually finishes any more than a game of
+`ThumbWar` ever gets won. New `Jacks` controller (55-npcs.js, right after `CupAndBall`), built reusing
+the same kneeling pose `MarbleShooter`/`Kneeler` already use. *"Onesies... twosies... threesies..."*
+*"Don't you dare let it touch the ground twice."* *"One more clean sweep and that's six in a row,
+puss."* Candy Land's own "to meet" count rises by one, 234 to 235.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every duck, wanderer and hand-placed
+fixture already built — both wafer-bridge anglers, the pin-the-tail kid, the thumb-war pair and the
+rock-paper-scissors trio among them — had settled) swept a 2 m grid of open ground between radius 15
+and 70, inside the 92 m radius where `candyRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen candidates
+over 9000 more frames sampling every live NPC every 15th frame for closest approach to any wandering
+soul. `(-26, -30)` came back clearest: 7.53 m from the nearest static box at the settle snapshot,
+radius 39.7, and never closer than 12.81 m to any wandering soul across the whole tracked window —
+comfortably clear of the marshmallow bush at (-34, -32) and the rock-paper-scissors trio at (6, -28).
+Candy Land never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was
+needed. `ry` points her back toward the castle, the usual "face the passers-by" convention.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — world 1 moved from 234 to 235 "to meet" and nothing else shifted. No visual check was
+possible in this environment (no browser, no Playwright), so whether the scatter and the pile read
+clearly against this stretch of sugar-grass, or whether the jack shape reads as a jack at all rather
+than a handful of tiny gems, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

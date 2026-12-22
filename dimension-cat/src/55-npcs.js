@@ -2187,6 +2187,69 @@ class CupAndBall {
   }
 }
 
+// ---------------------------------------------------------------- jacks: kneeling on the ground with shins flat, the same kneel `MarbleShooter`/`Kneeler` already use, a kid bounces a small rubber
+// ball up from one palm while the other hand darts down to snatch a jack off the ground in front of her knees before the ball falls back — six scattered jacks (`G.gem()`, the same faceted octahedron
+// `60-props.js` already uses for a cut gem, scaled down small) vanish one at a time into a little pile at her side as the bounce-and-grab cycle repeats. Once the pile holds all six the whole lot
+// teleports back out to the scatter for another go — the same vanish-and-reappear reset `WindupRobot`'s own spring-wound toy and `SnowballRoller`'s own ball already use, since a round of jacks here
+// never actually finishes any more than a game of `ThumbWar` ever gets won.
+class Jacks {
+  constructor(game, rig, { x, z, ry = 0, spread = 0.3, jackColor = 0xc7ccd2, ballColor = 0xd9342c, cries = null, cryIcon = '🔴', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // shins flat on the ground, same kneel as `MarbleShooter`/`Kneeler`
+    const fx = sin(ry), fz = cos(ry);
+    this.scatterX = x + fx * 0.5; this.scatterZ = z + fz * 0.5;   // the jacks lie just past the kneeling kid's own knees
+    this.pileX = x + fx * 0.18 + cos(ry) * 0.4; this.pileZ = z + fz * 0.18 - sin(ry) * 0.4;   // the won pile sits off to one side, closer in
+    const y0 = game.physics.ground0(this.scatterX, this.scatterZ);
+    const jackMat = mat(jackColor, { roughness: 0.3, metalness: 0.6 });
+    this.jacks = []; this.order = [0, 1, 2, 3, 4, 5];
+    for (let i = this.order.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; }   // the pick-up order, shuffled once
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + rnd() * 0.5, rr = spread * rnd.range(0.35, 1);
+      const sx = this.scatterX + cos(a) * rr, sz = this.scatterZ + sin(a) * rr;
+      const m = mesh(G.gem(), jackMat, { x: sx, y: y0 + 0.025, z: sz, sx: 0.045, sy: 0.06, sz: 0.045, parent: game.world });
+      this.jacks.push({ mesh: m, sx, sz, sy: y0 + 0.025 });
+    }
+    this.collected = 0;
+    this.toy = group(0, 0, 0, rig.hands[1]);   // the ball, held at rest in the tossing hand
+    this.ball = mesh(G.sphere(0.038, 8, 7), mat(ballColor, { roughness: 0.4 }), { y: 0.05, parent: this.toy });
+    this.cyc = 1.3; this.cycleN = -1;
+    this.circle = game.physics.addCircle(this, x, z, 0.45);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.35, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    const n = floor(this.t / this.cyc);
+    if (n !== this.cycleN) {
+      this.cycleN = n;
+      if (this.collected < 6) {
+        const j = this.jacks[this.order[this.collected]], row = this.collected;
+        j.mesh.position.set(this.pileX, j.sy + 0.05 + row * 0.045, this.pileZ);   // scooped up, stacked onto the growing pile
+        this.collected++; SFX.click();
+      } else {
+        for (const j of this.jacks) j.mesh.position.set(j.sx, j.sy, j.sz);   // the pile's full: vanish-and-reappear back out to the scatter for another go
+        this.collected = 0;
+      }
+    }
+    const ph = (this.t % this.cyc) / this.cyc, arc = sin(min(ph, 1) * PI);
+    this.ball.position.y = 0.05 + arc * 0.4;
+    if (!rig.gesture) {
+      const toss = rig.arms[1], sweep = rig.arms[0];
+      toss.sh.rotation.x = damp(toss.sh.rotation.x, -0.6 - arc * 0.25, 10, dt); toss.el.rotation.x = damp(toss.el.rotation.x, -1.3 + arc * 0.2, 10, dt); toss.sh.rotation.z = 0.15;
+      const grab = ph > 0.25 && ph < 0.55 ? sin((ph - 0.25) / 0.3 * PI) : 0;   // darts down toward the scatter while the ball's up, back before it lands
+      sweep.sh.rotation.x = damp(sweep.sh.rotation.x, -0.3 - grab * 0.65, 14, dt); sweep.el.rotation.x = damp(sweep.el.rotation.x, -0.5 - grab * 0.5, 14, dt); sweep.sh.rotation.z = -0.25;
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- windup robot: a kid stands still at the start of a short track, winding a key on a little tin robot's back; let go, and it marches off in stiff, two-beat clockwork steps — rocking hard side to side rather than striding — until the spring runs out partway along, where it rocks to a stop and keels over on its face. After a pause it pops back upright at the kid's feet for another wind — same build-release-run-down-reset shape as `TopSpinner`'s own spin, but travelling a straight line instead of staying put, and resetting with a vanish-and-reappear (the same trick `SnowballRoller` uses for its own ball) rather than a visible walk back.
 class WindupRobot {
   constructor(game, rig, { x, z, ry = 0, dist = 1.6, hue = 0xc0392b, cries = null, cryIcon = '🤖', t0 = null, windT0 = null, cryT0 = null }) {
