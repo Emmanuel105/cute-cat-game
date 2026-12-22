@@ -53411,6 +53411,60 @@ function buildBeach(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // Jacks rollout, stop four of five: round 1999 introduced `Jacks` (55-npcs.js, right after
+  // `CupAndBall`) in Candy Land, and rounds 2000-2001 took it to Robot City and Victorian in turn.
+  // Sunny Shore is next in the same order `ThumbWar` and `RockPaperScissors` both already used (Robot
+  // City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods) \u2014 this coast just
+  // happens to be visited fourth this time, since `Jacks` itself started in Candy Land rather than
+  // Robot City. No new controller: the exact same `Jacks` class (55-npcs.js), just a new kid and a new
+  // spot. **A kid kneels on the dry sand back from the dunes, north-east of the thumb-war pair above,
+  // bouncing a little red ball while snatching silvered jacks off the sand.** *"Onesies... twosies...
+  // threesies..."* *"Don\u2019t you dare let it touch the ground twice."* *"One more clean sweep and
+  // that\u2019s six in a row, puss."* Sunny Shore's own "to meet" count rises by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly \u2014 `travel()` only schedules its own build behind a
+  // `setTimeout`, so a bare call never actually flips `game.worldIndex` in this harness \u2014 then
+  // 3600 settling frames so every sunbather, surfer, the origami lady, the thumb-war pair and the
+  // rock-paper-scissors pair above had already settled) swept a 2 m grid of dry sand (x -56..-6, away
+  // from the wet sand/sea line at x=12) between radius 15 and 56, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live
+  // physics box and circle (1.4 m clearance), then tracked the top twenty candidates over 9000 more
+  // frames sampling every live NPC every 15th frame for closest approach to any wandering soul.
+  // `(-36, -24)` came back clearest: 3.75 m from the nearest static box or circle at the settle
+  // snapshot, radius 43.3, and never closer than 4.66 m to any wandering soul across the whole tracked
+  // window \u2014 the best minimum-soul-distance of every candidate checked, comfortably clear of both
+  // the thumb-war pair at (-40.3, -30.2) and the rock-paper-scissors pair at (-38.5, 24.3). Ground
+  // there is gentle dune sand rather than flat: `ground0()` reads 0.641 m at the centre and never
+  // strays more than 0.02 m from that across a 0.5 m radius, flat enough that the kneeling kid and her
+  // scattered jacks (sharing one `ground0()` sample the same way every other `Jacks` stop does) won't
+  // visibly float or sink. `ry` points her back toward the boardwalk, the same convention every other
+  // stop in this rollout uses.
+  //
+  // Shirt colour (0x5ec9e8, a bright turquoise not already in this coast's own wardrobe) checked
+  // against every `shirts:`/`shirt:` literal already in this coast's build \u2014 no exact clash; the
+  // controller's own default jack and ball colours were kept, also with no clash.
+  //
+  // Built dead last of everything this coast adds, right after the rock-paper-scissors pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly one and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the scatter and the pile read clearly
+  // against this stretch of dune sand is unverified, the usual caveat every round like this carries.
+  // Candy Land, Robot City and Victorian have had their stops; Frosty Peak and Whisper Woods still owe
+  // their own.
+  { const jkx = -36, jkz = -24, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0x5ec9e8], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
