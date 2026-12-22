@@ -7522,6 +7522,55 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
 
+  // Jacks rollout, stop five of six: round 1999 introduced `Jacks` (55-npcs.js) in Candy Land, and
+  // rounds 2000-2002 took it to Robot City, Victorian and Sunny Shore in turn. Frosty Peak is next in
+  // the same order every other rollout on this list already used (Robot City, Candy Land, Victorian,
+  // Sunny Shore, Frosty Peak, Whisper Woods) \u2014 this mountain just happens to be visited fifth this
+  // time, since `Jacks` itself started in Candy Land rather than Robot City. No new controller: the
+  // exact same `Jacks` class, just a new kid and a new spot. A kid kneels on open snow south-west of
+  // the village, well away from every other hand-placed stop on this mountain, bouncing a little red
+  // ball while snatching silvered jacks off the snow. Frosty Peak's own "to meet" count rises by one.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly \u2014 `travel()` only schedules its own build behind a
+  // `setTimeout`, so a bare call never actually flips `game.worldIndex` in this harness \u2014 then
+  // 3600 settling frames so every penguin, skater, patroller, the origami lady, the thumb-war pair and
+  // the rock-paper-scissors pair had already settled) swept a 2 m grid between radius 15 and 55 \u2014
+  // short of the radius (58) where `snowRegion()`'s own procedural fill takes over \u2014 against
+  // `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked the
+  // top twenty candidates over 9000 more frames sampling every live NPC every 15th frame for closest
+  // approach to any wandering soul. `(-10, -54)` came back clearest: 4.20 m from the nearest static box
+  // or circle at the settle snapshot, radius 54.9, and never closer than 6.02 m to any wandering soul
+  // across the whole tracked window \u2014 the best minimum-soul-distance of every candidate checked,
+  // far south-west of the origami lady at (37, -15), the thumb-war pair at (31, 23) and the
+  // rock-paper-scissors pair at (39, -23). Ground there reads a flat band (0.043 m spread across a 0.5
+  // m radius at y=1.108), flat enough that the kneeling kid and her scattered jacks (sharing one
+  // `ground0()` sample the same way every other `Jacks` stop does) shouldn't visibly float or sink.
+  // `ry` points her back toward the village, the usual "face the passers-by" convention. Shirt colour
+  // (0xe67a35, a warm orange) checked against every `shirts:`/`shirt:` literal already in this
+  // mountain's own build \u2014 no exact clash; the controller's own default jack and ball colours
+  // were kept, also with no clash.
+  //
+  // Built dead last of everything this mountain adds, right after the rock-paper-scissors pair above
+  // and right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that this
+  // mountain's own "to meet" count really did move by exactly one and nothing else shifted. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the scatter and the
+  // pile read clearly against this stretch of open snow is unverified, the usual caveat every round
+  // like this carries. Candy Land, Robot City, Victorian and Sunny Shore have had their stops; only
+  // Whisper Woods still owes its own.
+  { const jkx = -10, jkz = -54, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0xe67a35], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

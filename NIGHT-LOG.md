@@ -57035,3 +57035,45 @@ this environment (no browser, no Playwright), so whether the scatter and the pil
 this stretch of dune sand is unverified, the usual caveat every round like this carries. Candy Land,
 Robot City and Victorian have had their stops; Frosty Peak and Whisper Woods still owe their own.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2003 — jacks reaches Frosty Peak
+
+A rollout stop, not a new game: round 1999's `Jacks` (a kid kneeling on the ground, bouncing a ball
+while snatching up jacks before it falls) has now toured Candy Land, Robot City, Victorian and Sunny
+Shore. Frosty Peak is next in the same order `ThumbWar` and `RockPaperScissors` both already used
+(Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). No new controller: the
+exact same `Jacks` class (55-npcs.js), just a new kid and a new spot. **A kid kneels on open snow
+south-west of the village, bouncing a little red ball while snatching silvered jacks off the drifts.**
+*"Onesies... twosies... threesies..."* *"Don't you dare let it touch the ground twice."* *"One more
+clean sweep and that's six in a row, puss."* Frosty Peak's own "to meet" count rises by one, 244 to
+245.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` directly — `travel()` only schedules its own build behind a `setTimeout`,
+so a bare call never actually flips `game.worldIndex` in this harness — then 3600 settling frames so
+every penguin, skater, patroller, the origami lady, the thumb-war pair and the rock-paper-scissors pair
+had already settled) swept a 2 m grid between radius 15 and 55, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live physics
+box and circle (1.4 m clearance), then tracked the top twenty candidates over 9000 more frames sampling
+every live NPC every 15th frame for closest approach to any wandering soul. `(-10, -54)` came back
+clearest: 4.20 m from the nearest static box or circle at the settle snapshot, radius 54.9, and never
+closer than 6.02 m to any wandering soul across the whole tracked window — the best minimum-soul-
+distance of every candidate checked, far south-west of the origami lady at (37, -15), the thumb-war
+pair at (31, 23) and the rock-paper-scissors pair at (39, -23). Ground there reads a flat band (0.043 m
+spread across a 0.5 m radius at y=1.108), flat enough that the kneeling kid and her scattered jacks
+(sharing one `ground0()` sample the same way every other `Jacks` stop does) shouldn't visibly float or
+sink. `ry` points her back toward the village, the usual "face the passers-by" convention. Shirt colour
+(0xe67a35, a warm orange) checked against every `shirts:`/`shirt:` literal already in this mountain's
+own build — no exact clash; the controller's own default jack and ball colours were kept, also with no
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Frosty Peak's own "to meet" count
+really did move by exactly one (244 to 245) and nothing else shifted (a handful of unrelated checks —
+a kite's height, a woodcutter's log count, the cat's resting `y` in several worlds — flickered between
+runs on the unmodified tree too, confirmed by running it twice; that flakiness pre-dates this change
+and isn't caused by it). No visual check was possible in this environment (no browser, no Playwright),
+so whether the scatter and the pile read clearly against this stretch of open snow is unverified, the
+usual caveat every round like this carries. Candy Land, Robot City, Victorian and Sunny Shore have had
+their stops; only Whisper Woods still owes its own. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
