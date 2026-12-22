@@ -56756,3 +56756,34 @@ this environment (no browser, no Playwright), so whether the pair reads clearly 
 is unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak and Whisper
 Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 1995 — rock, paper, scissors reaches Sunny Shore
+
+Rollout stop four of six for the vignette `RockPaperScissors` (55-npcs.js) introduced four rounds ago:
+Robot City, Candy Land and Victorian have had their turn, and Sunny Shore is next in the same order
+`ThumbWar`'s own rollout already used (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods). **A fourth pair of children now plays rock, paper, scissors up the dry sand north of
+the thumb-war pair this coast already has**, reusing the exact same controller the other three worlds
+already use — no new code, just a new pair of rigs, a new spot, and the same three lines of dialogue:
+*"Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss."* Sunny Shore's own
+"to meet" count rises by two, 250 to 252.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')` directly, 3600 settling frames so
+every sunbather, surfer, the origami lady and the thumb-war pair already built had settled) swept a
+2 m grid of dry sand (x -56..-6, away from the wet sand/sea line at x=12) between radius 15 and 56,
+short of the radius (58) where `beachRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box and circle, then tracked the top fifteen candidates
+over 9000 more frames for closest approach to any wandering soul. `(-38, 24)` came back clearest:
+12.65 m from the nearest static collider at the settle snapshot, radius 44.9, and never closer than
+8.60 m to any wandering soul across the whole tracked window — well clear of the thumb-war pair at
+(-40, -30) and the origami lady at (-19, -33). Ground there reads a flat 0.000, so no terrain work was
+needed. Shirt colours reuse the other three worlds' own pair (0x2ab5c4, 0xe0a02a) — checked against
+every `shirts:` literal already in this coast's own build, no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Sunny Shore's "to meet" count
+really did move by exactly two (250 to 252) and nothing else shifted. No visual check was possible in
+this environment (no browser, no Playwright), so whether the pair reads clearly against this stretch
+of dry sand is unverified, the usual caveat every round like this carries. Frosty Peak and Whisper
+Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

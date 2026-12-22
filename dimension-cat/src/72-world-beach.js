@@ -7465,6 +7465,53 @@ function buildBeach(game, entry) {
     game.npcs.push(new ThumbWar(game, twA, twB, { x: twx, z: twz, ry: twry,
       cries: ['One, two, three, four, I declare a thumb war, puss!', "Pinned it! ...no? Fine, go again.", "Best out of a hundred, easy \u2014 we're not getting back in that water till Mom calls us."] })); }
 
+  // Rock, paper, scissors rollout, stop four of six: round 1991 introduced `RockPaperScissors`
+  // (55-npcs.js, right after `ThumbWar`) in the Neighborhood, and rounds 1992-1994 took it to Robot
+  // City, Candy Land and Victorian in turn. Sunny Shore is next in the same order `ThumbWar`'s own
+  // rollout already used (Robot City, Candy Land, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+  // No new controller or prop: the exact same `RockPaperScissors` the other three worlds already use,
+  // just a new pair of children and a new spot up the dry sand north of the thumb-war pair above.
+  // Shirt colours (0x2ab5c4, 0xe0a02a, the same pair every other world in this rollout already wears)
+  // checked against every `shirts:` literal already in this coast's own build \u2014 no exact clash
+  // (the closest are a bluer 0x2a6a9a and a browner 0xd4a017, neither equal).
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')` directly, 3600 settling frames
+  // so every sunbather, surfer, the origami lady and the thumb-war pair above had already settled)
+  // swept a 2 m grid of dry sand (x -56..-6, away from the wet sand/sea line at x=12) between radius 15
+  // and 56, short of the radius (58) where `beachRegion()`'s own procedural fill takes over, against
+  // `game.zones.blocked()` and every live physics box and circle (1.4 m clearance), then tracked the
+  // top fifteen candidates over 9000 more frames sampling every live NPC every 15th frame for closest
+  // approach to any wandering soul. `(-38, 24)` came back clearest: 12.65 m from the nearest static box
+  // or circle at the settle snapshot, radius 44.9, and never closer than 8.60 m to any wandering soul
+  // across the whole tracked window \u2014 the best minimum-soul-distance of every candidate checked,
+  // well clear of the thumb-war pair at (-40, -30) and the origami lady at (-19, -33). Ground there
+  // reads a flat 0.000 across a 2 m square (checked directly), so no terrain work was needed \u2014
+  // `RockPaperScissors`'s own constructor already calls `game.physics.ground0()` to settle each rig.
+  // `ry` points the pair back toward the boardwalk, the same convention every other stop in this
+  // rollout uses.
+  //
+  // Built dead last of everything this coast adds, right after the thumb-war pair above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that the "to
+  // meet" count really did move by exactly two and nothing else shifted. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the pair reads clearly against this
+  // stretch of dry sand is unverified, the usual caveat every round like this carries. Frosty Peak and
+  // Whisper Woods still owe their own stop.
+  { const rpx = -38, rpz = 24, rpry = atan2(0 - rpx, 0 - rpz);
+    const rpWardA = makeWardrobe(r, { shirts: [0x2ab5c4], pants: [0x2a2a30, 0x3a3228] });
+    const rpWardB = makeWardrobe(r, { shirts: [0xe0a02a], pants: [0x2a2a30, 0x3a3228] });
+    const rpA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    const rpB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: rpWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rpA.group); W.add(rpB.group);
+    game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
+      cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 I just can't ever bring myself to throw anything but a fist.", "Paper beats rock, so they say. Try telling either of our hands that."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
