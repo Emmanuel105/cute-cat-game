@@ -57077,3 +57077,42 @@ so whether the scatter and the pile read clearly against this stretch of open sn
 usual caveat every round like this carries. Candy Land, Robot City, Victorian and Sunny Shore have had
 their stops; only Whisper Woods still owes its own. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2004 — jacks closes out in Whisper Woods
+
+The jacks rollout's sixth and last stop: round 1999 introduced `Jacks` (a kid kneeling on the ground,
+bouncing a ball while snatching up jacks before it falls) in Candy Land, and rounds 2000-2003 carried
+it to Robot City, Victorian, Sunny Shore and Frosty Peak. Whisper Woods was the one world still owed
+its own. No new controller or prop: the exact same `Jacks` class (55-npcs.js), just a new kid and a
+new spot. **A kid kneels on open forest floor well northeast of the thumb-war pair, bouncing a little
+red ball while snatching silvered jacks off the ground.** *"Onesies... twosies... threesies..."*
+*"Don't you dare let it touch the ground twice."* *"One more clean sweep and that's six in a row,
+puss."* Whisper Woods' own "to meet" count rises by one, 269 to 270.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, then 3600 settling frames so every wanderer, skater, kneeler and
+every hand-placed performer already built in this wood — the card-trick performer, the origami
+grandmother, the pin-the-tail camper, the thumb-war pair and the rock-paper-scissors pair — had all
+settled) swept a 2 m grid of the forest floor between radius 15 and 54, short of the radius (58)
+where `forestRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every
+live physics box and circle (1.4 m clearance), then tracked the top fifteen candidates over 9000 more
+frames sampling every live NPC and squirrel every 15th frame for closest approach to any wandering
+soul. `(46, 28)` came back clearest: 4.33 m from the nearest static box or circle at the settle
+snapshot, radius 53.9, and never closer than 6.02 m to any wandering soul across the whole tracked
+window — the best minimum-soul-distance of every candidate checked, well clear of the Ferris wheel's
+own box at (48, -3.5) and everything else this wood hand-places. Ground there runs a gentle slope
+(0.99-1.15 m across a 1 m square, checked directly), flat enough that the kneeling kid and her
+scattered jacks (sharing one `ground0()` sample the same way every other `Jacks` stop does) shouldn't
+visibly float or sink. `ry` points her back toward the origin, the same convention every other stop in
+this rollout uses. Shirt colour (0xc93a8a, a berry magenta) checked against every `shirts:`/`shirt:`
+literal already in this file — no exact clash; the controller's own default jack and ball colours were
+kept, also with no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Whisper Woods' own "to meet"
+count really did move by exactly one (269 to 270) and nothing else shifted. No visual check was
+possible in this environment (no browser, no Playwright), so whether the scatter and the pile read
+clearly against this wood's own dappled gloom is unverified, the usual caveat every round like this
+carries. All seven worlds now share this vignette (Candy Land, Robot City, Victorian, Sunny Shore,
+Frosty Peak, Whisper Woods); the rollout is complete. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

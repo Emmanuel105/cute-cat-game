@@ -69403,6 +69403,52 @@ function buildForest(game, entry) {
     game.npcs.push(new RockPaperScissors(game, rpA, rpB, { x: rpx, z: rpz, ry: rpry,
       cries: ["Rock, paper, scissors, shoot! ...rock again? We both always throw rock, puss.", "Best of a hundred, easy \u2014 the fairies nudge our hands the same way every time.", "Paper beats rock, so they say. Try telling either of our fists that."] })); }
 
+  // Jacks rollout's sixth and last stop, closing it out: round 1999 introduced `Jacks` (55-npcs.js)
+  // in Candy Land, and rounds 2000-2003 took it to Robot City, Victorian, Sunny Shore and Frosty
+  // Peak. Whisper Woods is last. No new controller: the exact same `Jacks` class, just a new kid and
+  // a new spot. **A kid kneels on open forest floor well northeast of the thumb-war pair, bouncing a
+  // little red ball while snatching silvered jacks off the ground.** *"Onesies... twosies...
+  // threesies..."* *"Don\u2019t you dare let it touch the ground twice."* *"One more clean sweep and
+  // that\u2019s six in a row, puss."*
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, then 3600 settling frames so every wanderer, skater,
+  // kneeler and every hand-placed performer already built above had all settled) swept a 2 m grid of
+  // the forest floor between radius 15 and 54 \u2014 short of the radius (58) where `forestRegion()`'s
+  // own procedural fill takes over \u2014 against `game.zones.blocked()` and every live physics box
+  // and circle (1.4 m clearance), then tracked the top candidates over 9000 more frames sampling
+  // every live NPC and squirrel every 15th frame for closest approach to any wandering soul. `(46,
+  // 28)` came back clearest: 4.33 m from the nearest static box or circle at the settle snapshot,
+  // radius 53.9, and never closer than 6.02 m to any wandering soul across the whole tracked window
+  // \u2014 the best minimum-soul-distance of every candidate checked, comfortably clear of the
+  // Ferris wheel's own box at (48, -3.5) and well clear of everything else this wood hand-places.
+  // Ground there runs a gentle slope (0.99-1.15 m across a 1 m square, checked directly), flat
+  // enough that the kneeling kid and her scattered jacks (sharing one `ground0()` sample the same
+  // way every other `Jacks` stop does) shouldn't visibly float or sink. `ry` points her back toward
+  // the origin, the same convention every other stop in this rollout uses. Shirt colour (0xc93a8a, a
+  // berry magenta) checked against every `shirts:`/`shirt:` literal already in this file \u2014 no
+  // exact clash; the controller's own default jack and ball colours were kept, also with no clash.
+  //
+  // Built dead last of everything this wood adds, right after the rock-paper-scissors pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // Whisper Woods' own "to meet" count really did move by exactly one and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the scatter
+  // and the pile read clearly against this wood's own dappled gloom is unverified, the usual caveat
+  // every round like this carries. All seven worlds now share this vignette (Candy Land, Robot City,
+  // Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the rollout is complete.
+  { const jkx = 46, jkz = 28, jkry = atan2(0 - jkx, 0 - jkz);
+    const jkWard = makeWardrobe(r, { shirts: [0xc93a8a], pants: [0x2a2a30, 0x3a3228] });
+    const jkRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: true, wardrobe: jkWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(jkRig.group);
+    game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry,
+      cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
