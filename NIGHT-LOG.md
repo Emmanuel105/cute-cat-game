@@ -57362,3 +57362,31 @@ possible here (no browser, no Playwright), so whether the tower reads clearly ag
 of dune sand is unverified, the usual caveat every round like this carries. Frosty Peak and Whisper
 Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2012 — jenga reaches Frosty Peak
+
+Stop five of six in the jenga rollout. **The same six-layer tower of wooden blocks, with the same
+two kids kneeling across it, now sits on a quiet stretch of open snow north-east of the village,**
+well clear of the thumb-war pair, the rock-paper-scissors pair and the jacks girl. *"Don't you dare
+breathe on it, puss."* *"Eighteen blocks still standing — new record, if neither of us sneezes."*
+*"That one's wobbling. I'm not touching that one."* *"One more pull and it's your turn to panic,
+not mine."* Both kids count as the usual kind of friend, so Frosty Peak's own "to meet" count rises
+from 245 to 247 (confirmed by `git stash`).
+
+No new controller or prop: the same static eighteen-block tower and the same two `Kneeler`
+(55-npcs.js) rigs faced across it that the Neighborhood, Candy Land, Robot City, Victorian and
+Sunny Shore rounds already built, just a new pair of kids and a new spot. A headless probe
+(`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames, then a 2 m grid
+sweep of open snow between radius 15 and 55 against `game.zones.blocked()` and every box/circle/
+settled-NPC position, 1.8 m clearance, then 9000 more frames tracking every live NPC and squirrel)
+found `(27, 35)` the best spot once flatness was weighed in: a nearby `(-53, -1)` ranked slightly
+higher on raw clearance but its ground sloped noticeably more, so `(27, 35)` was kept instead — 4.46
+m from the nearest obstacle at the settle snapshot, radius 44.2, never closer than 4.81 m to a
+wandering soul across the whole tracked window, and 12.7 m clear of the thumb-war pair. Ground
+there reads flat (0.038 m spread across a 0.8 m radius), flat enough for the tower and both kids to
+sit without floating or sinking. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check
+`ok`, 0 console warnings, and the "to meet" count moved by exactly two with nothing else shifted. No
+visual check was possible here (no browser, no Playwright), so whether the tower reads clearly
+against this stretch of open snow is unverified, the usual caveat every round like this carries.
+Whisper Woods still owes its own stop, the last of the six. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
