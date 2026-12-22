@@ -57496,3 +57496,38 @@ the two ropes read as ropes rather than two stray sticks, and whether the trio r
 stretch of factory floor, are both unverified, the usual caveat every round like this carries. Victorian,
 Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2016 — double dutch reaches Victorian, and the detached-`HEAD` scare happened a third time
+
+This round opened in detached `HEAD` yet again, pointed at round 2015's commit while local `main`
+still sat back at the thumb-war round (the local `origin/main` tracking ref itself was fine — a
+`git fetch` confirmed the remote really was at round 2015's commit). `git checkout -B main
+origin/main` put local `main` back where it belongs before any new work landed. This is the third
+round running to open this way; whatever resets the checkout to a detached `HEAD` between
+containers is still unidentified and still worth a dedicated round once the double-dutch rollout is
+done.
+
+Double dutch's own rollout, stalled at Robot City for one round, picks back up: stop four of six.
+**Two kids now crank a pair of jump ropes on open ground south-west of the canal, a third hopping
+clear between them.** *"In, out, in — count the beats, puss, don't trip the turners!"* *"Fourteen
+skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part — ask either of us,
+we'll both say the other one's lying."* All three count as friends, so Victorian's own "to meet"
+count rises from 289 to 292 (confirmed by `git stash`).
+
+No new controller: the same `DoubleDutch` class (55-npcs.js) the Neighborhood, Candy Land and Robot
+City already use, just three new kids and a new spot. A headless probe (`game.load(3, 'from-hub')`
+directly, 3600 settling frames so every chimney-sweep, carter, street performer, the origami
+grandmother, the thumb-war pair, the rock-paper-scissors pair, the jacks girl and the jenga pair
+already built had settled, then a 2 m grid sweep of open ground between radius 20 and 86, short of
+the radius (88) where `victorianRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box and circle, 2.6 m clearance, then 9000 more frames
+tracking the top twenty-five candidates for closest approach to any wandering soul) found `(-68,
+-52)` clearest: 9.65 m from the nearest static box or circle at the settle snapshot, radius 85.6,
+and never closer than 10.00 m to any wandering soul across the whole tracked window — well clear of
+the rock-paper-scissors pair at (-60, -22), the jacks girl at (-20, -50), and both the thumb-war pair
+and the jenga pair further east. Victorian never uses terrain height (`ground0` reads a plain 0
+there), so no terrain work was needed. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings. No visual check was possible here (no browser, no Playwright), so
+whether the two ropes read as ropes rather than two stray sticks is unverified, the usual caveat
+every round like this carries. Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
