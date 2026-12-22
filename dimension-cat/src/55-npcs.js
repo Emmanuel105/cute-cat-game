@@ -1855,6 +1855,66 @@ class JumpRoper {
   }
 }
 
+// ---------------------------------------------------------------- double dutch: two turners crank a pair of ropes egg-beater style (one rope half a turn behind the other, so they never clash), while a jumper stands between them and clears whichever rope is passing underfoot. Every solo `JumpRoper` in this file spins one self-held rod; this is the three-person schoolyard version nobody had built yet. The two ropes are each a bent two-segment line (hand -> a "belly" point that itself orbits a circle whose axis is the line between the two turners' hands, the same lerp/lookAt/scale trick `Tetherball`'s own rope and `KiteFlyer`'s own line already use, just done twice per rope) rather than one straight cylinder, so it genuinely bows down to the ground and arcs up overhead instead of just spinning in place. The hop timing reuses `JumpRoper`'s own point-symmetric formula unchanged: with the second rope's phase offset by exactly half a turn, "near the bottom of either rope's swing" collapses to the exact same `(a % PI) / PI` test `JumpRoper` already uses, so the jumper hops exactly as often as a double-dutch jumper actually must — twice as often as either turner's own arm completes a full crank.
+class DoubleDutch {
+  constructor(game, jumper, turnerA, turnerB, color, { x, z, ry = 0, gap = 2.6, speed = 2.6, cries = null, cryIcon = '🪢', t0 = null, a0 = null, cryT0 = null }) {
+    this.game = game; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.a = a0 ?? rnd() * PI; this.speed = speed;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    const gy = game.physics.ground0(x, z);
+    const side = [sin(ry), cos(ry)], fwd = [cos(ry), -sin(ry)];   // side: the axis between the two turners; fwd: the way the jumper faces, square across it
+    this.rigs = [turnerA, turnerB];
+    this.ctls = this.rigs.map((rig, i) => {
+      const s = i ? 1 : -1, px = x + side[0] * s * (gap / 2), pz = z + side[1] * s * (gap / 2);
+      rig.group.position.set(px, game.physics.ground0(px, pz), pz); rig.group.rotation.y = ry + (i ? PI : 0);   // the two turners face each other across the gap, same as Tetherball's pair
+      const ctl = { game, rig, x: px, z: pz, look: 0, lookW: 0, circle: game.physics.addCircle(this, px, pz, 0.32) };
+      greetable(game, ctl); return ctl;
+    });
+    this.jumper = jumper; jumper.group.position.set(x, gy, z); jumper.group.rotation.y = ry + PI / 2;   // square across the turner axis, the way a double-dutch jumper actually stands
+    this.jctl = { game, rig: jumper, x, z, look: 0, lookW: 0, circle: game.physics.addCircle(this, x, z, 0.32) };
+    greetable(game, this.jctl);
+    this.rig = jumper;   // the one the scene-graph check walks; both turners were already `W.add()`-ed by the caller, same as every other multi-rig vignette in this file
+    const avgK = (turnerA.k + turnerB.k) / 2;
+    this.handH = 0.78 * avgK; this.fwd = fwd; this.R = this.handH * 0.92;
+    // two fixed hand points per turner (one per rope, left handle and right handle never cross) — a deliberate cheat,
+    // same one `Slinger`'s own pebble and `JumpRoper`'s own handles already lean on: nothing is actually tracked off
+    // a hand bone, since the turners' own shoulders only crank through a small steady arc around this same spot anyway
+    this.handPts = [0, 1].map((rk) => [0, 1].map((i) => {
+      const s = i ? 1 : -1, lat = (rk ? 1 : -1) * 0.1 * avgK;
+      return V3(x + side[0] * s * (gap / 2) + fwd[0] * lat, gy + this.handH, z + side[1] * s * (gap / 2) + fwd[1] * lat);
+    }));
+    this.belly = [V3(), V3()];
+    this.ropes = [0, 1].map(() => ({ segA: group(0, 0, 0, game.world), segB: group(0, 0, 0, game.world) }));
+    for (const { segA, segB } of this.ropes) { noInk(mesh(G.cyl(0.009, 0.009, 1, 4), mat(color, { roughness: 0.8 }), { rx: PI / 2, shadow: 'none', parent: segA })); noInk(mesh(G.cyl(0.009, 0.009, 1, 4), mat(color, { roughness: 0.8 }), { rx: PI / 2, shadow: 'none', parent: segB })); }
+    for (const rig of [turnerA, turnerB]) for (const hand of rig.hands) mesh(G.cyl(0.025 * avgK, 0.025 * avgK, 0.07 * avgK, 6), mat(0x3a3a3a, { roughness: 0.7 }), { rz: PI / 2, parent: hand });   // a loose grip on each handle
+  }
+  update(dt) {
+    this.t += dt; this.a += dt * this.speed;
+    const gy = this.game.physics.ground0(this.x, this.z);
+    this.rigs.forEach((rig, i) => {
+      rig.animate(0, false, dt, this.t);
+      if (!rig.gesture) for (let hi = 0; hi < rig.arms.length; hi++) {
+        const A = rig.arms[hi], ph = this.a + hi * PI;   // each turner's two arms crank half a turn apart, same as the two ropes they drive
+        A.sh.rotation.x = -0.85 + sin(ph) * 0.55; A.sh.rotation.z = (hi ? -1 : 1) * (0.22 + cos(ph) * 0.14); A.el.rotation.x = -0.4 - max(0, sin(ph)) * 0.45;
+      }
+      Wanderer.prototype.lookAtCat.call(this.ctls[i], dt);
+    });
+    const jumper = this.jumper; jumper.animate(0, false, dt, this.t);
+    const p = (this.a % PI) / PI, d = min(p, 1 - p), hop = smoothstep(0, 0.32, 0.32 - d);   // JumpRoper's own point-symmetric hop test, unchanged
+    jumper.group.position.y = gy + hop * 0.2 * jumper.k;
+    if (!jumper.gesture) for (const A of jumper.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.25, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.5, 8, dt); }
+    Wanderer.prototype.lookAtCat.call(this.jctl, dt);
+    for (let rk = 0; rk < 2; rk++) {   // the second rope trails the first by half a turn, so a rope is always passing but never both at once
+      const ang = this.a + rk * PI, up = cos(ang), out = sin(ang);
+      const mid0 = this.handPts[rk][0], mid1 = this.handPts[rk][1];
+      this.belly[rk].set((mid0.x + mid1.x) / 2 + this.fwd[0] * out * this.R, gy + this.handH + up * this.R, (mid0.z + mid1.z) / 2 + this.fwd[1] * out * this.R);
+      const { segA, segB } = this.ropes[rk];
+      segA.position.copy(mid0).lerp(this.belly[rk], 0.5); segA.lookAt(this.belly[rk]); segA.scale.set(1, 1, max(0.01, mid0.distanceTo(this.belly[rk])));
+      segB.position.copy(this.belly[rk]).lerp(mid1, 0.5); segB.lookAt(mid1); segB.scale.set(1, 1, max(0.01, this.belly[rk].distanceTo(mid1)));
+    }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- hula-hooper: stands put, a ring circling the waist on a tilt that precesses, hips chasing it round
 class HulaHooper {
   constructor(game, rig, color, { x, z, ry = 0, cries = null, cryIcon = '⭕', t0 = null, cryT0 = null }) {

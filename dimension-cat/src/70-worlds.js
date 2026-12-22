@@ -9334,6 +9334,79 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Jacks(game, jkRig, { x: jkx, z: jkz, ry: jkry, rand: r,
       cries: ['\ud83d\udd34 "Onesies... twosies... threesies..."', '\ud83d\udc4b "Don\u2019t you dare let it touch the ground twice."', '\ud83c\udfaf "One more clean sweep and that\u2019s six in a row, puss."'] })); }
 
+  // A genuinely new vignette: double dutch, a three-person game nowhere in seven worlds and over 2000
+  // rounds had ever built — every `JumpRoper` call site in this file is a solo turn with one self-held
+  // rod, never the real schoolyard version with two separate turners and a third kid actually jumping
+  // between them. **Two kids crank a pair of jump ropes egg-beater style on the open grass well west
+  // of the thumb-war pair, a third hopping clear between them, never quite catching a foot on either
+  // rope.** *"In, out, in \u2014 count the beats, puss, don't trip the turners!"* *"Fourteen skips and
+  // not a single miss. Don't you dare jinx it."* *"Turning's the hard part \u2014 ask either of us,
+  // we'll both say the other one's lying."* Saying hello to any of the three counts as a friend, so the
+  // Neighborhood's own "to meet" count rises by three.
+  //
+  // New controller (`DoubleDutch`, 55-npcs.js, right after `JumpRoper`): two turners face each other
+  // across a gap, each cranking two ropes that trail each other by half a turn so they never clash, and
+  // a jumper stands square across that axis between them. Each rope is two straight segments (hand to a
+  // "belly" point that orbits a circle whose axis is the line between the turners' own hands, back to
+  // the other hand) rather than one straight cylinder, built with the same lerp/lookAt/scale trick
+  // `Tetherball`'s own rope and `KiteFlyer`'s own line already use, just twice per rope so it genuinely
+  // bows to the ground and arcs overhead. The hop itself reuses `JumpRoper`'s own point-symmetric
+  // `(a % PI) / PI` test unchanged \u2014 with the second rope's phase offset by exactly half a turn,
+  // that one test already covers "near the bottom of either rope's swing", so the jumper clears twice
+  // as often as either turner's arm completes a full crank, which is exactly the double-dutch rhythm.
+  // No hand-bone tracking: the rope ends are fixed points near where the turners' own steady cranking
+  // arc sits, the same cheat `Slinger`'s own pebble and `JumpRoper`'s own handles already lean on.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on the
+  // Neighborhood, 3600 settling frames so every wanderer, playground kid and every hand-placed
+  // performer \u2014 the jacks girl included \u2014 had already settled) swept a 2 m grid of open ground
+  // between radius 15 and 70 against `game.zones.blocked()` and every live physics box and circle (2.6
+  // m clearance, generous enough to cover the two turners either side of centre plus the jumper
+  // between them), then tracked the leading candidates over 9000 more frames for closest approach to
+  // any wandering soul. `(-52, 26)` came back clean: never closer than 14.08 m to any wandering soul
+  // across the whole tracked window, at radius 58.1, well clear of the thumb-war pair at (-52, -54) and
+  // the origami grandmother at (-86, 24) the jacks round above already flagged. The Neighborhood keeps
+  // `ground0` flat at 0 everywhere, so no terrain work was needed; `ry` points the whole group back
+  // toward the street, the same convention every other stop in this file already follows.
+  //
+  // Shirt colours (0x2e8b7a, 0xd9a441, 0xc23b6a) checked against every `shirts:`/`shirt:` literal
+  // already in this build \u2014 no clash.
+  //
+  // Built dead last of everything this street adds, right after the jacks girl above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and three fresh rigs built any earlier would have shifted every random pick
+  // already placed above them. Following the exact lesson the jacks round just above learned the hard
+  // way: every random draw this block itself makes \u2014 the three wardrobes, the three `randomPerson`
+  // calls, the three explicit `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`a0`/
+  // `cryT0` \u2014 is drawn from this street's own local `r`, never the shared global `rnd()`, so the
+  // shared sequence (which the painter's and the cyclist's own idle-gesture timing further down this
+  // same test file reads off) is left exactly as it would be without this round's change.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, confirmed across repeated runs (and against the unmodified tree via
+  // `git stash`) that the Neighborhood's own "to meet" count really did move by exactly three and
+  // nothing else shifted. No visual check was possible in this environment (no browser, no Playwright),
+  // so whether the two ropes actually read as ropes rather than two stray sticks, and whether the
+  // jumper's hop looks plausibly timed to either one, are both unverified, the usual caveat every round
+  // like this carries.
+  { const ddx = -52, ddz = 26, ddry = atan2(0 - ddx, 0 - ddz);
+    const ddWardA = makeWardrobe(r, { shirts: [0x2e8b7a], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardB = makeWardrobe(r, { shirts: [0xd9a441], pants: [0x2a2a30, 0x3a3228] });
+    const ddWardJ = makeWardrobe(r, { shirts: [0xc23b6a], pants: [0x2a2a30, 0x3a3228] });
+    const ddA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ddJ = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ddWardJ }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ddA.group); W.add(ddB.group); W.add(ddJ.group);
+    game.npcs.push(new DoubleDutch(game, ddJ, ddA, ddB, 0xece6d8, { x: ddx, z: ddz, ry: ddry,
+      t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
+      cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

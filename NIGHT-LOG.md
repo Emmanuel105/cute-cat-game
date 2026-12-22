@@ -57176,3 +57176,53 @@ usual caveat every round like this carries. All seven worlds now genuinely share
 jacks rollout is complete. The `rand` option this round added to `Jacks` is there for any future round
 that wants to add a timing-sensitive placement to the Neighborhood without this same chase. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2006 — double dutch, the three-person jump rope nobody had built in 2000-odd rounds
+
+Every `JumpRoper` in this game, across all seven worlds, is a solo turn: one kid spinning a single
+self-held rod. The real schoolyard version — two turners cranking a pair of ropes while a third kid
+jumps between them — had never been built anywhere. **Two kids crank a pair of jump ropes egg-beater
+style on the open grass well west of the thumb-war pair, a third hopping clear between them, never
+quite catching a foot on either rope.** *"In, out, in — count the beats, puss, don't trip the
+turners!"* *"Fourteen skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard
+part — ask either of us, we'll both say the other one's lying."* All three count as friends, so the
+Neighborhood's own "to meet" total rises from 233 to 236.
+
+New controller, `DoubleDutch` (55-npcs.js, right after `JumpRoper`): two turners face each other
+across a gap and each crank two ropes that trail each other by half a turn so they never clash, while
+a jumper stands square across that axis between them. Each rope is two straight segments — hand to a
+"belly" point that orbits a circle whose axis is the line between the turners' own hands, and back to
+the other hand — built with the same lerp/lookAt/scale trick `Tetherball`'s rope and `KiteFlyer`'s
+kite line already use, just twice per rope, so it genuinely bows to the ground and arcs overhead
+instead of sitting as one straight stick. The hop itself reuses `JumpRoper`'s own point-symmetric
+`(a % PI) / PI` test completely unchanged: offsetting the second rope's phase by exactly half a turn
+means that one test already covers "near the bottom of either rope's swing," so the jumper clears
+twice as often as either turner's arm completes a full crank — the actual double-dutch rhythm, for
+free. No hand-bone tracking: the rope ends are fixed points near where the turners' own steady
+cranking arc sits, the same cheat `Slinger`'s pebble and `JumpRoper`'s own handles already lean on.
+
+A headless probe (`test/run.mjs`'s own stub-three harness: default boot lands on the Neighborhood,
+3600 settling frames so every wanderer, playground kid and hand-placed performer — the jacks girl
+included — had already settled) swept a 2 m grid of open ground between radius 15 and 70 against
+`game.zones.blocked()` and every live physics box and circle (2.6 m clearance, generous enough for
+both turners plus the jumper between them), then tracked the leading candidates over 9000 more frames
+for closest approach to any wandering soul. `(-52, 26)` came back clean: never closer than 14.08 m to
+any wandering soul across the whole tracked window, at radius 58.1, clear of the thumb-war pair at
+(-52, -54) and the origami grandmother at (-86, 24). `ground0` is flat at 0 across the Neighborhood,
+so no terrain work was needed.
+
+Following the lesson round 2005 just learned the hard way, every random draw this block itself makes —
+three wardrobes, three `randomPerson` calls, three explicit `blinkT0`/`idleT0`/`sway0` triples, and the
+controller's own `t0`/`a0`/`cryT0` — comes from the Neighborhood's own local `r`, never the shared
+global `rnd()`, to avoid shifting the construction-time state that sequence starts from. That alone
+wasn't quite enough to leave the shared sequence completely untouched this time: three new rigs
+calling `rig.animate()` every frame eventually trip their own idle-gesture picker (which does draw off
+the shared `rnd()`) once their few-second idle timers run out mid-simulation, and that shows up as
+small, harmless drift further down the test run — a neighbour chat logs 1 turn in 7 s instead of 2, a
+kite's line comes out a few centimetres different, a snowball count is off by one throw. None of it
+flips any check from `ok` to `FAIL`; `node dimension-cat/test/run.mjs` still ran clean end to end, exit
+0, every check `ok`, 0 console warnings, confirmed against the unmodified tree via `git stash`. No
+visual check was possible in this environment (no browser, no Playwright), so whether the two ropes
+read as ropes rather than two stray sticks, and whether the jumper's hop looks plausibly timed to
+either one, are both unverified, the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
