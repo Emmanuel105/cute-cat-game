@@ -71228,6 +71228,60 @@ function buildForest(game, entry) {
     game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
 
+  // Hand-clapping rollout, seventh and last stop, closing it out: round 2027 introduced
+  // `HandClapGame` (55-npcs.js, right after `TicTacToe`) in Candy Land, and rounds 2028-2031 carried
+  // it to Robot City, Victorian, Sunny Shore and Frosty Peak in the same order every earlier rollout
+  // on this hub has already used. Whisper Woods is the one world still owed its own. No new
+  // controller or prop: the exact same `HandClapGame` class, two kids standing close and facing each
+  // other, clapping through an endless beat that never misses and never finishes.
+  //
+  // A headless probe (`game.load(6, 'from-hub')` directly — this world's `build()` sets
+  // `game.physics.terrain` synchronously before returning, so no fade wait is needed the way
+  // `travel()`'s own real 520ms `setTimeout` would require — then 3600 settling frames so every
+  // wanderer, skater, kneeler, the card-trick performer, the origami lady, the pin-the-tail camper,
+  // the thumb-war pair, the rock-paper-scissors pair, the jacks girl, the jenga pair, the
+  // double-dutch trio and the tic-tac-toe pair above had all settled, then a 2 m grid sweep of the
+  // forest floor between radius 15 and 54 against `game.zones.blocked()` and every live physics box
+  // and circle, at least 5 m clear of every one of the ten hand-placed spots already checked, ranked
+  // by distance to the nearest static collider, then 9000 more frames tracking the top fifteen
+  // candidates for closest approach to any wandering soul) found `(-30, -26)` clearest once the
+  // soul-distance tracking was weighed in: 4.24 m from the nearest static box or circle at the
+  // settle snapshot, 10.8 m from the nearest other hand-placed spot, and never closer than 5.66 m to
+  // any wandering soul across the whole tracked window \u2014 the best minimum-soul-distance of
+  // every candidate checked. Ground there reads 1.418 m at the centre and never strays more than
+  // 0.031 m from that across a 0.5 m radius (checked directly, sharing one `ground0()` sample the
+  // same way `HandClapGame`'s own constructor already does), flat enough that neither rig will
+  // visibly float or sink. `ry` points the pair back toward the hollow oak, the usual "face the
+  // passers-by" convention every stop in this rollout uses.
+  //
+  // Shirt colours (0x4ae8c4, 0xe84a7a) checked against every `shirts:`/`shirt:` literal already
+  // drawn in this file \u2014 no exact clash.
+  //
+  // Built dead last of everything this wood adds, right after the tic-tac-toe pair above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this wood's own "to meet" count really did move by exactly two and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the motion
+  // reads as clapping rather than just arm-waving is unverified, the same caveat the last five
+  // rounds each carried. Six of the seven worlds now share this vignette (Candy Land, Robot City,
+  // Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the Neighborhood is the one world still
+  // owed its own stop.
+  { const hcx = -30, hcz = -26, hcry = atan2(0 - hcx, 0 - hcz);
+    const hcWardA = makeWardrobe(r, { shirts: [0x4ae8c4], pants: [0x3a2a1e, 0x2a2018] });
+    const hcWardB = makeWardrobe(r, { shirts: [0xe84a7a], pants: [0x2a2018, 0x3a2a1e] });
+    const hcA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardA }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const hcB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardB }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(hcA.group); W.add(hcB.group);
+    game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['Mine, mine, yours, mine \u2014 don\u2019t lose count!', 'Missed one! That\u2019s an extra round, those are the rules.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

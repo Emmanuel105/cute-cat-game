@@ -58097,3 +58097,30 @@ two (252 → 254) and nothing else broke. No visual check was possible in this e
 browser, no Playwright), so whether the motion reads as clapping rather than arm-waving is
 unverified, the same caveat the last four rounds each carried. Only Whisper Woods still owes its
 own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2032 — hand-clapping closes out in Whisper Woods
+
+Sixth and last stop of the hand-clapping rollout round 2027 started in Candy Land, carried by
+rounds 2028-2031 to Robot City, Victorian, Sunny Shore and Frosty Peak: the same `HandClapGame`
+controller, no new code, built in Whisper Woods' forest clearing. **Two kids stand close together
+on the forest floor, clapping through a beat that never misses and never finishes.** *"Mine, mine,
+yours, mine — don't lose count!"* *"Missed one! That's an extra round, those are the rules."*
+
+A headless probe (`game.load(6, 'from-hub')` directly — this world's own `build()` sets
+`game.physics.terrain` synchronously, so no fade wait was needed — 3600 settling frames so every
+wanderer, skater, kneeler and every earlier hand-placed vignette on this wood had settled, then a
+2 m grid sweep of the forest floor between radius 15–54 against `game.zones.blocked()` and every
+live physics box/circle, 5 m clear of all ten existing hand-placed spots, then 9000 more frames
+tracking the top fifteen for closest approach to any wandering soul) found `(-30, -26)` clearest:
+4.24 m static clearance, 10.8 m from the nearest other hand-placed spot, never closer than 5.66 m
+to any wandering soul. Ground there reads 1.418 m and stays flat within 0.031 m across a 0.5 m
+radius. Shirt colours (0x4ae8c4, 0xe84a7a) checked against every `shirts:`/`shirt:` literal already
+in this wood's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that Whisper Woods' own "to meet" count moved by
+exactly two (277 → 279) and nothing else broke. No visual check was possible in this environment
+(no browser, no Playwright), so whether the motion reads as clapping rather than arm-waving is
+unverified, the same caveat the last five rounds each carried. Six of the seven worlds now share
+this vignette; only the Neighborhood still owes its own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
