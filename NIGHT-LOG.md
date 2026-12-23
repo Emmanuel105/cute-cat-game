@@ -57773,3 +57773,45 @@ Victorian's cobbles, rather than just two stray chalk lines, is unverified, the 
 round like this carries. Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood (carefully,
 mindful of round 2020's own pose-check lesson) still owe their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2023 — tic-tac-toe reaches Sunny Shore, and `main` needed fixing a tenth time
+
+Opened detached again, pointed at round 2022's own commit while local `main` had fallen two commits
+behind `origin/main` — `git fetch` confirmed the two matched, so `git checkout -B main origin/main`
+put the branch name back where it belonged, carrying this round's own not-yet-committed edit along
+with it since the working tree already matched that commit. The tenth round running to open this way.
+
+**No new controller or prop this round** — the same `TicTacToe` (55-npcs.js) that opened in Candy
+Land, reached Robot City, then Victorian, now built a fourth time, on Sunny Shore's own dry dune
+sand north of the rock-paper-scissors pair. Two kids kneel either side of a board scratched into the
+sand and fill it in, the same fixed nine-move draw every time: *"Centre square's mine. Always is."*
+*"...and that's a draw. Again."* *"Don't breathe on it, you'll smudge my O."* Worth flagging: this
+coast already had an unrelated, older vignette that also goes by "noughts and crosses" in plain
+English — a static sand-scratched board with two `Kneeler` rigs, sitting at (-13, -13) since round
+1961. The two share a name but nothing else; this round's pair is the active, playing `TicTacToe`
+controller, built fresh at (-46, 24), well clear of the older board. Sunny Shore's own "to meet"
+count rises from 258 to 260.
+
+A headless probe (`game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+surfer, digger and every one of this coast's own hand-placed vignettes — thumb war, rock-paper-
+scissors, jacks, jenga, double dutch, the noughts-and-crosses board, the card-trick performer, the
+origami lady — had settled) swept a 2 m grid of dry sand (x -56..-6, away from the wet sand/sea line
+at x=12) between radius 15 and 56, short of the radius (58) where `beachRegion()`'s own procedural
+fill takes over, against `game.zones.blocked()`, every live physics box and circle, and a 4.5 m
+keep-clear around every existing hand-placed spot, then tracked the ten widest-clearance candidates
+over 9000 more frames for closest approach to any wandering soul. `(-46, 24)` came back clearest:
+4.14 m static clearance at the settle snapshot, radius 51.9, and never closer than 5.16 m to any
+wandering soul across the whole tracked window — north of the jenga pair at (-52, 2) and 8 m clear
+of the rock-paper-scissors pair at (-38, 24). Ground there is a gentle dune slope (`ground0()` reads
+0.755 m at the centre, never straying more than 0.016 m across a 0.5 m radius), flat enough for the
+board and both kneeling kids. Shirt colours (0xe8763a, 0x3a6ae8) checked against every
+`shirts:`/`shirt:` literal already on this coast — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Sunny Shore's own "to meet"
+count moved by exactly two (258 → 260) and nothing else broke. No visual check was possible in this
+environment (no browser, no Playwright), so whether the board reads as a tic-tac-toe grid against
+this coast's own sand, and whether it reads as clearly distinct from the older static board 33 m
+away, is unverified, the usual caveat every round like this carries. Frosty Peak, Whisper Woods and
+the Neighborhood still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

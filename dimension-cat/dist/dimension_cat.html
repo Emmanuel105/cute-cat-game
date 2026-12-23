@@ -54489,6 +54489,52 @@ function buildBeach(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // Tic-tac-toe rollout, stop four of seven: round 2020 introduced `TicTacToe` (55-npcs.js, right
+  // after `RockPaperScissors`) in Candy Land, round 2021 carried it to Robot City, round 2022 to
+  // Victorian. Sunny Shore is next, same order every earlier rollout in this file (thumb war,
+  // rock-paper-scissors, jacks, jenga, double dutch) has already used. This is the active, playing
+  // pair — not the static sand-scratched "noughts and crosses" board already sitting at (-13, -13);
+  // the two are unrelated vignettes that happen to share a name in plain English. No new controller
+  // or prop: the exact same `TicTacToe` class, two kids kneeling either side of a board scratched
+  // into the ground, the nine moves a single fixed draw so nobody has to resolve a winner.
+  //
+  // A headless probe (`game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+  // surfer, digger and every hand-placed vignette above — including the thumb-war, rock-paper-
+  // scissors, jacks, jenga and double-dutch spots — had settled) swept a 2 m grid of dry sand (x
+  // -56..-6, away from the wet sand/sea line at x=12) between radius 15 and 56, short of the radius
+  // (58) where `beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()`,
+  // every live physics box and circle, and a 4.5 m keep-clear around every existing hand-placed spot,
+  // then tracked the ten widest-clearance candidates over 9000 more frames sampling every live NPC
+  // every 15th frame for closest approach to any wandering soul. `(-46, 24)` came back clearest: 4.14
+  // m from the nearest static box or circle at the settle snapshot, radius 51.9, and never closer
+  // than 5.16 m to any wandering soul across the whole tracked window — north of the jenga pair at
+  // (-52, 2) and well clear of the rock-paper-scissors pair at (-38, 24), 8 m to its south. Ground
+  // there is a gentle dune slope (`ground0()` reads 0.755 m at the centre and never strays more than
+  // 0.016 m from that across a 0.5 m radius), flat enough that the board and both kneeling kids
+  // (sharing one `ground0()` sample the same way `TicTacToe`'s own constructor already does) won't
+  // visibly float or sink. `ry` points the pair back toward the boardwalk, the usual "face the
+  // passers-by" convention every stop in this rollout uses.
+  //
+  // Shirt colours (0xe8763a, 0x3a6ae8) checked against every `shirts:`/`shirt:` literal already in
+  // this coast's own build — no exact clash.
+  //
+  // Built dead last of everything this coast adds, right after the double-dutch trio above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const ttx = -46, ttz = 24, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0xe8763a], pants: [0x2a2a30, 0x3a3228] });
+    const ttWardB = makeWardrobe(r, { shirts: [0x3a6ae8], pants: [0x2a2a30, 0x3a3228] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
