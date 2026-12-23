@@ -57531,3 +57531,39 @@ check `ok`, 0 console warnings. No visual check was possible here (no browser, n
 whether the two ropes read as ropes rather than two stray sticks is unverified, the usual caveat
 every round like this carries. Sunny Shore, Frosty Peak and Whisper Woods still owe their own stop.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2017 — double dutch reaches Sunny Shore, and a detached `HEAD` for the fourth time
+
+Opened in detached `HEAD` again, pointed at round 2016's own commit while local `main` still sat
+back at the double-dutch-reaches-Robot-City round (a `git fetch` confirmed `origin/main` really was
+sitting at round 2016's commit, so nothing was lost). `git checkout -B main origin/main` put local
+`main` back where it belongs before any new work landed. This is the fourth round running to open
+this way; whatever resets the checkout between containers is still unidentified.
+
+Double dutch's own rollout, stalled at Victorian for one round, picks back up: stop five of six.
+**Two kids now crank a pair of jump ropes on the dry sand south-west of the dunes, a third hopping
+clear between them.** *"In, out, in — count the beats, puss, don't trip the turners!"* *"Fourteen
+skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part — ask either of us,
+we'll both say the other one's lying."* All three count as friends, so Sunny Shore's own "to meet"
+count rises from 255 to 258 (confirmed by `git stash`).
+
+No new controller: the same `DoubleDutch` class (55-npcs.js) every earlier stop already uses, just
+three new kids and a new spot. A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`
+directly, 3600 settling frames so every sunbather, surfer, digger, the origami lady, the thumb-war
+pair, the rock-paper-scissors pair, the noughts-and-crosses pair, the hula hooper, the jacks girl
+and the jenga pair already built had settled, then a 2 m grid sweep of dry sand between radius 15
+and 56, short of the radius (58) where `beachRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box and circle, 3.5-4.0 m clearance since three rigs
+and a swinging pair of ropes need more room than one kneeling kid, then 9000 more frames tracking
+the fifteen widest-clearance candidates for closest approach to any wandering soul) found `(-32,
+-40)` clearest: 4.12 m from the nearest static box or circle at the settle snapshot, radius 51.2,
+and never closer than 4.47 m to any wandering soul across the whole tracked window — comfortably
+clear of the jacks girl at (-36, -24), the thumb-war pair at (-40, -30), the origami lady at (-19,
+-33) and the jenga pair at (-52, 2). Ground there rolls gently (`ground0()` reads 0.579 m at the
+centre and never strays more than 0.02 m from that across a 0.5 m radius), flat enough that the
+three rigs won't visibly float or sink. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings. No visual check was possible here (no browser, no Playwright), so
+whether the two ropes read as ropes rather than two stray sticks, and whether the trio reads clearly
+against this stretch of dry sand, are both unverified, the usual caveat every round like this
+carries. Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
