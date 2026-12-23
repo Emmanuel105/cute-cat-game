@@ -17825,6 +17825,61 @@ function buildCandyLand(game, entry) {
       cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] }));
   }
 
+  // checkers, a genuinely new vignette: two kids kneel either side of a small chequered board, each
+  // nosing their own piece one diagonal step in toward the middle and back, in turn, forever \u2014 no
+  // capture, no win, the same "nothing to resolve" shape every two-person game on this hub already
+  // leans on. New controller, `Checkers` (55-npcs.js, right after `HandClapGame`), which takes the
+  // same `rand` hand-off `TicTacToe`/`HandClapGame` already use, so it carries none of round 2020's
+  // own Neighborhood-only risk if a later rollout stop lands there. **Two kids kneel across a small
+  // chequered board on the open sweet-grass in the land's own far south-west corner, each nudging
+  // their own piece one square in and back out, never quite starting a real game.** *"\u26ab \"Your
+  // move.\""* *"\ud83e\udd14 \"Still thinking.\""* *"\ud83d\udc40 \"That's not even a legal jump, but
+  // go on.\""* Saying hello to either of them is the usual kind of friend, so Candy Land's own "to
+  // meet" count rises by two.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+  // wanderer and hand-placed performer already built above \u2014 the wrestlers, thumb war, rock-
+  // paper-scissors, jacks, double dutch, tic-tac-toe and hand-clapping pairs included \u2014 had
+  // settled) swept a 2 m grid of open ground between radius 15 and 86 against `game.zones.blocked()`
+  // and every live physics box and circle (1.9 m clearance), skipping the chocolate river's own
+  // `abs(z + 18) < 13` keep-out band, then tracked the top 200 candidates over 9000 more frames
+  // sampling every live NPC every 15th frame for closest approach to any wandering soul. `(-71, -47)`
+  // came back clearest: 13.42 m from the nearest wandering soul across the whole tracked window,
+  // radius 85.1 \u2014 comfortably inside the walkable edge and far clear of every other hand-placed
+  // spot on this land (the nearest, the thumb-war pair at `(-88, 0)`, is 50 m off). Candy Land's own
+  // `ground0` reads a flat 0 at that spot and every sample within half a metre of it, so no terrain
+  // work was needed; `ry` points the pair back toward the castle, the usual convention.
+  //
+  // Shirt colours (0x4a2ad9, 0x2ad98a) checked against every `shirts:`/`shirt:` literal already in
+  // this land's own build \u2014 no exact clash. Following the lesson round 2005 learned the hard
+  // way, every random draw this block makes \u2014 two wardrobes, two `randomPerson` calls, two
+  // explicit `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`cryT0` \u2014 comes
+  // from this land's own local `r`, never the shared global `rnd()`. Built dead last of everything
+  // this land adds, right after the hand-clapping pair above and right before
+  // `spawnBySquirrel()`'s own call.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere \u2014 confirmed via `git stash` that Candy Land's own "to meet" count moved by
+  // exactly two and nothing else in the suite shifted. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the slide reads as a piece being nudged
+  // rather than just sliding on its own is unverified, the same caveat every round like this
+  // carries.
+  {
+    const ckx = -71, ckz = -47, ckry = atan2(0 - ckx, 0 - ckz);
+    const ckWardA = makeWardrobe(r, { shirts: [0x4a2ad9], pants: [0x2a2a30, 0x3a3228] });
+    const ckWardB = makeWardrobe(r, { shirts: [0x2ad98a], pants: [0x2a2a30, 0x3a3228] });
+    const ckA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ckB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ckA.group); W.add(ckB.group);
+    game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

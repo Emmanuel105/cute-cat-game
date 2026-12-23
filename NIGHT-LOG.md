@@ -58167,3 +58167,51 @@ no Playwright), so whether the motion reads as clapping rather than arm-waving i
 same caveat every earlier stop in this rollout carried. All seven worlds now share this vignette;
 the hand-clapping rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 2034 — checkers, a genuinely new vignette in Candy Land
+
+Before touching any code: `git status` showed a detached `HEAD`, 44 commits ahead of a stale local
+`main` pointer that `origin/main` had actually already caught up with (`git fetch` confirmed the two
+were identical) — so this was a false alarm, not a repeat of the real losses earlier rounds logged,
+but `git branch -f main HEAD && git checkout main` put this sandbox back on a real branch tracking
+`origin/main` before anything else happened, the same standing fix every round since 2030 has opened
+with.
+
+A survey of every two-person vignette controller in `55-npcs.js` (there are over thirty now — thumb
+war, rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe, hand-clapping, tug of war, arm
+wrestling and more) against every world file found every one of them already rolled out to all seven
+worlds — no forgotten rollout, no gap left behind. Checkers was not among them: a `grep` for
+"checkers" across the whole `src/` tree came back empty. **Two kids now kneel either side of a small
+chequered board on the open sweet-grass in Candy Land's own far south-west corner, each nosing their
+own piece one square in toward the middle and back out, in turn, forever — never quite starting a
+real game.** *"⚫ "Your move.""* *"🤔 "Still thinking.""* *"👀 "That's not even a legal jump, but go
+on.""* New controller, `Checkers` (55-npcs.js, right after `HandClapGame`): a 4×4 chequered board
+built from alternating light/dark tiles, one red and one black piece, each sliding one diagonal step
+on a slow four-beat cycle (A in, B in, A out, B out) with a small lift mid-slide so it reads as
+picked up rather than dragged, and the kneeling kid reaching down in time with their own piece. Only
+two pieces ever move and neither ever touches the other, so unlike `TicTacToe`'s hand-worked
+nine-move draw there was no board state to check for an accidental capture or an illegal jump.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+wanderer and hand-placed performer already built in Candy Land had settled) swept a 2 m grid of open
+ground between radius 15 and 86 against `game.zones.blocked()` and every live physics box and circle
+(1.9 m clearance), skipping the chocolate river's own `abs(z + 18) < 13` keep-out band, then tracked
+the top 200 candidates over 9000 more frames sampling every live NPC every 15th frame for closest
+approach to any wandering soul. `(-71, -47)` came back clearest: 13.42 m from the nearest wandering
+soul across the whole tracked window, radius 85.1 — comfortably inside the walkable edge and the
+furthest from another hand-placed spot of anything checked (50 m from the nearest, the thumb-war
+pair). `ground0` there and at every half-metre sample around it reads a flat 0, so no terrain work
+was needed. Shirt colours (0x4a2ad9, 0x2ad98a) checked against every `shirts:`/`shirt:` literal
+already in this land's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Candy Land's own "to meet" count moved by exactly two
+(244 → 246) and the only other differences anywhere in the suite were the same harmless numeric
+drift (a kite's line length and landing height, three worlds' own cat-rest heights) earlier rounds
+already flagged as the expected ripple whenever a shared-`rnd()` shift like this one travels forward
+through later worlds. No visual check was possible in this environment (no browser, no Playwright),
+so whether the slide reads as a piece being nudged rather than just sliding on its own, and whether a
+4×4 board reads as checkers at all, are both unverified — the usual caveat every round like this
+carries. Six worlds still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
