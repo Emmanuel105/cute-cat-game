@@ -58287,3 +58287,42 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 reads as a piece being nudged against this town's cobbles is unverified, the usual caveat every
 round like this carries. Four worlds still owe their own stop (Sunny Shore, Frosty Peak, Whisper
 Woods, Neighborhood). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2037 — checkers reaches Sunny Shore
+
+Round 2034 built `Checkers` (55-npcs.js) in Candy Land, and rounds 2035/2036 carried it to Robot
+City and Victorian — two kids kneel either side of a small chequered board, each nosing their own
+piece one diagonal step in and back out, in turn, forever, never quite starting a real game. This
+round reuses the same controller a fourth time, on Sunny Shore's dry sand. No new controller or
+prop. *"⚫ "Your move.""* *"🤔 "Still thinking.""* *"👀 "That's not even a legal jump, but go on.""*
+
+Before touching any code: `git status` showed the usual detached `HEAD`, one commit behind
+`origin/main` (a stale local `main` pointer) — fixed the standing way, `git fetch`, `git branch -f
+main HEAD`, `git checkout main`, before anything else happened.
+
+A headless probe (a scratch script on the stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+surfer, digger and every earlier hand-placed vignette — thumb war, rock-paper-scissors, jacks,
+jenga, double dutch, tic-tac-toe, hand-clapping — had settled) swept a 2 m grid of dry sand (x
+-56..-6, away from the wet sand/sea line) between radius 15 and 56, short of the radius (58) where
+`beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()`, every live
+physics box and circle (2.0 m clearance) and a 4.5 m keep-clear of every existing hand-placed spot
+(found by scanning `game.npcs` for a fixed x/z rather than hand-copying coordinates), then tracked
+the fifteen widest-clearance candidates over 9000 more frames sampling every live NPC every 15th
+frame for closest approach to any wandering soul. `(-14, -36)` came back clearest: 5.80 m from the
+nearest hand-placed spot at the settle snapshot, radius 38.6, and never closer than 5.05 m to any
+wandering soul — well clear of the double-dutch trio at (-32, -40), the nearest other hand-placed
+spot. Ground there is nearly flat (`ground0()` reads 0.523 m at the centre and never strays more
+than 0.036 m from that across a 0.5 m radius), so no terrain work was needed. Shirt colours
+(0x4ac85a, 0xc23a9a) checked against every `shirts:`/`shirt:` literal already in this coast's own
+build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that this coast's own "to meet" count moved by exactly
+two (262 → 264) and the only other difference anywhere in the suite was the same harmless numeric
+drift (Frosty Peak's own cat-rest height) earlier rounds already flagged as the expected ripple
+whenever a shared-`rnd()` nudge like this one travels forward through later worlds. No visual
+check was possible in this environment (no browser, no Playwright), so whether the slide reads as
+a piece being nudged against this coast's own sand is unverified, the same caveat every round like
+this carries. Frosty Peak and Whisper Woods still owe their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
