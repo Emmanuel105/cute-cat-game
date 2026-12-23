@@ -7814,6 +7814,63 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['Mine, mine, yours, mine \u2014 don\u2019t lose count!', 'Missed one! That\u2019s an extra round, those are the rules.'] })); }
 
+  // Checkers rollout, stop five of seven: round 2034 introduced the `Checkers` controller
+  // (55-npcs.js, right after `HandClapGame`) in Candy Land, rounds 2035-2037 carried it to Robot
+  // City, Victorian and Sunny Shore. Frosty Peak is next, the same order every earlier rollout on
+  // this mountain has already used. No new controller or prop: the exact same `Checkers` class, two
+  // kids kneeling either side of a small chequered board, each nosing their own piece one diagonal
+  // step in and back out, in turn, forever, never quite starting a real game.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so every penguin, reindeer, hiker and
+  // every hand-placed vignette above — the jump-roper and his watcher, the thumb-war pair, the
+  // rock-paper-scissors pair, the jacks girl, the jenga pair, the double-dutch trio, the
+  // tic-tac-toe pair and the hand-clapping pair — had settled) swept a 2 m grid of open snow
+  // between radius 15 and 55 — short of the radius (58) where `snowRegion()`'s own procedural fill
+  // takes over — against `game.zones.blocked()`, every live physics box and circle (1.8 m
+  // clearance) and a 4.5 m keep-clear of all twenty-seven existing hand-placed spots, then tracked
+  // the fifteen widest-clearance candidates over 9000 more frames sampling every live NPC every
+  // 15th frame for closest approach to any wandering soul. `(-12, 28)` came back clearest: 3.60 m
+  // from the nearest static box or circle at the settle snapshot, 24.7 m from the nearest other
+  // hand-placed spot, radius 28.6, and never closer than 6.15 m to any wandering soul across the
+  // whole tracked window — the best minimum-soul-distance of every candidate checked. Ground there
+  // is close to flat (`ground0()` reads 0.439 m at the centre and never strays more than 0.047 m
+  // from that across a 0.5 m radius), flat enough that the board and both kneeling kids (sharing
+  // one `ground0()` sample the same way `Checkers`'s own constructor already does) won't visibly
+  // float or sink. `ry` points the pair back toward the village, the usual "face the passers-by"
+  // convention every stop in this rollout uses.
+  //
+  // Shirt colours (0xd62a8a, 0x2ad6e8) checked against every `shirts:`/`shirt:` literal already in
+  // this mountain's own build — no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the hand-clapping pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this mountain's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash`
+  // that this mountain's own "to meet" count really did move by exactly two and the only other
+  // differences anywhere in the suite were the same harmless numeric drift (a kite's line length, a
+  // beach ball's pass count, a snowball count, three worlds' own cat-rest heights) earlier rounds
+  // already flagged as the expected ripple whenever a shared-`rnd()` nudge like this one travels
+  // forward through later worlds. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the board reads as a piece being nudged against this mountain's own snow
+  // is unverified, the same caveat every round like this carries. Only Whisper Woods still owes its
+  // own stop.
+  { const ckx = -12, ckz = 28, ckry = atan2(0 - ckx, 0 - ckz);
+    const ckWardA = makeWardrobe(r, { shirts: [0xd62a8a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const ckWardB = makeWardrobe(r, { shirts: [0x2ad6e8], pants: [0x2a2a2a, 0x3a3a3a] });
+    const ckA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ckB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ckA.group); W.add(ckB.group);
+    game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
