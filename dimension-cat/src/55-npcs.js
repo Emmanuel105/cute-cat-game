@@ -3598,6 +3598,75 @@ class RockPaperScissors {
   }
 }
 
+// ---------------------------------------------------------------- tic-tac-toe: two kids kneel either side of a board scratched into the dirt, the same kneel `Jacks`/`MarbleShooter` already use, each reach bringing a held twig down to scratch the next mark into its square. Borrows `ThumbWar`/`RockPaperScissors`'s own "nobody wins" trick outright: the nine moves are a single fixed, already-played-out draw — worked out by hand and checked line by line so no three marks are ever in a row, in any direction, at any point along the way — so the board fills in the same order every time, both lean back to look it over, and after a pause it wipes itself clean for another game. No win logic anywhere, same reason `ThumbWar`'s clasp never actually resolves.
+class TicTacToe {
+  /** `rand` lets a caller hand in its own world-local seeded `r()` for the clocks, same spare-the-sequence trick `Jacks` already takes; every existing call site leaves it unset and draws off the shared `rnd()`, unchanged. */
+  constructor(game, rigA, rigB, { x, z, ry = 0, gap = 0.86, cries = null, cryIcon = '\u270f\ufe0f', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(6, 11)) : 0;
+    this.rig = rigA;
+    const y0 = game.physics.ground0(x, z);
+    this.board = group(x, y0, z, game.world); this.board.rotation.y = ry;
+    const dirtM = mat(0x8a6a46, { roughness: 0.9 }), lineM = mat(0x3a2a1a, { roughness: 0.85 });
+    mesh(G.box(0.6, 0.02, 0.6), dirtM, { y: 0.01, parent: this.board });
+    for (const lx of [-0.09, 0.09]) noInk(mesh(G.box(0.012, 0.01, 0.54), lineM, { x: lx, y: 0.026, parent: this.board }));
+    for (const lz of [-0.09, 0.09]) noInk(mesh(G.box(0.54, 0.01, 0.012), lineM, { z: lz, y: 0.026, parent: this.board }));
+    // the finished board, fixed and already a draw, row-major 0..8: O X O / O X X / X O X — scratched in
+    // centre, then corners, then edges (the `order` below), exactly the moves a careful real game lands on.
+    const markColor = [0x2a5aa8, 0xc0392b];   // X blue, O red — checked against every `shirts:`/`shirt:` literal already on this street, no exact clash
+    const cellMark = ['O', 'X', 'O', 'O', 'X', 'X', 'X', 'O', 'X'];
+    const order = [4, 0, 8, 2, 1, 7, 5, 3, 6];
+    this.marks = cellMark.map((type, i) => {
+      const row = (i / 3) | 0, col = i % 3, cx = (col - 1) * 0.18, cz = (row - 1) * 0.18;
+      let node;
+      if (type === 'X') {
+        node = group(cx, 0.033, cz, this.board);
+        noInk(mesh(G.box(0.1, 0.012, 0.018), mat(markColor[0], { roughness: 0.4 }), { ry: PI / 4, parent: node }));
+        noInk(mesh(G.box(0.1, 0.012, 0.018), mat(markColor[0], { roughness: 0.4 }), { ry: -PI / 4, parent: node }));
+      } else {
+        node = noInk(mesh(G.torus(0.055, 0.012, 6, 16), mat(markColor[1], { roughness: 0.4 }), { x: cx, y: 0.033, z: cz, rx: PI / 2, parent: this.board }));
+      }
+      node.visible = false;
+      return { node, order: order.indexOf(i) };
+    });
+    this.ctls = this.rigs.map((rig, i) => {
+      const side = i ? 1 : -1, px = x + sin(ry) * side * (gap / 2), pz = z + cos(ry) * side * (gap / 2);
+      rig.group.position.set(px, game.physics.ground0(px, pz) - 0.4 * rig.k + 0.05, pz); rig.group.rotation.y = ry + (i ? PI : 0);   // facing each other across the board, same as `ThumbWar`
+      noInk(mesh(G.cyl(0.006 * rig.k, 0.009 * rig.k, 0.22 * rig.k, 5), mat(0x7a5a3a, { roughness: 0.9 }), { y: -0.12 * rig.k, rz: 0.3, shadow: 'none', parent: rig.hands[0] }));   // the drawing twig
+      const ctl = { game, rig, x: px, z: pz, look: 0, lookW: 0, circle: game.physics.addCircle(this, px, pz, 0.32) };
+      greetable(game, ctl); return ctl;
+    });
+    this.moveDur = 1.05; this.drawPhase = this.moveDur * 0.55; this.holdDur = 2.6; this.gapDur = 0.9;
+    this.drawEnd = 9 * this.moveDur; this.holdEnd = this.drawEnd + this.holdDur; this.total = this.holdEnd + this.gapDur;
+  }
+  update(dt) {
+    this.t += dt;
+    const cyc = this.t % this.total;
+    let activeRig = -1, reachAmt = 0, revealCount;
+    if (cyc < this.drawEnd) {
+      const activeMove = floor(cyc / this.moveDur), within = cyc - activeMove * this.moveDur;
+      if (within < this.drawPhase) { reachAmt = sin(within / this.drawPhase * PI); activeRig = activeMove % 2; revealCount = activeMove; }
+      else revealCount = activeMove + 1;
+    } else revealCount = cyc < this.holdEnd ? 9 : 0;
+    for (const mk of this.marks) mk.node.visible = mk.order < revealCount;
+    this.rigs.forEach((rig, i) => {
+      rig.animate(0, false, dt, this.t);
+      for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }   // shins flat, same kneel as `Jacks`
+      const active = i === activeRig;
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, active ? 0.55 : 0.3, 6, dt); rig.body.position.y = 0;
+      rig.head.rotation.x = damp(rig.head.rotation.x, active ? 0.45 : 0.25, 6, dt);
+      if (!rig.gesture) {
+        const reach = rig.arms[0], rest = rig.arms[1], own = active ? reachAmt : 0;
+        reach.sh.rotation.x = damp(reach.sh.rotation.x, -0.3 - own * 0.9, 10, dt); reach.el.rotation.x = damp(reach.el.rotation.x, -0.3 - own * 1.1, 10, dt);
+        reach.sh.rotation.z = (i ? -1 : 1) * 0.15; reach.sh.rotation.y = own > 0 ? sin(this.t * 20) * 0.08 * own : 0;
+        rest.sh.rotation.x = damp(rest.sh.rotation.x, -0.25, 8, dt); rest.el.rotation.x = damp(rest.el.rotation.x, -0.3, 8, dt); rest.sh.rotation.z = (i ? 1 : -1) * 0.15;
+      }
+      Wanderer.prototype.lookAtCat.call(this.ctls[i], dt);
+    });
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {

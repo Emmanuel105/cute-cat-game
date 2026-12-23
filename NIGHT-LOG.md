@@ -57644,3 +57644,63 @@ unverified, the usual caveat every round like this carries. All seven worlds now
 vignette (Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods);
 the double dutch rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
 the root copy.
+
+## Round 2020 — tic-tac-toe, a genuinely new vignette in Candy Land, and a detached `HEAD` for the
+seventh time
+
+Opened detached again, pointed at round 2019's own commit while local `main` still sat one commit
+behind. `git fetch` confirmed `origin/main` really was at round 2019's commit, so nothing was lost;
+`git checkout -B main origin/main` put local `main` back where it belongs before any new work landed
+— the seventh round running to open this way, and still nobody's traced what resets the checkout
+between containers.
+
+Every classic playground vignette added lately (double dutch, jenga) has now toured all seven worlds,
+so this round starts a new one instead. **Two kids now kneel either side of a board scratched into
+the sugar-grass south of the castle, filling it in one scratch at a time — a held twig reaching down
+to mark the next square.** *"Centre square's mine. Always is."* *"...and that's a draw. Again."*
+*"Don't breathe on it, you'll smudge my O."* The nine moves are a single fixed draw, worked out by
+hand and checked row, column and both diagonals at every step along the way so no three marks are
+ever in a line — the same "nobody wins" trick `ThumbWar` and `RockPaperScissors` already lean on —
+so the board fills the same way every time, both kids lean back to look it over, and after a pause it
+wipes itself clean for another game. New `TicTacToe` controller (55-npcs.js, right after
+`RockPaperScissors`), reusing the kneel `Jacks`/`MarbleShooter` already use. Candy Land's own "to
+meet" count rises from 240 to 242.
+
+First attempt put the pair in the Neighborhood instead, the usual first stop for a new vignette — and
+it ran clean on its own "to meet" count but broke the unrelated "two neighbours chat, facing each
+other, taking turns" check further down the suite (arm pose came back `-0.14` instead of clearing
+`-0.7`). That check samples a talker's arm at one fixed frame, and two more always-standing rigs
+calling `rig.animate()` every frame, each pulling blink and idle-gesture draws off the shared `rnd()`
+sequence once their timers run out, was apparently the addition that finally tipped an already-thin
+margin — the same bug round 2005's own jacks placement hit, in miniature, except that one broke a
+painter's pose instead. Giving the new rigs explicit `blinkT0`/`idleT0`/`sway0` and routing the
+controller's own clocks through the Neighborhood's local `r` (exactly round 2005's fix) made no
+difference, because the leak isn't in construction-time draws at all — it's `rig.animate()`'s own
+per-frame idle-gesture and blink resets, hardcoded to the shared `rnd()` with no `rand` override to
+give them. Moving the whole vignette to Candy Land instead sidesteps it cleanly: that chat check only
+runs while the Neighborhood is the active world, and Candy Land's own NPCs don't exist yet at that
+point in the test, so nothing they draw can touch it.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every duck, wanderer and hand-placed performer — the double dutch trio included — had settled) swept
+a 2 m grid of open ground between radius 20 and 70 against `game.zones.blocked()` and every live
+physics box and circle (1.8 m clearance, enough for two kneeling kids and a small board between
+them), then tracked the leading candidates over 9000 more frames for closest approach to any
+wandering soul. `(40, -42)` came back clearest: 7.53 m static clearance at the settle snapshot and
+never closer than 9.49 m to any wandering soul across the whole tracked window — clear of the double
+dutch trio at (17, -61) and short of the chocolate river's own keep-out band. Candy Land's own
+`ground0` is flat at 0, so no terrain work was needed; `ry` points the pair back toward the castle,
+the usual convention. Shirt colours (0x4a8ab5, 0xb57a2a) checked against every `shirts:`/`shirt:`
+literal already in this land's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Candy Land's own "to meet"
+count moved by exactly two and every other check still passed, give or take the same few-frames-of-
+drift a few numeric readings further down the suite always pick up from any new always-on rig (a
+kite's line a little shorter, a snowball count off by a couple of throws, a resting height off by a
+few centimetres) — never a `FAIL`, the same harmless pattern round 2006 first wrote down. No visual
+check was possible in this environment (no browser, no Playwright), so whether the grid reads as a
+tic-tac-toe board and the X's and O's read as marks rather than scratches is unverified, the usual
+caveat every round like this carries. Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods
+and the Neighborhood (carefully, next time) still owe their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

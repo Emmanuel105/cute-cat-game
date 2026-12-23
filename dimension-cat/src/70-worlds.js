@@ -17601,6 +17601,52 @@ function buildCandyLand(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // tic-tac-toe, a genuinely new vignette: two kids kneel either side of a board scratched into the
+  // sugar-grass and fill it in one scratch at a time. New controller, `TicTacToe` (55-npcs.js, right
+  // after `RockPaperScissors`), borrowing that class's own "nobody wins" trick: the nine moves are a
+  // single fixed draw, worked out by hand and checked row, column and both diagonals at every step
+  // along the way so no three marks are ever in a line, so the board fills the same way every time
+  // and nobody has to resolve a winner. Placed here rather than the Neighborhood on purpose: a quick
+  // trial there tripped a FAIL on the unrelated "two neighbours chat" check further down the suite
+  // (the chat's own snapshot-timed arm pose, sampled at a fixed frame, is sensitive to exactly how
+  // many extra idle-gesture draws every standing rig pulls off the shared `rnd()` sequence before
+  // that point, and two more always-on rigs there was apparently the one addition that finally
+  // tipped it — see round 2005's own jacks saga for the same bug in miniature). That check only runs
+  // while the Neighborhood is the active world, so building here instead sidesteps it entirely.
+  //
+  // A headless probe (`test/run.mjs`'s own stub-three harness: `game.start('new')`, `game.load(1,
+  // 'from-hub')` directly, 3600 settling frames so every duck, wanderer and hand-placed performer \u2014
+  // the double dutch trio above included \u2014 had settled) swept a 2 m grid of open ground between
+  // radius 20 and 70 against `game.zones.blocked()` and every live physics box and circle (1.8 m
+  // clearance, enough for two kneeling kids and the small board between them), then tracked the
+  // leading candidates over 9000 more frames for closest approach to any wandering soul. `(40, -42)`
+  // came back clearest of the lot: 7.53 m static clearance at the settle snapshot and never closer
+  // than 9.49 m to any wandering soul across the whole tracked window \u2014 clear of the double dutch
+  // trio at (17, -61) and every other hand-placed spot on this land, and short of the chocolate
+  // river's own keep-out band at `abs(z + 18) < 11`. Candy Land's own `ground0` is flat at 0, so no
+  // terrain work was needed; `ry` points the pair back toward the castle, the usual convention.
+  //
+  // Shirt colours (0x4a8ab5, 0xb57a2a) checked against every `shirts:`/`shirt:` literal already in
+  // this land's build \u2014 no exact clash. Following the lesson round 2005 learned the hard way,
+  // every random draw this block makes \u2014 two wardrobes, two `randomPerson` calls, two explicit
+  // `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`cryT0` \u2014 comes from this
+  // land's own local `r`, never the shared global `rnd()`. Built dead last of everything this land
+  // adds, right after the double dutch trio above and right before `spawnBySquirrel()`'s own call.
+  {
+    const ttx = 40, ttz = -42, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0x4a8ab5], pants: [0x2a2a30, 0x3a3228] });
+    const ttWardB = makeWardrobe(r, { shirts: [0xb57a2a], pants: [0x2a2a30, 0x3a3228] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
