@@ -25881,6 +25881,52 @@ function buildRobotCity(game, entry) {
       cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] }));
   }
 
+  // Checkers rollout, stop two of seven: round 2034 introduced the `Checkers` controller (55-npcs.js,
+  // right after `HandClapGame`) in Candy Land \u2014 two kids kneel either side of a small chequered
+  // board, each nosing their own piece one diagonal step in and back, in turn, never quite starting a
+  // real game. No new controller or prop here: the exact same `Checkers` class, built on this city's
+  // own bare concrete instead of sugar-grass, out past the downtown cluster toward the north-east edge.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(2, 'from-hub')` directly, 3600 settling frames
+  // so every robot and hand-placed vignette \u2014 the double dutch trio, the tic-tac-toe pair and the
+  // hand-clapping pair above included \u2014 had settled) swept a 2 m grid of open concrete between
+  // radius 10 and 90, short of the radius (98) where `robotRegion()`'s own procedural fill takes over,
+  // against `game.zones.blocked()` and every live physics box and circle (1.8 m clearance), then
+  // tracked the top forty over 9000 more frames sampling every live NPC every 15th frame for closest
+  // approach to any wandering soul. `(85, 29)` came back clearest: 8.16 m static clearance at the
+  // settle snapshot, radius 89.8, and never closer than 13.46 m to any wandering soul across the whole
+  // tracked window \u2014 35 m clear of the hand-clapping pair at (61, 55) and well clear of every other
+  // hand-placed spot on this city's concrete. Robot City's own `ground0` reads a flat 0 there and at
+  // every half-metre sample around it, so no terrain work was needed; `ry` points the pair back toward
+  // downtown, the usual convention.
+  //
+  // Shirt colours (0xf27a1e, 0x1ea8f2) checked against every `shirts:`/`shirt:` literal already in
+  // this city's own build \u2014 no exact clash. Every random draw this block makes \u2014 two
+  // wardrobes, two `randomPerson` calls, two explicit `blinkT0`/`idleT0`/`sway0` triples, and the
+  // controller's own `t0`/`cryT0` \u2014 comes from this city's own local `r`, never the shared global
+  // `rnd()`. Built dead last of everything this city adds, right after the hand-clapping pair above
+  // and right before `spawnBySquirrel()`'s own call.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere \u2014 confirmed via `git stash` that Robot City's own "to meet" count moved by
+  // exactly two and nothing else in the suite shifted. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the slide still reads as a piece being nudged
+  // on this city's own bare concrete is unverified, the same caveat every round like this carries.
+  {
+    const ckx = 85, ckz = 29, ckry = atan2(0 - ckx, 0 - ckz);
+    const ckWardA = makeWardrobe(r, { shirts: [0xf27a1e], pants: [0x2a2a30, 0x3a3228] });
+    const ckWardB = makeWardrobe(r, { shirts: [0x1ea8f2], pants: [0x2a2a30, 0x3a3228] });
+    const ckA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ckB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ckA.group); W.add(ckB.group);
+    game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

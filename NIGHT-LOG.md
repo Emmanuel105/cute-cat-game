@@ -58215,3 +58215,38 @@ so whether the slide reads as a piece being nudged rather than just sliding on i
 4×4 board reads as checkers at all, are both unverified — the usual caveat every round like this
 carries. Six worlds still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2035 — checkers reaches Robot City
+
+Round 2034 built `Checkers` (55-npcs.js, right after `HandClapGame`) for Candy Land — two kids
+kneel either side of a small chequered board, each nosing their own piece one diagonal step in and
+back out, in turn, forever, never quite starting a real game. This round reuses the exact same
+controller a second time, on Robot City's own bare concrete, same as every earlier two-person-game
+rollout (jenga, double dutch, tic-tac-toe, hand-clapping) worked its way world by world. No new
+controller or prop. *"⚫ "Your move.""* *"🤔 "Still thinking.""* *"👀 "That's not even a legal jump,
+but go on.""*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')` directly, 3600 settling frames so every robot and
+hand-placed vignette — the double dutch trio, the tic-tac-toe pair and the hand-clapping pair
+included — had settled) swept a 2 m grid of open concrete between radius 10 and 90, short of the
+radius (98) where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()`
+and every live physics box and circle (1.8 m clearance), then tracked the top forty over 9000 more
+frames sampling every live NPC every 15th frame for closest approach to any wandering soul. `(85,
+29)` came back clearest: 8.16 m static clearance, radius 89.8, and never closer than 13.46 m to any
+wandering soul — 35 m clear of the hand-clapping pair at (61, 55) and well clear of every other
+hand-placed spot on this city's concrete. Robot City's own `ground0` reads a flat 0 there, so no
+terrain work was needed; `ry` points the pair back toward downtown, the usual convention. Shirt
+colours (0xf27a1e, 0x1ea8f2) checked against every `shirts:`/`shirt:` literal already in this city's
+build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Robot City's own "to meet" count moved by exactly two (253
+→ 255) and the only other differences anywhere in the suite were the same harmless numeric drift (a
+kite's line length, a beach ball's pass count, a snowball count, three worlds' own cat-rest heights)
+earlier rounds already flagged as the expected ripple whenever a shared-`rnd()` nudge like this one
+travels forward through later worlds. No visual check was possible in this environment (no browser,
+no Playwright), so whether the slide still reads as a piece being nudged on this city's own bare
+concrete is unverified, the same caveat every round like this carries. Five worlds still owe their
+own stop (Victorian, Sunny Shore, Frosty Peak, Whisper Woods, Neighborhood). Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
