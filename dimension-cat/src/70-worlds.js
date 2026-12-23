@@ -25711,6 +25711,43 @@ function buildRobotCity(game, entry) {
       cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] }));
   }
 
+  // Hand-clapping rollout, stop two of seven: round 2027 introduced `HandClapGame` (55-npcs.js, right
+  // after `TicTacToe`) in Candy Land \u2014 two kids stand close, facing each other, and clap through an
+  // endless beat, both arms swinging out and back in lockstep with nothing to resolve. No new
+  // controller or prop here: the exact same `HandClapGame` class, built on this city's own bare
+  // concrete instead of sugar-grass.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames
+  // so every robot and hand-placed vignette \u2014 the double dutch trio and the tic-tac-toe pair above
+  // included \u2014 had settled) swept a 2 m grid of open concrete between radius 10 and 85, short of
+  // the radius (98) where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()`
+  // and every live physics box and circle (1.8 m clearance), then tracked the top twenty over 9000
+  // more frames for closest approach to any wandering soul. `(61, 55)` came back clearest: 6.25 m
+  // static clearance at the settle snapshot, and never closer than 53.68 m to any wandering soul
+  // across the whole tracked window \u2014 well clear of this city's downtown cluster of hand-placed
+  // spots. Robot City's floor is flat (`ground0` reads a plain 0 there, same as every other hand-placed
+  // spot on this city's concrete), so no terrain work was needed; `ry` points the pair back toward
+  // downtown, the usual convention.
+  //
+  // Shirt colours (0xe85a9e, 0x4ae8a0) checked against every `shirts:`/`shirt:` literal already in
+  // this city's build \u2014 no exact clash. Every random draw this block makes comes from this city's
+  // own local `r`, never the shared global `rnd()`. Built dead last of everything this city adds,
+  // right after the tic-tac-toe pair above and right before `spawnBySquirrel()`'s own call.
+  {
+    const hcx = 61, hcz = 55, hcry = atan2(0 - hcx, 0 - hcz);
+    const hcWardA = makeWardrobe(r, { shirts: [0xe85a9e], pants: [0x2a2a30, 0x3a3228] });
+    const hcWardB = makeWardrobe(r, { shirts: [0x4ae8a0], pants: [0x2a2a30, 0x3a3228] });
+    const hcA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const hcB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(hcA.group); W.add(hcB.group);
+    game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

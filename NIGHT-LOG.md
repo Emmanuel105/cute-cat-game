@@ -57970,3 +57970,27 @@ possible in this environment (no browser, no Playwright), so whether the motion 
 kids clapping, rather than just waving their arms, is unverified — more of a risk here than for the
 board games, since there's no board to anchor the read, only the beat itself. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2028 — hand-clapping reaches Robot City
+
+Second stop of the hand-clapping rollout round 2027 started in Candy Land: the same
+`HandClapGame` controller, no new code, built a second time on this city's own bare concrete.
+**Two kids stand close on the factory floor, clapping through an endless beat that never
+misses and never finishes.** *"Mine, mine, yours, mine — don't lose count!"* *"Missed one!
+That's an extra round, those are the rules."*
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so
+every robot and every earlier hand-placed vignette — the double dutch trio, the tic-tac-toe
+pair — had settled, then a 2 m grid sweep of radius 10-85 against `game.zones.blocked()` and
+every live physics box/circle, then 9000 more frames tracking the top twenty for closest
+approach to any wandering soul) found `(61, 55)` clearest: 6.25 m static clearance, never
+closer than 53.68 m to any wandering soul. Robot City's floor is flat, so no terrain work was
+needed. Shirt colours (0xe85a9e, 0x4ae8a0) checked against every `shirts:`/`shirt:` literal
+already in this city's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — Robot City's "to meet" count rose from 251 to 253, nothing else moved beyond
+the usual harmless numeric drift further down the suite. No visual check was possible in this
+environment (no browser, no Playwright), so whether the motion reads as clapping rather than
+just arm-waving is unverified, the same caveat round 2027 itself carried. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
