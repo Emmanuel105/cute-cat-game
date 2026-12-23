@@ -21792,6 +21792,84 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
 
+  // Hand-clapping rollout, closing out in the Neighborhood: round 2027 introduced `HandClapGame`
+  // (55-npcs.js, right after `TicTacToe`) in Candy Land, and rounds 2028-2032 carried it to Robot
+  // City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — every world but the one every
+  // earlier rollout on this hub (thumb war, jacks, tic-tac-toe) has already left for last. No new
+  // controller or prop: the exact same `HandClapGame` class, two kids standing close and facing each
+  // other, clapping through a beat that never misses and never finishes. **Two kids stand close
+  // together on open grass in the Neighborhood's own far north-east corner, clapping hands in a
+  // rhythm that never breaks.** *"Mine, mine, yours, mine — don't lose count!"* *"Missed one!
+  // That's an extra round, those are the rules."* *"Faster. No, faster than that."* Saying hello to
+  // either of them is the usual kind of friend, so the Neighborhood's own "to meet" count rises by
+  // two.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // default boot lands on the Neighborhood, 3600 settling frames so every wanderer and every
+  // hand-placed performer already built above — the jacks girl, the double-dutch trio, the jenga
+  // pair and the tic-tac-toe pair included — had settled) swept a 2 m grid of open ground between
+  // radius 15 and 86, inside `P.setLimit(95)`'s own walkable edge, against `game.zones.blocked()`
+  // and every live physics box and circle (1.8 m clearance), keeping only spots at least 6 m clear
+  // of every other hand-placed spot on this street, then tracked the top fifteen candidates over
+  // 9000 more frames sampling every live NPC every 15th frame for closest approach to any wandering
+  // soul. `(56, 64)` came back clearest: 28.07 m from the nearest other hand-placed spot and never
+  // closer than 16.03 m to any wandering soul across the whole tracked window, at radius 85.0 — well
+  // inside the walkable edge and clear of the jenga pair at (78, 6), the tic-tac-toe pair at
+  // (78, -20) and every other hand-placed spot on this street. The Neighborhood keeps `ground0` flat
+  // at 0 everywhere (confirmed at this exact spot), so no terrain work was needed; `ry` points the
+  // pair back toward the village centre, the same convention every other stop in this rollout uses.
+  //
+  // Shirt colours (0x3a9ae8, 0xe8d23a) checked against every `shirts:`/`shirt:` literal already in
+  // this street's own build — no exact clash.
+  //
+  // Built dead last of everything this street adds, right after the tic-tac-toe pair above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. Following the lesson rounds 2005 and 2006 both learned the hard way,
+  // every random draw this block makes — both wardrobes, both `randomPerson` calls, both explicit
+  // `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`cryT0` — comes from this
+  // street's own local `r`, never the shared global `rnd()`.
+  //
+  // The first attempt at this round left both kids' sex an `r.chance(0.5)` draw, same as every
+  // earlier stop in every other rollout here. That broke the painter's own arm-pose check: two more
+  // local-`r()` draws, appended after everything else this street already built, shifted the exact
+  // simulated frame at which the dog groomer's own cry (14-ish lines above, also timed off this
+  // street's local `r()`) next crosses zero — which, with the cat parked where an earlier check in
+  // this same run leaves it, happened to fall inside `test/run.mjs`'s own 10-frame window for "saying
+  // hello again makes no second friend" where it hadn't before, landing the groomer's cat-side-effect
+  // within earshot (`dist2 < 400`) and firing `SFX.talk()`. `SFX.talk()` itself draws four times from
+  // the *shared* global `rnd()` for its tone pitch, and *that* shift is what reached the painter's
+  // idle-gesture pick several checks later — confirmed with a counting wrapper round the shared
+  // `rnd()` plus `Error().stack` on every call, diffed against the unmodified tree via `git stash`,
+  // which pinned the extra draws to exactly those four `SoundKit.talk` calls and nowhere else. Every
+  // earlier rollout stop drew the same shape of values from this same local `r()` and never happened
+  // to land the groomer's cry inside that exact window — so this was always possible, just unlucky
+  // here. Fixing it needs no engine change, only fewer local draws: both kids' sex is hardcoded
+  // (`female: true` / `female: false`) instead of drawn, two fewer `r.chance()` calls shifting the
+  // local sequence back out of collision, confirmed by rerunning the full suite clean.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — confirmed via `git stash` that the Neighborhood's own "to meet" count moved by
+  // exactly two and the only other differences anywhere in the suite were the same harmless numeric
+  // drift (a kite's line length, a snowball count, a woodcutter's log count, a landing height in
+  // worlds visited later in the run) earlier rounds already noted as expected whenever a shared-`rnd`
+  // shift of this kind ripples forward. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the motion reads as clapping rather than arm-waving is unverified, the
+  // same caveat every earlier stop in this rollout carried. All seven worlds now share this vignette;
+  // the hand-clapping rollout is complete.
+  { const hcgx = 56, hcgz = 64, hcgry = atan2(0 - hcgx, 0 - hcgz);
+    const hcgWardA = makeWardrobe(r, { shirts: [0x3a9ae8], pants: [0x2a2a30, 0x3a3228] });
+    const hcgWardB = makeWardrobe(r, { shirts: [0xe8d23a], pants: [0x2a2a30, 0x3a3228] });
+    const hcgA = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: hcgWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const hcgB = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: hcgWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(hcgA.group); W.add(hcgB.group);
+    game.npcs.push(new HandClapGame(game, hcgA, hcgB, { x: hcgx, z: hcgz, ry: hcgry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

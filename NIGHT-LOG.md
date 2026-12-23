@@ -58124,3 +58124,46 @@ exactly two (277 → 279) and nothing else broke. No visual check was possible i
 unverified, the same caveat the last five rounds each carried. Six of the seven worlds now share
 this vignette; only the Neighborhood still owes its own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2033 — hand-clapping finally reaches the Neighborhood
+
+Last stop of the hand-clapping rollout round 2027 started in Candy Land and rounds 2028-2032
+carried to Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods: the same
+`HandClapGame` controller, no new code, built in the Neighborhood's own far north-east corner — the
+one world every earlier rollout here (thumb war, jacks, tic-tac-toe) has always left for last.
+**Two kids stand close together on open grass out past the jenga pair and the tic-tac-toe board,
+clapping hands in a rhythm that never breaks.** *"Mine, mine, yours, mine — don't lose count!"*
+*"Missed one! That's an extra round, those are the rules."* *"Faster. No, faster than that."* The
+Neighborhood's own "to meet" count rises by two.
+
+A headless probe (default boot, 3600 settling frames so every wanderer and every hand-placed
+performer — the jacks girl, the double-dutch trio, the jenga pair and the tic-tac-toe pair included
+— had settled) swept a 2 m grid of open ground between radius 15 and 86 against
+`game.zones.blocked()` and every live physics box and circle, keeping 6 m clear of every other
+hand-placed spot, then tracked the top candidates over 9000 more frames for closest approach to any
+wandering soul. `(56, 64)` came back clearest: 28 m from the nearest other hand-placed spot and
+never closer than 16 m to any wandering soul, radius 85 — well inside the walkable edge.
+
+The first attempt broke a check nobody touched: `node test/run.mjs` failed "a painter at her easel
+by the pond, two daubs in." A counting wrapper round the shared `rnd()` (plus a stack trace on every
+call) pinned it down — both kids' sex, drawn with the usual `r.chance(0.5)`, added two draws to this
+street's own local `r()` sequence, which shifted exactly when the dog groomer's own cry (built many
+rounds ago, timed off that same local `r()`) next crosses zero. That shift landed the groomer's cry
+inside the cat's earshot during a 10-frame window a different check already uses, firing
+`SFX.talk()` — which draws four times from the *shared* global `rnd()` for its pitch — and that
+shared-sequence nudge is what reached the painter's own idle-gesture pick several checks later.
+Every earlier rollout stop drew the same shape of values from this same local `r()` and just never
+happened to land the groomer's cry inside that exact window; this one did, by bad luck rather than
+a real bug. The fix needed no engine change: both kids' sex is hardcoded instead of drawn, two fewer
+local draws, which moved the collision back out of the way.
+
+`node dimension-cat/test/run.mjs` ran clean after that: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, confirmed via `git stash` that the Neighborhood's own "to meet" count
+moved by exactly two and the only other differences anywhere in the suite were the same harmless
+numeric drift (a kite's line length, a snowball count, a woodcutter's log count, a landing height)
+earlier rounds already flagged as the expected ripple whenever a shared-`rnd()` nudge like this one
+travels forward through later worlds. No visual check was possible in this environment (no browser,
+no Playwright), so whether the motion reads as clapping rather than arm-waving is unverified, the
+same caveat every earlier stop in this rollout carried. All seven worlds now share this vignette;
+the hand-clapping rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
