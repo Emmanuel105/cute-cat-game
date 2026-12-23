@@ -57849,3 +57849,46 @@ environment (no browser, no Playwright), so whether the board reads as a tic-tac
 this mountain's own snow is unverified, the usual caveat every round like this carries. Whisper Woods
 and the Neighborhood still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2025 — tic-tac-toe closes out in Whisper Woods
+
+Opened on `main` already correctly attached this time, HEAD matching `origin/main` with nothing to
+fast-forward — the detached-`HEAD` scare that opened nine of the last dozen or so rounds didn't
+happen here.
+
+Sixth and last stop for the tic-tac-toe rollout: round 2020 introduced `TicTacToe` (55-npcs.js) in
+Candy Land, and rounds 2021-2024 carried it to Robot City, Victorian, Sunny Shore and Frosty Peak,
+in the same order every earlier rollout on this hub (thumb war, rock-paper-scissors, jacks, jenga,
+double dutch) already used. Whisper Woods was the one world still owed its own. **No new controller
+or prop** — the exact same `TicTacToe` class, two kids kneeling either side of a board scratched
+into the forest floor, playing out the same fixed nine-move draw every earlier stop plays: *"Centre
+square's mine. Always is."* *"...and that's a draw. Again."* *"Don't breathe on it, you'll smudge
+my O."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer,
+skater, kneeler, the card-trick performer, the origami lady, the pin-the-tail camper, the thumb-war
+pair, the rock-paper-scissors pair, the jacks girl, the jenga pair and the double-dutch trio had all
+settled) swept a 2 m grid of the forest floor between radius 15 and 54 — short of the radius (58)
+where `forestRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every
+live physics box and circle (centre-to-nearest-edge distance, not just a centre point), then tracked
+the top fifteen candidates over 9000 more frames sampling every live NPC and squirrel every 15th
+frame for closest approach to any wandering soul. `(-48, 8)` came back clearest once the
+wandering-soul tracking was weighed in: 4.65 m from the nearest static box or circle at the settle
+snapshot, radius 48.7, and never closer than 5 m to any wandering soul across the whole tracked
+window — the best minimum-soul-distance of every candidate checked, well clear of the beehive and
+keeper at (-43, 2), the honey jar stand at (-43, 5), the catch-playing pair at (-43, -3) and the
+double-dutch trio at (-44, -12). Ground there reads 1.096 m at the centre and never strays more than
+0.03 m from that across a 0.8 m radius, flat enough for the board and both kneeling kids sharing one
+`ground0()` sample. Shirt colours (0xe8763a, 0x3a6ae8, the same pair every earlier stop in this
+rollout already wears) checked against every `shirts:`/`shirt:` literal already in this wood's own
+build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that this wood's own "to meet"
+count moved by exactly two (275 → 277) and nothing else broke. No visual check was possible in this
+environment (no browser, no Playwright), so whether the board reads as a tic-tac-toe grid against
+this wood's own forest floor is unverified, the usual caveat every round like this carries. All seven
+worlds now share this vignette except the Neighborhood, carried over as the one spot an earlier
+rollout's own pattern already leaves for last. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

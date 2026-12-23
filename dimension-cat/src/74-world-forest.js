@@ -8528,6 +8528,65 @@ function buildForest(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // Tic-tac-toe rollout, sixth and last stop, closing it out: round 2020 introduced `TicTacToe`
+  // (55-npcs.js, right after `RockPaperScissors`) in Candy Land, and rounds 2021-2024 carried it to
+  // Robot City, Victorian, Sunny Shore and Frosty Peak in the same order every earlier rollout on
+  // this hub (thumb war, rock-paper-scissors, jacks, jenga, double dutch) has already used. Whisper
+  // Woods is the one world still owed its own. No new controller or prop: the exact same `TicTacToe`
+  // class, two kids kneeling either side of a board scratched into the forest floor, the same fixed
+  // nine-move draw every stop in this rollout already plays.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every
+  // wanderer, skater, kneeler, the card-trick performer, the origami lady, the pin-the-tail camper,
+  // the thumb-war pair, the rock-paper-scissors pair, the jacks girl, the jenga pair and the
+  // double-dutch trio above had all settled) swept a 2 m grid of the forest floor between radius 15
+  // and 54 \u2014 short of the radius (58) where `forestRegion()`'s own procedural fill takes over
+  // \u2014 against `game.zones.blocked()` and every live physics box and circle (centre-to-nearest-
+  // edge, not just a centre point), then tracked the top fifteen candidates over 9000 more frames
+  // sampling every live NPC and squirrel every 15th frame for closest approach to any wandering
+  // soul. `(-48, 8)` came back clearest once the wandering-soul tracking was weighed in: 4.65 m from
+  // the nearest static box or circle at the settle snapshot, radius 48.7, and never closer than 5 m
+  // to any wandering soul across the whole tracked window \u2014 the best minimum-soul-distance of
+  // every candidate checked \u2014 well clear of the beehive and keeper at (-43, 2), the honey jar
+  // stand at (-43, 5), the catch-playing pair at (-43, -3), the double-dutch trio at (-44, -12) and
+  // every other hand-placed spot on this wood's own west side. Ground there reads 1.096 m at the
+  // centre and never strays more than 0.03 m from that across a 0.8 m radius (checked directly),
+  // flat enough that the board and both kneeling kids (sharing one `ground0()` sample the same way
+  // `TicTacToe`'s own constructor already does) won't visibly float or sink. `ry` points the pair
+  // back toward the hollow oak, the usual "face the passers-by" convention every stop in this
+  // rollout uses.
+  //
+  // Shirt colours (0xe8763a, 0x3a6ae8, the same pair every earlier stop in this rollout already
+  // wears) checked against every `shirts:`/`shirt:` literal already drawn in this file \u2014 no
+  // exact clash.
+  //
+  // Built dead last of everything this wood adds, right after the double-dutch trio above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this wood's own "to meet" count really did move by exactly two and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the board
+  // reads as a tic-tac-toe grid against this wood's own forest floor is unverified, the usual caveat
+  // every round like this carries. All seven worlds now share this vignette (Candy Land, Robot City,
+  // Victorian, Sunny Shore, Frosty Peak, Whisper Woods); the Neighborhood is the one spot still owed
+  // its own stop, carried over from an earlier rollout's own pattern of leaving the Neighborhood for
+  // last.
+  { const ttx = -48, ttz = 8, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0xe8763a], pants: [0x3a2a1e, 0x2a2018] });
+    const ttWardB = makeWardrobe(r, { shirts: [0x3a6ae8], pants: [0x2a2018, 0x3a2a1e] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
