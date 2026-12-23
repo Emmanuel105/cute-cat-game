@@ -58029,3 +58029,37 @@ two (294 → 296) and nothing else broke beyond the usual harmless numeric drift
 suite. No visual check was possible in this environment (no browser, no Playwright), so whether the
 motion reads as clapping rather than arm-waving is unverified, the same caveat rounds 2027 and 2028
 both carried. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2030 — a stray detached HEAD, fixed for good, and hand-clapping reaches Sunny Shore
+
+Before touching any code, `git status` again showed a detached HEAD, 1 commit ahead of nothing
+(this sandbox's local main had never been created — the detached commit just happened to already
+match `origin/main`, left there by round 2029's own fix). `git branch -f main HEAD && git checkout
+main` put this sandbox on a real branch tracking `origin/main`, so this round's own push is a normal
+branch push rather than a detached-HEAD push to a ref that never moves.
+
+Fourth stop of the hand-clapping rollout round 2027 started in Candy Land, carried by round 2028 to
+Robot City and round 2029 to Victorian: the same `HandClapGame` controller, no new code, built a
+fourth time on Sunny Shore's dry sand. **Two kids face each other on the dune sand, clapping through
+a beat that never misses and never finishes.** *"Mine, mine, yours, mine — don't lose count!"*
+*"Missed one! That's an extra round, those are the rules."*
+
+A headless probe (`game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+surfer, digger and every earlier hand-placed vignette — thumb war, rock-paper-scissors, jacks,
+jenga, double dutch, tic-tac-toe — had settled, then a 2 m grid sweep of dry sand between radius
+15-56 against `game.zones.blocked()` and every live physics box/circle at 2 m clearance, 4.5 m
+keep-clear of the jenga, double-dutch and tic-tac-toe spots specifically, then 9000 more frames
+tracking the top fifteen for closest approach to any wandering soul) found `(-32, -14)` clearest:
+3.75 m static clearance, never closer than 4.47 m to any wandering soul — the best of everything
+checked, and a clean 26 m north of the double-dutch trio it otherwise shares a column with. Ground
+there is nearly flat (0.505 m, never straying more than 0.016 m across a 0.5 m radius). Shirt
+colours (0xe8a03a, 0x3a8ae8) checked against every `shirts:`/`shirt:` literal already in this
+coast's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that Sunny Shore's own "to meet" count moved by exactly
+two (260 → 262) and nothing else broke beyond the usual harmless numeric drift further down the
+suite. No visual check was possible in this environment (no browser, no Playwright), so whether the
+motion reads as clapping rather than arm-waving is unverified, the same caveat the last three
+rounds each carried. Frosty Peak and Whisper Woods still owe their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
