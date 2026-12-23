@@ -7708,6 +7708,59 @@ function buildSnowVillage(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // Tic-tac-toe rollout, stop five of seven: round 2020 introduced `TicTacToe` (55-npcs.js, right
+  // after `RockPaperScissors`) in Candy Land, round 2021 carried it to Robot City, round 2022 to
+  // Victorian, round 2023 to Sunny Shore. Frosty Peak is next, the same order the thumb-war,
+  // rock-paper-scissors, jacks, jenga and double-dutch rollouts have all already used on this
+  // mountain. No new controller or prop: the exact same `TicTacToe` class, two kids kneeling either
+  // side of a board scratched into the snow, the same fixed nine-move draw every stop in this
+  // rollout already plays.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(5, 'from-hub')`, 3600 settling frames so every penguin, reindeer, hiker, the
+  // jump-roper and his watcher, the thumb-war pair, the rock-paper-scissors pair, the jacks girl, the
+  // jenga pair and the double-dutch trio above had all settled) swept a 2 m grid of open snow between
+  // radius 15 and 55 — short of the radius (58) where `snowRegion()`'s own procedural fill takes over
+  // — against `game.zones.blocked()` and every live physics box and circle, ranked by distance to the
+  // nearest one, then tracked the top twenty candidates (the eight with the flattest ground) over
+  // 9000 more frames sampling every live NPC every 15th frame for closest approach to any wandering
+  // soul. `(-45, 25)` came back clearest among the flat-enough spots: 4.42 m from the nearest static
+  // box or circle at the settle snapshot, radius 51.5, and never closer than 5.39 m to any wandering
+  // soul across the whole tracked window — south-east of the jump-roper's own watcher at (-43, 20),
+  // 5.4 m clear of her, and well clear of every other hand-placed spot on this mountain. Ground there
+  // is close to flat (`ground0()` reads 0.736 m at the centre and never strays more than 0.033 m from
+  // that across a 0.8 m radius), flat enough that the board and both kneeling kids (sharing one
+  // `ground0()` sample the same way every other stop in this rollout does) won't visibly float or
+  // sink. `ry` points the pair back toward the village, the usual "face the passers-by" convention.
+  //
+  // Shirt colours (0xe8763a, 0x3a6ae8, the same pair Sunny Shore's own tic-tac-toe pair already
+  // wears) checked against every `shirts:`/`shirt:` literal already in this mountain's own build —
+  // no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the double-dutch trio above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this mountain's own "to meet" count really did move by exactly two and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the board
+  // reads as a tic-tac-toe grid against this mountain's own snow is unverified, the usual caveat
+  // every round like this carries. Only Whisper Woods and the Neighborhood still owe their own stop.
+  { const ttx = -45, ttz = 25, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0xe8763a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const ttWardB = makeWardrobe(r, { shirts: [0x3a6ae8], pants: [0x2a2a2a, 0x3a3a3a] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

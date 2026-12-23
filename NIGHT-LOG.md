@@ -57815,3 +57815,37 @@ this coast's own sand, and whether it reads as clearly distinct from the older s
 away, is unverified, the usual caveat every round like this carries. Frosty Peak, Whisper Woods and
 the Neighborhood still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2024 — tic-tac-toe reaches Frosty Peak
+
+Opened detached again, pointed at round 2023's own commit while local `main` had fallen one commit
+behind `origin/main` — `git fetch` confirmed the two matched, so `git checkout -B main origin/main`
+put the branch name back where it belonged before any new work started.
+
+**No new controller or prop this round** — the same `TicTacToe` (55-npcs.js) that opened in Candy
+Land and has since reached Robot City, Victorian and Sunny Shore, now built a fifth time, on open
+snow south-east of the jump-roper's own watcher. Two kids kneel either side of a board scratched
+into the snow and fill it in, the same fixed nine-move draw every time: *"Centre square's mine.
+Always is."* *"...and that's a draw. Again."* *"Don't breathe on it, you'll smudge my O."*
+
+A scratch headless probe (`game.travel(5, 'from-hub')`, 3600 settling frames so every penguin,
+reindeer, hiker, the jump-roper and his watcher, and every other hand-placed vignette on this
+mountain had already settled) swept a 2 m grid of open snow between radius 15 and 55, short of the
+radius (58) where `snowRegion()`'s own procedural fill takes over, against `game.zones.blocked()`
+and every live physics box and circle, then tracked the flattest of the top candidates over 9000
+more frames sampling every live NPC every 15th frame for closest approach to any wandering soul.
+`(-45, 25)` came back clearest: 4.42 m static clearance at the settle snapshot, radius 51.5, and
+never closer than 5.39 m to any wandering soul across the whole tracked window — 5.4 m clear of the
+jump-roper's watcher at (-43, 20) and well clear of every other hand-placed spot on this mountain.
+Ground there reads 0.736 m at the centre and never strays more than 0.033 m across a 0.8 m radius,
+flat enough for the board and both kneeling kids sharing one `ground0()` sample. Shirt colours
+(0xe8763a, 0x3a6ae8, the same pair Sunny Shore's own tic-tac-toe pair already wears) checked against
+every `shirts:`/`shirt:` literal already in this mountain's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Frosty Peak's own "to meet"
+count moved by exactly two (250 → 252) and nothing else broke. No visual check was possible in this
+environment (no browser, no Playwright), so whether the board reads as a tic-tac-toe grid against
+this mountain's own snow is unverified, the usual caveat every round like this carries. Whisper Woods
+and the Neighborhood still owe their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
