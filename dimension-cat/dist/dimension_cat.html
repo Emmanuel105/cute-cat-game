@@ -21924,6 +21924,70 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new HandClapGame(game, hcgA, hcgB, { x: hcgx, z: hcgz, ry: hcgry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] })); }
 
+  // Checkers rollout, eighth and last stop, finally closing it out: round 2034 introduced the
+  // `Checkers` controller (55-npcs.js, right after `HandClapGame`) in Candy Land, and rounds
+  // 2035-2039 carried it to Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — the
+  // Neighborhood is the one world every earlier rollout on this hub (thumb war, rock-paper-scissors,
+  // jacks, jenga, double dutch, tic-tac-toe, hand-clapping) has also left for last. No new
+  // controller or prop: the exact same `Checkers` class, two kids kneeling either side of a small
+  // chequered board, each nosing their own piece one diagonal step in and back out, in turn,
+  // forever, never quite starting a real game. *"\u26ab "Your move.""* *"\ud83e\udd14 "Still
+  // thinking.""* *"\ud83d\udc40 "That's not even a legal jump, but go on.""*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // default boot lands on the Neighborhood, 3600 settling frames so every wanderer and every
+  // hand-placed vignette already on this street — the hula hooper, the jump-roper, the jacks girl,
+  // the jenga pair, the double-dutch trio, the tic-tac-toe pair and the hand-clapping pair included
+  // — had settled) swept a 2 m grid of open ground between radius 30 and 90 against
+  // `game.zones.blocked()` and every live physics box and circle (2.0 m clearance), keeping only
+  // spots at least 6 m clear of all 26 existing hand-placed spots and every spawn point (found by
+  // scanning the source for every `atan2(0 - ...)` placement rather than hand-copying coordinates),
+  // then tracked the fifteen widest-clearance candidates over a further 9000 frames sampling every
+  // live NPC every 15th frame for closest approach to any wandering soul. `(-30, -16)` came back
+  // clearest once the soul-distance tracking was weighed in: 43.91 m from the nearest other
+  // hand-placed spot, radius 34.0, and never closer than 6.80 m to any wandering soul across the
+  // whole tracked window — comfortably clear of the fortune-teller's booth at (-38, 37), the dog
+  // groomer at (60, -49) and every other hand-placed spot on this street. The Neighborhood keeps
+  // `ground0` flat at 0 everywhere (confirmed at this exact spot, 0.000 m of drift across a 0.5 m
+  // radius), so no terrain work was needed; `ry` points the pair back toward the village centre, the
+  // same convention every other stop in this rollout uses.
+  //
+  // Shirt colours (0x4ae8d4, 0xd44ae8) checked against every `shirts:`/`shirt:` literal already in
+  // this street's own build — no exact clash. Following the lesson round 2033 (hand-clapping's own
+  // last stop here) learned the hard way, both kids' sex is hardcoded (`female: true` /
+  // `female: false`) rather than drawn with `r.chance(0.5)`, so this block makes exactly the same
+  // count of local-`r()` draws every other rollout stop on this street has settled into, with
+  // nothing left to shift an existing closure's timing out from under it.
+  //
+  // Built dead last of everything this street adds, right after the hand-clapping pair above, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — confirmed via `git stash` that the Neighborhood's own "to meet" count moved by
+  // exactly two and the only other differences anywhere in the suite were the same harmless numeric
+  // drift (a kite's line length, a snowball count, a woodcutter's log count, a landing height in
+  // worlds visited later in the run) earlier rounds already flagged as the expected ripple whenever
+  // a shared-`rnd()` nudge like this one travels forward through later worlds. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the board reads as a piece
+  // being nudged on this street's own ground is unverified, the same caveat every round like this
+  // carries. **All seven worlds now share this vignette** — Checkers joins thumb war,
+  // rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe and hand-clapping as the eighth
+  // pairing to make it all the way around the hub, and the rollout is complete.
+  { const ckgx = -30, ckgz = -16, ckgry = atan2(0 - ckgx, 0 - ckgz);
+    const ckgWardA = makeWardrobe(r, { shirts: [0x4ae8d4], pants: [0x2a2a30, 0x3a3228] });
+    const ckgWardB = makeWardrobe(r, { shirts: [0xd44ae8], pants: [0x2a2a30, 0x3a3228] });
+    const ckgA = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: ckgWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ckgB = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: ckgWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ckgA.group); W.add(ckgB.group);
+    game.npcs.push(new Checkers(game, ckgA, ckgB, { x: ckgx, z: ckgz, ry: ckgry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

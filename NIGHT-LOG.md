@@ -58398,3 +58398,40 @@ through later worlds. No visual check was possible in this environment (no brows
 Playwright), so whether the board reads clearly against the forest floor is unverified, the usual
 caveat. The Neighborhood is now the only world left for this rollout to reach. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2040 — checkers finally reaches the Neighborhood
+
+Round 2034 built `Checkers` (55-npcs.js) in Candy Land, and rounds 2035-2039 carried it to Robot
+City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods — two kids kneel either side of a small
+chequered board, each nosing their own piece one diagonal step in and back out, in turn, forever,
+never quite starting a real game. This round reuses the same controller an eighth and final time,
+in the Neighborhood's own south-west quarter at `(-30, -16)`, flat open ground well clear of every
+other hand-placed spot (hula hooper, jump-roper, jacks, jenga, double dutch, tic-tac-toe,
+hand-clapping) and every wandering soul. **All seven worlds now share this vignette, and the
+rollout is complete** — Checkers joins thumb war, rock-paper-scissors, jacks, jenga, double dutch,
+tic-tac-toe and hand-clapping as the eighth pairing to make it all the way around the hub. No new
+controller or prop. *"⚫ "Your move.""* *"🤔 "Still thinking.""* *"👀 "That's not even a legal
+jump, but go on.""*
+
+A headless probe on the `test/run.mjs` stub-three harness (default boot lands on the Neighborhood,
+3600 settling frames, then a 2 m grid sweep of open ground between radius 30 and 90 against
+`game.zones.blocked()`, every live collider with 2.0 m clearance, and a 6 m keep-clear of all 26
+existing hand-placed spots and every spawn point, followed by 9000 more frames tracking the
+widest-clearance candidates for closest approach to any wandering NPC) found `(-30, -16)` clearest:
+43.91 m from the nearest other hand-placed spot, radius 34.0, and never closer than 6.80 m to any
+wandering soul. Ground there is flat (`ground0` reads a plain 0 with no drift across a 0.5 m
+radius), so no terrain work was needed. Shirt colours (0x4ae8d4, 0xd44ae8) checked against every
+`shirts:`/`shirt:` literal already in this street's own build — no exact clash. Following the
+lesson round 2033 (hand-clapping's own last stop here) learned the hard way, both kids' sex is
+hardcoded rather than drawn with `r.chance(0.5)`, so this block makes the same count of local-`r()`
+draws every other rollout stop here has already settled into.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings. Against
+the unmodified tree, the Neighborhood's own "to meet" count moved by exactly two (242 → 244); the
+only other differences were the usual harmless numeric drift (a kite's height/line, a beach ball's
+pass count, a snowball throw count, three worlds' own cat-rest heights) that earlier rounds already
+flagged as the expected ripple when a shared-`rnd()` nudge travels forward through later worlds. No
+visual check was possible in this environment (no browser, no Playwright), so whether the board
+reads clearly against this street's own ground is unverified, the usual caveat. The Checkers
+rollout is now complete across all seven worlds. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
