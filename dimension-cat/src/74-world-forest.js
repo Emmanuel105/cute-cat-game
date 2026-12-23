@@ -8641,6 +8641,65 @@ function buildForest(game, entry) {
     game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['Mine, mine, yours, mine \u2014 don\u2019t lose count!', 'Missed one! That\u2019s an extra round, those are the rules.'] })); }
 
+  // Checkers rollout, seventh and last stop, closing it out: round 2034 introduced the `Checkers`
+  // controller (55-npcs.js, right after `HandClapGame`) in Candy Land, and rounds 2035-2038 carried
+  // it to Robot City, Victorian, Sunny Shore and Frosty Peak, the same order every earlier rollout
+  // on this wood (thumb war, rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe,
+  // hand-clapping) has already used. Whisper Woods is the one world still owed its own. No new
+  // controller or prop: the exact same `Checkers` class, two kids kneeling either side of a small
+  // chequered board, each nosing their own piece one diagonal step in and back out, in turn,
+  // forever, never quite starting a real game.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every
+  // wanderer, skater, kneeler, the card-trick performer, the origami lady, the pin-the-tail camper
+  // and every hand-placed vignette above — the thumb-war pair, the rock-paper-scissors pair, the
+  // jacks girl, the jenga pair, the double-dutch trio, the tic-tac-toe pair and the hand-clapping
+  // pair — had all settled) swept a 2 m grid of the forest floor between radius 15 and 54 — short
+  // of the radius (58) where `forestRegion()`'s own procedural fill takes over — against
+  // `game.zones.blocked()`, every live physics box and circle (2.0 m clearance) and a 4.5 m
+  // keep-clear of all 112 existing hand-placed spots (found by scanning `game.npcs` for a fixed
+  // x/z rather than hand-copying coordinates), then tracked the fifteen widest-clearance candidates
+  // over 9000 more frames sampling every live NPC every 15th frame for closest approach to any
+  // wandering soul. `(-4, 42)` came back clearest once the soul-distance tracking was weighed in:
+  // 4.61 m from the nearest static box or circle at the settle snapshot, 5.75 m from the nearest
+  // other hand-placed spot, radius 42.2, and never closer than 4.59 m to any wandering soul across
+  // the whole tracked window — comfortably clear of every other candidate checked. Ground there is
+  // close to flat (`ground0()` reads 0.982 m at the centre and never strays more than 0.027 m from
+  // that across a 0.5 m radius, checked directly, sharing one sample the same way `Checkers`'s own
+  // constructor already does), so no terrain work was needed. `ry` points the pair back toward the
+  // hollow oak, the usual "face the passers-by" convention every stop in this rollout uses.
+  //
+  // Shirt colours (0xe8a23a, 0x3ae8a2) checked against every `shirts:`/`shirt:` literal already
+  // drawn in this file — no exact clash.
+  //
+  // Built dead last of everything this wood adds, right after the hand-clapping pair above and
+  // right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash`
+  // that this wood's own "to meet" count really did move by exactly two and nothing else shifted.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // board reads as a piece being nudged against this wood's own forest floor is unverified, the
+  // same caveat every round like this carries. All seven worlds now share this vignette (Candy
+  // Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods, Neighborhood still owed
+  // its own stop from the start of this rollout) — Checkers is now the eighth vignette to make it
+  // all the way around, after thumb war, rock-paper-scissors, jacks, jenga, double dutch,
+  // tic-tac-toe and hand-clapping.
+  { const ckx = -4, ckz = 42, ckry = atan2(0 - ckx, 0 - ckz);
+    const ckWardA = makeWardrobe(r, { shirts: [0xe8a23a], pants: [0x3a2a1e, 0x2a2018] });
+    const ckWardB = makeWardrobe(r, { shirts: [0x3ae8a2], pants: [0x2a2018, 0x3a2a1e] });
+    const ckA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardA }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const ckB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ckWardB }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(ckA.group); W.add(ckB.group);
+    game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

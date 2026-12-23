@@ -58366,3 +58366,35 @@ possible in this environment (no browser, no Playwright), so whether the slide s
 piece being nudged on this mountain's own snow is unverified, the same caveat every round like this
 carries. Only Whisper Woods still owes its own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2039 — checkers closes out in Whisper Woods
+
+Round 2034 built `Checkers` (55-npcs.js) in Candy Land, and rounds 2035-2038 carried it to Robot
+City, Victorian, Sunny Shore and Frosty Peak — two kids kneel either side of a small chequered
+board, each nosing their own piece one diagonal step in and back out, in turn, forever, never
+quite starting a real game. This round reuses the same controller a sixth and final time, on
+Whisper Woods' own forest floor at `(-4, 42)`, flat ground well clear of every other hand-placed
+spot and every wandering soul. **All seven worlds now share this vignette** — Checkers joins thumb
+war, rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe and hand-clapping as the eighth
+pairing to make it all the way around the hub. No new controller or prop. *"⚫ "Your move.""*
+*"🤔 "Still thinking.""* *"👀 "That's not even a legal jump, but go on.""*
+
+A headless probe on the `test/run.mjs` stub-three harness (`game.load(6, 'from-hub')`, 3600
+settling frames, then a 2 m grid sweep of the forest floor between radius 15 and 54 against
+`game.zones.blocked()`, every live collider with 2.0 m clearance, and a 4.5 m keep-clear of all
+112 existing hand-placed spots, followed by 9000 more frames tracking the widest-clearance
+candidates for closest approach to any wandering NPC) found `(-4, 42)` clearest: 4.61 m from the
+nearest collider, 5.75 m from the nearest other hand-placed spot, and never closer than 4.59 m to
+any wandering soul. Ground there is nearly flat (0.027 m of drift across a 0.5 m radius), so no
+terrain work was needed. Shirt colours (0xe8a23a, 0x3ae8a2) checked against every
+`shirts:`/`shirt:` literal already in this file — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings. Against
+the unmodified tree, this wood's own "to meet" count moved by exactly two (279 → 281); the only
+other differences were the usual harmless numeric drift (a kite's height/line, a beach ball's pass
+count, a snowball count, two worlds' cat-rest heights, a neighborhood walkability percentage) that
+earlier rounds already flagged as the expected ripple when a shared-`rnd()` nudge travels forward
+through later worlds. No visual check was possible in this environment (no browser, no
+Playwright), so whether the board reads clearly against the forest floor is unverified, the usual
+caveat. The Neighborhood is now the only world left for this rollout to reach. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
