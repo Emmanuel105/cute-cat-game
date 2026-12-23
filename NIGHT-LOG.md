@@ -57567,3 +57567,42 @@ whether the two ropes read as ropes rather than two stray sticks, and whether th
 against this stretch of dry sand, are both unverified, the usual caveat every round like this
 carries. Frosty Peak and Whisper Woods still owe their own stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2018 — double dutch reaches Frosty Peak, and a detached `HEAD` for the fifth time
+
+Opened in detached `HEAD` again, pointed at round 2017's own commit while local `main` still sat
+back at the thumb-war-reaches-Frosty-Peak round (a `git fetch` confirmed `origin/main` really was
+sitting at round 2017's commit, so nothing was lost). `git checkout -B main origin/main` put local
+`main` back where it belongs before any new work landed. This is the fifth round running to open
+this way; whatever resets the checkout between containers is still unidentified and still worth a
+dedicated round of its own.
+
+Double dutch's own rollout, stalled at Sunny Shore for one round, picks back up: stop six of six.
+**Two kids now crank a pair of jump ropes on the open snowfield north-east of the village, a third
+hopping clear between them.** *"In, out, in — count the beats, puss, don't trip the turners!"*
+*"Fourteen skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part — ask
+either of us, we'll both say the other one's lying."* All three count as friends, so Frosty Peak's
+own "to meet" count rises from 247 to 250 (confirmed by `git stash`).
+
+No new controller: the same `DoubleDutch` class (55-npcs.js) every earlier stop already uses, just
+three new kids and a new spot. A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`
+directly, 3600 settling frames so every penguin, reindeer, kid in a beanie, the ice fisherman, the
+old-timer, the aurora painter, the yeti, the card-trick performer, the origami lady, the thumb-war
+pair, the rock-paper-scissors pair, the jacks girl and the jenga pair already built had settled,
+then a 2 m grid sweep of open snow between radius 15 and 55, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live
+physics box and circle, 3.5 m clearance, then 9000 more frames tracking the top twenty candidates
+for closest approach to any wandering soul) found `(-53, -1)` the widest raw clearance (4.65 m
+static, 5.00 m from any wandering soul), but its own ground sloped noticeably more than its
+neighbours (0.124 m spread across a 0.8 m radius) — the same spot the jenga rollout's own probe
+had already passed over on this mountain for the same reason. `(11, 39)` came next and was kept
+instead: 4.12 m from the nearest static box or circle, radius 40.5, 4.35 m from the nearest
+wandering soul across the whole tracked window, and flat enough (`ground0()` reads −0.303 m at the
+centre and never strays more than 0.05 m from that across a 0.8 m radius) that the three rigs
+won't visibly float or sink — north-east of the village, well clear of the jenga pair at (27, 35)
+and the kite flyer and watcher at (46, 44)/(46, 39.5). `node dimension-cat/test/run.mjs` ran clean:
+exit 0, every check `ok`, 0 console warnings. No visual check was possible here (no browser, no
+Playwright), so whether the two ropes read as ropes rather than two stray sticks, and whether the
+trio reads clearly against this stretch of open snow, are both unverified, the usual caveat every
+round like this carries. Only Whisper Woods still owes its own stop, and the rollout closes out
+there. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
