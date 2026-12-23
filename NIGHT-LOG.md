@@ -57736,3 +57736,40 @@ Robot City's concrete, rather than just two stray chalk lines, is unverified, th
 round like this carries. Victorian, Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood
 (carefully, mindful of round 2020's own pose-check lesson) still owe their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2022 — tic-tac-toe reaches Victorian, and a detached `HEAD` for the ninth time
+
+Opened detached again, pointed at round 2021's own commit while local `main` was already there too —
+`git fetch` showed `origin/main` matched, so `git checkout -B main origin/main` just put the branch
+name back where it belonged before any new work landed. The ninth round running to open this way.
+
+**No new controller or prop this round** — just the same `TicTacToe` (55-npcs.js) that opened in
+Candy Land two rounds back and reached Robot City last round, built a third time, now on Victorian's
+own cobbles south of the jacks girl. Two kids kneel either side of a scratched board and fill it in,
+the same fixed nine-move draw every time: *"Centre square's mine. Always is."* *"...and that's a
+draw. Again."* *"Don't breathe on it, you'll smudge my O."* Victorian's own "to meet" count rises
+from 292 to 294.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so
+every chimney-sweep, carter, street performer, the origami grandmother, the thumb-war pair, the
+rock-paper-scissors pair, the jacks girl, the jenga pair and the double-dutch trio had all settled)
+swept a 2 m grid of open ground between radius 20 and 84, short of the radius (88) where
+`victorianRegion()`'s own procedural fill takes over, against `game.zones.blocked()`, every live
+physics box and circle and all five existing vignette spots (1.8 m clearance), then tracked the top
+ten candidates over 9000 more frames sampling every live NPC every 15th frame for closest approach to
+any wandering soul. `(22, -80)` came back clearest: 17.6 m static clearance at the settle snapshot,
+radius 83.0, and never closer than 6.26 m to any wandering soul across the whole tracked window —
+well south-east of the jacks girl at (-20, -50) and clear of every other hand-placed spot in the
+town. Victorian never uses terrain height (`ground0` reads a plain 0 there), so no terrain work was
+needed. Shirt colours (0x3a7ad9, 0xd9823a, the same pair Robot City's own tic-tac-toe pair already
+wears) checked against every `shirts:`/`shirt:` literal already in this town's own build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Victorian's own "to meet" count
+moved by exactly two (292 → 294) and nothing else broke. No visual check was possible in this
+environment (no browser, no Playwright), so whether the board reads as a tic-tac-toe grid against
+Victorian's cobbles, rather than just two stray chalk lines, is unverified, the usual caveat every
+round like this carries. Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood (carefully,
+mindful of round 2020's own pose-check lesson) still owe their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
