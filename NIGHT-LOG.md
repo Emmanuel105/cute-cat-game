@@ -58250,3 +58250,40 @@ no Playwright), so whether the slide still reads as a piece being nudged on this
 concrete is unverified, the same caveat every round like this carries. Five worlds still owe their
 own stop (Victorian, Sunny Shore, Frosty Peak, Whisper Woods, Neighborhood). Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2036 — checkers reaches Victorian
+
+Round 2034 built `Checkers` (55-npcs.js) in Candy Land and round 2035 carried it to Robot City —
+two kids kneel either side of a small chequered board, each nosing their own piece one diagonal
+step in and back out, in turn, forever, never quite starting a real game. This round reuses the
+same controller a third time, on Victorian's own open ground north of the lamplit street. No new
+controller or prop. *"⚫ "Your move.""* *"🤔 "Still thinking.""* *"👀 "That's not even a legal
+jump, but go on.""*
+
+Before touching any code: `git status` showed the usual detached `HEAD`, this time genuinely one
+commit behind `origin/main` (a stale local `main` pointer), fixed the standing way — `git fetch`,
+`git branch -f main HEAD`, `git checkout main` — before anything else happened.
+
+A headless probe (a scratch script on the stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every
+chimney-sweep, carter, street performer and every hand-placed vignette already in this town —
+thumb-war, rock-paper-scissors, jacks, jenga, double-dutch, tic-tac-toe, hand-clapping — had
+settled) swept a 2 m grid of open ground between radius 20 and 84 against `game.zones.blocked()`
+and every live physics box and circle (1.8 m clearance), then tracked the top forty candidates
+over 9000 more frames sampling every live NPC every 15th frame for closest approach to any
+wandering soul. `(8, 52)` came back clearest: 6.66 m static clearance, radius 52.6, and never
+closer than 8.06 m to a wandering soul — over 60 m from the jenga pair at (70, 50), the nearest
+other hand-placed spot. Victorian never uses terrain height, so no terrain work was needed. Shirt
+colours (0xd94a2a, 0x2ad9c4) checked against every `shirts:`/`shirt:` literal already in this
+town's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that Victorian's own "to meet" count moved by exactly
+two (296 → 298) and the only other differences anywhere in the suite were the same harmless
+numeric drift (the carriage's distance, the photographer's photo count, a kite's line length, a
+snowball count, three worlds' own cat-rest heights) earlier rounds already flagged as the expected
+ripple whenever a shared-`rnd()` nudge like this one travels forward through later worlds. No
+visual check was possible in this environment (no browser, no Playwright), so whether the slide
+reads as a piece being nudged against this town's cobbles is unverified, the usual caveat every
+round like this carries. Four worlds still owe their own stop (Sunny Shore, Frosty Peak, Whisper
+Woods, Neighborhood). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
