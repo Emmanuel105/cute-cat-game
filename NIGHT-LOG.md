@@ -57892,3 +57892,44 @@ this wood's own forest floor is unverified, the usual caveat every round like th
 worlds now share this vignette except the Neighborhood, carried over as the one spot an earlier
 rollout's own pattern already leaves for last. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2026 — the tic-tac-toe rollout finally closes in the Neighborhood, by fixing the actual bug round 2020 ran into
+
+Round 2020's own log entry explains exactly why `TicTacToe`'s first attempt went into the
+Neighborhood and then got moved to Candy Land instead: two always-standing rigs calling
+`rig.animate()` every frame tipped an already-thin margin and broke the unrelated "two neighbours
+chat, facing each other, taking turns" check, because `rig.animate()`'s own per-frame blink reset and
+idle-gesture pick (55-npcs.js) were hardcoded to the shared global `rnd()` with no way for a caller
+to route them through a world's own local `r()` instead — the same spare-the-sequence trick every
+*construction-time* draw in this file already uses, but construction-time draws were never the
+problem. Confirmed first: dropping the same two-kid, same-board placement straight into the
+Neighborhood at `(78, -20)` (found the usual way — a headless probe, 3600 settling frames, a 2 m grid
+sweep against `game.zones.blocked()` and every live physics box and circle, then 9000 more frames
+tracking the top candidates for closest approach to any wandering soul; `(78, -20)` came back
+clearest, 7.15 m static clearance, radius 80.5, never closer than 8.50 m to any wandering soul,
+clear of the jenga pair at (78, 6) and the jacks girl at (54, 36)) reproduced round 2020's exact
+failure, arm pose `-0.14` instead of clearing `-0.7`, byte for byte the same symptom.
+
+**The actual fix: `rig.animate` now takes an optional fifth argument, `rand` (defaulting to the
+shared `rnd()`, so every one of this file's many existing call sites is untouched), and its blink
+reset and idle-gesture pick draw from that instead of a hardcoded `rnd`.** `TicTacToe.update()` now
+passes its own `this.rand` through on every call — and since all six existing placements already
+pass `rand: r` (their own world's local generator) for the controller's own clocks, this one small
+change means the pair's blink and idle gestures stop touching the shared sequence everywhere, not
+just in the Neighborhood. With that in place, the Neighborhood placement above ran clean: the chat
+check passed, and nothing else flipped either — confirmed against the unmodified tree via `git
+stash`, the diff is exactly the expected two new interactables, two more friends to meet (238 → 240),
+and the same handful of harmless few-centimetre numeric drifts (a kite's line, a cat's resting
+height) this kind of change always leaves further down the suite, the pattern round 2006 first wrote
+down, never a `FAIL`. **Two kids kneel across a board scratched into the grass on the quiet
+south-east corner of the village, filling it in with a twig.** *"Centre square's mine. Always is."*
+*"...and that's a draw. Again."* *"Don't breathe on it, you'll smudge my O."* Shirt colours
+(0xe8763a, 0x3a6ae8, the same pair every earlier stop in this rollout wears) checked against this
+street's own build — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+the board reads as a tic-tac-toe grid against this street's own grass is unverified, the usual
+caveat every round like this carries. All seven worlds now genuinely share this vignette; the
+tic-tac-toe rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

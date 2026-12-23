@@ -9482,6 +9482,64 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Kneeler(game, jgKidB, { x: jgBx, z: jgBz, ry: jgry + PI, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['That one\u2019s wobbling. I\u2019m not touching that one.', 'One more pull and it\u2019s your turn to panic, not mine.'] })); }
 
+  // Tic-tac-toe rollout, finally reaching the Neighborhood: round 2020 introduced `TicTacToe`
+  // (55-npcs.js, right after `RockPaperScissors`) in Candy Land, and rounds 2021-2025 carried it to
+  // Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods \u2014 every world but the one
+  // every earlier rollout on this hub (thumb war, jacks) has already left for last. No new
+  // controller or prop: the exact same `TicTacToe` class, two kids kneeling either side of a board
+  // scratched into open grass, playing out the same fixed nine-move draw every earlier stop plays.
+  // **Two kids kneel across a board scratched into the grass on the quiet south-east corner of the
+  // village, filling it in with a twig.** *"Centre square's mine. Always is."* *"...and that's a
+  // draw. Again."* *"Don't breathe on it, you'll smudge my O."* Saying hello to either of them is
+  // the usual kind of friend, so the Neighborhood's own "to meet" count rises by two.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // default boot lands on the Neighborhood, 3600 settling frames so every wanderer and every
+  // hand-placed performer already built above \u2014 the jacks girl, the double-dutch trio and the
+  // jenga pair included \u2014 had settled) swept a 2 m grid of open ground between radius 15 and
+  // 86, inside `P.setLimit(95)`'s own walkable edge, against `game.zones.blocked()` and every live
+  // physics box and circle (1.8 m clearance, generous enough for both kneeling kids plus the board
+  // between them), then tracked the top 25 candidates over 9000 more frames sampling every live NPC
+  // every 15th frame for closest approach to any wandering soul. `(78, -20)` came back clearest once
+  // the wandering-soul tracking was weighed in: 7.15 m from the nearest static box or circle at the
+  // settle snapshot, radius 80.5, and never closer than 8.50 m to any wandering soul across the
+  // whole tracked window \u2014 well clear of the jenga pair at (78, 6), the jacks girl at (54, 36)
+  // and every other hand-placed spot on this street. The Neighborhood keeps `ground0` flat at 0
+  // everywhere, so no terrain work was needed; `ry` points the pair back toward the village centre,
+  // the same "face the passers-by" convention every other stop in this rollout uses.
+  //
+  // Shirt colours (0xe8763a, 0x3a6ae8, the same pair every earlier stop in this rollout already
+  // wears) checked against every `shirts:`/`shirt:` literal already in this street's own build \u2014
+  // no clash.
+  //
+  // Built dead last of everything this street adds, right after the jenga pair above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Following the lesson rounds 2005 and 2006 both learned the hard way, every
+  // random draw this block makes \u2014 both wardrobes, both `randomPerson` calls, both explicit
+  // `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`cryT0` \u2014 comes from this
+  // street's own local `r`, never the shared global `rnd()`.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // the Neighborhood's own "to meet" count really did move by exactly two and nothing else shifted.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // board reads as a tic-tac-toe grid against this street's own grass is unverified, the usual
+  // caveat every round like this carries. All seven worlds now share this vignette; the tic-tac-toe
+  // rollout is complete.
+  { const ttx = 78, ttz = -20, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0xe8763a], pants: [0x3a2a1e, 0x2a2018] });
+    const ttWardB = makeWardrobe(r, { shirts: [0x3a6ae8], pants: [0x2a2018, 0x3a2a1e] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

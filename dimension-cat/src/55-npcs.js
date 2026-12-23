@@ -237,15 +237,24 @@ function makeHuman(o = {}) {
   // shared global `rnd()` sequence — the same spare-the-sequence trick `Mime`'s own `t0`/`cryT0` uses,
   // needed by a frozen-idle watcher built in a world whose own tests read their timing off that same
   // sequence (see the Neighborhood build in 70-worlds.js): setting `rig.idleT`/`blinkT` only *after*
-  // construction is too late, since these three draws already happened by then.
+  // construction is too late, since these three draws already happened by then. That trick only
+  // covers construction, though: every frame after that, blink resets and idle-gesture picks still
+  // drew off the shared `rnd()` unconditionally, with no way for a caller to keep them off a
+  // timing-sensitive world's own local `r()` either — the exact gap round 2020's own tic-tac-toe
+  // attempt in the Neighborhood ran into and gave up on. `rig.animate`'s optional fifth argument,
+  // `rand` (defaulting to the shared `rnd()`, so every existing call site is untouched), closes it:
+  // a controller that already threads its own seeded `rand` through (`TicTacToe` and friends already
+  // take one for their own clocks) can now hand that same generator to `rig.animate` too, so a
+  // standing rig's blink and idle gestures draw from it instead and the shared sequence is left
+  // completely alone for as long as that controller runs.
   rig.blinkT = o.blinkT0 ?? rnd.range(1, 5);
   rig.idleT = o.idleT0 ?? rnd.range(3, 11);
   rig.gesture = null; rig.gT = 0; rig.sway = o.sway0 ?? rnd.range(0, TAU);
-  rig.animate = (ph, moving, dt, t = 0) => {
+  rig.animate = (ph, moving, dt, t = 0, rand = rnd) => {
     // pick something to do while standing around
     if (!moving) {
       rig.idleT -= dt;
-      if (rig.idleT <= 0 && !rig.gesture) { rig.gesture = rnd.pick(['wave', 'look', 'nod', 'shift', 'shift']); rig.gT = 0; rig.idleT = rnd.range(5, 14); }
+      if (rig.idleT <= 0 && !rig.gesture) { rig.gesture = rand.pick(['wave', 'look', 'nod', 'shift', 'shift']); rig.gT = 0; rig.idleT = rand.range(5, 14); }
     } else if (rig.gesture !== 'wave') rig.gesture = null;
     let waveArm = 0, nod = 0, turn = 0, lean = 0, throwArm = null, chop = null;
     if (rig.gesture) {
@@ -295,7 +304,7 @@ function makeHuman(o = {}) {
     // blink: both eyes squash flat for a moment, every few seconds
     rig.blinkT -= dt;
     const shut = rig.blinkT < 0 && rig.blinkT > -0.12 ? 0.08 : 1;
-    if (rig.blinkT < -0.12) rig.blinkT = rnd.range(1.8, 6);
+    if (rig.blinkT < -0.12) rig.blinkT = rand.range(1.8, 6);
     for (const e of rig.eyes) e.scale.y = damp(e.scale.y, shut, 30, dt);
     if (moving) {
       // the bob of a walk; a child's is a skip, with a hop on every step
@@ -3650,7 +3659,7 @@ class TicTacToe {
     } else revealCount = cyc < this.holdEnd ? 9 : 0;
     for (const mk of this.marks) mk.node.visible = mk.order < revealCount;
     this.rigs.forEach((rig, i) => {
-      rig.animate(0, false, dt, this.t);
+      rig.animate(0, false, dt, this.t, this.rand);
       for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }   // shins flat, same kneel as `Jacks`
       const active = i === activeRig;
       rig.spine.rotation.x = damp(rig.spine.rotation.x, active ? 0.55 : 0.3, 6, dt); rig.body.position.y = 0;
