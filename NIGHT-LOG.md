@@ -57606,3 +57606,41 @@ Playwright), so whether the two ropes read as ropes rather than two stray sticks
 trio reads clearly against this stretch of open snow, are both unverified, the usual caveat every
 round like this carries. Only Whisper Woods still owes its own stop, and the rollout closes out
 there. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2019 — double dutch closes out in Whisper Woods, and `main` put back where it belongs
+
+Opened in detached `HEAD` again (the sixth round running to open this way), pointed at round 2018's
+own commit while local `main` still sat back at the jacks-finally-reaches-the-Neighborhood round. A
+`git fetch` confirmed `origin/main` really was sitting at round 2018's commit, so nothing was lost;
+`git checkout -B main origin/main` put local `main` back where it belongs before any new work
+landed.
+
+Double dutch's own rollout, stalled at Frosty Peak for one round, finishes here: stop six of six.
+**Two kids now crank a pair of jump ropes on open forest floor west of the hollow oak, a third
+hopping clear between them.** *"In, out, in — count the beats, puss, don't trip the turners!"*
+*"Fourteen skips and not a single miss. Don't you dare jinx it."* *"Turning's the hard part — ask
+either of us, we'll both say the other one's lying."* All three count as friends, so Whisper Woods'
+own "to meet" count rises from 272 to 275 (confirmed by `git stash`).
+
+No new controller: the same `DoubleDutch` class (55-npcs.js) every earlier stop already uses, just
+three new kids and a new spot. A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`
+directly, 3600 settling frames so every wanderer, skater, kneeler, the card-trick performer, the
+origami lady, the pin-the-tail camper, the thumb-war pair, the rock-paper-scissors pair, the jacks
+girl and the jenga pair already built had settled, then a 2 m grid sweep of forest floor between
+radius 15 and 54, short of the radius (58) where `forestRegion()`'s own procedural fill takes over,
+against `game.zones.blocked()` and every live physics box and circle, 3.5 m clearance since three
+rigs and a swinging pair of ropes need more room than one kneeling kid, then 9000 more frames
+tracking the twenty widest-clearance candidates for closest approach to any wandering soul) found
+`(-44, -12)` best once the wandering-soul tracking was weighed in: 6.08 m from the nearest wandering
+soul across the whole tracked window, the best of every candidate checked, radius 45.6, comfortably
+short of the 58 m hand-off — well clear of the catch-playing pair at (-43, -3), the beehive and
+keeper at (-43, 2), the honey jar stand at (-43, 5) and the stump-pitch pair at (-46, -30). Ground
+there reads 0.944 m at the centre and never strays more than 0.02 m from that across a 0.8 m radius
+(checked directly), flat enough that the three rigs won't visibly float or sink. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings. No visual check
+was possible here (no browser, no Playwright), so whether the two ropes read as ropes rather than
+two stray sticks, and whether the trio reads clearly against this stretch of forest floor, are both
+unverified, the usual caveat every round like this carries. All seven worlds now share this
+vignette (Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods);
+the double dutch rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
