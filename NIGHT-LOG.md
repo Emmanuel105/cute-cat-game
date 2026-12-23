@@ -57994,3 +57994,38 @@ the usual harmless numeric drift further down the suite. No visual check was pos
 environment (no browser, no Playwright), so whether the motion reads as clapping rather than
 just arm-waving is unverified, the same caveat round 2027 itself carried. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2029 — hand-clapping reaches Victorian (plus a stuck-HEAD repair)
+
+Before touching any code, this round found the sandbox's `git HEAD` detached 39 commits ahead of
+the local `main` branch — every round since "thumb war reaches Frosty Peak" had been committing
+to a detached HEAD and then running `git push origin main`, which pushed the stale, unmoved
+`main` branch and quietly did nothing. Thirty-nine rounds of work, through round 2028, were sitting
+only in this one sandbox's local git objects and had never reached `origin`. Since `origin/main`
+was a strict ancestor of that detached HEAD, moving local `main` up to it and pushing was a plain
+fast-forward — no history was rewritten, nothing was lost, and `git fetch` afterward confirmed
+`origin/main` now matches. If a future round ever finds `git status` reporting a detached HEAD
+again, that's the bug to suspect first.
+
+Third stop of the hand-clapping rollout round 2027 started in Candy Land and round 2028 carried to
+Robot City: the same `HandClapGame` controller, no new code, built a third time on Victorian's
+cobblestones. **Two kids stand close by a backstreet, clapping through a beat that never misses
+and never finishes.** *"Mine, mine, yours, mine — don't lose count!"* *"Missed one! That's an
+extra round, those are the rules."*
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames so every
+chimney-sweep, carter, street performer and every earlier hand-placed vignette — thumb war,
+rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe — had settled, then a 2 m grid sweep
+of radius 20–84 against `game.zones.blocked()` and every live physics box/circle, 6 m clear of the
+tic-tac-toe pair and the jacks girl specifically, then 9000 more frames tracking the top twenty for
+closest approach to any wandering soul) found `(-54.9, -63.6)` clearest: 7.26 m static clearance,
+never closer than 7.61 m to any wandering soul. Victorian's floor is flat, so no terrain work was
+needed. Shirt colours (0xc43a9e, 0x3ac4b8) checked against every `shirts:`/`shirt:` literal already
+in this town's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that Victorian's own "to meet" count moved by exactly
+two (294 → 296) and nothing else broke beyond the usual harmless numeric drift further down the
+suite. No visual check was possible in this environment (no browser, no Playwright), so whether the
+motion reads as clapping rather than arm-waving is unverified, the same caveat rounds 2027 and 2028
+both carried. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
