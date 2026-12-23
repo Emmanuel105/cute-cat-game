@@ -57704,3 +57704,35 @@ tic-tac-toe board and the X's and O's read as marks rather than scratches is unv
 caveat every round like this carries. Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods
 and the Neighborhood (carefully, next time) still owe their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2021 — tic-tac-toe reaches Robot City, and a detached `HEAD` for the eighth time
+
+Opened detached again, pointed at round 2020's own commit while local `main` was already there too —
+`git fetch` showed `origin/main` matched, so `git checkout -B main origin/main` just put the branch
+name back where it belonged before any new work landed. The eighth round running to open this way.
+
+**No new controller or prop this round** — just the same `TicTacToe` (55-npcs.js) that opened in
+Candy Land last round, built a second time on Robot City's own bare concrete. Two kids kneel either
+side of a scratched board and fill it in, the same fixed nine-move draw every time: *"Centre square's
+mine. Always is."* *"...and that's a draw. Again."* *"Don't breathe on it, you'll smudge my O."*
+Robot City's own "to meet" count rises from 249 to 251.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so
+every robot and hand-placed vignette — the double dutch trio included — had settled) swept a 2 m grid
+of open concrete between radius 10 and 85, short of the radius (98) where `robotRegion()`'s own
+procedural fill takes over, against `game.zones.blocked()` and every live physics box and circle
+(1.8 m clearance, enough for two kneeling kids and the board between them), then tracked the leading
+candidates over 9000 more frames for closest approach to any wandering soul. `(-27, 73)` came back
+clearest by a wide margin: 15.26 m static clearance at the settle snapshot, unchanged across the whole
+tracked window — nothing wanders anywhere near that corner of the city. Robot City's own `ground0` is
+flat at 0, so no terrain work was needed. Shirt colours (0x3a7ad9, 0xd9823a) checked against every
+`shirts:`/`shirt:` literal already in this city's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Robot City's own "to meet" count
+moved by exactly two (249 → 251) and nothing else broke. No visual check was possible in this
+environment (no browser, no Playwright), so whether the board reads as a tic-tac-toe grid against
+Robot City's concrete, rather than just two stray chalk lines, is unverified, the usual caveat every
+round like this carries. Victorian, Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood
+(carefully, mindful of round 2020's own pose-check lesson) still owe their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

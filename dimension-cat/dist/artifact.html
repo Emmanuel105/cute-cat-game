@@ -37778,6 +37778,43 @@ function buildRobotCity(game, entry) {
       t0: r.range(0, 10), a0: r.range(0, PI), cryT0: r.range(5, 10),
       cries: ["In, out, in \u2014 count the beats, puss, don\u2019t trip the turners!", "Fourteen skips and not a single miss. Don\u2019t you dare jinx it.", "Turning\u2019s the hard part \u2014 ask either of us, we\u2019ll both say the other one\u2019s lying."] })); }
 
+  // Tic-tac-toe rollout, stop two of seven: round 2020 introduced `TicTacToe` (55-npcs.js, right after
+  // `RockPaperScissors`) in Candy Land \u2014 two kids kneel either side of a board and fill it in one
+  // scratch at a time, the nine moves a single fixed draw so nobody has to resolve a winner. No new
+  // controller or prop here: the exact same `TicTacToe` class, built on this city's own bare concrete
+  // instead of sugar-grass.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames
+  // so every robot and hand-placed vignette \u2014 the double dutch trio above included \u2014 had settled)
+  // swept a 2 m grid of open concrete between radius 10 and 85, short of the radius (98) where
+  // `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()` and every live
+  // physics box and circle (1.8 m clearance, enough for two kneeling kids and the board between them),
+  // then tracked the leading candidates over 9000 more frames for closest approach to any wandering
+  // soul. `(-27, 73)` came back clearest of the lot: 15.26 m static clearance at the settle snapshot,
+  // unchanged across the whole tracked window \u2014 nothing wanders anywhere near it. Robot City's floor
+  // is flat (`ground0` reads a plain 0 there, same as every other hand-placed spot on this city's
+  // concrete), so no terrain work was needed; `ry` points the pair back toward downtown, the usual
+  // convention.
+  //
+  // Shirt colours (0x3a7ad9, 0xd9823a) checked against every `shirts:`/`shirt:` literal already in
+  // this city's build \u2014 no exact clash. Every random draw this block makes comes from this city's
+  // own local `r`, never the shared global `rnd()`. Built dead last of everything this city adds,
+  // right after the double dutch trio above and right before `spawnBySquirrel()`'s own call.
+  {
+    const ttx = -27, ttz = 73, ttry = atan2(0 - ttx, 0 - ttz);
+    const ttWardA = makeWardrobe(r, { shirts: [0x3a7ad9], pants: [0x2a2a30, 0x3a3228] });
+    const ttWardB = makeWardrobe(r, { shirts: [0xd9823a], pants: [0x2a2a30, 0x3a3228] });
+    const ttA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const ttB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: ttWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ttA.group); W.add(ttB.group);
+    game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
