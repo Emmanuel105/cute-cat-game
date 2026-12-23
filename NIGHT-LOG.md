@@ -57933,3 +57933,40 @@ the board reads as a tic-tac-toe grid against this street's own grass is unverif
 caveat every round like this carries. All seven worlds now genuinely share this vignette; the
 tic-tac-toe rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2027 — hand-clapping rhyme, a genuinely new vignette in Candy Land
+
+After six rounds closing out the tic-tac-toe rollout, this round starts a fresh one: two kids stand
+close and face each other, running through an endless clapping rhyme — both arms swing out together
+to "clap" and back to rest, in lockstep, forever, the same "nothing to resolve" shape every
+two-person game on this hub already uses, just standing up and without a board. **New controller,
+`HandClapGame` (55-npcs.js, right after `TicTacToe`)**, which takes the `rand` hand-off from the
+start — the exact fix round 2026 had to add to `TicTacToe` after the fact — so this one carries none
+of round 2020's own risk if a later stop lands it in the Neighborhood. The rig's mitten hands can't
+actually meet palm to palm any better than `ThumbWar`'s own hand can show a thumb circling, so the
+motion just reads as a beat and the dialogue carries the rest: *"Mine, mine, yours, mine — don't lose
+count!"* *"Missed one! That's an extra round, those are the rules."* *"Faster. No, faster than that."*
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+wanderer and hand-placed performer — the double dutch trio and the tic-tac-toe pair included — had
+settled) swept a 2 m grid of open ground between radius 20 and 70 against `game.zones.blocked()` and
+every live physics box and circle (centre-to-nearest-edge distance), keeping only spots with at
+least 1.6 m clearance, then tracked the top twenty over 9000 more frames sampling every live NPC
+every 15th frame for closest approach to any wandering soul. `(-20, 64)` came back clearest once the
+wandering-soul tracking was weighed in: 7.15 m from the nearest static box or circle at the settle
+snapshot, radius 67.05, and never closer than 8.20 m to any wandering soul across the whole tracked
+window — clear of every other hand-placed spot on this land and well off the chocolate river's own
+`abs(z + 18) < 5` band. Candy Land's own `ground0` is flat at 0, so no terrain work was needed; `ry`
+points the pair back toward the castle, the usual convention. Shirt colours (0x3abf8a, 0xe0693a)
+checked against every `shirts:`/`shirt:` literal already in this land's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed against the unmodified tree via `git stash` that Candy Land's own "to meet"
+count moved by exactly two (242 → 244) and nothing else broke beyond the usual handful of harmless
+few-centimetre numeric drifts (a kite's line, a cat's resting height) a change like this always
+leaves further down the suite, same as every earlier rollout's own first stop. No visual check was
+possible in this environment (no browser, no Playwright), so whether the motion actually reads as two
+kids clapping, rather than just waving their arms, is unverified — more of a risk here than for the
+board games, since there's no board to anchor the read, only the beat itself. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

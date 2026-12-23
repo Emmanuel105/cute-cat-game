@@ -17705,6 +17705,48 @@ function buildCandyLand(game, entry) {
       cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] }));
   }
 
+  // a genuinely new vignette: two kids stand close and run through an endless hand-clapping rhyme,
+  // both arms swinging out to "clap" and back in lockstep, never missing a beat and never finishing —
+  // the same "nothing to resolve" shape every two-person game on this hub already uses, just standing
+  // up and without a board. New controller, `HandClapGame` (55-npcs.js, right after `TicTacToe`),
+  // which takes the same `rand` hand-off `TicTacToe` itself only gained in round 2026, so this one
+  // carries no risk of round 2020's own Neighborhood miss if a later rollout stop lands there.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+  // wanderer and hand-placed performer above — the double dutch trio and the tic-tac-toe pair
+  // included — had settled) swept a 2 m grid of open ground between radius 20 and 70 against
+  // `game.zones.blocked()` and every live physics box and circle (centre-to-nearest-edge distance),
+  // keeping only spots with at least 1.6 m clearance, then tracked the top twenty over 9000 more
+  // frames sampling every live NPC every 15th frame for closest approach to any wandering soul.
+  // `(-20, 64)` came back clearest once the wandering-soul tracking was weighed in: 7.15 m from the
+  // nearest static box or circle at the settle snapshot, radius 67.05, and never closer than 8.20 m
+  // to any wandering soul across the whole tracked window — clear of every other hand-placed spot on
+  // this land and well off the chocolate river's own `abs(z + 18) < 5` band. Candy Land's own
+  // `ground0` is flat at 0, so no terrain work was needed; `ry` points the pair back toward the
+  // castle, the usual convention.
+  //
+  // Shirt colours (0x3abf8a, 0xe0693a) checked against every `shirts:`/`shirt:` literal already in
+  // this land's own build — no exact clash. Following the lesson round 2005 learned the hard way,
+  // every random draw this block makes — two wardrobes, two `randomPerson` calls, two explicit
+  // `blinkT0`/`idleT0`/`sway0` triples, and the controller's own `t0`/`cryT0` — comes from this land's
+  // own local `r`, never the shared global `rnd()`. Built dead last of everything this land adds,
+  // right after the tic-tac-toe pair above and right before `spawnBySquirrel()`'s own call.
+  {
+    const hcx = -20, hcz = 64, hcry = atan2(0 - hcx, 0 - hcz);
+    const hcWardA = makeWardrobe(r, { shirts: [0x3abf8a], pants: [0x2a2a30, 0x3a3228] });
+    const hcWardB = makeWardrobe(r, { shirts: [0xe0693a], pants: [0x2a2a30, 0x3a3228] });
+    const hcA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const hcB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(hcA.group); W.add(hcB.group);
+    game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\udc4f "Mine, mine, yours, mine \u2014 don\u2019t lose count!"', '\ud83d\ude01 "Missed one! That\u2019s an extra round, those are the rules."', '\u270b "Faster. No, faster than that."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

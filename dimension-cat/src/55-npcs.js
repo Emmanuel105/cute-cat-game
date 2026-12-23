@@ -3676,6 +3676,38 @@ class TicTacToe {
   }
 }
 
+// ---------------------------------------------------------------- hand-clapping rhyme: two kids stand close, facing each other, and clap through an endless beat — both arms swing forward together to "clap" and back to rest, in lockstep, the same "nobody wins, nothing resolves" shape every sit-down game in this file already uses, just standing up and without a board. The rig's mitten hands can't actually meet palm to palm any better than `ThumbWar`'s own hand can show a thumb circling, so this leans on the same trick those do: the motion reads as a beat, the dialogue carries the rest.
+class HandClapGame {
+  /** `rand` lets a caller hand in its own world-local seeded `r()` for the clocks, the same spare-the-sequence trick `TicTacToe` already takes; every existing call site leaves it unset and draws off the shared `rnd()`, unchanged. */
+  constructor(game, rigA, rigB, { x, z, ry = 0, gap = 0.62, cries = null, cryIcon = '\ud83d\udc4f', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rigs = [rigA, rigB]; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(6, 11)) : 0;
+    this.rig = rigA;
+    this.ctls = this.rigs.map((rig, i) => {
+      const side = i ? 1 : -1, px = x + sin(ry) * side * (gap / 2), pz = z + cos(ry) * side * (gap / 2);
+      rig.group.position.set(px, game.physics.ground0(px, pz), pz); rig.group.rotation.y = ry + (i ? PI : 0);   // close enough to nearly touch hands, facing each other same as `ThumbWar`
+      const ctl = { game, rig, x: px, z: pz, look: 0, lookW: 0, circle: game.physics.addCircle(this, px, pz, 0.3) };
+      greetable(game, ctl); return ctl;
+    });
+  }
+  update(dt) {
+    this.t += dt;
+    // a 1.3s beat: both hands swing out toward the middle together ("clap!") and back to the chest to
+    // rest, in lockstep between both kids, with no pause and no round to ever resolve
+    const reach = max(0, sin(this.t * (TAU / 1.3)));
+    this.rigs.forEach((rig, i) => {
+      rig.animate(0, false, dt, this.t, this.rand);
+      if (!rig.gesture) {
+        for (const arm of rig.arms) { arm.sh.rotation.x = damp(arm.sh.rotation.x, -1.0 - reach * 0.4, 12, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.2 + reach * 0.8, 12, dt); }
+        rig.arms[0].sh.rotation.z = -0.2; rig.arms[1].sh.rotation.z = 0.2;
+        rig.head.rotation.x = damp(rig.head.rotation.x, -0.08, 8, dt);
+      }
+      Wanderer.prototype.lookAtCat.call(this.ctls[i], dt);
+    });
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {
