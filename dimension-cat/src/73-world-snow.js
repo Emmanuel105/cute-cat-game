@@ -7761,6 +7761,59 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new TicTacToe(game, ttA, ttB, { x: ttx, z: ttz, ry: ttry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\ud83d\udc46 "Centre square\u2019s mine. Always is."', '\u270f\ufe0f "...and that\u2019s a draw. Again."', '\ud83d\udc40 "Don\u2019t breathe on it, you\u2019ll smudge my O."'] })); }
 
+  // Hand-clapping rollout, stop five of seven: round 2027 introduced `HandClapGame` (55-npcs.js,
+  // right after `TicTacToe`) in Candy Land, round 2028 carried it to Robot City, round 2029 to
+  // Victorian, round 2030 to Sunny Shore. Frosty Peak is next, the same order every earlier rollout
+  // on this mountain has already used. No new controller or prop: the exact same `HandClapGame`
+  // class, two kids standing close and facing each other, clapping through an endless beat that
+  // never misses and never finishes.
+  //
+  // A headless probe (`game.travel(5, 'from-hub')`, a real 600 ms wait for the travel fade's own
+  // `setTimeout` so `game.physics.terrain` was set before any `ground0()` call, then 3600 settling
+  // frames so every penguin, reindeer, hiker, the jump-roper and his watcher, the thumb-war pair, the
+  // rock-paper-scissors pair, the jacks girl, the jenga pair, the double-dutch trio and the
+  // tic-tac-toe pair above had all settled, then a 2 m grid sweep of open snow between radius 15 and
+  // 55 — short of the radius (58) where `snowRegion()`'s own procedural fill takes over — at least 5
+  // m clear of every one of those eight hand-placed spots, against `game.zones.blocked()` and every
+  // live physics box and circle, ranked by distance to the nearest one, then 9000 more frames
+  // tracking the top ten candidates for closest approach to any wandering soul) found `(31, 5)`
+  // clearest: 4.75 m from the nearest static box or circle at the settle snapshot, 18 m from the
+  // nearest other hand-placed spot (the thumb-war pair at (31, 23)), and never closer than 5.10 m to
+  // any wandering soul across the whole tracked window — the best of every candidate checked. Ground
+  // there is close to flat (`ground0()` reads 1.154 m at the centre and never strays more than 0.031
+  // m from that across a 0.5 m radius), flat enough that both rigs (sharing one `ground0()` sample
+  // the same way `HandClapGame`'s own constructor already does) won't visibly float or sink. `ry`
+  // points the pair back toward the village, the usual "face the passers-by" convention every stop
+  // in this rollout uses.
+  //
+  // Shirt colours (0xe8a03a, 0x3a8ae8, the same pair Sunny Shore's own hand-clapping pair already
+  // wears) checked against every `shirts:`/`shirt:` literal already in this mountain's own build —
+  // no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the tic-tac-toe pair above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this mountain's own "to meet" count really did move by exactly two and nothing else shifted. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the motion
+  // reads as clapping rather than just arm-waving is unverified, the same caveat the last four rounds
+  // each carried. Only Whisper Woods still owes its own stop.
+  { const hcx = 31, hcz = 5, hcry = atan2(0 - hcx, 0 - hcz);
+    const hcWardA = makeWardrobe(r, { shirts: [0xe8a03a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const hcWardB = makeWardrobe(r, { shirts: [0x3a8ae8], pants: [0x2a2a2a, 0x3a3a3a] });
+    const hcA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardA }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    const hcB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: hcWardB }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(hcA.group); W.add(hcB.group);
+    game.npcs.push(new HandClapGame(game, hcA, hcB, { x: hcx, z: hcz, ry: hcry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['Mine, mine, yours, mine \u2014 don\u2019t lose count!', 'Missed one! That\u2019s an extra round, those are the rules.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -58063,3 +58063,37 @@ suite. No visual check was possible in this environment (no browser, no Playwrig
 motion reads as clapping rather than arm-waving is unverified, the same caveat the last three
 rounds each carried. Frosty Peak and Whisper Woods still owe their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2031 — hand-clapping reaches Frosty Peak
+
+Before touching any code, `git status` again showed a detached HEAD — the same recurring issue
+rounds 2029 and 2030 both hit, since this sandbox starts from a fresh clone each run and the fixes
+from those rounds don't persist across sessions. This time it was harmless: `git fetch` showed
+`origin/main` already matched the detached commit exactly (round 2030's own push had landed fine),
+so `git checkout -B main origin/main` was enough to get back onto a real branch tracking the remote,
+no fast-forward or rewrite needed.
+
+Fifth stop of the hand-clapping rollout round 2027 started in Candy Land, carried by round 2028 to
+Robot City, round 2029 to Victorian and round 2030 to Sunny Shore: the same `HandClapGame`
+controller, no new code, built a fifth time on Frosty Peak's snow. **Two kids stand close by the
+mountain path, clapping through a beat that never misses and never finishes.** *"Mine, mine, yours,
+mine — don't lose count!"* *"Missed one! That's an extra round, those are the rules."*
+
+A headless probe (`game.travel(5, 'from-hub')`, a real 600 ms wait for the travel fade's own
+`setTimeout` so `game.physics.terrain` was actually set before any `ground0()` call — skipping that
+wait is the mistake this file's own comments warn every future round about — then 3600 settling
+frames so every penguin, reindeer, hiker and every earlier hand-placed vignette on this mountain had
+settled, then a 2 m grid sweep of open snow between radius 15–55 against `game.zones.blocked()` and
+every live physics box/circle, 5 m clear of all eight existing hand-placed spots specifically, then
+9000 more frames tracking the top ten for closest approach to any wandering soul) found `(31, 5)`
+clearest: 4.75 m static clearance, 18 m from the nearest other hand-placed spot, never closer than
+5.10 m to any wandering soul. Ground there reads 1.154 m and stays flat within 0.031 m across a
+0.5 m radius. Shirt colours (0xe8a03a, 0x3a8ae8, Sunny Shore's own pair reused) checked against
+every `shirts:`/`shirt:` literal already in this mountain's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere — confirmed via `git stash` that Frosty Peak's own "to meet" count moved by exactly
+two (252 → 254) and nothing else broke. No visual check was possible in this environment (no
+browser, no Playwright), so whether the motion reads as clapping rather than arm-waving is
+unverified, the same caveat the last four rounds each carried. Only Whisper Woods still owes its
+own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
