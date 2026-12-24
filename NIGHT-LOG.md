@@ -58967,3 +58967,49 @@ environment (no browser, no Playwright), so whether the chase reads clearly on o
 unverified, the usual caveat every round like this carries. Whisper Woods and the Neighborhood still
 owe duck duck goose their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2053 — duck duck goose closes out in Whisper Woods
+
+Duck duck goose's sixth stop of seven: round 2042 built the first in Candy Land, and rounds 2049
+through 2052 carried it to Robot City, Victorian, Sunny Shore and Frosty Peak in that order; this
+stop leans on the exact same `DuckDuckGoose` and `Kneeler` classes those four towns already built
+in 55-npcs.js, no new controller required. **Three kids sit in a loose ring on the forest floor; a
+fourth sits among them as the goose; a fifth walks the ring, tapping each head as she goes.** Tap
+an ordinary head and she just nods and moves on. Tap the goose's own and it genuinely scrambles up,
+and the two of them genuinely run one whole lap of the ring together before the goose drops back
+into its seat. *"🦆 "Duck... duck... duck...""* *"😱 "Not me!""* Like the other four stops, this
+wood never needed a prop to sit against, so the kids sit straight on the forest floor.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer, skater, kneeler, the
+card-trick performer, the hide-and-seek trio and every other hand-placed vignette in this wood had
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames to build a point cloud of everywhere anyone had actually stood or walked) swept a 2 m grid
+of the forest floor between radius 15 and 54, short of the radius (58) where `forestRegion()`'s own
+procedural fill takes over, checking the clearance of the whole ring's own footprint (its centre
+plus 12 points sampled around the 2.4 m outer circle the tapper actually walks) against
+`game.zones.blocked()` and every live physics box, together with that whole tracked cloud — the
+same full-footprint check the last three towns' own stops needed once a centre-only check kept
+turning up rings with one edge brushing a path or a wandering soul. `(-28, -40)` came back clearest
+once the full footprint was checked: 4.71 m clear of everyone and everything, static or wandering,
+anywhere around that circle — 7.07 m from the paperboy at (-35, -41) and 8.0 m from the card-trick
+performer at (-28, -48), comfortably inside the 58 m hand-off and well clear of the hollow oak home
+and every other hand-placed landmark in this wood. Ground varies gently across the four seats
+(0.90–1.07 m, a 0.17 m spread), so each kid and the goose sit on their own `ground0()` sample the
+way `DuckDuckGoose` and `Kneeler` already do on their own.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 — the same five every earlier ring
+already wears) checked against every `shirts:`/`shirt:` literal already in this wood's own build —
+no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings — confirmed via `git stash` that this wood's own "to meet" count moved from 284 to 289,
+exactly the five new friends, with the only other differences anywhere in the suite being the same
+harmless numeric drift (a kite's own height and line length, a woodcutter's log count, three
+worlds' own cat-rest heights) earlier rounds already flagged as the expected ripple whenever a
+shared-`rnd()` nudge like this one travels forward through later worlds. No visual check was
+possible in this environment (no browser, no Playwright), so whether the chase reads clearly on the
+forest floor is unverified, the usual caveat every round like this carries. Only the Neighborhood
+still owes duck duck goose its own stop; this rollout is now six of seven towns deep. Separately,
+this run also found that the local `main` branch (and `origin/main`) had fallen four rounds behind
+the actual work (rounds 2049–2052 existed only on a detached `HEAD`, never pushed) — fast-forwarded
+`main` to catch up before adding this round, so all of it ships together. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
