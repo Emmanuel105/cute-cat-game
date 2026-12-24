@@ -72356,6 +72356,91 @@ function buildForest(game, entry) {
     game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
 
+  // Hide and seek rollout, seventh and last stop, closing it out: rounds 2041, 2043, 2044, 2045
+  // and 2046 gave Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak their own stop, in
+  // that order, the same order every other paired vignette in this game (checkers, hand-clapping,
+  // tic-tac-toe, double dutch) has already walked for this wood too — Whisper Woods is the one
+  // world still owed its own. No new controller: the exact same `Seeker` and `Kneeler` classes those
+  // five rounds already built, just three plain wooden crates standing in for the candy canes,
+  // crates and barrels those other lands leaned on. **A girl presses both hands over her eyes
+  // against a crate on the forest floor, counting steadily, while two more kids crouch low behind
+  // two more crates a couple of steps away, waiting her out.** *"🙈 "...six... seven... eight...""*
+  // *"🤫 "Shh — she's not even looking this way.""*
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(6, 'from-hub')` directly, 3600 settling frames so every wanderer, skater, kneeler,
+  // the card-trick performer, the origami lady, the pin-the-tail camper, the checkers pair above and
+  // every other hand-placed vignette in this wood had all settled, then a second pass sampling every
+  // live NPC's own position every 20th frame over 9000 more frames to build a point cloud of
+  // everywhere anyone not airborne had actually stood or walked) swept a 2 m grid of the forest
+  // floor between radius 15 and 54 — short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over — against `game.zones.blocked()`, every live physics box, and that
+  // whole point cloud at once, checking all three footprints of the cluster (the seeker's own spot
+  // plus both fixed hider offsets, `(x−3, z−2)` and `(x+3, z−2)`, the same layout every earlier stop
+  // in this rollout uses) rather than just one settled snapshot, with a 4.5 m keep-clear of all 150
+  // other fixed-position NPCs already in this wood (found by scanning `game.npcs` for a fixed x/z
+  // rather than hand-copying coordinates). `(26, 36)` came back clearest: 5.15 m from the nearest
+  // other hand-placed spot (a charger at `(26.5, 29.5)`) and never closer than 5.15 m to any point in
+  // the tracked cloud across the whole window, radius 44.4 — comfortably clear of every candidate
+  // closer to the edge of the hand-built core. Ground there is gently sloped rather than flat
+  // (`ground0()` reads 0.82 m at the seeker's own spot, 1.00 m and 0.68 m at the two hiders', a 0.32
+  // m spread), so the seeker, both hiders and all three crates each sit on their own `ground0()`
+  // sample instead of one shared height, the same care every stop in this rollout already takes on
+  // uneven ground. `ry` points the seeker back toward the hollow oak, the usual "face the passers-by"
+  // convention every stop in this rollout uses.
+  //
+  // Shirt colours reused the usual three (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) every earlier stop in this
+  // rollout wears — checked against every `shirts:`/`shirt:` literal already in this wood's own
+  // build, no clash.
+  //
+  // Built dead last of everything this wood adds, right after the checkers pair above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this wood's own "to meet" count moved from 259 to 262, exactly the three new friends, and the
+  // only other differences anywhere in the suite were the same harmless numeric drift (a kite's own
+  // height and line length, three worlds' own cat-rest heights) every round like this already flags
+  // as the expected ripple when a shared-`rnd()` nudge travels forward through later worlds. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the crates
+  // read clearly as something to crouch behind on the forest floor is unverified, the usual caveat
+  // every round like this carries. All seven worlds now share this vignette (Candy Land, Robot City,
+  // Victorian, Sunny Shore, Frosty Peak, Whisper Woods, Neighborhood still owed its own stop from the
+  // start of this rollout) — hide and seek is now the ninth vignette to make it all the way around,
+  // after thumb war, rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe, hand-clapping and
+  // checkers.
+  { const hsx = 26, hsz = 36, hsry = atan2(0 - hsx, 0 - hsz);
+    const hsCrateM = mat(0x6b5a42, { roughness: 0.9, map: TEX.planks(28, 30) });
+    const hsCrateS = 0.95;
+    const seekCz = hsz + 0.9, seekCy = P.ground0(hsx, seekCz);
+    mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hsx, y: seekCy + hsCrateS / 2, z: seekCz, ry: r() * 0.5, parent: W });
+    P.addBox(hsx, seekCy + hsCrateS / 2, seekCz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x3a9a7a], pants: [0x2a2a30, 0x3a3228] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['🙈 "...six... seven... eight..."', '🙈 "Ready or not, here I come!"', '🙈 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: hsx - 3, hz: hsz - 2, shirt: 0x9a4a2a, female: false, cryIcon: '🤫', cries: ['🤫 "Shh — she\'s not even looking this way."', '🤫 "Stay low, she\'ll give up in a minute."'] },
+      { hx: hsx + 3, hz: hsz - 2, shirt: 0x2a4a9a, female: true, cryIcon: '😬', cries: ['😬 "Three more seconds and I\'m making a run for the crate."', '😬 "Don\'t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9, cy = P.ground0(hx, cz);
+      mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hx, y: cy + hsCrateS / 2, z: cz, ry: r() * 0.5, parent: W });
+      P.addBox(hx, cy + hsCrateS / 2, cz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt], pants: [0x2a2a30, 0x3a3228] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

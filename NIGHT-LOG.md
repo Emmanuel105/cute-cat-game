@@ -58727,3 +58727,43 @@ the crates read clearly as something to crouch behind on open snow is unverified
 every round like this carries. Only Whisper Woods still owes hide and seek its own stop; duck duck
 goose remains Candy Land-only. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2047 — hide and seek closes out in Whisper Woods
+
+Hide and seek's seventh and last stop of the seven worlds: rounds 2041, 2043, 2044, 2045 and 2046
+gave Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak their own stop, in that order —
+Whisper Woods was the one world still owed its own. No new controller: the same `Seeker` and
+`Kneeler` classes every earlier stop already built, just three plain wooden crates standing in for
+the candy canes, crates and barrels those other lands leaned on. **A girl presses both hands over
+her eyes against a crate on the forest floor, counting steadily, while two more kids crouch low
+behind two more crates a couple of steps away, waiting her out.** *"🙈 "...six... seven...
+eight...""* *"🤫 "Shh — she's not even looking this way.""*
+
+Placed at (26, 36). A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly,
+3600 settling frames so every wanderer, skater, kneeler and every other hand-placed vignette in
+this wood — including the checkers pair that just closed out above it — had settled, then a second
+pass sampling every live NPC's own position every 20th frame over 9000 more frames to build a
+point cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of the forest floor
+between radius 15 and 54 against `game.zones.blocked()`, every live physics box, and that whole
+point cloud, checking all three footprints of the cluster (the seeker's own spot plus both fixed
+hider offsets) at once, with a 4.5 m keep-clear of all 150 other fixed-position NPCs already in
+this wood. `(26, 36)` came back clearest: 5.15 m from the nearest other hand-placed spot (a charger
+at `(26.5, 29.5)`) and never closer than 5.15 m to the tracked cloud, radius 44.4. Ground there is
+gently sloped (`ground0()` runs 0.68 m to 1.00 m across the three kneeling spots), so the seeker,
+both hiders and all three crates each sit on their own `ground0()` sample.
+
+Shirt colours reused the usual three (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) every earlier stop in this
+rollout wears — checked clear against every shirt literal already in this wood's own build.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings —
+confirmed via `git stash` that Whisper Woods' own "to meet" count moved from 281 to 284, exactly
+the three new friends, and the only other differences anywhere in the suite were the same harmless
+numeric drift (a kite's own height and line length, a beach ball's pass count, a snowball count,
+two worlds' own cat-rest heights) every round like this already flags as the expected ripple when a
+shared-`rnd()` nudge travels forward through later worlds. No visual check was possible in this
+environment (no browser, no Playwright), so whether the crates read clearly as something to crouch
+behind on the forest floor is unverified, the usual caveat every round like this carries. All seven
+worlds now share this vignette (Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods, Neighborhood still owed its own stop from the start of this rollout) — hide and seek
+is now the ninth vignette to make it all the way around, after thumb war, rock-paper-scissors,
+jacks, jenga, double dutch, tic-tac-toe, hand-clapping and checkers. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
