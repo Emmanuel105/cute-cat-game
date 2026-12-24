@@ -58925,3 +58925,45 @@ anywhere in the suite. No visual check was possible in this environment (no brow
 Playwright), so whether the chase reads clearly on open dune sand is unverified, the usual caveat
 every round like this carries. Frosty Peak, Whisper Woods and the Neighborhood still owe duck duck
 goose their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2052 — duck duck goose reaches Frosty Peak
+
+Duck duck goose's fifth stop of seven: round 2042 built the first in Candy Land, and rounds 2049,
+2050 and 2051 carried it to Robot City, Victorian and Sunny Shore in that order; this stop leans on
+the exact same `DuckDuckGoose` and `Kneeler` classes those four towns already built in 55-npcs.js, no
+new controller required. **Three kids sit in a loose ring on the open snowfield; a fourth sits among
+them as the goose; a fifth walks the ring, tapping each head as she goes.** Tap an ordinary head and
+she just nods and moves on. Tap the goose's own and it genuinely scrambles up, and the two of them
+genuinely run one whole lap of the ring together before the goose drops back into its seat. *"🦆
+"Duck... duck... duck...""* *"😱 "Not me!""* Like the other three stops, this mountain never needed
+a prop to sit against, so the kids sit straight on the snow.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.travel(5,
+'from-hub')` directly, 3600 settling frames so every reindeer, hare, busker and every other
+hand-placed vignette on this mountain had settled, then a second pass sampling every live NPC's own
+position every 15th frame over 9000 more frames to build a point cloud of everywhere anyone had
+actually stood or walked) swept open snow between radius 15 and 48, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over, checking the clearance of the whole ring's own
+footprint — its centre plus 12 points around the 2.4 m outer circle the tapper actually walks —
+against `game.zones.blocked()` and every live physics box, together with that whole tracked cloud.
+The first pass centred the ring right on top of the magician's own spot: a ring exactly 2.4 m from
+its own centre reports that distance as "clear" even when the centre itself is occupied, so adding
+the centre to the checked footprint was needed before the search meant anything. `(39, 26)` came
+back clearest once the full footprint was checked: 3.45 m from the nearest physics box and 2.21 m
+from the nearest wandering soul (the tai chi elder at (35.5, 29.5)), well off the egg-and-spoon pair
+at (43, 23) and the thumb-war pair at (31, 23), comfortably inside the 58 m hand-off. Ground varies
+gently across the four seats (0.649–0.887 m), so each kid and the goose sit on their own `ground0()`
+sample the way `DuckDuckGoose` and `Kneeler` already do on their own.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 — the same five every earlier ring
+already wears) checked against every `shirts:`/`shirt:` literal already in this mountain's own
+build — no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings — confirmed via `git stash` that this mountain's own "to meet" count moved from 259
+to 264, exactly the five new friends, with the only other differences anywhere in the suite being
+the same harmless numeric drift (a kite's line length, a snowball throw count, three worlds' own
+cat-rest heights) earlier rounds already flagged as the expected ripple whenever a shared-`rnd()`
+nudge like this one travels forward through later worlds. No visual check was possible in this
+environment (no browser, no Playwright), so whether the chase reads clearly on open snow is
+unverified, the usual caveat every round like this carries. Whisper Woods and the Neighborhood still
+owe duck duck goose their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
