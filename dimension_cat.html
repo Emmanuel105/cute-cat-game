@@ -67951,6 +67951,48 @@ function buildForest(game, entry) {
     let ckWCryT = r.range(4, 9);
     U.push((dt) => { ckWCryT -= dt; if (ckWCryT <= 0) { ckWCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(ckWX, ckWZ, c.x, c.z) < 400) { game.toast(r.pick(ckWLines), 2400); SFX.talk(); } } }); }
 
+  // Freeze dance rollout, stop five of seven: round 2055 introduced `FreezeDancer` (55-npcs.js,
+  // right after `DuckDuckGoose`) in Robot City, and rounds 2056-2058 carried it to Victorian, Sunny
+  // Shore and Frosty Peak in turn — a kid dances a loose, bouncy beat then freezes dead still on a
+  // lopsided pose for a few seconds before the beat picks back up. No new controller here either:
+  // the same class, which places its own rig off `game.physics.ground0()` in its constructor, so
+  // this wood's own gentle floor needed no extra terrain handling at all.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling
+  // frames so every deer, fox, frog, owl, fairy, butterfly, the scooter kid, the conkers pair and
+  // everything else in this wood's own hand-built core had settled, then a second pass sampling
+  // every live NPC's own *world-space* position — via `getWorldPosition()`, not raw local
+  // `rig.group.position`, since a parented rig like the scooter kid's own would otherwise read as
+  // sitting at the scooter's own local origin — every 15th frame over 9000 more frames to build a
+  // point cloud of everywhere anyone had actually stood or walked) swept a grid of this wood's own
+  // floor (radius 8-54, held a few metres short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over, since that margin is what every earlier stop on this rollout also
+  // kept) against `game.zones.blocked()`, every live physics box (knee-to-head band), every other
+  // interactable's own greet/look circle (so as not to repeat the east rock's own round-626
+  // close-call with the wandering soul) and that whole tracked cloud, then refined the best
+  // candidates to a half-metre grid. `(38, -38)` came back clearest: 3.80 m from the nearest box,
+  // 5.95 m from the nearest tracked soul and 4.22 m from the nearest other interactable's own
+  // circle, radius 53.7 — comfortably short of the 54 m search cap and the 58 m hand-off, clear of
+  // the four hand-placed rocks, the scooter kid's own (22,10)-(30,10) run and the conkers pair at
+  // (20, -21.5). Ground there runs a gentle 1.06-1.22 m across a 2 m square with no cliff or step.
+  //
+  // Shirt colour (0xff2a8a, the same hot pink Robot City's, Victorian's, Sunny Shore's and Frosty
+  // Peak's own dancers already wear) checked against every `shirt:`/`shirts:` literal already in
+  // this wood's own build — no exact clash. Built dead last of everything this wood adds before the
+  // procedural fill below, the same tail-end spot every round like this uses: `makeHuman()`/
+  // `randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  {
+    const fdx = 38, fdz = -38, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+  }
+
   forestRegion(game, U, r, 58, WOODS_LIMIT - 8);
   makeHorizon(game, r, { clear: WOODS_LIMIT + 8, hills: true, hill: 0x2f4a30, rock: 0x3a4a3a, rock2: 0x44505a, snow: 0xdfe8f0, snowLine: 52, peaks: 28, woodCount: 460, woodBand: 44, woodHue: [0.26, 0.36], woodLight: [0.1, 0.2], trunk: 0x3a2a1c });
   // hollow oak home (north end of the stepping-stone path)

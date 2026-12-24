@@ -59211,3 +59211,48 @@ Local `main`'s own branch pointer had gone stale again, the same drift round 205
 origin/main` (keeping this round's own uncommitted edit, which `git checkout` carries across onto the
 reset branch) brought it back in line without any rebase or merge needed. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2059 — freeze dance reaches Whisper Woods
+
+Freeze dance rollout, stop five of seven: round 2055 introduced `FreezeDancer` (55-npcs.js) in
+Robot City, and rounds 2056-2058 carried it to Victorian, Sunny Shore and Frosty Peak in turn. This
+round carries it to Whisper Woods, fifth. No new controller: the same `FreezeDancer` class, which
+places its own rig off `game.physics.ground0()` in its constructor, so this wood's own gentle floor
+needed no extra terrain handling at all. **A kid dances a loose, bouncy beat on a quiet stretch of
+woodland floor in the wood's south-east corner, then freezes dead still on a lopsided pose for a
+few seconds before the beat picks back up.** *"🧊 "Froze you! ...wait, you don't move anyway.""*
+*"🧊 "Bet you can't hold still as long as me.""* *"🧊 "The beat always comes back. Always.""*
+Saying hello to her is the usual kind of friend (Whisper Woods' own count moved from 289 to 290).
+
+Also fixed a bug in the headless placement probe itself before trusting it: an early pass built its
+point cloud straight off each NPC's `rig.group.position`, which for a controller that parents its
+rig onto a moving prop — the scooter kid's own rig sits inside the scooter group, offset by only a
+few centimetres in local space — reads as sitting almost at the origin rather than out on the
+(22,10)-(30,10) run it actually rides. Switching to `getWorldPosition()` on each rig's group (the
+stub-three harness already implements it, walking the parent chain) turned up the real travelled
+positions and immediately ruled out a candidate near the scooter's own turnaround point that the
+buggy version had called clear.
+
+The corrected probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling
+frames so every deer, fox, frog, owl, fairy, butterfly, the scooter kid and the conkers pair had
+settled, then a second pass sampling every live NPC's own world-space position every 15th frame
+over 9000 more frames to build a point cloud of everywhere anyone had actually stood or walked)
+swept a grid of this wood's own floor (radius 8-54, held a few metres short of the radius (58)
+where `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, every live
+physics box (knee-to-head band), every other interactable's own greet/look circle (so as not to
+repeat the east rock's own round-626 close call with a wandering soul) and that whole tracked
+cloud, then refined the best candidates to a half-metre grid. `(38, -38)` came back clearest: 3.80 m
+from the nearest box, 5.95 m from the nearest tracked soul and 4.22 m from the nearest other
+interactable's own circle, radius 53.7 — short of the 54 m search cap and the 58 m hand-off, clear
+of the four hand-placed rocks, the scooter kid's own run and the conkers pair. Ground there runs a
+gentle 1.06-1.22 m across a 2 m square with no cliff or step.
+
+Shirt colour (0xff2a8a, the same hot pink the other four dancers already wear) checked against
+every `shirt:`/`shirts:` literal already in this wood's own build — no exact clash. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Whisper Woods' own "to meet" count moved from 289 to 290
+and nothing else in the suite shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the dance reads as dancing against this far woodland floor, and
+the freeze reads as frozen rather than briefly stiff, is unverified — the usual caveat every round
+like this carries. Two worlds left: the Neighborhood and Candy Land. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
