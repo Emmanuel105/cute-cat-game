@@ -59428,3 +59428,44 @@ reads clearly against open dune sand, and whether the straw-hat colour swap is v
 unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. Robot City, Frosty Peak, Whisper Woods, the Neighborhood and
 Candy Land still owe the marionette their own stop.
+
+## Round 2064 — a marionette for Robot City
+
+Marionette rollout, stop three of six: the last two rounds brought `Marionette` (55-npcs.js) to
+Victorian's street corner and Sunny Shore's boardwalk; this city had the same gap — "marionette" still
+turned up nowhere else in the source — and a factory floor is as good a place for a worker on a break
+to dangle a little scrap-metal puppet as a street corner is. **A tech now stands on the open factory
+floor, both hands raised to a little cross-bar, a small jointed puppet jigging on its strings below —
+legs kicking out in turn, rocking side to side, never once touching the floor.** *"Bolt's his name —
+welded him myself on a slow shift."* *"Two strings, no circuits. Sometimes the old way's still the
+best way."* *"Dance for the cat, Bolt — don't short yourself."* Saying hello to him is the usual kind
+of friend too, this city's own count moving from 264 to 265 (confirmed with `git stash`).
+
+No new controller needed, same as the last two stops — the existing `Marionette` class took its
+`hatColor` override again, this time a neon cyan (0x00e5ff) to match this city's own glow-trimmed
+look over the default wooden puppet body.
+
+A headless probe (the same `game.start('new')` / `game.load(2, 'from-hub')` / 3600-settle-then-9000-
+sample-every-15th-frame approach the last two stops used) swept a 2 m grid of this city's open floor
+between radius 10 and 90 against `game.zones.blocked()` and its physics boxes (2.2 m clearance),
+ranking survivors by distance to the nearest of its 236 live NPCs or tracked cloud point. `(-85, -29)`
+came back clearest: 17.4 m from the nearest soul either way, radius 89.8 — just inside the 98 m
+hand-built core where `robotRegion()`'s own procedural fill takes over. This city's own `ground0`
+reads a flat 0 everywhere (no terrain function at all), so no slope work was needed. Shirt colour
+(0x4a2a6a, a deep purple) checked by hand against every `shirts:`/`shirt:` literal already in this
+city's own build — no exact clash. Built dead last of everything this city adds, right after the
+freeze dancer and right before `spawnBySquirrel()`'s own call, the usual spot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged (370, circle collider only), this city's own friend total
+confirmed up by exactly one (264 to 265) via `git stash`, "every NPC is in the scene graph" held, and
+walkability held at its usual 88%+ on every world. No visual check was possible in this environment
+(no browser, no Playwright), so whether the puppet reads clearly against the metal floor, and whether
+the cyan hat is visible at all against the puppet body, is unverified, the usual caveat every round
+like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Frosty
+Peak, Whisper Woods, the Neighborhood and Candy Land still owe the marionette their own stop.
+
+This round's sandbox again started with `HEAD` detached from `main`, pointing at a commit 18 ahead of
+local `main`'s own ref; fast-forwarding local `main` to it (a strict descendant, confirmed with
+`git merge-base --is-ancestor`) and re-fetching showed `origin/main` was already at that same commit,
+so nothing was unpushed — the same shallow-clone artifact every round lately has logged.

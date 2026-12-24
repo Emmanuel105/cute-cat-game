@@ -39133,6 +39133,50 @@ function buildRobotCity(game, entry) {
       cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
+  // Marionette rollout, stop three of six: round 2062 introduced `Marionette` (55-npcs.js, right after
+  // `CatsCradle`) for Victorian's own street puppeteer, and round 2063 brought it to Sunny Shore's
+  // boardwalk; this city had the same gap (a `grep` for "marionette" across the whole source came back
+  // empty everywhere but those two), and a factory floor is as good a place for a worker on a break to
+  // dangle a little scrap-metal puppet as a street corner is. **A tech now stands on the open factory
+  // floor, both hands raised to a little cross-bar, a small jointed puppet jigging on its strings below
+  // — legs kicking out in turn, rocking side to side, never once touching the floor.** *"Bolt's his
+  // name — welded him myself on a slow shift."* *"Two strings, no circuits. Sometimes the old way's
+  // still the best way."* *"Dance for the cat, Bolt — don't short yourself."* Saying hello to the tech
+  // is the usual kind of friend too.
+  //
+  // No new controller needed, same as Sunny Shore's own stop: the existing `Marionette` class
+  // (55-npcs.js) took a `hatColor` override there for the coast's straw hat, and takes one here too —
+  // a neon cyan (0x00e5ff) to match this city's own glow-trimmed look, over the default wooden puppet
+  // body colour.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer and hand-placed
+  // vignette already built in this city — the freeze dancer above included — had settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames to build a point
+  // cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of open floor between
+  // radius 10 and 90 against `game.zones.blocked()` and every live physics box (2.2 m clearance),
+  // ranking survivors by distance to the nearest of this city's 236 live NPCs or tracked cloud point.
+  // `(-85, -29)` came back clearest: 17.4 m from the nearest soul either way, radius 89.8 — just inside
+  // the 98 m hand-built core where `robotRegion()`'s own procedural fill takes over. This city's own
+  // `ground0` reads a flat 0 everywhere (no terrain function at all), so no slope work was needed.
+  //
+  // Built dead last of everything this city adds, right after the freeze dancer above and right before
+  // `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses: `makeHuman()`/
+  // `randomPerson()` both draw off this city's own shared `r()` sequence unconditionally, and a fresh
+  // rig built any earlier would have shifted every random pick already placed above it. Shirt colour
+  // (0x4a2a6a, a deep purple not used anywhere else in this city's own build) checked by hand against
+  // every `shirts:`/`shirt:` literal already in this city's own build function — no exact clash.
+  {
+    const mpx = -85, mpz = -29, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x4a2a6a] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x00e5ff, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Bolt's his name \u2014 welded him myself on a slow shift.", "Two strings, no circuits. Sometimes the old way's still the best way.", "Dance for the cat, Bolt \u2014 don't short yourself."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
