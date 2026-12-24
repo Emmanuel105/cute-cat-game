@@ -3762,6 +3762,30 @@ class Checkers {
   }
 }
 
+// ---------------------------------------------------------------- seeker: stands face to a tree with both hands pressed over its eyes, counting aloud for hide-and-seek. The same static-pose shape `Mime`/`Washer`/`Detectorist` already use, just with both arms raised to the face instead of out front — and no `lookAtCat` call at all, since eyes covered means it never turns to track the cat going by, unlike every other NPC in this file.
+class Seeker {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🙈', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    rig.idleT = 1e6; rig.blinkT = 1e6;   // eyes stay covered: no idle fidget or blink to re-roll off the shared `rnd()` sequence
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.85, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.95, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.3, 10, dt);
+      B.sh.rotation.x = damp(B.sh.rotation.x, -1.85, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.95, 10, dt); B.sh.rotation.z = damp(B.sh.rotation.z, 0.3, 10, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.15, 8, dt);
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, sin(this.t * 2.6) * 0.03, 6, dt);   // a small sway, counting under its breath
+    }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {

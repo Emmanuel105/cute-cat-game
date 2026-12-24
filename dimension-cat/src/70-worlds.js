@@ -17944,6 +17944,69 @@ function buildCandyLand(game, entry) {
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] }));
   }
 
+  // Hide and seek: flagged as still missing by the same keyword sweep that led to tic-tac-toe (round
+  // ~1950) — "hide and seek" and "duck duck goose" were the two names that kept turning up empty
+  // afterward too, right through the checkers rollout that just closed out above. Hide and seek is
+  // the easier of the two to build honestly without faking an actual search: nothing here pretends
+  // the seeker can't see the hiders, it just never looks their way. **A girl stands face to a candy
+  // cane, both hands pressed over her eyes, counting steadily skyward while two more duck down behind
+  // their own canes a couple of steps south, waiting her out.** New controller, `Seeker`
+  // (55-npcs.js, right after `Checkers`): the same static-pose shape `Mime`/`Washer`/`Detectorist`
+  // already use, just both arms raised to the face instead of out front, and no `lookAtCat` call at
+  // all — eyes covered, so she never turns to track the cat going by, unlike every other NPC in this
+  // file. The two hiders reuse `Kneeler` outright, no new code: shins flat, hunched low behind their
+  // own cane, the same kneel every sandcastle, snowman and hopscotch-chalker in this game already
+  // kneels.
+  //
+  // Checked first that this was genuinely new: a `grep` for "hide and seek", "duck duck goose",
+  // "Seeker" and "Goose" across the whole `src/` tree came back empty except the one comment (this
+  // file, the tic-tac-toe round) that named both as still missing.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+  // wanderer and hand-placed performer already built above — the checkers pair included — had
+  // settled) swept open ground between radius 15 and 84 against `game.zones.blocked()` and every
+  // live physics box in the knee-to-head band (2.2-2.3 m clearance, checked at the counting spot and
+  // both kneeling spots together as one cluster), skipping the chocolate river's own keep-out band,
+  // then tracked the clearest candidates over 9000 more frames for closest approach to any wandering
+  // soul. `(-69, 21)` came back clearest: 9.21 m from the nearest wandering soul across the whole
+  // tracked window, radius 72.1 — comfortably inside the hand-built core and 68 m from the checkers
+  // pair above, the nearest other hand-placed spot. Candy Land's own `ground0` reads a flat 0 there
+  // and at both kneeling spots 2-3 m off, so no terrain work was needed.
+  //
+  // Shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) checked against every `shirts:`/`shirt:` literal
+  // already in this land's own build — no exact clash. Built dead last of everything this land adds,
+  // right after the checkers pair above and right before `spawnBySquirrel()`'s own call, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and fresh rigs built any earlier would have shifted every random pick already
+  // placed above them.
+  {
+    const hsx = -69, hsz = 21, hsry = 0, hsCaneH = r.range(2.0, 2.6);
+    const hsCane = makeCandyCane(hsCaneH); hsCane.position.set(hsx, 0, hsz + 0.9); hsCane.rotation.y = r() * TAU; W.add(hsCane);
+    P.addBox(hsx, hsCaneH / 2, hsz + 0.9, 0.5, hsCaneH, 0.5, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x3a9a7a] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\ude48 "...six... seven... eight..."', '\ud83d\ude48 "Ready or not, here I come!"', '\ud83d\ude48 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: -72, hz: 19, shirt: 0x9a4a2a, female: false, cryIcon: '\ud83e\udd2b', cries: ['\ud83e\udd2b "Shh \u2014 she\u2019s not even looking this way."', '\ud83e\udd2b "Stay low, she\u2019ll give up in a minute."'] },
+      { hx: -66, hz: 19, shirt: 0x2a4a9a, female: true, cryIcon: '\ud83d\ude2c', cries: ['\ud83d\ude2c "Three more seconds and I\u2019m making a run for the cane."', '\ud83d\ude2c "Don\u2019t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9, caneH = r.range(1.6, 2.0);
+      const cane = makeCandyCane(caneH); cane.position.set(hx, 0, cz); cane.rotation.y = r() * TAU; W.add(cane);
+      P.addBox(hx, caneH / 2, cz, 0.5, caneH, 0.5, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

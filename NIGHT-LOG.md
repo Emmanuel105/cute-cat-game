@@ -58435,3 +58435,65 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 reads clearly against this street's own ground is unverified, the usual caveat. The Checkers
 rollout is now complete across all seven worlds. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2041 — hide and seek, a genuinely new vignette in Candy Land
+
+`git status` showed a detached `HEAD` again, 44 commits ahead of a stale local `main` pointer that
+`origin/main` had already caught up with — the same false alarm round 2034 opened with, fixed the
+same way: `git branch -f main HEAD && git checkout main` before touching anything else.
+
+With the checkers rollout now covering all seven worlds, a fresh sweep for a genuinely new vignette
+turned up two playground classics that kept being *named* as missing without ever getting built:
+round 2020's own keyword sweep (the one that led to tic-tac-toe) listed "hide and seek" and "duck
+duck goose" right alongside noughts-and-crosses, and neither ever got a follow-up. Duck duck goose
+needs an actual chase with a swap at the end; hide and seek doesn't, if nobody insists the seeker
+genuinely can't see the hiders — plenty of other vignettes in this game already lean on that same
+unspoken truce. **A girl now stands face to a candy cane in Candy Land's own sweet-grass, both hands
+pressed over her eyes, counting steadily skyward, while two more kids duck down behind their own
+canes a couple of steps south, waiting her out.** *"🙈 "...six... seven... eight...""* *"🙈 "Ready or
+not, here I come!""* *"🙈 "I can hear someone giggling already.""* The hiders get their own lines too:
+*"🤫 "Shh — she's not even looking this way.""* and *"😬 "Don't you dare give us away, puss.""* Saying
+hello to any of the three is the usual kind of friend, so Candy Land's own "to meet" count rises by
+three.
+
+New controller, `Seeker` (55-npcs.js, right after `Checkers`): the same static-pose shape
+`Mime`/`Washer`/`Detectorist` already use, just both arms raised to the face instead of out front —
+and no `lookAtCat` call at all, since eyes covered means she never turns to track the cat going by,
+unlike every other NPC in this file. The two hiders needed no new code: `Kneeler` already kneels
+shins-flat and hunched, the same pose every sandcastle, snowman and hopscotch-chalker in this game
+already uses, reused here as "ducking down" behind a cane.
+
+Checked first that this was genuinely new: a `grep` for "hide and seek", "duck duck goose", "Seeker"
+and "Goose" across the whole `src/` tree came back empty except the one comment (round 2020's own)
+that named both as still missing — confirming "goose" elsewhere in the file (Frosty Peak's own
+migrating V of Canada geese, round ~1950-something) is an unrelated flock, not this game.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+wanderer and hand-placed performer already built in Candy Land — the checkers pair included — had
+settled) swept open ground between radius 15 and 84 against `game.zones.blocked()` and every live
+physics box in the knee-to-head band (2.2-2.3 m clearance, checked at the counting spot and both
+kneeling spots together as one cluster), skipping the chocolate river's own keep-out band, then
+tracked the clearest candidates over 9000 more frames for closest approach to any wandering soul. An
+earlier candidate near the park's own middle looked clear at the settle snapshot but turned out to
+have a patrolling wanderer walk within 6 cm of it later in the tracked window — a reminder that a
+single settle-frame snapshot isn't enough, only the full tracked sweep is. `(-69, 21)` came back
+clearest once that mistake was caught: 9.21 m from the nearest wandering soul across the whole
+tracked window, radius 72.1 — comfortably inside the hand-built core and 68 m from the checkers pair,
+the nearest other hand-placed spot. Candy Land's own `ground0` reads a flat 0 there and at both
+kneeling spots 2-3 m off, so no terrain work was needed. Shirt colours (0x3a9a7a, 0x9a4a2a,
+0x2a4a9a) checked against every `shirts:`/`shirt:` literal already in this land's own build — no
+exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Candy Land's own "to meet" count moved by exactly three
+(246 → 249) and the only other differences anywhere in the suite were the same harmless numeric
+drift (a kite's height and line length, two worlds' own cat-rest heights, a snowball throw count, a
+woodcutter's log count) earlier rounds already flagged as the expected ripple whenever a
+shared-`rnd()` nudge like this one travels forward through later worlds. No visual check was possible
+in this environment (no browser, no Playwright), so whether the covered-eyes pose reads clearly as
+"counting" rather than just an odd stance, and whether the kneeling hiders read as "hiding" rather
+than just kneeling, are both unverified — the usual caveat every round like this carries. Duck duck
+goose remains the one playground classic still unbuilt anywhere; hide and seek has only this one
+stop so far, with all six other worlds still owing their own. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
