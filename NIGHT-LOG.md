@@ -59101,3 +59101,38 @@ Local `main` turned out to be a stale fetch rather than a genuinely detached `HE
 remote-tracking ref was behind it — an explicit `git fetch origin main` cleared it without any
 fast-forward or rebase needed. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2056 — freeze dance reaches Victorian
+
+Round 2055 introduced `FreezeDancer` in Robot City and left every other world without it, the same
+one-world-at-a-time gap every new vignette here starts from. This round carries it to Victorian,
+second of seven. No new controller: the exact same `FreezeDancer` class (55-npcs.js), the exact same
+dance-then-freeze loop, the exact same three lines. **A kid dances a loose, bouncy beat on the open
+green north-west of the market square, then freezes dead still on a lopsided pose for a few seconds
+before the beat picks back up.** *"🧊 "Froze you! ...wait, you don't move anyway.""* *"🧊 "Bet you
+can't hold still as long as me.""* *"🧊 "The beat always comes back. Always.""* Saying hello to her
+is the usual kind of friend (Victorian's own count moved from 306 to 307).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-hub')` directly, 3600 settling frames so the barrel trio, the windup boy, the
+hacky-sack kids, the horse and carriage, the lamplighter and the duck-duck-goose ring already built
+in this town had all settled, then a second pass sampling every live NPC's own position every 15th
+frame over 9000 more frames to build a point cloud of everywhere anyone had actually stood or
+walked) swept a 2 m grid of open ground between radius 20 and 84 — short of the 88 where
+`victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()`, every live
+physics box (2.2 m clearance) and that whole tracked cloud, ranking survivors by distance to the
+nearest of this town's 269 live NPCs at the settle snapshot, then refined to a half-metre grid.
+`(-56.5, 37)` came back clearest: 12.54 m from the nearest NPC at the settle snapshot, never closer
+across the whole tracked window either, radius 67.5 — comfortably inside the 88 m hand-off and well
+off the market square, the lane and every other hand-placed spot in this town. Victorian's own
+`ground0` reads a flat 0 there too, so no terrain work was needed.
+
+Shirt colour (0xff2a8a, the same hot pink Robot City's own dancer already wears) checked against
+every `shirt:`/`shirts:` literal already in this town's own build — no exact clash. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Victorian's own "to meet" count moved from 306 to 307 and
+nothing else in the suite shifted. No visual check was possible in this environment (no browser, no
+Playwright), so whether the dance reads as dancing and the freeze reads as frozen on this town's own
+cobbles is unverified — the usual caveat every round like this carries. Five worlds left: Sunny
+Shore, Frosty Peak, Whisper Woods, the Neighborhood and Candy Land. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

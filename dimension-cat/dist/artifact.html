@@ -48137,6 +48137,45 @@ function buildVictorian(game, entry) {
     }
   }
 
+  // Freeze dance rollout, stop two of seven: round 2055 introduced `FreezeDancer` (55-npcs.js, right
+  // after `DuckDuckGoose`) in Robot City \u2014 a kid dances a loose, bouncy beat then freezes dead
+  // still on a lopsided pose for a few seconds before the beat picks back up. No new controller here:
+  // the exact same `FreezeDancer` class Robot City already uses. Victorian never uses terrain height
+  // (`ground0` reads a plain 0 everywhere short of the hills `victorianRegion()`'s own procedural
+  // fill adds past radius 88), so no terrain work was needed here either.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-hub')` directly, 3600 settling frames so the barrel trio, the windup boy,
+  // the hacky-sack kids, the horse and carriage, the lamplighter, every wanderer and talker in the
+  // square and the duck-duck-goose ring above had all settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames to build a point cloud of
+  // everywhere anyone had actually stood or walked) swept a 2 m grid of open ground between radius
+  // 20 and 84 \u2014 short of the 88 where `victorianRegion()`'s own procedural fill takes over \u2014
+  // against `game.zones.blocked()`, every live physics box (2.2 m clearance) and that whole tracked
+  // cloud, ranking survivors by distance to the nearest of this town's 269 live NPCs at the settle
+  // snapshot, then refined to a half-metre grid. `(-56.5, 37)` came back clearest: 12.54 m from the
+  // nearest NPC at the settle snapshot, never closer across the whole tracked window either, radius
+  // 67.5 \u2014 comfortably inside the 88 m hand-off and well off the market square, the lane and
+  // every terrace and hand-placed spot in this town.
+  //
+  // Shirt colour (0xff2a8a, the same hot pink Robot City's own dancer already wears) checked against
+  // every `shirts:`/`shirt:` literal already in this town's own build \u2014 no exact clash. Built
+  // dead last of everything this town adds, right after the duck-duck-goose ring above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  {
+    const fdx = -56.5, fdz = 37, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83e\uddca "Froze you! ...wait, you don\'t move anyway."', '\ud83e\uddca "Bet you can\'t hold still as long as me."', '\ud83e\uddca "The beat always comes back. Always."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
