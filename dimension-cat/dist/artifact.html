@@ -55597,6 +55597,85 @@ function buildBeach(game, entry) {
     game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
 
+  // Hide and seek rollout, fifth stop of seven: rounds 2041, 2043 and 2044 gave Candy Land, Robot
+  // City and Victorian their own stop, in that order — Sunny Shore is next. No new controller: the
+  // exact same `Seeker` and `Kneeler` classes those three rounds already built, just three
+  // sun-bleached wooden crates standing in for the candy canes, crates and barrels those lands
+  // leaned on. This coast has no ready-made crate of its own to point at, but the coconut shy above
+  // (its stall at (-24, 10)) keeps its spare coconuts and prize cups in exactly this kind of crate,
+  // so three more stacked in the dune grass just past its own backdrop read as stall overspill
+  // rather than imported scenery. **A girl presses both hands over her eyes against a crate in the
+  // dune grass behind the coconut shy, counting steadily, while two more kids crouch low behind two
+  // more crates a couple of steps south, waiting her out.** *"\ud83d\ude48 "...six... seven...
+  // eight...""* *"\ud83e\udd2b "Shh \u2014 she\u2019s not even looking this way.""*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, surfer, digger, the coconut shy's own thrower and every other hand-placed vignette on
+  // this coast \u2014 including the checkers pair above \u2014 had settled, then a second pass
+  // sampling every live NPC's own position every 20th frame over 9000 more frames, building a full
+  // point cloud of everywhere anyone not airborne, gulls and butterflies excluded, had actually
+  // stood or walked) swept a 1 m grid of dry sand between radius 15 and 55, short of the radius (58)
+  // where `beachRegion()`'s own procedural fill takes over, against `game.zones.blocked()`, every
+  // live physics box (1.1\u20131.2 m clearance) and that whole point cloud at once rather than a
+  // single settled snapshot \u2014 this coast is dense enough by now (234 live NPCs in the
+  // hand-built core alone) that a one-frame check kept turning up spots a patrolling lamplighter or
+  // some other wandering soul walked straight through later in the window. `(-24, 13)` came back
+  // clearest once the full cloud was checked: 4.12 m clear of everyone and everything, static or
+  // wandering, across the whole tracked window \u2014 tighter than Candy Land's, Robot City's or
+  // Victorian's own stop, but the best this coast had anywhere; every other candidate in the
+  // hand-built core came back at 4.1 m or worse once the lamplighter's own route and every other
+  // wandering soul were weighed in, not just a single settled instant. Ground varies from 0.31 m to
+  // 0.58 m across the six footprints checked (the three kids and their three crates, each one a
+  // fraction further off than the kid kneeling at it) \u2014 dune sand, not a flat floor \u2014 so
+  // every crate and every kid sits on its own `ground0()` sample rather than one shared height, the
+  // same care this coast's own seesaw already takes on the same dune.
+  //
+  // Shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a \u2014 the same three Candy Land's, Robot City's and
+  // Victorian's own trios already wear) checked against every `shirts:`/`shirt:` literal already in
+  // this coast's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this coast adds, right after the checkers pair above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, confirmed against the unmodified tree via `git stash` that
+  // this coast's own "to meet" count moved by exactly three and nothing else shifted. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the crates read
+  // clearly as something to crouch behind, so close to the coconut shy's own backdrop, is
+  // unverified, the usual caveat every round like this carries. Frosty Peak and Whisper Woods still
+  // owe hide and seek their own stop.
+  { const hsx = -24, hsz = 13, hsry = atan2(-hsx, -hsz);
+    const hsCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const hsCrateS = 0.95;
+    const seekCz = hsz + 0.9, seekCy = P.ground0(hsx, seekCz);
+    mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hsx, y: seekCy + hsCrateS / 2, z: seekCz, ry: r() * 0.5, parent: W });
+    P.addBox(hsx, seekCy + hsCrateS / 2, seekCz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x3a9a7a], pants: [0x2a2a30, 0x3a3228] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\ude48 "...six... seven... eight..."', '\ud83d\ude48 "Ready or not, here I come!"', '\ud83d\ude48 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: hsx - 3, hz: hsz - 2, shirt: 0x9a4a2a, female: false, cryIcon: '\ud83e\udd2b', cries: ['\ud83e\udd2b "Shh \u2014 she\u2019s not even looking this way."', '\ud83e\udd2b "Stay low, she\u2019ll give up in a minute."'] },
+      { hx: hsx + 3, hz: hsz - 2, shirt: 0x2a4a9a, female: true, cryIcon: '\ud83d\ude2c', cries: ['\ud83d\ude2c "Three more seconds and I\u2019m making a run for the crate."', '\ud83d\ude2c "Don\u2019t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9, cy = P.ground0(hx, cz);
+      mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hx, y: cy + hsCrateS / 2, z: cz, ry: r() * 0.5, parent: W });
+      P.addBox(hx, cy + hsCrateS / 2, cz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt], pants: [0x2a2a30, 0x3a3228] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

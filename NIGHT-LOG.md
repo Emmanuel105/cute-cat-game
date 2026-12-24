@@ -58645,3 +58645,43 @@ browser, no Playwright), so whether the barrels read clearly as something to cro
 unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak and Whisper
 Woods still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2045 — hide and seek reaches Sunny Shore
+
+Hide and seek's fourth stop of seven, same order every other paired vignette in this game
+(checkers, hand-clapping, tic-tac-toe, double dutch) has already walked. No new controller: the
+same `Seeker` and `Kneeler` classes rounds 2041, 2043 and 2044 already built, just three
+sun-bleached wooden crates standing in for the candy canes, crates and barrels those lands leaned
+on. This coast has no ready-made crate of its own, but the coconut shy a few steps north keeps its
+spare coconuts and prize cups in exactly this kind of crate, so three more stacked in the dune
+grass just past its own backdrop read as stall overspill rather than imported scenery. **A girl
+presses both hands over her eyes against a crate in the dune grass behind the coconut shy,
+counting steadily, while two more kids crouch low behind two more crates a couple of steps south,
+waiting her out.** *"🙈 "...six... seven... eight...""* *"🤫 "Shh — she's not even looking this
+way.""*
+
+Placed at (-24, 13). Sunny Shore turned out to be the most crowded world tried yet for this
+rollout — 234 live NPCs already packed into its hand-built core after 2044 earlier rounds — so a
+single-frame clearance check kept finding spots a patrolling lamplighter or some other wandering
+soul walked straight through later. A headless probe instead built a full point cloud (every live
+NPC's position, sampled every 20th frame over 9000 simulated frames, gulls and butterflies left
+out since they fly overhead) and swept a 1 m grid of dry sand against that whole cloud at once,
+not just one settled snapshot. (-24, 13) came back clearest at 4.12 m clear of everyone and
+everything across the whole tracked window — tighter than this rollout's three earlier stops, but
+the best this coast had anywhere; nowhere else in the hand-built core did better once the
+lamplighter's own route was weighed in properly. Ground runs from 0.31 m to 0.58 m across the six
+footprints (three kids, three crates), dune sand rather than a flat floor, so every crate and kid
+sits on its own `ground0()` sample instead of one shared height.
+
+Shirt colours reused the same three every earlier stop in this rollout wears (0x3a9a7a, 0x9a4a2a,
+0x2a4a9a) — checked against every shirt literal already in this coast's own build, no clash.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings — confirmed
+via `git stash` that Sunny Shore's own "to meet" count moved from 264 to 267, exactly the three new
+friends, and the only other differences anywhere in the suite were the same harmless numeric drift
+(a kite's own height and line length, three worlds' own cat-rest heights) every round like this
+already flags as the expected ripple when a shared-`rnd()` nudge travels forward through later
+worlds. No visual check was possible in this environment (no browser, no Playwright), so whether
+the crates read clearly as something to crouch behind, tucked so close to the coconut shy's own
+backdrop, is unverified, the usual caveat every round like this carries. Frosty Peak and Whisper
+Woods still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
