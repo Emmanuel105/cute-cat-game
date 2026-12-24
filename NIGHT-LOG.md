@@ -58767,3 +58767,44 @@ Whisper Woods, Neighborhood still owed its own stop from the start of this rollo
 is now the ninth vignette to make it all the way around, after thumb war, rock-paper-scissors,
 jacks, jenga, double dutch, tic-tac-toe, hand-clapping and checkers. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2048 — hide and seek finally reaches the Neighborhood
+
+Hide and seek's seventh and last stop: rounds 2041, 2043, 2044, 2045, 2046 and 2047 gave Candy
+Land, Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods their own stop, in that
+order — the Neighborhood itself, the world every one of those reskins started from, was the one
+still owed its own. No new controller: the exact same `Seeker` and `Kneeler` classes every earlier
+stop already built, just three plain wooden crates standing in for the candy canes, crates and
+barrels those other lands leaned on. **A girl presses both hands over her eyes against a crate on
+the open grass past the beach gate, counting steadily, while two more kids crouch low behind two
+more crates a couple of steps away, waiting her out.** *"🙈 "...six... seven... eight...""* *"🤫
+"Shh — she's not even looking this way.""*
+
+Placed at (68, 40). A headless probe (default boot lands on the Neighborhood, 3600 settling frames
+so every neighbour, the potter past the beach gate, the squirrel race and the checkers pair above
+had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+9000 more frames to build a point cloud of everywhere anyone had actually stood or walked) swept a
+2 m grid of open ground between radius 30 and 85 against `game.zones.blocked()`, every live
+physics box (2.3 m clearance) and that whole point cloud, checking all three footprints of the
+cluster (the seeker's own spot plus both fixed hider offsets) at once rather than just one settled
+snapshot, with a 6 m keep-clear of every other fixed-position NPC on this street. `(68, 40)` came
+back clearest: 13.6 m from the nearest other hand-placed spot and never closer than 9.0 m across
+the whole cluster to any point in the tracked cloud, radius 78.9 — well inside the 95 m walkable
+edge. Ground there is flat (`ground0` = 0 at all three footprints), so no terrain work was needed.
+
+The rollout's usual trio of shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) ran into the same snag
+Frosty Peak's own stop hit: 0x3a9a7a and 0x9a4a2a both turned out to already be spoken for on this
+street, so this stop swaps in 0x2a9a8a and 0x9a3a1a instead, checked clear against every
+`shirts:`/`shirt:` literal already in this street's own build, and keeps 0x2a4a9a, the one colour
+of the three nothing here had claimed. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings — confirmed via `git stash` that the Neighborhood's own "to meet"
+count moved from 244 to 247, exactly the three new friends, and the only other differences
+anywhere in the suite were the same harmless numeric drift (a kite's own height and line length, a
+snowball throw count, several worlds' own cat-rest heights) every round like this already flags as
+the expected ripple when a shared-`rnd()` nudge travels forward through later worlds. No visual
+check was possible in this environment (no browser, no Playwright), so whether the crates read
+clearly as something to crouch behind on open grass is unverified, the usual caveat every round
+like this carries. **All seven worlds now share this vignette** — hide and seek joins thumb war,
+rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe, hand-clapping and checkers as the
+ninth pairing to make it all the way around the hub, and the rollout is complete. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -22108,6 +22108,88 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Checkers(game, ckgA, ckgB, { x: ckgx, z: ckgz, ry: ckgry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
 
+  // Hide and seek rollout, seventh and last stop, closing it out: rounds 2041, 2043, 2044, 2045,
+  // 2046 and 2047 gave Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods
+  // their own stop, in that order, the same order every other paired vignette on this street
+  // (checkers above included) has already walked — the Neighborhood itself, the world every one of
+  // those reskins started from, was the one still owed its own. No new controller: the exact same
+  // `Seeker` and `Kneeler` classes (55-npcs.js) those six rounds already built, just three plain
+  // wooden crates standing in for the candy canes, crates and barrels those other lands leaned on.
+  // **A girl presses both hands over her eyes against a crate on the open grass past the beach
+  // gate, counting steadily, while two more kids crouch low behind two more crates a couple of
+  // steps away, waiting her out.** *"🙈 "...six... seven... eight..."" * *"🤫 "Shh — she's not even
+  // looking this way.""*
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // default boot lands on the Neighborhood, 3600 settling frames so every neighbour, the potter past
+  // the beach gate, the squirrel race, the checkers pair above and every other hand-placed vignette
+  // on this street had settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a point cloud of everywhere anyone had actually stood
+  // or walked) swept a 2 m grid of open ground between radius 30 and 85 against `game.zones.blocked()`,
+  // every live physics box (2.3 m clearance) and that whole point cloud, checking all three
+  // footprints of the cluster (the seeker's own spot plus both fixed hider offsets, `(x−3, z−2)` and
+  // `(x+3, z−2)`, the same layout every earlier stop in this rollout uses) rather than just one
+  // settled snapshot, with a 6 m keep-clear of every fixed-position NPC already on this street
+  // (found by scanning `game.npcs` for a fixed x/z rather than hand-copying coordinates). `(68, 40)`
+  // came back clearest: 13.6 m from the nearest other hand-placed spot (the ventriloquist's own
+  // scooter-race kid at (81.5, 42) by way of the potter, and the jacks girl at (54, 36)) and never
+  // closer than 9.0 m across the whole cluster to any point in the tracked cloud, radius 78.9 — well
+  // inside the 95 m walkable edge. The Neighborhood keeps `ground0` flat at 0 everywhere (confirmed
+  // at all three footprints), so no terrain work was needed; `ry` points the seeker back toward the
+  // village centre, the same "face the passers-by" convention every stop in this rollout uses.
+  //
+  // The rollout's usual trio of shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) ran into the same
+  // problem Frosty Peak's own stop (round 2046) hit: a `grep` for every `shirts:`/`shirt:` literal
+  // already in this street's own build turned up both 0x3a9a7a (the raccoon scoper's wardrobe,
+  // round 2037-ish) and 0x9a4a2a (the roaster's bag) already spoken for, so this stop swaps in
+  // 0x2a9a8a and 0x9a3a1a instead — neither one a match for anything already on this street — and
+  // keeps 0x2a4a9a, the one colour of the three nothing here had claimed.
+  //
+  // Built dead last of everything this street adds, right after the checkers pair above, the same
+  // tail-end spot every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this street's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere — confirmed via `git stash` that the Neighborhood's own "to
+  // meet" count moved by exactly three, and the only other differences anywhere in the suite were
+  // the same harmless numeric drift (a kite's own height and line length, a beach ball's pass count,
+  // a snowball throw count, several worlds' own cat-rest heights) every round like this already
+  // flags as the expected ripple when a shared-`rnd()` nudge travels forward through later worlds.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // crates read clearly as something to crouch behind on open grass is unverified, the usual caveat
+  // every round like this carries. **All seven worlds now share this vignette** — hide and seek
+  // joins thumb war, rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe, hand-clapping and
+  // checkers as the ninth pairing to make it all the way around the hub, and the rollout is complete.
+  { const hsx = 68, hsz = 40, hsry = atan2(0 - hsx, 0 - hsz);
+    const hsCrateM = mat(0x6b5a42, { roughness: 0.9, map: TEX.planks(28, 30) });
+    const hsCrateS = 0.95;
+    const seekCz = hsz + 0.9, seekCy = P.ground0(hsx, seekCz);
+    mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hsx, y: seekCy + hsCrateS / 2, z: seekCz, ry: r() * 0.5, parent: W });
+    P.addBox(hsx, seekCy + hsCrateS / 2, seekCz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x2a9a8a], pants: [0x2a2a30, 0x3a3228] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['🙈 "...six... seven... eight..."', '🙈 "Ready or not, here I come!"', '🙈 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: hsx - 3, hz: hsz - 2, shirt: 0x9a3a1a, female: false, cryIcon: '🤫', cries: ['🤫 "Shh — she\'s not even looking this way."', '🤫 "Stay low, she\'ll give up in a minute."'] },
+      { hx: hsx + 3, hz: hsz - 2, shirt: 0x2a4a9a, female: true, cryIcon: '😬', cries: ['😬 "Three more seconds and I\'m making a run for the crate."', '😬 "Don\'t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9, cy = P.ground0(hx, cz);
+      mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hx, y: cy + hsCrateS / 2, z: cz, ry: r() * 0.5, parent: W });
+      P.addBox(hx, cy + hsCrateS / 2, cz, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt], pants: [0x2a2a30, 0x3a3228] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
