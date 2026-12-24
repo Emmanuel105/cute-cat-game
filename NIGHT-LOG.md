@@ -58497,3 +58497,74 @@ than just kneeling, are both unverified — the usual caveat every round like th
 goose remains the one playground classic still unbuilt anywhere; hide and seek has only this one
 stop so far, with all six other worlds still owing their own. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2042 — duck duck goose, with an actual chase this time
+
+Picked up exactly where round 2041 left off: "duck duck goose remains the one playground classic
+still unbuilt anywhere," flagged there as harder than hide-and-seek specifically because it "needs
+an actual chase with a swap at the end" rather than a counting trick nobody has to actually run.
+This round builds the chase rather than faking it. **Three kids sit cross-legged in a loose ring on
+Candy Land's own sweet-grass; a fourth sits among them as the goose; a fifth walks the ring outside
+their knees, tapping each head as she goes.** Tap an ordinary head and she just nods and moves on to
+the next. Tap the goose's own and it genuinely scrambles to its feet, and the two of them genuinely
+run one whole lap of the ring together — same ground, same speed, same path — before the goose drops
+back into its seat and the tapper wanders on round to the next head. *"🦆 "Duck... duck... duck...""*
+*"😱 "Not me!""* Nobody is ever tagged and nobody swaps who's "it": the same kid keeps going round
+forever, same as `Seeker`'s own counter never stops counting — this game doesn't model who wins,
+only that the chase genuinely happens.
+
+New controller, `DuckDuckGoose` (55-npcs.js, right after `Seeker`). It tracks two continuous angles
+around a shared ring — the tapper's and the goose's — rather than the discrete stop-list a
+`Patroller` walks between: the tapper advances one seat (`unit = TAU/n`) at a time, pausing to `nod`
+at each ordinary seat and calling a toast + `SFX.tag()` at the goose's own; the goose itself just sits
+(reusing the shin-flat `Kneeler` pose, blended in by a `squat` factor instead of snapped) until that
+moment, then both angles race the same extra `TAU` together and the goose settles back down when its
+own lap completes. The tapper walks half a metre further out than the seated ring (`outset`) so it
+never stands where a seated kid already is; the goose steps out to that same outer radius only while
+it's up and running, blending back to the inner seat radius as it sits. Deliberately skips
+`Wanderer.prototype.lookAtCat` — the same choice `Seeker` made for its own reason — because that
+helper's photo-mode branch forces `state = 'idle'` on anything whose own state machine does not
+already use the `walk`/`idle` names `Patroller` and `Wanderer` share, and this one needed its own
+four-state vocabulary (`walk`/`tap`/`call`/`chase`) to keep the tap cycle and the chase lap legible;
+tried it first, watched a photo taken mid-walk freeze the tapper in a state nothing here ever clears,
+and took it back out rather than rename the lot to dodge a hook built for someone else's state
+machine. Three of the four ring seats are plain `Kneeler`s, no new code, same as every other
+sit-on-the-ground kid in this file.
+
+Checked first that this was genuinely new: a `grep` for "duck duck goose", "DuckDuckGoose" and
+"Goose" across the whole `src/` tree came back empty except round 2041's own note that it was still
+missing (the other "Goose" in this file is Frosty Peak's unrelated migrating flock).
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every duck, wanderer and hand-placed
+performer already built — the checkers pair and the hide-and-seek trio included — had settled) swept
+open ground on a 2 m grid between radius 18 and 86 against `game.zones.blocked()` (2.9 m pad: the
+ring's own outer walking radius plus a character's girth) and every live physics box at eight points
+around the ring itself, skipping the chocolate river's own keep-out band and staying 12 m off every
+other hand-placed spot already known in this land, then tracked the clearest candidates over 9000
+more frames sampling every live circle every 15th frame for closest approach to any wandering soul.
+`(-15, 24)` came back clearest: 11.43 m from the nearest wandering soul across the whole tracked
+window, radius 28 — well inside the hand-built core, a clean 33 m off the dog-walker's own loop at
+`(18.5, 22.75)`, the nearest other hand-placed spot. Candy Land's own `ground0` reads a flat 0 there
+and at every seat around it, so no terrain work was needed.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9) checked against every
+`shirts:`/`shirt:` literal already in this land's own build — no exact clash. Every random draw this
+block makes (two wardrobes and `randomPerson` calls for the tapper and the goose, three more for the
+ring, the controller's own `t0`/`cryT0`/`phase0`/`gPhase0`) comes from this land's own local `r()`,
+never the shared global `rnd()` — `DuckDuckGoose` grew its own `phase0`/`gPhase0` parameters
+specifically so its two walk clocks wouldn't have to draw from the shared sequence either, the same
+spare-the-sequence trick `Patroller`'s own `phase0` already takes.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Candy Land's own "to meet" count moved by exactly five
+(249 → 254, one each for the tapper, the goose and the three seated kids) and the only other
+differences anywhere in the suite were the same harmless numeric drift (a kite's height and line
+length, two worlds' own cat-rest heights, a snowball throw count, a woodcutter's log count) every
+round like this already flags as the expected ripple when a shared-`rnd()` nudge travels forward
+through later worlds. No visual check was possible in this environment (no browser, no Playwright),
+so whether the chase actually reads as a chase — the goose keeping pace with the tapper rather than
+just two kids running in a circle — is unverified, the same caveat every round like this carries.
+Duck duck goose now has its first stop, with all six other worlds still owing their own; hide and
+seek is still Candy Land-only too. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

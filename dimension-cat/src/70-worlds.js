@@ -18007,6 +18007,80 @@ function buildCandyLand(game, entry) {
     }
   }
 
+  // Duck duck goose: the other half of round 2020's own "still missing" list that hide-and-seek
+  // (just above) didn't cover — flagged there specifically for needing "an actual chase with a swap
+  // at the end", which every other ring game in this file dodges with a counting trick instead. This
+  // one doesn't dodge it. **Three kids sit cross-legged in a loose ring on the sweet-grass; a fourth
+  // sits among them as the goose, waiting; a fifth walks the ring outside their knees, tapping each
+  // head as she passes.** Tap a regular head and she just nods and moves on; tap the goose's own and
+  // it genuinely scrambles up, and the two of them genuinely run one whole lap of the ring together
+  // before the goose drops back into its own seat and the tapper wanders on round to the next head.
+  // Nobody is ever tagged and nobody ever swaps who's "it" — the same kid keeps going round forever,
+  // same as `Seeker`'s own counter upstream never stops counting. *"🦆 "Duck... duck... duck...""*
+  // *"😱 "Not me!""*
+  //
+  // New controller, `DuckDuckGoose` (55-npcs.js, right after `Seeker`): the ring itself is nothing
+  // more than the same angle-per-seat formula plenty of other `Kneeler` rounds already place by hand
+  // one seat at a time, just walked in a loop here instead. Three of the four ring seats are plain
+  // `Kneeler`s, same as every other sit-on-the-ground kid in this file; the fourth (the goose) and the
+  // tapper are the two rigs this controller actually drives, standing, running and sitting back down
+  // on its own continuous angle rather than the discrete points a `Patroller` walks between.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every duck,
+  // wanderer and hand-placed performer already built above — the checkers pair and the hide-and-seek
+  // trio included — had settled) swept open ground on a 2 m grid between radius 18 and 86 against
+  // `game.zones.blocked()` (2.9 m pad: the ring's own outer walking radius plus a character's girth)
+  // and every live physics box at eight points around the ring itself (knee-to-head band), skipping
+  // the chocolate river's own keep-out band and staying 12 m off every other hand-placed spot already
+  // known in this land, then tracked the clearest candidates over 9000 more frames sampling every
+  // live circle every 15th frame for closest approach to any wandering soul. `(-15, 24)` came back
+  // clearest: 11.43 m from the nearest wandering soul across the whole tracked window, radius 28 —
+  // well inside the hand-built core, and a clean 33 m off the dog-walker's own loop at
+  // `(18.5, 22.75)`, the nearest other hand-placed spot. Candy Land's own `ground0` reads a flat 0
+  // there and at every seat around it, so no terrain work was needed.
+  //
+  // Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9) checked against every
+  // `shirts:`/`shirt:` literal already in this land's own build — no exact clash. Built dead last of
+  // everything this land adds, right after the hide-and-seek trio above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this land's own shared `r()` sequence unconditionally, and fresh rigs built any earlier would have
+  // shifted every random pick already placed above them.
+  {
+    const ddgCx = -15, ddgCz = 24, ddgR = 1.9, ddgN = 4, ddgUnit = TAU / ddgN;
+    const ddgSeat = (i) => { const a = i * ddgUnit; return [ddgCx + sin(a) * ddgR, ddgCz + cos(a) * ddgR]; };
+
+    const gooseWard = makeWardrobe(r, { shirts: [0x3a9ae8] });
+    const gooseKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: gooseWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(gooseKid.group);
+
+    const itWard = makeWardrobe(r, { shirts: [0xd94a7a] });
+    const itKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: itWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(itKid.group);
+
+    game.npcs.push(new DuckDuckGoose(game, itKid, gooseKid, { cx: ddgCx, cz: ddgCz, radius: ddgR, n: ddgN, gooseIdx: 0,
+      t0: r.range(0, 10), cryT0: r.range(5, 10), phase0: r() * TAU, gPhase0: r() * TAU,
+      cries: ['\ud83e\udd86 "Duck... duck... duck..."', '\ud83e\udd86 "Not it, not it, not it..."'] }));
+
+    const ddgRing = [
+      { i: 1, shirt: 0x4ae89a, female: false },
+      { i: 2, shirt: 0xe8d43a, female: true },
+      { i: 3, shirt: 0x7a4ad9, female: false },
+    ];
+    for (const { i, shirt, female } of ddgRing) {
+      const [kx, kz] = ddgSeat(i);
+      const ward = makeWardrobe(r, { shirts: [shirt] });
+      const kid = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(kid.group);
+      game.npcs.push(new Kneeler(game, kid, { x: kx, z: kz, ry: atan2(ddgCx - kx, ddgCz - kz), t0: r.range(0, 10), cryT0: r.range(5, 10) }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

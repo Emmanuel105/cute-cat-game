@@ -3786,6 +3786,102 @@ class Seeker {
   }
 }
 
+// ---------------------------------------------------------------- duck duck goose: a ring of kids sitting on the ground, with one going round tapping heads. Round 2041's own hide-and-seek answered half of round 2020's "still missing" list — this is the other half, and it was left for later specifically because it "needs an actual chase with a swap at the end", unlike the counting-trick every other ring game in this file gets away with. This one gives it a real chase: `itRig` genuinely walks the ring, tapping every seat (`Kneeler`, same as everywhere else — the caller builds those, same as `Seeker`'s hiders) it passes, and the moment it reaches `gooseIdx`'s own seat, `gooseRig` genuinely stands and both genuinely run one full lap of the same ring before the goose sits back down and "it" wanders on to the next seat. No tag is ever thrown — the goose always makes it home, which is the comedic shape every other losing-side vignette in this file already settles for (`Playmates`'s own tag is the one exception, and that one swaps who's "it"; this one never does, so the same kid keeps circling forever, same as `Seeker` never stops counting).
+class DuckDuckGoose {
+  /** cx/cz/radius/n describe the ring the caller has already seated `n-1` kids around with `Kneeler`,
+   * at angles `i/n*TAU` for i in 0..n-1 — gooseIdx is which of those n seats is this goose's own; the
+   * caller leaves that one seat for `gooseRig` instead. `itRig` never sits: it starts one seat past
+   * the goose's own and walks the ring at `outset` metres further out than the seated ring itself, so
+   * it never stands where a seated kid already is, tapping every seat it reaches ('nod') until it
+   * reaches the goose's own, calls out, and both genuinely run the lap together before the goose
+   * settles back down and "it" carries on to the next seat. speed/chaseSpeed are ground speeds in
+   * the usual metres/second, same unit as every other controller's own `speed`. `phase0`/`gPhase0`
+   * let a caller fix the two walk/run clocks directly off its own seeded `r()` instead of the shared
+   * global `rnd()` — the same spare-the-sequence trick `Patroller`'s own `phase0` already takes. */
+  constructor(game, itRig, gooseRig, { cx, cz, radius = 1.9, outset = 0.5, n = 4, gooseIdx = 0, speed = 1.0, chaseSpeed = 2.8, tap = [1.3, 1.9], call = 0.6, cries = null, cryIcon = '🦆', gooseLine = '😱 "Not me!"', t0 = null, cryT0 = null, phase0 = null, gPhase0 = null }) {
+    this.game = game; this.rig = itRig; this.itRig = itRig; this.gooseRig = gooseRig;
+    this.cx = cx; this.cz = cz; this.radius = radius; this.outset = outset; this.outR = radius + outset; this.n = n; this.gooseIdx = gooseIdx;
+    this.speed = speed; this.chaseSpeed = chaseSpeed; this.tapRange = tap; this.callWait = call; this.gooseLine = gooseLine;
+    this.unit = TAU / n;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.t = t0 ?? rnd() * 10;
+    // starts one seat past the goose's own, so the first lap round is a full n-1 taps before it reaches the goose again
+    this.curIdx = (gooseIdx + 1) % n; this.ang = this.curIdx * this.unit; this.target = this.ang + this.unit;
+    this.state = 'walk'; this.wait = 0; this.phase = phase0 ?? rnd() * TAU;
+    this.gAng = gooseIdx * this.unit; this.gTarget = this.gAng; this.gPhase = gPhase0 ?? rnd() * TAU; this.gSquat = 1; this.gState = 'sit';
+    const [ix, iz] = this.pt(this.ang, this.outR); this.x = ix; this.z = iz;
+    itRig.group.position.set(ix, game.physics.ground0(ix, iz), iz);
+    const [gx, gz] = this.pt(this.gAng, this.radius); this.gx = gx; this.gz = gz;
+    gooseRig.group.position.set(gx, game.physics.ground0(gx, gz) - 0.4 * gooseRig.k + 0.05, gz);
+    this.circle = game.physics.addCircle(this, ix, iz, 0.32);
+    this.gCircle = game.physics.addCircle(this, gx, gz, 0.32);
+    greetable(game, this);
+    this.gCtl = { rig: gooseRig };
+    greetable(game, this.gCtl);
+  }
+  pt(ang, rad) { return [this.cx + sin(ang) * rad, this.cz + cos(ang) * rad]; }
+  update(dt) {
+    this.t += dt; const P = this.game.physics, cat = this.game.cat.group.position;
+    const moving = this.state === 'walk' || this.state === 'chase';
+    if (moving) {
+      const spd = this.state === 'chase' ? this.chaseSpeed : this.speed;
+      const near = dist2(this.x, this.z, cat.x, cat.z) < (0.32 + CAT_RADIUS + 0.2) ** 2;   // let the cat pass rather than walk through it, same courtesy `Patroller` gives
+      if (near) this.itRig.animate(this.phase, false, dt, this.t);
+      else {
+        const step = min(spd * dt / this.outR, this.target - this.ang);
+        this.ang += step; const [nx, nz] = this.pt(this.ang, this.outR);
+        const heading = atan2(nx - this.x, nz - this.z);
+        this.x = nx; this.z = nz; this.circle.x = nx; this.circle.z = nz;
+        this.itRig.group.position.set(nx, P.ground0(nx, nz), nz);
+        this.itRig.group.rotation.y = dampAngle(this.itRig.group.rotation.y, heading, 7, dt);
+        this.phase += dt * spd * 4.4; this.itRig.animate(this.phase, true, dt, this.t);
+        if (this.ang >= this.target - 1e-4) this.arrive();
+      }
+    } else {
+      this.wait -= dt; this.itRig.animate(this.phase, false, dt, this.t);
+      if (this.wait <= 0) {
+        if (this.state === 'tap') { this.state = 'walk'; this.target = this.ang + this.unit; }
+        else if (this.state === 'call') this.startChase();
+      }
+    }
+    // the goose itself: sits until tapped, stands, sprints one lap alongside "it", then sits back down
+    if (this.gState === 'run') {
+      const gStep = min(dt * this.chaseSpeed / this.outR, this.gTarget - this.gAng);
+      this.gAng += gStep; const [gx, gz] = this.pt(this.gAng, this.outR);
+      const ghead = atan2(gx - this.gx, gz - this.gz);
+      this.gooseRig.group.rotation.y = dampAngle(this.gooseRig.group.rotation.y, ghead, 7, dt);
+      this.gx = gx; this.gz = gz;
+      this.gooseRig.group.position.set(gx, P.ground0(gx, gz), gz);
+      this.gCircle.x = gx; this.gCircle.z = gz;
+      this.gPhase += dt * this.chaseSpeed * 4.4; this.gooseRig.animate(this.gPhase, true, dt, this.t);
+      this.gSquat = damp(this.gSquat, 0, 10, dt);
+      if (this.gAng >= this.gTarget - 1e-4) { this.gAng = this.gTarget; this.gState = 'sit'; this.gSquat = 1; }
+    } else {
+      this.gooseRig.animate(0, false, dt, this.t);
+      const rig = this.gooseRig, sq = this.gSquat, rad = this.radius + this.outset * (1 - sq);
+      for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05 * sq, 8, dt); L.knee.rotation.x = damp(L.knee.rotation.x, (PI / 2 + 0.05) * sq, 8, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0.9 * sq, 8, dt); }
+      if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.45 * sq, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.0 * sq, 8, dt); }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3 * sq, 6, dt);
+      const [gx, gz] = this.pt(this.gAng, rad);
+      rig.group.position.set(gx, P.ground0(gx, gz) - 0.4 * rig.k * sq + 0.05 * sq, gz);
+      this.gx = gx; this.gz = gz; this.gCircle.x = gx; this.gCircle.z = gz;
+      if (this.gState === 'rising') { this.gSquat = damp(this.gSquat, 0, 8, dt); if (this.gSquat < 0.08) this.gState = 'run'; }
+    }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); if (dist2(this.x, this.z, cat.x, cat.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+  arrive() {
+    this.ang = this.target;
+    if (this.state === 'chase') { this.curIdx = (this.curIdx + 1) % this.n; this.state = 'walk'; this.target = this.ang + this.unit; return; }
+    this.curIdx = (this.curIdx + 1) % this.n;
+    if (this.curIdx === this.gooseIdx) { this.state = 'call'; this.wait = this.callWait; this.gState = 'rising'; }
+    else { this.state = 'tap'; this.wait = rnd.range(...this.tapRange); this.itRig.gesture = 'nod'; this.itRig.gT = 0; }
+  }
+  startChase() {
+    this.target = this.ang + TAU; this.gTarget = this.gAng + TAU; this.state = 'chase';
+    SFX.tag(); this.game.toast(this.gooseLine, 2000);
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {
