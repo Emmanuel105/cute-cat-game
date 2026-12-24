@@ -59136,3 +59136,36 @@ Playwright), so whether the dance reads as dancing and the freeze reads as froze
 cobbles is unverified — the usual caveat every round like this carries. Five worlds left: Sunny
 Shore, Frosty Peak, Whisper Woods, the Neighborhood and Candy Land. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2057 — freeze dance reaches Sunny Shore
+
+Freeze dance rollout, stop three of seven: round 2055 introduced `FreezeDancer` (55-npcs.js) in Robot
+City and round 2056 carried it to Victorian. This round carries it to Sunny Shore, third. No new
+controller: the same `FreezeDancer` class, which places its own rig off `game.physics.ground0()` in
+its constructor, so this shore's dune slope needed no extra terrain handling at all. **A kid dances a
+loose, bouncy beat on the dry dune sand north of the pier, then freezes dead still on a lopsided pose
+for a few seconds before the beat picks back up.** *"🧊 "Froze you! ...wait, you don't move anyway.""*
+*"🧊 "Bet you can't hold still as long as me.""* *"🧊 "The beat always comes back. Always.""* Saying
+hello to her is the usual kind of friend (Sunny Shore's own count moved from 272 to 273).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so the buskers, the conkers pair and the
+blindfolded donkey kid had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames to build a point cloud of everywhere anyone had actually stood
+or walked) swept a 1 m grid of the dry dune sand (x ≤ 11, clear of the wet sand/sea line, radius
+18-56, short of the radius (58) where `beachRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, every live physics box and that whole tracked cloud, then refined the best
+candidates to a half-metre grid. `(2.5, 39.5)` came back clearest: 4.22 m from the nearest static box
+or settled NPC, never closer across the whole tracked window either, radius 39.6 — comfortably inside
+the 56 m search cap and the 58 m hand-off, clear of every busker, the conkers pair and the donkey
+board. Ground there runs a gentle 0.64-0.69 m across a 2 m square with no cliff or step.
+
+Shirt colour (0xff2a8a, the same hot pink Robot City's and Victorian's own dancers already wear)
+checked against every `shirt:`/`shirts:` literal already in this shore's own build — no exact clash.
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Sunny Shore's own "to meet" count moved from 272 to 273 and
+nothing else in the suite shifted. No visual check was possible in this environment (no browser, no
+Playwright), so whether the dance reads as dancing against open sand, and the freeze reads as frozen
+rather than briefly stiff, is unverified — the usual caveat every round like this carries. Four worlds
+left: Frosty Peak, Whisper Woods, the Neighborhood and Candy Land. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
