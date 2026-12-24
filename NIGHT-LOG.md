@@ -58884,3 +58884,44 @@ suite. No visual check was possible in this environment (no browser, no Playwrig
 chase reads clearly on this town's own green is unverified, the usual caveat every round like this
 carries. Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood still owe duck duck goose
 their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2051 — duck duck goose reaches Sunny Shore
+
+Duck duck goose's fourth stop of seven: round 2042 built the first in Candy Land, and rounds 2049
+and 2050 carried it to Robot City and Victorian; this stop leans on the exact same `DuckDuckGoose`
+and `Kneeler` classes those three already built in 55-npcs.js, no new controller required.
+**Three kids sit in a loose ring on open dune sand well inland of the surf; a fourth sits among
+them as the goose; a fifth walks the ring, tapping each head as she goes.** Tap an ordinary head
+and she just nods and moves on. Tap the goose's own and it genuinely scrambles up, and the two of
+them genuinely run one whole lap of the ring together before the goose drops back into its seat.
+*"🦆 "Duck... duck... duck...""* *"😱 "Not me!""* Like the other three towns' own stop and unlike
+the hide-and-seek trio this coast already built, this game never needed a prop to sit against, so
+the kids sit straight on the sand.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather, surfer, digger, the
+hide-and-seek trio and every other hand-placed vignette on this coast had settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+point cloud of everywhere anyone had actually stood or walked) swept open dune sand between radius
+18 and 53, short of the radius (58) where `beachRegion()`'s own procedural fill takes over, against
+`game.zones.blocked()` and every live physics box, together with that whole tracked cloud — this
+time checking the clearance of the *whole ring's own footprint* (12 points sampled around the
+2.4 m outer circle the tapper actually walks), not just the ring's own centre, since this coast is
+dense enough now that a centre-only check kept turning up rings with one edge brushing a path or a
+wandering soul once the full circle was weighed in. `(-31, -9)` came back clearest once the full
+ring was checked: 2.40 m clear of everyone and everything, static or wandering, anywhere around
+that circle — open dune sand with no named feature nearby, south of the treasure chest at (-30,
+10), well east of the ring-dance at (-42, -22) and north of the storm palm at (-22, -32),
+comfortably inside the 58 m hand-off. Ground varies gently across the four seats (0.485–0.546 m),
+so each kid and the goose sit on their own `ground0()` sample the way `DuckDuckGoose` and `Kneeler`
+already do on their own.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 — the same five Candy Land's,
+Robot City's and Victorian's own rings already wear) checked against every `shirts:`/`shirt:`
+literal already in this coast's own build — no exact clash. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, every check `ok`, 0 console warnings — confirmed via `git stash` that this coast's
+own "to meet" count moved from 267 to 272, exactly the five new friends, with no other differences
+anywhere in the suite. No visual check was possible in this environment (no browser, no
+Playwright), so whether the chase reads clearly on open dune sand is unverified, the usual caveat
+every round like this carries. Frosty Peak, Whisper Woods and the Neighborhood still owe duck duck
+goose their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
