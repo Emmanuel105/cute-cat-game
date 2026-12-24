@@ -59290,3 +59290,43 @@ moved by exactly one and nothing else in the suite shifted. No visual check was 
 environment (no browser, no Playwright), so whether the dance reads clearly on open grass is
 unverified, the usual caveat every round like this carries. One world left: Candy Land. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2061 — freeze dance closes out in Candy Land, and a doubled-icon bug gets fixed
+
+Freeze dance rollout, stop seven of seven — the whole arc closes here: round 2055 introduced
+`FreezeDancer` (55-npcs.js) in Robot City, and rounds 2056-2060 carried her to Victorian, Sunny
+Shore, Frosty Peak, Whisper Woods and the Neighborhood in turn. This round carries her to Candy
+Land, last. No new controller: the same `FreezeDancer` class, which places its own rig off
+`game.physics.ground0()`, so this land's flat floor needed no terrain handling. **A kid dances a
+loose, bouncy beat on open sweet-grass out past the candy-cane forest ring, then freezes dead still
+on a lopsided pose for a few seconds before the beat picks back up.** *"🧊 "Froze you! ...wait, you
+don't move anyway.""* *"🧊 "Bet you can't hold still as long as me.""* *"🧊 "The beat always comes
+back. Always.""* Saying hello to her is the usual kind of friend (Candy Land's own count moved from
+254 to 255, confirmed with `git stash`). All seven worlds now have their own freeze dancer.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every one of this land's 221 live NPCs and every hand-placed vignette had settled, then a second
+pass sampling every live NPC's world-space position every 15th frame over 9000 more frames to build
+a 132,600-point cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of open
+ground (radius 15-88, short of the 92 m edge where `candyRegion()`'s own procedural fill takes over)
+against `game.zones.blocked()`, the chocolate river's own band, the castle approach and all 1894 of
+this land's physics boxes. `(68, 54)` came back clearest: 10.14 m from the nearest box, 9.30 m from
+the nearest tracked soul, radius 86.8 — past the candy-cane ring's own 56-76 m band and well clear
+of the castle approach. Ground there is flat.
+
+While writing this stop's own lines, a real bug turned up in all five earlier stops that have cries
+(Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods): `FreezeDancer.update()` builds the
+toast itself as `cryIcon + ' "' + pick(cries) + '"'`, same as every other cry-bearing NPC in this
+file, which expects its own `cries` array to hold plain text — but all five of those arrays already
+had the icon and quote marks baked into the string too, so the toast those five dancers have
+actually been showing all along read doubled: `🧊 "🧊 "Froze you! ...wait, you don't move
+anyway.""` instead of the single `🧊 "Froze you! ...wait, you don't move anyway."` every other
+vignette shows. Harmless (nothing in the test suite checks toast text) but plainly wrong, so this
+round stripped the baked-in icon and quotes from all five existing arrays as well as writing this
+stop's own the right way, rather than carrying the bug into a sixth and seventh copy.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, both before and after the bug fix. No visual check was possible in this environment (no
+browser, no Playwright), so whether the dance reads clearly against this far sweet-grass is
+unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

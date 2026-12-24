@@ -2677,7 +2677,7 @@ function buildBeach(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);

@@ -30800,6 +30800,77 @@ function buildCandyLand(game, entry) {
     }
   }
 
+  // Freeze dance rollout, stop seven of seven — the whole roll-out closes here: round 2055 introduced
+  // `FreezeDancer` (55-npcs.js, right after `DuckDuckGoose`) in Robot City, and rounds 2056-2060
+  // carried her to Victorian, Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood in turn.
+  // This round carries her to Candy Land, last. No new controller: the exact same `FreezeDancer`
+  // class, which places its own rig off `game.physics.ground0()` in its constructor, so this land's
+  // own flat ground needed no extra terrain handling at all. **A kid dances a loose, bouncy beat on
+  // open sweet-grass out past the candy-cane forest ring, then freezes dead still on a lopsided pose
+  // for a few seconds before the beat picks back up.** *"🧊 "Froze you! ...wait, you don't move
+  // anyway.""* *"🧊 "Bet you can't hold still as long as me.""* *"🧊 "The beat always comes back.
+  // Always.""* Saying hello to her is the usual kind of friend — the usual safe thing to say here,
+  // since this land's own build never totals its friend count out loud the way a few other worlds'
+  // comments do.
+  //
+  // This land is one of the two "open floor" stops this rollout ever had (Robot City, round 2055,
+  // was the other), so no terrain probe was needed, just a clearance sweep. A headless probe (the
+  // same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(1,
+  // 'from-hub')` directly, 3600 settling frames so every one of this land's 221 live NPCs and every
+  // hand-placed vignette already built above — the duck-duck-goose ring included — had settled, then
+  // a second pass sampling every live NPC's own world-space position via `getWorldPosition()` every
+  // 15th frame over 9000 more frames to build a 132,600-point cloud of everywhere anyone had actually
+  // stood or walked) swept a 2 m grid of open ground (radius 15-88, short of the 92 m edge where
+  // `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, the chocolate
+  // river's own band (`abs(z+18) < 10`), the castle approach (`z > 68`) and every live physics box
+  // (1894 of them, this land's own candy-cane forest trunks, stalls and hand-placed props included,
+  // knee-to-head band), then ranked survivors by distance to the nearest of that tracked cloud.
+  // `(68, 54)` came back clearest: 10.14 m from the nearest physics box, 9.30 m from the nearest
+  // tracked soul across the whole window, radius 86.8 — past the candy-cane ring's own 56-76 m band,
+  // short of the 92 m hand-off and well clear of the castle approach. Ground there reads a flat 0,
+  // same as the whole of this land's floor. `ry` points the dancer back toward the land's own centre,
+  // the same "face the passers-by" convention every stop in this rollout uses.
+  //
+  // Shirt colour (0xff2a8a, the same hot pink all six other dancers already wear) checked against
+  // every `shirt:`/`shirts:` literal already in this land's own build — no exact clash. Built dead
+  // last of everything this land adds, right after the duck-duck-goose ring above, the same tail-end
+  // spot every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // While writing this stop's own cries, a real bug turned up in all five earlier ones that do have
+  // lines (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods): `FreezeDancer.update()`
+  // (55-npcs.js) builds the toast itself as `this.cryIcon + ' "' + rnd.pick(this.cries) + '"'`, the
+  // same icon-plus-quote wrapper every other cry-bearing controller in this file leaves to its own
+  // `cries` array being plain text — but every one of those five stops' own `cries` arrays already
+  // had the icon and the quote marks baked into the string too, so the toast those five dancers have
+  // actually been showing all along reads doubled, `🧊 "🧊 "Froze you! ...wait, you don't move
+  // anyway.""` rather than the single `🧊 "Froze you! ...wait, you don't move anyway."` every other
+  // vignette in this game shows. Harmless (nothing in `test/run.mjs` checks toast text) but plainly
+  // wrong, so this round strips the baked-in icon and quotes from all five existing arrays as well as
+  // writing this stop's own the right way, rather than carrying the bug into a sixth and seventh
+  // copy. `node dimension-cat/test/run.mjs` ran clean after the fix, same as below.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere — confirmed via `git stash` that this suite's two Candy Land checks ("three
+  // guards march in step" and "the gingerbread men dance round the lollipop", both physics-based, not
+  // timing-sensitive against the shared `rnd()` stream the way the Neighborhood's own `Talkers` turn
+  // check was) still passed unchanged, and `friendTotal` for world 1 still cleared its own `>= 6`
+  // floor. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the dance reads as dancing against this far sweet-grass, and the freeze reads as frozen rather
+  // than briefly stiff, is unverified — the usual caveat every round in this rollout carries. All
+  // seven worlds now have their own freeze dancer.
+  {
+    const fdx = 68, fdz = 54, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    const fdCries = ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'];
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10), cries: fdCries }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
@@ -39028,7 +39099,7 @@ function buildRobotCity(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   const spawn = spawnBySquirrel(game, sq);
@@ -48250,7 +48321,7 @@ function buildVictorian(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['\ud83e\uddca "Froze you! ...wait, you don\'t move anyway."', '\ud83e\uddca "Bet you can\'t hold still as long as me."', '\ud83e\uddca "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   const spawn = spawnBySquirrel(game, sq);
@@ -50937,7 +51008,7 @@ function buildBeach(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
@@ -58373,7 +58444,7 @@ function buildSnowVillage(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
@@ -68060,7 +68131,7 @@ function buildForest(game, entry) {
       blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
     W.add(dancer.group);
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
-      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+      cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
   forestRegion(game, U, r, 58, WOODS_LIMIT - 8);
