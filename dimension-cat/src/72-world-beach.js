@@ -8045,6 +8045,37 @@ function buildBeach(game, entry) {
     }
   }
 
+  // Marionette rollout, stop two of six: round 2062 introduced `Marionette` (55-npcs.js, right after
+  // `CatsCradle`) for Victorian's own street puppeteer. This coast has a Punch and Judy-shaped gap of
+  // its own — a `grep` for "marionette" across this file came back empty, and nothing here has ever
+  // worked a string puppet, even with a beachcomber, a sandcastle sculptor and a dozen other
+  // vignettes already dotted along the dunes. A boardwalk puppet show fits a seaside promenade as
+  // naturally as a street corner. **A puppeteer stands out on the open dunes south of the dune ring,
+  // both hands raised to a little cross-bar, a small wooden puppet in a straw hat jigging on its
+  // strings below — legs kicking out in turn, rocking side to side, never once touching the sand.**
+  // *"Sandy's his name — he's been dancing on this beach longer than the pier's stood."* *"No strings
+  // attached... well, two, strictly speaking."* *"Dance for the cat, Sandy — mind your feet."*
+  // Saying hello to the puppeteer is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames,
+  // then a second pass sampling every live NPC's world-space position every 15th frame over 9000 more
+  // frames to build a position cloud) swept a 1 m grid of open dune sand (radius 15-50, short of the
+  // 58 m hand-off where `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // and this coast's physics boxes. `(-17, -45)` came back clearest: 6.84 m from the nearest box (padded),
+  // 4.24 m from the nearest tracked soul, radius 48.1 — south of the storm palm at (-22, -32) and well
+  // clear of the dune ring-dance at (-42, -22). Ground there is gentle dune sand, no ridge or shore
+  // slope this far west and this far south (both terms in this coast's own `T(x,z)` read zero here).
+  {
+    const bpx = -17, bpz = -45, bpry = atan2(0 - bpx, 0 - bpz);
+    const bpWard = makeWardrobe(r, { shirts: [0x6a4a9a] });
+    const beachPuppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: bpWard }),
+      hat: null, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(beachPuppeteer.group);
+    game.npcs.push(new Marionette(game, beachPuppeteer, { x: bpx, z: bpz, ry: bpry, hatColor: 0xe8c15a, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Sandy's his name \u2014 he's been dancing on this beach longer than the pier's stood.", 'No strings attached... well, two, strictly speaking.', 'Dance for the cat, Sandy \u2014 mind your feet.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -59376,3 +59376,55 @@ held at its usual 95%. No visual check was possible in this environment (no brow
 so whether the puppet actually reads as dangling from its own strings rather than just standing
 there rocking is unverified, the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2063 — a marionette for Sunny Shore
+
+Marionette rollout, stop two of six: last round introduced `Marionette` (a cross-bar held overhead
+in both raised hands, two strings dropping to a small jointed wooden puppet that jigs below) for
+Victorian's own street puppeteer. This coast had the same gap — a `grep` for "marionette" across the
+whole source came back empty everywhere but Victorian, even with a beachcomber, a sandcastle
+sculptor and a dozen other vignettes already dotted along the dunes — so a boardwalk puppet show,
+which fits a seaside promenade as naturally as a street corner, became the next stop. **A puppeteer
+now stands on the open dunes south of the dune ring-dance, both hands raised to a little cross-bar, a
+small wooden puppet in a straw hat jigging on its strings below — legs kicking out in turn, rocking
+side to side, never once touching the sand.** *"Sandy's his name — he's been dancing on this beach
+longer than the pier's stood."* *"No strings attached... well, two, strictly speaking."* *"Dance for
+the cat, Sandy — mind your feet."* Saying hello to him is the usual kind of friend too, this coast's
+own count moving from 273 to 274 (confirmed with `git stash`).
+
+No new controller needed — the existing `Marionette` class (55-npcs.js) took a `hatColor` override so
+this one's puppet wears straw yellow (0xe8c15a) instead of Victorian's red, a small nod to the coast
+without any new code. A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly —
+`game.travel()` would have left the world mid-fade-transition behind an unresolved `setTimeout`, so
+the direct, synchronous `load()` call matters — 3600 settling frames so every one of this coast's 241
+NPCs and every hand-placed vignette had settled, then a second pass sampling every live NPC's
+world-space position every 15th frame over 9000 more frames to build a position cloud) swept a 1 m
+grid of open dune sand (radius 15-50, short of the 58 m hand-off where `beachRegion()`'s own
+procedural fill takes over) against `game.zones.blocked()` and this coast's 370 physics boxes.
+`(-17, -45)` came back clearest: 6.84 m from the nearest box, 4.24 m from the nearest tracked soul,
+radius 48.1 — south of the storm palm at (-22, -32) and well clear of the dune ring-dance at
+(-42, -22). Ground there is gentle dune sand; neither the ridge term nor the shore-slope term in this
+coast's own `T(x,z)` activate this far west and south, so it's flat the way `FreezeDancer`-style
+vignettes need.
+
+Built dead last of everything this coast adds, right after the duck-duck-goose trio and right before
+`spawnBySquirrel()`'s own call, the usual spot: `makeHuman()`/`randomPerson()` both draw off this
+coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it. Shirt colour (0x6a4a9a, a plum not used anywhere
+else in this coast's own build) checked by hand against every `shirts:`/`shirt:` literal already in
+the file — no exact clash.
+
+This round's sandbox again started with `HEAD` detached from `main`, pointing at a commit 17 ahead of
+local `main`'s own ref; fast-forwarding local `main` to it (a strict descendant) and re-fetching
+showed `origin/main` was already at that same commit, so nothing was actually unpushed — the stale
+ref was just a shallow-clone artifact of this sandbox, the same quirk earlier rounds have logged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged (370, since the puppeteer adds only a circle collider, not a
+box), this coast's own friend total confirmed up by exactly one (273 to 274) via `git stash`, "every
+NPC is in the scene graph" held, and the walkability check held at its usual 95%+ on every world. No
+visual check was possible in this environment (no browser, no Playwright), so whether the puppet
+reads clearly against open dune sand, and whether the straw-hat colour swap is visible at all, is
+unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. Robot City, Frosty Peak, Whisper Woods, the Neighborhood and
+Candy Land still owe the marionette their own stop.
