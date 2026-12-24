@@ -59013,3 +59013,40 @@ this run also found that the local `main` branch (and `origin/main`) had fallen 
 the actual work (rounds 2049–2052 existed only on a detached `HEAD`, never pushed) — fast-forwarded
 `main` to catch up before adding this round, so all of it ships together. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2054 — duck duck goose finally reaches the Neighborhood
+
+Seventh and last stop for duck duck goose: rounds 2042 and 2049-2053 carried it to Candy Land,
+Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods in that order, and the
+Neighborhood — the world every one of those reskins started from — was the one still owed its
+own, same as it was the last stop for every earlier rollout here (checkers, hide and seek, and
+the rest). No new controller: the exact same `DuckDuckGoose` and `Kneeler` classes those six
+stops already use. **Three kids sit in a loose ring on open grass; a fourth sits among them as
+the goose; a fifth walks the ring, tapping each head as she goes.** Tap an ordinary head and she
+nods and moves on; tap the goose's own and it scrambles up, and the two of them genuinely run one
+whole lap together before the goose sits back down. *"🦆 "Duck... duck... duck...""* *"😱 "Not
+me!""*
+
+Placement came from the same headless probe every stop in this rollout runs: boot the
+Neighborhood, settle 3600 frames, then track 9000 more to build a point cloud of where every
+wandering NPC actually walks, and sweep open ground checking the whole ring's footprint (centre
+plus twelve points round the 2.4 m outer circle the tapper walks) against blocked zones, every
+physics box, all 175 other fixed-position spots already on this street, and that tracked cloud.
+`(63, 5)` came back clearest — 10.35 m clear of every other hand-placed spot and every bit of
+that cloud alike, well inside the 95 m walkable edge, flat ground (confirmed by direct sample) the
+whole way round. The goose kid's usual blue shirt (0x3a9ae8) turned out already claimed by the
+hand-clapping pair elsewhere on this street — the same kind of clash a couple of the earlier
+stops ran into — so it wears 0x2a8ad9 instead; the other three kids keep the rollout's usual
+green, yellow and purple.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings —
+confirmed via `git stash` that the Neighborhood's own "to meet" count moved by exactly five (247
+to 252), with the only other differences being the same harmless numeric drift (a kite's height
+and line length, a beach ball's pass count, two worlds' own cat-rest heights) every round like
+this already flags as the expected ripple when a shared-`rnd()` nudge travels forward through
+later worlds. No visual check was possible here (no browser, no Playwright), so whether the chase
+reads clearly on open grass is unverified, the usual caveat. **All seven worlds now share this
+vignette** — duck duck goose joins thumb war, rock-paper-scissors, jacks, jenga, double dutch,
+tic-tac-toe, hand-clapping, checkers and hide and seek as the tenth pairing to make it all the way
+around the hub, and the rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
