@@ -58848,3 +58848,39 @@ this environment (no browser, no Playwright), so whether the chase actually read
 unverified, the usual caveat every round like this carries. Victorian, Sunny Shore, Frosty Peak,
 Whisper Woods and the Neighborhood still owe duck duck goose their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2050 — duck duck goose reaches Victorian
+
+Duck duck goose's third stop of seven: round 2042 built the first, in Candy Land, and round 2049
+carried it to Robot City; this stop leans on the exact same `DuckDuckGoose` and `Kneeler` classes
+those two already built in 55-npcs.js, no new controller required. **Three kids sit in a loose
+ring on the open green south-west of Victorian's own terraces; a fourth sits among them as the
+goose; a fifth walks the ring, tapping each head as she goes.** Tap an ordinary head and she just
+nods and moves on. Tap the goose's own and it genuinely scrambles to its feet, and the two of them
+genuinely run one whole lap of the ring together before the goose drops back into its seat. *"🦆
+"Duck... duck... duck...""* *"😱 "Not me!""* Like Robot City's own stop and unlike the barrel trio
+this town already has for hide and seek, this game never needed a prop to sit against, so the kids
+sit straight on the grass.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(3, 'from-hub')` directly, 3600 settling frames so the barrel trio, the windup boy, the
+hacky-sack kids, the horse and carriage, the lamplighter and every wanderer and talker in the
+square had all settled, then a second pass sampling every live NPC's own position every 15th
+frame over 9000 more frames to build a point cloud of everywhere anyone had actually stood or
+walked) swept a 2 m grid of open ground between radius 20 and 84 — short of the 88 where
+`victorianRegion()`'s own procedural fill takes over — against `game.zones.blocked()` and every
+live physics box, together with that whole tracked cloud, refined to a half-metre grid. `(-41.5,
+-43.5)` came back clearest: 7.80 m from the nearest box or tracked point, radius 60.1 —
+comfortably inside the 88 m hand-off, well off the market square's own circle and every terrace,
+and 25 m or more from every other hand-placed spot in this town. Victorian never uses terrain
+height, so the ring sits at a plain `y=0` like every other flat-ground fixture here.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 — the same five Candy Land's and
+Robot City's own rings already wear) checked against every `shirts:`/`shirt:` literal already in
+this town's own build — no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings — confirmed via `git stash` that Victorian's own "to meet" count
+moved from 301 to 306, exactly the five new friends, with no other differences anywhere in the
+suite. No visual check was possible in this environment (no browser, no Playwright), so whether the
+chase reads clearly on this town's own green is unverified, the usual caveat every round like this
+carries. Sunny Shore, Frosty Peak, Whisper Woods and the Neighborhood still owe duck duck goose
+their own stop. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
