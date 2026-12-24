@@ -26284,6 +26284,70 @@ function buildRobotCity(game, entry) {
     }
   }
 
+  // Duck duck goose rollout, stop two of seven: round 2042 introduced `DuckDuckGoose` (55-npcs.js,
+  // right after `Seeker`) in Candy Land \u2014 three kids sit in a loose ring, a fourth sits among
+  // them as the goose, and a fifth walks the ring tapping heads until she taps the goose's own, at
+  // which point the two of them genuinely run one whole lap of the ring together before the goose
+  // drops back into its seat. No new controller here: the exact same `DuckDuckGoose` and `Kneeler`
+  // classes Candy Land already built, just sat straight on this city's own metal floor \u2014 unlike
+  // the hide-and-seek trio above, this game never needed a prop to lean on, so there is nothing to
+  // reskin.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer and
+  // hand-placed vignette already built in this city \u2014 the hide-and-seek trio above included \u2014
+  // had settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames to build a point cloud of everywhere anyone had actually stood or walked) swept
+  // a 2 m grid of open floor between radius 12 and 82 against `game.zones.blocked()`, every live
+  // physics box (2.5 m clearance) and that whole tracked cloud, keeping only spots at least 10 m
+  // clear of both. `(67, 19)` came back clearest: 13.04 m from the nearest tracked point (a settled
+  // wanderer at `(74, 30)`), radius 70 \u2014 comfortably inside the 98 m radius where
+  // `robotRegion()`'s own procedural fill takes over, and 32.7 m off the hide-and-seek trio above,
+  // the nearest other hand-placed spot. This city's own `ground0` reads a flat 0 there, so no
+  // terrain work was needed.
+  //
+  // Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 \u2014 the same five Candy Land's
+  // own ring already wears) checked against every `shirts:`/`shirt:` literal already in this city's
+  // own build \u2014 no exact clash. Built dead last of everything this city adds, right after the
+  // hide-and-seek trio above and right before `spawnBySquirrel()`'s own call, the same tail-end spot
+  // every round like this uses: `makeHuman()`/`randomPerson()` both draw off this city's own shared
+  // `r()` sequence unconditionally, and fresh rigs built any earlier would have shifted every random
+  // pick already placed above them.
+  {
+    const ddgCx = 67, ddgCz = 19, ddgR = 1.9, ddgN = 4, ddgUnit = TAU / ddgN;
+    const ddgSeat = (i) => { const a = i * ddgUnit; return [ddgCx + sin(a) * ddgR, ddgCz + cos(a) * ddgR]; };
+
+    const gooseWard = makeWardrobe(r, { shirts: [0x3a9ae8] });
+    const gooseKid = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: gooseWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(gooseKid.group);
+
+    const itWard = makeWardrobe(r, { shirts: [0xd94a7a] });
+    const itKid = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: itWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(itKid.group);
+
+    game.npcs.push(new DuckDuckGoose(game, itKid, gooseKid, { cx: ddgCx, cz: ddgCz, radius: ddgR, n: ddgN, gooseIdx: 0,
+      t0: r.range(0, 10), cryT0: r.range(5, 10), phase0: r() * TAU, gPhase0: r() * TAU,
+      cries: ['\ud83e\udd86 "Duck... duck... duck..."', '\ud83e\udd86 "Not it, not it, not it..."'] }));
+
+    const ddgRing = [
+      { i: 1, shirt: 0x4ae89a, female: false },
+      { i: 2, shirt: 0xe8d43a, female: true },
+      { i: 3, shirt: 0x7a4ad9, female: false },
+    ];
+    for (const { i, shirt, female } of ddgRing) {
+      const [kx, kz] = ddgSeat(i);
+      const ward = makeWardrobe(r, { shirts: [shirt] });
+      const kid = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(kid.group);
+      game.npcs.push(new Kneeler(game, kid, { x: kx, z: kz, ry: atan2(ddgCx - kx, ddgCz - kz), t0: r.range(0, 10), cryT0: r.range(5, 10) }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

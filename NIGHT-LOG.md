@@ -58808,3 +58808,43 @@ like this carries. **All seven worlds now share this vignette** — hide and see
 rock-paper-scissors, jacks, jenga, double dutch, tic-tac-toe, hand-clapping and checkers as the
 ninth pairing to make it all the way around the hub, and the rollout is complete. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2049 — duck duck goose reaches Robot City
+
+Duck duck goose's second stop of seven: round 2042 built the first, in Candy Land, and flagged
+the other six worlds as still owing their own, the exact rollout shape every other paired vignette
+in this game (checkers, hand-clapping, tic-tac-toe, double dutch, hide and seek) has already
+walked around all seven worlds. No new controller: the exact same `DuckDuckGoose` and `Kneeler`
+classes round 2042 already built in 55-npcs.js. **Three kids sit in a loose ring on Robot City's
+own metal floor; a fourth sits among them as the goose; a fifth walks the ring, tapping each head
+as she goes.** Tap an ordinary head and she just nods and moves on. Tap the goose's own and it
+genuinely scrambles to its feet, and the two of them genuinely run one whole lap of the ring
+together before the goose drops back into its seat. *"🦆 "Duck... duck... duck...""* *"😱 "Not
+me!""* Unlike the hide-and-seek trio this city already got (round 2043, leaning on crates), this
+game never needed a prop to sit against, so the kids sit straight on the floor — nothing to reskin
+this time.
+
+A headless probe (the same stub-three harness `test/run.mjs` uses: `game.start('new')`,
+`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer and hand-placed
+vignette already built in this city — the hide-and-seek trio included — had settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames to build a point
+cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of open floor between
+radius 12 and 82 against `game.zones.blocked()`, every live physics box (2.5 m clearance) and that
+whole tracked cloud, keeping only spots at least 10 m clear of both. `(67, 19)` came back clearest:
+13.04 m from the nearest tracked point (a settled wanderer at `(74, 30)`), radius 70 — comfortably
+inside the 98 m radius where `robotRegion()`'s own procedural fill takes over, and 32.7 m off the
+hide-and-seek trio, the nearest other hand-placed spot. This city's own `ground0` reads a flat 0
+there, so no terrain work was needed.
+
+Shirt colours (0x3a9ae8, 0xd94a7a, 0x4ae89a, 0xe8d43a, 0x7a4ad9 — the same five Candy Land's own
+ring already wears) checked against every `shirts:`/`shirt:` literal already in this city's own
+build — no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings — confirmed via `git stash` that Robot City's own "to meet" count moved from 258
+to 263, exactly the five new friends, and the only other differences anywhere in the suite were
+the same harmless numeric drift (a kite's own height and line length, a beach ball's pass count,
+three worlds' own cat-rest heights) every round like this already flags as the expected ripple
+when a shared-`rnd()` nudge travels forward through later worlds. No visual check was possible in
+this environment (no browser, no Playwright), so whether the chase actually reads as a chase is
+unverified, the usual caveat every round like this carries. Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods and the Neighborhood still owe duck duck goose their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
