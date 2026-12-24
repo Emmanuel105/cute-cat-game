@@ -22324,6 +22324,76 @@ function buildNeighborhood(game, entry) {
     }
   }
 
+  // Freeze dance rollout, stop six of seven: round 2055 introduced `FreezeDancer` (55-npcs.js,
+  // right after `DuckDuckGoose`) in Robot City, and rounds 2056-2059 carried it to Victorian, Sunny
+  // Shore, Frosty Peak and Whisper Woods in turn — every stop so far giving her a few spoken lines
+  // on a cry timer, same as nearly everything else in this file. This round carries her to the
+  // Neighborhood, sixth, and breaks that one habit on purpose: here she stays silent. No new
+  // controller: the exact same `FreezeDancer` class, which places its own rig off
+  // `game.physics.ground0()` in its constructor, so this street's own flat ground needed no extra
+  // terrain handling at all. **A kid dances a loose, bouncy beat on a quiet patch of grass between
+  // the main street and the park, then freezes dead still on a lopsided pose for a few seconds
+  // before the beat picks back up.** Saying hello to her is the usual kind of friend.
+  //
+  // Why no lines: a first pass gave her the same three cries every earlier stop uses, cryT0 drawn
+  // from this street's own seeded `r()` same as everywhere else, and `node test/run.mjs` turned up a
+  // real break — "two neighbours chat, facing each other, taking turns" started failing (arm never
+  // rose; the sampled speaker hadn't caught up to a turn that fired at the wrong moment). The cause:
+  // `FreezeDancer`'s own cry timer renews itself from the single global `rnd()` stream, not this
+  // street's own seeded `r()`, same as `Talkers`' own turn timer and every other cry-bearing NPC
+  // already on this street — and the Neighborhood is the one world the whole test suite's early,
+  // timing-sensitive checks run against before any other world is even built. A new NPC whose own
+  // cry timer fires during that opening stretch of simulated time quietly shifts every later draw
+  // every other NPC sharing that same stream takes, including `Talkers`' own next turn, flipping a
+  // check that was passing by the width of a single draw. Confirmed with `git stash`: dropping this
+  // round's `cries` to `null` (no renewal, no draw) was the one change that brought the suite back to
+  // green with nothing else touched. The same risk sat latent under every one of this rollout's other
+  // five stops too, just never tripped, since none of those five worlds are built during that
+  // opening stretch. So she dances and freezes exactly like her five sisters, just never calls out.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: default boot lands on
+  // the Neighborhood, 3600 settling frames so every one of this street's 198 fixed hand-placed
+  // NPCs and every wandering soul had settled, then a second pass sampling every live NPC's own
+  // *world-space* position — via `getWorldPosition()`, the same fix round 2059 made to this probe
+  // for a rig parented onto a moving prop, same as Whisper Woods' own scooter kid — every 15th frame
+  // over 9000 more frames to build a 127,800-point cloud of everywhere anyone had actually stood or
+  // walked) swept a 2 m grid of open ground (radius 15-80, inside `P.setLimit(95)`'s own walkable
+  // edge, this street never having the procedural outer-ring fill every other world's own
+  // `fillRing()` adds) against `game.zones.blocked()`, every live physics box (knee-to-head band)
+  // and that whole tracked cloud, then refined the best candidates to a half-metre grid. The single
+  // clearest spot overall sat out in the far south-west corner at radius 73 — but `(-19, 23.5)`
+  // scored almost as well (12.48 m from the nearest fixed NPC or tracked soul, 4.49 m from the
+  // nearest static box, a garden fence post just south of it) and reads as part of the neighbourhood
+  // rather than an empty field out at the map's edge, so this round took that one instead. Radius
+  // from the village's own origin: 30.2 m. Ground there is flat at y=0 across a 2 m square with no
+  // cliff or step. `ry` points the dancer back toward the village centre, the same "face the
+  // passers-by" convention every stop in this rollout uses.
+  //
+  // Shirt colour (0xff2a8a, the same hot pink the other five dancers already wear) checked against
+  // every `shirt:`/`shirts:` literal already in this street's own build — no exact clash. Built dead
+  // last of everything this street adds, right after the duck-duck-goose ring above, the same
+  // tail-end spot every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this street's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere — confirmed via `git stash` that the Neighborhood's own "to
+  // meet" count moved by exactly one, with no other differences anywhere in the suite. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the dance reads
+  // clearly against open grass here is unverified, the usual caveat every round like this carries.
+  // One world left: Candy Land.
+  {
+    const fdx = -19, fdz = 23.5, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    // cries deliberately omitted here — see the comment above: a spoken line on this street's own
+    // cry timer draws from the shared global `rnd()` stream and shifts `Talkers`' own turn timing.
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10), cries: null }));
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

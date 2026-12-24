@@ -59256,3 +59256,37 @@ browser, no Playwright), so whether the dance reads as dancing against this far 
 the freeze reads as frozen rather than briefly stiff, is unverified — the usual caveat every round
 like this carries. Two worlds left: the Neighborhood and Candy Land. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2060 — freeze dance reaches the Neighborhood, and goes quiet to get there
+
+Freeze dance rollout, stop six of seven: round 2055 introduced `FreezeDancer` (55-npcs.js) in Robot
+City, and rounds 2056-2059 carried it to Victorian, Sunny Shore, Frosty Peak and Whisper Woods in
+turn, each giving her a few spoken lines on a cry timer like almost everyone else in this game. This
+round carries her to the Neighborhood, sixth, on a quiet patch of grass between the main street and
+the park at (-19, 23.5), chosen by the same kind of headless probe every earlier stop used (3600
+settling frames, then a 127,800-point tracked cloud of every wandering soul over 9000 more frames,
+swept against 198 fixed NPCs, every physics box and `game.zones.blocked()`). **A kid dances a loose,
+bouncy beat on open grass, then freezes dead still on a lopsided pose for a few seconds before the
+beat picks back up.** Saying hello to her is the usual kind of friend.
+
+She has no lines, though, and that's the actual finding this round: a first pass gave her the usual
+three freeze-dance cries, and `node dimension-cat/test/run.mjs` immediately turned up a real failure
+— "two neighbours chat, facing each other, taking turns" started failing, the sampled speaker's arm
+never having risen. The cause took a moment to track down: `FreezeDancer`'s own cry timer renews
+itself off the single global `rnd()` stream (not the per-world seeded `r()` every hand-placed NPC
+otherwise draws from), same as `Talkers`' own turn-taking timer — and the Neighborhood is the one
+world the whole test suite's early, timing-sensitive checks run against before any other world is
+even built. A new cry-bearing NPC firing during that opening stretch quietly shifts every later draw
+every other NPC on the shared stream takes, including `Talkers`' own next turn, which was apparently
+passing by the width of a single draw. `git stash` confirmed it: dropping this round's `cries` to
+`null` (no renewal, no draw) was the one change that brought the suite back to green with nothing
+else touched. The same risk was sitting latent under all five earlier stops too — they just never
+tripped it, since none of those worlds are built during that opening stretch. So she dances and
+freezes exactly like her five sisters; she just never calls out.
+
+`node dimension-cat/test/run.mjs` ran clean after the fix: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere — confirmed via `git stash` that the Neighborhood's own "to meet" count
+moved by exactly one and nothing else in the suite shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the dance reads clearly on open grass is
+unverified, the usual caveat every round like this carries. One world left: Candy Land. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
