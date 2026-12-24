@@ -58606,3 +58606,42 @@ Playwright), so whether the crates read clearly as something to crouch behind is
 usual caveat every round like this carries. Victorian, Sunny Shore, Frosty Peak and Whisper Woods
 still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2044 — hide and seek reaches Victorian
+
+Hide and seek's third stop of seven, same order every other paired vignette in this game
+(checkers, hand-clapping, tic-tac-toe, double dutch) has already walked. No new controller: the
+same `Seeker` and `Kneeler` classes rounds 2041 and 2043 already built, just three plain wooden
+barrels standing in for the candy canes and crates those two lands leaned on — Victorian has
+neither, but a cask or two outside a yard or shop doorway reads as native street furniture here.
+**A girl presses both hands over her eyes against a barrel on a quiet side street, counting
+steadily, while two more kids crouch low behind two more barrels a couple of steps south, waiting
+her out.** *"🙈 "...six... seven... eight...""* *"🤫 "Shh — she's not even looking this way.""*
+
+Placed at (-25, 21), well inside the hand-built core. A headless probe (`game.start('new')`,
+`game.load(3, 'from-hub')` directly, 3600 settling frames so every chimney-sweep, carter, street
+performer and every hand-placed vignette already built had settled) swept a 2 m grid of open
+ground between radius 15 and 84 against `game.zones.blocked()` and every one of this town's own
+physics boxes and circles, keeping 15 m clear of roughly ninety hand-placed spots already found by
+grepping this town's own build for coordinate pairs, then tracked the leading candidates over 9000
+more frames for closest approach to any wandering soul. (-25, 21) came back clearest once that
+soul distance was weighed in: 22.15 m off the checkers pair, the nearest other hand-placed spot,
+never closer than 7.07 m to any wandering soul across the tracked window. The first choice sat two
+metres closer to the street (`z = 19` for the seeker); checking the hider spots individually
+caught that both hider barrels would land inside the side street's own padded verge, so the whole
+cluster moved two metres south before anything was placed. Victorian's own `ground0` reads a flat
+0 everywhere in the cluster, so no terrain work was needed.
+
+Shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a — the same three Candy Land's and Robot City's own
+trios already wear) checked against every `shirts:`/`shirt:` literal already in this town's own
+build, no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings, no `FAIL` anywhere — confirmed via `git stash` that Victorian's own "to meet"
+count moved from 298 to 301, exactly the three new friends, and the only other differences were
+the same harmless numeric drift (the carriage's own distance, the street photographer's own photo
+count, a kite's height and line length, a snowball throw count, three worlds' own cat-rest
+heights) every round like this already flags as the expected ripple when a shared-`rnd()` nudge
+travels forward through later worlds. No visual check was possible in this environment (no
+browser, no Playwright), so whether the barrels read clearly as something to crouch behind is
+unverified, the usual caveat every round like this carries. Sunny Shore, Frosty Peak and Whisper
+Woods still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

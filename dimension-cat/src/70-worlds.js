@@ -35253,6 +35253,73 @@ function buildVictorian(game, entry) {
     W.add(ckA.group); W.add(ckB.group);
     game.npcs.push(new Checkers(game, ckA, ckB, { x: ckx, z: ckz, ry: ckry, rand: r, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] })); }
+
+  // Hide and seek rollout, stop three of seven: round 2041 introduced the `Seeker` controller
+  // (55-npcs.js, right after `Checkers`) in Candy Land, round 2043 carried it to Robot City.
+  // Victorian is next, the same order every earlier rollout in this file has used. No new
+  // controller: the exact same `Seeker` and `Kneeler` classes, just three plain barrels standing in
+  // for the candy canes and crates those two lands already lean on \u2014 this town has neither, but
+  // a cask or two left outside a yard or shop doorway reads as native street furniture here, the
+  // same way loose crates already did for Robot City's factory floor. **A girl presses both hands
+  // over her eyes against a barrel on a quiet side street, counting steadily, while two more kids
+  // crouch low behind two more barrels a couple of steps south, waiting her out.**
+  // *"\ud83d\ude48 "...six... seven... eight...""* *"\ud83e\udd2b "Shh \u2014 she\u2019s not even
+  // looking this way.""*
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling
+  // frames so every chimney-sweep, carter, street performer and every hand-placed vignette above \u2014
+  // the thumb-war pair, rock-paper-scissors pair, jacks girl, jenga pair, double-dutch trio,
+  // tic-tac-toe pair, hand-clapping pair and checkers pair \u2014 had all settled) swept a 2 m grid
+  // of open ground between radius 15 and 84, short of the radius (88) where `victorianRegion()`'s
+  // own procedural fill takes over, against `game.zones.blocked()` (2.5 m pad) and every live
+  // physics box and circle (4 m clearance), keeping only spots at least 15 m clear of every
+  // hand-placed spot already known in this town (a coordinate grep across the whole build, close to
+  // ninety spots), then tracked the top candidates over 9000 more frames sampling every live NPC
+  // every 15th frame for closest approach to any wandering soul. `(-25, 21)` came back clearest once
+  // that soul distance was weighed in: 22.15 m clear of the checkers pair above (the nearest other
+  // hand-placed spot), radius 32.6, never closer than 7.07 m to any wandering soul across the whole
+  // tracked window. The first choice sat two metres closer to the street (`z = 19` for the seeker) \u2014
+  // checking the hider spots individually caught that both hider barrels would land inside the
+  // side street's own 1 m-padded verge, so the whole cluster was shifted two metres south before
+  // anything was placed. Victorian never uses terrain height (`ground0` reads a plain 0 at every
+  // spot in the cluster), so no terrain work was needed. `ry` is left at 0: she's facing her own
+  // barrel, not downtown.
+  //
+  // Shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a \u2014 the same three Candy Land's and Robot City's
+  // own trios already wear) checked against every `shirts:`/`shirt:` literal already in this town's
+  // own build \u2014 no exact clash. Built dead last of everything this town adds, right after the
+  // checkers pair above and right before `spawnBySquirrel()`'s own call, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const hsx = -25, hsz = 21, hsry = 0;
+    const barrelM = mat(0x8a5a32, { roughness: 0.85, map: TEX.planks(28, 32) });
+    const barrelR = 0.32, barrelH = 0.85;
+    mesh(G.cyl(barrelR, barrelR, barrelH, 12), barrelM, { x: hsx, y: barrelH / 2, z: hsz + 0.9, ry: r() * TAU, parent: W });
+    P.addBox(hsx, barrelH / 2, hsz + 0.9, barrelR * 2, barrelH, barrelR * 2, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x3a9a7a], pants: [0x2a2a30, 0x3a3228] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\ude48 "...six... seven... eight..."', '\ud83d\ude48 "Ready or not, here I come!"', '\ud83d\ude48 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: hsx - 3, hz: hsz - 2, shirt: 0x9a4a2a, female: false, cryIcon: '\ud83e\udd2b', cries: ['\ud83e\udd2b "Shh \u2014 she\u2019s not even looking this way."', '\ud83e\udd2b "Stay low, she\u2019ll give up in a minute."'] },
+      { hx: hsx + 3, hz: hsz - 2, shirt: 0x2a4a9a, female: true, cryIcon: '\ud83d\ude2c', cries: ['\ud83d\ude2c "Three more seconds and I\u2019m making a run for the barrel."', '\ud83d\ude2c "Don\u2019t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9, hBarrelH = barrelH * 0.85;
+      mesh(G.cyl(barrelR * 0.9, barrelR * 0.9, hBarrelH, 12), barrelM, { x: hx, y: hBarrelH / 2, z: cz, ry: r() * TAU, parent: W });
+      P.addBox(hx, hBarrelH / 2, cz, barrelR * 1.8, hBarrelH, barrelR * 1.8, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt], pants: [0x2a2a30, 0x3a3228] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
