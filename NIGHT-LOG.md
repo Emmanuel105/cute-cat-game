@@ -58568,3 +58568,41 @@ just two kids running in a circle — is unverified, the same caveat every round
 Duck duck goose now has its first stop, with all six other worlds still owing their own; hide and
 seek is still Candy Land-only too. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2043 — hide and seek reaches Robot City
+
+Picked up the other thread round 2042 left dangling: "hide and seek is still Candy Land-only too."
+This round gives it its second stop, following the exact rollout shape every other paired vignette
+in this game (checkers, hand-clapping, tic-tac-toe, double dutch) has already walked around all
+seven worlds. **A girl presses both hands over her eyes against a stacked shipping crate on the
+factory floor, counting steadily, while two more kids crouch low behind two more crates a couple of
+steps south, waiting her out.** No new controller: the same `Seeker` and `Kneeler` classes Candy
+Land's own round 2041 built, just three riveted-plank crates standing in for the candy canes —
+Robot City has none of those to lean on, but it already has plenty of loose crates scattered round
+this floor (the quality inspector's own stack, the six loose ones elsewhere), so three more in the
+same style read as native rather than imported scenery. *"🙈 "Ready or not, here I come!""* *"🤫
+"Shh — she's not even looking this way.""*
+
+Placed at (38, 4), well inside the hand-built core and clear of the dense cluster of existing
+vignettes downtown. A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600
+settling frames so every robot, wanderer and vignette already built — the double dutch trio, the
+tic-tac-toe pair, the hand-clapping pair and the checkers pair all included — had settled) swept a
+2 m grid of open floor between radius 12 and 88 against `game.zones.blocked()` and every one of this
+city's own physics boxes and circles, keeping only spots at least 15 m clear of every one of the
+roughly 160 hand-placed spots already found by grepping this city's own build for coordinate pairs,
+then tracked the leading candidates over 9000 more frames for closest approach to any wandering
+soul. (38, 4) came back clearest once that soul distance was weighed in: 5.43 m static clearance,
+radius 38.2, never closer than 7.42 m to any wandering soul across the whole tracked window, and
+17.80 m off the bubble-blowing kid at (24, 15), the nearest other hand-placed spot — checked the two
+hider spots individually too, each a little over 4 m clear on their own. Robot City's floor is flat
+everywhere, so no terrain work was needed.
+
+Shirt colours reused Candy Land's own three (0x3a9a7a, 0x9a4a2a, 0x2a4a9a) — checked against every
+shirt literal already in this city's own build, no clash. `node dimension-cat/test/run.mjs` ran
+clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere — confirmed via `git stash`
+that Robot City's own "to meet" count moved from 255 to 258, exactly the three new friends, and
+nothing else in the suite shifted. No visual check was possible in this environment (no browser, no
+Playwright), so whether the crates read clearly as something to crouch behind is unverified, the
+usual caveat every round like this carries. Victorian, Sunny Shore, Frosty Peak and Whisper Woods
+still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

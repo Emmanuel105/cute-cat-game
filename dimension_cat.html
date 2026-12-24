@@ -38554,6 +38554,80 @@ function buildRobotCity(game, entry) {
       cries: ['\u26ab "Your move."', '\ud83e\udd14 "Still thinking."', '\ud83d\udc40 "That\u2019s not even a legal jump, but go on."'] }));
   }
 
+  // Hide and seek rollout, stop two of seven: round 2041 introduced `Seeker` (55-npcs.js, right after
+  // `Checkers`) in Candy Land \u2014 a girl presses both hands over her eyes against a candy cane,
+  // counting aloud, while two more kids crouch behind their own canes a couple of steps off, waiting
+  // her out. No new controller here: the same `Seeker` and `Kneeler` classes, just three crates
+  // standing in for the candy canes \u2014 this floor has none of those to lean on, but it has plenty
+  // of loose crates already (the quality inspector's stack, the six scattered round the floor), so
+  // three more in the same riveted-plank style read as native to this city rather than imported
+  // scenery.
+  //
+  // A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames
+  // so every robot, wanderer and hand-placed vignette already built in this city \u2014 the double
+  // dutch trio, the tic-tac-toe pair, the hand-clapping pair and the checkers pair above included \u2014
+  // had settled) swept a 2 m grid of open floor between radius 12 and 88, short of the radius (98)
+  // where `robotRegion()`'s own procedural fill takes over, against `game.zones.blocked()` (2.5 m pad)
+  // and every one of this city's own physics boxes and circles (4 m clearance, generous enough for the
+  // seeker and both hiders spread 3 m either side of her), keeping only spots at least 15 m clear of
+  // every hand-placed spot already known in this city, then tracked the top eight candidates over 9000
+  // more frames sampling every live NPC every 15th frame for closest approach to any wandering soul.
+  // `(38, 4)` came back clearest once that soul distance was weighed in: 5.43 m static clearance at the
+  // settle snapshot, radius 38.2, never closer than 7.42 m to any wandering soul across the whole
+  // tracked window, and 17.80 m off the bubble-blowing kid at (24, 15), the nearest other hand-placed
+  // spot. Checked the two hider spots individually too, each 4.45-4.50 m clear on their own. This
+  // city's own `ground0` reads a flat 0 at all three spots, so no terrain work was needed.
+  //
+  // Shirt colours (0x3a9a7a, 0x9a4a2a, 0x2a4a9a \u2014 the same three Candy Land's own trio already
+  // wears) checked against every `shirts:`/`shirt:` literal already in this city's own build \u2014 no
+  // exact clash. Checked first that nothing already stood at (38, 4), (35, 2) or (41, 2) \u2014 the
+  // coordinate grep for "hide and seek" and "Seeker" across the whole `src/` tree still comes back
+  // empty except round 2041's own note and this one.
+  //
+  // Built dead last of everything this city adds, right after the checkers pair above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses:
+  // `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and fresh rigs built any earlier would have shifted every random pick already
+  // placed above them.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere \u2014 confirmed via `git stash` that Robot City's own "to meet" count moved by
+  // exactly three and the only other differences anywhere in the suite were the same harmless numeric
+  // drift (a kite's own height and line length, two worlds' own cat-rest heights, a snowball throw
+  // count, a woodcutter's log count) every round like this already flags as the expected ripple when a
+  // local-`r()` nudge travels forward through this world's own trailing calls. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the crates read clearly as
+  // something to crouch behind is unverified, the usual caveat every round like this carries. Victorian,
+  // Sunny Shore, Frosty Peak and Whisper Woods still owe hide and seek their own stop.
+  {
+    const hsx = 38, hsz = 4, hsry = 0;
+    const hsCrateM = mat(0x8a6a3a, { roughness: 0.9, map: TEX.planks(30, 34) });
+    const hsCrateS = 0.95;
+    mesh(G.box(hsCrateS, hsCrateS, hsCrateS), hsCrateM, { x: hsx, y: hsCrateS / 2, z: hsz + 0.9, ry: r() * 0.5, parent: W });
+    P.addBox(hsx, hsCrateS / 2, hsz + 0.9, hsCrateS, hsCrateS, hsCrateS, { cam: false });
+    const seekWard = makeWardrobe(r, { shirts: [0x3a9a7a], pants: [0x2a2a30, 0x3a3228] });
+    const seeker = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: seekWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(seeker.group);
+    game.npcs.push(new Seeker(game, seeker, { x: hsx, z: hsz, ry: hsry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['\ud83d\ude48 "...six... seven... eight..."', '\ud83d\ude48 "Ready or not, here I come!"', '\ud83d\ude48 "I can hear someone giggling already."'] }));
+
+    const hiderSpots = [
+      { hx: hsx - 3, hz: hsz - 2, shirt: 0x9a4a2a, female: false, s: 0.8, cryIcon: '\ud83e\udd2b', cries: ['\ud83e\udd2b "Shh \u2014 she\u2019s not even looking this way."', '\ud83e\udd2b "Stay low, she\u2019ll give up in a minute."'] },
+      { hx: hsx + 3, hz: hsz - 2, shirt: 0x2a4a9a, female: true, s: 0.85, cryIcon: '\ud83d\ude2c', cries: ['\ud83d\ude2c "Three more seconds and I\u2019m making a run for the crate."', '\ud83d\ude2c "Don\u2019t you dare give us away, puss."'] },
+    ];
+    for (const { hx, hz, shirt, female, s, cryIcon, cries } of hiderSpots) {
+      const cz = hz - 0.9;
+      mesh(G.box(s, s, s), hsCrateM, { x: hx, y: s / 2, z: cz, ry: r() * 0.5, parent: W });
+      P.addBox(hx, s / 2, cz, s, s, s, { cam: false });
+      const ward = makeWardrobe(r, { shirts: [shirt], pants: [0x2a2a30, 0x3a3228] });
+      const hider = makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: ward }),
+        hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+      W.add(hider.group);
+      game.npcs.push(new Kneeler(game, hider, { x: hx, z: hz, ry: atan2(hsx - hx, hsz - hz), t0: r.range(0, 10), cryT0: r.range(5, 10), cryIcon, cries }));
+    }
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
