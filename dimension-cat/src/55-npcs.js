@@ -3882,6 +3882,62 @@ class DuckDuckGoose {
   }
 }
 
+// ---------------------------------------------------------------- freeze dancer: a bouncy, knee-driven
+// dance that snaps dead still on a fixed, lopsided pose and holds it for a stretch before the beat
+// picks back up — musical statues with an invisible caller. Everything is one pure function of `t`,
+// the same shape `Leapfrog`'s own arc already is: a single "frozen" factor `f`, 0 through the dance and
+// 1 through the freeze, blends every joint between its dance target and its freeze target, so the held
+// pose never depends on anything but how far into the cycle this dancer has got.
+class FreezeDancer {
+  /** t0/cryT0 let a caller fix the dance clock and first-cry countdown directly instead of drawing
+   * them off the shared global `rnd()` sequence, the same spare-the-sequence trick most solo
+   * performers in this file already take. `cyc` is the whole dance-then-freeze loop in seconds,
+   * `freezeFrac` how much of that loop is spent frozen at the end of it. */
+  constructor(game, rig, { x, z, ry = 0, cyc = 6.5, freezeFrac = 0.34, cries = null, cryIcon = '🧊', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cyc = cyc; this.danceEnd = cyc * (1 - freezeFrac); this.ramp = 0.18; this.frozen = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    rig.idleT = 1e6; rig.blinkT = 1e6;   // a mid-dance fidget or a blink caught at the wrong instant would both give the "freeze" away
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const tc = this.t % this.cyc;
+    // 0 through the dance, ramps to 1 right as the beat "stops", holds, and eases back to 0 just
+    // before the cycle wraps — so motion always resumes exactly as the next dance phase begins
+    const f = smoothstep(this.danceEnd, this.danceEnd + this.ramp, tc) - smoothstep(this.cyc - this.ramp, this.cyc, tc);
+    const wasFrozen = this.frozen; this.frozen = f > 0.5;
+    if (this.frozen && !wasFrozen) SFX.beep();
+    const d2f = (dance, freeze) => dance * (1 - f) + freeze * f;
+    const bob = abs(sin(this.t * 5.4)), swing = sin(this.t * 2.7), bop = sin(this.t * 3.1);
+    rig.body.position.y = bob * 0.09 * (1 - f);
+    rig.spine.rotation.z = damp(rig.spine.rotation.z, d2f(swing * 0.22, 0.18), 14, dt);
+    rig.spine.rotation.y = damp(rig.spine.rotation.y, d2f(sin(this.t * 1.9) * 0.3, 0.55), 14, dt);
+    rig.head.rotation.z = damp(rig.head.rotation.z, d2f(bop * 0.22, -0.32), 14, dt);
+    for (const L of rig.legs) {
+      const side = L === rig.legs[0] ? 1 : -1, danceBend = max(0, side * swing) * 0.6;
+      const freezeHip = side === 1 ? -0.65 : 0.05, freezeKnee = side === 1 ? 1.35 : 0.08, freezeAnkle = side === 1 ? -0.35 : 0;
+      L.hip.rotation.x = damp(L.hip.rotation.x, d2f(danceBend * 0.5, freezeHip), 14, dt);
+      L.knee.rotation.x = damp(L.knee.rotation.x, d2f(danceBend * 0.9, freezeKnee), 14, dt);
+      L.ankle.rotation.x = damp(L.ankle.rotation.x, d2f(-danceBend * 0.25, freezeAnkle), 14, dt);
+    }
+    if (!rig.gesture) {
+      const A0 = rig.arms[0], A1 = rig.arms[1];
+      A0.sh.rotation.x = damp(A0.sh.rotation.x, d2f(-0.7 - bob * 0.9, -2.3), 14, dt);
+      A0.sh.rotation.z = damp(A0.sh.rotation.z, d2f(0.3 + swing * 0.3, 0.85), 14, dt);
+      A0.el.rotation.x = damp(A0.el.rotation.x, d2f(-0.7, -0.35), 14, dt);
+      A1.sh.rotation.x = damp(A1.sh.rotation.x, d2f(-0.4 + bob * 0.6, -0.25), 14, dt);
+      A1.sh.rotation.z = damp(A1.sh.rotation.z, d2f(-0.3 - swing * 0.3, -1.15), 14, dt);
+      A1.el.rotation.x = damp(A1.el.rotation.x, d2f(-0.3, -1.1), 14, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- badminton: a continuous rally over a low net — the shuttlecock never pauses in anyone's hand the way `BallGame`'s and `Horseshoes`' own catch-then-throw cycle does, it reverses the instant it reaches a racket and is straight back on its way, both players swinging to the beat the shuttle sets rather than taking turns holding it. The net and racket-bearing rigs are built by whoever calls this, same as `BallGame`'s own ball or `Horseshoes`' own shoe; the shuttlecock (`shuttle`) is passed in the same way.
 class Badminton {
   constructor(game, rigA, rigB, shuttle, { cx, cz, gap = 6, arc = 1.3, cries = null, cryIcon = '🏸', cryT0 = null }) {

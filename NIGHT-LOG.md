@@ -59050,3 +59050,54 @@ vignette** — duck duck goose joins thumb war, rock-paper-scissors, jacks, jeng
 tic-tac-toe, hand-clapping, checkers and hide and seek as the tenth pairing to make it all the way
 around the hub, and the rollout is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2055 — freeze dance, a genuinely new vignette in Robot City
+
+With all ten paired playground games now rolled out to every world, this round went looking for a
+fresh idea rather than another stop. A grep across every source file and this whole log for a long
+list of classic playground games and party tricks — Simon says, kick the can, four square,
+dodgeball, kickball, wheelbarrow race, red light green light, musical chairs, tug of war, soccer,
+cricket, bowling, darts, cornhole, volleyball, basketball — turned up every single-player or
+pair-shaped one of those already built here somewhere, except freeze dance (musical statues),
+which never once came up. **A kid now dances a loose, bouncy beat on the open factory floor, then
+freezes dead still on a lopsided pose for a few seconds at a time before the beat picks back up.**
+*"🧊 "Froze you! ...wait, you don't move anyway.""* *"🧊 "Bet you can't hold still as long as
+me.""* *"🧊 "The beat always comes back. Always.""* Saying hello to her is the usual kind of friend
+(Robot City's own count moved from 263 to 264).
+
+New controller `FreezeDancer` (55-npcs.js, right after `DuckDuckGoose`): the whole dance-then-freeze
+cycle is one pure function of `t`, the same shape `Leapfrog`'s own arc already takes — a single
+"frozen" factor (built from two `smoothstep()` calls, one ramping up right as the dance portion of
+the cycle ends and one ramping back down just before the cycle wraps) blends every joint between a
+bouncy dance target and a fixed, lopsided freeze target, so the held pose never depends on anything
+but how far into the loop it has got, and the beat always resumes exactly as the next cycle begins
+rather than snapping back a frame early or late. One `SFX.beep()` fires the instant the factor
+crosses into frozen, standing in for the music cutting out — gated on a one-shot flag so it never
+fires more than once per freeze.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer and hand-placed
+vignette already built in this city had settled, then a second pass sampling every live NPC's own
+position every 15th frame over 9000 more frames to build a point cloud of everywhere anyone had
+actually stood or walked) swept a 2 m grid of open floor between radius 12 and 88 against
+`game.zones.blocked()`, every live physics box (2.2 m clearance) and that whole tracked cloud,
+ranking survivors by distance to the nearest of this city's 235 live NPCs at the settle snapshot.
+`(34, -76)` came back clearest: 14.50 m from the nearest NPC at the settle snapshot, never closer
+across the whole tracked window either, radius 83.3 — comfortably inside the 98 m hand-built core
+where `robotRegion()`'s own procedural fill takes over. This city's own `ground0` reads a flat 0
+there, so no terrain work was needed.
+
+Shirt colour (0xff2a8a, a hot pink that reads against this city's cool blues) checked against every
+`shirt:`/`shirts:` literal already in this city's own build — no exact clash. `node
+dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere — confirmed via `git stash` that Robot City's own "to meet" count moved from 263 to 264
+and nothing else in the suite shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the dance reads as dancing, and the freeze reads as frozen
+rather than just briefly stiff, is unverified — the usual caveat every round like this carries. No
+other world has this vignette yet.
+
+Local `main` turned out to be a stale fetch rather than a genuinely detached `HEAD` this time:
+`origin/main` itself was already sitting at round 2054's own tip, and only this session's cached
+remote-tracking ref was behind it — an explicit `git fetch origin main` cleared it without any
+fast-forward or rebase needed. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

@@ -26433,6 +26433,52 @@ function buildRobotCity(game, entry) {
     }
   }
 
+  // Freeze dance, a genuinely new vignette rather than another rollout stop. Checked a long list of
+  // classic playground games and party tricks first against a grep of every source file and this whole
+  // log — Simon says, kick the can, four square, dodgeball, kickball, wheelbarrow race, red light green
+  // light, musical chairs, tug of war, soccer, cricket, bowling, darts, cornhole, volleyball, basketball
+  // — every single-player or pair-shaped one of those already turned out built here somewhere except
+  // freeze dance (musical statues), which never once came up. **A kid now dances a loose, bouncy beat
+  // on the open factory floor, then freezes dead still on a lopsided pose for a few seconds at a time
+  // before the beat picks back up.** *"🧊 "Froze you! ...wait, you don't move anyway."* *"🧊 "Bet you
+  // can't hold still as long as me."* *"🧊 "The beat always comes back. Always."*
+  //
+  // New controller `FreezeDancer` (55-npcs.js, right after `DuckDuckGoose`): the whole dance-then-freeze
+  // cycle is one pure function of `t`, the same shape `Leapfrog`'s own arc already takes — a single
+  // "frozen" factor blends every joint between a dance target and a fixed, lopsided freeze target, so
+  // the held pose never depends on anything but how far into the loop it has got, and the beat always
+  // resumes exactly as the next cycle begins rather than snapping back a frame early or late. One
+  // `SFX.beep()` fires the instant the factor crosses into frozen, standing in for the music cutting out.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, wanderer and hand-placed
+  // vignette already built in this city — the duck-duck-goose ring above included — had settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+  // point cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of open floor between
+  // radius 12 and 88 against `game.zones.blocked()`, every live physics box (2.2 m clearance) and that
+  // whole tracked cloud, ranking survivors by distance to the nearest of this city's 235 live NPCs at the
+  // settle snapshot. `(34, -76)` came back clearest: 14.50 m from the nearest NPC at the settle snapshot,
+  // never closer across the whole tracked window either, radius 83.3 — comfortably inside the 98 m
+  // hand-built core where `robotRegion()`'s own procedural fill takes over. This city's own `ground0`
+  // reads a flat 0 there, so no terrain work was needed.
+  //
+  // Shirt colour (0xff2a8a) checked against every `shirt:`/`shirts:` literal already in this city's own
+  // build — no exact clash. Built dead last of everything this city adds, right after the duck-duck-goose
+  // ring above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like
+  // this uses: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  {
+    const fdx = 34, fdz = -76, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
