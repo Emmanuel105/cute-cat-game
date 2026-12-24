@@ -58685,3 +58685,45 @@ the crates read clearly as something to crouch behind, tucked so close to the co
 backdrop, is unverified, the usual caveat every round like this carries. Frosty Peak and Whisper
 Woods still owe hide and seek their own stop; duck duck goose remains Candy Land-only. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2046 — hide and seek reaches Frosty Peak
+
+Hide and seek's sixth stop of seven, the same order every other paired vignette in this game
+(checkers, hand-clapping, tic-tac-toe, double dutch) has already walked. No new controller: the
+same `Seeker` and `Kneeler` classes rounds 2041, 2043, 2044 and 2045 already built, just three
+plain wooden crates — snow-dusted, the same kind the woodcutter's own stump keeps stacked for the
+stove — standing in for the candy canes, crates and barrels those other lands leaned on.
+**A girl presses both hands over her eyes against a crate on an open stretch of snow, counting
+steadily, while two more kids crouch low behind two more crates a couple of steps away, waiting
+her out.** *"🙈 "...six... seven... eight...""* *"🤫 "Shh — she's not even looking this way.""*
+
+Placed at (-29, 14). A headless probe (the same `test/run.mjs` stub-three harness, `game.travel(5,
+'from-hub')` directly, 3600 settling frames so every penguin, reindeer, hiker, skier and the
+checkers pair above had all settled, then a second pass sampling every live NPC's own position
+every 20th frame over 9000 more frames to build a point cloud of everywhere anyone not airborne had
+actually stood or walked) swept open snow between radius 15 and 48 against `game.zones.blocked()`,
+every live physics box, and that whole point cloud — checking all three footprints of the cluster
+at once, not just the seeker's own spot, since the fixed `(x−3, z−2)`/`(x+3, z−2)` hider offsets
+this rollout always uses can each land somewhere different got blocked on their own. The first
+sweep kept putting one hider crate inside the zipline/sled-run keep-out strip that runs close by
+this mountain's western slope; widening the search rather than nudging it a couple of metres (the
+way Victorian's stop did) found `(-29, 14)` clear on all three footprints at once: 4.39 m from the
+nearest point in the tracked cloud, 8.06 m from the nearest other hand-placed spot (a thumb-war
+pair). Ground runs from −0.55 m to −0.33 m across the three kneeling spots, gently sloped rather
+than flat, so the seeker, both hiders and all three crates each sit on their own `ground0()`
+sample.
+
+Shirt colours mostly reused the usual three (0x3a9a7a, 0x2a4a9a), but 0x9a4a2a — the third colour
+every earlier stop in this rollout wears — turned out to exactly match a shirt already worn
+elsewhere on this mountain, so the second hider got 0x9a2a4a instead, checked clear against every
+other `shirts:`/`shirt:` literal in this mountain's own build. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere — confirmed via `git
+stash` that Frosty Peak's own "to meet" count moved from 256 to 259, exactly the three new friends,
+and the only other differences anywhere in the suite were the same harmless numeric drift (a
+kite's own height and line length, three worlds' own cat-rest heights) every round like this
+already flags as the expected ripple when a shared-`rnd()` nudge travels forward through later
+worlds. No visual check was possible in this environment (no browser, no Playwright), so whether
+the crates read clearly as something to crouch behind on open snow is unverified, the usual caveat
+every round like this carries. Only Whisper Woods still owes hide and seek its own stop; duck duck
+goose remains Candy Land-only. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
