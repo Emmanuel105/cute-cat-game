@@ -35842,6 +35842,43 @@ function buildVictorian(game, entry) {
       cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
+  // A genuinely new vignette rather than another rollout stop: a `grep` for "marionette" and "string
+  // puppet" across every source file came back empty, even though this town already has a Punch and
+  // Judy booth (hand puppets, worked from inside a striped box) and a cat's-cradle kid (string, but
+  // no puppet on the end of it) \u2014 nobody here has ever worked a proper marionette. A street
+  // puppeteer fits this town as well as anywhere: travelling marionette shows were a Victorian street
+  // fixture. **A puppeteer now stands on the open green, both hands raised to a little cross-bar, a
+  // small wooden puppet jigging on its strings below \u2014 legs kicking out in turn, rocking side to
+  // side, never once touching the ground.** *"Jack's his name. Mind, he's got a mind of his own some
+  // days."* *"Two strings and a steady wrist \u2014 that's the whole trick of it."* *"Dance, Jack,
+  // dance \u2014 don't mind the cat."* Saying hello to the puppeteer is the usual kind of friend too.
+  //
+  // New controller `Marionette` (55-npcs.js, right after `CatsCradle`): both arms pin up to an
+  // overhead cross-bar parented to `rig.spine`, the same joint `Fiddler`'s violin and `Harmonica`'s
+  // reed box already hang off, and two strings lean down from the bar's own ends to a small jointed
+  // puppet group whose *local origin* is set exactly where the strings tie on \u2014 so rocking the
+  // puppet for the jig, or kicking a leg from its own hip pivot, rotates everything below that anchor
+  // without the anchor itself ever moving, and the strings (built once, never touched again in
+  // `update()`) never need to stretch or go slack to match.
+  //
+  // Placed on the same open green the cat's-cradle kid (-55, 63) and the freeze dancer (-56.5, 37)
+  // above already use, well clear of both and short of the 88 m radius where `victorianRegion()`'s
+  // own procedural fill takes over. Built dead last of everything this town adds, right after the
+  // freeze dancer above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every
+  // round like this uses: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it.
+  {
+    const mpx = -70, mpz = 50, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x5a4a7a] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Jack's his name. Mind, he's got a mind of his own some days.", 'Two strings and a steady wrist \u2014 that\'s the whole trick of it.', "Dance, Jack, dance \u2014 don't mind the cat."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

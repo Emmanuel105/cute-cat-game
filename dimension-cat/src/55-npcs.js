@@ -1834,6 +1834,44 @@ class CatsCradle {
   }
 }
 
+// ---------------------------------------------------------------- marionette: a cross-bar held overhead in both raised hands, two strings dropping to a small jointed wooden puppet that jigs below, legs kicking out in alternation and the whole little figure rocking side to side, never touching the ground. The puppet's own group origin sits exactly where the strings tie on (the shoulders), so rocking it never tugs the strings loose the way moving its feet would.
+class Marionette {
+  // t0/cryT0 seed the jig clock and first cry countdown from a caller-supplied value instead of the
+  // shared global rnd() sequence, the same escape hatch every sibling controller in this file carries.
+  constructor(game, rig, { x, z, ry = 0, puppetColor = 0xb5651d, hatColor = 0xc0392b, cries = null, cryIcon = '🎎', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const barM = mat(0x3a2a1a, { roughness: 0.6 }), stringM = mat(0xdcd4bc, { roughness: 0.8 }), woodM = mat(puppetColor, { roughness: 0.6 }), hatM = mat(hatColor, { roughness: 0.55 });
+    this.bar = group(0, 0.5, 0.22, rig.spine); this.bar.rotation.x = -0.25;
+    mesh(G.cyl(0.012, 0.012, 0.38, 6), barM, { rz: PI / 2, parent: this.bar });                                 // the cross-bar, gripped at both ends
+    const drop = 0.4, barX = 0.17, shX = 0.028;
+    for (const s of [-1, 1]) {
+      const dx = s * shX - s * barX, len = sqrt(dx * dx + drop * drop);
+      const sg = group(s * (barX + shX) / 2, -drop / 2, 0, this.bar);
+      sg.rotation.z = atan2(-dx, drop);   // leans from the wide bar end down to the puppet's own narrow shoulder
+      noInk(mesh(G.cyl(0.0025, 0.0025, len, 4), stringM, { parent: sg }));
+    }
+    this.puppet = group(0, -drop, 0, this.bar);   // local origin = exactly where the strings tie on; everything below hangs from here
+    mesh(G.capsule(0.032, 0.085, 8), woodM, { y: -0.06, parent: this.puppet });                                 // torso
+    mesh(G.sphere(0.034, 8, 6), woodM, { y: 0.02, parent: this.puppet });                                       // head, right at the anchor
+    mesh(G.cyl(0.036, 0.03, 0.02, 8), hatM, { y: 0.05, parent: this.puppet });                                  // a little painted hat
+    this.legs = [-1, 1].map((s) => { const hip = group(s * 0.02, -0.13, 0, this.puppet); mesh(G.capsule(0.012, 0.085, 6), woodM, { y: -0.05, parent: hip }); return hip; });
+    this.arms = [-1, 1].map((s) => { const sh = group(s * shX, -0.02, 0, this.puppet); mesh(G.capsule(0.01, 0.065, 6), woodM, { y: -0.035, parent: sh }); return sh; });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, t = this.t;
+    rig.animate(0, false, dt, t);
+    if (!rig.gesture) for (const A of rig.arms) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.55, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.25, 8, dt); A.sh.rotation.z = (A === rig.arms[0] ? 1 : -1) * 0.3; }   // both hands up, gripping the bar overhead
+    for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, kick = sin(t * 5.5 + i * PI); this.legs[i].rotation.x = max(0, kick) * 1.0; this.arms[i].rotation.z = s * (0.25 + max(0, -kick) * 0.4); }
+    this.puppet.rotation.z = sin(t * 5.5) * 0.09;   // rocks around its own anchor, so the strings never need to stretch or slacken
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- jump-roper: a thin rod pivots through the hips like a propeller, hands loosely gripping its ends, and the whole body hops clear each time it sweeps underfoot
 class JumpRoper {
   // t0/a0/cryT0 seed the hop clock, the rope's spin phase and the first cry countdown from a

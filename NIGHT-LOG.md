@@ -59330,3 +59330,49 @@ anywhere, both before and after the bug fix. No visual check was possible in thi
 browser, no Playwright), so whether the dance reads clearly against this far sweet-grass is
 unverified, the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2062 — a marionette for Victorian
+
+With the freeze-dance rollout closed out in all seven worlds, this round went looking for a
+genuinely new vignette rather than another spread: a `grep` for "marionette" and "string puppet"
+across every source file came back empty, even though Victorian already has a Punch and Judy booth
+(hand puppets, worked from inside a striped box) and a cat's-cradle kid (string, but nothing hanging
+off the end of it) — nobody in this whole game has ever worked a proper marionette. A travelling
+street puppeteer is about as Victorian as this project gets. **A puppeteer now stands on the open
+green, both hands raised to a little cross-bar, a small wooden puppet jigging on its own strings
+below — legs kicking out in turn, the whole little figure rocking side to side, never once touching
+the ground.** *"Jack's his name. Mind, he's got a mind of his own some days."* *"Two strings and a
+steady wrist — that's the whole trick of it."* *"Dance, Jack, dance — don't mind the cat."* Saying
+hello to the puppeteer is the usual kind of friend too, Victorian's own count rising from 307 to 308
+(confirmed with `git stash`).
+
+New controller `Marionette` (`55-npcs.js`, right after `CatsCradle`): both arms pin up to an
+overhead cross-bar parented to `rig.spine`, the same joint `Fiddler`'s violin and `Harmonica`'s reed
+box already hang off, and two strings lean down from the bar's own fixed ends to a small jointed
+puppet group. The trick this round leaned on to dodge the trap earlier string-figure rounds ran
+into: the puppet group's *local origin* is set exactly where the strings tie on, so rocking the
+whole puppet for the jig, or kicking a leg from its own hip pivot, rotates everything below that
+anchor point without the anchor itself ever moving — the two strings are built once in the
+constructor and never touched again in `update()`, no per-frame stretch-and-reposition math needed
+at all, unlike `CatsCradle`'s own loop (which genuinely does re-aim itself every frame between two
+moving hands).
+
+Placed at (-70, 50) on the same open green the cat's-cradle kid (-55, 63) and the freeze dancer
+(-56.5, 37) already use — well clear of both, and short of the 88 m radius where
+`victorianRegion()`'s own procedural fill takes over. Built dead last of everything Victorian adds,
+right after the freeze dancer and right before `spawnBySquirrel()`'s own call, the usual spot: a
+fresh rig built any earlier would have shifted every random pick already placed above it off this
+town's own shared `r()` sequence.
+
+This round's sandbox also started with `HEAD` detached from `main`, with local `main` and
+`origin/main` both pointing to a commit 16 rounds behind — the same shallow-clone quirk earlier
+rounds have hit before. Fast-forwarded local `main` to the detached `HEAD` (a strict descendant, so
+no history was rewritten) and reattached before committing.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count up by one (370), Victorian's own friend total confirmed up by exactly
+one (307 to 308) via `git stash`, "every NPC is in the scene graph" held, and the walkability check
+held at its usual 95%. No visual check was possible in this environment (no browser, no Playwright),
+so whether the puppet actually reads as dangling from its own strings rather than just standing
+there rocking is unverified, the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
