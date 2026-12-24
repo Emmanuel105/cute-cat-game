@@ -59169,3 +59169,45 @@ Playwright), so whether the dance reads as dancing against open sand, and the fr
 rather than briefly stiff, is unverified — the usual caveat every round like this carries. Four worlds
 left: Frosty Peak, Whisper Woods, the Neighborhood and Candy Land. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2058 — freeze dance reaches Frosty Peak
+
+Freeze dance rollout, stop four of seven: round 2055 introduced `FreezeDancer` (55-npcs.js) in Robot
+City, and rounds 2056-2057 carried it to Victorian and Sunny Shore. This round carries it to Frosty
+Peak, fourth. No new controller: the same `FreezeDancer` class, which places its own rig off
+`game.physics.ground0()` in its constructor, so this mountain's own gentle slope needed no extra
+terrain handling at all. **A kid dances a loose, bouncy beat on the open snowfield south-east of the
+village, then freezes dead still on a lopsided pose for a few seconds before the beat picks back up.**
+*"🧊 "Froze you! ...wait, you don't move anyway.""* *"🧊 "Bet you can't hold still as long as me.""*
+*"🧊 "The beat always comes back. Always.""* Saying hello to her is the usual kind of friend (Frosty
+Peak's own count moved from 264 to 265).
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(5, 'from-hub')` directly, 3600 settling frames so the whole village — cabins, igloos,
+sledders, the ice-crystal ring, the marble shooters, the whole lot, including the pin-the-tail pair —
+had settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames to build a point cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of
+the open snowfield (radius 26-55, clear of the village's own keep-out circle and short of the radius
+(58) where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, every live
+physics box (knee-to-head band) and that whole tracked cloud, then refined the best candidates to a
+half-metre grid. `(18.5, -34.5)` came back clearest: 4.44 m from the nearest static box or settled
+NPC, never closer across the whole tracked window either, radius 39.1 — comfortably inside the 55 m
+search cap and the 58 m hand-off, well clear of the pin-the-tail board at (20, -22) and everything
+else hand-placed on this mountain. Ground there runs a gentle -0.57 to -0.76 m across a 2 m square with
+no cliff or step, so no terrain work was needed.
+
+Shirt colour (0xff2a8a, the same hot pink Robot City's, Victorian's and Sunny Shore's own dancers
+already wear) checked against every `shirt:`/`shirts:` literal already in this mountain's own build —
+no exact clash. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere — confirmed via `git stash` that Frosty Peak's own "to meet" count moved
+from 264 to 265 and nothing else in the suite shifted. No visual check was possible in this
+environment (no browser, no Playwright), so whether the dance reads as dancing against open snow and
+the freeze reads as frozen rather than briefly stiff is unverified — the usual caveat every round like
+this carries. Three worlds left: Whisper Woods, the Neighborhood and Candy Land.
+
+Local `main`'s own branch pointer had gone stale again, the same drift round 2055 already hit once:
+`origin/main` had moved on to this session's own starting point (`27b52ca`) while the cached local
+`main` ref sat four rounds behind it at `1000a7c`. `git fetch origin main` then `git checkout -B main
+origin/main` (keeping this round's own uncommitted edit, which `git checkout` carries across onto the
+reset branch) brought it back in line without any rebase or merge needed. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

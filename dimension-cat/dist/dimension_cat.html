@@ -58267,6 +58267,45 @@ function buildSnowVillage(game, entry) {
     W.add(blindKid.group);
     game.npcs.push(new PinTheTail(game, blindKid, board.userData, { x: ptx, z: ptz, ry: ptry,
       cries: ['Same patch of snow every single spin, puss \u2014 you\u2019d think she\u2019d learn its smell by now.', 'Rump again! That\u2019s two in a row \u2014 summit record, if anyone kept one.', 'Mind the ice, puss \u2014 she\u2019s not looking where she\u2019s going, blindfold or not.'] })); }
+
+  // Freeze dance rollout, stop four of seven: round 2055 introduced `FreezeDancer` (55-npcs.js, right
+  // after `DuckDuckGoose`) in Robot City, and rounds 2056-2057 carried it to Victorian and Sunny Shore
+  // in turn — a kid dances a loose, bouncy beat then freezes dead still on a lopsided pose for a few
+  // seconds before the beat picks back up. No new controller here either: the exact same class, which
+  // places its own rig off `game.physics.ground0()` in its constructor, so this mountain's own gentle
+  // slope there is handled for free, the same way every other NPC on this mountain already is.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so the whole village — including the
+  // pin-the-tail pair just above — had settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames to build a point cloud of everywhere anyone had
+  // actually stood or walked) swept a 2 m grid of the open snowfield (radius 26-55, clear of the
+  // village's own keep-out circle and short of the radius (58) where `snowRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()`, every live physics box (knee-to-head band) and
+  // that whole tracked cloud, then refined the best candidates to a half-metre grid. `(18.5, -34.5)`
+  // came back clearest: 4.44 m from the nearest static box or settled NPC and never closer than that
+  // across the whole tracked window either, radius 39.1 — comfortably inside the 55 m search cap and
+  // the 58 m hand-off, well clear of the pin-the-tail board at (20, -22) and everything else hand-placed
+  // on this mountain. Ground there runs a gentle -0.57 to -0.76 m across a 2 m square with no cliff or
+  // step, so no terrain work was needed beyond what the constructor already does on its own.
+  //
+  // Shirt colour (0xff2a8a, the same hot pink Robot City's, Victorian's and Sunny Shore's own dancers
+  // already wear) checked against every `shirt:`/`shirts:` literal already in this mountain's own
+  // build — no exact clash. Built dead last of everything this mountain adds before the procedural
+  // fill below, the same tail-end spot every round like this uses: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  {
+    const fdx = 18.5, fdz = -34.5, fdry = atan2(0 - fdx, 0 - fdz);
+    const fdWard = makeWardrobe(r, { shirts: [0xff2a8a] });
+    const dancer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fdWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dancer.group);
+    game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ['🧊 "Froze you! ...wait, you don\'t move anyway."', '🧊 "Bet you can\'t hold still as long as me."', '🧊 "The beat always comes back. Always."'] }));
+  }
+
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
   makeHorizon(game, r, { clear: PEAK_LIMIT + 8, hills: true, hill: 0xe8eef6, rock: 0x6a7a94, rock2: 0x7e8ea6, snow: 0xf6fbff, snowLine: 26, peaks: 32, peakH: [46, 110], woodCount: 300, woodHue: [0.32, 0.42], woodLight: [0.12, 0.2], trunk: 0x4a3a2a });
   // gondola home (bottom station of the village)
