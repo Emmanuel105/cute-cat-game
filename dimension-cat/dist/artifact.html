@@ -57352,6 +57352,76 @@ function buildBeach(game, entry) {
       cries: ["Sandy's his name \u2014 he's been dancing on this beach longer than the pier's stood.", 'No strings attached... well, two, strictly speaking.', 'Dance for the cat, Sandy \u2014 mind your feet.'] }));
   }
 
+  // Bird bath rollout, stop two of six: round 2084 introduced `makeBirdBath()` (`60-props.js`, right
+  // after `makeAbacus`) in Victorian — a stone pedestal and basin, one sparrow perched on the rim,
+  // another sitting right in the water — and round 2085 carried it to Whisper Woods. A `grep` for
+  // "makeBirdBath" across this coast's own file came back empty, so it has the same gap. No new prop
+  // or controller: the exact same `makeBirdBath()`, and both sparrows still just reuse
+  // `makeSparrow()`'s own idle head-dip and a plain hand-rolled splash off the world clock, the same
+  // choice both earlier stops made. **A stone bird bath now stands on the open dunes south of the
+  // puppeteer, one sparrow on its rim looking in, another sitting right in the shallow water,
+  // flicking and dipping in a quick, splashy rhythm.** Saying hello to either sparrow makes it the
+  // usual kind of friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so the lifeguard,
+  // every palm, the duck-duck-goose ring and the puppeteer above had all settled, then a second pass
+  // sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+  // 147,000-point position cloud) swept a 2 m grid of the open dunes (radius 15-50, short of the
+  // 58 m hand-off where `beachRegion()`'s own procedural fill takes over, clear of
+  // `game.zones.blocked()`) against this coast's 242 physics boxes and 260 physics circles, then
+  // refined to a 0.25 m grid. `(-4, -38)` came back clearest: 3.74 m from the nearest physics box,
+  // 3.97 m from the nearest physics circle, 4.47 m from the nearest tracked soul across the whole
+  // 9000-frame window, radius 38.2 — comfortably short of the 58 m hand-off, 14.9 m from the
+  // puppeteer at (-17, -45) and 19.3 m from the storm palm at (-22, -32). This coast's dunes roll
+  // like Whisper Woods' own floor, not flat like Victorian's green, so the bath and both sparrows
+  // sit at `P.ground0(-4, -38)` rather than world `y = 0`; ground there varies only about 0.76-0.78
+  // across the surrounding metre, flat enough for a basin to sit level.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held (neither sparrow is a `game.npcs` entry,
+  // the same choice both earlier stops made), and walkability held end to end. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the splash and the perched
+  // silhouette read well against the sand is unverified — the usual caveat every round like this
+  // carries. Built dead last of everything this coast adds, right after the puppeteer above and
+  // right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses.
+  {
+    const bbx = -4, bbz = -38, bbY0 = P.ground0(bbx, bbz);
+    const bath = makeBirdBath();
+    place(game, U, bath, bbx, bbz, 0, bbY0);
+    const bbRimY = bath.userData.rimY, bbRimR = bath.userData.rimR;
+    P.addBox(bbx, bbY0 + bbRimY / 2, bbz, bbRimR + 0.02, bbRimY / 2 + 0.05, bbRimR + 0.02, { cam: false });
+
+    const perchAng = 2.4, px = bbx + sin(perchAng) * (bbRimR - 0.03), pz = bbz + cos(perchAng) * (bbRimR - 0.03);
+    const perchSparrow = makeSparrow({});
+    perchSparrow.group.position.set(px, bbY0 + bbRimY, pz);
+    perchSparrow.group.rotation.y = atan2(bbx - px, bbz - pz);
+    W.add(perchSparrow.group);
+    U.push((dt, t) => perchSparrow.animate(0, false, dt, t));
+    const perchId = game.namedFriend('rim-sparrow');
+    game.addInteractable({ obj: perchSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(perchId); SFX.peck(); game.hearts(px, bbY0 + bbRimY + 0.2, pz, 3);
+      game.toast('🐦 "*cocks its head at the cat, then goes straight back to watching the water*"'); } });
+
+    const waterY = bbY0 + bbRimY - 0.05, bx2 = bbx + 0.04, bz2 = bbz - 0.03;
+    const bathSparrow = makeSparrow({});
+    bathSparrow.group.position.set(bx2, waterY, bz2);
+    bathSparrow.group.rotation.y = 0.6;
+    W.add(bathSparrow.group);
+    let bsplashT = 0.4;
+    U.push((dt, t) => {
+      const k = max(0, sin(t * 6.5));
+      bathSparrow.group.position.y = waterY + k * 0.035;
+      bathSparrow.body.rotation.z = sin(t * 6.5) * 0.22;
+      bsplashT -= dt;
+      if (bsplashT <= 0) { bsplashT += 0.9; game.fx.emit(bx2, waterY + 0.02, bz2, { count: 5, color: 0xd6eef5, speed: 0.55, up: 1.0, life: 0.35, gravity: 2.6, spread: 0.55 }); }
+    });
+    const bathId = game.namedFriend('bathing-sparrow');
+    game.addInteractable({ obj: bathSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(bathId); SFX.peck(); game.hearts(bx2, waterY + 0.2, bz2, 3);
+      game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

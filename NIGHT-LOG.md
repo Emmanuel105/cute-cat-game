@@ -60383,3 +60383,35 @@ there varying only about 4 cm across the surrounding metre — flat enough.
 environment (no browser, no Playwright), so whether the splash and the perched silhouette read well
 against the forest floor is unverified. Five worlds still owe the bird bath their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2086 — the bird bath rollout's second stop: Sunny Shore
+
+Round 2084 introduced the stone bird bath in Victorian, round 2085 carried it to Whisper Woods.
+A `grep` for "makeBirdBath" across Sunny Shore's own file came back empty too, so this round
+carries it to the coast.
+
+**A stone bird bath now stands on the open dunes south of the puppeteer, one sparrow on the rim
+looking in, another sitting in the shallow water, flicking and dipping in the same quick, splashy
+rhythm the other two stops already have.** Saying hello to either sparrow is the usual kind of
+friend — Sunny Shore's own count went up by exactly two (276 to 278).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus a hand-rolled splash, unchanged from the other two stops. Like
+Whisper Woods and unlike Victorian's flat green, this coast's dunes roll, so the bath and both
+birds sit at `P.ground0(-4, -38)` rather than world `y = 0`. A headless probe (3600 settling
+frames, then a tracked position cloud over 9000 more, the same harness every round like this
+uses) swept the open dunes between radius 15 and 50 against 242 physics boxes, 260 physics
+circles and every live soul, keeping clear of the puppeteer at (-17, -45) and the storm palm at
+(-22, -32); `(-4, -38)` came back clearest at 3.74 m from the nearest box, 3.97 m from the
+nearest circle and 4.47 m from the nearest tracked soul (14.9 m from the puppeteer, 19.3 m from
+the storm palm), with ground there varying only about 0.76-0.78 across the surrounding metre —
+flat enough.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 99% on Sunny Shore. (The "kite flies" check's own margin is
+inherently timing-sensitive in this stub harness — it flickered pass/fail across repeat runs on
+the *unmodified* code too, confirmed by stashing this round's change and re-running several times,
+so it's pre-existing flakiness, not a regression here.) No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read
+well against the sand is unverified. Four worlds still owe the bird bath their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
