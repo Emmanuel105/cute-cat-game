@@ -32050,6 +32050,38 @@ function buildRobotCity(game, entry) {
       clayColors: [0x8a6a4a, 0x7a5a3a, 0x96765a],
       cries: ['Round and round — same as it\'s always been.', "Mind the splash, puss — you'll track clay clean across the concrete.", 'Fifty pots this week, and not one of them the same shape twice.'] }));
     U.push(robotWheel.userData.update); }
+  // Chandler rollout, stop two of six: round 2076 introduced `Chandler` and `makeChandlerFrame()`
+  // in Victorian, and round 2077 carried both, unchanged, to Whisper Woods. This city already has
+  // a potter working the same concrete a few dozen metres south, so a chandler fits the same way —
+  // one more human trade sharing the factory floor with the robots. No new controller or prop:
+  // `Chandler` and `makeChandlerFrame()` are reused outright, same wardrobe and cries as both
+  // earlier stops.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every
+  // wandering robot, the ring dance, both tag/ball pairs, the sentry's patrol and the potter above
+  // had all settled, then a second pass sampling every live NPC's own position every 15th frame
+  // over 9000 more frames to build a position cloud) swept a 2 m grid of open concrete (radius
+  // 15-80, capped well short of the 98 m hand-off to `robotRegion()`'s own procedural fill, since
+  // the coarse pass's own best candidates right at a looser 90 m cap were only clearer because
+  // they sat at the scan's own edge, the same trap round 2076's cap-pulling already flagged) against
+  // `game.zones.blocked()` (1 m pad), every one of this city's own physics boxes and circles, and
+  // 20 m clear of the potter at (-5, -50.5), then refined the best candidate to a 0.5 m grid.
+  // `(-63.5, 16.5)` came back clearest: 6.80 m from the nearest physics box, 6.73 m from the nearest
+  // physics circle and 7.08 m from the nearest tracked soul across the whole 9000-frame window,
+  // radius 65.6 — comfortably inside the 80 m cap and 59 m clear of the potter. Ground there reads a
+  // flat 0, same as the rest of this city's factory floor. Shirts (0x4a3f52/0x55473a/0x3a4a44) and
+  // apron (0x9a8560), both carried over unchanged from Victorian's own chandler, checked by hand
+  // against every `shirt:`/`shirts:`/`apron:` literal already in this city's own build — no exact
+  // clash.
+  { const rchx = -63.5, rchz = 16.5, rchry = atan2(0 - rchx, 0 - rchz);
+    const rchWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const robotChandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: rchWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(robotChandlerRig.group);
+    const robotChFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, robotChandlerRig, robotChFrame, { x: rchx, z: rchz, ry: rchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
   robotRegion(game, U, r, 98, ROBOT_LIMIT - 10);
   // the far skyline, out past the edge of the city proper
   for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + r.range(-0.05, 0.05), d = (ROBOT_LIMIT + 14) * r.range(1.0, 1.35), w = r.range(14, 30), h = r.range(40, 120); const b = makeSkyscraper(w, h, w * r.range(0.8, 1.2), i); place(game, U, b, cos(a) * d, sin(a) * d, 0); }

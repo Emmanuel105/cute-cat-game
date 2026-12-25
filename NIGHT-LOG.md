@@ -60061,3 +60061,48 @@ the wardrobe colours clash with anything nearby, is unverified — the usual cav
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five stops
 (Robot City, Sunny Shore, Frosty Peak, the Neighborhood, Candy Land) remain for the chandler rollout
 to reach, same as every other rollout this log has tracked.
+
+## Round 2078 — the chandler rollout's second stop: Robot City
+
+No new controller or prop again: `Chandler` and `makeChandlerFrame()`, both introduced for
+Victorian in round 2076 and carried unchanged to Whisper Woods in round 2077, are reused outright a
+second time. Robot City already has a potter working the factory concrete (from the earlier potter
+rollout), so a chandler fits the same way — one more human trade sharing the floor with the robots,
+clay-dust neighbours a few dozen metres off.
+
+**A chandler now stands at a dipping frame on open concrete in the city's north-west quarter, both
+hands on the crossbar as it rocks slowly down into a copper vat of melted wax and back up — the
+three thin wicks hanging from the bar swelling a little fatter with every dip, until they're
+finished candles, when a puff of smoke clears them for a fresh thin batch.** *"Sixty dips to a
+decent taper — patience, same as everything worth having."* *"Mind your whiskers, puss — wax
+doesn't wash out of fur the way it does off hands."* *"Tallow for the kitchen, beeswax for the
+parlour. Never mix the two."* Saying hello to her is the usual kind of friend too, this city's own
+count confirmed up by exactly one (266 to 267, via the test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly rather than `game.travel()` since
+`travel()` only queues its real work behind a real `setTimeout` a one-off script never sees fire,
+3600 settling frames so every wandering robot, the ring dance, both tag/ball pairs, the sentry's
+patrol and the potter had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames to build a position cloud) swept a 2 m grid of open concrete
+against `game.zones.blocked()` (1 m pad) and every one of this city's own physics boxes and circles,
+staying 20 m clear of the potter at (-5, -50.5). The first pass used a 90 m cap and came back with
+its best candidates sitting right at that edge — the same trap round 2076's own cap-pulling already
+flagged, clearer only because the scan's own boundary is thinner of obstacles, not because the spot
+itself is actually open — so the cap was pulled in to 80 m, short of the 98 m hand-off to
+`robotRegion()`'s own procedural fill, and the sweep run again before refining the best candidate to
+a 0.5 m grid. `(-63.5, 16.5)` came back clearest there: 6.80 m from the nearest physics box, 6.73 m
+from the nearest physics circle and 7.08 m from the nearest tracked soul across the whole
+9000-frame window, radius 65.6 — comfortably inside the tightened cap and 59 m clear of the potter.
+Ground there reads a flat 0, same as the rest of this city's factory floor. Wardrobe (shirts
+0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own chandler and
+checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this city's own build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 88% on this city
+and 95%+ everywhere else. No visual check was possible in this environment (no browser, no
+Playwright), so whether the dip and the thickening read clearly against the concrete, and whether
+the wardrobe colours clash with anything nearby, is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Four stops
+(Sunny Shore, Frosty Peak, the Neighborhood, Candy Land) remain for the chandler rollout to reach.
