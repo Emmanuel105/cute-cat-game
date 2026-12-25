@@ -60446,3 +60446,30 @@ well against the snow is unverified — and whether open water sitting unfrozen 
 mountain reads as charming or just odd is a judgment call nobody with eyes has made yet. Three
 towns still owe the bird bath their own stop: Neighborhood, Candy Land, Robot City. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2088 — the bird bath rollout's fifth stop: the Neighborhood
+
+Rounds 2084-2087 carried the stone bird bath to Victorian, Whisper Woods, Sunny Shore and Frosty
+Peak. A `grep` for "makeBirdBath" across the Neighborhood's own build came back empty too, so this
+round brings it home.
+
+**A stone bird bath now stands on the open lawn north of the chalk-drawn hopscotch squares, one
+sparrow perched on its rim looking in, another sitting right in the shallow water, flicking and
+dipping in the same quick, splashy rhythm every earlier stop already has.** Saying hello to either
+sparrow is the usual kind of friend — the village's own count went up by exactly two (256 to 258).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other four stops. Like
+Victorian and unlike the three terrain worlds, this village's lawn is flat, so the bath and both
+birds sit at world `y = 0`. A headless probe (3600 settling frames, then a tracked position cloud
+over 9000 more, the same harness every round like this uses) swept the open lawn between radius 8
+and 85 against 372 physics boxes, 248 physics circles and every live soul, inside the village's
+own 95 m walkable limit; `(20.5, -22)` came back clearest at 7.27 m from the nearest box, 7.48 m
+from the nearest circle and 7.83 m from the nearest tracked soul, and sits a comfortable 51-106 m
+from the potter, the chandler and the puppeteer already living here.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 95% in the Neighborhood. No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read
+well against the lawn is unverified. Two towns still owe the bird bath their own stop: Candy Land,
+Robot City. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
