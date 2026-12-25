@@ -2727,6 +2727,38 @@ function buildBeach(game, entry) {
     U.push(beachWheel.userData.update);
   }
 
+  // Chandler rollout, stop three of six: round 2076 introduced `Chandler` and `makeChandlerFrame()`
+  // (55-npcs.js / 60-props.js) in Victorian, and rounds 2077-2078 carried both, unchanged, to
+  // Whisper Woods and Robot City. A dipping frame suits a dry stretch of sand as well as any town
+  // green, so a chandler now works her wax on the dunes well back from both the potter above and the
+  // busker's own pitch. No new controller or prop: `Chandler` and `makeChandlerFrame()` are reused
+  // outright, same wardrobe and cries as every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every busker,
+  // the conkers pair, the donkey board, the freeze dancer and the potter above had all settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+  // build a 146,400-point position cloud) swept a 2 m grid of the dry sand (x -52..12, z -56..56,
+  // radius 3-53, short of the radius (58) where `beachRegion()`'s own procedural fill takes over,
+  // ground height under 2.6 m to stay off the dunes) against `game.zones.blocked()` (1 m pad), every
+  // one of this shore's own 275 physics boxes and 259 physics circles, also keeping 20 m clear of
+  // the potter at (2.5, -50), then refined the best candidate to a 0.5 m grid. `(-42, 12)` came back
+  // clearest: 3.75 m from the nearest physics box, 3.67 m from the nearest physics circle and 4.06 m
+  // from the nearest tracked soul across the whole 9000-frame window, radius 43.7 — comfortably
+  // inside the 53 m cap and 55 m clear of the potter. Ground there rolls gently (0.614-0.628 across
+  // the surrounding half-metre square, no cliff or step). Wardrobe (shirts
+  // 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own chandler
+  // and checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this shore's
+  // own build — no exact clash.
+  { const bchx = -42, bchz = 12, bchry = atan2(0 - bchx, 0 - bchz);
+    const bchWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const beachChandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: bchWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(beachChandlerRig.group);
+    const bchFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, beachChandlerRig, bchFrame, { x: bchx, z: bchz, ry: bchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off sand.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

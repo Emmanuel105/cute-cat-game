@@ -60106,3 +60106,45 @@ Playwright), so whether the dip and the thickening read clearly against the conc
 the wardrobe colours clash with anything nearby, is unverified — the usual caveat every round like
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Four stops
 (Sunny Shore, Frosty Peak, the Neighborhood, Candy Land) remain for the chandler rollout to reach.
+
+## Round 2079 — the chandler rollout's third stop: Sunny Shore
+
+No new controller or prop again: `Chandler` and `makeChandlerFrame()`, both introduced for
+Victorian in round 2076 and already carried unchanged to Whisper Woods and Robot City, are reused
+outright a third time. This shore already has a potter working the sand south of the lighthouse
+(from the earlier potter rollout), so a chandler fits the same way — one more human trade working
+the dunes a good distance from her.
+
+**A chandler now stands at a dipping frame on the dry sand, both hands on the crossbar as it rocks
+slowly down into a copper vat of melted wax and back up — the three thin wicks hanging from the bar
+swelling a little fatter with every dip, until they're finished candles, when a puff of smoke clears
+them for a fresh thin batch.** *"Sixty dips to a decent taper — patience, same as everything worth
+having."* *"Mind your whiskers, puss — wax doesn't wash out of fur the way it does off sand."*
+*"Tallow for the kitchen, beeswax for the parlour. Never mix the two."* Saying hello to her is the
+usual kind of friend too, this shore's own count confirmed up by exactly one (275 to 276, via the
+test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every busker, the
+conkers pair, the donkey board, the freeze dancer and the potter had all settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+146,400-point position cloud) swept a 2 m grid of the dry sand (x -52..12, z -56..56, radius 3-53,
+short of the radius (58) where `beachRegion()`'s own procedural fill takes over, ground height under
+2.6 m to stay off the dunes) against `game.zones.blocked()` (1 m pad) and this shore's 275 physics
+boxes plus 259 physics circles, also keeping 20 m clear of the potter at (2.5, -50), then refined the
+best candidate to a 0.5 m grid. `(-42, 12)` came back clearest: 3.75 m from the nearest physics box,
+3.67 m from the nearest physics circle and 4.06 m from the nearest tracked soul across the whole
+9000-frame window, radius 43.7 — a tighter clearance than most earlier stops got, but still
+comfortably short of the 53 m cap and 55 m clear of the potter. Ground there rolls gently (0.614 to
+0.628 across the surrounding half-metre square, no cliff or step). Wardrobe (shirts
+0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own chandler and
+checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this shore's own build
+— no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 99% on this shore and 95%+
+everywhere else. No visual check was possible in this environment (no browser, no Playwright), so
+whether the dip and the thickening read clearly against the sand, and whether the wardrobe colours
+clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Three stops (Frosty Peak, the
+Neighborhood, Candy Land) remain for the chandler rollout to reach.
