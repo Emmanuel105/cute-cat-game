@@ -1111,6 +1111,31 @@ function makeAbacus() {
   return g;
 }
 /**
+ * A stone bird bath: a short pedestal flaring into a shallow round basin, a disc of water inset near
+ * the rim. The water map is a *clone* of `TEX.water()` (the same `wmap` trick `makeLake()` already
+ * uses in `62-props-nature.js`) rather than the shared cached instance the Victorian canal and every
+ * pond in this game already drift via `.map.offset` — so this basin's own slow drift never nudges,
+ * or gets nudged by, any other water surface sharing that one cached texture. `g.userData.rimY` and
+ * `.rimR` hand the basin's own local top height and radius back to the caller, so anything perched
+ * on the rim or sitting in the water can be placed without re-deriving the geometry by eye.
+ */
+function makeBirdBath(o = {}) {
+  const g = new THREE.Group();
+  const stone = mat(o.stone ?? 0x9a978c, { roughness: 0.92 });
+  const baseH = 0.58, rimWallH = 0.1, rimR = 0.32;
+  mesh(G.cyl(0.16, 0.19, 0.05, 14), stone, { y: 0.025, shadow: 'both', parent: g });                         // foot
+  mesh(G.cyl(0.1, 0.13, baseH - 0.05, 12), stone, { y: baseH / 2 + 0.025, shadow: 'both', parent: g });      // pedestal
+  mesh(G.cyl(rimR, 0.1, rimWallH, 16), stone, { y: baseH + rimWallH / 2, shadow: 'both', parent: g });       // the basin, flaring out from the post
+  const rimY = baseH + rimWallH;
+  noInk(mesh(G.torus(rimR - 0.018, 0.018, 6, 20), stone, { y: rimY, rx: PI / 2, parent: g }));               // the lip
+  const wmap = TEX.water().clone(); wmap.needsUpdate = true; worldBag.track(wmap);
+  const water = mat(0x3f8fac, { roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.88, emissive: 0x15404f, emissiveIntensity: 0.22, map: wmap });
+  const wdisc = mesh(G.cyl(rimR - 0.05, rimR - 0.05, 0.02, 20), water, { y: rimY - 0.05, shadow: 'none', parent: g });
+  g.userData.update = (dt) => { wdisc.material.map.offset.x += dt * 0.008; wdisc.material.map.offset.y += dt * 0.005; };
+  g.userData.rimY = rimY; g.userData.rimR = rimR;
+  return g;
+}
+/**
  * A wind-up metronome: a tapered wooden case (a four-sided frustum, the same `G.cyl(rt, rb, h, 4)`
  * trick `makeButterChurn()`'s own round barrel already uses, just with 4 sides instead of 16 so it
  * reads as a pyramid rather than a cone) with a thin pivoting arm sticking up out of its peak, a

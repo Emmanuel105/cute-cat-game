@@ -36382,6 +36382,98 @@ function buildVictorian(game, entry) {
       cries: ["Jack's his name. Mind, he's got a mind of his own some days.", 'Two strings and a steady wrist \u2014 that\'s the whole trick of it.', "Dance, Jack, dance \u2014 don't mind the cat."] }));
   }
 
+  // Victorian's gardens have a bootblack, a butter churn, an abacus and plenty else at ground level,
+  // and five doves wheel overhead — but nothing in this town has ever been a plain garden bird at
+  // ground level, and nothing here has ever had anywhere to bathe. A stone bird bath fits a back
+  // garden as naturally as the butter churn does. **A stone bird bath now stands on the quiet green
+  // north of the draughts table, one sparrow perched on its rim looking in, another sitting right in
+  // the shallow water, flicking and dipping in a quick, splashy rhythm.** Saying hello to either
+  // sparrow makes it the usual kind of friend.
+  //
+  // New prop, `makeBirdBath()` (`60-props.js`, right after `makeAbacus`): a short stone pedestal
+  // flaring into a shallow basin, a disc of water inset near the rim, cloned from `TEX.water()`
+  // rather than the shared cached instance the canal elsewhere in this town already drifts via
+  // `.map.offset` — so this basin's own slow drift never nudges, or gets nudged by, any other water
+  // surface sharing that one cached texture. `g.userData.rimY`/`.rimR` hand the basin's own local
+  // top height and radius back to this block so the two sparrows below could be placed without
+  // re-deriving the geometry by eye.
+  //
+  // No new controller for either bird: the one on the rim just gets `makeSparrow()`'s own built-in
+  // `rig.animate(0, false, dt, t)` idle twitch — the occasional quick head-dip the class already
+  // ships for a peck at the grass reads just as well as a peck at the rim — called the same way
+  // every plain ground bird in this file already calls it (the hen coop's own `henA`/`henB`, a few
+  // hundred lines above). The one in the water gets a plain hand-rolled bob: no controller fits a
+  // bird sitting still and splashing in place, and the motion is three lines off the world clock `t`
+  // alone — a `sin()` bounce on `rig.group.position.y` between the water line and a few centimetres
+  // above it, a matching rock on `rig.body.rotation.z`, and a `game.fx.emit()` spray of pale droplets
+  // on a fixed 0.9 s timer (a plain decrementing counter, never the shared `rnd()` for the interval
+  // itself — only `game.fx.emit()`'s own internal draws for how each droplet scatters, the same
+  // one-way cost every other particle burst in this file already spends).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so the barrel
+  // trio, the bootblack, the butter churn's dairymaid, the abacus clerk, the rock-balancing boy and
+  // every wanderer and talker in the square had all settled, then a second pass sampling every live
+  // NPC's own world-space position every 15th frame over 9000 more frames to build a position cloud)
+  // swept a 2 m grid of open ground (radius 10-86, inside `P.setLimit(VICTORIAN_LIMIT)`'s own
+  // walkable edge) against `game.zones.blocked()`, every live physics box and circle, and that whole
+  // tracked cloud. `(-34, -30)` came back clearest: 9.63 m from the nearest box, 8.19 m from the
+  // nearest circle and 8.51 m from the nearest tracked soul, at radius 45.3 — well inside the
+  // walkable edge and a short walk north of the draughts table (-34, -38) without crowding its own
+  // watcher at (-25.25, -38.75). Ground there is flat (`ground0` = 0, this town's hand-built heart
+  // never varying height), so no terrain work was needed.
+  //
+  // Stone colour (0x9a978c, a pale weathered grey) checked by hand against every colour literal
+  // already drawn in this town's own build — no exact clash. Built dead last of everything this town
+  // adds, right after the marionette puppeteer above and right before `spawnBySquirrel()`'s own call,
+  // the same tail-end spot every round like this uses — though neither sparrow actually draws from
+  // `makeHuman()`/`randomPerson()` at all, so this block could just as well have gone anywhere; it
+  // stayed in the usual spot for consistency with every other round in this file.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held (neither sparrow is a `game.npcs` entry,
+  // the same choice the glowing pond's duck pair and every dove above already made, so that check
+  // never sees them), and walkability held at 95%+ end to end. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the splash reads clearly against the stone
+  // and whether the perched sparrow's silhouette is legible against the sky from any angle is
+  // unverified — the usual caveat every round like this carries.
+  {
+    const bbx = -34, bbz = -30;
+    const bath = makeBirdBath();
+    place(game, U, bath, bbx, bbz, 0);
+    const bbRimY = bath.userData.rimY, bbRimR = bath.userData.rimR;
+    P.addBox(bbx, bbRimY / 2, bbz, bbRimR + 0.02, bbRimY / 2 + 0.05, bbRimR + 0.02, { cam: false });
+
+    const perchAng = 2.4, px = bbx + sin(perchAng) * (bbRimR - 0.03), pz = bbz + cos(perchAng) * (bbRimR - 0.03);
+    const perchSparrow = makeSparrow({});
+    perchSparrow.group.position.set(px, bbRimY, pz);
+    perchSparrow.group.rotation.y = atan2(bbx - px, bbz - pz);
+    W.add(perchSparrow.group);
+    U.push((dt, t) => perchSparrow.animate(0, false, dt, t));
+    const perchId = game.namedFriend('rim-sparrow');
+    game.addInteractable({ obj: perchSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(perchId); SFX.peck(); game.hearts(px, bbRimY + 0.2, pz, 3);
+      game.toast('🐦 "*cocks its head at the cat, then goes straight back to watching the water*"'); } });
+
+    const waterY = bbRimY - 0.05, bx2 = bbx + 0.04, bz2 = bbz - 0.03;
+    const bathSparrow = makeSparrow({});
+    bathSparrow.group.position.set(bx2, waterY, bz2);
+    bathSparrow.group.rotation.y = 0.6;
+    W.add(bathSparrow.group);
+    let splashT = 0.4;
+    U.push((dt, t) => {
+      const k = max(0, sin(t * 6.5));
+      bathSparrow.group.position.y = waterY + k * 0.035;
+      bathSparrow.body.rotation.z = sin(t * 6.5) * 0.22;
+      splashT -= dt;
+      if (splashT <= 0) { splashT += 0.9; game.fx.emit(bx2, waterY + 0.02, bz2, { count: 5, color: 0xd6eef5, speed: 0.55, up: 1.0, life: 0.35, gravity: 2.6, spread: 0.55 }); }
+    });
+    const bathId = game.namedFriend('bathing-sparrow');
+    game.addInteractable({ obj: bathSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(bathId); SFX.peck(); game.hearts(bx2, waterY + 0.2, bz2, 3);
+      game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

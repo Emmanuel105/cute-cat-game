@@ -60317,3 +60317,41 @@ usual caveat every round like this carries. Along the way, the local `main` bran
 pointing six rounds behind `origin/main` (the detached-HEAD state earlier rounds left things in); a
 `git fetch` plus `git checkout -B main origin/main` brought it back in line without touching any
 history. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2084 — a stone bird bath in Victorian, with two sparrows
+
+Victorian already had a bootblack, a butter churn, an abacus and five doves wheeling over the square,
+but nothing in this town lived at plain garden-bird height, and nothing had anywhere to bathe. A
+`grep` across every source file for "bird bath" and "birdbath" came back empty — not just unrolled-out
+but genuinely new.
+
+**A stone bird bath now stands on the quiet green north of the draughts table: one sparrow perched on
+the rim looking in, another sitting right in the shallow water, flicking and dipping in a quick,
+splashy rhythm with the odd spray of droplets.** Saying hello to either sparrow makes it the usual
+kind of friend.
+
+New prop, `makeBirdBath()` (`60-props.js`, right after `makeAbacus`): a stone pedestal flaring into a
+shallow basin, with a water disc inset near the rim — cloned from `TEX.water()` rather than the
+shared cached texture the Victorian canal already drifts via `.map.offset`, so this basin's own slow
+ripple never nudges, or gets nudged by, any other water surface in the game. No new controller for
+either bird: the one on the rim just reuses `makeSparrow()`'s own built-in idle head-dip (the same
+call the hen coop's hens already make), and the one in the water gets a plain three-line hand-rolled
+bob off the world clock — a `sin()` bounce, a matching body rock, and a `game.fx.emit()` splash on a
+fixed timer, never the shared `rnd()` for the interval itself. Neither sparrow is a `game.npcs` entry,
+the same choice the glowing pond's duck pair and Victorian's own doves already made.
+
+Found its spot at (-34, -30) via a headless probe (`game.load(3, 'from-hub')`, 3600 settling frames,
+then a tracked position cloud over 9000 more) swept against every physics box, circle and live soul in
+the town: 8-9 m clear on every count, a short walk north of the draughts table without crowding its
+watcher. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, Victorian's own friend total confirmed up by exactly two via `git stash` (310 → 312),
+walkability unchanged. No visual check was possible in this environment (no browser, no Playwright),
+so whether the splash and the perched silhouette actually read well against the stone is unverified —
+the usual caveat every round like this carries.
+
+Along the way, local `main` was found thirteen rounds behind `origin/main` again (the same detached-
+HEAD drift round 2083 flagged and fixed); this round's edits were made directly against `origin/main`
+and `git reset --hard origin/main` cleared the stale local branch before committing, rather than risk
+a three-way `git stash pop` silently dropping those thirteen rounds' worth of changes the way a first
+attempt at this fix actually did (caught by diffing against `origin/main` before committing anything).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
