@@ -9967,6 +9967,60 @@ function buildNeighborhood(game, entry) {
       cries: ["Pip's his name \u2014 found him up in the attic last spring.", "Two strings and a steady hand, same as it's always been.", 'Dance, Pip \u2014 mind the sprinklers.'] }));
   }
 
+  // Potter rollout, fifth stop: round 2069 introduced `Potter` and `makePotterWheel()` in Candy Land,
+  // and rounds 2070-2073 carried both, unchanged, to Victorian, Sunny Shore, Frosty Peak and Robot
+  // City. The village's own open lawn out past the hollow oak path has room for one more neighbour.
+  // **A potter now sits at her kick-wheel on the open lawn north-east of the village, both hands
+  // pressed to the clay spinning in front of her as it climbs taller and taller — then, in a puff of
+  // dust, a fresh lump drops and the climb starts over.** *"Round and round — same as it's always
+  // been."* *"Mind the splash, puss — you'll track clay clean across the grass."* *"Fifty pots this
+  // week, and not one of them the same shape twice."* Saying hello to her is the usual kind of friend
+  // too.
+  //
+  // No new controller or prop: `Potter` and `makePotterWheel()` are reused outright, exactly as the
+  // last four stops reused them — only the wardrobe (a mossy-teal shirt, 0x6a7a6a, not used anywhere
+  // else in this village) and the same clay-stained apron (0x5a4a3a) and `clayColors` palette Robot
+  // City's own potter already wears are new, plus the usual `U.push(wheel.userData.update)` to keep
+  // the wheel-head turning.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze dancer and the
+  // marionette above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a 129,000-point position cloud) swept a 2 m grid of open
+  // lawn (radius 8-85, inside this village's own 95 m walkable limit — it has no procedural country
+  // ring) against `game.zones.blocked()` with a 1.5 m pad (so nothing lands right on a zone edge,
+  // rather than just outside `blocked()`'s own strict boundary), every live physics box and circle,
+  // then refined the best candidate to a 0.5 m grid. `(-0.5, 80.5)` came back clearest: 8.04 m from
+  // the nearest physics box, 7.73 m from the nearest physics circle and 8.08 m from the nearest
+  // tracked soul across the whole 9000-frame window, radius 80.5 — well clear of the stepping-stone
+  // path to the hollow oak (`Z.addSpan(5, 54, 40, 80)`, this point sits at x=-0.5, outside it) and the
+  // oak's own portal circle at (40, 78). Ground there is flat, the same as the rest of the open lawn.
+  //
+  // Built here, right after the marionette above and right before `makeDayNight()`'s own call (this
+  // village has no `spawnBySquirrel()` tail — its squirrel and spawn points are fixed up front):
+  // `makeHuman()`/`randomPerson()` both draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, this village's own friend total confirmed up by exactly one,
+  // "every NPC is in the scene graph" held, and walkability held at its usual 95%+ end to end. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the clay
+  // reads clearly against the grass is unverified — the usual caveat every round like this carries.
+  // One world now still awaits its own potter: Whisper Woods, the sixth and last stop.
+  {
+    const nptx = -0.5, nptz = 80.5, nptry = atan2(0 - nptx, 0 - nptz);
+    const nptWard = makeWardrobe(r, { shirts: [0x6a7a6a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const villagePotterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: nptWard }),
+      apron: 0x5a4a3a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(villagePotterRig.group);
+    const villageWheel = makePotterWheel();
+    game.npcs.push(new Potter(game, villagePotterRig, villageWheel, { x: nptx, z: nptz, ry: nptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      clayColors: [0x8a6a4a, 0x7a5a3a, 0x96765a],
+      cries: ['Round and round — same as it\'s always been.', "Mind the splash, puss — you'll track clay clean across the grass.", 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(villageWheel.userData.update);
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

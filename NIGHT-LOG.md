@@ -59868,3 +59868,42 @@ rollout up next.
 This round's sandbox started mid-way through a prior session's own work: `main` was already caught up
 with `origin/main` at the Frosty Peak potter commit (round 2072) by the time this round began, so
 nothing needed recovering — just confirmed by an explicit `git fetch` before any new work started.
+
+## Round 2074 — the potter rollout's fifth stop: the Neighborhood
+
+Rounds 2070-2073 carried the potter from Candy Land to Victorian, Sunny Shore, Frosty Peak and Robot
+City, unchanged each time. The home village is the fifth stop. **A potter now sits at her kick-wheel
+on the open lawn north-east of the village, past the stepping-stone path to the hollow oak, both hands
+pressed to the clay spinning in front of her as it climbs taller and taller — then, in a puff of dust,
+a fresh lump drops and the climb starts over.** *"Round and round — same as it's always been."* *"Mind
+the splash, puss — you'll track clay clean across the grass."* *"Fifty pots this week, and not one of
+them the same shape twice."* Saying hello to her is the usual kind of friend too, this village's own
+count confirmed up by exactly one (254 to 255, checked via `git stash`).
+
+No new controller or prop: `Potter` and `makePotterWheel()` (both built for Candy Land in round 2069)
+are reused outright — only the wardrobe (a mossy-teal shirt, 0x6a7a6a, not used anywhere else in this
+village) and the same clay-stained apron (0x5a4a3a) and clay palette Robot City's own potter already
+wears are new, plus the usual `U.push(wheel.userData.update)` to keep the wheel-head turning.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze dancer and the marionette
+had all settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+more frames to build a 129,000-point position cloud) swept a 2 m grid of open lawn (radius 8-85, inside
+this village's own 95 m walkable limit — it has no procedural country ring like the other six worlds
+do) against `game.zones.blocked()` with a 1.5 m pad (so nothing lands right on a zone's own edge,
+rather than just outside `blocked()`'s own strict boundary), every live physics box and circle, then
+refined the best candidate to a 0.5 m grid. `(-0.5, 80.5)` came back clearest: 8.04 m from the nearest
+physics box, 7.73 m from the nearest physics circle and 8.08 m from the nearest tracked soul across the
+whole 9000-frame window, radius 80.5 — well clear of the stepping-stone path to the hollow oak
+(`Z.addSpan(5, 54, 40, 80)`, this point sits at x=-0.5, outside it) and the oak's own portal circle at
+(40, 78). Ground there is flat, the same as the rest of the open lawn. Shirt and apron colours both
+checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this village's own build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+ on this village
+and everywhere else. No visual check was possible in this environment (no browser, no Playwright), so
+whether the clay reads clearly against the grass, and whether the shirt colour clashes with anything
+nearby, is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. One world now still awaits its own potter: Whisper Woods, the
+sixth and last stop.
