@@ -60010,3 +60010,54 @@ and everywhere else. No visual check was possible in this environment (no browse
 whether the dip and the thickening read clearly, and whether the shirt or apron colour clash with
 anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2077 — the chandler rollout's first stop: Whisper Woods
+
+This round's sandbox started with `HEAD` detached from `main` again, six commits behind
+`origin/main` (round 2076's chandler plus the end of the potter rollout) with nothing of its own to
+lose — a `git fetch` confirmed `origin/main` already held all six, so the checkout was simply pointed
+back at `main` and fast-forwarded with no risk of dropping unpushed work.
+
+A background research pass surveyed every controller in `55-npcs.js` against every world-building
+file's own `new X(` instantiations. `IceSkater`, `Loader` and `Mechanic` stay single-world for good
+reason (ice, a conveyor and its mechanic each only suit one world), and `BottleTosser` and
+`HorseCarriage` are poor rollout candidates too (a tide-borne message in a bottle needs an ocean
+tideline no other world has; a horse carriage is tied to Victorian's own street scene). But
+`Chandler`, round 2076's brand-new candle-dipper, had only ever been built once — the same shape the
+potter rollout started from before it reached all seven worlds over rounds 2069-2075. Rather than
+invent another new trade, this round picked that rollout up at its first stop.
+
+No new controller or prop: `Chandler` and `makeChandlerFrame()` (both built for Victorian in round
+2076) are reused outright. **A chandler now stands at a dipping frame on the open forest floor east
+of the hollow oak, both hands on the crossbar as it rocks slowly down into a copper vat of melted wax
+and back up — the three thin wicks hanging from the bar swelling a little fatter with every dip,
+until they're finished candles, when a puff of smoke clears them for a fresh thin batch.** *"Sixty
+dips to a decent taper — patience, same as everything worth having."* *"Mind your whiskers, puss —
+wax doesn't wash out of fur the way it does off hands."* *"Tallow for the kitchen, beeswax for the
+parlour. Never mix the two."* Saying hello to her is the usual kind of friend too, this wood's own
+count confirmed up by exactly one (292 to 293, via the test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+the ring dance, both tag/ball pairs, the woodcutter, the courier and the potter had all settled, then
+a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to build
+a 129,000-point position cloud) swept a 2 m grid of the open forest floor (radius 12-50, short of the
+radius (58) where `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+(1 m pad) and this wood's 805 physics boxes plus 251 physics circles, also keeping 20 m clear of the
+potter at (-20.5, -46), then refined the best candidate to a 0.5 m grid. `(9.5, -43.5)` came back
+clearest: 4.30 m from the nearest physics box, 4.39 m from the nearest physics circle and 4.74 m from
+the nearest tracked soul across the whole 9000-frame window, radius 44.5 — comfortably short of the
+58 m hand-off and 24 m clear of the potter. Ground there rolls gently (`ground0` ranges about
+0.80-0.84 across the surrounding metre in either direction, no cliff or root tangle). Wardrobe
+(shirts 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own
+chandler and checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this wood's
+own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98% on this wood
+and 95%+ everywhere else. No visual check was possible in this environment (no browser, no
+Playwright), so whether the dip and the thickening read clearly against the forest floor, and whether
+the wardrobe colours clash with anything nearby, is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Five stops
+(Robot City, Sunny Shore, Frosty Peak, the Neighborhood, Candy Land) remain for the chandler rollout
+to reach, same as every other rollout this log has tracked.
