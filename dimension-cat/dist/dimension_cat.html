@@ -4849,6 +4849,46 @@ class Knitter {
   }
 }
 
+// ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
+class Potter {
+  constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.wheel = wheel; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.clayColors = clayColors; this.growT = growT0 ?? rnd() * 6; this.period = period0 ?? rnd.range(13, 18); this.maxH = 0.3;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const wx = x + sin(ry) * 0.52, wz = z + cos(ry) * 0.52, wy = game.physics.ground0(wx, wz);   // the wheel sits out in front, the forward offset IceFisher's hole already uses
+    wheel.position.set(wx, wy, wz); wheel.rotation.y = ry; game.world.add(wheel);
+    this.clay = wheel.userData.clay; this.clayBaseY = wheel.userData.clayBaseY; this.clayMat = this.clay.material;
+    game.physics.addBox(wx, wy + 0.25, wz, 0.56, 0.56, 0.56, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, work = this.t * 2.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.1; L.knee.rotation.x = PI / 2 - 0.15; L.ankle.rotation.x = 0.08; }
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -1.05 + sin(work + s * PI) * 0.05, 9, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.3 + cos(work + s * PI) * 0.07, 9, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.26, 9, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.26, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // the pot is finished: a puff of dust, a fresh clay tone, and a new lump starts again from nothing
+      this.growT -= this.period; this.clayMat.color.setHex(rnd.pick(this.clayColors)); SFX.poof();
+      this.game.fx.emit(this.wheel.position.x, this.wheel.position.y + 0.5, this.wheel.position.z, { count: 5, colors: [0xcf8f5c, 0xb5693a], speed: 0.5, up: 0.5, life: 0.55, gravity: 4 });
+    }
+    const h = max(0.05, (this.growT / this.period) * this.maxH);
+    this.clay.scale.y = h; this.clay.position.y = this.clayBaseY + h / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {
@@ -8481,6 +8521,24 @@ function makeLaundryBoiler() {
   const board = group(0.36, 0.1, 0, g); board.rotation.z = 0.55;                                  // a ribbed scrub-board leaning against the rim
   mesh(G.box(0.03, 0.42, 0.26), wood, { y: 0.21, parent: board });
   for (let i = 0; i < 6; i++) mesh(G.box(0.032, 0.03, 0.24), rib, { y: 0.05 + i * 0.065, parent: board });   // washboard ribs
+  return g;
+}
+/** A potter's kick-wheel: a squat stone pedestal, a wooden wheel-head that spins on its own clock,
+    and a lump of clay riding on top. Free-standing, not held — the spin gets its own `userData.update`
+    (the same split `makeBarrelOrgan()`'s crank already uses), and the clay's own height is the
+    `Potter` controller's to drive frame by frame, so the mesh is handed back as `userData.clay` with
+    `userData.clayBaseY` marking the wheel-head's own top surface, the pin point the clay never moves
+    off of as it grows and shrinks back. */
+function makePotterWheel() {
+  const g = new THREE.Group();
+  const stone = mat(0x8c867a, { roughness: 0.9 }), wood = mat(0x6a4426, { roughness: 0.8 });
+  mesh(G.cyl(0.2, 0.25, 0.42, 14), stone, { y: 0.21, parent: g });                 // the pedestal
+  mesh(G.cyl(0.04, 0.05, 0.06, 10), wood, { y: 0.45, parent: g });                 // the hub, a short stub up to the wheel-head
+  const disc = group(0, 0.48, 0, g);
+  mesh(G.cyl(0.3, 0.3, 0.025, 20), wood, { parent: disc });                        // the wheel-head
+  const clay = mesh(G.cyl(0.09, 0.12, 1, 14), mat(0xb5693a, { roughness: 0.92 }), { y: 0.1, parent: disc });   // unit-height cylinder: the Potter controller scales/repositions it every frame so the base stays pinned to the wheel-head while the top grows up
+  g.userData.disc = disc; g.userData.clay = clay; g.userData.clayBaseY = 0.013;
+  g.userData.update = (dt, t) => { disc.rotation.y = t * 2.6; };
   return g;
 }
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
@@ -31013,6 +31071,63 @@ function buildCandyLand(game, entry) {
     W.add(puppeteer.group);
     game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x2ecc71, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ["Lolly's his name \u2014 the stripes were my idea, not his.", "Two strings and a steady hand, same as it's always been.", 'Dance, Lolly \u2014 mind the gumdrops.'] }));
+  }
+
+  // A genuinely new vignette, the kind round 2062 (the marionette) and the double dutch/tic-tac-toe/
+  // hand-clapping/checkers/hide-and-seek/duck-duck-goose/freeze-dance series before it all started the
+  // same way — in Candy Land first, to be rolled out world by world in the rounds after this one.
+  // `Potter` (55-npcs.js) and `makePotterWheel()` (60-props.js) are both new: a kick-wheel that spins
+  // on its own clock, with a lump of clay riding on top that a seated potter actually works taller row
+  // by row (the same growing trick `Knitter`'s scarf already uses, borrowed rather than copied — the
+  // clay lives on the wheel, not in a hand, so it gets its own controller) until it is tall enough to
+  // be a finished pot, when it is lifted clear in a puff of dust and a fresh lump starts again. **A
+  // potter sits at her wheel on the open sweet-grass west of the castle, both hands pressed to the clay
+  // spinning in front of her as it grows taller and taller — then, in a puff of dust, a fresh lump and
+  // the climb starts over.** *"Round and round — same as it's always been."* *"Mind the splash, puss,
+  // you'll track clay halfway to the castle."* *"Fifty pots this week, and not one of them the same
+  // shape twice."* Saying hello to her is the usual kind of friend too.
+  //
+  // Shirt colour (0x7a6a3a, an earthy olive-brown — clay-dusted work clothes) checked by hand against
+  // every `shirt:`/`shirts:` literal already in this land's own build; no exact clash. The wheel sits
+  // 0.52 m out in front of her, the same forward-offset trick already used elsewhere for a prop a
+  // seated or standing figure works face-on (not beside, the way `Stirrer`'s cauldron sits) — its own
+  // circle-free footprint gets a real physics box (0.56 m cube) the way `Stirrer`'s cauldron also gets
+  // one, since unlike the string marionette it has real volume for the cat to bump into.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+  // every gingerbread man, dancer, racer, the gumdrop-beetle race and both marionettes above had all
+  // settled, then a second pass sampling every live NPC's own world-space position every 15th frame
+  // over 9000 more frames to build a 133,800-point position cloud) swept a 3 m grid of open sweet-grass
+  // (radius 15-60, short of the 92 m hand-off where `candyRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()` and every one of this land's live physics boxes, then refined the
+  // best candidate to a 0.5 m grid. `(-36.5, 8)` came back clearest: 7.9 m from the nearest physics box
+  // and 8.1 m from the nearest tracked soul (the mint-hatted marionette puppeteer) across the whole
+  // 9000-frame window — comfortably clear of the chocolate river, the castle approach, the race track
+  // and every vignette already placed. Ground there reads a flat 0, same as the rest of this land's
+  // floor; the forward-offset wheel at (-36.0, 7.9) checked out just as clear.
+  //
+  // Built right after the marionette above and right before `spawnBySquirrel()`'s own call, the usual
+  // tail-end spot: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, this land's own friend total confirmed up by exactly one via `git stash`, "every
+  // NPC is in the scene graph" held, and walkability held at its usual 95%+ on every world. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the clay reads
+  // clearly as it grows, and whether the wheel spin is visible against the sweet-grass, is unverified —
+  // the usual caveat every round like this carries.
+  {
+    const ptx = -36.5, ptz = 8, ptry = atan2(0 - ptx, 0 - ptz);
+    const ptWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x4a3a2a, 0x5a4a30] });
+    const potterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(potterRig.group);
+    const wheel = makePotterWheel();
+    game.npcs.push(new Potter(game, potterRig, wheel, { x: ptx, z: ptz, ry: ptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      cries: ['Round and round \u2014 same as it\'s always been.', 'Mind the splash, puss \u2014 you\'ll track clay halfway to the castle.', 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(wheel.userData.update);
   }
 
   const spawn = spawnBySquirrel(game, sq);

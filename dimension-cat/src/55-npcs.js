@@ -3025,6 +3025,46 @@ class Knitter {
   }
 }
 
+// ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
+class Potter {
+  constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.wheel = wheel; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.clayColors = clayColors; this.growT = growT0 ?? rnd() * 6; this.period = period0 ?? rnd.range(13, 18); this.maxH = 0.3;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const wx = x + sin(ry) * 0.52, wz = z + cos(ry) * 0.52, wy = game.physics.ground0(wx, wz);   // the wheel sits out in front, the forward offset IceFisher's hole already uses
+    wheel.position.set(wx, wy, wz); wheel.rotation.y = ry; game.world.add(wheel);
+    this.clay = wheel.userData.clay; this.clayBaseY = wheel.userData.clayBaseY; this.clayMat = this.clay.material;
+    game.physics.addBox(wx, wy + 0.25, wz, 0.56, 0.56, 0.56, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, work = this.t * 2.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.1; L.knee.rotation.x = PI / 2 - 0.15; L.ankle.rotation.x = 0.08; }
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -1.05 + sin(work + s * PI) * 0.05, 9, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.3 + cos(work + s * PI) * 0.07, 9, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.26, 9, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.26, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // the pot is finished: a puff of dust, a fresh clay tone, and a new lump starts again from nothing
+      this.growT -= this.period; this.clayMat.color.setHex(rnd.pick(this.clayColors)); SFX.poof();
+      this.game.fx.emit(this.wheel.position.x, this.wheel.position.y + 0.5, this.wheel.position.z, { count: 5, colors: [0xcf8f5c, 0xb5693a], speed: 0.5, up: 0.5, life: 0.55, gravity: 4 });
+    }
+    const h = max(0.05, (this.growT / this.period) * this.maxH);
+    this.clay.scale.y = h; this.clay.position.y = this.clayBaseY + h / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {

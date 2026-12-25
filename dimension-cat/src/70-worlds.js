@@ -18495,6 +18495,63 @@ function buildCandyLand(game, entry) {
       cries: ["Lolly's his name \u2014 the stripes were my idea, not his.", "Two strings and a steady hand, same as it's always been.", 'Dance, Lolly \u2014 mind the gumdrops.'] }));
   }
 
+  // A genuinely new vignette, the kind round 2062 (the marionette) and the double dutch/tic-tac-toe/
+  // hand-clapping/checkers/hide-and-seek/duck-duck-goose/freeze-dance series before it all started the
+  // same way — in Candy Land first, to be rolled out world by world in the rounds after this one.
+  // `Potter` (55-npcs.js) and `makePotterWheel()` (60-props.js) are both new: a kick-wheel that spins
+  // on its own clock, with a lump of clay riding on top that a seated potter actually works taller row
+  // by row (the same growing trick `Knitter`'s scarf already uses, borrowed rather than copied — the
+  // clay lives on the wheel, not in a hand, so it gets its own controller) until it is tall enough to
+  // be a finished pot, when it is lifted clear in a puff of dust and a fresh lump starts again. **A
+  // potter sits at her wheel on the open sweet-grass west of the castle, both hands pressed to the clay
+  // spinning in front of her as it grows taller and taller — then, in a puff of dust, a fresh lump and
+  // the climb starts over.** *"Round and round — same as it's always been."* *"Mind the splash, puss,
+  // you'll track clay halfway to the castle."* *"Fifty pots this week, and not one of them the same
+  // shape twice."* Saying hello to her is the usual kind of friend too.
+  //
+  // Shirt colour (0x7a6a3a, an earthy olive-brown — clay-dusted work clothes) checked by hand against
+  // every `shirt:`/`shirts:` literal already in this land's own build; no exact clash. The wheel sits
+  // 0.52 m out in front of her, the same forward-offset trick already used elsewhere for a prop a
+  // seated or standing figure works face-on (not beside, the way `Stirrer`'s cauldron sits) — its own
+  // circle-free footprint gets a real physics box (0.56 m cube) the way `Stirrer`'s cauldron also gets
+  // one, since unlike the string marionette it has real volume for the cat to bump into.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+  // every gingerbread man, dancer, racer, the gumdrop-beetle race and both marionettes above had all
+  // settled, then a second pass sampling every live NPC's own world-space position every 15th frame
+  // over 9000 more frames to build a 133,800-point position cloud) swept a 3 m grid of open sweet-grass
+  // (radius 15-60, short of the 92 m hand-off where `candyRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()` and every one of this land's live physics boxes, then refined the
+  // best candidate to a 0.5 m grid. `(-36.5, 8)` came back clearest: 7.9 m from the nearest physics box
+  // and 8.1 m from the nearest tracked soul (the mint-hatted marionette puppeteer) across the whole
+  // 9000-frame window — comfortably clear of the chocolate river, the castle approach, the race track
+  // and every vignette already placed. Ground there reads a flat 0, same as the rest of this land's
+  // floor; the forward-offset wheel at (-36.0, 7.9) checked out just as clear.
+  //
+  // Built right after the marionette above and right before `spawnBySquirrel()`'s own call, the usual
+  // tail-end spot: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, this land's own friend total confirmed up by exactly one via `git stash`, "every
+  // NPC is in the scene graph" held, and walkability held at its usual 95%+ on every world. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the clay reads
+  // clearly as it grows, and whether the wheel spin is visible against the sweet-grass, is unverified —
+  // the usual caveat every round like this carries.
+  {
+    const ptx = -36.5, ptz = 8, ptry = atan2(0 - ptx, 0 - ptz);
+    const ptWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x4a3a2a, 0x5a4a30] });
+    const potterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: ptWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(potterRig.group);
+    const wheel = makePotterWheel();
+    game.npcs.push(new Potter(game, potterRig, wheel, { x: ptx, z: ptz, ry: ptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      cries: ['Round and round \u2014 same as it\'s always been.', 'Mind the splash, puss \u2014 you\'ll track clay halfway to the castle.', 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(wheel.userData.update);
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

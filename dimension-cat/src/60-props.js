@@ -702,6 +702,24 @@ function makeLaundryBoiler() {
   for (let i = 0; i < 6; i++) mesh(G.box(0.032, 0.03, 0.24), rib, { y: 0.05 + i * 0.065, parent: board });   // washboard ribs
   return g;
 }
+/** A potter's kick-wheel: a squat stone pedestal, a wooden wheel-head that spins on its own clock,
+    and a lump of clay riding on top. Free-standing, not held — the spin gets its own `userData.update`
+    (the same split `makeBarrelOrgan()`'s crank already uses), and the clay's own height is the
+    `Potter` controller's to drive frame by frame, so the mesh is handed back as `userData.clay` with
+    `userData.clayBaseY` marking the wheel-head's own top surface, the pin point the clay never moves
+    off of as it grows and shrinks back. */
+function makePotterWheel() {
+  const g = new THREE.Group();
+  const stone = mat(0x8c867a, { roughness: 0.9 }), wood = mat(0x6a4426, { roughness: 0.8 });
+  mesh(G.cyl(0.2, 0.25, 0.42, 14), stone, { y: 0.21, parent: g });                 // the pedestal
+  mesh(G.cyl(0.04, 0.05, 0.06, 10), wood, { y: 0.45, parent: g });                 // the hub, a short stub up to the wheel-head
+  const disc = group(0, 0.48, 0, g);
+  mesh(G.cyl(0.3, 0.3, 0.025, 20), wood, { parent: disc });                        // the wheel-head
+  const clay = mesh(G.cyl(0.09, 0.12, 1, 14), mat(0xb5693a, { roughness: 0.92 }), { y: 0.1, parent: disc });   // unit-height cylinder: the Potter controller scales/repositions it every frame so the base stays pinned to the wheel-head while the top grows up
+  g.userData.disc = disc; g.userData.clay = clay; g.userData.clayBaseY = 0.013;
+  g.userData.update = (dt, t) => { disc.rotation.y = t * 2.6; };
+  return g;
+}
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
     of fudge, a scatter of shell chips and a parsley fleck dotted across the top in place of handle
     rings, and a basket of crackers leaning against the rim. Free-standing, fully static, same

@@ -59647,3 +59647,49 @@ actually is, now.
 
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.
+
+## Round 2069 — a potter at her wheel, a genuinely new vignette in Candy Land
+
+A fresh craft vignette, started in Candy Land first the same way every rollout series before it has
+(double dutch, tic-tac-toe, hand-clapping, checkers, hide-and-seek, duck-duck-goose, freeze dance, the
+marionette). **A potter now sits at her kick-wheel on the open sweet-grass west of the castle, both
+hands pressed to the clay spinning in front of her as it climbs taller and taller — then, in a puff of
+dust, a fresh lump drops and the climb starts over.** *"Round and round — same as it's always been."*
+*"Mind the splash, puss — you'll track clay halfway to the castle."* *"Fifty pots this week, and not
+one of them the same shape twice."* Saying hello to her is the usual kind of friend too, this land's
+own count moving from 256 to 257 (confirmed with `git stash`).
+
+Two new pieces, both reused by nothing yet: `makePotterWheel()` (60-props.js) is a squat stone pedestal
+under a wooden wheel-head that spins on its own clock (`userData.update`, the same split
+`makeBarrelOrgan()`'s crank already uses) with a lump of clay riding on top; `Potter` (55-npcs.js) is
+the seated controller, both arms working the clay symmetrically while it actually grows taller frame
+by frame — the same unit-height-mesh growing trick `Knitter`'s scarf already uses for its own cast-off
+cycle, just upward off a pinned base instead of downward off a pinned top, since the clay lives on the
+wheel rather than in a hand. The wheel sits 0.52 m out in front of her and gets a real 0.56 m physics
+box, the way `Stirrer`'s cauldron also gets one — unlike the string marionette, it has real volume for
+the cat to walk into.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every gingerbread man, dancer, racer, the gumdrop-beetle race and both marionettes had all settled,
+then a second pass sampling every live NPC's own world-space position every 15th frame over 9000 more
+frames to build a 133,800-point position cloud) swept a 3 m grid of open sweet-grass (radius 15-60,
+short of the 92 m hand-off to `candyRegion()`'s own procedural fill) against `game.zones.blocked()`
+and every live physics box, then refined the best candidate to a 0.5 m grid. `(-36.5, 8)` came back
+clearest: 7.9 m from the nearest physics box, 8.1 m from the nearest tracked soul (the mint-hatted
+marionette puppeteer) across the whole window — clear of the chocolate river, the castle approach, the
+race track and every vignette already placed. Shirt colour (0x7a6a3a, an earthy olive-brown) checked
+by hand against every `shirt:`/`shirts:` literal already in this land's own build — no exact clash.
+Built right after the marionette and right before `spawnBySquirrel()`'s own call, the usual tail-end
+spot, for the usual reason (`makeHuman()`/`randomPerson()` draw off this land's shared `r()` sequence
+unconditionally).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, this land's own friend total confirmed up by exactly one, "every NPC is in the scene graph"
+held, and walkability held at its usual 92%+ on this land and 95%+ everywhere else. No visual check
+was possible in this environment (no browser, no Playwright), so whether the clay reads clearly as it
+grows, and whether the wheel's spin is visible against the sweet-grass, is unverified — the usual
+caveat every round like this carries. Whether this becomes its own rollout across the other six worlds
+is for whichever round picks it up next.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.
