@@ -59735,3 +59735,44 @@ Peak, Whisper Woods) — for whichever round picks the rollout up next.
 
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.
+
+## Round 2071 — the potter rollout's second stop: Sunny Shore
+
+Continuing where round 2070 left off: **a potter now sits at her kick-wheel on the dry sand south of
+the lighthouse, both hands pressed to the clay spinning in front of her as it climbs taller and
+taller — then, in a puff of dust, a fresh lump drops and the climb starts over.** *"Round and round —
+same as it's always been."* *"Mind the splash, puss — you'll track clay clean across the sand."*
+*"Fifty pots this week, and not one of them the same shape twice."* Saying hello to her is the usual
+kind of friend too, Sunny Shore's own count confirmed up by exactly one (274 to 275, via `git stash`).
+
+No new controller or prop, same as both stops before this one: `Potter` and `makePotterWheel()` are
+reused outright, the same way `Whittler` already spread to every world — only the wardrobe, a sandy
+clay-brown shirt (0x9a7a52) and the apron Victorian's own potter already wears (0x7a6a5a, since
+aprons aren't checked against anything on this shore) are new, plus the usual
+`U.push(wheel.userData.update)` to keep the wheel-head turning. `Potter`'s own constructor calls
+`game.physics.ground0()` for both the rig and the wheel, so this shore's dune slope is handled for
+free, the same way `FreezeDancer` already gets it for free.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every busker, the
+conkers pair, the donkey board and the freeze dancer had all settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames) swept a 1 m grid of the dry
+sand (radius 3-53, short of the 58 m hand-off to `beachRegion()`'s own procedural fill, ground height
+under 2.6 m to stay off the dunes) against `game.zones.blocked()`, every live physics box, every
+physics circle and that whole tracked NPC cloud, then refined to a half-metre grid. `(2.5, -50)` came
+back clearest: 3.85 m from the nearest physics box, 3.92 m from the nearest physics circle and 4.27 m
+from the nearest tracked soul across the whole 9000-frame window — clear of the lighthouse and its
+own rocks, the blindfolded donkey board and the swim flags. Ground there runs a flat 0.52-0.55 m
+across a 0.6 m square, no cliff or step.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, this shore's own friend total confirmed up by exactly one, "every NPC is in the scene
+graph" held, and walkability held at its usual 99% on this shore and 95%+ everywhere else. No visual
+check was possible in this environment (no browser, no Playwright), so whether the clay reads clearly
+as it grows against the sand, and whether the shirt colour clashes with anything nearby, is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy. Four worlds now still await their own potter (Neighborhood,
+Robot City, Frosty Peak, Whisper Woods) — for whichever round picks the rollout up next.
+
+This round's sandbox started with `HEAD` on `main` at the same commit as `origin/main` (checked
+directly), so nothing was unpushed before this round's own work.

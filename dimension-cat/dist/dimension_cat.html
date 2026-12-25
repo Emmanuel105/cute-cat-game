@@ -51399,6 +51399,53 @@ function buildBeach(game, entry) {
       cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
+  // Potter rollout, stop two of six: round 2069 introduced `Potter` and `makePotterWheel()`
+  // (55-npcs.js / 60-props.js) in Candy Land and round 2070 carried it to Victorian's own green.
+  // A kick-wheel suits a working shoreline as well as it suits a toy shop or a town green, so a
+  // potter now sits at her wheel on the dry sand south of the lighthouse, working a lump of clay
+  // taller and taller until it tips into a finished pot and a fresh lump drops to start again. No
+  // new controller or prop: the same `Potter` class and `makePotterWheel()` are reused outright, the
+  // same way `Whittler` already spread to this shore and every other world \u2014 only the wardrobe,
+  // apron and a sandier `clayColors` palette are new, plus the usual `U.push(wheel.userData.update)`
+  // to keep the wheel-head turning. `Potter`'s own constructor calls `game.physics.ground0()` for
+  // both the rig and the wheel, so this shore's dune slope is handled for free, the same way
+  // `FreezeDancer` above already gets it for free.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every busker,
+  // the conkers pair, the donkey board and the freeze dancer above had all settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames) swept a 1 m
+  // grid of the dry sand (x -52..12, z -56..56, radius 3-53, short of the radius (58) where
+  // `beachRegion()`'s own procedural fill takes over, ground height under 2.6 m to stay off the
+  // dunes) against `game.zones.blocked()`, every live physics box, every physics circle and that
+  // whole tracked NPC cloud, then refined the best candidate to a half-metre grid. `(2.5, -50)` came
+  // back clearest: 3.85 m from the nearest physics box, 3.92 m from the nearest physics circle and
+  // 4.27 m from the nearest tracked soul across the whole 9000-frame window, radius 50.1 \u2014 clear
+  // of the lighthouse and its own scattered rocks, the blindfolded donkey board and the swim flags.
+  // Ground there runs a flat 0.52-0.55 m across a 0.6 m square, no cliff or step, so no terrain work
+  // was needed beyond what the constructor already does on its own.
+  //
+  // Shirt colour (0x9a7a52, a sandy clay-brown) checked by hand against every `shirt:`/`shirts:`
+  // literal already drawn on this shore \u2014 no exact clash; the apron (0x7a6a5a) reuses the same
+  // clay-stained tone Victorian's own potter already wears, since aprons aren't checked here.
+  //
+  // Built dead last of everything this shore adds, right before `beachRegion()`'s own procedural
+  // fill, the usual tail-end spot: `makeHuman()`/`randomPerson()` both draw off this shore's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  {
+    const bptx = 2.5, bptz = -50, bptry = atan2(0 - bptx, 0 - bptz);
+    const bptWard = makeWardrobe(r, { shirts: [0x9a7a52], pants: [0x3a3327, 0x4a4a3a] });
+    const beachPotterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: bptWard }),
+      apron: 0x7a6a5a, hat: r.chance(0.4) ? 'sunhat' : null, hatColor: 0xd9c9a8, shorts: false, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(beachPotterRig.group);
+    const beachWheel = makePotterWheel();
+    game.npcs.push(new Potter(game, beachPotterRig, beachWheel, { x: bptx, z: bptz, ry: bptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      clayColors: [0xc17a46, 0xb5693a, 0xa85c30],
+      cries: ['Round and round \u2014 same as it\'s always been.', "Mind the splash, puss \u2014 you'll track clay clean across the sand.", 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(beachWheel.userData.update);
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
