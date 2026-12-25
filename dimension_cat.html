@@ -31281,6 +31281,38 @@ function buildCandyLand(game, entry) {
     U.push(wheel.userData.update);
   }
 
+  // Chandler rollout, stop six of six: round 2076 introduced `Chandler` and `makeChandlerFrame()`
+  // (55-npcs.js / 60-props.js) in Victorian, and rounds 2077-2081 carried both, unchanged, to Whisper
+  // Woods, Robot City, Sunny Shore, Frosty Peak and the Neighborhood. Candy Land is the rollout's last
+  // stop: a chandler now works her wax out on the open sweet-grass, far from the potter above and the
+  // marionette's puppeteer. No new controller or prop: `Chandler` and `makeChandlerFrame()` are reused
+  // outright, same wardrobe and cries as every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, dancer, racer, the gumdrop-beetle race, both marionettes and the potter above had
+  // all settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames to build a 134,400-point position cloud) swept a 2 m grid of open sweet-grass (radius
+  // 12-88, short of the radius (92) where `candyRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` (1.2 m pad) and this land's own 1895 physics boxes and 248 physics circles,
+  // then refined the best candidate to a 0.5 m grid and then to a 0.25 m grid. `(72.15, -50.35)` came
+  // back clearest: 9.57 m from the nearest physics box, 8.71 m from the nearest physics circle and
+  // 9.06 m from the nearest tracked soul across the whole 9000-frame window, radius 88.0 — right at
+  // the 88 m cap but still short of the 92 m hand-off, and well over 100 m clear of both the potter at
+  // (-36.5, 8) and the marionette puppeteer at (-43, 13). Ground there reads a flat 0, same as the
+  // rest of this land's floor. Wardrobe (shirts 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried
+  // over unchanged from Victorian's own chandler and checked by hand against every
+  // `shirt:`/`shirts:`/`apron:` literal already in this land's own build — no exact clash.
+  {
+    const cchx = 72.15, cchz = -50.35, cchry = atan2(0 - cchx, 0 - cchz);
+    const cchWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const candyChandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: cchWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(candyChandlerRig.group);
+    const cchFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, candyChandlerRig, cchFrame, { x: cchx, z: cchz, ry: cchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off sweet-grass.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

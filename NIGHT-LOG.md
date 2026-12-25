@@ -60228,3 +60228,44 @@ so whether the dip and the thickening read clearly against the lawn, and whether
 clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. One stop (Candy Land) remains for
 the chandler rollout to reach.
+
+## Round 2082 — the chandler rollout finishes: a sixth chandler in Candy Land
+
+No new controller or prop: `Chandler` and `makeChandlerFrame()`, introduced for Victorian in round
+2076, are reused outright a sixth and final time, this time on Candy Land's own open sweet-grass —
+the last stop of the rollout that began five rounds ago. Candy Land already has its own potter and
+marionette puppeteer, both tucked into the west side of the map, so the chandler stakes out a far
+corner of open ground on the opposite side, well clear of both.
+
+**A chandler now stands at a dipping frame on the open sweet-grass, both hands on the crossbar as it
+rocks slowly down into a copper vat of melted wax and back up — the three thin wicks hanging from the
+bar swelling a little fatter with every dip, until they're finished candles, when a puff of smoke
+clears them for a fresh thin batch.** *"Sixty dips to a decent taper — patience, same as everything
+worth having."* *"Mind your whiskers, puss — wax doesn't wash out of fur the way it does off
+sweet-grass."* *"Tallow for the kitchen, beeswax for the parlour. Never mix the two."* Saying hello to
+her is the usual kind of friend too, this land's own count confirmed up by exactly one (257 to 258,
+via the test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread
+man, dancer, racer, the gumdrop-beetle race, both marionettes and the potter above had all settled,
+then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+build a 134,400-point position cloud) swept a 2 m grid of open sweet-grass (radius 12-88, short of
+the radius (92) where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+(1.2 m pad) and this land's own 1895 physics boxes and 248 physics circles, then refined the best
+candidate to a 0.5 m grid and then to a 0.25 m grid. `(72.15, -50.35)` came back clearest: 9.57 m from
+the nearest physics box, 8.71 m from the nearest physics circle and 9.06 m from the nearest tracked
+soul across the whole 9000-frame window, radius 88.0 — right at the 88 m cap but still short of the
+92 m hand-off, and well over 100 m clear of both the potter and the marionette puppeteer. Ground there
+reads a flat 0, same as the rest of this land's floor. Wardrobe (shirts
+0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own chandler and
+checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this land's own build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 of them), 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 92% on
+Candy Land and 95%+ everywhere else. No visual check was possible in this environment (no browser, no
+Playwright), so whether the dip and the thickening read clearly against the sweet-grass, and whether
+the wardrobe colours clash with anything nearby, is unverified — the usual caveat every round like
+this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. The chandler
+rollout is now complete in all seven worlds.
