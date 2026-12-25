@@ -59907,3 +59907,45 @@ whether the clay reads clearly against the grass, and whether the shirt colour c
 nearby, is unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy. One world now still awaits its own potter: Whisper Woods, the
 sixth and last stop.
+
+## Round 2075 — the potter rollout's sixth and final stop: Whisper Woods
+
+Rounds 2069-2074 carried the potter from Candy Land to Victorian, Sunny Shore, Frosty Peak, Robot
+City and the Neighborhood, unchanged each time. Whisper Woods is the sixth and last stop, closing
+the rollout out across all seven worlds. **A potter now sits at her kick-wheel on the open forest
+floor south-west of the hollow oak, both hands pressed to the clay spinning in front of her as it
+climbs taller and taller — then, in a puff of dust, a fresh lump drops and the climb starts over.**
+*"Round and round — same as it's always been."* *"Mind the splash, puss — you'll track clay clean
+across the moss."* *"Fifty pots this week, and not one of them the same shape twice."* Saying hello
+to her is the usual kind of friend too, this wood's own count confirmed up by exactly one (291 to
+292, via `git stash`).
+
+No new controller or prop: `Potter` and `makePotterWheel()` (both built for Candy Land in round
+2069) are reused outright — only the wardrobe (a mossy olive shirt, 0x7a8a5a, not used anywhere else
+in this wood) and the same clay-stained apron (0x5a4a3a) and clay palette the other stops already
+wear are new, plus the usual `U.push(wheel.userData.update)` to keep the wheel-head turning.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+the ring dance, both tag/ball pairs, the woodcutter, the courier and every other vignette this wood
+carries had all settled, then a second pass sampling every live NPC's own position every 15th frame
+over 9000 more frames to build a 164,400-point position cloud) swept a 2 m grid of the open forest
+floor (radius 12-54, short of the radius (58) where `forestRegion()`'s own procedural fill takes
+over) against `game.zones.blocked()` (1 m pad) and this wood's 804 physics boxes plus 250 physics
+circles, then refined the best candidate to a 0.5 m grid. `(-20.5, -46)` came back clearest: 4.43 m
+from the nearest physics box, 4.39 m from the nearest physics circle and 4.74 m from the nearest
+tracked soul across the whole 9000-frame window, radius 50.4 — comfortably short of the 58 m
+hand-off and well clear of the hollow oak home and every other vignette this wood carries. Ground
+there rolls gently (`ground0` ranges about 0.88-0.93 across the surrounding metre in either
+direction, no cliff or root tangle), the same kind of grade `Potter`'s own per-point `ground0()`
+calls already handle for the rig and the wheel independently on every other stop. Shirt colour
+checked by hand against every `shirt:`/`shirts:` literal already in this wood's own build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98% on
+this wood and 90%+ everywhere else. No visual check was possible in this environment (no browser, no
+Playwright), so whether the clay reads clearly against the forest floor, and whether the shirt
+colour clashes with anything nearby, is unverified — the usual caveat every round like this carries.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. All seven worlds now have
+their own potter at the wheel — the rollout that started in round 2069 is finished.

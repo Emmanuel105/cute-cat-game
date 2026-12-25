@@ -74079,6 +74079,54 @@ function buildForest(game, entry) {
       cries: ["Twig's his name \u2014 carved him out of a fallen branch myself.", 'Two strings and a steady hand, same as it ever was.', 'Dance, Twig \u2014 mind the roots.'] }));
   }
 
+  // Potter rollout, stop six of six: round 2069 introduced `Potter` (55-npcs.js) and
+  // `makePotterWheel()` (60-props.js) in Candy Land, and rounds 2070-2074 carried it unchanged to
+  // Victorian's green, Sunny Shore's dune, Frosty Peak's snowfield, Robot City's factory floor and
+  // the Neighborhood's open lawn in turn — a `grep` for "Potter" across this wood's own file came
+  // back empty, so it has the same gap, and closes the rollout out. No new controller or prop: the
+  // exact same class and prop. **A potter now sits at her kick-wheel on the open forest floor
+  // south-west of the hollow oak, both hands pressed to the clay spinning in front of her as it
+  // climbs taller and taller — then, in a puff of dust, a fresh lump drops and the climb starts
+  // over.** *"Round and round — same as it's always been."* *"Mind the splash, puss — you'll track
+  // clay clean across the moss."* *"Fifty pots this week, and not one of them the same shape twice."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+  // the ring dance, both tag/ball pairs, the woodcutter, the courier and every other vignette this
+  // wood carries had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a 164,400-point position cloud) swept a 2 m grid of the
+  // open forest floor (radius 12-54, short of the radius (58) where `forestRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()` (1 m pad) and this wood's 804 physics boxes plus
+  // 250 physics circles, then refined the best candidate to a 0.5 m grid. `(-20.5, -46)` came back
+  // clearest: 4.43 m from the nearest physics box, 4.39 m from the nearest physics circle and 4.74 m
+  // from the nearest tracked soul across the whole 9000-frame window, radius 50.4 — comfortably short
+  // of the 58 m hand-off and well clear of the hollow oak home and every vignette already placed
+  // above. Ground there rolls gently (`ground0` ranges about 0.88-0.93 across the surrounding metre in
+  // either direction, no cliff or root tangle), the same kind of grade `Potter`'s own per-point
+  // `ground0()` calls already handle for the rig and the wheel independently on every other stop.
+  //
+  // Shirt colour (0x7a8a5a, a mossy olive, not used anywhere else in this wood's own build) and the
+  // usual clay-stained apron (0x5a4a3a, the same tone Candy Land's and Robot City's own potters wear)
+  // both checked by hand — no exact clash. Built dead last of everything this wood adds, right after
+  // the marionette rollout's own stop above and right before `spawnBySquirrel()`'s own call, the same
+  // tail-end spot every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. All seven worlds now have
+  // their own potter — the rollout is finished.
+  {
+    const fptx = -20.5, fptz = -46, fptry = atan2(0 - fptx, 0 - fptz);
+    const fptWard = makeWardrobe(r, { shirts: [0x7a8a5a], pants: [0x3a3327, 0x2a2420] });
+    const forestPotterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: fptWard }),
+      apron: 0x5a4a3a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(forestPotterRig.group);
+    const forestWheel = makePotterWheel();
+    game.npcs.push(new Potter(game, forestPotterRig, forestWheel, { x: fptx, z: fptz, ry: fptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      clayColors: [0xb5693a, 0xa85c30, 0xc17a46],
+      cries: ["Round and round \u2014 same as it's always been.", 'Mind the splash, puss \u2014 you\u2019ll track clay clean across the moss.', 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(forestWheel.userData.update);
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
