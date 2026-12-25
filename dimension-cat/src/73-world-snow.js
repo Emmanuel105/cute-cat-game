@@ -8258,6 +8258,81 @@ function buildSnowVillage(game, entry) {
       cries: ["Five blocks, every time \u2014 six and the end always slumps.", "Mind your tail, puss \u2014 it's not sturdy enough to sit on, however finished it looks.", "Didn't even get the flag up on this one before it went."] }));
   }
 
+  // Bird bath rollout, stop four of four: round 2084 introduced `makeBirdBath()` (60-props.js,
+  // right after `makeAbacus`) in Victorian, and rounds 2085-2086 carried it to Whisper Woods and
+  // Sunny Shore. A `grep` for "makeBirdBath" across this mountain's own file came back empty too,
+  // so this is the rollout's last stop — Neighborhood, Candy Land and Robot City are the only
+  // towns that still owe it after this. No new prop or controller: the exact same `makeBirdBath()`,
+  // and both sparrows still just reuse `makeSparrow()`'s own idle head-dip and the same hand-rolled
+  // splash off the world clock every other stop already uses. **A stone bird bath now stands on
+  // the open snowfield north-west of the fort-building boy, one sparrow perched on its rim looking
+  // in, another sitting right in the shallow water, flicking and dipping in a quick, splashy
+  // rhythm — water that hasn't frozen over even up here.** Saying hello to either sparrow makes it
+  // the usual kind of friend.
+  //
+  // A headless probe (the same scratch script every stop of this rollout has used: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so every reindeer, busker, carver,
+  // tai-chi elder, bubble-blower, duck-duck-goose ring, the marionette and the fort-building boy
+  // above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames to build a 142,200-point position cloud) swept a 2 m grid of the
+  // open snowfield (radius 14-50, short of the radius (58) where `snowRegion()`'s own procedural
+  // fill takes over, clear of `game.zones.blocked()` and 10 m clear of the fort kid (47.5, -8.75),
+  // the marionette puppeteer (-55, -1) and the fiddler (28, -18)) against this mountain's own 838
+  // physics boxes, 262 physics circles and the whole position cloud, then refined to a 0.5 m grid.
+  // `(-15, 40.5)` came back clearest: 4.37 m from the nearest physics box, 4.30 m from the nearest
+  // physics circle and 4.60 m from the nearest tracked soul, at radius 43.2 — comfortably short of
+  // the 58 m hand-off. Like Whisper Woods and Sunny Shore and unlike Victorian's flat green, this
+  // mountain's floor rolls, so the bath and both sparrows are placed at `P.ground0(-15, 40.5)`
+  // rather than world `y = 0`; ground there varies only about 6-9 cm across the surrounding metre —
+  // flat enough for a basin to sit level.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held (neither sparrow is a `game.npcs` entry,
+  // the same choice every earlier stop already made), and walkability held at 95%+ end to end. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the
+  // splash and the perched silhouette read clearly against the snow is unverified — the usual
+  // caveat every round like this carries. Built dead last of everything this mountain adds, right
+  // after the fort-building boy above and right before `spawnBySquirrel()`'s own call, the usual
+  // spot — though neither sparrow actually draws from `makeHuman()`/`randomPerson()` at all, so this
+  // block could just as well have gone anywhere; it stayed in the usual spot for consistency with
+  // every other round in this file.
+  {
+    const pbbx = -15, pbbz = 40.5, pbbY0 = P.ground0(pbbx, pbbz);
+    const bath = makeBirdBath();
+    place(game, U, bath, pbbx, pbbz, 0, pbbY0);
+    const pbbRimY = bath.userData.rimY, pbbRimR = bath.userData.rimR;
+    P.addBox(pbbx, pbbY0 + pbbRimY / 2, pbbz, pbbRimR + 0.02, pbbRimY / 2 + 0.05, pbbRimR + 0.02, { cam: false });
+
+    const perchAng = 2.4, px = pbbx + sin(perchAng) * (pbbRimR - 0.03), pz = pbbz + cos(perchAng) * (pbbRimR - 0.03);
+    const perchSparrow = makeSparrow({});
+    perchSparrow.group.position.set(px, pbbY0 + pbbRimY, pz);
+    perchSparrow.group.rotation.y = atan2(pbbx - px, pbbz - pz);
+    W.add(perchSparrow.group);
+    U.push((dt, t) => perchSparrow.animate(0, false, dt, t));
+    const perchId = game.namedFriend('rim-sparrow');
+    game.addInteractable({ obj: perchSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(perchId); SFX.peck(); game.hearts(px, pbbY0 + pbbRimY + 0.2, pz, 3);
+      game.toast('🐦 "*cocks its head at the cat, then goes straight back to watching the water*"'); } });
+
+    const waterY = pbbY0 + pbbRimY - 0.05, bx2 = pbbx + 0.04, bz2 = pbbz - 0.03;
+    const bathSparrow = makeSparrow({});
+    bathSparrow.group.position.set(bx2, waterY, bz2);
+    bathSparrow.group.rotation.y = 0.6;
+    W.add(bathSparrow.group);
+    let psplashT = 0.4;
+    U.push((dt, t) => {
+      const k = max(0, sin(t * 6.5));
+      bathSparrow.group.position.y = waterY + k * 0.035;
+      bathSparrow.body.rotation.z = sin(t * 6.5) * 0.22;
+      psplashT -= dt;
+      if (psplashT <= 0) { psplashT += 0.9; game.fx.emit(bx2, waterY + 0.02, bz2, { count: 5, color: 0xd6eef5, speed: 0.55, up: 1.0, life: 0.35, gravity: 2.6, spread: 0.55 }); }
+    });
+    const bathId = game.namedFriend('bathing-sparrow');
+    game.addInteractable({ obj: bathSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(bathId); SFX.peck(); game.hearts(bx2, waterY + 0.2, bz2, 3);
+      game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

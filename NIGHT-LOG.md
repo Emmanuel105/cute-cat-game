@@ -60415,3 +60415,34 @@ so it's pre-existing flakiness, not a regression here.) No visual check was poss
 environment (no browser, no Playwright), so whether the splash and the perched silhouette read
 well against the sand is unverified. Four worlds still owe the bird bath their own stop. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2087 — the bird bath rollout's fourth stop: Frosty Peak
+
+Rounds 2084-2086 carried the stone bird bath to Victorian, Whisper Woods and Sunny Shore. A
+`grep` for "makeBirdBath" across Frosty Peak's own file came back empty too, so this round
+carries it up the mountain.
+
+**A stone bird bath now stands on the open snowfield north-west of the fort-building boy, one
+sparrow on the rim looking in, another sitting in the shallow water, flicking and dipping in the
+same quick, splashy rhythm the other three stops already have — water that, somehow, hasn't
+frozen over even up here.** Saying hello to either sparrow is the usual kind of friend — Frosty
+Peak's own count went up by exactly two (269 to 271).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other three stops. Like
+Whisper Woods and Sunny Shore and unlike Victorian's flat green, this mountain's floor rolls, so
+the bath and both birds sit at `P.ground0(-15, 40.5)` rather than world `y = 0`. A headless probe
+(3600 settling frames, then a tracked position cloud over 9000 more, the same harness every round
+like this uses) swept the open snowfield between radius 14 and 50 against 838 physics boxes, 262
+physics circles and every live soul, keeping 10 m clear of the fort-building boy, the marionette
+puppeteer and the fiddler; `(-15, 40.5)` came back clearest at 4.37 m from the nearest box, 4.30 m
+from the nearest circle and 4.60 m from the nearest tracked soul, with ground there varying only
+about 6-9 cm across the surrounding metre — flat enough.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 98% on Frosty Peak. No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read
+well against the snow is unverified — and whether open water sitting unfrozen on a snow-capped
+mountain reads as charming or just odd is a judgment call nobody with eyes has made yet. Three
+towns still owe the bird bath their own stop: Neighborhood, Candy Land, Robot City. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
