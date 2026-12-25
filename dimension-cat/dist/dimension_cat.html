@@ -22663,6 +22663,39 @@ function buildNeighborhood(game, entry) {
     U.push(villageWheel.userData.update);
   }
 
+  // Chandler rollout, stop five of six: round 2076 introduced `Chandler` and `makeChandlerFrame()`
+  // (55-npcs.js / 60-props.js) in Victorian, and rounds 2077-2080 carried both, unchanged, to
+  // Whisper Woods, Robot City, Sunny Shore and Frosty Peak. This village's own far corner of open
+  // lawn, well south-east of the potter above, has room for one more neighbour. No new controller
+  // or prop: `Chandler` and `makeChandlerFrame()` are reused outright, same wardrobe and cries as
+  // every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze dancer, the
+  // marionette and the potter above had all settled, then a second pass sampling every live NPC's
+  // own position every 15th frame over 9000 more frames to build a 129,600-point position cloud)
+  // swept a 2 m grid of open lawn (radius 8-85, inside this village's own 95 m walkable limit — it
+  // has no procedural country ring) against `game.zones.blocked()` (1.5 m pad, to stay well clear of
+  // every road, path and lot rather than just outside their strict edges), this village's 371
+  // physics boxes and 247 physics circles, then refined the best candidate to a 0.5 m grid and then
+  // to a 0.25 m grid. `(59.25, -56.75)` came back clearest: 9.23 m from the nearest physics box,
+  // 7.39 m from the nearest physics circle and 7.79 m from the nearest tracked soul across the whole
+  // 9000-frame window, radius 82.0 — comfortably inside the 85 m cap (and the real 95 m movement
+  // limit), 150 m clear of the potter at (-0.5, 80.5) and 37 m clear of the puppeteer at
+  // (28.5, -76.5). Ground there reads a flat 0, the same as the rest of the open lawn. Wardrobe
+  // (shirts 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from Victorian's own
+  // chandler and checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this
+  // village's own build — no exact clash.
+  {
+    const vchx = 59.25, vchz = -56.75, vchry = atan2(0 - vchx, 0 - vchz);
+    const vchWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const villageChandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: vchWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(villageChandlerRig.group);
+    const vchFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, villageChandlerRig, vchFrame, { x: vchx, z: vchz, ry: vchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off grass.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

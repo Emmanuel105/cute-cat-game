@@ -60188,3 +60188,43 @@ so whether the dip and the thickening read clearly against the snow, and whether
 clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Two stops (the Neighborhood,
 Candy Land) remain for the chandler rollout to reach.
+
+## Round 2081 — the chandler rollout's fifth stop: the Neighborhood
+
+No new controller or prop again: `Chandler` and `makeChandlerFrame()`, introduced for Victorian in
+round 2076, are reused outright a fifth time, this time on the village's own open lawn. The
+Neighborhood already has its own potter (from the earlier potter rollout) and puppeteer up near the
+hollow oak, so the chandler stakes out a far corner of lawn well clear of both.
+
+**A chandler now stands at a dipping frame on the open lawn, both hands on the crossbar as it rocks
+slowly down into a copper vat of melted wax and back up — the three thin wicks hanging from the bar
+swelling a little fatter with every dip, until they're finished candles, when a puff of smoke clears
+them for a fresh thin batch.** *"Sixty dips to a decent taper — patience, same as everything worth
+having."* *"Mind your whiskers, puss — wax doesn't wash out of fur the way it does off grass."*
+*"Tallow for the kitchen, beeswax for the parlour. Never mix the two."* Saying hello to her is the
+usual kind of friend too, this village's own count confirmed up by exactly one (255 to 256, via the
+test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze dancer, the marionette
+and the potter above had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames to build a 129,600-point position cloud) swept a 2 m grid of
+open lawn (radius 8-85, inside this village's own 95 m walkable limit — it has no procedural country
+ring) against `game.zones.blocked()` (1.5 m pad, to stay well clear of every road, path and lot
+rather than just outside their strict edges), this village's 371 physics boxes and 247 physics
+circles, then refined the best candidate to a 0.5 m grid and then to a 0.25 m grid. `(59.25, -56.75)`
+came back clearest: 9.23 m from the nearest physics box, 7.39 m from the nearest physics circle and
+7.79 m from the nearest tracked soul across the whole 9000-frame window, radius 82.0 — comfortably
+inside the 85 m cap (and the real 95 m movement limit), 150 m clear of the potter at (-0.5, 80.5) and
+37 m clear of the puppeteer at (28.5, -76.5). Ground there reads a flat 0, same as the rest of the
+open lawn. Wardrobe (shirts 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560) carried over unchanged from
+Victorian's own chandler and checked by hand against every `shirt:`/`shirts:`/`apron:` literal
+already in this village's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 95% on this village and
+95%+ everywhere else. No visual check was possible in this environment (no browser, no Playwright),
+so whether the dip and the thickening read clearly against the lawn, and whether the wardrobe colours
+clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. One stop (Candy Land) remains for
+the chandler rollout to reach.
