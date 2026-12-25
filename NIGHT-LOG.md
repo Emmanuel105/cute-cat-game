@@ -59822,3 +59822,49 @@ the two human worlds instead.
 This round's local `main` was briefly stale after a prior detached-HEAD state, one commit behind
 `origin/main`; a fetch confirmed `origin/main` was the newer side and a fast-forward merge brought
 local `main` in line before any new work started, so nothing was lost or overwritten.
+
+## Round 2073 — the potter rollout's fourth stop: Robot City
+
+Rounds 2070-2072 carried the potter from Candy Land to Victorian, Sunny Shore and Frosty Peak,
+unchanged each time. Robot City is the fourth stop: the factory floor already has plenty of humans
+working alongside the robots (the inspector, the mechanic, the oil seller), so a potter fits right in
+as one more of them, clay and all. **A potter now sits at her kick-wheel on open concrete south of
+the sentry's beat, both hands pressed to the clay spinning in front of her as it climbs taller and
+taller — then, in a puff of dust, a fresh lump drops and the climb starts over.** *"Round and round —
+same as it's always been."* *"Mind the splash, puss — you'll track clay clean across the concrete."*
+*"Fifty pots this week, and not one of them the same shape twice."* Saying hello to her is the usual
+kind of friend too, Robot City's own count confirmed up by exactly one (265 to 266, via `git stash`).
+
+No new controller or prop: `Potter` and `makePotterWheel()` (both built for Candy Land in round 2069)
+are reused outright — only the wardrobe (a muted industrial shirt, 0x6a7a6a), an oil-and-clay apron
+(0x5a4a3a) and the same clay palette the other stops already use are new, plus the usual
+`U.push(wheel.userData.update)` to keep the wheel-head turning.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so every wandering robot, the
+ring dance, both tag/ball pairs and the sentry's patrol had all settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames to build a 129,000-point position
+cloud) swept a 2 m grid of open concrete (radius 15-85, short of the 98 m hand-off to `robotRegion()`'s
+own procedural fill) against `game.zones.blocked()` and every live physics box, then refined the best
+candidate to a 0.5 m grid. `(-5, -50.5)` came back clearest among the moderate-radius options (a few
+spots right at the scan's own outer edge scored marginally higher but felt like boundary artefacts
+rather than genuinely clearer ground): 7.56 m from the nearest physics box, 7.52 m from the nearest
+tracked soul across the whole 9000-frame window, radius 50.7 — clear of the sentry's own
+[-15,-35]..[15,-45] beat, the tag pair at (28,-40) and the ball-toss pair at (2,-54). Ground there
+reads a flat 0, same as the rest of this city's factory floor. Shirt and apron colours both checked by
+hand against every `shirt:`/`shirts:`/`apron:` literal already in this city's own build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 90%+ on this city (88%
+before, since shifting the city's own shared `r()` sequence by one more random person changes how the
+random-walk coverage check happens to land) and 95%+ everywhere else. No visual check was possible in
+this environment (no browser, no Playwright), so whether the clay reads clearly against the concrete,
+and whether the apron colour clashes with anything nearby, is unverified — the usual caveat every round
+like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Two
+worlds now still await their own potter (Neighborhood, Whisper Woods) — for whichever round picks the
+rollout up next.
+
+This round's sandbox started mid-way through a prior session's own work: `main` was already caught up
+with `origin/main` at the Frosty Peak potter commit (round 2072) by the time this round began, so
+nothing needed recovering — just confirmed by an explicit `git fetch` before any new work started.
