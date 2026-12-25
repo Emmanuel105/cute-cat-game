@@ -59693,3 +59693,45 @@ is for whichever round picks it up next.
 
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.
+
+## Round 2070 — the potter rollout's first stop: Victorian
+
+Round 2069's own closing line left the question open — "whether this becomes its own rollout across
+the other six worlds is for whichever round picks it up next." Victorian is the obvious first stop:
+a potter's wheel is as period-plausible on this green as the toymaker's bench or the washerwoman's
+tub already are. **A potter now sits at her kick-wheel on open green south-west of the pin-the-tail
+green, both hands pressed to the clay spinning in front of her as it climbs taller and taller — then,
+in a puff of dust, a fresh lump drops and the climb starts over.** *"Round and round — same as it's
+always been."* *"Mind the splash, puss — you'll track clay clean across the green."* *"Fifty pots
+this week, and not one of them the same shape twice."* Saying hello to her is the usual kind of
+friend too, Victorian's own count confirmed up by exactly one (308 to 309, via `git stash`).
+
+No new controller or prop: `Potter` and `makePotterWheel()` (both built for Candy Land last round)
+are reused outright, the same way `Whittler` already spread to every other world — only the
+wardrobe, an earthy clay-stained apron (0x7a6a5a) and a fresh `clayColors` palette are new, plus the
+same `U.push(wheel.userData.update)` Candy Land's own call site already does to keep the wheel-head
+turning.
+
+A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every
+wanderer, sitter, talker, tag pair and the toymaker, rocking horse, Ferris wheel and pin-the-tail kid
+had all settled, then a second pass sampling every live NPC's own world-space position every 15th
+frame over 9000 more frames) swept a 2 m grid of open green (radius 15-86, short of the 88 m
+hand-off to `victorianRegion()`'s own procedural fill) against `game.zones.blocked()`, every live
+physics box and every tracked NPC position, then refined to a 0.5 m grid. `(20.5, -22)` came back
+clearest: 7.27 m from the nearest physics box, 7.33 m from the nearest tracked soul across the whole
+9000-frame window, radius 30.1 — clear of the toymaker's bench, the rocking horse and the
+pin-the-tail green. Ground there reads a flat 0, same as the rest of this town's open green. Shirt
+(0x5a3a4a) and apron (0x7a6a5a) both checked by hand against every `shirt:`/`apron:` literal already
+in this town's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count up by one (370), "every NPC is in the scene graph" held, and walkability
+held at its usual 94%+ on this town and 95%+ everywhere else. No visual check was possible in this
+environment (no browser, no Playwright), so whether the clay reads clearly as it grows against the
+green, and whether the apron colour clashes with anything nearby, is unverified — the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy. Five worlds now still await their own potter (Neighborhood, Robot City, Sunny Shore, Frosty
+Peak, Whisper Woods) — for whichever round picks the rollout up next.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.
