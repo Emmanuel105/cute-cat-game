@@ -59469,3 +59469,46 @@ This round's sandbox again started with `HEAD` detached from `main`, pointing at
 local `main`'s own ref; fast-forwarding local `main` to it (a strict descendant, confirmed with
 `git merge-base --is-ancestor`) and re-fetching showed `origin/main` was already at that same commit,
 so nothing was unpushed — the same shallow-clone artifact every round lately has logged.
+
+## Round 2065 — a marionette for Frosty Peak
+
+Marionette rollout, stop four of six: the last three rounds brought `Marionette` (55-npcs.js) to
+Victorian's street corner, Sunny Shore's boardwalk and Robot City's factory floor; this mountain had
+the same gap — "marionette" still turned up nowhere in the source — and open snowfield suits a
+puppet show as well as any of the other three did. **A puppeteer stands out on the open snowfield,
+both hands raised to a little cross-bar, a small wooden puppet in a painted hat jigging on its
+strings below — legs kicking out in turn, rocking side to side, never once touching the snow.**
+*"Chip's his name — split off an old fence post last winter."* *"Two strings and a steady hand keep
+him dancing, snow or shine."* *"Dance, Chip — don't catch a chill."* Saying hello to him is the usual
+kind of friend too, this mountain's own count moving from 265 to 266 (confirmed with `git stash`).
+
+No new controller needed — the existing `Marionette` class took its `hatColor` override a third time,
+this one icy teal (0x2ad6c4) over the default wooden puppet body, with the puppeteer himself in a
+muted violet shirt (0x8a4a9a), both checked by hand against every colour literal already in this
+mountain's own build.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every reindeer, hare, skater and every other hand-placed vignette had settled, then a second pass
+sampling every live NPC's world-space position every 15th frame over 9000 more frames to build a
+position cloud) swept a 1 m grid of open snowfield (radius 15-55, short of the 58 m hand-off where
+`snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and this mountain's
+physics boxes, then refined the best candidate to a 0.2 m grid. `(-55, -1)` came back clearest: 10.3 m
+from the nearest box, 5.1 m from the nearest tracked soul, radius 55.0 — comfortably short of the
+hand-off and well clear of the village and every vignette already placed. Ground slopes gently there
+(about 0.15-0.16 m across a 1 m step, no cliff or ridge).
+
+Built dead last of everything this mountain adds, right after the duck-duck-goose ring and right
+before `spawnBySquirrel()`'s own call, the usual spot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged (370, circle collider only), this mountain's own friend total
+confirmed up by exactly one (265 to 266) via `git stash`, "every NPC is in the scene graph" held, and
+walkability held at its usual 95%+ on every world. No visual check was possible in this environment
+(no browser, no Playwright), so whether the puppet reads clearly against open snow, and whether the
+icy-teal hat is visible against the wooden puppet body, is unverified, the usual caveat every round
+like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Whisper
+Woods, the Neighborhood and Candy Land still owe the marionette their own stop.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
+the same shallow-clone artifact every round lately has logged.

@@ -8072,6 +8072,47 @@ function buildSnowVillage(game, entry) {
     }
   }
 
+  // Marionette rollout, stop four of six: rounds 2062-2064 introduced `Marionette` (55-npcs.js, right
+  // after `CatsCradle`) for Victorian's street corner, then carried it to Sunny Shore's boardwalk and
+  // Robot City's factory floor in turn — a `grep` for "marionette" across this mountain's own file
+  // came back empty, so this village has the same gap. No new controller: the exact same class.
+  // **A puppeteer stands out on the open snowfield, both hands raised to a little cross-bar, a small
+  // wooden puppet in a painted hat jigging on its strings below — legs kicking out in turn, rocking
+  // side to side, never once touching the snow.** *"Chip's his name — split off an old fence post
+  // last winter."* *"Two strings and a steady hand keep him dancing, snow or shine."* *"Dance, Chip —
+  // don't catch a chill."* Saying hello to the puppeteer is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames
+  // so every reindeer, hare, skater and every other hand-placed vignette above had settled, then a
+  // second pass sampling every live NPC's own world-space position every 15th frame over 9000 more
+  // frames to build a position cloud) swept a 1 m grid of open snowfield (radius 15-55, short of the
+  // 58 m hand-off where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // and this mountain's physics boxes, then refined the best candidate to a 0.2 m grid. `(-55, -1)`
+  // came back clearest: 10.3 m from the nearest box, 5.1 m from the nearest tracked soul, radius 55.0
+  // — comfortably short of the 58 m hand-off and well clear of the village's own buildings and every
+  // vignette above. Ground slopes gently there (about 0.15-0.16 m across a 1 m step, no cliff or
+  // ridge), the same kind of gentle grade this mountain's own `Marionette`-sized vignettes already
+  // tolerate.
+  //
+  // Shirt colour (0x8a4a9a, a muted violet) and the puppet's own hat colour (0x2ad6c4, icy teal, in
+  // place of the default red Victorian's own stop left unused) both checked by hand against every
+  // `shirts:`/`shirt:`/`hatColor:` literal already in this mountain's own build — no exact clash.
+  // Built dead last of everything this mountain adds, right after the duck-duck-goose ring above and
+  // right before `spawnBySquirrel()`'s own call, the usual spot: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. Only Whisper Woods, the
+  // Neighborhood and Candy Land still owe the marionette their own stop.
+  {
+    const mpx = -55, mpz = -1, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x8a4a9a] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x2ad6c4, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Chip's his name \u2014 split off an old fence post last winter.", 'Two strings and a steady hand keep him dancing, snow or shine.', "Dance, Chip \u2014 don't catch a chill."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
