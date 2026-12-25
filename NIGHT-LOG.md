@@ -60355,3 +60355,31 @@ and `git reset --hard origin/main` cleared the stale local branch before committ
 a three-way `git stash pop` silently dropping those thirteen rounds' worth of changes the way a first
 attempt at this fix actually did (caught by diffing against `origin/main` before committing anything).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2085 — the bird bath rollout's first stop: Whisper Woods
+
+Round 2084 introduced the stone bird bath in Victorian — a pedestal and basin with one sparrow
+perched on the rim and another bathing in the water — but left it a one-world curiosity. A `grep`
+for "makeBirdBath" across every other world's own build file came back empty everywhere, so this
+round starts carrying it around.
+
+**A stone bird bath now stands on the open forest floor east of the glade in Whisper Woods, one
+sparrow on the rim looking in, another sitting in the shallow water, flicking and dipping in the
+same quick, splashy rhythm Victorian's own pair already has.** Saying hello to either sparrow is
+the usual kind of friend — Whisper Woods' own count went up by exactly two (293 to 295).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus a hand-rolled splash, unchanged from Victorian. The one real
+difference is that this wood's floor actually rolls, unlike Victorian's flat green, so the bath and
+both birds are set down at `P.ground0(31, 4)` instead of world `y = 0`. A headless probe (3600
+settling frames, then a tracked position cloud over 9000 more, the same harness every round like
+this uses) swept the open floor between radius 14 and 50 against 806 physics boxes, 252 physics
+circles and every live soul, keeping 15 m clear of the chandler, the potter, the marionette and the
+hollow oak's own home at (0, 50); `(31, 4)` came back clearest at 4.4 m on every count, with ground
+there varying only about 4 cm across the surrounding metre — flat enough.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 98% in Whisper Woods. No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read well
+against the forest floor is unverified. Five worlds still owe the bird bath their own stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
