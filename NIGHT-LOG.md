@@ -60148,3 +60148,43 @@ whether the dip and the thickening read clearly against the sand, and whether th
 clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Three stops (Frosty Peak, the
 Neighborhood, Candy Land) remain for the chandler rollout to reach.
+
+## Round 2080 — the chandler rollout's fourth stop: Frosty Peak
+
+No new controller or prop again: `Chandler` and `makeChandlerFrame()`, introduced for Victorian in
+round 2076, are reused outright a fourth time, this time on the mountain's own open snowfield.
+Frosty Peak already has a potter at her wheel (from the earlier potter rollout), so a chandler
+stakes out her own patch of snow well clear of him.
+
+**A chandler now stands at a dipping frame on the open snow, both hands on the crossbar as it rocks
+slowly down into a copper vat of melted wax and back up — the three thin wicks hanging from the bar
+swelling a little fatter with every dip, until they're finished candles, when a puff of smoke clears
+them for a fresh thin batch.** *"Sixty dips to a decent taper — patience, same as everything worth
+having."* *"Mind your whiskers, puss — wax doesn't wash out of fur the way it does off snow."*
+*"Tallow for the kitchen, beeswax for the parlour. Never mix the two."* Saying hello to her is the
+usual kind of friend too, this mountain's own count confirmed up by exactly one (267 to 268, via the
+test suite's own printed total).
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier, husky,
+courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris wheel, the conkers pair,
+the pin-the-tail kid, the freeze dancer and the potter had all settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames to build a 141,000-point
+position cloud) swept a 2 m grid of the open snowfield (radius 20-54, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()` and this mountain's
+771 physics boxes plus 260 physics circles, also keeping 20 m clear of the potter at (-48.5, -6),
+then refined the best candidate first to a 0.5 m grid and then to a 0.25 m grid. `(30, -38.25)` came
+back clearest: 4.42 m from the nearest physics box, 4.50 m from the nearest physics circle and 4.66 m
+from the nearest tracked soul across the whole 9000-frame window, radius 48.6 — comfortably inside
+the 54 m cap and 61 m clear of the potter. Ground there rolls gently (-0.295 to -0.170 across the
+surrounding metre square, no cliff or step). Wardrobe (shirts 0x4a3f52/0x55473a/0x3a4a44, apron
+0x9a8560) carried over unchanged from Victorian's own chandler and checked by hand against every
+`shirt:`/`shirts:`/`apron:` literal already in this mountain's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 98% on this mountain and
+95%+ everywhere else. No visual check was possible in this environment (no browser, no Playwright),
+so whether the dip and the thickening read clearly against the snow, and whether the wardrobe colours
+clash with anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy. Two stops (the Neighborhood,
+Candy Land) remain for the chandler rollout to reach.

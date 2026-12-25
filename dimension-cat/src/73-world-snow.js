@@ -2105,6 +2105,40 @@ function buildSnowVillage(game, entry) {
     U.push(snowWheel.userData.update);
   }
 
+  // Chandler rollout, stop four of six: round 2076 introduced `Chandler` and `makeChandlerFrame()`
+  // (55-npcs.js / 60-props.js) in Victorian, and rounds 2077-2079 carried both, unchanged, to Whisper
+  // Woods, Robot City and Sunny Shore. This mountain's open snowfield takes a dipping frame the same
+  // way the dunes did, so a chandler now works her wax well out past the potter above. No new
+  // controller or prop: `Chandler` and `makeChandlerFrame()` are reused outright, same wardrobe and
+  // cries as every earlier stop.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris wheel, the
+  // conkers pair, the pin-the-tail kid, the freeze dancer and the potter above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+  // build a 141,000-point position cloud) swept a 2 m grid of the open snowfield (radius 20-54, short
+  // of the radius (58) where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this mountain's own 771 physics boxes and 260 physics circles, also
+  // keeping 20 m clear of the potter at (-48.5, -6), then refined the best candidate first to a 0.5 m
+  // grid and then to a 0.25 m grid. `(30, -38.25)` came back clearest: 4.42 m from the nearest physics
+  // box, 4.50 m from the nearest physics circle and 4.66 m from the nearest tracked soul across the
+  // whole 9000-frame window, radius 48.6 — comfortably inside the 54 m cap and 61 m clear of the
+  // potter. Ground there rolls gently across the surrounding metre square (-0.295 to -0.170, no cliff
+  // or step), handled the same free way `Potter`'s and the beach `Chandler`'s own `ground0()` calls
+  // already handle their own slopes. Wardrobe (shirts 0x4a3f52/0x55473a/0x3a4a44, apron 0x9a8560)
+  // carried over unchanged from Victorian's own chandler and checked by hand against every
+  // `shirt:`/`shirts:`/`apron:` literal already in this mountain's own build — no exact clash.
+  {
+    const scx = 30, scz = -38.25, scry = atan2(0 - scx, 0 - scz);
+    const scWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const snowChandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: scWard }),
+      apron: 0x9a8560, hat: null, scarf: r.chance(0.5) ? 0x5a6a8a : null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(snowChandlerRig.group);
+    const scFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, snowChandlerRig, scFrame, { x: scx, z: scz, ry: scry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off snow.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
   makeHorizon(game, r, { clear: PEAK_LIMIT + 8, hills: true, hill: 0xe8eef6, rock: 0x6a7a94, rock2: 0x7e8ea6, snow: 0xf6fbff, snowLine: 26, peaks: 32, peakH: [46, 110], woodCount: 300, woodHue: [0.32, 0.42], woodLight: [0.12, 0.2], trunk: 0x4a3a2a });
   // gondola home (bottom station of the village)
