@@ -59949,3 +59949,64 @@ Playwright), so whether the clay reads clearly against the forest floor, and whe
 colour clashes with anything nearby, is unverified — the usual caveat every round like this carries.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. All seven worlds now have
 their own potter at the wheel — the rollout that started in round 2069 is finished.
+
+## Round 2076 — a chandler, a genuinely new vignette in Victorian
+
+This round's sandbox started with `HEAD` detached from `main`, five commits behind `origin/main`
+(the end of the potter rollout, rounds 2070-2075) with nothing of its own to lose — a `git fetch`
+confirmed `origin/main` already held all five, so the checkout was simply pointed back at `main`
+with no risk of dropping unpushed work.
+
+With the potter rollout finished everywhere, every generic vignette this game's own long-running
+roster of controllers covers already has at least one instance in every one of the seven worlds (a
+tally of `new X(` across all four world-building files against every `class` in `55-npcs.js`
+confirmed it — the only controllers under seven instances, `IceSkater`, `Loader` and `Mechanic`, are
+each intentionally single-world: skating only suits ice, a conveyor loader and its mechanic only
+suit Robot City). Rather than pick a rollout up, this round went looking for a trade this game had
+never built at all: `grep -il` across every source file for beekeeping, basket-weaving, candle
+making, bookbinding, soap making, pruning, candy-cane striping and a popcorn vendor found candle
+making was the one true gap — every mention of "candle" anywhere in the game turned out to be a jack
+o'-lantern's candle or the cat's cradle's "candles" shape, never an actual chandler.
+
+**A chandler now stands at a dipping frame on the open green east of the Victorian potter, both
+hands on the crossbar as it rocks slowly down into a copper vat of melted wax and back up — the
+three thin wicks hanging from the bar swelling a little fatter with every dip, until they're
+finished candles, when a puff of smoke clears them for a fresh thin batch.** *"Sixty dips to a
+decent taper — patience, same as everything worth having."* *"Mind your whiskers, puss — wax doesn't
+wash out of fur the way it does off hands."* *"Tallow for the kitchen, beeswax for the parlour. Never
+mix the two."* Saying hello to her is the usual kind of friend too, Victorian's own count confirmed
+up by exactly one (309 to 310, via the test suite's own printed total).
+
+New controller `Chandler` and new prop `makeChandlerFrame()` (55-npcs.js / 60-props.js, right after
+`Potter`/`makePotterWheel()`, built on the exact same split): a free-standing group the controller
+positions once, handing back the parts it drives frame by frame by name — `userData.rod` (the
+crossbar's hanging load) and `userData.taperMeshes` (the three candles, sharing one material so they
+thicken together). Unlike Potter's wheel, which spins on its own autonomous `userData.update` clock
+independent of the pot's controller-driven growth, the chandler's rod has no motion of its own at
+all — the controller drives both the dip (a continuous, un-paused cosine) and the thickening
+(`growT`/`period`, the same pattern Potter's own pot uses) directly every frame, since the two have
+to stay in step.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-prev')` directly rather than `game.travel()` since
+`travel()` only queues its real work behind a real `setTimeout` a one-off script never sees fire,
+3600 settling frames so every wanderer, sitter, talker, tag pair, the toymaker, the rocking horse,
+the Ferris wheel, the pin-the-tail kid and the potter had all settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames) swept a 2 m grid of open green
+against `game.zones.blocked()` (1 m pad), all 702 of this town's own physics boxes and circles, then
+refined the best candidate to a 0.5 m grid. The first pass capped the radius at the usual 86 m, short
+of the 88 m hand-off to `victorianRegion()`'s own procedural fill, and came back with its best
+candidate sitting at radius 86.0 — too close to the fill boundary to trust, so the cap was pulled in
+to 80 m and the sweep run again. `(69.5, -21.5)` came back clearest there: 7.57 m from the nearest
+physics box, 7.80 m from the nearest physics circle and 7.44 m from the nearest tracked soul across
+the whole 9000-frame window, radius 72.7 — well clear of the potter at (20.5, -22), 49 m off, and the
+toymaker's bench and rocking horse, both over 20 m off. Ground there reads a flat 0, same as the rest
+of this town's open green. Shirt (0x4a3f52) and apron (0x9a8560) both checked by hand against every
+`shirt:`/`shirts:`/`apron:` literal already in this town's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+ on this town
+and everywhere else. No visual check was possible in this environment (no browser, no Playwright), so
+whether the dip and the thickening read clearly, and whether the shirt or apron colour clash with
+anything nearby, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

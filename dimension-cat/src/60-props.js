@@ -720,6 +720,28 @@ function makePotterWheel() {
   g.userData.update = (dt, t) => { disc.rotation.y = t * 2.6; };
   return g;
 }
+/** A chandler's dipping frame: two posts holding a crossbar over a copper vat of melted wax, three
+    thin wicks hanging from the bar. Free-standing, not held — the `Chandler` controller's to dip and
+    thicken frame by frame (the same split `makePotterWheel()`'s own clay already uses between the
+    wheel's autonomous spin and the pot's controller-driven growth), so the whole hanging group comes
+    back as `userData.rod` with `userData.taperMeshes` the three candles themselves (their shared
+    material in `taperMeshes[0].material`, since all three thicken together) and `userData.barY` the
+    bar's own rest height, the pin point the rod only ever drops below as it dips. */
+function makeChandlerFrame() {
+  const g = new THREE.Group();
+  const wood = mat(0x5a4328, { roughness: 0.85 }), copper = mat(0x8a5a34, { roughness: 0.4, metalness: 0.6 }), waxSurf = mat(0xd9b35c, { roughness: 0.35, metalness: 0.05 });
+  const barY = 0.95;
+  for (const px of [-0.26, 0.26]) mesh(G.box(0.045, barY, 0.045), wood, { x: px, y: barY / 2, parent: g });   // the two posts
+  mesh(G.box(0.58, 0.045, 0.045), wood, { y: barY, parent: g });                 // the crossbar
+  mesh(G.cyl(0.24, 0.19, 0.32, 16), copper, { y: 0.16, parent: g });             // the vat
+  mesh(G.cyl(0.215, 0.215, 0.02, 16), waxSurf, { y: 0.315, shadow: 'none', parent: g });   // the wax, just under the rim
+  const rod = group(0, barY, 0, g);
+  const wickM = mat(0x4a3a2a, { roughness: 0.9 });
+  const taperMeshes = [];
+  for (const tx of [-0.14, 0, 0.14]) taperMeshes.push(noInk(mesh(G.cyl(0.022, 0.022, 0.46, 8), wickM, { x: tx, y: -0.23, parent: rod })));   // unit-radius cylinders: the Chandler controller scales x/z wider every dip while the pin (the bar) never moves
+  g.userData.rod = rod; g.userData.taperMeshes = taperMeshes; g.userData.barY = barY;
+  return g;
+}
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
     of fudge, a scatter of shell chips and a parsley fleck dotted across the top in place of handle
     rings, and a basket of crackers leaning against the rim. Free-standing, fully static, same

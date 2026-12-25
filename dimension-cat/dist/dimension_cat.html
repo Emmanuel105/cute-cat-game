@@ -4889,6 +4889,48 @@ class Potter {
   }
 }
 
+// ---------------------------------------------------------------- chandler: stands at a dipping frame (makeChandlerFrame(), 60-props.js), both hands on the crossbar rocking it down into the vat of melted wax and back up — the three hanging wicks swelling a little fatter with every dip until they're finished candles, then a puff of smoke and a fresh thin batch starts again
+class Chandler {
+  constructor(game, rig, frame, { x, z, ry = 0, cries = null, cryIcon = '🕯️', waxColors = [0xd9b35c, 0xe8c978, 0xc89a4a], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.frame = frame; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.waxColors = waxColors; this.growT = growT0 ?? rnd() * 7; this.period = period0 ?? rnd.range(14, 19); this.maxR = 0.9;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const fx = x + sin(ry) * 0.6, fz = z + cos(ry) * 0.6, fy = game.physics.ground0(fx, fz);   // the frame sits out in front, the same forward offset Potter's own wheel already uses
+    frame.position.set(fx, fy, fz); frame.rotation.y = ry; game.world.add(frame);
+    this.rod = frame.userData.rod; this.tapers = frame.userData.taperMeshes; this.barY = frame.userData.barY; this.taperMat = this.tapers[0].material;
+    game.physics.addBox(fx, fy + 0.5, fz, 0.7, 1.0, 0.45, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.42);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -0.03; L.knee.rotation.x = 0.08; L.ankle.rotation.x = 0; }
+    const dip = 0.5 - 0.5 * cos(this.t * 1.9);   // 0 (up) .. 1 (dunked) .. 0, a continuous back-and-forth rather than Potter's steady spin
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -0.75 - dip * 0.35, 10, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.15 - dip * 0.15, 10, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.22, 10, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08 + dip * 0.12, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.rod.position.y = this.barY - dip * 0.2;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished batch: a puff of smoke, a fresh wax tone, and a new thin wick starts again
+      this.growT -= this.period; this.taperMat.color.setHex(rnd.pick(this.waxColors)); SFX.poof();
+      this.game.fx.emit(this.frame.position.x, this.frame.position.y + 0.3, this.frame.position.z, { count: 4, colors: [0xe8c978, 0xd9b35c], speed: 0.4, up: 0.4, life: 0.5, gravity: 4 });
+    }
+    const rScale = 1 + (this.growT / this.period) * this.maxR;
+    for (const taper of this.tapers) taper.scale.set(rScale, 1, rScale);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {
@@ -8539,6 +8581,28 @@ function makePotterWheel() {
   const clay = mesh(G.cyl(0.09, 0.12, 1, 14), mat(0xb5693a, { roughness: 0.92 }), { y: 0.1, parent: disc });   // unit-height cylinder: the Potter controller scales/repositions it every frame so the base stays pinned to the wheel-head while the top grows up
   g.userData.disc = disc; g.userData.clay = clay; g.userData.clayBaseY = 0.013;
   g.userData.update = (dt, t) => { disc.rotation.y = t * 2.6; };
+  return g;
+}
+/** A chandler's dipping frame: two posts holding a crossbar over a copper vat of melted wax, three
+    thin wicks hanging from the bar. Free-standing, not held — the `Chandler` controller's to dip and
+    thicken frame by frame (the same split `makePotterWheel()`'s own clay already uses between the
+    wheel's autonomous spin and the pot's controller-driven growth), so the whole hanging group comes
+    back as `userData.rod` with `userData.taperMeshes` the three candles themselves (their shared
+    material in `taperMeshes[0].material`, since all three thicken together) and `userData.barY` the
+    bar's own rest height, the pin point the rod only ever drops below as it dips. */
+function makeChandlerFrame() {
+  const g = new THREE.Group();
+  const wood = mat(0x5a4328, { roughness: 0.85 }), copper = mat(0x8a5a34, { roughness: 0.4, metalness: 0.6 }), waxSurf = mat(0xd9b35c, { roughness: 0.35, metalness: 0.05 });
+  const barY = 0.95;
+  for (const px of [-0.26, 0.26]) mesh(G.box(0.045, barY, 0.045), wood, { x: px, y: barY / 2, parent: g });   // the two posts
+  mesh(G.box(0.58, 0.045, 0.045), wood, { y: barY, parent: g });                 // the crossbar
+  mesh(G.cyl(0.24, 0.19, 0.32, 16), copper, { y: 0.16, parent: g });             // the vat
+  mesh(G.cyl(0.215, 0.215, 0.02, 16), waxSurf, { y: 0.315, shadow: 'none', parent: g });   // the wax, just under the rim
+  const rod = group(0, barY, 0, g);
+  const wickM = mat(0x4a3a2a, { roughness: 0.9 });
+  const taperMeshes = [];
+  for (const tx of [-0.14, 0, 0.14]) taperMeshes.push(noInk(mesh(G.cyl(0.022, 0.022, 0.46, 8), wickM, { x: tx, y: -0.23, parent: rod })));   // unit-radius cylinders: the Chandler controller scales x/z wider every dip while the pin (the bar) never moves
+  g.userData.rod = rod; g.userData.taperMeshes = taperMeshes; g.userData.barY = barY;
   return g;
 }
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
@@ -41419,6 +41483,54 @@ function buildVictorian(game, entry) {
       clayColors: [0x8a6a4a, 0x7a5a3a, 0x96765a],
       cries: ['Round and round \u2014 same as it\'s always been.', "Mind the splash, puss \u2014 you'll track clay clean across the green.", 'Fifty pots this week, and not one of them the same shape twice.'] }));
     U.push(vicWheel.userData.update); }
+  // Every hand-built trade this town already has — the potter above, the toymaker, the blacksmith,
+  // the cobbler, the chimney sweep — works a material that's shaped once and stays shaped. Nobody
+  // dips anything. **A chandler now stands at a dipping frame on the open green east of the potter,
+  // both hands on the crossbar as it rocks slowly down into a copper vat of melted wax and back up
+  // — the three thin wicks hanging from the bar swelling a little fatter with every dip, until
+  // they're finished candles, when a puff of smoke clears them for a fresh thin batch.** *"Sixty
+  // dips to a decent taper \u2014 patience, same as everything worth having."* *"Mind your whiskers,
+  // puss \u2014 wax doesn't wash out of fur the way it does off hands."* *"Tallow for the kitchen,
+  // beeswax for the parlour. Never mix the two."* Saying hello to her is the usual kind of friend
+  // too.
+  //
+  // New controller `Chandler` and new prop `makeChandlerFrame()` (both 55-npcs.js / 60-props.js,
+  // right after `Potter`/`makePotterWheel()`): the frame is built on the exact same split the
+  // wheel already uses — a free-standing group the controller positions once, with the parts it
+  // drives frame by frame (here `userData.rod`, the crossbar's hanging load, and
+  // `userData.taperMeshes`, the three candles themselves) handed back by name. Where Potter spins
+  // its wheel on an autonomous `userData.update` clock and grows the clay under its own separate
+  // `growT`/`period`, the chandler's rod has no autonomous motion at all — the controller drives
+  // both the dip (`this.t * 1.9` through a cosine, continuous and un-paused, the same shape Potter's
+  // own growth ramp uses without a pause) and the thickening (`growT`/`period`, identical pattern to
+  // Potter's own pot) directly every frame, since the two have to stay in step with each other.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly rather than `game.travel()` since
+  // `travel()` only queues its real work behind a real `setTimeout` a one-off script never sees
+  // fire, 3600 settling frames so every wanderer, sitter, talker, tag pair, the toymaker, the
+  // rocking horse, the Ferris wheel, the pin-the-tail kid and the potter above had all settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+  // build a position cloud) swept a 2 m grid of open green (radius 15-80, short of the 88 m hand-off
+  // to `victorianRegion()`'s own procedural fill, kept a further 6 m back from that boundary than
+  // the usual 86 m cap other rounds have used, since the coarse pass's best candidate right at 86 m
+  // read as too close to the fill for comfort) against `game.zones.blocked()` (1 m pad), all 702 of
+  // this town's own physics boxes and circles, then refined the best candidate to a 0.5 m grid.
+  // `(69.5, -21.5)` came back clearest: 7.57 m from the nearest physics box, 7.80 m from the nearest
+  // physics circle and 7.44 m from the nearest tracked soul across the whole 9000-frame window,
+  // radius 72.7 \u2014 well clear of the potter at (20.5, -22) 49 m away, the toymaker's bench at
+  // (73, -43.5) and the rocking horse at (68.25, -52.25), both over 20 m off. Ground there reads a
+  // flat 0, same as the rest of this town's open green. Shirt (0x4a3f52) and apron (0x9a8560) both
+  // checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this town's own
+  // build \u2014 no exact clash.
+  { const chx = 69.5, chz = -21.5, chry = atan2(0 - chx, 0 - chz);
+    const chWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const chandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: chWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chandlerRig.group);
+    const chFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, chandlerRig, chFrame, { x: chx, z: chz, ry: chry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people

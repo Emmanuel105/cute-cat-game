@@ -3065,6 +3065,48 @@ class Potter {
   }
 }
 
+// ---------------------------------------------------------------- chandler: stands at a dipping frame (makeChandlerFrame(), 60-props.js), both hands on the crossbar rocking it down into the vat of melted wax and back up — the three hanging wicks swelling a little fatter with every dip until they're finished candles, then a puff of smoke and a fresh thin batch starts again
+class Chandler {
+  constructor(game, rig, frame, { x, z, ry = 0, cries = null, cryIcon = '🕯️', waxColors = [0xd9b35c, 0xe8c978, 0xc89a4a], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.frame = frame; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.waxColors = waxColors; this.growT = growT0 ?? rnd() * 7; this.period = period0 ?? rnd.range(14, 19); this.maxR = 0.9;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const fx = x + sin(ry) * 0.6, fz = z + cos(ry) * 0.6, fy = game.physics.ground0(fx, fz);   // the frame sits out in front, the same forward offset Potter's own wheel already uses
+    frame.position.set(fx, fy, fz); frame.rotation.y = ry; game.world.add(frame);
+    this.rod = frame.userData.rod; this.tapers = frame.userData.taperMeshes; this.barY = frame.userData.barY; this.taperMat = this.tapers[0].material;
+    game.physics.addBox(fx, fy + 0.5, fz, 0.7, 1.0, 0.45, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.42);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -0.03; L.knee.rotation.x = 0.08; L.ankle.rotation.x = 0; }
+    const dip = 0.5 - 0.5 * cos(this.t * 1.9);   // 0 (up) .. 1 (dunked) .. 0, a continuous back-and-forth rather than Potter's steady spin
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -0.75 - dip * 0.35, 10, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.15 - dip * 0.15, 10, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.22, 10, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08 + dip * 0.12, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.rod.position.y = this.barY - dip * 0.2;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished batch: a puff of smoke, a fresh wax tone, and a new thin wick starts again
+      this.growT -= this.period; this.taperMat.color.setHex(rnd.pick(this.waxColors)); SFX.poof();
+      this.game.fx.emit(this.frame.position.x, this.frame.position.y + 0.3, this.frame.position.z, { count: 4, colors: [0xe8c978, 0xd9b35c], speed: 0.4, up: 0.4, life: 0.5, gravity: 4 });
+    }
+    const rScale = 1 + (this.growT / this.period) * this.maxR;
+    for (const taper of this.tapers) taper.scale.set(rScale, 1, rScale);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {

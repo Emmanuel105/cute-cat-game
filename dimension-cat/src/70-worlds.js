@@ -28841,6 +28841,54 @@ function buildVictorian(game, entry) {
       clayColors: [0x8a6a4a, 0x7a5a3a, 0x96765a],
       cries: ['Round and round \u2014 same as it\'s always been.', "Mind the splash, puss \u2014 you'll track clay clean across the green.", 'Fifty pots this week, and not one of them the same shape twice.'] }));
     U.push(vicWheel.userData.update); }
+  // Every hand-built trade this town already has — the potter above, the toymaker, the blacksmith,
+  // the cobbler, the chimney sweep — works a material that's shaped once and stays shaped. Nobody
+  // dips anything. **A chandler now stands at a dipping frame on the open green east of the potter,
+  // both hands on the crossbar as it rocks slowly down into a copper vat of melted wax and back up
+  // — the three thin wicks hanging from the bar swelling a little fatter with every dip, until
+  // they're finished candles, when a puff of smoke clears them for a fresh thin batch.** *"Sixty
+  // dips to a decent taper \u2014 patience, same as everything worth having."* *"Mind your whiskers,
+  // puss \u2014 wax doesn't wash out of fur the way it does off hands."* *"Tallow for the kitchen,
+  // beeswax for the parlour. Never mix the two."* Saying hello to her is the usual kind of friend
+  // too.
+  //
+  // New controller `Chandler` and new prop `makeChandlerFrame()` (both 55-npcs.js / 60-props.js,
+  // right after `Potter`/`makePotterWheel()`): the frame is built on the exact same split the
+  // wheel already uses — a free-standing group the controller positions once, with the parts it
+  // drives frame by frame (here `userData.rod`, the crossbar's hanging load, and
+  // `userData.taperMeshes`, the three candles themselves) handed back by name. Where Potter spins
+  // its wheel on an autonomous `userData.update` clock and grows the clay under its own separate
+  // `growT`/`period`, the chandler's rod has no autonomous motion at all — the controller drives
+  // both the dip (`this.t * 1.9` through a cosine, continuous and un-paused, the same shape Potter's
+  // own growth ramp uses without a pause) and the thickening (`growT`/`period`, identical pattern to
+  // Potter's own pot) directly every frame, since the two have to stay in step with each other.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly rather than `game.travel()` since
+  // `travel()` only queues its real work behind a real `setTimeout` a one-off script never sees
+  // fire, 3600 settling frames so every wanderer, sitter, talker, tag pair, the toymaker, the
+  // rocking horse, the Ferris wheel, the pin-the-tail kid and the potter above had all settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+  // build a position cloud) swept a 2 m grid of open green (radius 15-80, short of the 88 m hand-off
+  // to `victorianRegion()`'s own procedural fill, kept a further 6 m back from that boundary than
+  // the usual 86 m cap other rounds have used, since the coarse pass's best candidate right at 86 m
+  // read as too close to the fill for comfort) against `game.zones.blocked()` (1 m pad), all 702 of
+  // this town's own physics boxes and circles, then refined the best candidate to a 0.5 m grid.
+  // `(69.5, -21.5)` came back clearest: 7.57 m from the nearest physics box, 7.80 m from the nearest
+  // physics circle and 7.44 m from the nearest tracked soul across the whole 9000-frame window,
+  // radius 72.7 \u2014 well clear of the potter at (20.5, -22) 49 m away, the toymaker's bench at
+  // (73, -43.5) and the rocking horse at (68.25, -52.25), both over 20 m off. Ground there reads a
+  // flat 0, same as the rest of this town's open green. Shirt (0x4a3f52) and apron (0x9a8560) both
+  // checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this town's own
+  // build \u2014 no exact clash.
+  { const chx = 69.5, chz = -21.5, chry = atan2(0 - chx, 0 - chz);
+    const chWard = makeWardrobe(r, { shirts: [0x4a3f52, 0x55473a, 0x3a4a44], pants: [0x2a2420], shoes: [0x2a2018] });
+    const chandlerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: chWard }),
+      apron: 0x9a8560, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chandlerRig.group);
+    const chFrame = makeChandlerFrame();
+    game.npcs.push(new Chandler(game, chandlerRig, chFrame, { x: chx, z: chz, ry: chry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
+      cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
