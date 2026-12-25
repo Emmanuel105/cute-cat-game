@@ -59556,3 +59556,47 @@ copy. Only the Neighborhood and Candy Land still owe the marionette their own st
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
 the same shallow-clone artifact every round lately has logged.
+
+## Round 2067 — a marionette for the Neighborhood, closing out the rollout
+
+Marionette rollout, stop six of six: rounds 2062-2066 carried `Marionette` (55-npcs.js) to Victorian's
+street corner, Sunny Shore's boardwalk, Robot City's factory floor, Frosty Peak's open snowfield and
+Whisper Woods' forest floor; the village itself was the last world still missing one. **A puppeteer
+stands out on the open lawn, both hands raised to a little cross-bar, a small wooden puppet in a
+painted hat jigging on its strings below — legs kicking out in turn, rocking side to side, never once
+touching the grass.** *"Pip's his name — found him up in the attic last spring."* *"Two strings and a
+steady hand, same as it's always been."* *"Dance, Pip — mind the sprinklers."* Saying hello to him is
+the usual kind of friend too, the village's own count moving from 253 to 254 (confirmed with `git
+stash`).
+
+No new controller needed — the existing `Marionette` class took its `hatColor` override a fifth time,
+this one warm amber (0xe08a1a) over the default wooden puppet body, with the puppeteer himself in a
+deep indigo shirt (0x3a2a7a), both checked by hand against every colour literal already in this
+build.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and the freeze
+dancer had all settled, then a second pass sampling every live NPC's own world-space position every
+15th frame over 9000 more frames to build a 128,400-point position cloud) swept a 1.5 m grid of open
+lawn (radius 8-85, inside the village's own 95 m walkable limit — unlike the other six worlds, the
+Neighborhood has no procedural country ring) against `game.zones.blocked()` and this village's physics
+boxes, then refined the best candidate to a 0.2 m grid. `(28.5, -76.5)` came back clearest: 9.7 m from
+the nearest box, 9.6 m from the nearest tracked soul, radius 81.6 — comfortably inside the limit and
+well clear of every house, car and vignette already placed. The ground here is flat, same as
+everywhere else in this village.
+
+Built dead last of everything this village adds, right after the freeze dancer and right before
+`makeDayNight()`'s own call — this village has no `spawnBySquirrel()` tail the way the other six
+worlds do, since its squirrel and spawn points are fixed up front.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged (370, circle collider only), the village's own friend total
+confirmed up by exactly one (253 to 254) via `git stash`, "every NPC is in the scene graph" held, and
+walkability held at its usual 95%+ end to end. No visual check was possible in this environment (no
+browser, no Playwright), so whether the puppet reads clearly against open lawn, and whether the amber
+hat is visible against the wooden puppet body, is unverified, the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. All seven worlds
+now have their own marionette — the rollout started in round 2062 is complete.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
+the same shallow-clone artifact every round lately has logged.

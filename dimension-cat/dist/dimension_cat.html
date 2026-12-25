@@ -22439,6 +22439,54 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10), cries: null }));
   }
 
+  // Marionette rollout, stop six of six: rounds 2062-2066 carried `Marionette` (55-npcs.js, right after
+  // `CatsCradle`) to Victorian's street corner, Sunny Shore's boardwalk, Robot City's factory floor,
+  // Frosty Peak's open snowfield and Whisper Woods' forest floor in turn — a `grep` for "marionette"
+  // across this village's own file came back empty, so this is the last gap. No new controller: the
+  // exact same class. **A puppeteer stands out on the open lawn, both hands raised to a little
+  // cross-bar, a small wooden puppet in a painted hat jigging on its strings below — legs kicking out
+  // in turn, rocking side to side, never once touching the grass.** *"Pip's his name — found him up
+  // in the attic last spring."* *"Two strings and a steady hand, same as it's always been."* *"Dance,
+  // Pip — mind the sprinklers."* Saying hello to him is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze
+  // dancer and every other hand-placed vignette above had settled, then a second pass sampling every
+  // live NPC's own world-space position every 15th frame over 9000 more frames to build a 128,400-
+  // point position cloud) swept a 1.5 m grid of open lawn (radius 8-85, inside the village's own 95 m
+  // walkable limit — this village has no procedural country ring like the other six worlds do) against
+  // `game.zones.blocked()` and this village's physics boxes, then refined the best candidate to a
+  // 0.2 m grid. `(28.5, -76.5)` came back clearest: 9.7 m from the nearest box, 9.6 m from the nearest
+  // tracked soul, radius 81.6 — comfortably inside the 95 m limit and well clear of every house, car
+  // and vignette already placed. Ground here is flat, the same as everywhere else in this village.
+  //
+  // Shirt colour (0x3a2a7a, a deep indigo) and the puppet's own hat colour (0xe08a1a, warm amber, in
+  // place of the default red every earlier stop but Sunny Shore, Robot City, Frosty Peak and Whisper
+  // Woods left unused) both checked by hand against every `shirts:`/`hatColor:` literal already in
+  // this build — no exact clash. Built dead last of everything this village adds, right after the
+  // freeze dancer above and right before `makeDayNight()`'s own call (this village has no
+  // `spawnBySquirrel()` tail — its squirrel and spawn points are fixed up front): `makeHuman()`/
+  // `randomPerson()` both draw off this village's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, physics box count unchanged (circle collider only), this
+  // village's own friend total confirmed up by exactly one via `git stash`, "every NPC is in the
+  // scene graph" held, and walkability held at its usual 95%+ end to end. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the puppet reads clearly
+  // against open lawn, and whether the amber hat is visible against the wooden puppet body, is
+  // unverified, the usual caveat every round like this carries. All seven worlds now have their own
+  // marionette.
+  {
+    const mpx = 28.5, mpz = -76.5, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x3a2a7a] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0xe08a1a, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Pip's his name \u2014 found him up in the attic last spring.", "Two strings and a steady hand, same as it's always been.", 'Dance, Pip \u2014 mind the sprinklers.'] }));
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
