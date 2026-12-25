@@ -8901,6 +8901,50 @@ function buildForest(game, entry) {
     }
   }
 
+  // Marionette rollout, stop five of six: rounds 2062-2065 introduced `Marionette` (55-npcs.js, right
+  // after `CatsCradle`) for Victorian's street corner, then carried it to Sunny Shore's boardwalk,
+  // Robot City's factory floor and Frosty Peak's open snowfield in turn — a `grep` for "marionette"
+  // across this wood's own file came back empty, so it has the same gap. No new controller: the exact
+  // same class. **A puppeteer stands on the open forest floor, both hands raised to a little
+  // cross-bar, a small wooden puppet in a painted hat jigging on its strings below — legs kicking out
+  // in turn, rocking side to side, never once touching the ground.** *"Twig's his name \u2014 carved
+  // him out of a fallen branch myself."* *"Two strings and a steady hand, same as it ever was."*
+  // *"Dance, Twig \u2014 mind the roots."* Saying hello to him is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames
+  // so every wanderer, skater, the hide-and-seek trio and the duck-duck-goose ring above had all
+  // settled, then a second pass sampling every live NPC's own world-space position every 15th frame
+  // over 9000 more frames to build a position cloud of 150,000 points) swept a 2 m grid of the open
+  // forest floor between radius 12 and 54, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over, against `game.zones.blocked()` and this wood's 804 physics boxes with
+  // a 0.4 m circle (the puppeteer-plus-puppet footprint `Marionette`'s own `addCircle` registers),
+  // then refined the best candidate to a 0.2 m grid. `(20.2, 40.8)` came back clearest: 5.44 m from
+  // the nearest box, 5.64 m from the nearest tracked soul, radius 45.5 \u2014 comfortably short of the
+  // 58 m hand-off and well clear of the hollow oak home and every vignette already placed above.
+  // Ground there rolls gently (`ground0` ranges about 0.75-0.81 across the surrounding metre in
+  // either direction, no cliff or root tangle), well inside what the controller's own per-frame
+  // ground lookup already handles.
+  //
+  // Shirt colour (0x6a3a2a, an earthy rust) and the puppet's own hat colour (0x5a8a3a, a mossy green,
+  // in place of the icy teal Frosty Peak's own stop left unused) both checked by hand against every
+  // `shirts:`/`shirt:`/`hatColor:` literal already in this wood's own build \u2014 no exact clash.
+  // Built dead last of everything this wood adds, right after the duck-duck-goose ring above and
+  // right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. Only the Neighborhood and Candy Land still owe the marionette their own
+  // stop.
+  {
+    const mpx = 20.2, mpz = 40.8, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x6a3a2a], pants: [0x3a3327, 0x2a2420] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x5a8a3a, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Twig's his name \u2014 carved him out of a fallen branch myself.", 'Two strings and a steady hand, same as it ever was.', 'Dance, Twig \u2014 mind the roots.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

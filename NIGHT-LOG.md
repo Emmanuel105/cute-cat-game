@@ -59512,3 +59512,47 @@ Woods, the Neighborhood and Candy Land still owe the marionette their own stop.
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
 the same shallow-clone artifact every round lately has logged.
+
+## Round 2066 — a marionette for Whisper Woods
+
+Marionette rollout, stop five of six: rounds 2062-2065 brought `Marionette` (55-npcs.js) to
+Victorian's street corner, Sunny Shore's boardwalk, Robot City's factory floor and Frosty Peak's open
+snowfield; this wood had the same gap — "marionette" still turned up nowhere in its own source — and
+open forest floor suits a puppet show as well as any of the other four did. **A puppeteer stands on
+the open forest floor, both hands raised to a little cross-bar, a small wooden puppet in a painted hat
+jigging on its strings below — legs kicking out in turn, rocking side to side, never once touching the
+ground.** *"Twig's his name — carved him out of a fallen branch myself."* *"Two strings and a steady
+hand, same as it ever was."* *"Dance, Twig — mind the roots."* Saying hello to him is the usual kind of
+friend too, this wood's own count moving from 290 to 291 (confirmed with `git stash`).
+
+No new controller needed — the existing `Marionette` class took its `hatColor` override a fourth time,
+this one mossy green (0x5a8a3a) over the default wooden puppet body, with the puppeteer himself in an
+earthy rust shirt (0x6a3a2a), both checked by hand against every colour literal already in this wood's
+own build.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every wanderer, skater, the hide-and-seek trio and the duck-duck-goose ring had all settled, then a
+second pass sampling every live NPC's own world-space position every 15th frame over 9000 more frames
+to build a 150,000-point position cloud) swept a 2 m grid of open forest floor (radius 12-54, short of
+the 58 m hand-off where `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+and this wood's 804 physics boxes with a 0.4 m circle (the footprint `Marionette`'s own `addCircle`
+registers), then refined the best candidate to a 0.2 m grid. `(20.2, 40.8)` came back clearest: 5.44 m
+from the nearest box, 5.64 m from the nearest tracked soul, radius 45.5 — comfortably short of the
+hand-off and well clear of the hollow oak home and every vignette already placed. Ground rolls gently
+there (`ground0` about 0.75-0.81 m across the surrounding metre, no cliff or root tangle).
+
+Built dead last of everything this wood adds, right after the duck-duck-goose ring and right before
+`spawnBySquirrel()`'s own call, the usual spot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, physics box count unchanged (370, circle collider only), this wood's own friend total
+confirmed up by exactly one (290 to 291) via `git stash`, "every NPC is in the scene graph" held, and
+walkability held at its usual 98%+ on every world. No visual check was possible in this environment
+(no browser, no Playwright), so whether the puppet reads clearly against dappled forest floor, and
+whether the mossy-green hat is visible against the wooden puppet body, is unverified, the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy. Only the Neighborhood and Candy Land still owe the marionette their own stop.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
+the same shallow-clone artifact every round lately has logged.
