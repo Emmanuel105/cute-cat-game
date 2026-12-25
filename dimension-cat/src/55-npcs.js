@@ -2770,6 +2770,62 @@ class SnowballRoller {
   }
 }
 
+// ---------------------------------------------------------------- fort builder: stacks a short wall of snow blocks one at a time, holds it, then puffs it away and starts over
+class FortBuilder {
+  /** t0/cryT0 seed the pose clock and the first cry countdown from a caller-supplied value instead
+   * of the shared global `rnd()` sequence, the same spare-the-sequence trick every other controller
+   * in this file already uses. */
+  constructor(game, rig, { x, z, ry = 0, n = 5, blockColor = 0xf3f7fb, cries = null, cryIcon = '🧱', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    this.base = game.physics.ground0(x, z);
+    rig.group.position.set(x, this.base, z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.wx = x + this.fx * 0.75; this.wz = z + this.fz * 0.75;
+    this.wall = group(this.wx, game.physics.ground0(this.wx, this.wz), this.wz, game.world); this.wall.rotation.y = ry;
+    this.n = n; this.blocks = [];
+    const bw = 0.5, bh = 0.32, bd = 0.32, m = mat(blockColor, { roughness: 0.85 });
+    for (let i = 0; i < this.n; i++) {
+      const b = mesh(G.box(bw, bh, bd), m, { x: (i - (this.n - 1) / 2) * (bw + 0.02), y: bh / 2, shadow: 'both', parent: this.wall });
+      b.visible = false; this.blocks.push(b);
+    }
+    this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.3);
+    this.finishedDur = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1];
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'waiting') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      if (this.stateT <= 0) { this.state = 'reaching'; this.stateT = 0.5; }
+    } else if (this.state === 'reaching') {
+      this.stateT -= dt; const u = 1 - max(0, this.stateT) / 0.5;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.4 + u * 0.5, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.15, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.6 + u * 0.7, 9, dt); }
+      if (this.stateT <= 0) {
+        SFX.thunk(); this.blocks[this.built].visible = true; this.built++;
+        if (this.built >= this.n) { this.state = 'finished'; this.finishedDur = rnd.range(2.2, 3.2); this.stateT = this.finishedDur; }
+        else { this.state = 'waiting'; this.stateT = rnd.range(0.4, 0.7); }
+      }
+    } else if (this.state === 'finished') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.05, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 8, dt); }
+      if (this.stateT <= 0) {
+        SFX.poof();
+        this.game.fx.emit(this.wall.position.x, this.wall.position.y + 0.25, this.wall.position.z, { count: 14, colors: [0xffffff, 0xeaf4ff], speed: 1.1, up: 1.0, life: 0.6, gravity: 2 });
+        for (const b of this.blocks) b.visible = false;
+        this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.1);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    this.circle.x = this.x; this.circle.z = this.z;
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- chopper: stands over a log with an axe and splits it, again and again
 class Chopper {
   /** t0/cryT0/chopT0 seed the animation clock, the first cry countdown and the first chop countdown

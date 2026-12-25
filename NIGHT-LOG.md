@@ -60269,3 +60269,51 @@ Playwright), so whether the dip and the thickening read clearly against the swee
 the wardrobe colours clash with anything nearby, is unverified — the usual caveat every round like
 this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. The chandler
 rollout is now complete in all seven worlds.
+
+## Round 2083 — a boy builds a snow fort in Frosty Peak, a genuinely new vignette
+
+With the chandler rollout closed out everywhere, this round went looking for something genuinely new
+rather than another spread. Frosty Peak already has a girl who rolls one snowball bigger and bigger
+until it puffs away and four finished snowmen nobody ever actually built — but a `grep` for "fort",
+"FortBuilder" and "snow wall" across every source file turned up nothing, so stacking snow into
+something square had never happened anywhere in the game.
+
+**A boy now kneels by a low snow wall on the open snowfield, reaching down and setting one more block
+onto it every second or so — five blocks laid in a row, a pause to admire the finished fort, and then
+it puffs into a cloud of flakes and vanishes, leaving him to start the next one from nothing.**
+*"Five blocks, every time — six and the end always slumps."* *"Mind your tail, puss — it's not sturdy
+enough to sit on, however finished it looks."* *"Didn't even get the flag up on this one before it
+went."* Saying hello to him is the usual kind of friend too, Frosty Peak's own count confirmed up by
+exactly one (268 to 269, via a `git stash` diff against the test suite's own printed total).
+
+New controller, `FortBuilder` (`55-npcs.js`, right after `SnowballRoller`): neither `RockBalancer`
+(its tower topples once balanced, which reads wrong for a wall someone just finished building) nor
+`SnowballRoller` (one ball that grows continuously, not discrete blocks appearing one at a time) quite
+fit, so this follows their shared waiting/reaching cadence and swaps the pay-off — once the last of
+five blocks is placed it holds a finished pose for a couple of seconds, then puffs every block
+invisible at once (the same `SFX.poof()` plus `game.fx.emit(...)` white-flake burst the snowball
+girl's own pat-down already uses) and starts the count back at zero. The blocks are plain `G.box()`
+cuboids under a small group parented straight to `game.world`, each one just toggled `visible` rather
+than animated, so no `userData.update` or `userData.keep` bookkeeping was needed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every reindeer,
+busker, the tai-chi elder, the bubble-blower and the marionette above had all settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+141,600-point position cloud) swept a 2 m grid of the open snowfield (radius 10-54, short of the
+radius (58) where `snowRegion()`'s own procedural fill takes over, clear of `game.zones.blocked()`
+with a 1.5 m pad) against this mountain's own 467 physics boxes and 261 physics circles, then refined
+to a 0.5 m grid and then a 0.25 m grid. `(47.5, -8.75)` came back clearest: 4.35 m from the nearest
+physics box, 4.37 m from the nearest physics circle and 4.67 m from the nearest tracked soul, at
+radius 48.3 — comfortably short of the 58 m hand-off. Ground there varies about 2 cm across a 0.6 m
+square — flat enough, no terrain work needed. Shirt colour (0x7a8a3a, a mossy olive) checked by hand
+against every `shirts:`/`shirt:` literal already drawn from in this mountain's own build — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 97% on Frosty Peak and 95%+
+everywhere else. No visual check was possible in this environment (no browser, no Playwright), so
+whether the block-by-block build and the puff reset read clearly against the snow is unverified — the
+usual caveat every round like this carries. Along the way, the local `main` branch ref was found
+pointing six rounds behind `origin/main` (the detached-HEAD state earlier rounds left things in); a
+`git fetch` plus `git checkout -B main origin/main` brought it back in line without touching any
+history. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

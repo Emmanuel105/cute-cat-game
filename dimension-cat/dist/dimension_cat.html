@@ -4594,6 +4594,62 @@ class SnowballRoller {
   }
 }
 
+// ---------------------------------------------------------------- fort builder: stacks a short wall of snow blocks one at a time, holds it, then puffs it away and starts over
+class FortBuilder {
+  /** t0/cryT0 seed the pose clock and the first cry countdown from a caller-supplied value instead
+   * of the shared global `rnd()` sequence, the same spare-the-sequence trick every other controller
+   * in this file already uses. */
+  constructor(game, rig, { x, z, ry = 0, n = 5, blockColor = 0xf3f7fb, cries = null, cryIcon = '🧱', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    this.base = game.physics.ground0(x, z);
+    rig.group.position.set(x, this.base, z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.wx = x + this.fx * 0.75; this.wz = z + this.fz * 0.75;
+    this.wall = group(this.wx, game.physics.ground0(this.wx, this.wz), this.wz, game.world); this.wall.rotation.y = ry;
+    this.n = n; this.blocks = [];
+    const bw = 0.5, bh = 0.32, bd = 0.32, m = mat(blockColor, { roughness: 0.85 });
+    for (let i = 0; i < this.n; i++) {
+      const b = mesh(G.box(bw, bh, bd), m, { x: (i - (this.n - 1) / 2) * (bw + 0.02), y: bh / 2, shadow: 'both', parent: this.wall });
+      b.visible = false; this.blocks.push(b);
+    }
+    this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.3);
+    this.finishedDur = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1];
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'waiting') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.2, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.15, 8, dt); }
+      if (this.stateT <= 0) { this.state = 'reaching'; this.stateT = 0.5; }
+    } else if (this.state === 'reaching') {
+      this.stateT -= dt; const u = 1 - max(0, this.stateT) / 0.5;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.4 + u * 0.5, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.15, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.6 + u * 0.7, 9, dt); }
+      if (this.stateT <= 0) {
+        SFX.thunk(); this.blocks[this.built].visible = true; this.built++;
+        if (this.built >= this.n) { this.state = 'finished'; this.finishedDur = rnd.range(2.2, 3.2); this.stateT = this.finishedDur; }
+        else { this.state = 'waiting'; this.stateT = rnd.range(0.4, 0.7); }
+      }
+    } else if (this.state === 'finished') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.05, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 8, dt); }
+      if (this.stateT <= 0) {
+        SFX.poof();
+        this.game.fx.emit(this.wall.position.x, this.wall.position.y + 0.25, this.wall.position.z, { count: 14, colors: [0xffffff, 0xeaf4ff], speed: 1.1, up: 1.0, life: 0.6, gravity: 2 });
+        for (const b of this.blocks) b.visible = false;
+        this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.1);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    this.circle.x = this.x; this.circle.z = this.z;
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- chopper: stands over a log with an axe and splits it, again and again
 class Chopper {
   /** t0/cryT0/chopT0 seed the animation clock, the first cry countdown and the first chop countdown
@@ -65407,6 +65463,62 @@ function buildSnowVillage(game, entry) {
     W.add(puppeteer.group);
     game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x2ad6c4, t0: r.range(0, 10), cryT0: r.range(5, 10),
       cries: ["Chip's his name \u2014 split off an old fence post last winter.", 'Two strings and a steady hand keep him dancing, snow or shine.', "Dance, Chip \u2014 don't catch a chill."] }));
+  }
+
+  // This mountain already has a girl who rolls one snowball bigger and bigger until it puffs away
+  // (round ~1797, `SnowballRoller`) and four finished snowmen nobody ever built — but nothing here has
+  // ever stacked snow into anything square. A `grep` for "fort", "FortBuilder" and "snow wall" across
+  // every source file turned up nothing, so this is genuinely new rather than a reskin of the snowball
+  // girl's own loop. **A boy now kneels by a low snow wall on the open snowfield, reaching down and
+  // setting one more block onto it every second or so — five blocks laid in a row, a pause to admire
+  // the finished fort, and then it puffs into a cloud of flakes and vanishes, leaving him to start the
+  // next one from nothing.** *"Five blocks, every time \u2014 six and the end always slumps."* *"Mind your
+  // tail, puss \u2014 it's not sturdy enough to sit on, however finished it looks."* *"Didn't even get the
+  // flag up on this one before it went."* Saying hello to him is the usual kind of friend too.
+  //
+  // New controller, `FortBuilder` (55-npcs.js, right after `SnowballRoller`): neither `RockBalancer`
+  // (its tower topples once balanced, which reads wrong for a wall someone just finished building) nor
+  // `SnowballRoller` (one ball that grows continuously, not discrete blocks appearing one at a time)
+  // quite fit, so this follows their shared `waiting`/`reaching` cadence instead and swaps the pay-off:
+  // once the last of `n` blocks is placed it holds a `finished` pose for a couple of seconds, then
+  // puffs every block invisible at once (`SFX.poof()` plus the same `game.fx.emit(...)` white-flake
+  // burst `SnowballRoller`'s own pat-down already uses) and starts the count back at zero. The blocks
+  // are plain `G.box()` cuboids laid side by side under a small group parented straight to `game.world`
+  // (`this.wall`, offset in front of the rig the way `RockBalancer`'s own `this.tower` is), each one
+  // simply toggled `visible` rather than grown or animated, so no `userData.update` or `userData.keep`
+  // bookkeeping is needed \u2014 exactly the dynamic-NPC-owned-prop shape `RockBalancer`'s stones already
+  // get away with. `Chopper` wasn't used since no held tool suits bare-handed block-patting, and this
+  // needed its own gesture poses anyway for the three-part waiting/reaching/finished cycle a generic
+  // chop swing doesn't have.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every reindeer,
+  // busker, the carver, the tai-chi elder, the bubble-blower, the duck-duck-goose ring and the
+  // marionette above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a 141,600-point position cloud) swept a 2 m grid of the
+  // open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own procedural fill
+  // takes over, clear everywhere of `game.zones.blocked()` with a 1.5 m pad) against this mountain's
+  // own 467 physics boxes in the knee-to-head band, 261 physics circles and the whole position cloud,
+  // then refined the best candidate to a 0.5 m grid and then to a 0.25 m grid. `(47.5, -8.75)` came
+  // back clearest: 4.35 m from the nearest physics box, 4.37 m from the nearest physics circle and
+  // 4.67 m from the nearest tracked soul, at radius 48.3 \u2014 comfortably short of the 58 m hand-off and
+  // well off on its own from every hand-placed landmark nearby. Ground there varies about 2 cm across
+  // a 0.6 m square \u2014 flat enough for a kneeling pose, no terrain work needed. Shirt colour (0x7a8a3a,
+  // a mossy olive) checked by hand against every `shirts:`/`shirt:` literal already drawn from in this
+  // mountain's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the marionette above and right
+  // before `spawnBySquirrel()`'s own call, the usual spot: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  {
+    const fbx = 47.5, fbz = -8.75, fbry = atan2(-fbx, -fbz);
+    const fbWard = makeWardrobe(r, { shirts: [0x7a8a3a] });
+    const fortKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: fbWard }),
+      hat: 'beanie', hatColor: 0x3a4a5a, coat: true, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(fortKid.group);
+    game.npcs.push(new FortBuilder(game, fortKid, { x: fbx, z: fbz, ry: fbry,
+      cries: ["Five blocks, every time \u2014 six and the end always slumps.", "Mind your tail, puss \u2014 it's not sturdy enough to sit on, however finished it looks.", "Didn't even get the flag up on this one before it went."] }));
   }
 
   const spawn = spawnBySquirrel(game, sq);

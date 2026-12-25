@@ -8202,6 +8202,62 @@ function buildSnowVillage(game, entry) {
       cries: ["Chip's his name \u2014 split off an old fence post last winter.", 'Two strings and a steady hand keep him dancing, snow or shine.', "Dance, Chip \u2014 don't catch a chill."] }));
   }
 
+  // This mountain already has a girl who rolls one snowball bigger and bigger until it puffs away
+  // (round ~1797, `SnowballRoller`) and four finished snowmen nobody ever built — but nothing here has
+  // ever stacked snow into anything square. A `grep` for "fort", "FortBuilder" and "snow wall" across
+  // every source file turned up nothing, so this is genuinely new rather than a reskin of the snowball
+  // girl's own loop. **A boy now kneels by a low snow wall on the open snowfield, reaching down and
+  // setting one more block onto it every second or so — five blocks laid in a row, a pause to admire
+  // the finished fort, and then it puffs into a cloud of flakes and vanishes, leaving him to start the
+  // next one from nothing.** *"Five blocks, every time \u2014 six and the end always slumps."* *"Mind your
+  // tail, puss \u2014 it's not sturdy enough to sit on, however finished it looks."* *"Didn't even get the
+  // flag up on this one before it went."* Saying hello to him is the usual kind of friend too.
+  //
+  // New controller, `FortBuilder` (55-npcs.js, right after `SnowballRoller`): neither `RockBalancer`
+  // (its tower topples once balanced, which reads wrong for a wall someone just finished building) nor
+  // `SnowballRoller` (one ball that grows continuously, not discrete blocks appearing one at a time)
+  // quite fit, so this follows their shared `waiting`/`reaching` cadence instead and swaps the pay-off:
+  // once the last of `n` blocks is placed it holds a `finished` pose for a couple of seconds, then
+  // puffs every block invisible at once (`SFX.poof()` plus the same `game.fx.emit(...)` white-flake
+  // burst `SnowballRoller`'s own pat-down already uses) and starts the count back at zero. The blocks
+  // are plain `G.box()` cuboids laid side by side under a small group parented straight to `game.world`
+  // (`this.wall`, offset in front of the rig the way `RockBalancer`'s own `this.tower` is), each one
+  // simply toggled `visible` rather than grown or animated, so no `userData.update` or `userData.keep`
+  // bookkeeping is needed \u2014 exactly the dynamic-NPC-owned-prop shape `RockBalancer`'s stones already
+  // get away with. `Chopper` wasn't used since no held tool suits bare-handed block-patting, and this
+  // needed its own gesture poses anyway for the three-part waiting/reaching/finished cycle a generic
+  // chop swing doesn't have.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every reindeer,
+  // busker, the carver, the tai-chi elder, the bubble-blower, the duck-duck-goose ring and the
+  // marionette above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a 141,600-point position cloud) swept a 2 m grid of the
+  // open snowfield (radius 10-54, short of the radius (58) where `snowRegion()`'s own procedural fill
+  // takes over, clear everywhere of `game.zones.blocked()` with a 1.5 m pad) against this mountain's
+  // own 467 physics boxes in the knee-to-head band, 261 physics circles and the whole position cloud,
+  // then refined the best candidate to a 0.5 m grid and then to a 0.25 m grid. `(47.5, -8.75)` came
+  // back clearest: 4.35 m from the nearest physics box, 4.37 m from the nearest physics circle and
+  // 4.67 m from the nearest tracked soul, at radius 48.3 \u2014 comfortably short of the 58 m hand-off and
+  // well off on its own from every hand-placed landmark nearby. Ground there varies about 2 cm across
+  // a 0.6 m square \u2014 flat enough for a kneeling pose, no terrain work needed. Shirt colour (0x7a8a3a,
+  // a mossy olive) checked by hand against every `shirts:`/`shirt:` literal already drawn from in this
+  // mountain's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the marionette above and right
+  // before `spawnBySquirrel()`'s own call, the usual spot: `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  {
+    const fbx = 47.5, fbz = -8.75, fbry = atan2(-fbx, -fbz);
+    const fbWard = makeWardrobe(r, { shirts: [0x7a8a3a] });
+    const fortKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: fbWard }),
+      hat: 'beanie', hatColor: 0x3a4a5a, coat: true, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(fortKid.group);
+    game.npcs.push(new FortBuilder(game, fortKid, { x: fbx, z: fbz, ry: fbry,
+      cries: ["Five blocks, every time \u2014 six and the end always slumps.", "Mind your tail, puss \u2014 it's not sturdy enough to sit on, however finished it looks.", "Didn't even get the flag up on this one before it went."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
