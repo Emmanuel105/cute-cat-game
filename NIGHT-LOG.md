@@ -59776,3 +59776,49 @@ Robot City, Frosty Peak, Whisper Woods) — for whichever round picks the rollou
 
 This round's sandbox started with `HEAD` on `main` at the same commit as `origin/main` (checked
 directly), so nothing was unpushed before this round's own work.
+
+## Round 2072 — the potter rollout's third stop: Frosty Peak
+
+Continuing where round 2071 left off: **a potter now sits at her kick-wheel on the open snowfield
+west of the square, both hands pressed to the clay spinning in front of her as it climbs taller and
+taller — then, in a puff of dust, a fresh lump drops and the climb starts over.** *"Round and round —
+same as it's always been."* *"Mind the splash, puss — you'll track clay clean across the snow."*
+*"Fifty pots this week, and not one of them the same shape twice."* Saying hello to her is the usual
+kind of friend too, Frosty Peak's own count confirmed up by exactly one (266 to 267, via `git
+stash`).
+
+No new controller or prop, same as the two stops before this one: `Potter` and `makePotterWheel()`
+are reused outright. `Potter`'s own constructor calls `game.physics.ground0()` for both the rig and
+the wheel at its own forward offset, so this mountain's gentle grade there is handled for free, the
+same way Sunny Shore's dune slope already needed no extra terrain work. Only the wardrobe — a
+clay-brown shirt (0x8a6a52) and the same clay-stained apron (0x7a6a5a) Victorian's and Sunny Shore's
+own potters already wear — are new, plus the usual `U.push(wheel.userData.update)` to keep the
+wheel-head turning.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier, husky,
+courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris wheel, the conkers pair, the
+pin-the-tail kid and the freeze dancer had all settled, then a second pass sampling every live NPC's
+own position every 15th frame over 9000 more frames) swept a 2 m grid of the open snowfield (radius
+20-54, short of the 58 m hand-off to `snowRegion()`'s own procedural fill) against
+`game.zones.blocked()`, every live physics box and circle, then refined to a half-metre grid against
+that tracked cloud. `(-48.5, -6)` came back clearest: 4.61 m from the nearest physics box, 4.32 m
+from the nearest physics circle and 4.67 m from the nearest tracked soul across the whole 9000-frame
+window, radius 48.9 — clear of every other hand-placed vignette on this mountain. Ground there runs
+0.10-0.30 m across a 1.2 m square, a gentle, cliff-free grade well within what `ground0()` already
+handles on its own.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, this mountain's own friend total confirmed up by exactly one, "every NPC is in the scene
+graph" held, and walkability held at its usual high 90s here and everywhere else. No visual check was
+possible in this environment (no browser, no Playwright), so whether the clay reads clearly as it
+grows against the snow, and whether the shirt colour clashes with anything nearby, is unverified —
+the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Three worlds now still await their own potter (Neighborhood, Robot City, Whisper
+Woods) — Robot City's own robots have no obvious use for a kick-wheel, the same way a robot never
+got its own knitter either, so whoever picks this up next may want to skip it there and finish with
+the two human worlds instead.
+
+This round's local `main` was briefly stale after a prior detached-HEAD state, one commit behind
+`origin/main`; a fetch confirmed `origin/main` was the newer side and a fast-forward merge brought
+local `main` in line before any new work started, so nothing was lost or overwritten.

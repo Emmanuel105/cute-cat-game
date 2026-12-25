@@ -2050,6 +2050,61 @@ function buildSnowVillage(game, entry) {
       cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
+  // Potter rollout, stop three of six: round 2069 introduced `Potter` and `makePotterWheel()`
+  // (55-npcs.js / 60-props.js) in Candy Land, and rounds 2070-2071 carried it to Victorian's green
+  // and Sunny Shore's sand in turn. A kick-wheel suits a mountain village's quiet edge as well as it
+  // suits a town green or a working shoreline, so a potter now sits at her wheel on the open snowfield
+  // west of the square, working a lump of clay taller and taller until it tips into a finished pot and
+  // a fresh lump drops to start again. No new controller or prop: the same `Potter` class and
+  // `makePotterWheel()` are reused outright, the same way `FreezeDancer` just above already does on
+  // this same slope \u2014 `Potter`'s own constructor calls `game.physics.ground0()` for both the rig
+  // and the wheel (at its own forward offset), so this mountain's gentle grade there is handled for
+  // free without any `placeT`/`boxT` of its own, exactly as it was on Sunny Shore's dune slope.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris wheel, the
+  // conkers pair, the pin-the-tail kid and the freeze dancer above had all settled, then a second pass
+  // sampling every live NPC's own position every 15th frame over 9000 more frames to build a point
+  // cloud of everywhere anyone had actually stood or walked) swept a 2 m grid of the open snowfield
+  // (radius 20-54, short of the radius (58) where `snowRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()`, every live physics box and circle, then refined the best
+  // candidates to a half-metre grid against that same tracked cloud. `(-48.5, -6)` came back
+  // clearest: 4.61 m from the nearest physics box, 4.32 m from the nearest physics circle and 4.67 m
+  // from the nearest tracked soul across the whole 9000-frame window, radius 48.9 \u2014 clear of
+  // every other hand-placed vignette on this mountain. Ground there runs 0.10-0.30 m across a 1.2 m
+  // square, the same kind of gentle, cliff-free grade `Potter`'s own `ground0()` calls already handle
+  // on their own, same as the beach round needed no extra terrain work either.
+  //
+  // Shirt colour (0x8a6a52, a clay-brown) checked by hand against every `shirt:`/`shirts:` literal
+  // already in this mountain's own build \u2014 no exact clash; the apron (0x7a6a5a) reuses the same
+  // clay-stained tone Victorian's and Sunny Shore's own potters already wear, since aprons aren't
+  // checked here.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, this mountain's own friend total confirmed up by exactly one (via `git stash`),
+  // "every NPC is in the scene graph" held, and walkability held at its usual high 90s here and
+  // everywhere else. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the clay reads clearly as it grows against the snow, and whether the shirt colour clashes
+  // with anything nearby, is unverified \u2014 the usual caveat every round like this carries. Built
+  // dead last of everything this mountain adds, right before `snowRegion()`'s own procedural fill, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. Three worlds now still await their own potter (Neighborhood, Robot City,
+  // Whisper Woods) \u2014 for whichever round picks the rollout up next.
+  {
+    const sptx = -48.5, sptz = -6, sptry = atan2(0 - sptx, 0 - sptz);
+    const sptWard = makeWardrobe(r, { shirts: [0x8a6a52], pants: [0x3a3327, 0x4a4a3a] });
+    const snowPotterRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: r.chance(0.3), wardrobe: sptWard }),
+      apron: 0x7a6a5a, hat: null, scarf: r.chance(0.5) ? 0x5a6a8a : null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(snowPotterRig.group);
+    const snowWheel = makePotterWheel();
+    game.npcs.push(new Potter(game, snowPotterRig, snowWheel, { x: sptx, z: sptz, ry: sptry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 6),
+      clayColors: [0xb5693a, 0xa85c30, 0xc17a46],
+      cries: ['Round and round \u2014 same as it\u2019s always been.', 'Mind the splash, puss \u2014 you\u2019ll track clay clean across the snow.', 'Fifty pots this week, and not one of them the same shape twice.'] }));
+    U.push(snowWheel.userData.update);
+  }
+
   snowRegion(game, U, r, 58, PEAK_LIMIT - 8);
   makeHorizon(game, r, { clear: PEAK_LIMIT + 8, hills: true, hill: 0xe8eef6, rock: 0x6a7a94, rock2: 0x7e8ea6, snow: 0xf6fbff, snowLine: 26, peaks: 32, peakH: [46, 110], woodCount: 300, woodHue: [0.32, 0.42], woodLight: [0.12, 0.2], trunk: 0x4a3a2a });
   // gondola home (bottom station of the village)
