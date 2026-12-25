@@ -59600,3 +59600,50 @@ now have their own marionette — the rollout started in round 2062 is complete.
 This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
 `origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work —
 the same shallow-clone artifact every round lately has logged.
+
+## Round 2068 — the marionette rollout actually finishes, in Candy Land
+
+Round 2067's own closing line — "All seven worlds now have their own marionette" — was wrong. A
+plain `grep -c "new Marionette("` across every world file turns up six hits, not seven: Candy Land
+never got one. What Candy Land has instead is the Punch-and-Judy-style puppet booth built long
+before this rollout started — two rod-puppets popping up over a striped booth, worked from below.
+It is not the same vignette as `Marionette` (a puppeteer working a cross-bar overhead with a puppet
+jigging on strings beneath it), and whoever wrote round 2067's closing line evidently counted the
+booth as Candy Land's own stop without checking for the actual class. **A puppeteer now stands on
+the open sweet-grass west of the race track, both hands raised to a little cross-bar, a small wooden
+puppet in a mint-green painted hat jigging on its strings below — legs kicking out in turn, rocking
+side to side, never once touching the ground.** *"Lolly's his name — the stripes were my idea, not
+his."* *"Two strings and a steady hand, same as it's always been."* *"Dance, Lolly — mind the
+gumdrops."* Saying hello to him is the usual kind of friend too, Candy Land's own count moving from
+255 to 256 (confirmed with `git stash`).
+
+No new controller needed — the existing `Marionette` class took its `hatColor` override a seventh
+time, mint green (0x2ecc71, unused by any hat anywhere else in this land's build) over the default
+wooden puppet body, with the puppeteer himself in a deep indigo-blue shirt (0x2a3a9a), both checked
+by hand against every colour literal already in this land's own build.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every gingerbread man, dancer, racer and the gumdrop-beetle race had all settled, then a second pass
+sampling every live NPC's own world-space position every 15th frame over 9000 more frames) swept a
+2 m grid of open sweet-grass (radius 15-58, short of the 92 m hand-off where `candyRegion()`'s own
+procedural fill takes over, clear of the chocolate river's own band and the castle approach) against
+`game.zones.blocked()` and every live physics box with a 0.4 m circle (the footprint `Marionette`'s
+own `addCircle` registers), then refined the best candidate to a 0.2 m grid. `(-43, 13)` came back
+clearest: 8.78 m from the nearest physics box, never closer than 4.12 m to any tracked NPC across
+the whole 9000-frame window, radius 44.6 — comfortably clear of the race track, the scooter kid and
+the freeze dancer. Ground there reads a flat 0, same as the whole of this land's floor.
+
+Built right after the freeze dancer and right before `spawnBySquirrel()`'s own call, the usual spot.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, physics
+box count unchanged (370, circle collider only), Candy Land's own friend total confirmed up by
+exactly one (255 to 256) via `git stash`, "every NPC is in the scene graph" held, and walkability
+held at its usual 95%+ on every world. No visual check was possible in this environment (no browser,
+no Playwright), so whether the puppet reads clearly against sweet-grass, and whether the mint hat is
+visible against the wooden puppet body, is unverified, the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy. All seven worlds
+now genuinely have their own marionette — the rollout that round 2067 mistakenly called complete
+actually is, now.
+
+This round's sandbox started with `HEAD` detached from `main`, pointing at the same commit as
+`origin/main` (fetched and compared directly), so nothing was unpushed before this round's own work.

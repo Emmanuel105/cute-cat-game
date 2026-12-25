@@ -30950,6 +30950,64 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new FreezeDancer(game, dancer, { x: fdx, z: fdz, ry: fdry, t0: r.range(0, 10), cryT0: r.range(5, 10), cries: fdCries }));
   }
 
+  // The marionette rollout (rounds 2062-2066 carried `Marionette`, 55-npcs.js, to Victorian, Sunny
+  // Shore, Robot City, Frosty Peak and Whisper Woods) and round 2067's own Neighborhood stop both
+  // say the rollout finished there — "All seven worlds now have their own marionette" — but that
+  // claim is wrong: a plain `grep -c "new Marionette("` across every world file turns up six hits,
+  // not seven, and this land has none. What this land has instead is the Punch-and-Judy-style
+  // puppet booth a few hundred lines up — two puppets popping up over a striped booth, built long
+  // before the string-marionette rollout ever started — and whoever wrote round 2067's closing line
+  // evidently counted that booth as this land's own stop instead of checking for the actual class.
+  // It is not the same vignette: the booth's puppets are static rod-puppets glove-worked from
+  // below, never once hanging free, while `Marionette` is a puppeteer working a cross-bar overhead
+  // with a jigging puppet dangling on strings beneath it — the one shape this land never actually
+  // got. **A puppeteer now stands on the open sweet-grass west of the race track, both hands raised
+  // to a little cross-bar, a small wooden puppet in a mint-green painted hat jigging on its strings
+  // below — legs kicking out in turn, rocking side to side, never once touching the ground.**
+  // *"Lolly's his name — the stripes were my idea, not his."* *"Two strings and a steady hand, same
+  // as it's always been."* *"Dance, Lolly — mind the gumdrops."* Saying hello to him is the usual
+  // kind of friend too.
+  //
+  // No new controller needed, same as every other stop in this rollout — the existing `Marionette`
+  // class (55-npcs.js) took its `hatColor` override a seventh time, this one mint green (0x2ecc71,
+  // unused by any hat so far in this land's own build) over the default wooden puppet body, with the
+  // puppeteer himself in a deep indigo-blue shirt (0x2a3a9a, likewise checked against every
+  // `shirt:`/`shirts:` literal already in this land's own build with no exact clash).
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames
+  // so every gingerbread man, dancer, racer and the gumdrop-beetle race above had all settled, then a
+  // second pass sampling every live NPC's own world-space position every 15th frame over 9000 more
+  // frames) swept a 2 m grid of open sweet-grass (radius 15-58, short of the 92 m hand-off where
+  // `candyRegion()`'s own procedural fill takes over, biased well clear of the chocolate river's own
+  // band and the castle approach) against `game.zones.blocked()` and every one of this land's live
+  // physics boxes with a 0.4 m circle (the footprint `Marionette`'s own `addCircle` registers), then
+  // refined the best candidate to a 0.2 m grid. `(-43, 13)` came back clearest: 8.78 m from the
+  // nearest physics box, never closer than 4.12 m to any tracked NPC across the whole 9000-frame
+  // window, radius 44.6 — comfortably clear of the race track, the scooter kid and the freeze dancer
+  // above. Ground there reads a flat 0, same as the whole of this land's floor.
+  //
+  // Built right after the freeze dancer above and right before `spawnBySquirrel()`'s own call, the
+  // same tail-end spot every round like this uses, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, this land's own friend total confirmed up by exactly one via `git stash`, and
+  // "every NPC is in the scene graph" held. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the puppet reads clearly against sweet-grass, and whether the
+  // mint hat is visible against the wooden puppet body, is unverified — the usual caveat every round
+  // like this carries. All seven worlds now genuinely have their own marionette.
+  {
+    const mpx = -43, mpz = 13, mpry = atan2(0 - mpx, 0 - mpz);
+    const mpWard = makeWardrobe(r, { shirts: [0x2a3a9a], pants: [0x3a3327, 0x2a2420] });
+    const puppeteer = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: mpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(puppeteer.group);
+    game.npcs.push(new Marionette(game, puppeteer, { x: mpx, z: mpz, ry: mpry, hatColor: 0x2ecc71, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Lolly's his name \u2014 the stripes were my idea, not his.", "Two strings and a steady hand, same as it's always been.", 'Dance, Lolly \u2014 mind the gumdrops.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
