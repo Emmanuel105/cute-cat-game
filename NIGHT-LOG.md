@@ -61049,3 +61049,43 @@ Frosty Peak's own friend count rose from 272 to 273. No visual check was possibl
 (no browser, no Playwright), so whether the bands read clearly against the snow is unverified — the
 usual caveat every round like this carries. Two worlds remain for the `Braider` rollout: Whisper Woods
 and Victorian. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2103 — a friendship bracelet maker reaches Whisper Woods, fifth stop of the Braider rollout
+
+Same check as the last four stops: every world's own friend count from the test output, read fresh
+before picking a target. Of the two worlds the `Braider` rollout hadn't yet reached, Whisper Woods sat
+lower (296, against Victorian's 313), so it leads rather than trails.
+
+**A girl now sits cross-legged on the open forest floor east of the glade, a little wooden clip
+pinned in front of her knees holding a friendship bracelet in progress — five coloured bands threaded
+in one at a time until a knot caps the strip and the whole thing scatters into a fresh blank one.**
+*"Three more bands and it's done — then I start all over again."* *"Mind your claws, puss — the
+thread's sharper than it looks when it's pulled tight."* *"Everyone in this corner of the wood gets
+one eventually. Haven't decided who's next."* Saying hello to her is the usual kind of friend too.
+
+No new controller: the same `Braider` class (55-npcs.js) from all five earlier stops, unchanged —
+only the wardrobe (a coral shirt, 0xff6f59, and teal pants, 0x2ec4b6, neither used anywhere else in
+this wood's own sprawling build) is new, picked to read bright against the green forest floor and
+brown bark.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+hare, frog, dragonfly and every vignette already placed in this wood — the chandler, potter,
+squeezebox player, bird bath and the brand-new tailor all included — had settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames to build a
+152,400-point position cloud) swept a 2 m grid of the open forest floor (radius 15-50, short of the
+radius (58) where `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+(1 m pad), this wood's own 808 physics boxes, 253 physics circles and every tracked soul, then refined
+to a 0.5 m grid. `(39, -2.5)` came back clearest: 4.31 m from the nearest tracked box, circle or soul
+across the whole run, radius 39.1 — comfortably short of the search cap and the 58 m hand-off, and
+10.3 m clear of the bird bath at (31, 4), the nearest hand-placed prop. Ground there runs
+1.054-1.084 m across the surrounding 0.6 m square, flat enough for a seated rig to settle into
+cleanly off the `Braider` class's own direct `game.physics.ground0()` call (no `placeT` needed, same
+as every earlier stop).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high 90s here.
+Whisper Woods' own friend count rose from 296 to 297. No visual check was possible in this environment
+(no browser, no Playwright), so whether the bands read clearly against the forest floor is unverified
+— the usual caveat every round like this carries. One world remains for the `Braider` rollout:
+Victorian. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
