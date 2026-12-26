@@ -23090,6 +23090,47 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Braider(game, nbrRig, { x: nbrx, z: nbrz, ry: nbrry, t0: r.range(0, 10), cryT0: r.range(5, 10), bandT0: r.range(1.1, 1.7),
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this street gets one eventually. Haven't decided who's next."] }));
   }
+  // `ChalkArtist` rollout, last stop: round 2105 introduced the class in Robot City (a kid kneeling on
+  // open ground, colouring in a five-tile chalk flower one petal at a time, then sweeping it away in a
+  // puff of chalk dust and starting a fresh blank one); rounds 2106-2110 carried it unchanged to Candy
+  // Land, Victorian, Sunny Shore, Frosty Peak and Whisper Woods. This round carries the same class,
+  // unchanged, to the Neighborhood \u2014 the seventh and final stop. Every world now has one.
+  //
+  // **A girl kneels on the open lawn in the far corner of the village, chalk in hand, colouring in a
+  // flower drawn flat on the ground in front of her knees \u2014 one petal at a time, then the whole
+  // thing gets swept away and a fresh blank one starts.** *"Five colours and it's a flower \u2014 then
+  // I wipe it clean and start again."* *"Mind your paws, puss \u2014 you'll smudge my petals."* *"It's
+  // a long walk out here from the street, but nobody's ever once kicked my flowers over at this end of
+  // the field."* Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor and
+  // the bracelet maker above had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 131,400-point cloud) swept a 1 m grid of this
+  // village's whole hand-built area out to its 95 m walk limit (the Neighborhood runs no procedural
+  // outer ring of its own, unlike the other six worlds, so there is no hand-off radius to stay short
+  // of) against `game.zones.blocked()` (0.4 m pad), this street's 374 physics boxes (knee-to-head band)
+  // and 250 physics circles, then refined on a 0.25 m grid. `(90, 90)` came back clearest: a bare
+  // corner of the lawn past every house lot and every hand-placed prop on this street, 29.2 m from the
+  // nearest tracked box, 42+ m from the nearest circle or wandering soul throughout the whole run \u2014
+  // comfortably inside the walk limit, with 3 m of clearance behind it before the boundary itself.
+  // Ground there is the same flat lawn as the rest of this village (`ground0` = 0), so no terrain work
+  // was needed. Shirt 0xb5704a (a muted terracotta) and pants 0x2a3a4a checked by hand against every
+  // `shirt:`/`pants:` literal already in this village's own build \u2014 no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+.
+  // The Neighborhood's own friend count rose from 260 to 261. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the flower reads clearly against the lawn is
+  // unverified \u2014 the usual caveat every round like this carries. The `ChalkArtist` rollout is now
+  // complete: all seven worlds have one.
+  {
+    const ncax = 90, ncaz = 90, ncary = atan2(0 - ncax, 0 - ncaz);
+    const ncaRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xb5704a, pants: 0x2a3a4a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ncaRig.group);
+    game.npcs.push(new ChalkArtist(game, ncaRig, { x: ncax, z: ncaz, ry: ncary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", "It's a long walk out here from the street, but nobody's ever once kicked my flowers over at this end of the field."] }));
+  }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

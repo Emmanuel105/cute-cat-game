@@ -61349,3 +61349,39 @@ environment (no browser, no Playwright), so whether the flower reads clearly aga
 is unverified — the usual caveat every round like this carries. One world remains without a
 `ChalkArtist` of its own: the Neighborhood. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+
+## Round 2111 — a chalk artist reaches the Neighborhood, seventh and final stop of the ChalkArtist rollout
+
+Rounds 2105-2110 introduced `ChalkArtist` in Robot City and carried it unchanged to Candy Land,
+Victorian, Sunny Shore, Frosty Peak and Whisper Woods: a kid kneeling on open ground, colouring in a
+five-tile chalk flower one petal at a time, then sweeping it away in a puff of dust and starting a
+fresh blank one. This round carries the same class, unchanged, to the Neighborhood, the seventh and
+last world — the rollout is now complete.
+
+**A girl now kneels on the open lawn in the far corner of the village, chalk in hand, filling in a
+flower petal by petal in front of her knees.** *"Five colours and it's a flower — then I wipe it
+clean and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"It's a long walk out
+here from the street, but nobody's ever once kicked my flowers over at this end of the field."*
+Saying hello to her is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor and
+the bracelet maker had all settled, then a second pass sampling every live NPC's own position every
+15th frame over 9000 more frames into a 131,400-point cloud) swept a 1 m grid of this village's whole
+hand-built area out to its 95 m walk limit — the Neighborhood is the one world with no procedural
+outer ring of its own, so there was no hand-off radius to stay short of — against
+`game.zones.blocked()`, this street's 374 physics boxes and 250 physics circles, then refined on a
+0.25 m grid. `(90, 90)` came back clearest: a bare corner of the lawn past every house lot, 29.2 m
+from the nearest tracked box, 42+ m from the nearest circle or wandering soul, with 3 m of clearance
+behind it before the walk boundary itself. Ground there is flat (this village's own floor is one
+`flatPlane`), so no terrain work was needed. Shirt 0xb5704a (a muted terracotta) checked by hand
+against every `shirt:`/`pants:` literal already in this village's own sprawling build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%.
+The Neighborhood's own friend count rose from 260 to 261. No visual check was possible in this
+environment (no browser, no Playwright), so whether the flower reads clearly against the lawn is
+unverified — the usual caveat every round like this carries. The `ChalkArtist` rollout is now
+complete: all seven worlds have one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
