@@ -29580,6 +29580,48 @@ function buildVictorian(game, entry) {
     const chFrame = makeChandlerFrame();
     game.npcs.push(new Chandler(game, chandlerRig, chFrame, { x: chx, z: chz, ry: chry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+  // `ChalkArtist` rollout, stop three of seven: round 2105 introduced the class in Robot City (a kid
+  // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
+  // dust and a fresh blank flower), and round 2106 carried it unchanged to Candy Land. Victorian is
+  // next: same class, same trick, unchanged — only the spot and the wardrobe are new.
+  //
+  // **A kid now kneels on the open green north-east of the town, well past the terraces, chalk in
+  // hand, filling in a flower petal by petal in front of her knees.** *"Five colours and it's a
+  // flower — then I wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my
+  // petals."* *"Nobody out here to mind the chalk dust but the grass."* Saying hello to her is the
+  // usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every
+  // stroller, the lamplighter, the bobby, the carriage, the cyclist, the toymaker, the rocking-horse
+  // kid, the pin-the-tail kid, the potter and the chandler above had all settled, then a second pass
+  // sampling every live NPC's own position every 15th frame over 9000 more frames into a 165,000-point
+  // cloud bucketed into a 2 m spatial grid for a fast nearest-neighbour lookup) swept a 2 m grid of the
+  // open green (radius 15-80, short of the radius (88) where `victorianRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this town's own 675 physics boxes (knee-to-head band
+  // only) and 282 physics circles, then refined the best candidate to a 0.5 m grid. `(65.5, 42)` came
+  // back clearest: 7.4 m from the nearest tracked box, 7.15 m from the nearest circle or soul across
+  // the whole run, radius 77.8 — comfortably short of the 88 m hand-off and well clear of every
+  // terrace (the furthest east row sits at x=62, z=±11.5, and this green sits at z=42, past all of
+  // them), the Ferris wheel at (-54, 44) on the opposite side of town, and the toymaker, rocking horse,
+  // pin-the-tail green, potter and chandler, all south of the main street. Ground there reads a flat 0,
+  // the same open green the rest of this town's country runs on, so no terrain work was needed.
+  // Wardrobe (shirt 0x9a5a3a, pants 0x2a3a4a — a rust-and-slate pairing) checked by hand against every
+  // `shirt:`/`shirts:` literal already in this town's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+.
+  // Victorian's own friend count rose by one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the flower reads clearly against the green is unverified — the
+  // usual caveat every round like this carries. Four worlds remain without a `ChalkArtist` of their
+  // own: the Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const vcax = 65.5, vcaz = 42, vcary = atan2(0 - vcax, 0 - vcaz);
+    const vcaRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }),
+      shirt: 0x9a5a3a, pants: 0x2a3a4a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(vcaRig.group);
+    game.npcs.push(new ChalkArtist(game, vcaRig, { x: vcax, z: vcaz, ry: vcary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'Nobody out here to mind the chalk dust but the grass.'] }));
+  }
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people

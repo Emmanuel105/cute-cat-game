@@ -61207,3 +61207,36 @@ Playwright), so whether the flower reads clearly against the sweet-grass is unve
 caveat every round like this carries. Five worlds remain without a `ChalkArtist` of their own: the
 Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2107 — a chalk artist reaches Victorian, third stop of the ChalkArtist rollout
+
+Rounds 2105 and 2106 introduced `ChalkArtist` in Robot City and carried it to Candy Land: a kid
+kneeling on open ground, colouring in a five-tile chalk flower one petal at a time, then sweeping it
+away in a puff of dust and starting a fresh blank one. This round carries the same class, unchanged,
+to Victorian.
+
+**A kid now kneels on the open green north-east of the town, well past the terraces, chalk in hand,
+filling in a flower petal by petal in front of her knees.** *"Five colours and it's a flower — then I
+wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"Nobody out
+here to mind the chalk dust but the grass."* Saying hello to her is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so
+every stroller, the lamplighter, the bobby, the carriage, the cyclist, the toymaker, the rocking-horse
+kid, the pin-the-tail kid, the potter and the chandler had all settled, then a second pass sampling
+every live NPC's position every 15th frame over 9000 more frames into a 165,000-point cloud bucketed
+into a 2 m grid) swept the open green (radius 15-80, short of the 88 m radius where
+`victorianRegion()`'s procedural fill takes over) against `game.zones.blocked()`, this town's 675
+physics boxes and 282 circles, then refined on a 0.5 m grid. `(65.5, 42)` came back clearest: 7.4 m
+from the nearest box, 7.15 m from the nearest circle or soul, radius 77.8 — comfortably inside the hand-
+off and well clear of every terrace, the Ferris wheel and the other hand-built trades, all elsewhere in
+town. Ground there is flat, so no terrain work was needed. Wardrobe (shirt 0x9a5a3a, pants 0x2a3a4a —
+rust and slate) checked by hand against every colour literal already in this town's build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 95%+. Victorian's own
+friend count rose by one, 314 to 315. No visual check was possible in this environment (no browser, no
+Playwright), so whether the flower reads clearly against the green is unverified — the usual caveat
+every round like this carries. Four worlds remain without a `ChalkArtist` of their own: the
+Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
