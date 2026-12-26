@@ -3257,6 +3257,58 @@ class DaisyChainer {
   }
 }
 
+// ---------------------------------------------------------------- tailor: seated, a needle pecks steadily in the working hand while a patchwork square held in the steady hand fills in one grey patch at a time — six patches stitched and the whole square comes apart in a puff of thread snips, then a fresh grey square starts again
+class Tailor {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.68, side = 1, patches = [0x7a8a4a, 0xaa5a4a, 0x4a6a9a, 0xd9a066, 0x8a5a8a, 0x4a9a8a], cries = null, cryIcon = '🧵', t0 = null, cryT0 = null, stitchT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.patches = patches; this.cols = 3; this.rows = 2; this.max = this.cols * this.rows;
+    this.count = 0; this.stitchT = stitchT0 ?? rnd.range(1.4, 2.2);
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const needleM = mat(0xd9ccb0, { roughness: 0.4, metalness: 0.5 });
+    const work = group(0, 0.04, 0.1, rig.hands[side > 0 ? 1 : 0]); work.rotation.x = -0.9;   // the needle rides the working hand, same trick Knitter's own needles and Whittler's knife already use
+    mesh(G.cyl(0.006, 0.006, 0.16, 6), needleM, { y: 0.08, parent: work });
+    const cloth = group(0, 0.04, 0.12, rig.hands[side > 0 ? 0 : 1]); cloth.rotation.x = -0.85;   // the patchwork square rides the steady hand, same trick DaisyChainer's own chain already uses
+    this.sq = []; const szx = 0.055, szy = 0.05;
+    for (let i = 0; i < this.max; i++) {
+      const cx = (i % this.cols - 1) * szx * 1.1, cy = (floor(i / this.cols) - 0.5) * szy * 1.1;
+      const m = mat(0x8a8a82, { roughness: 0.95 });
+      const sqm = mesh(G.box(szx, szy, 0.008), m, { x: cx, y: cy, parent: cloth });
+      this.sq.push(m);
+    }
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, peck = this.t * 7.5;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.55 + sin(peck) * 0.18, 11, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.1 + cos(peck) * 0.22, 11, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.5, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.15, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
+    this.stitchT -= dt;
+    if (this.stitchT <= 0) {   // either the next patch gets stitched in, or (on the last one) the whole square comes apart and a fresh grey square starts again
+      this.stitchT = rnd.range(1.4, 2.2);
+      if (this.count < this.max) { this.sq[this.count].color.setHex(rnd.pick(this.patches)); this.count++; }
+      else {
+        SFX.poof();
+        const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.7, p.z + cos(a) * 0.3, { count: 5, colors: [0xf7f3ec, 0xd9ccb0], speed: 0.5, up: 0.4, life: 0.55, gravity: 3 });
+        for (const m of this.sq) m.color.setHex(0x8a8a82);
+        this.count = 0;
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- origami: seated, both hands crease a paper square smaller every couple of seconds — four creases and it's a tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts again
 class Origami {
   constructor(game, rig, { x, z, ry = 0, seat = 0.1, papers = [0xffe3e8, 0xfff3c2, 0xc8ecff, 0xd8f5d0], cries = null, cryIcon = '🕊️', t0 = null, cryT0 = null, foldT0 = null }) {

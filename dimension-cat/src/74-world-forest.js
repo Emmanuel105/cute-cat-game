@@ -9110,6 +9110,60 @@ function buildForest(game, entry) {
       game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
   }
 
+  // This wood already has a knitter and a whittler on their own stumps, a vine-rope twister on a third,
+  // but nobody who actually sews a patch. **A tailor now sits on a stump in a quiet clearing north of the
+  // glade, needle pecking steadily in one hand while a small patchwork square held in the other fills in
+  // one grey patch at a time — six patches stitched and the whole square comes apart in a puff of thread
+  // snips, then a fresh grey square starts again.** *"Scraps today, patchwork tomorrow — nothing in this
+  // wood goes to waste."* *"Mind your claws, puss — snagged thread unravels a whole square."* *"Six
+  // patches and she calls it a blanket. I call it hoarding, lovingly."* Saying hello to her is the usual
+  // kind of friend too.
+  //
+  // New controller `Tailor` (55-npcs.js, right after `DaisyChainer`, built on the same split Knitter's
+  // needles and DaisyChainer's chain already use): the working hand pecks a needle continuously on its own
+  // clock, decoupled from a separate countdown that lights one of six patches held in the steady hand
+  // every couple of seconds, the same "reveal one piece at a time, then scatter" trick DaisyChainer's own
+  // daisy chain already uses, just squares instead of flowers. No new prop: she sits on the same
+  // `makeStump()` (62-props-nature.js) this wood's own knitter, whittler and vine-rope twister already use,
+  // with the same 1.0x0.75x1.0 `boxT` collider those stumps already need.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+  // hare, frog, dragonfly and every vignette already placed above — including the squeezebox player and
+  // the bird bath's own two sparrows — had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames to build a 151,800-point position cloud) swept a 2 m
+  // grid of the open forest floor (radius 12-50, short of the radius (58) where `forestRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` (1 m pad), this wood's 473 physics boxes
+  // (knee-to-head band only) and 252 physics circles, also keeping 15 m clear of the chandler, the bird
+  // bath, the potter and the hollow oak's own home, then refined the best candidate to a 0.5 m grid.
+  // `(-20.5, 35.5)` came back clearest: 4.08 m from the nearest physics box or circle and 4.18 m from the
+  // nearest tracked soul across the whole 9000-frame window (the squeezebox player at (-31, 42) included),
+  // radius 41.0 — comfortably short of the 58 m hand-off. Ground there is flat (`ground0` varies only
+  // about 1.7-1.8 cm across the surrounding metre in every direction), fine for a stump to sit level.
+  // Shirt colours (0x6a5a7a/0x5a6a7a/0x7a5a6a, a muted plum-violet family) and the apron (0xd4c9a0, a pale
+  // homespun canvas) both checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in
+  // this wood's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+  // anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+ end to end.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the patches
+  // lighting up one at a time actually reads as "stitching" rather than something stranger is unverified —
+  // the usual caveat every round like this carries. Built dead last of everything this wood adds, right
+  // after the bird bath above and right before `spawnBySquirrel()`'s own call, the same tail-end spot
+  // every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  {
+    const ftlx = -20.5, ftlz = 35.5, ftlry = atan2(0 - ftlx, 0 - ftlz);
+    placeT(game, U, makeStump(r), ftlx, ftlz, r() * TAU); boxT(game, ftlx, ftlz, 1.0, 0.75, 1.0, { cam: false });
+    const tailorWard = makeWardrobe(r, { shirts: [0x6a5a7a, 0x5a6a7a, 0x7a5a6a], pants: [0x3a3327, 0x2a2420], shoes: [0x2a2018] });
+    const tailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: tailorWard }),
+      apron: 0xd4c9a0, hat: 'bonnet', hatColor: 0x5a6a5a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(tailorRig.group);
+    game.npcs.push(new Tailor(game, tailorRig, { x: ftlx, z: ftlz, ry: ftlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['Scraps today, patchwork tomorrow \u2014 nothing in this wood goes to waste.', 'Mind your claws, puss \u2014 snagged thread unravels a whole square.', 'Six patches and she calls it a blanket. I call it hoarding, lovingly.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

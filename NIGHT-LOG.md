@@ -60533,3 +60533,55 @@ the marionette tech (18.3 m off), the chandler (41.6 m off) and the potter (95.9
 environment (no browser, no Playwright), so whether the splash and the perched silhouette read
 well against the factory floor is unverified. The rollout is done: all seven worlds now have a
 bird bath. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2091 — a tailor, a genuinely new vignette in Whisper Woods
+
+With the bird bath rollout finished everywhere, a survey of `55-npcs.js`'s own controllers against
+every world-building file's `new X(` instantiations turned up nothing left to roll out — `IceSkater`,
+`Loader` and `Mechanic` stay single-world for good reason (ice, a conveyor and its mechanic), and
+`BottleTosser` and `HorseCarriage` are poor candidates too (a tide-borne bottle needs an ocean
+tideline; a horse carriage is tied to Victorian's own street). So this round went looking for a trade
+the game had never built at all. A `grep -il` across every source file for tailoring, sewing, a
+seamstress, a cobbler's own counterpart in cloth, turned up cobblers, blacksmiths, chandlers, potters,
+weavers and knitters already everywhere, but never anyone who actually mends a patch of cloth.
+
+**A tailor now sits on a stump in a quiet clearing north of the glowing-pond glade, needle pecking
+steadily in one hand while a small patchwork square held in the other fills in one grey patch at a
+time — six patches stitched and the whole square comes apart in a puff of thread snips, then a fresh
+grey square starts again.** *"Scraps today, patchwork tomorrow — nothing in this wood goes to
+waste."* *"Mind your claws, puss — snagged thread unravels a whole square."* *"Six patches and she
+calls it a blanket. I call it hoarding, lovingly."* Saying hello to her is the usual kind of friend
+too — Whisper Woods' own count went up by exactly one (295 to 296, confirmed with `git stash`).
+
+New controller `Tailor` (55-npcs.js, right after `DaisyChainer`): the working hand pecks a needle on
+its own continuous clock, the same back-and-forth `sin`/`cos` arm wiggle Knitter's needles and
+Whittler's knife already use, decoupled from a separate countdown that lights one of six patches held
+in the steady hand every couple of seconds — DaisyChainer's own "reveal one piece at a time, then
+scatter in a puff" trick, just squares instead of daisies. No new prop: she sits on the same
+`makeStump()` (62-props-nature.js) this wood's own knitter, whittler and vine-rope twister already
+use, with the same 1.0x0.75x1.0 `boxT` collider those stumps already need.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+hare, frog, dragonfly and every vignette already placed in this wood — including the squeezebox
+player and the bird bath's own two sparrows — had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames to build a 151,800-point position
+cloud) swept a 2 m grid of the open forest floor (radius 12-50, short of the radius (58) where
+`forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()` (1 m pad), this
+wood's 473 physics boxes (knee-to-head band only) and 252 physics circles, also keeping 15 m clear of
+the chandler, the bird bath, the potter and the hollow oak's own home, then refined to a 0.5 m grid.
+`(-20.5, 35.5)` came back clearest: 4.08 m from the nearest physics box or circle and 4.18 m from the
+nearest tracked soul across the whole run (the squeezebox player at (-31, 42), 12.4 m off, included),
+radius 41.0 — comfortably short of the 58 m hand-off. Ground there is flat (`ground0` varies only
+about 1.7-1.8 cm across the surrounding metre), fine for a stump to sit level. Shirt colours
+(0x6a5a7a/0x5a6a7a/0x7a5a6a, a muted plum-violet family) and the apron (0xd4c9a0, a pale homespun
+canvas) both checked by hand against every `shirt:`/`shirts:`/`apron:` literal already in this
+wood's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 98% in Whisper Woods. No
+visual check was possible in this environment (no browser, no Playwright), so whether the patches
+lighting up one at a time actually reads as "stitching" is unverified — the usual caveat every round
+like this carries. `Tailor` has only ever been built once; a future round could pick up the rollout
+the same way `Chandler` and `Potter` both did, if a world turns up that could use a seamstress of its
+own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
