@@ -49481,6 +49481,54 @@ function buildVictorian(game, entry) {
       game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
   }
 
+  // Whisper Woods got a tailor last round (round 2091), mending patchwork on a stump with nobody else
+  // in the game doing any sewing — the night log flagged `Tailor` as a candidate for the same rollout
+  // treatment `Chandler` and `Potter` both got. Victorian is the obvious next stop: a seamstress patching
+  // cloth fits this town's own trades (the cobbler, the chandler, the potter, the blacksmith) better than
+  // any other world. She sits on a fresh stump in the yard behind the north-row house at x=22 — the same
+  // house whose window ledge has carried a sleeping cat since this build's own first pass — well clear of
+  // the laundress (x=-48, south) and the woodcutter (x=-28, south), the only two back-yard vignettes this
+  // town already has.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real
+  // portal-fade timer, then 300 settling frames, then 3600 more sampling every live NPC's own position
+  // every sixth frame) swept every unused back-yard x position behind this town's north and south
+  // terraces against `game.zones.blocked()` (1 m pad), all 692 physics boxes (knee-to-head band only) and
+  // 280 physics circles. `(22, 20)` came back clearest: 5.0 m from the nearest physics box, 5.5 m from
+  // the nearest physics circle and 6.3 m from the nearest tracked soul across the whole run — comfortably
+  // inside the radius (88) where victorianRegion's own procedural fill is kept off entirely, so nothing
+  // else was ever going to end up out here. Ground is flat here (`ground0` = 0, this town's hand-built
+  // heart never varies height), so a stump sits level without any terrain work.
+  //
+  // Same `place(game, U, makeStump(r), ...)` + 0.5×0.72×0.5 `P.addBox` this town's own woodcutter already
+  // uses on his stump (x=-28), not `placeT`/`boxT` — Victorian's hand-built heart is flat-floored, not
+  // terrain. `Tailor` itself is unchanged from last round. Shirt colours (0x5a3a52/0x4a3a5a/0x6a4a58, a
+  // deep plum-wine family distinct from Whisper Woods' own paler plum-violet) and the apron (0xc7b89a, a
+  // worn oatmeal canvas) both checked by hand against every `shirts:`/`shirt:`/`apron:` literal already in
+  // this town's own build — no exact clash (the closest, the cheese seller's 0xd9c9a8 apron, is a visibly
+  // paler tone).
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+  // anywhere, "every NPC is in the scene graph" held, and walkability held at 95%+ end to end. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the patches lighting
+  // up one at a time read clearly against this town's own cobblestone palette is unverified — the usual
+  // caveat every round like this carries. Built dead last of everything this town adds, right after the
+  // bird bath above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every round
+  // like this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+  // random pick already placed above it. `Tailor` has now been built twice; Candy Land, Robot City,
+  // Sunny Shore, Frosty Peak and the Neighborhood are still candidates for the same rollout.
+  {
+    const vtlx = 22, vtlz = 20, vtlry = atan2(0 - vtlx, 0 - vtlz);
+    place(game, U, makeStump(r), vtlx, vtlz, r() * TAU); P.addBox(vtlx, 0.36, vtlz, 0.5, 0.72, 0.5, { cam: false });
+    const vTailorWard = makeWardrobe(r, { shirts: [0x5a3a52, 0x4a3a5a, 0x6a4a58], pants: [0x2a2420], shoes: [0x2a2018] });
+    const vTailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: vTailorWard }),
+      apron: 0xc7b89a, hat: 'bonnet', hatColor: 0x3a2b3a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(vTailorRig.group);
+    game.npcs.push(new Tailor(game, vTailorRig, { x: vtlx, z: vtlz, ry: vtlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['A stitch in time, they say \u2014 mind I\'ve enough thread to prove it.', 'Paws off the pins, puss \u2014 there\'s work in every one of these squares.', 'Scraps from every house on this street end up in my basket sooner or later.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

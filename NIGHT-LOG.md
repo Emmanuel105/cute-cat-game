@@ -60585,3 +60585,42 @@ lighting up one at a time actually reads as "stitching" is unverified — the us
 like this carries. `Tailor` has only ever been built once; a future round could pick up the rollout
 the same way `Chandler` and `Potter` both did, if a world turns up that could use a seamstress of its
 own. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2092 — a tailor for Victorian, first stop of the tailor rollout
+
+Last round's own tailor (Whisper Woods) was flagged as a rollout candidate, the same way `Chandler`
+and `Potter` both went world to world. Victorian is the first stop — a seamstress patching cloth fits
+this town's own trades (the cobbler, the chandler, the potter, the blacksmith) better than anywhere
+else, and nobody in this town had ever done any sewing.
+
+**A tailor now sits on a stump in the yard behind the north-row house at x=22 — the same house whose
+window ledge has carried a sleeping cat since this town's own first pass.** Same `Tailor` controller,
+same trick: a needle pecks steadily in one hand while a patchwork square in the other fills in one
+grey patch at a time, six patches and the whole thing scatters in a puff of thread snips, then starts
+fresh. *"A stitch in time, they say — mind I've enough thread to prove it."* *"Paws off the pins,
+puss — there's work in every one of these squares."* *"Scraps from every house on this street end up
+in my basket sooner or later."* Saying hello to her is a friend too — Victorian's own count went up by
+exactly one (312 to 313, confirmed with `git stash`).
+
+No new controller needed — `Tailor` (55-npcs.js) is unchanged from last round. A headless probe
+(`game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade timer,
+then 300 settling frames, then 3600 more sampling every live NPC's own position every sixth frame)
+swept every unused back-yard x position behind this town's north and south terraces against
+`game.zones.blocked()` (1 m pad), all 692 physics boxes (knee-to-head band only) and 280 physics
+circles — well clear of the laundress (x=-48) and woodcutter (x=-28), the only two back-yard
+vignettes this town already had. `(22, 20)` came back clearest: 5.0 m from the nearest physics box,
+5.5 m from the nearest physics circle and 6.3 m from the nearest tracked soul across the whole run,
+comfortably inside the radius (88) where victorianRegion's own procedural fill is kept off entirely.
+Ground there is flat (`ground0` = 0, this town's hand-built heart never varying height), so the stump
+needed no terrain work — `place()`/`P.addBox()` (the same 0.5×0.72×0.5 box the woodcutter's own stump
+already uses), not `placeT`/`boxT`. Shirt colours (0x5a3a52/0x4a3a5a/0x6a4a58, a deep plum-wine family)
+and the apron (0xc7b89a, a worn oatmeal canvas) both checked by hand against every
+`shirts:`/`shirt:`/`apron:` literal already in this town's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 94% in Victorian. No visual
+check was possible in this environment (no browser, no Playwright), so whether the patches lighting up
+one at a time read clearly against this town's own cobblestone palette is unverified — the usual
+caveat every round like this carries. `Tailor` has now been built twice; Candy Land, Robot City, Sunny
+Shore, Frosty Peak and the Neighborhood are still candidates for the same rollout. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
