@@ -60965,3 +60965,48 @@ browser, no Playwright), so whether the bands read clearly against the sweet-gra
 the usual caveat every round like this carries. Four worlds remain for the `Braider` rollout: Robot
 City, Frosty Peak, Whisper Woods and Victorian. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2101 — a friendship bracelet maker reaches Robot City, third stop of the Braider rollout
+
+Same check as the last two stops: every world's own friend count from the test output, read fresh
+before picking a target. Of the four worlds the `Braider` rollout hadn't yet reached, Robot City sat
+lowest (270, against Frosty Peak's 272, Whisper Woods' 296 and Victorian's 313), so it leads rather
+than trails.
+
+**A girl now sits cross-legged on the open factory floor out past the east-yard towers, a little
+wooden clip pinned in front of her knees holding a friendship bracelet in progress — five coloured
+bands threaded in one at a time until a knot caps the strip and the whole thing scatters into a fresh
+blank one.** *"Three more bands and it's done — then I start all over again."* *"Mind your claws,
+puss — the thread's sharper than it looks when it's pulled tight."* *"Everyone on this side of the
+yard gets one eventually. Haven't decided who's next."* Saying hello to her is the usual kind of
+friend too.
+
+No new controller: the same `Braider` class (55-npcs.js) from all three earlier stops, unchanged —
+only the wardrobe (a neon-violet shirt, 0xbb3dff, and acid-lime shorts, 0xc6ff3d, neither used
+anywhere else in this city's own sprawling build) is new, picked to read against the dark factory
+floor the way the city's own neon signage already does.
+
+This round's headless probe caught a real mistake worth naming: the first pass called
+`game.travel(2, 'from-hub')`, which defers its own world build behind a real `setTimeout` that
+simulated frames never fire, so the probe sat in world 0 the whole time without erroring — physics
+box counts looked plausible (374) purely by coincidence. Switching to `game.load(2, 'from-hub')`
+directly (the same call every earlier Robot City round's own comments already use) fixed it; the
+corrected probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so every
+wandering and patrolling robot, the sentry, the freeze dancer and the marionette tech had all
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames to build a 144,000-point position cloud) swept a 2 m grid of open factory floor (radius
+10-92, short of the radius (98) where `robotRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()` (1.5 m pad) and this city's own 1223 live physics boxes and 264 physics
+circles, then refined to a 0.5 m grid. `(32, -86)` came back clearest: 7.47 m from the nearest
+tracked box, circle or soul across the whole run, radius 91.76 — comfortably short of the search cap
+and the 98 m hand-off, and well clear of the freeze dancer at (34, -76), 10.2 m off. This city's own
+floor is a single flat `flatPlane()` (`ground0` = 0, no terrain function at all), same as every
+earlier `Braider` stop but Sunny Shore's own dune, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 90%+. Robot
+City's own friend count rose from 270 to 271. No visual check was possible in this environment (no
+browser, no Playwright), so whether the bands read clearly against the dark factory floor is
+unverified — the usual caveat every round like this carries. Three worlds remain for the `Braider`
+rollout: Frosty Peak, Whisper Woods and Victorian. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
