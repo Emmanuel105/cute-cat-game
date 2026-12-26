@@ -10133,6 +10133,59 @@ function buildNeighborhood(game, entry) {
       game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
   }
 
+  // Tailor rollout, sixth and final stop: round 2091 introduced `Tailor` and reused `makeStump()`
+  // (62-props-nature.js) in Whisper Woods, and rounds 2092-2096 carried the same seamstress,
+  // unchanged, to Victorian, Sunny Shore, Frosty Peak, Candy Land and Robot City — every candidate
+  // the night log named except this village itself. The Neighborhood is the last stop.
+  //
+  // **A tailor now sits on a stump out on the open lawn south-west of the village, needle pecking at
+  // a patchwork square — six patches stitched in one at a time and the whole square scatters in a
+  // puff of thread, then a fresh grey square starts again.** *"A stitch in time, they say — mind
+  // I've enough thread to prove it."* *"Paws off the pins, puss — there's work in every one of these
+  // squares."* *"Scraps from every house on this street end up in my basket sooner or later."*
+  // Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: the same `Tailor` class (55-npcs.js) and `makeStump()` every earlier
+  // stop already used, unchanged — only the wardrobe (a plum-slate shirt family, 0x4a3a52/0x5a4a44/
+  // 0x3a3a52, none used anywhere else in this village) and the apron (0xc7b89a, the same warm oatmeal
+  // canvas Victorian's own tailor already wears) are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the freeze dancer, the
+  // marionette, the potter and the chandler above had all settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames to build a 130,200-point position
+  // cloud) swept a 2 m grid of open lawn (radius 8-85, inside this village's own 95 m walkable limit —
+  // it has no procedural country ring) against `game.zones.blocked()` (1.5 m pad), this village's
+  // physics boxes (knee-to-head band only) and physics circles, then refined to a 0.5 m grid.
+  // `(-39.5, -29)` came back clearest: 7.89 m from the nearest physics box, 8.51 m from the nearest
+  // physics circle and 8.86 m from the nearest tracked soul across the whole run, radius 49.0 — well
+  // inside the 95 m limit, clear of the lake (-34, -48, 8.4 m radius), the jetty span and the lantern
+  // path to the gondola (x range -67 to -49, this point sits at x=-39.5, outside it). Ground there is
+  // the same flat lawn as the rest of this village's open ground (`ground0` = 0), so the stump needed
+  // no terrain work — `place()` plus a plain `P.addBox()`, same as every other flat-floored stop.
+  //
+  // Built here, right after the bird bath above and right before `makeDayNight()`'s own call, the same
+  // tail-end spot every round like this uses: `makeHuman()`/`randomPerson()` both draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+
+  // end to end. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the patches lighting up one at a time read clearly against the lawn is unverified — the
+  // usual caveat every round like this carries. `Tailor` has now been built in every world; the
+  // rollout is complete.
+  {
+    const ntlx = -39.5, ntlz = -29, ntlry = atan2(0 - ntlx, 0 - ntlz);
+    place(game, U, makeStump(r), ntlx, ntlz, r() * TAU); P.addBox(ntlx, 0.36, ntlz, 0.5, 0.72, 0.5, { cam: false });
+    const ntlWard = makeWardrobe(r, { shirts: [0x4a3a52, 0x5a4a44, 0x3a3a52], pants: [0x2a2420], shoes: [0x2a2018] });
+    const ntlRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: ntlWard }),
+      apron: 0xc7b89a, hat: 'bonnet', hatColor: 0x3a2b3a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ntlRig.group);
+    game.npcs.push(new Tailor(game, ntlRig, { x: ntlx, z: ntlz, ry: ntlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['A stitch in time, they say \u2014 mind I\'ve enough thread to prove it.', 'Paws off the pins, puss \u2014 there\'s work in every one of these squares.', 'Scraps from every house on this street end up in my basket sooner or later.'] }));
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
