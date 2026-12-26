@@ -60890,3 +60890,39 @@ rather than a plain striped stick is unverified — the usual caveat every round
 `Braider` is a brand-new controller, built once; every other world is a candidate for the same rollout
 Tailor, Chandler and Potter all got. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2099 — a friendship bracelet maker reaches the Neighborhood, first stop of the Braider rollout
+
+Last round's `Braider` controller (the friendship-bracelet weaver on Sunny Shore) was built once,
+for one world. This round starts carrying it everywhere else, the same way `Tailor`, `Chandler` and
+`Potter` were each rolled out stop by stop. Rather than just taking the next world in sequence, this
+round checked every world's own friend count from the test output first — the Neighborhood sat
+lowest at 259 (against Victorian's 313), so it leads the rollout instead of trailing it.
+
+**A girl now sits cross-legged on the open lawn north-east of the village lake, a little wooden clip
+pinned in front of her knees holding a friendship bracelet in progress — five coloured bands threaded
+in one at a time until a knot caps the strip and the whole thing scatters into a fresh blank one.**
+*"Three more bands and it's done — then I start all over again."* *"Mind your claws, puss — the
+thread's sharper than it looks when it's pulled tight."* *"Everyone on this street gets one
+eventually. Haven't decided who's next."* Saying hello to her is the usual kind of friend too.
+
+No new controller: the same `Braider` class (55-npcs.js) from last round, unchanged — only the
+wardrobe (an ochre shirt, 0xd88b4f, and forest-teal shorts, 0x3a6b5e, neither used anywhere else in
+this village) is new.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600 settling
+frames so every car, Wanderer and the tailor above had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames) swept a 2 m grid of open lawn (radius
+8-58, well inside this village's own 95 m walkable limit, since everything hand-placed here lives
+inside about ±50) against `game.zones.blocked()` (1.5 m pad) and every live physics box and circle,
+then refined to a 0.5 m grid. `(-24, -39.5)` came back clearest: 6.8 m from the nearest tracked soul
+or prop, 13 m clear of the lake's own edge (-34, -48, 8.4 m radius) and 18.7 m from the tailor above.
+Ground there is the same flat lawn as the rest of this village (`ground0` = 0), so no terrain work
+was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. The
+Neighborhood's own friend count rose from 259 to 260. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bands read clearly against the lawn is
+unverified — the usual caveat every round like this carries. Six worlds remain for the `Braider`
+rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -23003,6 +23003,39 @@ function buildNeighborhood(game, entry) {
       cries: ['A stitch in time, they say \u2014 mind I\'ve enough thread to prove it.', 'Paws off the pins, puss \u2014 there\'s work in every one of these squares.', 'Scraps from every house on this street end up in my basket sooner or later.'] }));
   }
 
+  // Braider rollout, first stop: round 2098 introduced `Braider` on Sunny Shore's own dry sand.
+  // The Neighborhood had the lowest friend count of all seven worlds (259, against Victorian's 313),
+  // so it leads the rollout rather than trailing it.
+  //
+  // **A girl now sits cross-legged on the open lawn north-east of the lake, a little wooden clip
+  // pinned in front of her knees holding a friendship bracelet in progress.** Same five-band weave,
+  // knot, chime and scatter every stop of this rollout will carry unchanged; only the wardrobe
+  // (an ochre shirt and forest-teal shorts, neither used anywhere else in this village) is new.
+  //
+  // A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and the
+  // tailor above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames) swept a 2 m grid of open lawn (radius 8-58, well inside this
+  // village's own 95 m walkable limit, since everything hand-placed here lives inside about ±50)
+  // against `game.zones.blocked()` (1.5 m pad) and every live physics box and circle, then refined
+  // to a 0.5 m grid. `(-24, -39.5)` came back clearest: 6.8 m from the nearest tracked soul or prop,
+  // 13 m from the lake's own edge (-34, -48, 8.4 m radius) and 18.7 m from the tailor above. Ground
+  // there is the same flat lawn as the rest of this village (`ground0` = 0), so no terrain work was
+  // needed.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and walkability held at its usual 95%+. The Neighborhood's own friend count
+  // rose from 259 to 260. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the clip reads clearly against the lawn is unverified — the usual
+  // caveat every round like this carries.
+  {
+    const nbrx = -24, nbrz = -39.5, nbrry = atan2(0 - nbrx, 0 - nbrz);
+    const nbrRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xd88b4f, pants: 0x3a6b5e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(nbrRig.group);
+    game.npcs.push(new Braider(game, nbrRig, { x: nbrx, z: nbrz, ry: nbrry, t0: r.range(0, 10), cryT0: r.range(5, 10), bandT0: r.range(1.1, 1.7),
+      cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this street gets one eventually. Haven't decided who's next."] }));
+  }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
