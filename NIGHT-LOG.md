@@ -61240,3 +61240,39 @@ Playwright), so whether the flower reads clearly against the green is unverified
 every round like this carries. Four worlds remain without a `ChalkArtist` of their own: the
 Neighborhood, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2108 — a chalk artist reaches Sunny Shore, fourth stop of the ChalkArtist rollout
+
+Rounds 2105–2107 introduced `ChalkArtist` in Robot City and carried it unchanged to Candy Land and
+Victorian: a kid kneeling on open ground, colouring in a five-tile chalk flower one petal at a time,
+then sweeping it away in a puff of dust and starting a fresh blank one. This round carries the same
+class, unchanged, to Sunny Shore.
+
+**A kid now kneels on the open sand west of the pier, past the sunbathers' towels, chalk in hand,
+filling in a flower petal by petal in front of her knees.** *"Five colours and it's a flower — then I
+wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"The gulls
+watch every afternoon. Never once offered to help colour it in."* Saying hello to her is the usual
+kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so
+every sunbather, the lifeguard, the fisherman, both sellers, the juggler, the braider and everyone
+else on this coast had settled, then a second pass sampling every live NPC's position every 15th
+frame over 9000 more frames into a 148,200-point cloud bucketed into a 2 m grid) swept the dry sand
+between the dunes and the wet-sand zone (radius capped at 50, a firm 8 m back from the 58 m radius
+where `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this shore's
+271 physics boxes and 262 circles, then refined on a 0.5 m grid. This shore's own hand-built heart is
+far more built-up than Victorian's or Robot City's, and its hand-off radius is smaller too (58 m
+against 88 or 98), so the clearest spot found, `(-15.5, 4)`, came back tighter than those rounds':
+3.63 m from the nearest physics circle, 4.10 m from the nearest box, 3.84 m from the nearest tracked
+soul — still comfortable room for a flower under half a metre across. Ground there reads a nearly flat
+dune slope (height 0.19, under 0.01 m of rise over 0.4 m), so no terrain work was needed. Shirt
+0xd9784a (a warm terracotta) checked by hand against every `shirt:`/`shirts:` literal already in this
+shore's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 98%. Sunny Shore's own
+friend count rose by one. No visual check was possible in this environment (no browser, no
+Playwright), so whether the flower reads clearly against the sand is unverified — the usual caveat
+every round like this carries. Three worlds remain without a `ChalkArtist` of their own: the
+Neighborhood, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

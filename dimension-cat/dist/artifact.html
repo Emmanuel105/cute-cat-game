@@ -52930,6 +52930,54 @@ function buildBeach(game, entry) {
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this beach gets one eventually. Haven't decided who's next."] }));
   }
 
+  // `ChalkArtist` rollout, stop four of seven: round 2105 introduced the class in Robot City (a kid
+  // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
+  // dust and a fresh blank flower), then 2106 carried it to Candy Land and 2107 to Victorian. Sunny
+  // Shore is next: same class, same trick, unchanged — only the spot and the wardrobe are new.
+  //
+  // **A kid now kneels on the open sand west of the pier, past the sunbathers' towels, chalk in hand,
+  // filling in a flower petal by petal in front of her knees.** *"Five colours and it's a flower —
+  // then I wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my petals."*
+  // *"The gulls watch every afternoon. Never once offered to help colour it in."* Saying hello to her
+  // is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, the lifeguard, the fisherman, the ice-cream and cocoa sellers, the juggler, the
+  // braider above and everyone else on this coast had settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames into a 148,200-point cloud
+  // bucketed into a 2 m spatial grid) swept the dry sand between the dunes and the wet-sand zone
+  // (x from -24 to 11, z from -54 to 54, radius capped at 50 — a firm 8 m back from the 58 m radius
+  // where `beachRegion()`'s own procedural fill takes over, so the new flower sits nowhere near it)
+  // against `game.zones.blocked()` (1 m pad), this shore's own 271 physics boxes (knee-to-head band
+  // only) and 262 physics circles, then refined the best candidate to a 0.5 m grid. This stretch of
+  // sand is far more built-up than the other worlds' own hand-built hearts — the hand-off radius here
+  // is only 58 m against Victorian's 88 or Robot City's 98 — so the clearest spot found, `(-15.5, 4)`,
+  // came back tighter than those rounds': 3.63 m from the nearest physics circle, 4.10 m from the
+  // nearest box, 3.84 m from the nearest tracked soul across the whole run. Comfortably enough room
+  // for a flower under half a metre across with a 0.35 m circle of its own, and radius 16 from the
+  // world's centre, well inside the 50 m cap. Ground there is the dune slope every other prop on this
+  // sand already sits on, read nearly flat at this particular spot (height 0.19, a 0.002/-0.001 m
+  // slope either way over 0.4 m) — no terrain grading was needed, just `ground0()` under the kneel the
+  // same way Braider's own seated height above already relies on it. Shirt 0xd9784a (a warm
+  // terracotta) and pants 0x2a2a2a (plain charcoal, already common on this coast's wardrobes) checked
+  // by hand against every `shirt:`/`shirts:` literal already in this shore's own build — no exact
+  // clash on the shirt.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual level.
+  // Sunny Shore's own friend count rose by one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the flower reads clearly against the sand is unverified — the
+  // usual caveat every round like this carries. Three worlds remain without a `ChalkArtist` of their
+  // own: the Neighborhood, Frosty Peak and Whisper Woods.
+  { const scax = -15.5, scaz = 4, scary = atan2(0 - scax, 0 - scaz);
+    const scaRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }),
+      shirt: 0xd9784a, pants: 0x2a2a2a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(scaRig.group);
+    game.npcs.push(new ChalkArtist(game, scaRig, { x: scax, z: scaz, ry: scary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'The gulls watch every afternoon. Never once offered to help colour it in.'] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
