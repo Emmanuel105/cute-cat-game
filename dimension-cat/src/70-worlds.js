@@ -19713,6 +19713,49 @@ function buildRobotCity(game, entry) {
     const robotChFrame = makeChandlerFrame();
     game.npcs.push(new Chandler(game, robotChandlerRig, robotChFrame, { x: rchx, z: rchz, ry: rchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+  // Tailor rollout, stop five of six: round 2091 introduced `Tailor` and its patchwork-square trick
+  // (55-npcs.js) in Whisper Woods, and rounds 2092-2095 carried it, unchanged, to Victorian, Sunny
+  // Shore, Frosty Peak and Candy Land. This city is next: a seamstress now sits on a stump out on the
+  // open concrete north of downtown, mending patchwork square by square — same needle-and-patch trick
+  // as every earlier stop. No new controller or prop: the same `Tailor` class and `makeStump()` every
+  // earlier stop already used, unchanged — only the wardrobe and apron are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every
+  // wandering robot, the ring dance, both tag/ball pairs, the sentry's patrol, the potter and the
+  // chandler above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a position cloud) swept a 1 m grid of the open concrete
+  // (radius 20-85, short of the radius (98) where `robotRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()` (0.5 m pad) and every one of this city's own physics boxes, then
+  // refined to a 0.2 m grid. `(-3, 61)` came back clearest: 7 m from the nearest physics box and
+  // 6.77 m from the nearest tracked soul across the whole run, radius 61.1 — comfortably inside the
+  // 98 m hand-off and well clear of the potter at (-5, -50.5) and the chandler at (-63.5, 16.5).
+  // Ground here reads a flat 0, same as the rest of this city's factory floor, so the stump needs no
+  // terrain work: `place()` + a plain `P.addBox()`, the same combination every earlier stop on this
+  // rollout already used. Shirts (0x44485a/0x3a4a46/0x52423a, a cool steel-and-slate family fitting
+  // this city's own palette) and the apron (0xc9b896, the same warm oatmeal canvas three earlier
+  // stops already wear) both checked by hand against every `shirt:`/`shirts:`/`apron:` literal
+  // already in this city's own sprawling build — no exact clash.
+  //
+  // Built here, right before `robotRegion()`'s own procedural fill, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any later would shift every random pick that fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the patches lighting up one at a time read
+  // clearly against this city's own grey concrete is unverified — the usual caveat every round like
+  // this carries. `Tailor` has now been built six times; the Neighborhood is the last candidate for
+  // this rollout.
+  { const rtlx = -3, rtlz = 61, rtlry = atan2(0 - rtlx, 0 - rtlz);
+    place(game, U, makeStump(r), rtlx, rtlz, r() * TAU); P.addBox(rtlx, 0.36, rtlz, 0.5, 0.72, 0.5, { cam: false });
+    const rTailorWard = makeWardrobe(r, { shirts: [0x44485a, 0x3a4a46, 0x52423a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const rTailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: rTailorWard }),
+      apron: 0xc9b896, hat: 'bonnet', hatColor: 0x3a4a46, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rTailorRig.group);
+    game.npcs.push(new Tailor(game, rTailorRig, { x: rtlx, z: rtlz, ry: rtlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['Robots don\u2019t fray, but their handlers\u2019 overalls do, same as anyone\u2019s.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', 'Patchwork and plating aren\u2019t so different, once you\u2019ve stitched enough of both.'] }));
+  }
   robotRegion(game, U, r, 98, ROBOT_LIMIT - 10);
   // the far skyline, out past the edge of the city proper
   for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + r.range(-0.05, 0.05), d = (ROBOT_LIMIT + 14) * r.range(1.0, 1.35), w = r.range(14, 30), h = r.range(40, 120); const b = makeSkyscraper(w, h, w * r.range(0.8, 1.2), i); place(game, U, b, cos(a) * d, sin(a) * d, 0); }

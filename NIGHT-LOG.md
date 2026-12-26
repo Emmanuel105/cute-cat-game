@@ -60757,3 +60757,38 @@ This round also found local `main` sitting in detached HEAD at the real tip (`78
 `origin/main`) rather than on the branch itself — `git stash` for the before/after friend-count check
 had left it that way. `git checkout -B main` put the branch pointer back on the same commit with the
 working-tree change intact; nothing was lost.
+
+## Round 2096 — a tailor for Robot City, fifth stop of the tailor rollout
+
+**Tailor rollout, stop five of six.** Rounds 2091-2095 carried the seamstress from Whisper Woods
+through Victorian, Sunny Shore, Frosty Peak and Candy Land, unchanged every time. Robot City gets her
+next: a seamstress now sits on a stump out on the open concrete north of downtown (-3, 61), mending a
+six-square patchwork one square at a time — *"Robots don't fray, but their handlers' overalls do,
+same as anyone's."* Saying hello to her is the usual kind of friend too — Robot City's own count went
+up by exactly one (269 to 270, confirmed in the test output).
+
+No new controller or prop: the same `Tailor` class (55-npcs.js) and `makeStump()` every earlier stop
+already used, unchanged — only the wardrobe (steel-and-slate shirts: 0x44485a/0x3a4a46/0x52423a) and
+apron (0xc9b896, the same warm oatmeal canvas three earlier stops already wear) are new, checked by
+hand against every `shirt:`/`shirts:`/`apron:` literal already in this city's sprawling build.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every wandering
+robot, both tag/ball pairs, the sentry, the potter and the chandler had all settled, then a second
+pass sampling every live NPC's position every 15th frame over 9000 more frames) swept a 1 m grid of
+the open concrete (radius 20-85, short of the 98 m hand-off to `robotRegion()`'s own procedural fill)
+against `game.zones.blocked()` and every physics box, then refined to a 0.2 m grid. `(-3, 61)` came
+back clearest: 7 m from the nearest physics box, 6.77 m from the nearest tracked soul, radius 61.1 —
+well clear of the potter at (-5, -50.5) and the chandler at (-63.5, 16.5). Built dead last, right
+before `robotRegion()`'s own fill, the usual spot — a fresh rig built any earlier or later would have
+shifted a later random pick.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held. No visual check was possible in this environment (no
+browser, no Playwright), so whether the patches reads clearly against this city's own grey concrete is
+unverified — the usual caveat. `Tailor` has now been built six times; the Neighborhood is the last
+candidate for this rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+This round also found local `main` sitting in detached HEAD at the real tip (matching `origin/main`
+after a fetch), same as the round before it — `git checkout -B main` put the branch pointer back on
+the same commit with the working-tree change intact; nothing was lost.
