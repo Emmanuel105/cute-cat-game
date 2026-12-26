@@ -60837,3 +60837,56 @@ like this carries. `Tailor` has now been built in all seven worlds; the rollout 
 This round also found local `main` sitting in detached HEAD at the real tip (matching `origin/main`
 after a fetch), same as the last two rounds — `git checkout -B main` put the branch pointer back on
 the same commit with the working-tree change intact; nothing was lost.
+
+## Round 2098 — a friendship bracelet maker, a genuinely new vignette on Sunny Shore
+
+With the tailor rollout finished last round, this round went looking for a fresh craft rather than
+another reskin. A `grep` sweep across every source file for "bracelet", "braid", "friendship",
+"macrame" and "embroidery" turned up only one near-miss: Candy Land's girl threading gumdrops into
+"a bracelet" (round 410-ish), which reuses `Kneeler` over a static prop, the same shape a dozen other
+kneeling vignettes already take. Nothing in the whole game actually plaits thread.
+
+**A girl now sits cross-legged on the dry sand south of Sunny Shore's own tailor, a little wooden clip
+pinned in front of her knees holding a friendship bracelet in progress — five coloured bands threaded
+in one at a time, left to right, until a tiny white knot caps the end and, a beat later, the whole
+thing scatters into the sand in a puff of colour and a fresh blank strip starts again.** *"Three more
+bands and it's done — then I start all over again."* *"Mind your claws, puss — the thread's sharper
+than it looks when it's pulled tight."* *"Everyone on this beach gets one eventually. Haven't decided
+who's next."* Saying hello to her is the usual kind of friend too.
+
+New controller `Braider` (55-npcs.js, right after `Tailor`): the one genuine difference from every
+other seated craft vignette in this game is that the clip is fixed in front of the body
+(`group(0, 0.26, 0.17, rig.group)`) rather than riding a hand the way Tailor's cloth, Knitter's
+needles and Origami's paper all do — a bracelet clip stays pinned to the knees while both hands work
+past it, not held in either one. The five bands fill in left to right exactly like Tailor's own
+patches, just laid out along a line instead of a grid, and the finish (a knot, a chime, a scatter of
+colour, a fresh blank strip) is the same one-cycle shape every craft vignette here already takes. Legs
+are bent into the same cross-legged fold `Origami`'s own sit already uses, just splayed a touch wider
+either side of the clip so the knees don't clip through it.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 300 frames for the portal fade,
+then 3600 settling frames so the crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both
+mancala players, the frisbee pair, the accordion player and the tailor above had all settled, then a
+second pass sampling every live NPC's own position every 6th frame over 9000 more frames) swept a 2 m
+grid of this shore's own dry sand (x from -55 to 10, since the wet sand and the sea start at x=12,
+radius 8-55, short of the 58 m hand-off to `beachRegion()`'s own procedural fill) against
+`game.zones.blocked()` (1 m pad), every live physics box (knee-to-head band only) and circle, then
+refined to a 0.5 m grid. `(-4.5, -50)` came back clearest: 7.22 m from the nearest physics box, well
+clear of the tailor above (-25, -17) and every other hand-placed soul this shore already carries.
+Ground there is this coast's own gentle dune slope — no stump or prop was needed, just the rig's own
+seated height against `ground0()`, the same thing Origami's own ground-sit already relies on.
+
+Shirt colour (0xf4a261, a warm coral-orange) and shorts (0x2a9d8f, a cool teal) both checked by hand
+against every `shirts:`/`shirt:`/`pants:` literal already in this shore's own build — no exact clash.
+The five bracelet bands (0xff6f91/0xffc75f/0x4fd9c4/0x6a89cc/0xb388eb) are new colours this beach has
+never drawn from for anything else either. Built right before `beachRegion()`'s own procedural fill,
+the same tail-end spot the tailor above and every other round like this already uses.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 99% on Sunny Shore —
+Sunny Shore's own friend count rose from 279 to 280. No visual check was possible in this environment
+(no browser, no Playwright), so whether the bands actually read as a recognisable friendship bracelet
+rather than a plain striped stick is unverified — the usual caveat every round like this carries.
+`Braider` is a brand-new controller, built once; every other world is a candidate for the same rollout
+Tailor, Chandler and Potter all got. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

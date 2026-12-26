@@ -3309,6 +3309,55 @@ class Tailor {
   }
 }
 
+// ---------------------------------------------------------------- friendship bracelet maker: seated cross-legged, a short woven strip pinned to a little clip in front of the knees — unlike Tailor's own patchwork square, the bands run in a single line, not a grid, and the clip is fixed in front of the body rather than riding a hand, so the hands can cross back and forth past it instead of holding it. Bands fill in left to right one at a time; once the last one goes in a tiny knot bead caps the end and, a moment later, the whole thing scatters in a puff of colour and a fresh blank strip starts again
+class Braider {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.1, bands = [0xff6f91, 0xffc75f, 0x4fd9c4, 0x6a89cc, 0xb388eb], cries = null, cryIcon = '🎀', t0 = null, cryT0 = null, bandT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.bands = bands; this.max = bands.length; this.count = 0; this.bandT = bandT0 ?? rnd.range(1.1, 1.7);
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const clip = group(0, 0.26, 0.17, rig.group); clip.rotation.x = -1.2;   // fixed in front of the crossed knees, not riding a hand — the one thing this craft needed that none of Tailor's, Knitter's or Origami's hand-held props do
+    mesh(G.box(0.03, 0.03, 0.014), mat(0x8a6a44, { roughness: 0.85 }), { z: -0.018, parent: clip });   // the little wooden clip itself
+    this.strip = []; const segW = 0.026;
+    for (let i = 0; i < this.max; i++) {
+      const m = mat(0xe8e2d4, { roughness: 0.9 });
+      mesh(G.box(segW, 0.011, 0.02), m, { x: (i - (this.max - 1) / 2) * segW * 1.08, y: 0.011, parent: clip });
+      this.strip.push(m);
+    }
+    this.knot = mesh(G.sphere(0.013, 8, 6), mat(0xf7f3ec, { roughness: 0.8 }), { x: ((this.max - 1) / 2 + 0.9) * segW * 1.08, y: 0.011, parent: clip });
+    this.knot.visible = false;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, weave = this.t * 3.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.32; L.knee.rotation.x = PI / 2 + 0.32; L.ankle.rotation.x = 0.2; }
+    rig.legs[0].hip.rotation.z = -0.2; rig.legs[1].hip.rotation.z = 0.2;   // crossed-leg sit, same bent-double fold Origami's own legs already take, just splayed a touch wider either side of the clip
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.95 + sin(weave) * 0.14, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 10, dt); A.sh.rotation.z = -0.08 + sin(weave) * 0.1;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.95 + sin(weave + PI) * 0.14, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.5, 10, dt); B.sh.rotation.z = 0.08 + sin(weave + PI) * 0.1;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.26, 6, dt);
+    this.bandT -= dt;
+    if (this.bandT <= 0) {   // either the next band gets threaded in, or (on the last one) a knot caps it, a beat later the whole strip scatters and a fresh blank one starts
+      this.bandT = rnd.range(1.1, 1.7);
+      if (this.count < this.max) { this.strip[this.count].color.setHex(this.bands[this.count]); this.count++; if (this.count === this.max) { this.knot.visible = true; SFX.click(); } }
+      else {
+        SFX.chime();
+        const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.5, p.z + cos(a) * 0.3, { count: 6, colors: this.bands, speed: 0.55, up: 0.45, life: 0.6, gravity: 2.6 });
+        for (const m of this.strip) m.color.setHex(0xe8e2d4);
+        this.knot.visible = false; this.count = 0;
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- origami: seated, both hands crease a paper square smaller every couple of seconds — four creases and it's a tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts again
 class Origami {
   constructor(game, rig, { x, z, ry = 0, seat = 0.1, papers = [0xffe3e8, 0xfff3c2, 0xc8ecff, 0xd8f5d0], cries = null, cryIcon = '🕊️', t0 = null, cryT0 = null, foldT0 = null }) {

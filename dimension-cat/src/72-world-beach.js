@@ -2799,6 +2799,57 @@ function buildBeach(game, entry) {
       cries: ['Salt and sun eat canvas faster than I can mend it.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', "Every deck chair on this beach has been through my hands twice over."] }));
   }
 
+  // This beach already ties off every other classic summer-camp activity — sandcastles, kites,
+  // a mancala board, a coconut shy, a Punch and Judy booth — but a search of every `make*` prop and
+  // `class` controller in the game (the usual sweep: `grep -rin` for "bracelet", "braid", "friendship",
+  // "macrame" and "embroidery" across every source file) turned up nothing that actually braids thread.
+  // Candy Land has a girl threading gumdrops onto a string into "a bracelet" (round 410-ish), but that
+  // reuses `Kneeler` over a static prop, the exact shape the sandcastle-builder, the potter's own
+  // forebears and a dozen other kneeling vignettes already take — nothing in the whole game does the
+  // actual criss-cross hand motion of plaiting. **A girl now sits cross-legged on the dry sand south of
+  // the tailor above, a little wooden clip pinned in front of her knees holding a friendship bracelet
+  // in progress — five coloured bands threaded in one at a time, left to right, until a tiny white knot
+  // caps the end and, a beat later, the whole thing scatters into the sand in a puff of colour and a
+  // fresh blank strip starts again.** *"Three more bands and it's done — then I start all over again."*
+  // *"Mind your claws, puss — the thread's sharper than it looks when it's pulled tight."* *"Everyone on
+  // this beach gets one eventually. Haven't decided who's next."* Saying hello to her is the usual kind
+  // of friend too.
+  //
+  // New controller `Braider` (55-npcs.js, right after `Tailor`): the clip is fixed in front of the body
+  // (`group(0, 0.26, 0.17, rig.group)`) rather than riding a hand the way Tailor's cloth, Knitter's
+  // needles and Origami's paper all do, since a bracelet clip stays pinned to the knees while both hands
+  // work past it, not held in either one. The five bands fill in left to right exactly like Tailor's own
+  // patches, just laid out along a line instead of a grid, and the finish (a knot, a chime, a scatter of
+  // colour, a fresh blank strip) is the same one-cycle shape every craft vignette in this game already
+  // takes. Legs are bent into the same cross-legged fold `Origami`'s own sit already uses, just splayed a
+  // touch wider either side of the clip so the knees don't clip through it.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 300 frames for the portal fade,
+  // then 3600 settling frames so the crab, gull, turtle, sunbather, dolphin, dog, both race pairs, both
+  // mancala players, the frisbee pair, the accordion player and the tailor above had all settled, then a
+  // second pass sampling every live NPC's own position every 6th frame over 9000 more frames) swept a 2 m
+  // grid of this shore's own dry sand (x from -55 to 10, since the wet sand and the sea start at x=12,
+  // radius 8-55, short of the 58 m hand-off to `beachRegion()`'s own procedural fill) against
+  // `game.zones.blocked()` (1 m pad), every live physics box (knee-to-head band only) and circle, then
+  // refined to a 0.5 m grid. `(-4.5, -50)` came back clearest: 7.22 m from the nearest physics box, well
+  // clear of the tailor above (-25, -17) and every other hand-placed soul this shore already carries.
+  // Ground there runs a shallow dune slope, same terrain every other vignette on this coast already
+  // sits on — no stump or prop was needed, just the rig's own seated height against `ground0()`, the
+  // exact same thing Origami's own ground-sit already relies on.
+  //
+  // Shirt colour (0xf4a261, a warm coral-orange) and shorts (0x2a9d8f, a cool teal) both checked by hand
+  // against every `shirts:`/`shirt:`/`pants:` literal already in this shore's own build — no exact
+  // clash. The five bracelet bands (0xff6f91/0xffc75f/0x4fd9c4/0x6a89cc/0xb388eb) are new colours this
+  // beach has never drawn from for anything else either.
+  {
+    const brx = -4.5, brz = -50, brry = atan2(0 - brx, 0 - brz);
+    const braiderRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xf4a261, pants: 0x2a9d8f, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(braiderRig.group);
+    game.npcs.push(new Braider(game, braiderRig, { x: brx, z: brz, ry: brry, t0: r.range(0, 10), cryT0: r.range(5, 10), bandT0: r.range(1.1, 1.7),
+      cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this beach gets one eventually. Haven't decided who's next."] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
