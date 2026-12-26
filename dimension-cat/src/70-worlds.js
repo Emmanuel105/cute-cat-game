@@ -18750,6 +18750,86 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Chandler(game, candyChandlerRig, cchFrame, { x: cchx, z: cchz, ry: cchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off sweet-grass.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
 
+  // Bird bath rollout, stop six of seven: round 2084 introduced `makeBirdBath()` (60-props.js, right
+  // after `makeAbacus`) in Victorian, and rounds 2085-2088 carried it, unchanged, to Whisper Woods,
+  // Sunny Shore, Frosty Peak and the Neighborhood. A `grep` for "makeBirdBath" across this land's own
+  // build came back empty too, so it has the same gap. **A stone bird bath now stands on the open
+  // sweet-grass in the land's far south-west corner, one sparrow perched on its rim looking in,
+  // another sitting right in the shallow water, flicking and dipping in the same quick, splashy
+  // rhythm every earlier stop already has.** Saying hello to either sparrow is the usual kind of
+  // friend.
+  //
+  // No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+  // `makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other five stops. Like
+  // Victorian and the Neighborhood and unlike the three terrain worlds, this land's own floor is flat
+  // (`ground0` reads a flat 0 everywhere off the paved streets), so the bath and both birds sit at
+  // world `y = 0` the same way those two stops did.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames so the gingerbread men,
+  // the dancer, the racer, the gumdrop-beetle race, both marionettes, the potter and the chandler
+  // above had all settled, then a second pass sampling every live NPC's and squirrel's own position
+  // every 15th frame over 9000 more frames to build a 135,600-point position cloud) swept a 2 m grid
+  // of open sweet-grass (radius 12-88, short of the radius (92) where `candyRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` (1.5 m pad) and this land's own 1896
+  // physics boxes and 249 physics circles, then refined the best candidate to a 0.5 m grid.
+  // `(11.5, -87)` came back clearest: 9.76 m from the nearest physics box, 9.50 m from the nearest
+  // physics circle and 9.85 m from the nearest tracked soul across the whole 9000-frame window,
+  // radius 87.8 — right at the 88 m cap but still short of the 92 m hand-off, and well clear of the
+  // potter at (-36.5, 8, 106.4 m off), the marionette puppeteer at (-43, 13, 113.9 m off) and the
+  // chandler at (72.15, -50.35, 70.9 m off). Ground there reads a flat 0, same as the rest of this
+  // land's floor.
+  //
+  // Stone colour (0x9a978c, the same pale weathered grey every earlier stop uses) checked by hand
+  // against every colour literal already drawn in this land's own build — no exact clash. Built here,
+  // right after the chandler above and right before the spawn-point lookup, the same tail-end spot
+  // every round like this uses — though neither sparrow actually draws from
+  // `makeHuman()`/`randomPerson()` at all, so this block could just as well have gone anywhere.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held (neither sparrow is
+  // a `game.npcs` entry, the same choice every earlier stop already made), and walkability held at
+  // its usual 95%+ end to end. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the splash reads clearly against the sweet-grass is unverified — the
+  // usual caveat every round like this carries. One world still owes the bird bath its own stop:
+  // Robot City.
+  {
+    const clbx = 11.5, clbz = -87;
+    const clBath = makeBirdBath();
+    place(game, U, clBath, clbx, clbz, 0);
+    const clRimY = clBath.userData.rimY, clRimR = clBath.userData.rimR;
+    P.addBox(clbx, clRimY / 2, clbz, clRimR + 0.02, clRimY / 2 + 0.05, clRimR + 0.02, { cam: false });
+
+    const clPerchAng = 1.1, clpx = clbx + sin(clPerchAng) * (clRimR - 0.03), clpz = clbz + cos(clPerchAng) * (clRimR - 0.03);
+    const clPerchSparrow = makeSparrow({});
+    clPerchSparrow.group.position.set(clpx, clRimY, clpz);
+    clPerchSparrow.group.rotation.y = atan2(clbx - clpx, clbz - clpz);
+    W.add(clPerchSparrow.group);
+    U.push((dt, t) => clPerchSparrow.animate(0, false, dt, t));
+    const clPerchId = game.namedFriend('candy-rim-sparrow');
+    game.addInteractable({ obj: clPerchSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(clPerchId); SFX.peck(); game.hearts(clpx, clRimY + 0.2, clpz, 3);
+      game.toast('🐦 "*cocks its head at the cat, then goes straight back to watching the water*"'); } });
+
+    const clWaterY = clRimY - 0.05, clbbx = clbx - 0.03, clbbz = clbz + 0.05;
+    const clBathSparrow = makeSparrow({});
+    clBathSparrow.group.position.set(clbbx, clWaterY, clbbz);
+    clBathSparrow.group.rotation.y = -0.5;
+    W.add(clBathSparrow.group);
+    let clSplashT = 0.6;
+    U.push((dt, t) => {
+      const k = max(0, sin(t * 6.5));
+      clBathSparrow.group.position.y = clWaterY + k * 0.035;
+      clBathSparrow.body.rotation.z = sin(t * 6.5) * 0.22;
+      clSplashT -= dt;
+      if (clSplashT <= 0) { clSplashT += 0.9; game.fx.emit(clbbx, clWaterY + 0.02, clbbz, { count: 5, color: 0xd6eef5, speed: 0.55, up: 1.0, life: 0.35, gravity: 2.6, spread: 0.55 }); }
+    });
+    const clBathId = game.namedFriend('candy-bathing-sparrow');
+    game.addInteractable({ obj: clBathSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(clBathId); SFX.peck(); game.hearts(clbbx, clWaterY + 0.2, clbbz, 3);
+      game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

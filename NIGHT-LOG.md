@@ -60473,3 +60473,33 @@ from the potter, the chandler and the puppeteer already living here.
 environment (no browser, no Playwright), so whether the splash and the perched silhouette read
 well against the lawn is unverified. Two towns still owe the bird bath their own stop: Candy Land,
 Robot City. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2089 — the bird bath rollout's sixth stop: Candy Land
+
+Rounds 2084-2088 carried the stone bird bath to Victorian, Whisper Woods, Sunny Shore, Frosty Peak
+and the Neighborhood. A `grep` for "makeBirdBath" across Candy Land's own build came back empty
+too, so this round carries it there.
+
+**A stone bird bath now stands on the open sweet-grass in Candy Land's far south-west corner, one
+sparrow perched on its rim looking in, another sitting right in the shallow water, flicking and
+dipping in the same quick, splashy rhythm every earlier stop already has.** Saying hello to either
+sparrow is the usual kind of friend — Candy Land's own count went up by exactly two (258 to 260,
+confirmed with `git stash`).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other five stops. Like
+Victorian and the Neighborhood and unlike the three terrain worlds, Candy Land's own floor is flat,
+so the bath and both birds sit at world `y = 0`. A headless probe (3600 settling frames so every
+gingerbread man, dancer, racer, both marionettes, the potter and the chandler had settled, then a
+tracked position cloud over 9000 more frames, the same harness every round like this uses) swept
+the open sweet-grass between radius 12 and 88 (short of the 92 m hand-off to the procedural ring)
+against 1896 physics boxes, 249 physics circles and every live soul; `(11.5, -87)` came back
+clearest at 9.76 m from the nearest box, 9.50 m from the nearest circle and 9.85 m from the nearest
+tracked soul, well clear of the potter (106.4 m off), the marionette puppeteer (113.9 m off) and
+the chandler (70.9 m off) — right at the 88 m search cap but still inside the hand-built heart.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 92% on Candy Land. No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read
+well against the sweet-grass is unverified. One world still owes the bird bath its own stop: Robot
+City. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
