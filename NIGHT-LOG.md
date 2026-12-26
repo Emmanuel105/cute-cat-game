@@ -61276,3 +61276,41 @@ Playwright), so whether the flower reads clearly against the sand is unverified 
 every round like this carries. Three worlds remain without a `ChalkArtist` of their own: the
 Neighborhood, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+
+## Round 2109 — a chalk artist reaches Frosty Peak, fifth stop of the ChalkArtist rollout
+
+Rounds 2105-2108 introduced `ChalkArtist` in Robot City and carried it unchanged to Candy Land,
+Victorian and Sunny Shore: a kid kneeling on open ground, colouring in a five-tile chalk flower one
+petal at a time, then sweeping it away in a puff of dust and starting a fresh blank one. This round
+carries the same class, unchanged, to Frosty Peak — the first snow world to get one. The kid comes
+from the `kid()` wardrobe helper this world's own build already uses for every other child (coat and
+beanie against the cold), the same helper the hopscotch chalker and marbles kid nearby already draw
+from, rather than the bare-headed wardrobe the paved worlds build fresh for this class.
+
+**A kid now kneels on the open snowfield east of the swing-and-seesaw cluster, chalk in mittened
+hand, filling in a flower petal by petal in front of her knees.** *"Five colours and it's a flower —
+then I wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"The
+frost nibbles the edges before I'm even done with the last petal — doesn't stop me starting the next
+one."* Saying hello to her is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every wandering kid, the tag pair, the kite flyer, the swinger, the scooterer, the hopscotch chalker,
+every penguin and reindeer had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 144,000-point cloud) swept the open snow between the
+swing-and-seesaw cluster and the igloo kneeler further east (radius 20-53, short of the 58 m radius
+where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this mountain's
+500 physics boxes and 264 physics circles, then refined on a 0.25 m grid. `(-36.25, 21)` came back
+clearest: 4.87 m from the nearest box, 4.21 m from the nearest circle or tracked soul, radius 41.9 —
+10-14 m clear of the swing set, the seesaw and the igloo kneeler, and well short of the 58 m hand-off.
+Ground there tilts gently (height 0.13, about 0.09 m of rise per metre both ways), the same slope
+every other NPC on this mountain already follows through its own `ground0()` lookup, so no terrain
+grading was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at 97%. Frosty Peak's own friend
+count rose by one, 273 to 274. No visual check was possible in this environment (no browser, no
+Playwright), so whether the flower reads clearly against the snow is unverified — the usual caveat
+every round like this carries. Two worlds remain without a `ChalkArtist` of their own: the
+Neighborhood and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

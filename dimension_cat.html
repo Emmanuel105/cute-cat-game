@@ -59594,6 +59594,44 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Kneeler(game, chalker, { x: kx, z: kz, ry: atan2(squares[0][0] - kx, squares[0][1] - kz),
       cries: ['Six squares, drawn before the next snowfall covers them.', 'Careful, puss — mind the chalk lines!', "Doesn't last long up here, but worth it anyway."] }));
     hopscotchSquares = squares; }
+  // `ChalkArtist` rollout, stop five of seven: round 2105 introduced the class in Robot City (a kid
+  // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
+  // dust and a fresh blank flower), then 2106-2108 carried it unchanged to Candy Land, Victorian and
+  // Sunny Shore. Frosty Peak is next: same class, same trick, unchanged — only the spot and the kid
+  // are new, and this time the kid comes from the `kid()` wardrobe helper above (coat and beanie),
+  // same as the hopscotch chalker just above and the marbles kid just below, rather than the
+  // bare-headed wardrobe the paved worlds build fresh for this class.
+  //
+  // **A kid now kneels on the open snowfield east of the swing-and-seesaw cluster, chalk in mittened
+  // hand, filling in a flower petal by petal in front of her knees.** *"Five colours and it's a
+  // flower — then I wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my
+  // petals."* *"The frost nibbles the edges before I'm even done with the last petal — doesn't stop
+  // me starting the next one."* Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames
+  // so every wandering kid, the tag pair, the kite flyer, the swinger, the scooterer, the hopscotch
+  // chalker above, every penguin and reindeer had all settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 144,000-point cloud) swept the
+  // open snow between the swing-and-seesaw cluster and the igloo kneeler further east (radius 20-53,
+  // short of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this mountain's 500 physics boxes (knee-to-head band only) and 264
+  // physics circles, then refined on a 0.25 m grid. `(-36.25, 21)` came back clearest: 4.87 m from the
+  // nearest box, 4.21 m from the nearest circle or tracked soul, radius 41.9 — a good 10-14 m clear of
+  // the swing set and seesaw and the igloo kneeler near (-25.8, 17), and well short of the 58 m
+  // hand-off. Ground there tilts gently, the same slope every other NPC on this mountain already
+  // follows through its own `ground0()` lookup every frame (height 0.13, about 0.09 m of rise per
+  // metre both east-west and north-south) — no terrain grading was needed.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at its usual level.
+  // Frosty Peak's own friend count rose by one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the flower reads clearly against the snow is unverified — the
+  // usual caveat every round like this carries. Two worlds remain without a `ChalkArtist` of their
+  // own: the Neighborhood and Whisper Woods.
+  { const fpcax = -36.25, fpcaz = 21, fpcary = atan2(0 - fpcax, 0 - fpcaz);
+    game.npcs.push(new ChalkArtist(game, kid(r.chance(0.5)), { x: fpcax, z: fpcaz, ry: fpcary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", "The frost nibbles the edges before I'm even done with the last petal \u2014 doesn't stop me starting the next one."] }));
+  }
   // Robot City, the Neighborhood, Victorian, Candy Land and Sunny Shore all have a marbles ring by now —
   // the oldest pavement game of all — but Frosty Peak was the only world left without one. A child now
   // kneels on the open snowfield east of the village, flicking marbles at a ring chalked straight onto the
