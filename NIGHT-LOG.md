@@ -61175,3 +61175,35 @@ Playwright), so whether the flower reads clearly against the concrete, and wheth
 land where intended, is unverified — the usual caveat every round like this carries. Six worlds remain
 without a `ChalkArtist` of their own, if a future round wants to roll it out further. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2106 — a chalk artist reaches Candy Land, second stop of the ChalkArtist rollout
+
+Round 2105 introduced `ChalkArtist` in Robot City: a kid kneeling on open ground, colouring in a
+five-tile chalk flower one petal at a time, then sweeping it away in a puff of dust and starting a
+fresh blank one. This round carries the same class, unchanged, to Candy Land.
+
+**A kid now kneels on the open sweet-grass east of the castle, chalk in hand, filling in a flower
+petal by petal in front of her knees.** *"Five colours and it's a flower — then I wipe it clean and
+start again."* *"Mind your paws, puss — you'll smudge my petals."* *"The gingerbread men never
+colour anything. Someone's got to."* Saying hello to her is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every gingerbread man, every game and race, the potter, the puppeteer, the kazoo busker and both
+tailors had settled, then a second pass sampling every live NPC's position every 15th frame over
+9000 more frames into a 136,200-point cloud bucketed into a 2 m grid) swept the open sweet-grass
+(radius 15-85, clear of the chocolate river's band, short of the 92 m radius where `candyRegion()`'s
+procedural fill takes over) against `game.zones.blocked()`, this land's 1916 physics boxes and 251
+circles. The single clearest spot sat past radius 80 with thin margin, so the search was capped to
+radius 78 and refined further: `(39.4, 40)` came back clearest there — 7.2 m from the nearest
+tracked box, circle or soul, 9.1 m from the tailor's stump, 7.7 m from the yo-yo kid, well clear of
+the carousel and the gumdrop patch. Ground is this land's flat plane, so no terrain work was needed.
+Wardrobe (shirt 0xc97b4a, pants 0x3a5a6a — terracotta and steel-blue) checked by hand against every
+colour literal already in this land's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 91%. Candy Land's own
+friend count rose by one. No visual check was possible in this environment (no browser, no
+Playwright), so whether the flower reads clearly against the sweet-grass is unverified — the usual
+caveat every round like this carries. Five worlds remain without a `ChalkArtist` of their own: the
+Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

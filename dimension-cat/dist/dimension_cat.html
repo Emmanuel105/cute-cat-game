@@ -24405,6 +24405,49 @@ function buildCandyLand(game, entry) {
       cries: ['Cotton and candy-floss both fray the same way, it turns out.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', 'Every gingerbread man in this land has a seam of mine somewhere on him.'] }));
   }
 
+  // `ChalkArtist` rollout, stop two of seven: round 2105 introduced the class in Robot City (a kid
+  // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
+  // dust and a fresh blank flower). Candy Land is next: same class, same trick, unchanged — only the
+  // spot and the wardrobe are new.
+  //
+  // **A kid kneels on the open sweet-grass east of the castle, a stick of chalk in hand, colouring in
+  // a flower drawn flat on the ground in front of her knees — one petal at a time, then the whole
+  // thing gets swept away and a fresh blank one starts.** *"Five colours and it's a flower — then I
+  // wipe it clean and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"The
+  // gingerbread men never colour anything. Someone's got to."* Saying hello to her is the usual kind
+  // of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, every game and race, the potter, the puppeteer, the kazoo busker and both
+  // tailors above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a 136,200-point position cloud, bucketed into a 2 m
+  // spatial grid for a fast nearest-neighbour lookup) swept a 2 m grid of the open sweet-grass
+  // (radius 15-85, clear of the chocolate river's own band at `abs(z + 18) < 8`, short of the radius
+  // (92) where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // land's own 1916 physics boxes (knee-to-head band only) and 251 physics circles. The single
+  // clearest spot in that sweep sat out past radius 80 with thin margin, so the search was capped to
+  // radius 78 for comfort and refined to a 0.2 m grid from there: `(39.4, 40)` came back clearest in
+  // that safer band — 7.2 m from the nearest tracked box, circle or soul, radius 56.1, 9.1 m from the
+  // tailor's stump, 7.7 m from the yo-yo kid, well clear of the carousel and the gumdrop patch.
+  // Ground there is this land's own flat `flatPlane` (`ground0` = 0), so no terrain work was needed.
+  // Shirt 0xc97b4a and pants 0x3a5a6a (a terracotta-and-steel-blue pairing) checked by hand against
+  // every `shirt:`/`shirts:` literal already in this land's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+.
+  // Candy Land's own friend count rose by one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the flower reads clearly against the sweet-grass is unverified
+  // — the usual caveat every round like this carries. Five worlds remain without a `ChalkArtist` of
+  // their own: the Neighborhood, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const ccax = 39.4, ccaz = 40, ccary = atan2(0 - ccax, 0 - ccaz);
+    const ccaRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xc97b4a, pants: 0x3a5a6a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ccaRig.group);
+    game.npcs.push(new ChalkArtist(game, ccaRig, { x: ccax, z: ccaz, ry: ccary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'The gingerbread men never colour anything. Someone\u2019s got to.'] }));
+  }
+
   candyRegion(game, U, r, 92, CANDY_LIMIT - 8);
   for (const [x, z] of [[-14, 18], [18, 16], [-8, -10], [10, -12], [-28, 8], [30, 4], [-22, 30], [22, 32], [-34, -32], [34, -36], [2, -30]]) { const b = makeMarshmallowBush(r); b.position.set(x, 0, z); W.add(b); P.addBox(x, 0.5, z, 1.2, 1, 1.2, { cam: false }); }
   for (const [x, z, ry, c] of [[-16, 8, 0.3, 0xff6fb5], [20, -8, -0.8, 0x7fd7ff], [0, 26, 1.5, 0xffd54a]]) { const d = makeDonut(c); d.position.set(x, 0, z); d.rotation.y = ry; W.add(d); addRotBox(game, x, 1.2, z, 0.6, 2.4, 3.4, ry, { cam: false }); }
