@@ -2826,6 +2826,66 @@ class FortBuilder {
   }
 }
 
+// ---------------------------------------------------------------- snowman builder: packs three snowballs one at a time, each set down right on top of the last and smaller than it, until a bare three-tier snowman stands finished with coal eyes and a carrot nose — then a beat later it melts away in a puff and the whole thing starts again from nothing. Same waiting/reaching/finished state machine as `FortBuilder` just above, with growing spheres in place of stacked blocks.
+class SnowmanBuilder {
+  /** t0/cryT0 seed the pose clock and the first cry countdown from a caller-supplied value instead
+   * of the shared global `rnd()` sequence, the same spare-the-sequence trick every other controller
+   * in this file already uses. */
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '⛄', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry);
+    this.sx = x + this.fx * 0.7; this.sz = z + this.fz * 0.7;
+    this.snowman = group(this.sx, game.physics.ground0(this.sx, this.sz), this.sz, game.world); this.snowman.rotation.y = ry;
+    const snow = mat(0xf6f9fc, { roughness: 1 }), coal = mat(0x111111), carrot = mat(0xff7b1a, { roughness: 0.6 });
+    this.balls = [
+      mesh(G.sphere(0.3, 12, 8), snow, { y: 0.3, shadow: 'both', parent: this.snowman }),
+      mesh(G.sphere(0.22, 12, 8), snow, { y: 0.82, shadow: 'both', parent: this.snowman }),
+      mesh(G.sphere(0.15, 10, 7), snow, { y: 1.19, shadow: 'both', parent: this.snowman }),
+    ];
+    for (const b of this.balls) b.visible = false;
+    this.face = group(0, 1.19, 0, this.snowman); this.face.visible = false;
+    for (const s of [-1, 1]) mesh(G.sphere(0.02, 6, 6), coal, { x: s * 0.06, y: 0.03, z: 0.14, shadow: 'none', parent: this.face });
+    mesh(G.cone(0.03, 0.16, 6), carrot, { y: -0.01, z: 0.17, rx: PI / 2, shadow: 'none', parent: this.face });
+    this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.3);
+    this.finishedDur = 0;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1];
+    rig.animate(0, false, dt, this.t);
+    if (this.state === 'waiting') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.5, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.15, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 8, dt); }
+      if (this.stateT <= 0) { this.state = 'packing'; this.stateT = 0.55; }
+    } else if (this.state === 'packing') {
+      this.stateT -= dt; const u = 1 - max(0, this.stateT) / 0.55;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.3 + u * 0.4, 9, dt); A.sh.rotation.z = damp(A.sh.rotation.z, 0.3 - u * 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5 + u * 0.6, 9, dt); }
+      if (this.stateT <= 0) {
+        SFX.thunk(); this.balls[this.built].visible = true; this.built++;
+        if (this.built >= this.balls.length) { this.face.visible = true; this.state = 'finished'; this.finishedDur = rnd.range(2.4, 3.4); this.stateT = this.finishedDur; }
+        else { this.state = 'waiting'; this.stateT = rnd.range(0.5, 0.9); }
+      }
+    } else if (this.state === 'finished') {
+      this.stateT -= dt;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -0.1, 8, dt); A.sh.rotation.z = damp(A.sh.rotation.z, -0.05, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 8, dt); }
+      if (this.stateT <= 0) {
+        SFX.poof();
+        this.game.fx.emit(this.snowman.position.x, this.snowman.position.y + 0.5, this.snowman.position.z, { count: 16, colors: [0xffffff, 0xeaf4ff], speed: 1.2, up: 1.1, life: 0.6, gravity: 2 });
+        for (const b of this.balls) b.visible = false;
+        this.face.visible = false;
+        this.built = 0; this.state = 'waiting'; this.stateT = rnd.range(0.6, 1.1);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    this.circle.x = this.x; this.circle.z = this.z;
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- chopper: stands over a log with an axe and splits it, again and again
 class Chopper {
   /** t0/cryT0/chopT0 seed the animation clock, the first cry countdown and the first chop countdown

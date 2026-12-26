@@ -8466,6 +8466,53 @@ function buildSnowVillage(game, entry) {
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this side of the mountain gets one eventually. Haven't decided who's next."] }));
   }
 
+  // Every snowman on this whole mountain (four of them, dotted through `fillRing()`'s own outer
+  // country and one hand-placed foursome near the square) just stands there ready-made, nobody ever
+  // seen building one. **A boy now kneels on the open snowfield south-west of the square, packing
+  // three snowballs one on top of the last until a small bare snowman stands finished, coal eyes and
+  // a carrot nose and all — then a beat later it melts away in a puff of white and he starts the next
+  // one from nothing.** *"Three balls and he's done \u2014 the top one's always the fiddly one."*
+  // *"Mind your paws, puss \u2014 you'll have his nose off before I've even stood back to look."*
+  // *"No point giving this one a name. He never lasts the hour."* Saying hello to him is the usual
+  // kind of friend too.
+  //
+  // New `SnowmanBuilder` controller (55-npcs.js, right after `FortBuilder`, next to the fort-building
+  // boy already on this same mountain): the identical waiting/reaching/finished state machine
+  // `FortBuilder` already uses for its own five stacked blocks, with three shrinking spheres built up
+  // one at a time in place of the blocks, and a pair of coal eyes plus a carrot nose that pop on only
+  // once the top sphere lands. No new prop: the balls, the coal and the carrot all reuse the exact
+  // colours `makeSnowman()` (62-props-nature.js) already paints its own four ready-made snowmen with,
+  // so a finished one here reads as the same kind of snowman as those.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, the fort-building boy, the tailor, the braider and the bird bath's own sparrows
+  // had all settled, then a second pass sampling every live physics circle's own position every 15th
+  // frame over 9000 more frames into a 159,000-point position cloud) swept a 2 m grid of the open
+  // snowfield (radius 12-50, short of the radius (58) where `snowRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this mountain's own 449 physics boxes (knee-to-head
+  // band only), 265 physics circles and the whole cloud, then refined to a 0.5 m grid. `(-27, 23.5)`
+  // came back clearest: 4.34 m from the nearest tracked box, circle or soul across the whole run,
+  // radius 35.8 \u2014 comfortably short of the 58 m hand-off, and well clear of the bird bath (-15,
+  // 40.5) and the braider (-44.5, 11.5), the two nearest named stops. Ground there runs 0.69-0.76 m
+  // across the surrounding 0.6 m square, a gentle slope the class's own direct `ground0()` call
+  // settles into cleanly, same as the fort kid and the braider above.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+  // 90s here. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the three balls and the finished face read clearly against the snow is unverified \u2014
+  // the usual caveat every round like this carries.
+  {
+    const psbx = -27, psbz = 23.5, psbry = atan2(0 - psbx, 0 - psbz);
+    const psbWard = makeWardrobe(r, { shirts: [0x2e8b57] });
+    const psbRig = makeHuman({ ...randomPerson(r, { child: true, female: false, wardrobe: psbWard }),
+      hat: 'beanie', hatColor: 0x8a3a3a, coat: true, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(psbRig.group);
+    game.npcs.push(new SnowmanBuilder(game, psbRig, { x: psbx, z: psbz, ry: psbry, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Three balls and he's done \u2014 the top one's always the fiddly one.", "Mind your paws, puss \u2014 you'll have his nose off before I've even stood back to look.", "No point giving this one a name. He never lasts the hour."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

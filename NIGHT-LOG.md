@@ -61385,3 +61385,40 @@ environment (no browser, no Playwright), so whether the flower reads clearly aga
 unverified — the usual caveat every round like this carries. The `ChalkArtist` rollout is now
 complete: all seven worlds have one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+
+## Round 2112 — a boy builds a snowman on Frosty Peak, a genuinely new vignette
+
+Four ready-made snowmen already stand around this mountain — three dropped by `fillRing()`'s outer
+country, one hand-placed foursome near the square — but nobody was ever seen actually building one.
+This round adds a new `SnowmanBuilder` controller (`55-npcs.js`, right after `FortBuilder`): the
+identical waiting/reaching/finished state machine the fort-building boy already uses for his five
+stacked blocks, with three shrinking snowballs built up one at a time in place of the blocks, and a
+pair of coal eyes plus a carrot nose that pop on only once the top ball lands. No new prop — the
+balls, the coal and the carrot all reuse the exact colours `makeSnowman()` already paints its own
+ready-made snowmen with, so the finished one reads as the same kind.
+
+**A boy now kneels on the open snowfield south-west of the square, packing three snowballs one on
+top of the last until a small bare snowman stands finished — then a beat later it melts away in a
+puff of white and he starts the next one from nothing.** *"Three balls and he's done — the top
+one's always the fiddly one."* *"Mind your paws, puss — you'll have his nose off before I've even
+stood back to look."* *"No point giving this one a name. He never lasts the hour."* Saying hello to
+him is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every skier, husky, courier, the fort-building boy, the tailor, the braider and the bird bath's own
+sparrows had all settled, then a second pass sampling every live physics circle's own position every
+15th frame over 9000 more frames into a 159,000-point position cloud) swept the open snowfield
+(radius 12-50, short of the 58 m radius where `snowRegion()`'s own procedural fill takes over)
+against `game.zones.blocked()`, this mountain's 449 physics boxes and 265 physics circles, then
+refined on a 0.5 m grid. `(-27, 23.5)` came back clearest: 4.34 m from the nearest tracked box,
+circle or soul, radius 35.8 — well clear of the bird bath and the braider, the two nearest named
+stops. Ground there runs 0.69-0.76 m across the surrounding square, a gentle slope the class's own
+direct `ground0()` call already handles.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 97%. Frosty Peak's own
+friend count rose from 274 to 275. No visual check was possible in this environment (no browser, no
+Playwright), so whether the three balls and the finished face read clearly against the snow is
+unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
