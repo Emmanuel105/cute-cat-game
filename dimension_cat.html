@@ -76158,6 +76158,49 @@ function buildForest(game, entry) {
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone in this corner of the wood gets one eventually. Haven't decided who's next."] }));
   }
 
+  // `ChalkArtist` rollout, last stop: round 2105 introduced the class in Robot City (a kid kneeling on
+  // open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of dust and a
+  // fresh blank flower), and rounds 2106-2109 carried it unchanged to Candy Land, Victorian, Sunny
+  // Shore and Frosty Peak. Whisper Woods is last: same class, same trick, unchanged — only the spot
+  // and the wardrobe are new.
+  //
+  // **A kid now kneels on the open forest floor east of the glade, chalk in hand, filling in a flower
+  // petal by petal in front of her knees.** *"Five colours and it's a flower — then I wipe it clean
+  // and start again."* *"Mind your paws, puss — you'll smudge my petals."* *"Dirt's a worse canvas
+  // than pavement, but it's the only one this wood's got."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+  // hare, frog, dragonfly and every vignette already placed above — the bird bath, tailor and braider
+  // included — had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 153,600-point cloud) swept a 2 m grid of the open forest floor
+  // (radius 5-48, short of the radius (58) where `forestRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()`, this wood's physics boxes (knee-to-head band only, 466 of them)
+  // and 254 physics circles plus every tracked soul, then refined on a 0.5 m grid. `(31.5, 13)` came
+  // back clearest: 5.03 m from the nearest box, 4.66 m from the nearest circle or tracked soul, radius
+  // 34.4 — comfortably short of the 58 m hand-off, 9 m clear of the bird bath at (31, 4) and 17 m
+  // clear of the braider at (39, -2.5), the two nearest hand-placed props. Ground there runs
+  // 1.09-1.14 m across the surrounding 0.8 m square, a mild slope the `ChalkArtist` class's own direct
+  // `game.physics.ground0()` call already follows (no `placeT` needed, same as the braider above).
+  // Shirt 0x3a8a9a (a dusty teal) checked by hand against every `shirt:`/`shirts:` literal already in
+  // this wood's own sprawling build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual level.
+  // Whisper Woods' own friend count rose by one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the flower reads clearly against the forest floor is
+  // unverified — the usual caveat every round like this carries. The `ChalkArtist` rollout is now
+  // complete: all seven worlds have one.
+  {
+    const wcax = 31.5, wcaz = 13, wcary = atan2(0 - wcax, 0 - wcaz);
+    const wcaRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true }),
+      shirt: 0x3a8a9a, pants: 0x4a3a2a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wcaRig.group);
+    game.npcs.push(new ChalkArtist(game, wcaRig, { x: wcax, z: wcaz, ry: wcary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", "Dirt's a worse canvas than pavement, but it's the only one this wood's got."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -61314,3 +61314,38 @@ Playwright), so whether the flower reads clearly against the snow is unverified 
 every round like this carries. Two worlds remain without a `ChalkArtist` of their own: the
 Neighborhood and Whisper Woods. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+
+## Round 2110 — a chalk artist reaches Whisper Woods, sixth stop of the ChalkArtist rollout
+
+Rounds 2105-2109 introduced `ChalkArtist` in Robot City and carried it unchanged to Candy Land,
+Victorian, Sunny Shore and Frosty Peak: a kid kneeling on open ground, colouring in a five-tile chalk
+flower one petal at a time, then sweeping it away in a puff of dust and starting a fresh blank one.
+This round carries the same class, unchanged, to Whisper Woods, leaving only the Neighborhood.
+
+**A kid now kneels on the open forest floor east of the glade, chalk in hand, filling in a flower
+petal by petal in front of her knees.** *"Five colours and it's a flower — then I wipe it clean and
+start again."* *"Mind your paws, puss — you'll smudge my petals."* *"Dirt's a worse canvas than
+pavement, but it's the only one this wood's got."* Saying hello to her is the usual kind of friend
+too.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every deer, fox, hare, frog, dragonfly and every vignette already in this wood had settled, then a
+second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+153,600-point cloud) swept the open forest floor (radius 5-48, short of the 58 m radius where
+`forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this wood's 466
+physics boxes (knee-to-head band) and 254 physics circles, then refined on a 0.5 m grid. `(31.5, 13)`
+came back clearest: 5.03 m from the nearest box, 4.66 m from the nearest circle or tracked soul,
+radius 34.4 — 9 m clear of the bird bath and 17 m clear of the friendship-bracelet maker, the nearest
+hand-placed props. Ground there runs 1.09-1.14 m across the surrounding square, a mild slope the
+class's own direct `ground0()` call already follows, so no terrain grading was needed. Shirt 0x3a8a9a
+(a dusty teal) checked by hand against every `shirt:`/`shirts:` literal already in this wood's own
+sprawling build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98%.
+Whisper Woods' own friend count rose by one, 297 to 298. No visual check was possible in this
+environment (no browser, no Playwright), so whether the flower reads clearly against the forest floor
+is unverified — the usual caveat every round like this carries. One world remains without a
+`ChalkArtist` of its own: the Neighborhood. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
