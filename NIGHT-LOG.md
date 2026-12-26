@@ -60624,3 +60624,43 @@ one at a time read clearly against this town's own cobblestone palette is unveri
 caveat every round like this carries. `Tailor` has now been built twice; Candy Land, Robot City, Sunny
 Shore, Frosty Peak and the Neighborhood are still candidates for the same rollout. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2093 — a tailor for Sunny Shore, second stop of the tailor rollout
+
+Last round's own list of candidates for the `Tailor` rollout named Candy Land, Robot City, Sunny
+Shore, Frosty Peak and the Neighborhood. Sunny Shore goes next — deck chairs and umbrellas take as
+much of a beating from sun and salt as any cobbler's boots, so a seamstress patching canvas fits this
+coast as naturally as it fit a town green or a quiet clearing.
+
+**A tailor now sits on a driftwood stump well inland of the dunes, needle pecking at a patchwork
+square of deck-chair canvas and umbrella cloth — six patches stitched and the whole square scatters in
+a puff of thread, then a fresh grey square starts again.** *"Salt and sun eat canvas faster than I can
+mend it."* *"Mind the pins, puss — there's a square of them right there."* *"Every deck chair on this
+beach has been through my hands twice over."* Saying hello to her is the usual kind of friend too —
+Sunny Shore's own count went up by exactly one (278 to 279, confirmed with `git stash`).
+
+No new controller or prop: the same `Tailor` (55-npcs.js) and `makeStump()` (62-props-nature.js) both
+earlier stops already used, unchanged — same needle-and-patch trick, just a fresh wardrobe and apron.
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every beachgoer, the
+woodcutter, the potter and the chandler had all settled, then a second pass sampling every live NPC's
+own position every 15th frame over 9000 more frames to build a 147,000-point position cloud) swept a
+1 m grid of the dry sand (radius 3-53, short of the radius (58) where `beachRegion()`'s own procedural
+fill takes over) against `game.zones.blocked()`, this shore's own 147 physics boxes (knee-to-head band
+only) and 260 physics circles, also keeping clear of the woodcutter, his own watcher, the potter and
+the chandler. `(-25, -17)` came back clearest: 3.89 m from the nearest physics box, 3.84 m from the
+nearest physics circle and 3.87 m from the nearest tracked soul across the whole run, radius 30.2 —
+comfortably short of the 58 m hand-off. Ground there runs a gentle 0.740-0.766 m across the
+surrounding 0.6 m square (a shallow dune shoulder, not flat sand, more slope than either earlier stop
+got), fine for a stump settled with `placeT`. Shirt colours (0x5a4a62/0x62584a/0x4a6258, a muted
+plum-grey/olive/teal-grey family) and the apron (0xcdbe9a, a pale bleached canvas) both checked by
+hand against every `shirts:`/`shirt:`/`apron:` literal already in this shore's own sprawling build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 99% on Sunny Shore. No
+visual check was possible in this environment (no browser, no Playwright), so whether the patches
+lighting up one at a time read clearly against sand and sun is unverified — the usual caveat every
+round like this carries. `Tailor` has now been built three times; Candy Land, Robot City, Frosty Peak
+and the Neighborhood are still candidates for the same rollout. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

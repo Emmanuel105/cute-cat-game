@@ -2759,6 +2759,46 @@ function buildBeach(game, entry) {
     game.npcs.push(new Chandler(game, beachChandlerRig, bchFrame, { x: bchx, z: bchz, ry: bchry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off sand.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
 
+  // Tailor rollout, stop two of six: round 2091 introduced `Tailor` and its patchwork-square trick
+  // (55-npcs.js) in Whisper Woods and round 2092 carried it to Victorian. A seamstress patching
+  // sun-bleached canvas fits a working shoreline as well as it fits a town green, so a tailor now
+  // sits on a driftwood stump well inland of the dunes, mending deck-chair canvas and umbrella cloth
+  // square by square. No new controller or prop: the same `Tailor` class and `makeStump()` are
+  // reused outright, same needle-and-patch trick as both earlier stops — only the wardrobe and
+  // apron are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // beachgoer, the ring-tossers, the woodcutter and the potter and chandler above had all settled,
+  // then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+  // frames to build a 147,000-point position cloud) swept a 1 m grid of the dry sand (x -52..30,
+  // z -56..56, radius 3-53, short of the radius (58) where `beachRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this shore's own 147 physics boxes (knee-to-head
+  // band only) and 260 physics circles, also keeping clear of the woodcutter, his own watcher, the
+  // potter and the chandler above. `(-25, -17)` came back clearest: 3.89 m from the nearest physics
+  // box, 3.84 m from the nearest physics circle and 3.87 m from the nearest tracked soul across the
+  // whole run, radius 30.2 — comfortably short of the 58 m hand-off. Ground there runs a gentle
+  // 0.740-0.766 m across the surrounding 0.6 m square (a shallow dune shoulder, not flat sand), fine
+  // for a stump settled with `placeT`. Shirt colours (0x5a4a62/0x62584a/0x4a6258, a muted
+  // plum-grey/olive/teal-grey family) and the apron (0xcdbe9a, a pale bleached canvas) both checked
+  // by hand against every `shirts:`/`shirt:`/`apron:` literal already in this shore's own build — no
+  // exact clash.
+  //
+  // Built dead last of everything this shore adds, right before `beachRegion()`'s own procedural
+  // fill, the usual tail-end spot: `makeHuman()`/`randomPerson()` both draw off this shore's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  {
+    const btlx = -25, btlz = -17, btlry = atan2(0 - btlx, 0 - btlz);
+    placeT(game, U, makeStump(r), btlx, btlz, r() * TAU); boxT(game, btlx, btlz, 1.0, 0.75, 1.0, { cam: false });
+    const beachTailorWard = makeWardrobe(r, { shirts: [0x5a4a62, 0x62584a, 0x4a6258], pants: [0x3a3327, 0x2a2420], shoes: [0x2a2018] });
+    const beachTailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: beachTailorWard }),
+      apron: 0xcdbe9a, hat: r.chance(0.5) ? 'sunhat' : null, hatColor: 0xd9c9a8, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(beachTailorRig.group);
+    game.npcs.push(new Tailor(game, beachTailorRig, { x: btlx, z: btlz, ry: btlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['Salt and sun eat canvas faster than I can mend it.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', "Every deck chair on this beach has been through my hands twice over."] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
