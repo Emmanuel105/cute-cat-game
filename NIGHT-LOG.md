@@ -60713,3 +60713,47 @@ This round also found that local `main` had drifted behind the real tip by about
 branch pointer, not lost work: `origin/main` on GitHub already had every one of those commits, so
 fast-forwarding local `main` and pushing confirmed "Everything up-to-date." Nothing was lost; worth
 noting only because it was worth checking.
+
+## Round 2095 — a tailor for Candy Land, fourth stop of the tailor rollout
+
+Last round's own list of candidates for the `Tailor` rollout named Candy Land, Robot City and the
+Neighborhood. Candy Land goes next.
+
+**A tailor now sits on a stump out on the open sweet-grass north-east of the castle, needle pecking
+at a patchwork square — six patches stitched and the whole square scatters in a puff of thread, then
+a fresh grey square starts again.** *"Cotton and candy-floss both fray the same way, it turns out."*
+*"Mind the pins, puss — there's a square of them right there."* *"Every gingerbread man in this land
+has a seam of mine somewhere on him."* Saying hello to her is the usual kind of friend too — Candy
+Land's own count went up by exactly one (260 to 261, confirmed with `git stash`).
+
+No new controller or prop: the same `Tailor` (55-npcs.js) and `makeStump()` (62-props-nature.js)
+every earlier stop already used, unchanged — same needle-and-patch trick, just a fresh wardrobe,
+apron and bonnet. A headless probe (a scratch script on the same stub-three harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+gingerbread man, every game and race, the potter, the marionette puppeteer and the chandler had all
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames to build a position cloud) swept a 0.5 m grid of the open sweet-grass (radius 15-85, clear of
+the chocolate river's own band, short of the radius (92) where `candyRegion()`'s own procedural fill
+takes over) against `game.zones.blocked()`, this land's own 1897 physics boxes (knee-to-head band
+only) and 249 physics circles, then refined to a 0.1 m grid. `(32.5, 46)` came back clearest: 7.61 m
+from the nearest physics box, 7.63 m from the nearest physics circle and 8.02 m from the nearest
+tracked soul across the whole run, radius 56.3 — comfortably inside the 92 m hand-off and well clear
+of the yo-yo kid at (32, 38), the carousel at (35, 60) and the gumdrop patch at (26, 52). Ground here
+is the same flat `flatPlane` as the rest of this land's hand-built heart, so the stump needed no
+terrain work — `place()` plus a plain `P.addBox()`, same as Victorian's own tailor used on its flat
+green. Shirt colours (0x5a2f44/0x44304a/0x2f4a3a, a deep wine/plum/forest family) and the apron
+(0xc9b896, a warm oatmeal canvas) both checked by hand against every `shirts:`/`shirt:`/`apron:`
+literal already in this land's own sprawling build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 92% on Candy Land. No
+visual check was possible in this environment (no browser, no Playwright), so whether the patches
+lighting up one at a time read clearly against the pink grass is unverified — the usual caveat every
+round like this carries. `Tailor` has now been built five times; Robot City and the Neighborhood are
+still candidates for the same rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and
+the root copy.
+
+This round also found local `main` sitting in detached HEAD at the real tip (`783726a`, matching
+`origin/main`) rather than on the branch itself — `git stash` for the before/after friend-count check
+had left it that way. `git checkout -B main` put the branch pointer back on the same commit with the
+working-tree change intact; nothing was lost.

@@ -24173,6 +24173,48 @@ function buildCandyLand(game, entry) {
     const kzCLines = ['🎶 "Out here it\'s just me, the grass and the cane-forest — nobody minds the kazoo."', '🎶 "Three notes and a lot of nerve, same as every other street in the sweet-lands."', '🎶 "The gingerbread men never complain. Then again, they never say much of anything."'];
     let kzCCryT = r.range(4, 9);
     U.push((dt) => { kzCCryT -= dt; if (kzCCryT <= 0) { kzCCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(kzCx, kzCz, c.x, c.z) < 400) { game.toast(r.pick(kzCLines), 2400); SFX.talk(); } } }); }
+
+  // Tailor rollout, stop four of six: round 2091 introduced `Tailor` and its patchwork-square trick
+  // (55-npcs.js) in Whisper Woods, and rounds 2092-2094 carried it, unchanged, to Victorian, Sunny
+  // Shore and Frosty Peak. Candy Land is next: a seamstress now sits on a stump out on the open
+  // sweet-grass north-east of the castle, mending patchwork square by square — same needle-and-patch
+  // trick as every earlier stop. No new controller or prop: the same `Tailor` class and `makeStump()`
+  // every earlier stop already used, unchanged — only the wardrobe and apron are new.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, every game and race, the potter, the marionette puppeteer and the chandler above
+  // had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames to build a position cloud) swept a 0.5 m grid of the open sweet-grass (x -86..86,
+  // z -86..86, radius 15-85, clear of the chocolate river's own band at `abs(z + 18) < 8`, short of the
+  // radius (92) where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // (1 m pad), this land's own 1897 physics boxes (knee-to-head band only) and 249 physics circles,
+  // then refined to a 0.1 m grid. `(32.5, 46)` came back clearest: 7.61 m from the nearest physics
+  // box, 7.63 m from the nearest physics circle and 8.02 m from the nearest tracked soul across the
+  // whole run, radius 56.3 — comfortably inside the 92 m hand-off and well clear of the yo-yo kid at
+  // (32, 38), the carousel at (35, 60) and the gumdrop patch centred at (26, 52). Ground here is the
+  // same flat `flatPlane` as the rest of this land's hand-built heart, so the stump needs no terrain
+  // work: `place()` + a plain `P.addBox()`, the same combination Victorian's own tailor used on its
+  // flat green, not `placeT`/`boxT`. Shirt colours (0x5a2f44/0x44304a/0x2f4a3a, a deep wine/plum/forest
+  // family) and the apron (0xc9b896, a warm oatmeal canvas) both checked by hand against every
+  // `shirts:`/`shirt:`/`apron:` literal already in this land's own sprawling build — no exact clash.
+  //
+  // Built dead last of everything this land adds, right before `candyRegion()`'s own procedural fill,
+  // the usual tail-end spot: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `Tailor` has now been built five times; Robot City and the Neighborhood
+  // are still candidates for the same rollout.
+  {
+    const ctlx = 32.5, ctlz = 46, ctlry = atan2(0 - ctlx, 0 - ctlz);
+    place(game, U, makeStump(r), ctlx, ctlz, r() * TAU); P.addBox(ctlx, 0.36, ctlz, 0.5, 0.72, 0.5, { cam: false });
+    const cTailorWard = makeWardrobe(r, { shirts: [0x5a2f44, 0x44304a, 0x2f4a3a], pants: [0x3a2420], shoes: [0x2a2018] });
+    const cTailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: cTailorWard }),
+      apron: 0xc9b896, hat: 'bonnet', hatColor: 0x44304a, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(cTailorRig.group);
+    game.npcs.push(new Tailor(game, cTailorRig, { x: ctlx, z: ctlz, ry: ctlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['Cotton and candy-floss both fray the same way, it turns out.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', 'Every gingerbread man in this land has a seam of mine somewhere on him.'] }));
+  }
+
   candyRegion(game, U, r, 92, CANDY_LIMIT - 8);
   for (const [x, z] of [[-14, 18], [18, 16], [-8, -10], [10, -12], [-28, 8], [30, 4], [-22, 30], [22, 32], [-34, -32], [34, -36], [2, -30]]) { const b = makeMarshmallowBush(r); b.position.set(x, 0, z); W.add(b); P.addBox(x, 0.5, z, 1.2, 1, 1.2, { cam: false }); }
   for (const [x, z, ry, c] of [[-16, 8, 0.3, 0xff6fb5], [20, -8, -0.8, 0x7fd7ff], [0, 26, 1.5, 0xffd54a]]) { const d = makeDonut(c); d.position.set(x, 0, z); d.rotation.y = ry; W.add(d); addRotBox(game, x, 1.2, z, 0.6, 2.4, 3.4, ry, { cam: false }); }
