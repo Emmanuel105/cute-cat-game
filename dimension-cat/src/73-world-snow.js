@@ -8333,6 +8333,52 @@ function buildSnowVillage(game, entry) {
       game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
   }
 
+  // Tailor rollout, stop three of six: round 2091 introduced `Tailor` and its patchwork-square trick
+  // (55-npcs.js) in Whisper Woods, and rounds 2092-2093 carried it to Victorian's green and Sunny
+  // Shore's sand. Coats and gloves take as much mending as any cobbler's boots or chandler's wick, so
+  // a tailor now sits on a stump out on the open snowfield east of the square, mending a patchwork
+  // square one grey patch at a time. No new controller or prop: the same `Tailor` class and
+  // `makeStump()` (62-props-nature.js) are reused outright, same needle-and-patch trick as every
+  // earlier stop — only the wardrobe and apron are new, and a scarf against the cold.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, knitter, the cocoa vendor, the potter, the chandler, the fort-building boy and
+  // the bird bath's own sparrows above had all settled, then a second pass sampling every live NPC's
+  // own position every 15th frame over 9000 more frames to build a 142,200-point position cloud)
+  // swept a 2 m grid of the open snowfield (radius 14-50, short of the radius (58) where
+  // `snowRegion()`'s own procedural fill takes over, and 10 m clear of the fort kid, the marionette
+  // puppeteer and the fiddler) against `game.zones.blocked()`, this mountain's own 452 physics boxes
+  // (knee-to-head band only) and 262 physics circles, then refined to a 0.5 m grid. `(42, 4)` came
+  // back clearest: 4.14 m from the nearest physics box, 4.12 m from the nearest physics circle and
+  // 4.13 m from the nearest tracked soul across the whole run, radius 42.2 — comfortably short of the
+  // 58 m hand-off and clear of the rabbit trio nearby at (45, 0). Ground there runs 0.97-1.08 m across
+  // the surrounding 0.6 m square (a shallow rise, more slope than Victorian's flat green but gentler
+  // than Sunny Shore's dune shoulder), fine for a stump settled with `placeT`. Shirt colours
+  // (0x5a3a4a/0x4a4a5a/0x3a5a52, a muted wine/slate/pine family) and the apron (0xb8a888, a warm
+  // oatmeal canvas) both checked by hand against every `shirts:`/`shirt:`/`apron:` literal already in
+  // this mountain's own sprawling build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+  // 90s here. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the patches lighting up one at a time read clearly against the snow is unverified — the
+  // usual caveat every round like this carries. Built dead last of everything this mountain adds,
+  // right after the bird bath above, the usual spot — `makeHuman()`/`randomPerson()` both draw off
+  // this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. `Tailor` has now been built four
+  // times; Candy Land, Robot City and the Neighborhood are still candidates for the same rollout.
+  {
+    const ptlx = 42, ptlz = 4, ptlry = atan2(0 - ptlx, 0 - ptlz);
+    placeT(game, U, makeStump(r), ptlx, ptlz, r() * TAU); boxT(game, ptlx, ptlz, 1.0, 0.75, 1.0, { cam: false });
+    const peakTailorWard = makeWardrobe(r, { shirts: [0x5a3a4a, 0x4a4a5a, 0x3a5a52], pants: [0x3a3327, 0x2a2420], shoes: [0x2a2018] });
+    const peakTailorRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.7), child: false, elder: r.chance(0.5), wardrobe: peakTailorWard }),
+      apron: 0xb8a888, hat: null, scarf: r.chance(0.6) ? 0x6a5a8a : null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(peakTailorRig.group);
+    game.npcs.push(new Tailor(game, peakTailorRig, { x: ptlx, z: ptlz, ry: ptlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
+      cries: ['Coats and gloves, gloves and coats \u2014 the cold wears through everything up here.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', "A good patch holds through a whole winter. A bad one doesn't see the week out."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

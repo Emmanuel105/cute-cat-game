@@ -60664,3 +60664,52 @@ lighting up one at a time read clearly against sand and sun is unverified — th
 round like this carries. `Tailor` has now been built three times; Candy Land, Robot City, Frosty Peak
 and the Neighborhood are still candidates for the same rollout. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2094 — a tailor for Frosty Peak, third stop of the tailor rollout
+
+Last round's own list of candidates for the `Tailor` rollout named Candy Land, Robot City, Frosty
+Peak and the Neighborhood. Frosty Peak goes next — coats and gloves take as much of a beating from
+the cold up here as deck-chair canvas does from sun and salt, so a seamstress patching cloth fits
+this mountain village as naturally as it fit a town green or a working shoreline.
+
+**A tailor now sits on a stump out on the open snowfield east of the square, needle pecking at a
+patchwork square — six patches stitched and the whole square scatters in a puff of thread, then a
+fresh grey square starts again.** *"Coats and gloves, gloves and coats — the cold wears through
+everything up here."* *"Mind the pins, puss — there's a square of them right there."* *"A good patch
+holds through a whole winter. A bad one doesn't see the week out."* Saying hello to her is the usual
+kind of friend too — Frosty Peak's own count went up by exactly one (271 to 272, confirmed with
+`git stash`).
+
+No new controller or prop: the same `Tailor` (55-npcs.js) and `makeStump()` (62-props-nature.js)
+every earlier stop already used, unchanged — same needle-and-patch trick, just a fresh wardrobe,
+apron and a scarf against the cold. A headless probe (a scratch script on the same stub-three harness
+`test/run.mjs` itself uses: `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling
+frames so every skier, husky, courier, knitter, the cocoa vendor, the potter, the chandler, the
+fort-building boy and the bird bath's own sparrows had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames to build a 142,200-point position
+cloud) swept a 2 m grid of the open snowfield (radius 14-50, short of the radius (58) where
+`snowRegion()`'s own procedural fill takes over, and 10 m clear of the fort kid, the marionette
+puppeteer and the fiddler) against `game.zones.blocked()`, this mountain's own 452 physics boxes
+(knee-to-head band only) and 262 physics circles, then refined to a 0.5 m grid. `(42, 4)` came back
+clearest: 4.14 m from the nearest physics box, 4.12 m from the nearest physics circle and 4.13 m from
+the nearest tracked soul across the whole run, radius 42.2 — comfortably short of the 58 m hand-off
+and clear of the rabbit trio nearby at (45, 0). Ground there runs 0.97-1.08 m across the surrounding
+0.6 m square (a shallow rise, more slope than Victorian's flat green but gentler than Sunny Shore's
+dune shoulder), fine for a stump settled with `placeT`. Shirt colours (0x5a3a4a/0x4a4a5a/0x3a5a52, a
+muted wine/slate/pine family) and the apron (0xb8a888, a warm oatmeal canvas) both checked by hand
+against every `shirts:`/`shirt:`/`apron:` literal already in this mountain's own sprawling build — no
+exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 97% on Frosty Peak. No
+visual check was possible in this environment (no browser, no Playwright), so whether the patches
+lighting up one at a time read clearly against the snow is unverified — the usual caveat every round
+like this carries. `Tailor` has now been built four times; Candy Land, Robot City and the
+Neighborhood are still candidates for the same rollout. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
+
+This round also found that local `main` had drifted behind the real tip by about eighteen commits
+(the potter rollout's later stops through this file's own previous tailor round) — a stale local
+branch pointer, not lost work: `origin/main` on GitHub already had every one of those commits, so
+fast-forwarding local `main` and pushing confirmed "Everything up-to-date." Nothing was lost; worth
+noting only because it was worth checking.
