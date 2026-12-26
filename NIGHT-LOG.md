@@ -60925,4 +60925,43 @@ anywhere, "every NPC is in the scene graph" held, and walkability held at its us
 Neighborhood's own friend count rose from 259 to 260. No visual check was possible in this
 environment (no browser, no Playwright), so whether the bands read clearly against the lawn is
 unverified — the usual caveat every round like this carries. Six worlds remain for the `Braider`
-rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+rollout.
+
+## Round 2100 — a friendship bracelet maker reaches Candy Land, second stop of the Braider rollout
+
+This round re-checked every world's own friend count from the test output before picking a target,
+the same way round 2099 did: Candy Land sat lowest of the five worlds the `Braider` rollout hadn't
+yet reached (261, against Robot City's 270, Frosty Peak's 272, Whisper Woods' 296 and Victorian's
+313), so it leads rather than trails.
+
+**A girl now sits cross-legged on the open sweet-grass north-west of the castle, a little wooden
+clip pinned in front of her knees holding a friendship bracelet in progress — five coloured bands
+threaded in one at a time until a knot caps the strip and the whole thing scatters into a fresh
+blank one.** *"Three more bands and it's done — then I start all over again."* *"Mind your claws,
+puss — the thread's sharper than it looks when it's pulled tight."* *"Everyone on this side of the
+castle gets one eventually. Haven't decided who's next."* Saying hello to her is the usual kind of
+friend too.
+
+No new controller: the same `Braider` class (55-npcs.js) from both earlier stops, unchanged — only
+the wardrobe (a bubblegum-pink shirt, 0xffc1d9, and minty-teal shorts, 0x6ad9c4, neither used
+anywhere else in this land's own sprawling build) is new.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man,
+every game and race, the potter, the chandler, the tailor and the bird-bath sparrows had all
+settled, then a second pass sampling every live NPC's and squirrel's own position every 15th frame
+over 9000 more frames) swept a 2 m grid of open sweet-grass (radius 15-85, clear of the chocolate
+river's own band, short of the radius (92) where `candyRegion()`'s own procedural fill takes over)
+against `game.zones.blocked()` (1.5 m pad), this land's own 1918 physics boxes and 250 physics
+circles, then refined to a 0.5 m grid. `(-36, 74)` came back clearest: 7.49 m from the nearest
+tracked box, circle or soul across the whole run, radius 82.3 — comfortably short of the search cap
+and the 92 m hand-off, and well clear of every hand-placed soul this land already carries. Ground
+there is the same flat `flatPlane` as the rest of this land's floor, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 92%+. Candy
+Land's own friend count rose from 261 to 262. No visual check was possible in this environment (no
+browser, no Playwright), so whether the bands read clearly against the sweet-grass is unverified —
+the usual caveat every round like this carries. Four worlds remain for the `Braider` rollout: Robot
+City, Frosty Peak, Whisper Woods and Victorian. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
