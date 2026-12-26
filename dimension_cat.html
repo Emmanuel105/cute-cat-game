@@ -39909,6 +39909,86 @@ function buildRobotCity(game, entry) {
       cries: ["Bolt's his name \u2014 welded him myself on a slow shift.", "Two strings, no circuits. Sometimes the old way's still the best way.", "Dance for the cat, Bolt \u2014 don't short yourself."] }));
   }
 
+  // Bird bath rollout, stop seven of seven: round 2084 introduced `makeBirdBath()` (60-props.js, right
+  // after `makeAbacus`) in Victorian, and rounds 2085-2089 carried it, unchanged, to Whisper Woods,
+  // Sunny Shore, Frosty Peak, the Neighborhood and Candy Land. A `grep` for "makeBirdBath" across this
+  // city's own build came back empty too, so this round closes out the rollout here. **A stone bird
+  // bath now stands on the open factory floor out past the west skyscrapers, one sparrow perched on
+  // its rim looking in, another sitting right in the shallow water, flicking and dipping in the same
+  // quick, splashy rhythm every earlier stop already has.** Saying hello to either sparrow is the
+  // usual kind of friend.
+  //
+  // No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+  // `makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other six stops. Like
+  // Victorian, the Neighborhood and Candy Land and unlike the three terrain worlds, this city's own
+  // floor is a single `flatPlane()` (no terrain function at all), so the bath and both birds sit at
+  // world `y = 0` the same way those three stops did.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling frames so every wandering robot,
+  // the sentry, the freeze dancer and the marionette tech above had all settled, then a second pass
+  // sampling every live NPC's and squirrel's own position every 15th frame over 9000 more frames to
+  // build a 130,200-point position cloud) swept a 2 m grid of open floor between radius 10 and 95
+  // against `game.zones.blocked()` (1.5 m pad) and this city's own live physics boxes and circles,
+  // then checked the winning neighbourhood by hand. `(-93, -12.5)` came back clearest: 13.6 m from the
+  // nearest physics box, 13.8 m from the nearest physics circle and 14.1 m from the nearest tracked
+  // soul across the whole 9000-frame window, radius 93.8 — comfortably inside the 98 m hand-off where
+  // `robotRegion()`'s own procedural fill takes over, and well clear of the marionette tech at
+  // (-85, -29, 18.3 m off), the chandler at (-63.5, 16.5, 41.6 m off) and the potter at (-5, -50.5,
+  // 95.9 m off). This city's own floor reads a flat 0 everywhere, same as Victorian, the Neighborhood
+  // and Candy Land.
+  //
+  // Stone colour (0x9a978c, the same pale weathered grey every earlier stop uses) checked by hand
+  // against every colour literal already drawn in this city's own build — the closest, 0x9aa3ad on the
+  // catch-ball and camera housing and 0x9a8560 on the chandler's apron, are both different enough. Built
+  // here, right after the marionette tech above and right before the spawn-point lookup, the same
+  // tail-end spot every round like this uses — though neither sparrow actually draws from
+  // `makeHuman()`/`randomPerson()` at all, so this block could just as well have gone anywhere.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held (neither sparrow is a
+  // `game.npcs` entry, the same choice every earlier stop already made), and walkability held at its
+  // usual mark end to end. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the splash reads clearly against the factory floor is unverified — the
+  // usual caveat every round like this carries. The rollout is done: all seven worlds now have a bird
+  // bath.
+  {
+    const rbbx = -93, rbbz = -12.5;
+    const rbBath = makeBirdBath();
+    place(game, U, rbBath, rbbx, rbbz, 0);
+    const rbRimY = rbBath.userData.rimY, rbRimR = rbBath.userData.rimR;
+    P.addBox(rbbx, rbRimY / 2, rbbz, rbRimR + 0.02, rbRimY / 2 + 0.05, rbRimR + 0.02, { cam: false });
+
+    const rbPerchAng = 1.1, rbpx = rbbx + sin(rbPerchAng) * (rbRimR - 0.03), rbpz = rbbz + cos(rbPerchAng) * (rbRimR - 0.03);
+    const rbPerchSparrow = makeSparrow({});
+    rbPerchSparrow.group.position.set(rbpx, rbRimY, rbpz);
+    rbPerchSparrow.group.rotation.y = atan2(rbbx - rbpx, rbbz - rbpz);
+    W.add(rbPerchSparrow.group);
+    U.push((dt, t) => rbPerchSparrow.animate(0, false, dt, t));
+    const rbPerchId = game.namedFriend('robot-rim-sparrow');
+    game.addInteractable({ obj: rbPerchSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(rbPerchId); SFX.peck(); game.hearts(rbpx, rbRimY + 0.2, rbpz, 3);
+      game.toast('🐦 "*cocks its head at the cat, then goes straight back to watching the water*"'); } });
+
+    const rbWaterY = rbRimY - 0.05, rbbbx = rbbx - 0.03, rbbbz = rbbz + 0.05;
+    const rbBathSparrow = makeSparrow({});
+    rbBathSparrow.group.position.set(rbbbx, rbWaterY, rbbbz);
+    rbBathSparrow.group.rotation.y = -0.5;
+    W.add(rbBathSparrow.group);
+    let rbSplashT = 0.6;
+    U.push((dt, t) => {
+      const k = max(0, sin(t * 6.5));
+      rbBathSparrow.group.position.y = rbWaterY + k * 0.035;
+      rbBathSparrow.body.rotation.z = sin(t * 6.5) * 0.22;
+      rbSplashT -= dt;
+      if (rbSplashT <= 0) { rbSplashT += 0.9; game.fx.emit(rbbbx, rbWaterY + 0.02, rbbbz, { count: 5, color: 0xd6eef5, speed: 0.55, up: 1.0, life: 0.35, gravity: 2.6, spread: 0.55 }); }
+    });
+    const rbBathId = game.namedFriend('robot-bathing-sparrow');
+    game.addInteractable({ obj: rbBathSparrow.group, radius: 1.8, label: () => 'Say hello to the sparrow', onUse: () => {
+      game.befriend(rbBathId); SFX.peck(); game.hearts(rbbbx, rbWaterY + 0.2, rbbbz, 3);
+      game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

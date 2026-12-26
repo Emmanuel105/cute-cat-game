@@ -60503,3 +60503,33 @@ the chandler (70.9 m off) — right at the 88 m search cap but still inside the 
 environment (no browser, no Playwright), so whether the splash and the perched silhouette read
 well against the sweet-grass is unverified. One world still owes the bird bath its own stop: Robot
 City. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2090 — the bird bath rollout's seventh and final stop: Robot City
+
+Rounds 2084-2089 carried the stone bird bath to Victorian, Whisper Woods, Sunny Shore, Frosty Peak,
+the Neighborhood and Candy Land. A `grep` for "makeBirdBath" across Robot City's own build came
+back empty too, so this round finishes the rollout.
+
+**A stone bird bath now stands on the open factory floor out past the west skyscrapers, one
+sparrow perched on its rim looking in, another sitting right in the shallow water, flicking and
+dipping in the same quick, splashy rhythm every earlier stop already has.** Saying hello to either
+sparrow is the usual kind of friend — Robot City's own count went up by exactly two (267 to 269,
+confirmed with `git stash`).
+
+No new prop or controller: the exact same `makeBirdBath()` and the exact same reused
+`makeSparrow()` idle dip plus the hand-rolled splash, unchanged from the other six stops. Like
+Victorian, the Neighborhood and Candy Land and unlike the three terrain worlds, this city's own
+floor is a single flat plane, so the bath and both birds sit at world `y = 0`. A headless probe
+(3600 settling frames so every wandering robot, the sentry, the freeze dancer and the marionette
+tech had all settled, then a tracked position cloud over 9000 more frames, the same harness every
+round like this uses) swept the open factory floor between radius 10 and 95 against this city's
+live physics boxes and circles; `(-93, -12.5)` came back clearest at 13.6 m from the nearest box,
+13.8 m from the nearest circle and 14.1 m from the nearest tracked soul, radius 93.8 — comfortably
+inside the 98 m hand-off where `robotRegion()`'s own procedural fill takes over, and well clear of
+the marionette tech (18.3 m off), the chandler (41.6 m off) and the potter (95.9 m off).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, walkability held at 88% in Robot City. No visual check was possible in this
+environment (no browser, no Playwright), so whether the splash and the perched silhouette read
+well against the factory floor is unverified. The rollout is done: all seven worlds now have a
+bird bath. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
