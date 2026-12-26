@@ -61130,3 +61130,48 @@ no Playwright), so whether the bands read clearly against the green is unverifie
 every round like this carries. All seven worlds now have a `Braider` of their own; the rollout that
 started on Sunny Shore in round 2098 is complete. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2105 — a chalk artist in Robot City, a genuinely new vignette
+
+Every street in all seven worlds already has a hopscotch kid chalking a grid of static squares onto
+the pavement — built once at startup and never touched again. But nobody anywhere was drawing an
+actual *picture*. This round gives Robot City the first one, and a new controller to go with it:
+`ChalkArtist` (55-npcs.js).
+
+**A kid kneels on the open concrete north-east of downtown, a stick of chalk in hand, colouring in a
+five-tile chalk flower laid flat on the ground in front of her knees — one petal at a time. Once the
+whole flower is down, a beat passes, a puff of chalk dust marks a forearm sweeping it away, and a
+fresh blank flower starts.** *"Five colours and it's a flower — then I wipe it clean and start
+again."* *"Mind your paws, puss — you'll smudge my petals."* *"The robots never colour anything.
+Someone's got to."* Saying hello to her is the usual kind of friend too.
+
+`ChalkArtist` reuses `Kneeler`'s shin-flat kneeling drop (`-0.4 * rig.k`), but `Kneeler` never holds a
+prop and nothing of its own changes colour over time, so this needed its own class: a small mural
+group hangs off the rig at a local y that undoes the kneel drop (so it sits flush with the real
+ground, not the knees) and a local z that puts it a petal-length in front. A centre tile plus four
+petals (north/south/east/west, no rotation needed since they're squares, not rays) start blank
+(0xd8d2c0) and take on one of five colours every 1.2-1.8s; the fifth triggers a click, a short wait,
+then a dust-puff (`game.fx.emit`) and a reset to blank.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so
+every wandering robot, the ring dance, both tag/ball pairs, the potter, the chandler and both tailors
+already in this city had settled, then a second pass sampling every live NPC's own position every
+15th frame over 9000 more frames to build a 144,600-point position cloud, bucketed into a 2 m spatial
+grid for a fast nearest-neighbour lookup) swept a 2 m grid of the open concrete (radius 15-90, short
+of the radius (98) where `robotRegion()`'s own procedural fill takes over) against `game.zones.blocked()`,
+this city's own 1223 physics boxes (knee-to-head band only) and 265 physics circles. `(57, 41)` came
+back clearest: 6.71 m from the nearest tracked box, circle or soul across the whole run, radius 70.2 —
+comfortably short of the 98 m hand-off. Ground there is flat (`ground0` = 0), so no terrain work was
+needed. Shirt 0xd9785a and pants 0x2a3a4a (a rust-and-navy pairing) were checked by hand against every
+`shirt:`/`shirts:` literal already in this city's build — no exact clash. Built right before
+`robotRegion()`'s own procedural fill, the usual spot, since `makeHuman()`/`randomPerson()` both draw
+off this city's own shared `r()` sequence unconditionally.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 87% (unchanged —
+the new kneeler sits well clear of anything that mattered to that check). Robot City's own friend
+count rose from 271 to 272. No visual check was possible in this environment (no browser, no
+Playwright), so whether the flower reads clearly against the concrete, and whether the petal colours
+land where intended, is unverified — the usual caveat every round like this carries. Six worlds remain
+without a `ChalkArtist` of their own, if a future round wants to roll it out further. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

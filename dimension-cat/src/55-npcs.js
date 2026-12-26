@@ -3358,6 +3358,54 @@ class Braider {
   }
 }
 
+// ---------------------------------------------------------------- chalk artist: kneels on the ground, same shin-flat kneel `Kneeler` already uses, and colours in a five-tile chalk flower laid flat on the pavement itself, one petal at a time — once the whole flower is down a beat passes, a puff of chalk dust marks a forearm sweeping it away, and a fresh blank flower starts
+class ChalkArtist {
+  constructor(game, rig, { x, z, ry = 0, colors = [0xff6f91, 0xffc75f, 0x4fd9c4, 0x6a89cc, 0xb388eb], cries = null, cryIcon = '🖍️', t0 = null, cryT0 = null, petalT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.colors = colors; this.max = colors.length; this.count = 0; this.petalT = petalT0 ?? rnd.range(1.2, 1.8);
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z); rig.group.rotation.y = ry;   // shins flat on the ground, the same drop `Kneeler` already uses
+    const blankM = () => mat(0xd8d2c0, { roughness: 0.95 });
+    this.mural = group(0, 0.4 * rig.k - 0.044, 0.42, rig.group);   // undoes the kneel drop above so the flower sits flush with the real ground, not the knees, a petal-length in front of them
+    this.centre = mesh(G.box(0.1, 0.006, 0.1), blankM(), { parent: this.mural });
+    this.petals = [];
+    for (const [px, pz] of [[0, 0.17], [0, -0.17], [0.17, 0], [-0.17, 0], [0.12, 0.12]]) {
+      const m = blankM();
+      mesh(G.box(0.1, 0.006, 0.1), m, { x: px, z: pz, parent: this.mural });
+      this.petals.push(m);
+    }
+    this.chalk = mesh(G.cyl(0.012, 0.012, 0.07, 6), mat(0xf7f3ec, { roughness: 0.9 }), { rx: -1.1, parent: rig.hands[0] });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, reach = this.t * 2.4;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.08; L.knee.rotation.x = PI / 2 + 0.1; L.ankle.rotation.x = 0.85; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.42, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.75 + sin(reach) * 0.3, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.95, 10, dt); A.sh.rotation.z = -0.1;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.5, 8, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.6, 8, dt); B.sh.rotation.z = 0.15;
+    }
+    this.petalT -= dt;
+    if (this.petalT <= 0) {   // either the next petal gets coloured in, or (on the last one) a beat later the whole flower dusts away and a fresh blank one starts
+      this.petalT = rnd.range(1.2, 1.8);
+      if (this.count < this.max) { this.petals[this.count].color.setHex(this.colors[this.count]); this.count++; if (this.count === 1) this.centre.material.color.setHex(this.colors[0]); if (this.count === this.max) SFX.click(); }
+      else {
+        SFX.rustle();
+        const a = rig.group.rotation.y, p = rig.group.position;
+        this.game.fx.emit(p.x + sin(a) * 0.42, p.y + 0.1, p.z + cos(a) * 0.42, { count: 5, colors: [0xd8d2c0, 0xece6d8], speed: 0.4, up: 0.3, life: 0.5, gravity: 2 });
+        for (const m of this.petals) m.color.setHex(0xd8d2c0); this.centre.material.color.setHex(0xd8d2c0); this.count = 0;
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- origami: seated, both hands crease a paper square smaller every couple of seconds — four creases and it's a tiny paper crane, held up a moment, then it comes apart in a puff and a fresh square starts again
 class Origami {
   constructor(game, rig, { x, z, ry = 0, seat = 0.1, papers = [0xffe3e8, 0xfff3c2, 0xc8ecff, 0xd8f5d0], cries = null, cryIcon = '🕊️', t0 = null, cryT0 = null, foldT0 = null }) {

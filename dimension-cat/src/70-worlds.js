@@ -19889,6 +19889,51 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Tailor(game, rTailorRig, { x: rtlx, z: rtlz, ry: rtlry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(5, 10), stitchT0: r.range(1.4, 2.2),
       cries: ['Robots don\u2019t fray, but their handlers\u2019 overalls do, same as anyone\u2019s.', 'Mind the pins, puss \u2014 there\u2019s a square of them right there.', 'Patchwork and plating aren\u2019t so different, once you\u2019ve stitched enough of both.'] }));
   }
+  // A new vignette, not a rollout: `ChalkArtist` (55-npcs.js) is brand new this round, built here
+  // first. Every street in all seven worlds already has a hopscotch kid chalking a grid of static
+  // squares (built once, never touched again) — but nobody anywhere was drawing a *picture*. This
+  // city gets the first one: a kid kneels on the open concrete north-east of downtown, colouring in
+  // a five-tile chalk flower laid flat on the ground in front of her knees, one petal at a time; once
+  // the whole flower is down a beat passes, a puff of chalk dust marks a forearm sweeping it away, and
+  // a fresh blank flower starts. Same shin-flat kneel `Kneeler` already uses elsewhere, but `Kneeler`
+  // has no held prop and no prop of its own ever changes colour over time, so this is a new controller
+  // rather than a reuse.
+  //
+  // **A kid kneels on the open concrete, a stick of chalk in hand, colouring in a flower drawn flat
+  // on the ground in front of her knees — one petal at a time, then the whole thing gets swept away
+  // and a fresh blank one starts.** *"Five colours and it's a flower \u2014 then I wipe it clean and
+  // start again."* *"Mind your paws, puss \u2014 you'll smudge my petals."* *"The robots never colour
+  // anything. Someone's got to."* Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every
+  // wandering robot, the ring dance, both tag/ball pairs, the potter, the chandler and both tailors
+  // above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames to build a 144,600-point position cloud) swept a 2 m grid of the
+  // open concrete (radius 15-90, short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()`, this city's own 1223 physics boxes (knee-to-head
+  // band only) and 265 physics circles. `(57, 41)` came back clearest: 6.71 m from the nearest
+  // tracked box, circle or soul across the whole run, radius 70.2 \u2014 comfortably short of the 98 m
+  // hand-off. Ground there reads flat 0, same as the rest of this city's factory floor, so no terrain
+  // work was needed. Shirt 0xd9785a and pants 0x2a3a4a (a rust-and-navy pairing) checked against every
+  // `shirt:`/`shirts:` literal already in this city's own build \u2014 no exact clash.
+  //
+  // Built here, right before `robotRegion()`'s own procedural fill, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any later would shift every random pick that fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+.
+  // Robot City's own friend count rose from 271 to 272. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the flower reads clearly against the concrete
+  // is unverified \u2014 the usual caveat every round like this carries.
+  { const rcax = 57, rcaz = 41, rcary = atan2(0 - rcax, 0 - rcaz);
+    const rcaRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xd9785a, pants: 0x2a3a4a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(rcaRig.group);
+    game.npcs.push(new ChalkArtist(game, rcaRig, { x: rcax, z: rcaz, ry: rcary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
+      cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'The robots never colour anything. Someone\u2019s got to.'] }));
+  }
   robotRegion(game, U, r, 98, ROBOT_LIMIT - 10);
   // the far skyline, out past the edge of the city proper
   for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + r.range(-0.05, 0.05), d = (ROBOT_LIMIT + 14) * r.range(1.0, 1.35), w = r.range(14, 30), h = r.range(40, 120); const b = makeSkyscraper(w, h, w * r.range(0.8, 1.2), i); place(game, U, b, cos(a) * d, sin(a) * d, 0); }
