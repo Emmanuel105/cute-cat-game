@@ -49852,6 +49852,56 @@ function buildVictorian(game, entry) {
       cries: ['A stitch in time, they say \u2014 mind I\'ve enough thread to prove it.', 'Paws off the pins, puss \u2014 there\'s work in every one of these squares.', 'Scraps from every house on this street end up in my basket sooner or later.'] }));
   }
 
+  // Braider rollout, sixth and final stop: round 2098 introduced `Braider` (55-npcs.js) on Sunny
+  // Shore's own dry sand, and rounds 2099-2103 carried it, unchanged, to the Neighborhood, Candy
+  // Land, Robot City, Frosty Peak and Whisper Woods. Victorian was the last world the rollout hadn't
+  // reached (its own friend count, 313, was already the highest of the seven when round 2098 checked,
+  // and still is), so this round closes it out.
+  //
+  // **A girl now sits cross-legged on the open green south of the terraces, a little wooden clip
+  // pinned in front of her knees holding a friendship bracelet in progress — five coloured bands
+  // threaded in one at a time until a knot caps the strip and the whole thing scatters into a fresh
+  // blank one.** *"Three more bands and it's done \u2014 then I start all over again."* *"Mind your
+  // claws, puss \u2014 the thread's sharper than it looks when it's pulled tight."* *"Every house on
+  // this street gets one eventually. Haven't decided who's next."* Saying hello to her is the usual
+  // kind of friend too.
+  //
+  // No new controller: the same `Braider` class (55-npcs.js) from all six earlier stops, unchanged \u2014
+  // only the wardrobe (a rose-pink shirt, 0xe0607f, and sage-teal pants, 0x4a9e8a, neither used
+  // anywhere else in this town's own sprawling build) is new, picked to read warm against the green
+  // and grey this town's own terraces and cobbles already set.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade timer,
+  // then 1810 settling frames so every top-hat, bonnet, the lamplighter, the photographer, the
+  // chimney sweep's brush, the canal ducks and every other vignette this town already carries had all
+  // settled, then a second pass sampling every one of this town's 274 live NPCs' own positions every
+  // 20th frame over 4500 more frames, bucketed into a 2 m spatial grid for speed) swept a 1\u00b0 grid
+  // of open green (radius 12-75, well short of the radius (88) where `victorianRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()` (1.5 m pad), this town's own 679
+  // physics boxes (knee-to-head band only), 281 physics circles and every tracked soul. `(43, -20.5)`
+  // came back clearest in that safer inner band: 6.77 m from the nearest tracked box, circle or soul
+  // across the whole run, radius 47.6 from the town's own origin \u2014 comfortably clear of both the
+  // main street's own zoned span (z -16 to 16) and the market-square circle at (0, -34, r=17), and a
+  // full 40 m short of the procedural hand-off. Ground there is this town's own flat `flatPlane`
+  // (`ground0` = 0 everywhere the hand-built heart reaches), so no terrain work was needed \u2014 just
+  // the rig's own seated height, the same thing every earlier `Braider` stop already relies on.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+.
+  // Victorian's own friend count rose from 313 to 314. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the bands read clearly against the green is
+  // unverified \u2014 the usual caveat every round like this carries. All seven worlds now have a
+  // `Braider` of their own; the rollout that started on Sunny Shore in round 2098 is complete.
+  {
+    const vbrx = 43, vbrz = -20.5, vbrry = atan2(0 - vbrx, 0 - vbrz);
+    const vbrRig = makeHuman({ ...randomPerson(r, { female: true, child: true }),
+      shirt: 0xe0607f, pants: 0x4a9e8a, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(vbrRig.group);
+    game.npcs.push(new Braider(game, vbrRig, { x: vbrx, z: vbrz, ry: vbrry, t0: r.range(0, 10), cryT0: r.range(5, 10), bandT0: r.range(1.1, 1.7),
+      cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Every house on this street gets one eventually. Haven't decided who's next."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

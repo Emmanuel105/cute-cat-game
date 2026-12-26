@@ -61089,3 +61089,44 @@ Whisper Woods' own friend count rose from 296 to 297. No visual check was possib
 (no browser, no Playwright), so whether the bands read clearly against the forest floor is unverified
 — the usual caveat every round like this carries. One world remains for the `Braider` rollout:
 Victorian. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2104 — a friendship bracelet maker reaches Victorian, sixth and final stop of the Braider rollout
+
+Victorian was the only world left for the `Braider` rollout that started on Sunny Shore six rounds
+ago, so this round closes it out rather than picking between candidates.
+
+**A girl now sits cross-legged on the open green south of the terraces, a little wooden clip pinned
+in front of her knees holding a friendship bracelet in progress — five coloured bands threaded in
+one at a time until a knot caps the strip and the whole thing scatters into a fresh blank one.**
+*"Three more bands and it's done — then I start all over again."* *"Mind your claws, puss — the
+thread's sharper than it looks when it's pulled tight."* *"Every house on this street gets one
+eventually. Haven't decided who's next."* Saying hello to her is the usual kind of friend too.
+
+No new controller: the same `Braider` class (55-npcs.js) from all six earlier stops, unchanged —
+only the wardrobe (a rose-pink shirt, 0xe0607f, and sage-teal pants, 0x4a9e8a, neither used anywhere
+else in this town's own sprawling build) is new.
+
+Victorian turned out to be the slowest of the seven to probe headlessly — this town carries far more
+NPCs, physics boxes and procedural fill than any of the other six, so a first attempt (checking every
+candidate spot against a raw, unbucketed cloud of sampled NPC positions) ran for over ten minutes
+without finishing and had to be killed. The rewritten probe bucketed the position samples into a 2 m
+spatial grid before the sweep, which brought the whole thing back under two minutes: `game.start('new')`,
+`game.travel(3, 'from-prev')` waited out through its real portal-fade timer, 1810 settling frames so
+every top-hat, bonnet, the lamplighter, the photographer, the canal ducks and every other vignette this
+town already carries had all settled, then a second pass sampling every one of this town's 274 live
+NPCs' own position every 20th frame over 4500 more frames. The sweep covered open green from radius 12
+to 75 — deliberately well short of the radius (88) where `victorianRegion()`'s own procedural fill
+takes over, since the first unbucketed pass had turned up a spot at radius ~85-86 with barely any
+margin — against `game.zones.blocked()`, this town's own 679 physics boxes and 281 physics circles.
+`(43, -20.5)` came back clearest in that safer inner band: 6.77 m from the nearest tracked box, circle
+or soul, at radius 47.6 from the town's own origin — comfortably clear of the main street's own zoned
+span and the market-square circle, and 40 m short of the procedural hand-off. Ground there is this
+town's own flat `flatPlane` (`ground0` = 0), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+. Victorian's
+own friend count rose from 313 to 314. No visual check was possible in this environment (no browser,
+no Playwright), so whether the bands read clearly against the green is unverified — the usual caveat
+every round like this carries. All seven worlds now have a `Braider` of their own; the rollout that
+started on Sunny Shore in round 2098 is complete. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
