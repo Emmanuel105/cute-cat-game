@@ -61982,3 +61982,42 @@ grid's graphite marks read clearly against the green is unverified — the usual
 like this carries. `Crossworder` has now reached five of the seven worlds; Sunny Shore and Frosty
 Peak are left for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2126 — a crossword solver reaches Sunny Shore, sixth stop of the `Crossworder` rollout
+
+Five worlds done (the Neighborhood, Whisper Woods, Robot City, Candy Land, Victorian), one left
+after this one. Same unchanged controller and grid, carried on to Sunny Shore.
+
+**A solver now sits on a low driftwood stump back from the dunes, puzzle pad propped against one
+hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small striped
+mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on this
+driftwood, now — it's drier than it looks, but only just."* *"Out here the gulls are the only ones
+peeking over my shoulder. Cheaper critics than most."* Saying hello to him is the usual kind of
+friend too, this shore's own count rising to 282.
+
+No new controller: `Crossworder` (55-npcs.js) already does the whole figure end to end. The seat
+reuses `makeStump()` (62-props-nature.js) with the terrain-aware `placeT`/`boxT` helpers, the same
+prop and box dims the tailor already sitting on this beach uses.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather, the lifeguard, the
+fisherman, the sellers, the juggler, the tailor, the braider and the chalk artist had all settled,
+then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames
+into a 135,000-point cloud) swept a 1-2 m grid of the dry sand (x from -55 to 11, z from -56 to 56,
+radius 5-57, short of the 58 m radius where `beachRegion()`'s own procedural fill takes over)
+against `game.zones.blocked()`, this shore's own 258 physics boxes (knee-to-head band only) and 265
+physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-11, 35.5)` came back
+clearest among spots with real interior margin, well back from the wet-sand edge: 4.08 m from the
+nearest tracked box, circle or cloud point across the whole run, radius 37.6, and 30+ m from the
+tailor, the braider and the chalk artist already on this beach. Ground there runs a gentle
+0.74-0.76 m across the surrounding square, the same dune shoulder the tailor's own stump already
+sits on, so no terrain work was needed. Shirt colour 0x6a8f6a (a muted sage green) and pants
+0x33425c (dark navy-slate) both checked by hand against every `shirt:`/`shirts:` literal already in
+this shore's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 99%. No visual
+check was possible in this environment (no browser, no Playwright), so whether the stump and the
+pad read clearly against the dune grass is unverified — the usual caveat every round like this
+carries. `Crossworder` has now reached six of the seven worlds; Frosty Peak is the last stop left
+for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

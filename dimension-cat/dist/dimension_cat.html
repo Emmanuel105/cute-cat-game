@@ -53622,6 +53622,55 @@ function buildBeach(game, entry) {
       cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'The gulls watch every afternoon. Never once offered to help colour it in.'] }));
   }
 
+  // `Crossworder` rollout, stop six of seven: rounds 2121-2125 carried the same class to the
+  // Neighborhood, Whisper Woods, Robot City, Candy Land and Victorian. Sunny Shore is next: same
+  // controller and grid, unchanged — only the spot, the seat and the wardrobe are new.
+  //
+  // **A solver now sits on a low driftwood stump back from the dunes, puzzle pad propped against
+  // one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small striped
+  // mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on this
+  // driftwood, now — it's drier than it looks, but only just."* *"Out here the gulls are the only
+  // ones peeking over my shoulder. Cheaper critics than most."* Saying hello to him is the usual
+  // kind of friend too.
+  //
+  // No new controller: `Crossworder` (55-npcs.js) already does the whole figure end to end. The seat
+  // reuses `makeStump()` (62-props-nature.js) with `placeT`/`boxT` in place of the flat-floor
+  // worlds' `place`/`P.addBox`, the exact prop and box dims the Tailor above already sits on.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather, the lifeguard,
+  // the fisherman, the sellers, the juggler, the tailor, the braider and the chalk artist above had
+  // all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 135,000-point cloud) swept a 1-2 m grid of the dry sand (x from -55 to
+  // 11, z from -56 to 56, radius 5-57, short of the 58 m radius where `beachRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()`, this shore's own 258 physics boxes
+  // (knee-to-head band only) and 265 physics circles plus the whole tracked cloud, then refined on
+  // a 0.5 m grid. `(-11, 35.5)` came back clearest among spots with real interior margin (well back
+  // from the x=12 wet-sand edge, short of the handoff radius): 4.08 m from the nearest tracked box,
+  // circle or cloud point across the whole run, radius 37.6, and 30+ m from the tailor at (-25,-17),
+  // the braider at (-4.5,-50) and the chalk artist at (-15.5,4). Ground there runs a gentle
+  // 0.74-0.76 m across the surrounding square — the same shallow dune shoulder the tailor's own
+  // stump already sits on — so no terrain work was needed. Shirt colour 0x6a8f6a (a muted sage
+  // green) and pants 0x33425c (a dark navy-slate) both checked by hand against every
+  // `shirt:`/`shirts:` literal already in this shore's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual
+  // level. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the stump and the pad read clearly against the dune grass is unverified — the usual caveat
+  // every round like this carries. `Crossworder` has now reached six of the seven worlds; Frosty
+  // Peak is the last stop left for a future round.
+  {
+    const scwx = -11, scwz = 35.5, scwry = atan2(0 - scwx, 0 - scwz);
+    placeT(game, U, makeStump(r), scwx, scwz, r() * TAU); boxT(game, scwx, scwz, 1.0, 0.75, 1.0, { cam: false });
+    const scwWard = makeWardrobe(r, { shirts: [0x6a8f6a], pants: [0x33425c, 0x2a2420] });
+    const scwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: scwWard }),
+      hat: r.chance(0.5) ? 'sunhat' : null, hatColor: 0xd9c9a8, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.5) });
+    W.add(scwRig.group);
+    game.npcs.push(new Crossworder(game, scwRig, { x: scwx, z: scwz, ry: scwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this driftwood, now \u2014 it's drier than it looks, but only just.", 'Out here the gulls are the only ones peeking over my shoulder. Cheaper critics than most.'] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
