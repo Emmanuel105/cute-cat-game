@@ -62406,3 +62406,35 @@ at its usual 99%. No visual check was possible in this environment (no browser, 
 whether the tiles read clearly as they topple against the lawn is unverified — the usual caveat
 every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2136 — a domino toppler reaches Robot City
+
+Second stop of the `DominoToppler` rollout, carrying the same unchanged controller to the city's
+open concrete south-west of downtown. **A worker's kid now kneels there with a short row of
+standing dominoes lined up in front of her, flicking the lead tile and watching the whole row
+topple in a wave right down the line** before it pops back upright, forever, for another go.
+*"Flick — flick — flick! Every one, right down the line."* *"Robots don't knock things over on
+purpose. That's the whole fun of it, far as I can tell."* No new controller or prop — the same class
+the Neighborhood got in round 2135 builds its own seven tiles straight in.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so every
+wandering and patrolling robot, the sentry, the freeze dancer, the Braider, the checkers and
+ping-pong pairs, the paper-ball fight, the crossword solver and the cube solver had all settled,
+then a second pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+147,600-point cloud) swept this city's open concrete (radius 15-90, inside the 98 m fill boundary)
+against `game.zones.blocked()`, 1301 physics boxes (knee-to-head band) and 272 physics circles plus
+the tracked cloud, then refined on a 0.5 m grid. `(34, -63.5)` came back clearest: 6.30 m from the
+nearest tracked box, circle or cloud point, radius 72.5. Floor there is the usual flat
+`flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a8a4a (leaf green) and
+pants 0x3a2a4a (dark plum) checked by hand against every `shirt:`/`shirts:`/`pants:` literal already
+in this city's build — no exact clash. As with the Neighborhood original, `blinkT0`/`idleT0`/`sway0`
+were drawn off this city's own seeded `r()` rather than the shared global `rnd()`, to avoid the same
+timing ripple that bit round 2135.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 87%. Robot City's own
+friend count rose to 277. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tiles read clearly against the concrete is unverified — the usual
+caveat every round like this carries. Five worlds left in the rollout (Victorian, Candy Land, Sunny
+Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

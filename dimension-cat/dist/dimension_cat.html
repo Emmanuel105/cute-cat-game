@@ -41284,6 +41284,53 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new CubeSolver(game, rcsRig, { x: rcsx, z: rcsz, ry: rcsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "Down here we call the last layer 'the part where the robots would just reset the cube.' Cheats, the lot of them."] })); }
 
+  // `DominoToppler` (55-npcs.js) debuted in round 2135 on the Neighborhood's own lawn south of the
+  // vegetable patch. This carries the same unchanged controller to Robot City: second stop of the
+  // rollout, five still left.
+  //
+  // **A worker's kid now kneels on the open concrete south-west of downtown, a short row of standing
+  // domino tiles lined up in front of her.** She reaches out, flicks the lead tile, and watches the
+  // whole row topple in a wave right down the line — each tile tipping a beat after the one before
+  // it. Once the last tile's down and held flat a moment, a puff of dust and the whole row pops back
+  // upright for another go, forever. *"Flick \u2014 flick \u2014 flick! Every one, right down the
+  // line."* *"Took me all afternoon standing these back up, you know."* *"Robots don't knock things
+  // over on purpose. That's the whole fun of it, far as I can tell."* Saying hello to her is the
+  // usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` already builds its own seven tiles straight into the
+  // class as a free-standing group parented onto `game.world`, the same trick it used in the
+  // Neighborhood. No seat needed either, same kneeling pose on bare concrete.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every wandering and patrolling
+  // robot, the sentry, the freeze dancer, the Braider, the checkers pair, the ping-pong pair, the
+  // paper-ball fight, the crossword solver and the cube solver above had all settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 147,600-point cloud) swept a 2 m grid of open factory floor (radius 15-90, short of the 98 m
+  // radius where `robotRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // (1 m pad), this city's own 1301 live physics boxes (knee-to-head band only) and 272 physics
+  // circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(34, -63.5)` came back
+  // clearest: 6.30 m from the nearest tracked box, circle or cloud point across the whole run, radius
+  // 72.5 \u2014 comfortably inside the search cap. This city's own floor is a flat `flatPlane()`
+  // (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a8a4a (a muted leaf green) and
+  // pants colour 0x3a2a4a (dark plum) both checked by hand against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this city's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this city adds, right after the cube solver above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. Passing `blinkT0`/`idleT0`/`sway0` off this city's own seeded `r()` (the same
+  // escape hatch the Neighborhood original needed after a timing snag) keeps this kid's construction
+  // from drawing off the shared global `rnd()` sequence instead.
+  { const rdtx = 34, rdtz = -63.5, rdtry = atan2(0 - rdtx, 0 - rdtz);
+    const rdtWard = makeWardrobe(r, { shirts: [0x5a8a4a], pants: [0x3a2a4a] });
+    const rdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: rdtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(rdtRig.group);
+    game.npcs.push(new DominoToppler(game, rdtRig, { x: rdtx, z: rdtz, ry: rdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Robots don't knock things over on purpose. That's the whole fun of it, far as I can tell."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
