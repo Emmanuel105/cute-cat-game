@@ -41083,6 +41083,51 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Crossworder(game, rcwRig, { x: rcwx, z: rcwz, ry: rcwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this drum, now \u2014 it's the only seat going spare out here.", "Robots don't do crosswords. Too much fun, they'd say, and they'd be missing the point entirely."] })); }
 
+  // `CubeSolver` (55-npcs.js) debuted in round 2128 on the Neighborhood's own lawn west of the lake
+  // and has gone nowhere else since. This carries the same unchanged controller and cube to Robot
+  // City: second stop of the rollout, five still left.
+  //
+  // **An off-shift worker now stands out on the open concrete north-east of downtown, a small twisty
+  // puzzle cube held up in both hands.** Two of its faces pick themselves out sticker by sticker —
+  // nine squares apiece — until each face is a single solid colour, then a puff of dust in those two
+  // finished colours and a fresh scramble starts over, forever. *"Forty seconds flat \u2014 slower
+  // than yesterday, but don't let it go to your head, puss."* *"Careful where you put those paws
+  // \u2014 knock it clean out of my hands and I'm starting from scratch."* *"Down here we call the
+  // last layer 'the part where the robots would just reset the cube.' Cheats, the lot of them."*
+  // Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `CubeSolver` already does the whole figure end to end, the cube, its
+  // black body and its eighteen stickers all built straight into the class and parented onto a hand
+  // after `makeHuman()`'s own `bakeRig()` has already run. No seat needed \u2014 it's a standing
+  // figure, same as the Neighborhood original.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every wandering and patrolling
+  // robot, the sentry, the freeze dancer, the Braider, the checkers pair, the ping-pong pair, the
+  // paper-ball fight and the crossword solver above had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 138,000-point cloud)
+  // swept a 2 m grid of open factory floor (radius 15-90, short of the 98 m radius where
+  // `robotRegion()`'s own procedural fill takes over) against `game.zones.blocked()` (2 m pad), this
+  // city's own 1300 live physics boxes (knee-to-head band only) and 271 physics circles plus the
+  // whole tracked cloud, then refined on a 0.5 m grid. `(35.5, 51.5)` came back clearest: 6.41 m from
+  // the nearest tracked box, circle or cloud point across the whole run, radius 62.6 \u2014
+  // comfortably inside the search cap, and 7.6 m clear of the nearest named neighbour. This city's
+  // own floor is a flat `flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour
+  // 0x7a4a9a (a muted violet) and pants 0x303340 (dark slate) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this city's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this city adds, right after the crossword solver above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const rcsx = 35.5, rcsz = 51.5, rcsry = atan2(0 - rcsx, 0 - rcsz);
+    const rcsWard = makeWardrobe(r, { shirts: [0x7a4a9a], pants: [0x303340] });
+    const rcsRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: rcsWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(rcsRig.group);
+    game.npcs.push(new CubeSolver(game, rcsRig, { x: rcsx, z: rcsz, ry: rcsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "Down here we call the last layer 'the part where the robots would just reset the cube.' Cheats, the lot of them."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -62102,3 +62102,41 @@ stickers read clearly against the lawn is unverified — the usual caveat every 
 Only the Neighborhood has a cube solver so far; a future round could roll `CubeSolver` out to the other
 six worlds the way `Crossworder`, `ChalkArtist` and the rest already were. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2129 — a cube solver reaches Robot City, second stop of the `CubeSolver` rollout
+
+`CubeSolver` debuted last round on the Neighborhood's lawn and hadn't gone anywhere since. This
+carries the same unchanged controller and cube to Robot City.
+
+**An off-shift worker now stands out on the open concrete north-east of downtown, a small twisty
+puzzle cube held up in both hands.** Two of its faces pick themselves out sticker by sticker until
+each is a single solid colour, then a puff of dust in those two colours and a fresh scramble starts
+over, forever. *"Forty seconds flat — slower than yesterday, but don't let it go to your head,
+puss."* *"Careful where you put those paws — knock it clean out of my hands and I'm starting from
+scratch."* *"Down here we call the last layer 'the part where the robots would just reset the
+cube.' Cheats, the lot of them."* Saying hello to him is the usual kind of friend too, this city's
+own count rising to 276.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, and
+being a standing figure it needed no seat.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every robot, the
+sentry, the freeze dancer, the Braider, the checkers pair, the ping-pong pair, the paper-ball fight
+and the crossword solver had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 138,000-point cloud) swept a 2 m grid of open factory
+floor (radius 15-90, short of the 98 m radius where `robotRegion()`'s own procedural fill takes
+over) against `game.zones.blocked()` (2 m pad), this city's own 1300 physics boxes (knee-to-head
+band only) and 271 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid.
+`(35.5, 51.5)` came back clearest: 6.41 m from the nearest tracked box, circle or cloud point across
+the whole run, radius 62.6, and 7.6 m clear of the nearest named neighbour. Ground there is this
+city's own flat `flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour 0x7a4a9a
+(a muted violet) and pants 0x303340 (dark slate) both checked by hand against every `shirt:`/
+`shirts:`/`pants:` literal already in this city's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 87%. No
+visual check was possible in this environment (no browser, no Playwright), so whether the cube and
+its stickers read clearly against the concrete is unverified — the usual caveat every round like
+this carries. `CubeSolver` has now reached two of the seven worlds; five still left. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
