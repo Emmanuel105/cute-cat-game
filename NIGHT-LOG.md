@@ -62140,3 +62140,43 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 its stickers read clearly against the concrete is unverified — the usual caveat every round like
 this carries. `CubeSolver` has now reached two of the seven worlds; five still left. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2130 — a cube solver reaches Victorian, third stop of the `CubeSolver` rollout
+
+`CubeSolver` has visited the Neighborhood's lawn and Robot City's concrete so far. This carries the
+same unchanged controller and cube to Victorian's own cobbled town, four worlds still left.
+
+**A labourer now stands out on the green south-east of the terraces, well past the mud fight that
+broke out there a few rounds back, a small twisty puzzle cube held up in both hands.** Two of its
+faces pick themselves out sticker by sticker until each is a single solid colour, then a puff of
+dust in those two colours and a fresh scramble starts over, forever. *"Forty seconds flat — slower
+than yesterday, but don't let it go to your head, puss."* *"Careful where you put those paws — knock
+it clean out of my hands and I'm starting from scratch."* *"In my day it was a sliding puzzle, not
+six colours to chase through the fog."* Saying hello to him is the usual kind of friend too.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, the
+cube, its black body and its eighteen stickers all built straight into the class and parented onto a
+hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed — a standing figure, same
+as the other two stops.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every top-hat,
+bonnet, the lamplighter, the fiddler, the tailor, the braider, the canal's own bottle tosser and the
+mud fight had all settled, then a second pass sampling every live NPC's own position every 15th
+frame over 9000 more frames into a 167,400-point cloud) swept a 2 m grid of open green (radius
+20-75, well short of the 88 m radius where `victorianRegion()`'s own procedural fill takes over)
+against `game.zones.blocked()` (2 m pad), this town's own 666 live physics boxes (knee-to-head band
+only) and 287 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(24.5,
+-68)` came back clearest: 7.2 m from the nearest tracked box, circle or cloud point across the whole
+run, radius 72.3 — comfortably short of the fill boundary, and 7.6 m clear of the nearest named
+neighbour (a tai chi practitioner on the same green). Ground there is this town's own flat
+`flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a7a6a (a muted teal)
+and pants 0x332420 (dark brown) both checked by hand against every `shirt:`/`shirts:`/`pants:`
+literal already in this town's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. No
+visual check was possible in this environment (no browser, no Playwright), so whether the cube and
+its stickers read clearly against this town's own green is unverified — the usual caveat every round
+like this carries. `CubeSolver` has now reached three of the seven worlds; four still left. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
