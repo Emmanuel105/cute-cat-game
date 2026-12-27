@@ -10260,6 +10260,52 @@ function buildNeighborhood(game, entry) {
       cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", "It's a long walk out here from the street, but nobody's ever once kicked my flowers over at this end of the field."] }));
   }
 
+  // A grep for "crossword" and "puzzle book" across the whole source turned up nothing anywhere in
+  // the game — Robot City has a jigsaw puzzler on an ice stool and a coolant tech reading a repair
+  // manual, but nobody anywhere has ever solved a crossword. **An old man now sits on a bench in the
+  // quiet field east of the houses, a folded puzzle pad propped up in one hand, a pencil in the other
+  // tapping away at it — the grid's white squares darken in one at a time, reading order, until the
+  // whole thing's filled in, then the page turns and a fresh blank grid starts.** *"Seven letters,
+  // 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss."* *"Mind your
+  // claws \u2014 smudge this pencil and I've lost my place for the day."* *"Finished the easy one on
+  // the bus. This one's going to take the whole afternoon, mark my words."* Saying hello to him is the
+  // usual kind of friend too.
+  //
+  // New controller `Crossworder` (55-npcs.js, right after `Knitter`): the same seated-with-a-held-prop
+  // shape every sit-down class in this file already uses, the pad riding the steady hand the way
+  // Knitter's needles and Stirrer's spoon already do, and the "fill up, then reset" timer Knitter's own
+  // growing scarf and Potter's own growing pot already use, just revealing fixed squares in a 180\u00b0-
+  // symmetric 5x5 grid instead of scaling a strip or a lump. No new prop file: the pad, its grid lines
+  // and its graphite marks are all built straight into the class, parented onto the hand after
+  // `makeHuman()`'s own `bakeRig()` has already run, the same reason Knitter's needles need no
+  // `userData.keep` of their own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor, the bracelet maker
+  // and the chalk artist above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 123,000-point cloud) swept a 2 m grid of
+  // open lawn (radius up to 70, well inside this village's own 95 m walk limit) against
+  // `game.zones.blocked()` (0.5 m pad), this street's 344 physics boxes (knee-to-head band only) and
+  // 251 physics circles, then refined on a 0.5 m grid. `(32, -48)` came back clearest: 6.61 m from the
+  // nearest tracked box, circle or wandering soul across the whole run, radius 57.7 \u2014 comfortably
+  // inside the walk limit and well clear of the lake, the jetty and every other hand-placed prop on
+  // this street. Ground there is the same flat lawn as the rest of this village (`ground0` = 0), so no
+  // terrain work was needed. Shirt colour 0x4a6a6a (a slate teal, checked against every `shirt:`/
+  // `shirts:` literal already in this village's own build \u2014 no exact clash).
+  //
+  // Built dead last of everything this street adds, right after the chalk artist above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  { const ncwx = 32, ncwz = -48, ncwry = atan2(0 - ncwx, 0 - ncwz);
+    place(game, U, makeBench(), ncwx, ncwz, ncwry); P.addBox(ncwx, 0.4, ncwz, 1.9, 0.8, 0.6, { cam: false });
+    const ncwWard = makeWardrobe(r, { shirts: [0x4a6a6a], pants: [0x2a2a30, 0x3a3a3a] });
+    const ncwRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: ncwWard }),
+      hat: 'flatcap', hatColor: 0x3a3a3a, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.6) });
+    W.add(ncwRig.group);
+    game.npcs.push(new Crossworder(game, ncwRig, { x: ncwx, z: ncwz, ry: ncwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws \u2014 smudge this pencil and I've lost my place for the day.", "Finished the easy one on the bus. This one's going to take the whole afternoon, mark my words."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

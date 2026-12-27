@@ -3146,6 +3146,62 @@ class Knitter {
   }
 }
 
+// ---------------------------------------------------------------- crossword solver: seated, a folded puzzle pad rides the steady hand propped toward the face while a pencil in the other taps away above it — the grid's white squares darken into graphite marks one at a time in reading order until the whole thing's filled in, then a puff of eraser dust, the page turns, and a fresh blank grid starts
+class Crossworder {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, markColor = 0x3a3a3a, cries = null, cryIcon = '\u270f\ufe0f', t0 = null, cryT0 = null, fillT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const padHand = rig.hands[side > 0 ? 0 : 1], penHand = rig.hands[side > 0 ? 1 : 0];
+    const pad = group(0, 0.04, 0.14, padHand); pad.rotation.x = -1.0;   // the pad rides the steady hand, propped up toward the face, same trick Knitter's needles and Stirrer's spoon already use
+    const paperM = mat(0xe8e2d0, { roughness: 0.95 }), lineM = mat(0x8a8072, { roughness: 0.85 }), blackM = mat(0x242424, { roughness: 0.8 });
+    mesh(G.box(0.26, 0.22, 0.012), paperM, { parent: pad });
+    const n = 5, cell = 0.044, half = n * cell / 2;
+    for (let i = 1; i < n; i++) { const o = -half + i * cell;
+      noInk(mesh(G.box(0.006, half * 2, 0.008), lineM, { x: o, z: 0.008, parent: pad }));
+      noInk(mesh(G.box(half * 2, 0.006, 0.008), lineM, { y: o, z: 0.008, parent: pad })); }
+    const pattern = ['W', 'W', 'W', 'W', 'B', 'W', 'B', 'B', 'B', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'B', 'B', 'B', 'W', 'B', 'W', 'W', 'W', 'W'];   // 180°-symmetric 5x5 mini grid, reading order top-left to bottom-right
+    this.marks = pattern.map((c, i) => {
+      const row = (i / n) | 0, col = i % n, cx = -half + cell * (col + 0.5), cy = half - cell * (row + 0.5);
+      if (c === 'B') { noInk(mesh(G.box(cell - 0.004, cell - 0.004, 0.01), blackM, { x: cx, y: cy, z: 0.009, parent: pad })); return null; }
+      const node = noInk(mesh(G.box(cell * 0.46, cell * 0.46, 0.01), mat(markColor, { roughness: 0.8 }), { x: cx, y: cy, z: 0.011, parent: pad }));
+      node.visible = false; return node;
+    }).filter(Boolean);
+    const pencil = group(0, 0.02, 0.1, penHand); pencil.rotation.x = -0.75;   // the pencil rides the writing hand, same trick Stirrer's spoon already uses
+    mesh(G.cyl(0.009, 0.009, 0.16, 6), mat(0xd9a056, { roughness: 0.8 }), { y: 0.08, parent: pencil });
+    mesh(G.cone(0.009, 0.025, 6), mat(0x3a2a1a, { roughness: 0.6 }), { y: 0.175, parent: pencil });
+    this.fillPeriod = 1.15; this.holdDur = 3.2; this.total = this.marks.length * this.fillPeriod + this.holdDur;
+    this.fillT = fillT0 ?? rnd() * this.total;
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, tap = this.t * 5.5;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const penArm = rig.arms[this.side > 0 ? 1 : 0], padArm = rig.arms[this.side > 0 ? 0 : 1];
+      penArm.sh.rotation.x = damp(penArm.sh.rotation.x, -0.85 + sin(tap) * 0.1, 10, dt); penArm.el.rotation.x = damp(penArm.el.rotation.x, -1.2 + cos(tap) * 0.12, 10, dt);
+      penArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+      padArm.sh.rotation.x = damp(padArm.sh.rotation.x, -0.95, 10, dt); padArm.el.rotation.x = damp(padArm.el.rotation.x, -1.3, 10, dt);
+      padArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.22;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.22, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.28, 6, dt);
+    this.fillT += dt;
+    if (this.fillT >= this.total) {   // the puzzle's finished: a puff of eraser dust, the page turns, and a fresh blank grid starts
+      this.fillT -= this.total; for (const m of this.marks) m.visible = false; SFX.poof();
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 0.7, p.z + cos(a) * 0.3, { count: 4, colors: [0xe8e2d0, 0xffffff], speed: 0.4, up: 0.4, life: 0.5, gravity: 3 });
+    } else {
+      const shown = min(this.marks.length, floor(this.fillT / this.fillPeriod));
+      for (let i = 0; i < this.marks.length; i++) this.marks[i].visible = i < shown;
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

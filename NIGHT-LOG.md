@@ -61759,3 +61759,55 @@ Playwright), so whether the mud-brown throws read clearly against this town's ow
 unverified — the usual caveat every round like this carries. All seven worlds now have a
 `SnowballFight` of their own; the rollout that started on Frosty Peak is complete. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2121 — a crossword solver in the Neighborhood, a genuinely new vignette
+
+With the `SnowballFight` rollout now closed out across all seven worlds, this round went looking for
+a genuinely new vignette instead of another spread. A `grep` for "crossword" and "puzzle book" across
+the whole source turned up nothing anywhere in the game — Robot City already has a jigsaw puzzler on
+an ice stool and a coolant tech reading a repair manual on a drum seat, but nobody anywhere has ever
+solved a crossword.
+
+**An old man now sits on a bench in the quiet field east of the Neighborhood's own houses, a folded
+puzzle pad propped up in one hand and a pencil in the other tapping away at it — the grid's white
+squares darken into graphite marks one at a time, reading order, until the whole thing's filled in,
+then the page turns and a fresh blank grid starts over.** *"Seven letters, 'small striped
+mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws — smudge this
+pencil and I've lost my place for the day."* *"Finished the easy one on the bus. This one's going to
+take the whole afternoon, mark my words."* Saying hello to him is the usual kind of friend too, the
+Neighborhood's own count rising from 261 to 262.
+
+New controller `Crossworder` (`55-npcs.js`, right after `Knitter`): the same seated-with-a-held-prop
+shape every sit-down class in this file already uses, the pad riding the steady hand the way Knitter's
+needles and Stirrer's spoon already do, and the "fill up, then reset" timer Knitter's own growing
+scarf and Potter's own growing pot already use — just revealing fixed squares in a 180°-symmetric 5x5
+mini grid instead of scaling a strip or a lump. No new prop file: the pad, its grid lines and its
+graphite marks are all built straight into the class and parented onto the hand after `makeHuman()`'s
+own `bakeRig()` has already run, the same reason Knitter's needles need no `userData.keep` of their
+own.
+
+First attempt picked `cryT0` in the 5-10 s range and broke an unrelated check, `two neighbours chat,
+facing each other, taking turns` — the first cry landed inside that test's own 7-second window and
+burned a shared `rnd()` draw exactly where the `Talkers` pair's own swap timing needed it, the same
+class of desync the lemonade stand and the woodcutter's own comments already warn about. Moving
+`cryT0` out to the steady-state 9-16 s range (what every other class resets to after its first cry
+anyway) cleared it without touching the chat logic at all.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor, the bracelet maker and
+the chalk artist above had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 123,000-point cloud) swept a 2 m grid of open lawn
+(radius up to 70, well inside this village's own 95 m walk limit) against `game.zones.blocked()`
+(0.5 m pad), this street's 344 physics boxes (knee-to-head band only) and 251 physics circles, then
+refined on a 0.5 m grid. `(32, -48)` came back clearest: 6.61 m from the nearest tracked box, circle
+or wandering soul across the whole run, radius 57.7 — comfortably inside the walk limit and clear of
+the lake, the jetty and every other hand-placed prop on this street. Ground there is the same flat
+lawn as the rest of the village (`ground0` = 0), so no terrain work was needed. Shirt colour 0x4a6a6a
+(a slate teal) checked against every `shirt:`/`shirts:` literal already in this village's own build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 276 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. No
+visual check was possible in this environment (no browser, no Playwright), so whether the grid and
+its graphite marks read clearly at this scale is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
