@@ -61897,3 +61897,46 @@ check was possible in this environment (no browser, no Playwright), so whether t
 graphite marks read clearly against the drum and the factory floor is unverified — the usual caveat
 every round like this carries. `Crossworder` has now reached three of the seven worlds; four are
 left for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2124 — a crossword solver reaches Candy Land, fourth stop of the `Crossworder` rollout
+
+With three worlds done (the Neighborhood's park bench, a Whisper Woods stump, a Robot City drum) and
+a fresh grep still turning up nobody else anywhere doing a crossword, this round carried the same
+figure, unchanged controller and grid, on to Candy Land — fourth of seven, three still left.
+
+**A sweet-toothed solver now sits on a giant striped gumdrop stool out past the cane-forest ring,
+puzzle pad propped against one hand, pencil tapping away at the grid in the other.** *"Seven letters,
+'small striped mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on
+this gumdrop, now — it took me three tries to find one solid enough to sit on."* *"Gingerbread men
+don't do crosswords. Say it's not worth the royal icing, and maybe it isn't."* Saying hello to him is
+the usual kind of friend too, this land's own count rising to 265.
+
+No new controller: `Crossworder` (55-npcs.js) already does the whole figure end to end, the pad and
+pencil built straight into the class and parented onto the rig's hands after `makeHuman()`'s own
+`bakeRig()` has run. The seat is new this time — nothing out that far already sat anyone at the right
+height — so this round adds a giant candy-striped gumdrop stool: four stacked cylinder bands, cherry
+red and cream, radius 0.4, topped with a mint cap disc, seat height 0.72, a plain physics box
+underneath.
+
+A headless probe (a scratch script against the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread
+man, every game and race, the squirrel, the tailor, the braider, the chalker, the bird-bath sparrows,
+the bottle tosser and the marshmallow fight had all settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames into a 138,000-point cloud) swept a 2 m
+grid of the open meadow (radius 15-88, short of the 92 m radius where `candyRegion()`'s own
+procedural fill takes over, and clear of the chocolate river's own exclusion band) against
+`game.zones.blocked()`, this land's 1829 physics boxes (knee-to-head band only) and 255 physics
+circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-36, -76)` came back clearest:
+9.47 m from the nearest tracked box or circle across the whole run, radius 84.1 — comfortably inside
+the search cap, 15.5 m clear of the mime at (-51.48, -76.05), the nearest hand-placed neighbour, and
+outside the candy-cane ring's own 56-76 m band. Ground there is this land's usual flat `flatPlane()`
+(`ground0` = 0), so no terrain work was needed. Wardrobe reuses this lane's own common pink/sky/butter
+combo, already worn by a dozen other residents here.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 91%. No
+visual check was possible in this environment (no browser, no Playwright), so whether the gumdrop
+stool and the grid's graphite marks read clearly against the meadow is unverified — the usual caveat
+every round like this carries. `Crossworder` has now reached four of the seven worlds; Victorian,
+Sunny Shore and Frosty Peak are left for future rounds. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

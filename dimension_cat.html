@@ -32218,6 +32218,57 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new SnowballFight(game, fightKids[0], fightKids[1], { cx: -36, cz: -40, gap: 4.5,
       color: r.pick([0xfffaf0, 0xffe8d6, 0xffffff]), splashColors: [0xffffff, 0xfff0db, 0xffe3f3], catIcon: '\u2601\ufe0f', catLine: 'Sticky paws now, kitty!' })); }
 
+  // `Crossworder` (55-npcs.js) reached three of the seven worlds by round 2123 \u2014 the Neighborhood's
+  // own park bench, a stump deep in Whisper Woods and an upturned drum in Robot City's west yard \u2014
+  // and a fresh grep across the whole source still turns up nobody else anywhere doing a crossword.
+  // This carries the same figure, unchanged controller and grid, to Candy Land: fourth stop of the
+  // rollout, three still left.
+  //
+  // **A sweet-toothed solver now sits on a giant striped gumdrop stool out past the cane-forest ring,
+  // puzzle pad propped against one hand, pencil tapping away at the grid in the other.** *"Seven
+  // letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss."*
+  // *"Mind your claws on this gumdrop, now \u2014 it took me three tries to find one solid enough to
+  // sit on."* *"Gingerbread men don't do crosswords. Say it's not worth the royal icing, and maybe it
+  // isn't."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller: `Crossworder` already does the whole figure end to end, the pad and pencil built
+  // straight into the class and parented onto the rig's hands after `makeHuman()`'s own `bakeRig()` has
+  // run. The seat is new \u2014 a giant candy-striped gumdrop stool (four stacked bands, cherry red and
+  // cream, radius 0.4, topped with a mint cap disc at seat height 0.72) rather than reusing an existing
+  // prop, since nothing out this far already sits anyone at the right height.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread man, every game and
+  // race, the squirrel, the tailor, the braider, the chalker, the bird-bath sparrows, the bottle tosser
+  // and the marshmallow fight above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 138,000-point cloud) swept a 2 m grid of the
+  // open meadow (radius 15-88, short of the 92 m radius where `candyRegion()`'s own procedural fill
+  // takes over, and clear of the chocolate river's own exclusion band `abs(z + 18) < 10`) against
+  // `game.zones.blocked()`, this land's own 1829 physics boxes (knee-to-head band only) and 255 physics
+  // circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-36, -76)` came back clearest:
+  // 9.47 m from the nearest tracked box or circle across the whole run (no cloud point fell within range
+  // at all out there), radius 84.1 \u2014 comfortably inside the search cap, 15.5 m clear of the mime at
+  // (-51.48, -76.05), the nearest hand-placed neighbour, and outside the candy-cane ring's own 56-76 m
+  // band. Ground there is this land's usual flat `flatPlane()` (`ground0` = 0), so no terrain work was
+  // needed. Shirt colours reuse the lane's own common pink/sky/butter wardrobe (`0xffe0ea`/`0xbfe7ff`/
+  // `0xfff3b0`) already worn by a dozen other residents here, rather than adding a thirteenth variant.
+  //
+  // Built dead last of everything this land adds, right after the marshmallow fight above, for the
+  // usual reason: `makeHuman()` and `randomPerson()` both draw off this land's own shared `r()`
+  // sequence unconditionally, and anything built earlier would have had its own timing-sensitive pick
+  // shifted by it.
+  { const ccwx = -36, ccwz = -76, ccwry = atan2(0 - ccwx, 0 - ccwz);
+    const ccwRedM = mat(0xe85570, { roughness: 0.6 }), ccwWhiteM = mat(0xfff3e8, { roughness: 0.6 }), ccwCapM = mat(0x7fe8c0, { roughness: 0.4 });
+    for (let i = 0; i < 4; i++) mesh(G.cyl(0.4, 0.4, 0.18, 16), i % 2 ? ccwRedM : ccwWhiteM, { x: ccwx, y: 0.09 + i * 0.18, z: ccwz, parent: W });
+    mesh(G.cyl(0.42, 0.42, 0.04, 16), ccwCapM, { x: ccwx, y: 0.72, z: ccwz, parent: W });
+    P.addBox(ccwx, 0.36, ccwz, 0.8, 0.72, 0.8, { cam: false });
+    const ccwWard = makeWardrobe(r, { shirts: [0xffe0ea, 0xbfe7ff, 0xfff3b0], pants: [0x7fd7ff, 0xff9ecf, 0x2a2420] });
+    const ccwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: ccwWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(ccwRig.group);
+    game.npcs.push(new Crossworder(game, ccwRig, { x: ccwx, z: ccwz, ry: ccwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this gumdrop, now \u2014 it took me three tries to find one solid enough to sit on.", "Gingerbread men don't do crosswords. Say it's not worth the royal icing, and maybe it isn't."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
