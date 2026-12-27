@@ -9302,6 +9302,36 @@ function buildForest(game, entry) {
     game.npcs.push(new SnowballFight(game, pineKids[0], pineKids[1], { cx: -53, cz: 20.5, gap: 5,
       color: r.pick([0x6b4a2e, 0x8a6a4a, 0x7a5a3a]), splashColors: [0x8a6a4a, 0xc9a86a, 0x6b4a2e], catIcon: '\ud83c\udf30', catLine: 'Watch the bombardment, kitty!' })); }
 
+  // Crossworder rollout, stop two of seven: round 2121 introduced `Crossworder` (55-npcs.js, right
+  // after `Knitter`) on the Neighborhood's own open green, an old man working a folded puzzle pad on
+  // a park bench. This wood never got a stop of its own in that round, and nothing else in the game
+  // does a crossword either, so the same figure now sits here too, unchanged controller and grid,
+  // just reseated on one of this wood's own stumps and given fresh clothes and lines.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+  // hare, frog, the tailor, the two pinecone-fight kids above and every other vignette in this wood
+  // had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 154,200-point cloud) swept a 2 m grid of open forest floor (radius 12-50,
+  // short of the radius (58) where `forestRegion()`'s own procedural fill takes over, deliberately kept
+  // well back from that hand-off rather than hugging it) against `game.zones.blocked()` (0.5 m pad),
+  // this wood's 466 physics boxes (knee-to-head band only) and 255 physics circles plus the whole
+  // tracked cloud, then refined on a 0.5 m grid. `(-12, -30)` came back clearest of the safer-radius
+  // candidates: 4.12 m from the nearest tracked box, circle or wandering soul across the whole run,
+  // radius 32.3 — 66 m from the tailor at (-20.5, 35.5) and 65 m from the pinecone fight above, so no
+  // chance of crowding either. Ground there runs 0.956-0.977 m across a full metre in every direction,
+  // flat enough for a stump to sit level without any terrain work. Shirt colours (0x3a5a4a/0x5a4a3a/
+  // 0x4a4a3a, a mossy olive-brown family) checked by hand against every `shirts:` literal already in
+  // this wood's own build — no exact clash.
+  { const ncwx = -12, ncwz = -30, ncwry = atan2(0 - ncwx, 0 - ncwz);
+    placeT(game, U, makeStump(r), ncwx, ncwz, r() * TAU); boxT(game, ncwx, ncwz, 1.0, 0.75, 1.0, { cam: false });
+    const ncwWard = makeWardrobe(r, { shirts: [0x3a5a4a, 0x5a4a3a, 0x4a4a3a], pants: [0x2a2420, 0x3a3327], shoes: [0x2a2018] });
+    const ncwRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: true, wardrobe: ncwWard }),
+      hat: 'flatcap', hatColor: 0x3a3327, jacket: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.6) });
+    W.add(ncwRig.group);
+    game.npcs.push(new Crossworder(game, ncwRig, { x: ncwx, z: ncwz, ry: ncwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", 'Mind your claws on this stump, now \u2014 I only just got comfortable.', "Quieter out here than the bench back home. Suits this one just fine."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

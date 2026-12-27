@@ -61811,3 +61811,48 @@ no exact clash.
 visual check was possible in this environment (no browser, no Playwright), so whether the grid and
 its graphite marks read clearly at this scale is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2122 — a crossword solver reaches Whisper Woods, second stop of the `Crossworder` rollout
+
+Round 2121 introduced `Crossworder` (55-npcs.js, right after `Knitter`) on the Neighborhood's own
+open green: an old man working a folded puzzle pad propped up in one hand, pencil tapping away in the
+other, the grid's squares darkening in one at a time until the page turns and a fresh blank grid
+starts. That round never got a second stop, and a grep across the whole source confirmed nobody else
+anywhere does a crossword either, so this round carries the same figure, unchanged controller and
+grid, to Whisper Woods — just reseated on one of this wood's own stumps instead of a park bench, and
+given fresh clothes and lines.
+
+**An old man now sits on a stump deep in the quiet forest floor south-west of the chalk artist and the
+tailor, puzzle pad propped against one hand, pencil ticking away at the grid in the other.** *"Seven
+letters, 'small striped mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your
+claws on this stump, now — I only just got comfortable."* *"Quieter out here than the bench back home.
+Suits this one just fine."* Saying hello to him is the usual kind of friend too, this wood's own count
+rising from 298 to 299.
+
+No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end, the
+pad and pencil built straight into the class and parented onto the rig's hands after `makeHuman()`'s
+own `bakeRig()` has run, same reason Knitter's needles never needed a `userData.keep` of their own. He
+sits on the same `makeStump()` (62-props-nature.js) this wood's own knitter, whittler, tailor and
+vine-rope twister already use, with the same 1.0×0.75×1.0 `boxT` collider those stumps already need.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+hare, frog, the tailor and the two pinecone-fight kids had all settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames into a 154,200-point cloud) swept
+a 2 m grid of open forest floor (radius 12-50, short of the radius (58) where `forestRegion()`'s own
+procedural fill takes over, deliberately kept well back from that hand-off rather than hugging it)
+against `game.zones.blocked()` (0.5 m pad), this wood's 466 physics boxes (knee-to-head band only) and
+255 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-12, -30)` came back
+clearest among the safer-radius candidates: 4.12 m from the nearest tracked box, circle or wandering
+soul across the whole run, radius 32.3 — 66 m from the tailor at (-20.5, 35.5) and 65 m from the
+pinecone fight, nowhere near either. Ground there runs 0.956-0.977 m across a full metre in every
+direction, flat enough for a stump to sit level with no terrain work needed. Shirt colours
+(0x3a5a4a/0x5a4a3a/0x4a4a3a, a mossy olive-brown family) checked by hand against every `shirts:`
+literal already in this wood's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98%. No
+visual check was possible in this environment (no browser, no Playwright), so whether the grid and its
+graphite marks read clearly against the forest floor is unverified — the usual caveat every round like
+this carries. `Crossworder` has now reached two of the seven worlds; the other five are left for a
+future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
