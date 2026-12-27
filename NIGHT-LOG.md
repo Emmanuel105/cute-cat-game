@@ -62267,3 +62267,46 @@ possible in this environment (no browser, no Playwright), so whether the cube an
 clearly against the sand is unverified — the usual caveat every round like this carries.
 `CubeSolver` has now reached five of the seven worlds; Frosty Peak and Whisper Woods still left.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2133 — a cube solver reaches Frosty Peak, sixth stop of the `CubeSolver` rollout
+
+`CubeSolver` has now visited the Neighborhood's lawn, Robot City's concrete, Victorian's green,
+Candy Land's meadow and Sunny Shore's sand. This carries the same unchanged controller and cube up
+onto the mountain: one world still left.
+
+**A standing figure now works a small twisty puzzle cube over in both hands out on the open
+snowfield.** Two of its faces pick themselves out sticker by sticker — nine squares apiece — until
+each face is a single solid colour, then a puff of dust in those two finished colours and a fresh
+scramble starts over, forever. *"Forty seconds flat — slower than yesterday, but don't let it go to
+your head, puss."* *"Careful where you put those paws — knock it clean out of my hands and I'm
+starting from scratch."* *"In my day it was a sliding puzzle, not six colours to chase through the
+fog."* Saying hello to him is the usual kind of friend too.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, the
+cube, its black body and its eighteen stickers all built straight into the class and parented onto
+a hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed and no terrain prop
+either — `CubeSolver` places its own rig straight on `game.physics.ground0()`, same as the other
+standing figures already scattered across this mountain.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+snowman-building boy and the crossword solver had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames into a 145,200-point cloud) swept a
+2 m grid of the open snowfield (radius 12-50, short of the 58 m radius where `snowRegion()`'s own
+procedural fill takes over) against `game.zones.blocked()`, this mountain's own 435 physics boxes
+(knee-to-head band only) and 267 physics circles plus the whole tracked cloud, then refined on a
+0.5 m grid. The single clearest cell on offer came in steeply sloped (0.19 m across a 0.6 m square),
+so `(30.5, -14)` was picked instead, trading a little clearance for a flat stand: 3.78 m from the
+nearest tracked box, circle or cloud point across the whole run, radius 33.6, and 4.72 m clear of
+the nearest named neighbour. Ground there runs a gentle 1.12-1.18 m across the surrounding square,
+flat enough that no terrain grading was needed. Shirt colour 0x5a3a6a (a muted violet) and pants
+colour 0x2a2a28 (near-black umber) both checked by hand against every `shirt:`/`shirts:`/`pants:`
+literal already in this mountain's own sprawling build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, and "every NPC is in the scene graph" held. No visual check was possible in this
+environment (no browser, no Playwright), so whether the cube and its stickers read clearly against
+the snow is unverified — the usual caveat every round like this carries. `CubeSolver` has now
+reached six of the seven worlds; only Whisper Woods is left. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

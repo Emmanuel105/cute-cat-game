@@ -8561,6 +8561,57 @@ function buildSnowVillage(game, entry) {
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this stump, now \u2014 it's colder than it looks under all this snow.", 'Up here the wind keeps trying to turn the page for me. Unhelpful, every time.'] }));
   }
 
+  // `CubeSolver` rollout, sixth stop of seven: rounds 2128-2132 carried the same controller and
+  // cube to the Neighborhood, Robot City, Victorian, Candy Land and Sunny Shore. Frosty Peak is
+  // next; only Whisper Woods is left after this.
+  //
+  // **A standing figure now works a small twisty puzzle cube over in both hands out on the open
+  // snowfield.** Two of its faces pick themselves out sticker by sticker — nine squares apiece —
+  // until each face is a single solid colour, then a puff of dust in those two finished colours and
+  // a fresh scramble starts over, forever. *"Forty seconds flat \u2014 slower than yesterday, but
+  // don't let it go to your head, puss."* *"Careful where you put those paws \u2014 knock it clean
+  // out of my hands and I'm starting from scratch."* *"In my day it was a sliding puzzle, not six
+  // colours to chase through the fog."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end,
+  // the cube, its black body and its eighteen stickers all built straight into the class and
+  // parented onto a hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed and
+  // no terrain prop either — `CubeSolver` places its own rig straight on `game.physics.ground0()`,
+  // the same way the other standing figures already do on this mountain.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy and the crossword solver above had all settled, then a second pass
+  // sampling every live NPC's own position every 15th frame over 9000 more frames into a 145,200-
+  // point cloud) swept a 2 m grid of the open snowfield (radius 12-50, short of the 58 m radius
+  // where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // mountain's own 435 physics boxes (knee-to-head band only) and 267 physics circles plus the
+  // whole tracked cloud, then refined on a 0.5 m grid. The single clearest cell came in steeply
+  // sloped, so `(30.5, -14)` was picked instead for a flatter stand: 3.78 m from the nearest tracked
+  // box, circle or cloud point across the whole run, radius 33.6, and 4.72 m clear of the nearest
+  // named neighbour. Ground there runs a gentle 1.12-1.18 m across the surrounding square, flat
+  // enough for a standing figure with no terrain grading needed. Shirt colour 0x5a3a6a (a muted
+  // violet) and pants colour 0x2a2a28 (near-black umber) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build — no exact
+  // clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+  // 90s here. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the cube and its stickers read clearly against the snow is unverified — the usual
+  // caveat every round like this carries. `CubeSolver` has now reached six of the seven worlds;
+  // Whisper Woods is the only one left.
+  {
+    const fpcsx = 30.5, fpcsz = -14, fpcsry = atan2(0 - fpcsx, 0 - fpcsz);
+    const fpcsWard = makeWardrobe(r, { shirts: [0x5a3a6a], pants: [0x2a2a28, 0x2a2420] });
+    const fpcsRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: fpcsWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(fpcsRig.group);
+    game.npcs.push(new CubeSolver(game, fpcsRig, { x: fpcsx, z: fpcsz, ry: fpcsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", 'In my day it was a sliding puzzle, not six colours to chase through the fog.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
