@@ -32021,6 +32021,51 @@ function buildCandyLand(game, entry) {
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this side of the castle gets one eventually. Haven't decided who's next."] }));
   }
 
+  // Sunny Shore's own dry sand has had a kid lobbing a corked bottle into the surf to watch it bob
+  // since round 1700-something, but the chocolate river — this land's own stretch of open water, with
+  // an angler, a watcher, a stone skipper, a duck pair and a water wheel already working it — never
+  // had anyone throw anything in just to see it float. Reuses `BottleTosser` (55-npcs.js) unchanged:
+  // same windup-throw-bob cycle, the same corked glass bottle, just facing the chocolate instead of
+  // the tide.
+  //
+  // **A boy now stands on the river's quiet south bank, a bottle in hand, and lobs it out into the
+  // chocolate in a lazy arc — it lands with a splash of pale droplets and bobs in place a while before
+  // he wades in for it and starts again.** *"Who do you think will find this one, puss?"* *"Short note
+  // this time — I'm running low on paper."* *"Fudge-brown water and a cork bottle. Sinks about as
+  // often as it floats."* Saying hello to him is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+  // every gingerbread man, every game and race, the squirrel, the tailor, the braider, the chalker and
+  // the bird-bath sparrows had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames) checked a stretch of the south bank well east of the river
+  // angler (26, -13), the river watcher (26, -11), the duck pair's swim range (x 61-79) and the stone
+  // skipper (150, -13.5) — the whole stretch the fill-exclusion band (`abs(z + 18) < 10`) keeps clear of
+  // `candyRegion()`'s own procedural canes and lollipops regardless of radius, so nothing scattered
+  // there either. `(112, -12)` came back clearest: 2.60 m from the nearest tracked box (the river's own
+  // blocking wall, not a collision — the kid stands well short of it), 33.07 m from the nearest other
+  // soul or physics circle across the whole tracked window, at radius 112.6 from the origin — deep
+  // inside the 480 m walk limit, past the 92 m radius where the fill would otherwise start but safely
+  // inside the river's own exclusion band regardless. `ry: PI` faces the kid due south (`fz=-1`) toward
+  // the river, so the fixed 3 m throw lands at (112, -15) — 0.5 m inside the visible chocolate plane
+  // (z -14.5 to -21.5), confirmed landing squarely inside the river's own blocking box rather than
+  // short of it on the bank. Ground is this land's usual flat `flatPlane` (`ground0` = 0), so no terrain
+  // work was needed.
+  //
+  // Built dead last, right after the Braider above, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and anything
+  // built earlier would have had its own timing-sensitive pick shifted by it. `BottleTosser`'s own
+  // draws (`this.t`, `this.wait`, `this.bobDur`) come off the shared global `rnd()`, not this land's
+  // `r()`, so it costs nothing later either way.
+  {
+    const btx = 112, btz = -12;
+    const btWard = makeWardrobe(r, { shirts: [0x4a8a6a, 0x7fd7ff], pants: [0x8d6e63, 0x2a2420] });
+    const btRig = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: btWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(btRig.group);
+    game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: PI,
+      cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", 'Fudge-brown water and a cork bottle. Sinks about as often as it floats.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

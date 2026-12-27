@@ -61422,3 +61422,40 @@ friend count rose from 274 to 275. No visual check was possible in this environm
 Playwright), so whether the three balls and the finished face read clearly against the snow is
 unverified — the usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+
+## Round 2113 — a bottle tosser reaches Candy Land's chocolate river
+
+Sunny Shore has had a kid lobbing a corked bottle into the surf to watch it bob for rounds now, but
+the chocolate river — Candy Land's own stretch of open water, already worked by an angler, a watcher,
+a stone skipper, a swimming duck pair and a water wheel — never had anyone throw anything in just to
+see it float. This round carries `BottleTosser` (`55-npcs.js`) unchanged to the river's quiet south
+bank: same windup-throw-bob cycle, same corked glass bottle, just facing chocolate instead of tide.
+
+**A boy now stands on the river's south bank well east of everyone else out here, lobs a bottle out
+into the chocolate in a lazy arc, lets it bob a while, then wades in for it and starts again.**
+*"Who do you think will find this one, puss?"* *"Short note this time — I'm running low on paper."*
+*"Fudge-brown water and a cork bottle. Sinks about as often as it floats."* Saying hello to him is the
+usual kind of friend too.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread
+man, every game and race, the squirrel, the tailor, the braider and the chalker had all settled, then
+a second pass tracking every live NPC's and physics circle's own position every 15th frame over 9000
+more frames) checked the south bank well east of the river angler (26, -13), the river watcher (26,
+-11), the duck pair's swim range (x 61-79) and the stone skipper (150, -13.5) — the whole stretch
+`candyRegion()`'s own fill-exclusion band (`abs(z + 18) < 10`) already keeps clear of procedural canes
+and lollipops regardless of radius. `(112, -12)` came back clearest: 2.60 m from the nearest tracked
+box (the river's own blocking wall, not a collision — the kid stands well short of it) and 33.07 m
+from the nearest other soul or physics circle across the whole tracked window, at radius 112.6 from
+the origin. `ry: PI` faces the kid due south toward the river, so the fixed 3 m throw lands at
+(112, -15) — confirmed by the same probe to land squarely inside the river's own blocking box, 0.5 m
+past its near edge, rather than short of it on dry bank. Ground is this land's usual flat `flatPlane`,
+so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 91%. Candy Land's own friend
+count rose from 263 to 264. No visual check was possible in this environment (no browser, no
+Playwright), so whether the bottle reads clearly against the chocolate is unverified — the usual
+caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
