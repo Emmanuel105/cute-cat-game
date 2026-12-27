@@ -61555,3 +61555,48 @@ warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkab
 and the paddle actually read clearly against the factory floor, and whether the ball's flatter arc
 looks like a paddle swat rather than a badminton clear, are both unverified — the usual caveat every
 round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2116 — a marshmallow fight breaks out in Candy Land
+
+A long search again tonight: cobblers, blacksmiths, barbers, bakers, quilters, weavers, ukuleles,
+xylophones, cornhole, shuffleboard, dominoes, ring toss, wheelbarrow races, fortune tellers, crystal
+balls, beekeepers, firefly jars, snow globes, carolers, wreaths — every one of them already built,
+usually in all seven worlds. So this round went looking for classes that were reskinned once but never
+rolled further, rather than a brand-new idea. `SnowballFight` (55-npcs.js) turned out to be exactly
+that: a fully parametrised two-kid scuffle (`color`, `splashColors`, `catIcon`, `catLine` all optional,
+each defaulting to the original snowball literal) already reskinned once for the Neighborhood as a
+water-balloon fight, but never taken anywhere else. Candy Land has eight marshmallow bushes scattered
+around its meadow as pure scenery since the regional fill first dropped them (long since past) —
+nobody was ever seen picking one to throw.
+
+**Two kids now crouch in Candy Land's meadow beside one of its marshmallow bushes, scooping and
+pelting a running scuffle of soft white marshmallows at each other, flinching when one lands, and
+taking a shot at any cat that wanders too close.** No dialogue of their own — like the water-balloon
+kids and the snowball kids before them, `SnowballFight` never calls `greetable()`, so neither one
+becomes a friend; a cat walking by only gets *"☁️ 'Sticky paws now, kitty!'"* if a marshmallow actually
+lands on it. No new controller, no new mesh, no new SFX: same crouch/dodge/pack-and-throw animation
+and the same `SFX.bounce()`/`SFX.click()`/`SFX.tag()` the class already used, just white-and-cream
+colours standing in for snow or water.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread man, every game and
+race, the squirrel, the tailor, the braider, the chalker, the bird-bath sparrows and the bottle tosser
+had all settled, then a second pass sampling every live NPC's and physics circle's own position every
+15th frame over 9000 more frames into a position cloud) swept a 2 m grid of the whole meadow out to the
+88 m radius short of `candyRegion()`'s own 92 m fill hand-off, excluding the chocolate river's own
+exclusion band (`abs(z + 18) < 10`), then refined on a 0.5 m grid. `(-36, -40)` came back clearest:
+7.4 m from the nearest tracked box — the marshmallow bush itself at (-36, -48), the one the two kids
+now stand right beside — and clear of everything else sampled over the whole run by a wider margin
+still. Ground here is this land's usual flat `flatPlane`, so no terrain work was needed. Built dead
+last, right after the bottle tosser, so none of this round's own draws from this land's shared `r()`
+sequence could shift anything built earlier.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 91%. Candy Land's
+own friend count stayed at 264 — these two were never meetable, same as every `SnowballFight` pair
+before them. No visual check was possible in this environment (no browser, no Playwright), so whether
+the white marshmallows read clearly against the meadow grass is unverified — the usual caveat every
+round like this carries. `SnowballFight` has now reached three of the seven worlds (Neighborhood as
+water balloons, Frosty Peak as snow, Candy Land as marshmallows); Robot City, Victorian, Sunny Shore
+and Whisper Woods are left for a future round to find a fitting projectile for, if one exists. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

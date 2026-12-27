@@ -19134,6 +19134,34 @@ function buildCandyLand(game, entry) {
       cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", 'Fudge-brown water and a cork bottle. Sinks about as often as it floats.'] }));
   }
 
+  // Eight marshmallow bushes have sat scattered around this meadow as pure scenery since the fill first
+  // dropped them (10975 above) — nobody was ever seen picking one to throw. This carries `SnowballFight`
+  // (55-npcs.js), already reskinned once for the Neighborhood's own water-balloon fight via its optional
+  // `color`/`splashColors`/`catIcon`/`catLine` fields, to the meadow right beside the bush at (-36, -48):
+  // the same crouch-dodge-pack-and-throw scuffle, soft white marshmallows standing in for snow or water.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread man, every game and
+  // race, the squirrel, the tailor, the braider, the chalker, the bird-bath sparrows and the bottle
+  // tosser above had all settled, then a second pass sampling every live NPC's and physics circle's own
+  // position every 15th frame over 9000 more frames into a position cloud) swept a 2 m grid of the whole
+  // meadow out to the 88 m radius short of `candyRegion()`'s own 92 m fill hand-off, excluding the
+  // chocolate river's own exclusion band (`abs(z + 18) < 10`), then refined on a 0.5 m grid. `(-36, -40)`
+  // came back clearest: 7.4 m from the nearest tracked box — the marshmallow bush itself at (-36, -48),
+  // the one the two kids now stand right beside — and clear of every other sampled soul and box over the
+  // whole run by a wider margin still. Ground here is this land's usual flat `flatPlane`, so no terrain
+  // work was needed.
+  //
+  // Built dead last, right after the bottle tosser above, for the usual reason: `makeHuman()` and
+  // `randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and anything
+  // built earlier would have had its own timing-sensitive pick shifted by it.
+  { const fightWard = makeWardrobe(r, { shirts: [0xff6f91, 0x4cc9f0], pants: [0x2b2d42, 0x774936], shoes: [0xfff4e0, 0xf4a300] });
+    const fightKids = [false, true].map((female) => makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: fightWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }));
+    for (const k of fightKids) W.add(k.group);
+    game.npcs.push(new SnowballFight(game, fightKids[0], fightKids[1], { cx: -36, cz: -40, gap: 4.5,
+      color: r.pick([0xfffaf0, 0xffe8d6, 0xffffff]), splashColors: [0xffffff, 0xfff0db, 0xffe3f3], catIcon: '\u2601\ufe0f', catLine: 'Sticky paws now, kitty!' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
