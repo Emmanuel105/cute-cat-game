@@ -62310,3 +62310,48 @@ environment (no browser, no Playwright), so whether the cube and its stickers re
 the snow is unverified — the usual caveat every round like this carries. `CubeSolver` has now
 reached six of the seven worlds; only Whisper Woods is left. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2134 — a cube solver reaches Whisper Woods, seventh and final stop of the `CubeSolver` rollout
+
+`CubeSolver` has now visited the Neighborhood's lawn, Robot City's concrete, Victorian's green,
+Candy Land's meadow, Sunny Shore's sand and Frosty Peak's snowfield. This carries the same
+unchanged controller and cube into Whisper Woods — the last of the seven worlds.
+
+**A standing figure now works a small twisty puzzle cube over in both hands on the open forest
+floor north-east of the glade.** Two of its faces pick themselves out sticker by sticker — nine
+squares apiece — until each face is a single solid colour, then a puff of dust in those two
+finished colours and a fresh scramble starts over, forever. *"Forty seconds flat — slower than
+yesterday, but don't let it go to your head, puss."* *"Careful where you put those paws — knock it
+clean out of my hands and I'm starting from scratch."* *"In my day it was a sliding puzzle, not six
+colours to chase through the fog."* Saying hello to him is the usual kind of friend too.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, the
+cube, its black body and its eighteen stickers all built straight into the class and parented onto
+a hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed and no terrain prop
+either — `CubeSolver` places its own rig straight on `game.physics.ground0()`, same as the other
+standing figures already scattered through this wood.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+hare, frog, dragonfly and every vignette already placed in this wood had all settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames into a 154,800-
+point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m radius where
+`forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this wood's own
+475 physics boxes (knee-to-head band only) and 258 physics circles plus the whole tracked cloud,
+then refined on a 0.5 m grid. The single clearest cell sat right against a hand-placed decorative
+rock that carries no collider of its own, too close for comfort visually even though the physics
+sweep let it through — so `(11, 37)` was picked instead: 4.18 m from the nearest tracked box, circle
+or cloud point across the whole run (the cup-and-ball kid seated at (15.5, 36.5)), radius 38.6, and
+4.44 m clear of the nearest named neighbour, the inner-ring tree at (12, 32). Ground there runs
+0.865-0.920 m across the surrounding 0.8 m square, flat enough that no terrain grading was needed.
+Shirt colour 0x4a6a6a (a muted slate teal) and pants 0x3a2a30 (a dark plum-brown) both checked by
+hand against every `shirt:`/`shirts:`/`pants:` literal already in this wood's own sprawling build —
+no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 98%. Whisper Woods' own
+friend count rose to 300. No visual check was possible in this environment (no browser, no
+Playwright), so whether the cube and its stickers read clearly against the forest floor is
+unverified — the usual caveat every round like this carries. The `CubeSolver` rollout is now
+complete: all seven worlds have one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
