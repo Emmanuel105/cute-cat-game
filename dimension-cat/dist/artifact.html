@@ -40732,6 +40732,51 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Badminton(game, ppA, ppB, ppBall, { cx: ppx, cz: ppz, gap: ppGap, arc: 0.35, cryIcon: '\ud83c\udfd3', cries: ppLines }));
   }
 
+  // `SnowballFight` (55-npcs.js) had reached five of the seven worlds (Neighborhood, Candy Land,
+  // Sunny Shore, Frosty Peak, Whisper Woods) by round 2118, which left its own log entry naming
+  // Robot City and Victorian as the two still waiting for a projectile that actually fits — no snow,
+  // no chocolate river, no dune sand, no loose pinecones anywhere in this city's own concrete sprawl.
+  // Scrap paper turned out to be the one thing this factory floor already has in abundance: every
+  // rejected blueprint and failed test sheet ends up as a crumpled ball in somebody's hand anyway.
+  //
+  // **Two off-shift workers out past the west yard now crumple scrap blueprint sheets into balls and
+  // lob them at each other in the same crouch-dodge-pack-and-throw scuffle every earlier reskin
+  // already uses, flinching when one lands and beaning any cat that wanders too close.** No dialogue
+  // of their own — like every `SnowballFight` pair before them, the class never calls `greetable()`,
+  // so neither one becomes a friend; a cat caught in the crossfire only gets 📄 "Filed under 'ouch,'
+  // kitty!" if a ball actually lands on it. No new class, no new mesh, no new SFX: an off-white
+  // blueprint-paper palette stands in for snow, water, sand or pinecone this time, and a fresh
+  // grey-and-safety-orange `makeWardrobe()` pair (0x8a99a8/0xc9602f shirts, 0x33363f/0x242830 pants,
+  // neither combination used anywhere else in this city's own sprawling build) stands in for the usual
+  // substitute `makeHuman()` pair.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every
+  // wandering and patrolling robot, the sentry, the freeze dancer, the Braider, the checkers pair and
+  // the ping-pong pair above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 147,000-point cloud) swept a 2 m grid of
+  // open factory floor (radius 10-90, short of the radius (98) where `robotRegion()`'s own procedural
+  // fill takes over) against `game.zones.blocked()`, this city's own 1299 live physics boxes and 268
+  // physics circles plus that whole position cloud, then refined on a 0.5 m grid. `(-72.5, -53)` came
+  // back clearest: 6.40 m from the nearest tracked box, circle or cloud point across the whole run,
+  // radius 89.81 — comfortably short of the search cap and the 98 m hand-off, and 8.32 m clear of the
+  // nearest hand-placed neighbour, a wandering `Leapfrog` pair. This city's own floor is a flat
+  // `flatPlane()` (`ground0` = 0), so no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the ping-pong table above, so its own
+  // draws from this world's local `r()` sequence disturb nothing built earlier.
+  {
+    const rpfx = -72.5, rpfz = -53, rpfGap = 4.5;
+    const rpfWard = makeWardrobe(r, { shirts: [0x8a99a8, 0xc9602f], pants: [0x33363f, 0x242830] });
+    const rpfA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: rpfWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    const rpfB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: rpfWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(rpfA.group); W.add(rpfB.group);
+    game.npcs.push(new SnowballFight(game, rpfA, rpfB, { cx: rpfx, cz: rpfz, gap: rpfGap,
+      color: 0xe8e4d8, splashColors: [0xf2efe6, 0xd8d2c0, 0xc9c2a8], catIcon: '\ud83d\udcc4', catLine: 'Filed under "ouch," kitty!' }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

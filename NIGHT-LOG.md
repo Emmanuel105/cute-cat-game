@@ -61678,3 +61678,41 @@ whether the sand-coloured throws read clearly against the dune is unverified —
 round like this carries. `SnowballFight` has now reached five of the seven worlds; Robot City and
 Victorian are left for a future round to find a fitting projectile for, if one exists. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2119 — a paper-wad fight reaches Robot City, sixth stop of the `SnowballFight` rollout
+
+Round 2118's own log entry named two worlds still waiting for a `SnowballFight` reskin that fits:
+Robot City and Victorian. Robot City was the easier of the two — no snow, no chocolate river, no
+dune sand and no loose pinecones anywhere in its own concrete sprawl, but every rejected blueprint
+and failed test sheet in a factory this size ends up crumpled in somebody's hand anyway.
+
+**Two off-shift workers out past the west yard now crumple scrap blueprint sheets into balls and lob
+them at each other in the same crouch-dodge-pack-and-throw scuffle every earlier reskin already
+uses, flinching when one lands and beaning any cat that wanders too close.** No dialogue of their
+own — like every `SnowballFight` pair before them, the class never calls `greetable()`, so neither
+one becomes a friend; a cat caught in the crossfire only gets 📄 *"Filed under 'ouch,' kitty!"* if a
+ball actually lands on it. No new class, no new mesh, no new SFX: an off-white blueprint-paper
+palette stands in for snow, water, sand or pinecone this time, and a fresh grey-and-safety-orange
+`makeWardrobe()` pair stands in for the usual substitute `makeHuman()` pair.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so every wandering and
+patrolling robot, the sentry, the freeze dancer, the Braider, the checkers pair and the ping-pong
+pair had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+9000 more frames into a 147,000-point cloud) swept a 2 m grid of open factory floor (radius 10-90,
+short of the radius (98) where `robotRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this city's own 1299 live physics boxes and 268 physics circles plus that
+whole position cloud, then refined on a 0.5 m grid. `(-72.5, -53)` came back clearest: 6.40 m from
+the nearest tracked box, circle or cloud point across the whole run, radius 89.81 — comfortably short
+of the search cap and the 98 m hand-off, and 8.32 m clear of the nearest hand-placed neighbour, a
+wandering `Leapfrog` pair. This city's own floor is a flat `flatPlane()` (`ground0` = 0), so no
+terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 87%. Robot City's
+own friend count stayed at 274 — this pair was never meetable, same as every `SnowballFight` pair
+before them. No visual check was possible in this environment (no browser, no Playwright), so whether
+the paper-coloured throws read clearly against the dark factory floor is unverified — the usual
+caveat every round like this carries. `SnowballFight` has now reached six of the seven worlds; only
+Victorian is left, still waiting for a future round to find a fitting projectile for, if one exists.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
