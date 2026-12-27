@@ -61459,3 +61459,43 @@ count rose from 263 to 264. No visual check was possible in this environment (no
 Playwright), so whether the bottle reads clearly against the chocolate is unverified — the usual
 caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+
+## Round 2114 — a bottle tosser reaches Victorian's canal, third stop of the rollout
+
+Sunny Shore's dry sand and Candy Land's chocolate river both have a kid lobbing a corked bottle into
+the water to watch it bob, but Victorian's own canal — already worked by an angler, a watcher, a
+mudlark, a stone skipper, a duck pair, a swan and a water wheel — never had anyone throw anything in
+just to see it float. This round carries `BottleTosser` (`55-npcs.js`) unchanged to the canal's own
+"quietest stretch," the one west of the west bridge the game's own dialogue already calls out.
+
+**A girl now stands on the canal's south bank, well past the west bridge and short of the furthest
+boat, and lobs a bottle out into the water in a lazy arc, lets it bob a while, then wades in for it
+and starts again.** *"Who do you think will find this one, puss?"* *"Short note this time — I'm
+running low on paper."* *"Fog and canal water. Sinks about as often as it floats."* Saying hello to
+her is the usual kind of friend too.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade timer,
+3600 settling frames so every top-hat, bonnet, the lamplighter, the fiddler and the canal's own
+angler, watcher, mudlark, duck pair and swan had all settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames) swept the south bank west of the west
+bridge (-96, 30) and short of the furthest boat (-140, 30) — clear of the mudlark (-10, 37.3), the
+duck pair (x 46-64) and the swan (x 110-137) by a wide margin. `(-116, 37.2)` came back clearest:
+2.60 m from the nearest tracked box, the canal's own south retaining wall, and far clearer than that
+of everything else sampled over the whole run — the same margin the two earlier tossers already keep
+from their own water's edge. `ry: PI` faces her north across the bank toward the water, so the fixed
+3 m throw lands at (-116, 34.2), just inside the canal's own blocking wall rather than short of it on
+dry ground. Ground here is this town's usual flat plane, so no terrain work was needed. Built dead
+last in the build function, after `victorianRegion()`'s own procedural fill, so none of this round's
+own random draws could shift anything upstream.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. Victorian's
+own friend count rose from 315 to 316. No visual check was possible in this environment (no browser,
+no Playwright), so whether the bottle reads clearly against the canal water is unverified — the usual
+caveat every round like this carries. `BottleTosser` has now reached three of the seven worlds; the
+rest (the Neighborhood's lake and park pond, Robot City's drain, Frosty Peak's frozen ice hole and
+Whisper Woods' glowing pond) are all either frozen, too small, or already crowded with other water
+life, and may need a different treatment rather than a straight rollout. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
