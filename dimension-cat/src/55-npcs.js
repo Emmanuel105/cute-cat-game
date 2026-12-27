@@ -3264,6 +3264,64 @@ class CubeSolver {
   }
 }
 
+// ---------------------------------------------------------------- domino toppler: a kid kneels behind a short row of standing
+// domino tiles (built straight into the class, no prop factory needed, the same free-standing-group trick
+// `SnowmanBuilder`'s own snowman already uses), reaches out to flick the lead tile, and watches the row topple
+// one by one in a wave down the line; once the last one is down and the row's held flat a moment, a puff of
+// dust and they all pop back upright for another go.
+class DominoToppler {
+  // `t0`/`cryT0`/`cycleT0` seed the pose clock, the first cry countdown and the fall-cycle clock from a
+  // caller-supplied value instead of the shared global `rnd()` sequence, the same spare-the-sequence escape
+  // hatch every sibling controller in this file already carries.
+  constructor(game, rig, { x, z, ry = 0, n = 7, side = 1, tileColor = 0xf3ead8, pipColor = 0x1a1a1a, cries = null, cryIcon = '▪️', t0 = null, cryT0 = null, cycleT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // shins flat on the ground, same kneel as `Jacks`/`MarbleShooter`
+    const [rowX, rowZ] = localXZ(x, z, 0, 0.42, ry); this.rowX = rowX; this.rowZ = rowZ;   // the row sits just past the kid's own knees, straight ahead
+    const tileW = 0.05, tileH = 0.16, tileD = 0.028, gap = 0.1;
+    const tm = mat(tileColor, { roughness: 0.4 }), pm = mat(pipColor, { roughness: 0.6 });
+    this.n = n; this.tiles = [];
+    const y0 = game.physics.ground0(rowX, rowZ);
+    for (let i = 0; i < n; i++) {
+      const ox = (i - (n - 1) / 2) * gap, [tx, tz] = localXZ(x, z, ox, 0.42, ry);
+      const g = group(tx, y0, tz, game.world); g.rotation.y = ry;
+      mesh(G.box(tileW, tileH, tileD), tm, { y: tileH / 2, parent: g });
+      for (const py of [tileH * 0.68, tileH * 0.32]) mesh(G.sphere(0.008, 6, 5), pm, { y: py, z: tileD / 2 + 0.002, shadow: 'none', parent: g });   // a pip or two on the face toward the kid
+      this.tiles.push(g);
+    }
+    this.fallDur = 0.3; this.stagger = 0.22; this.holdDur = 1.6;
+    this.total = (n - 1) * this.stagger + this.fallDur + this.holdDur;
+    this.cycleT = cycleT0 ?? rnd() * this.total;
+    this.circle = game.physics.addCircle(this, x, z, 0.55);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.32, 6, dt); rig.body.position.y = 0; rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    this.cycleT += dt;
+    if (this.cycleT >= this.total) {   // the last tile's held flat a moment: a puff of dust, and the whole row pops back upright
+      this.cycleT -= this.total; SFX.poof();
+      this.game.fx.emit(this.rowX, rig.group.position.y + 0.3, this.rowZ, { count: 5, colors: [0xf3ead8, 0xd8cdb8], speed: 0.5, up: 0.5, life: 0.5, gravity: 4 });
+    }
+    for (let i = 0; i < this.n; i++) {
+      const start = i * this.stagger, u = min(1, max(0, (this.cycleT - start) / this.fallDur));
+      this.tiles[i].rotation.x = -u * (PI / 2 - 0.08);
+    }
+    if (!rig.gesture) {
+      const mainArm = rig.arms[this.side > 0 ? 0 : 1], offArm = rig.arms[this.side > 0 ? 1 : 0];
+      const flicking = this.cycleT < this.stagger + this.fallDur;   // reaches for the lead tile right at the start of every cycle
+      mainArm.sh.rotation.x = damp(mainArm.sh.rotation.x, flicking ? -0.9 : -0.3, 10, dt); mainArm.el.rotation.x = damp(mainArm.el.rotation.x, flicking ? -1.1 : -0.5, 10, dt); mainArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.3;
+      offArm.sh.rotation.x = damp(offArm.sh.rotation.x, -0.25, 8, dt); offArm.el.rotation.x = damp(offArm.el.rotation.x, -0.4, 8, dt); offArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.15;
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

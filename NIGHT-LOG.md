@@ -62355,3 +62355,54 @@ Playwright), so whether the cube and its stickers read clearly against the fores
 unverified — the usual caveat every round like this carries. The `CubeSolver` rollout is now
 complete: all seven worlds have one. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2135 — a domino toppler, a genuinely new vignette in the Neighborhood
+
+A kid now kneels on the open field between the vegetable patch and the lake, a short row of
+standing domino tiles lined up in front of her. **She reaches out, flicks the lead tile, and
+watches the whole row topple in a wave right down the line** — each tile tipping a beat after the
+one before it, the same stagger a real row of dominoes falls in. Once the last tile's down and
+held flat a moment, a puff of dust and the whole row pops back upright for another go, forever.
+*"Flick — flick — flick! Every one, right down the line."* *"Took me all afternoon standing these
+back up, you know."* *"Don't you dare sneeze on it, puss."* Saying hello to her is the usual kind
+of friend too.
+
+New controller `DominoToppler` (55-npcs.js, right after `CubeSolver`). No prop factory needed: the
+seven tiles are built straight into the class as their own free-standing group parented onto
+`game.world` directly, the same trick `SnowmanBuilder`'s own snowman already uses for a ground prop
+that isn't held in a hand. The topple itself reuses `CubeSolver`'s own per-piece "locked once its
+own clock runs out" shape, just driving a tile's tip angle (via `localXZ()` to lay the row out
+sideways in front of a kneeling rig, the same kneel `Jacks`/`MarbleShooter` already use) instead of
+a sticker's colour.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames, then a second pass sampling every live NPC's own position every 15th frame over
+9000 more frames into a 133,200-point cloud) swept a 2 m grid of open ground in this village (radius
+8-50, well inside the 95 m walk limit, away from the house core) against `game.zones.blocked()`,
+this street's own 345 physics boxes (knee-to-head band only) and 253 physics circles plus the whole
+tracked cloud, then refined on a 0.5 m grid. `(-19, -18.5)` came back clearest: 7.02 m from the
+nearest tracked box, circle or wandering soul across the whole run (the nearest live NPC, a
+Wanderer, sat 7.62 m off), south of the vegetable patch (12, -15) and well short of the lake
+(-34, -48). Ground there is the same flat lawn as the rest of this village, so no terrain work was
+needed. Shirt colour 0x6a3a4a (a muted wine) and pants colour 0x2a3a2a (dark forest green) both
+checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this village's own
+build — no exact clash.
+
+Hit one real snag worth recording: the first version left out `blinkT0`/`idleT0`/`sway0` on the new
+kid's `makeHuman()` call (the same three params `Potter`/`Chandler`/`Whittler` already pass to dodge
+this), so her construction drew three extra values off the shared *global* `rnd()` sequence instead
+of this street's own local `r()`. Nothing about that NPC herself broke — but it nudged every global
+`rnd()` draw after her by one, including the random swap timing on an unrelated `Talkers` pair
+across the street, which tipped `test/run.mjs`'s "two neighbours chat" check (a tight 7-second
+window checking the speaker's arm is mid-raise at a specific frame) over its threshold and failed
+it. Passing `blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU)` off this
+street's own seeded `r()` instead fixed it outright — a reminder that *any* construction-time draw
+off the shared sequence, even one a sibling NPC's own build already relies on by default, can ripple
+into a wholly unrelated check's exact timing elsewhere in the same world.
+
+`node dimension-cat/test/run.mjs` ran clean after the fix: exit 0, every one of 277 checks `ok`, 0
+console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held
+at its usual 99%. No visual check was possible in this environment (no browser, no Playwright), so
+whether the tiles read clearly as they topple against the lawn is unverified — the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.

@@ -10348,6 +10348,47 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new CubeSolver(game, ncsRig, { x: ncsx, z: ncsz, ry: ncsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "Yellow cross is easy. It's always the last layer's corners that get me."] })); }
 
+  // A kid now kneels on the open field between the vegetable patch and the lake, a short row of
+  // standing domino tiles lined up in front — reaches out, flicks the lead one, and watches the row
+  // topple in a wave right down the line. Once the last tile's down and held flat a moment, a puff of
+  // dust and the whole row pops back upright for another go. Saying hello to her is the usual kind of
+  // friend too. New controller `DominoToppler` (55-npcs.js, right after `CubeSolver`): no prop factory
+  // needed, the tiles are built straight into the class as their own free-standing group, the same
+  // trick `SnowmanBuilder`'s own snowman already uses for a ground prop that isn't held in a hand. The
+  // fall itself reuses `CubeSolver`'s own per-piece "locked once its own clock runs out" shape, just
+  // driving a tile's tip angle instead of a sticker's colour.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every car, Wanderer and every vignette already built above — including the
+  // crossword solver and the cube solver just above — had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 133,200-point cloud)
+  // swept a 2 m grid of open ground (radius 8-50, well inside this village's own 95 m walk limit, away
+  // from the house core) against `game.zones.blocked()`, this street's own 345 physics boxes
+  // (knee-to-head band only) and 253 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-19, -18.5)` came back clearest: 7.02 m from the nearest tracked box, circle or
+  // wandering soul across the whole run (the nearest live NPC, a Wanderer, sat 7.62 m off), in the open
+  // field south of the vegetable patch (12, -15) and well short of the lake (-34, -48). Ground there is
+  // the same flat lawn as the rest of this village (`ground0` = 0 across the whole square sampled), so
+  // no terrain work was needed. Shirt colour 0x6a3a4a (a muted wine) and pants colour 0x2a3a2a (dark
+  // forest green) both checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in
+  // this village's own build — no exact clash.
+  //
+  // Built dead last of everything this street adds, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this street's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node test/run.mjs` ran
+  // clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene
+  // graph" held, and walkability held at its usual 99%. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the tiles read clearly as they topple against
+  // the lawn is unverified — the usual caveat every round like this carries.
+  { const ndtx = -19, ndtz = -18.5, ndtry = atan2(0 - ndtx, 0 - ndtz);
+    const ndtWard = makeWardrobe(r, { shirts: [0x6a3a4a], pants: [0x2a3a2a] });
+    const ndtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: ndtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ndtRig.group);
+    game.npcs.push(new DominoToppler(game, ndtRig, { x: ndtx, z: ndtz, ry: ndtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
