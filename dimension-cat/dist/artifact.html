@@ -58736,6 +58736,47 @@ function buildBeach(game, entry) {
       game.toast('🐦 "*freezes mid-splash for a second, soaked through, then carries straight on*"'); } });
   }
 
+  // The Neighborhood, Frosty Peak, Candy Land and Whisper Woods have all carried `SnowballFight`'s own
+  // crouch-dodge scuffle by now (water balloons, snowballs, marshmallows, pinecones) — Sunny Shore,
+  // for every other game on this coast, never had one, though a sand fight is the obvious next reskin
+  // and, unlike every earlier stop, needs no bush or pile to scoop from: the ground itself is the ammo.
+  //
+  // **Two kids now crouch on the open dune sand, scooping and flinging fistfuls of sand at each other
+  // in the same crouch-dodge-pack-and-throw scuffle every earlier reskin already uses, flinching when
+  // one lands and taking a shot at any cat that wanders too close.** No dialogue of their own — like
+  // every `SnowballFight` pair before them, the class never calls `greetable()`, so neither one becomes
+  // a friend; a cat caught in the crossfire only gets 🏖️ "Sandy paws, kitty!" if a handful actually
+  // lands on it. No new class, no new mesh, no new SFX: just a tan/beige palette standing in for snow,
+  // water or marshmallow, and `beachPerson()` (already declared above) standing in for a fresh
+  // `makeHuman()` pair, the same substitution this coast's own `Tetherball` already makes.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every crab,
+  // turtle, sunbather, dolphin, dog, dancer and vendor on this whole shore had settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 156,000-point cloud) swept a 1 m grid of the dry dune sand (`SnowballFight` always orients its own
+  // pair along world X, so only that axis was tried), radius 12-55 — short of the 58 m hand-off where
+  // `beachRegion()`'s own fill takes over, and already clear of the wet-sand zone past x=12 that
+  // `game.zones` marks off on its own — against every one of this coast's 258 physics boxes, 263
+  // physics circles, 99 zone rectangles and that whole position cloud, then refined on a 0.25 m grid.
+  // `(-15, -51)` came back clearest: 2.58 m from the nearest tracked box, circle, zone or soul, the
+  // tightest margin any `SnowballFight` stop has found yet — this coast is far more thickly settled
+  // than the meadows and forests the earlier reskins landed in — but still clear on every side, with no
+  // hand-placed prop or vignette anywhere near it. Ground runs 0.50-0.56 m across the 4.5 m throw span,
+  // flat enough for the usual crouch.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held end to end. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the sand-coloured
+  // throws read clearly against the dune is unverified — the usual caveat every round like this
+  // carries. `SnowballFight` has now reached five of the seven worlds; Robot City and Victorian are
+  // left for a future round to find a fitting projectile for, if one exists. Built dead last, right
+  // after the bird bath above and right before `spawnBySquirrel()`'s own call, the same tail-end spot
+  // every round like this uses.
+  { const fightKids = [beachPerson(false, true), beachPerson(true, true)];
+    game.npcs.push(new SnowballFight(game, fightKids[0], fightKids[1], { cx: -15, cz: -51, gap: 4.5,
+      color: 0xd8bb85, splashColors: [0xe3c99a, 0xcfa968, 0xb8946a], catIcon: '🏖️', catLine: 'Sandy paws, kitty!' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

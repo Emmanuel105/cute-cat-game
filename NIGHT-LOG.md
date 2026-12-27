@@ -61638,3 +61638,43 @@ whether the brown pinecones read clearly against the forest floor is unverified 
 every round like this carries. `SnowballFight` has now reached four of the seven worlds; Robot City,
 Victorian and Sunny Shore are left for a future round to find a fitting projectile for, if one exists.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2118 — a sand fight reaches Sunny Shore, fifth stop of the `SnowballFight` rollout
+
+Round 2117's own log entry named three worlds still waiting for a `SnowballFight` reskin that fits:
+Robot City, Victorian and Sunny Shore. This coast was the easy pick of the three — unlike every
+earlier stop, a sand fight needs no bush or pile to scoop from at all, since the ground itself is the
+ammo.
+
+**Two kids now crouch on the open dune sand south-west of this coast's own tug-of-war and tetherball
+games, scooping and flinging fistfuls of sand at each other in the same crouch-dodge-pack-and-throw
+scuffle every earlier reskin already uses, flinching when one lands and taking a shot at any cat that
+wanders too close.** No dialogue of their own — like every `SnowballFight` pair before them, the class
+never calls `greetable()`, so neither one becomes a friend; a cat caught in the crossfire only gets
+🏖️ *"Sandy paws, kitty!"* if a handful actually lands on it. No new class, no new mesh, no new SFX: a
+tan-and-beige palette stands in for snow, water, marshmallow or pinecone this time, and this coast's
+own `beachPerson()` closure stands in for a fresh `makeHuman()` pair — the same substitution its own
+`Tetherball` already makes.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every crab, turtle,
+sunbather, dolphin, dog, dancer and vendor on this whole shore had settled, then a second pass sampling
+every live NPC's own position every 15th frame over 9000 more frames into a 156,000-point cloud) swept
+a 1 m grid of the dry dune sand (`SnowballFight` always orients its own pair along world X, so only
+that axis was tried), radius 12-55 — short of the 58 m hand-off where `beachRegion()`'s own fill takes
+over, and already clear of the wet-sand zone past x=12 that `game.zones` marks off on its own — against
+every one of this coast's 258 physics boxes, 263 physics circles, 99 zone rectangles and that whole
+position cloud, then refined on a 0.25 m grid. `(-15, -51)` came back clearest: 2.58 m from the nearest
+tracked box, circle, zone or soul — the tightest margin any `SnowballFight` stop has found yet, since
+this coast is far more thickly settled with hand-placed vignettes than the meadows and forests the
+earlier reskins landed in — but still clear on every side, with nothing else placed anywhere near it.
+Ground runs 0.50-0.56 m across the 4.5 m throw span, flat enough for the usual crouch.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98%. Sunny
+Shore's own friend count stayed at 281 — this pair was never meetable, same as every `SnowballFight`
+pair before them. No visual check was possible in this environment (no browser, no Playwright), so
+whether the sand-coloured throws read clearly against the dune is unverified — the usual caveat every
+round like this carries. `SnowballFight` has now reached five of the seven worlds; Robot City and
+Victorian are left for a future round to find a fitting projectile for, if one exists. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
