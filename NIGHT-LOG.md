@@ -62223,3 +62223,47 @@ environment (no browser, no Playwright), so whether the cube and its stickers re
 the candy-striped meadow is unverified — the usual caveat every round like this carries.
 `CubeSolver` has now reached four of the seven worlds; three still left. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2132 — a cube solver reaches Sunny Shore, fifth stop of the `CubeSolver` rollout
+
+`CubeSolver` has now visited the Neighborhood's lawn, Robot City's concrete, Victorian's green and
+Candy Land's meadow. This carries the same unchanged controller and cube out onto the sand: two
+worlds still left.
+
+**A standing figure now works a small twisty puzzle cube over in both hands, well back from the
+dunes.** Two of its faces pick themselves out sticker by sticker — nine squares apiece — until each
+face is a single solid colour, then a puff of dust in those two finished colours and a fresh
+scramble starts over, forever. *"Forty seconds flat — slower than yesterday, but don't let it go to
+your head, puss."* *"Careful where you put those paws — knock it clean out of my hands and I'm
+starting from scratch."* *"In my day it was a sliding puzzle, not six colours to chase through the
+fog."* Saying hello to him is the usual kind of friend too.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, the
+cube, its black body and its eighteen stickers all built straight into the class and parented onto a
+hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed and no terrain prop
+either — `CubeSolver` places its own rig straight on `game.physics.ground0()`, the same way every
+other standing figure on this sand already does.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every sunbather,
+the lifeguard, the fisherman, the sellers, the juggler, the tailor, the braider, the chalk artist and
+the crossword solver had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 150,000-point cloud) swept a 1 m grid of the dry sand
+(x from -55 to 11, z from -56 to 56, radius 5-55, short of the 58 m radius where `beachRegion()`'s
+own procedural fill takes over) against `game.zones.blocked()`, this shore's own 155 physics boxes
+(knee-to-head band only) and 266 physics circles plus the whole tracked cloud, then refined on a
+0.5 m grid. This stretch of sand is far more built-up than the other worlds' own hand-built hearts,
+so the clearest spots on offer came in tighter than those rounds': `(-39.5, 6)` was chosen over the
+single clearest cell (which sat out past radius 50, too close to the fill boundary for comfort) for
+a safer radius of 40 at only a little less clearance: 3.68 m from the nearest tracked box, circle or
+cloud point across the whole run, and 4.03 m clear of the nearest named neighbour. Ground there runs
+a gentle 0.56-0.71 m across the surrounding square, so no terrain grading was needed. Shirt colour
+0x6a7a3a (a muted olive) and pants 0x332e28 (dark umber) both checked by hand against every
+`shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 99%. No visual check was
+possible in this environment (no browser, no Playwright), so whether the cube and its stickers read
+clearly against the sand is unverified — the usual caveat every round like this carries.
+`CubeSolver` has now reached five of the seven worlds; Frosty Peak and Whisper Woods still left.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

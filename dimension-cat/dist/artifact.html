@@ -53908,6 +53908,58 @@ function buildBeach(game, entry) {
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this driftwood, now \u2014 it's drier than it looks, but only just.", 'Out here the gulls are the only ones peeking over my shoulder. Cheaper critics than most.'] }));
   }
 
+  // `CubeSolver` rollout, fifth stop of seven: rounds 2128-2131 carried the same class to the
+  // Neighborhood, Robot City, Victorian and Candy Land. Sunny Shore is next: same controller and
+  // cube, unchanged — only the spot and the wardrobe are new.
+  //
+  // **A standing figure now works a small twisty puzzle cube over in both hands, well back from the
+  // dunes.** Two of its faces pick themselves out sticker by sticker — nine squares apiece — until
+  // each face is a single solid colour, then a puff of dust in those two finished colours and a
+  // fresh scramble starts over, forever. *"Forty seconds flat \u2014 slower than yesterday, but
+  // don't let it go to your head, puss."* *"Careful where you put those paws \u2014 knock it clean
+  // out of my hands and I'm starting from scratch."* *"In my day it was a sliding puzzle, not six
+  // colours to chase through the fog."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end,
+  // the cube, its black body and its eighteen stickers all built straight into the class and
+  // parented onto a hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed and
+  // no terrain prop either — `CubeSolver` places its own rig straight on `game.physics.ground0()`,
+  // the same way every other standing figure on this sand already does, so it needed no `placeT`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, the lifeguard, the fisherman, the sellers, the juggler, the tailor, the braider, the
+  // chalk artist and the crossword solver above had all settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames into a 150,000-point cloud) swept
+  // a 1 m grid of the dry sand (x from -55 to 11, z from -56 to 56, radius 5-55, short of the 58 m
+  // radius where `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`,
+  // this shore's own 155 physics boxes (knee-to-head band only) and 266 physics circles plus the
+  // whole tracked cloud, then refined on a 0.5 m grid. This stretch of sand is far more built-up than
+  // the other worlds' own hand-built hearts, so the clearest spots on offer came in tighter than
+  // those rounds': `(-39.5, 6)` was chosen over the single clearest cell (which sat out past radius
+  // 50, too close to the fill boundary for comfort) for a safer radius of 40 at only a little less
+  // clearance: 3.68 m from the nearest tracked box, circle or cloud point across the whole run, and
+  // 4.03 m clear of the nearest named neighbour. Ground there runs a gentle 0.56-0.71 m across the
+  // surrounding square — well within the smooth-second-derivative terrain this game needs to keep
+  // its ink line from showing as a facet — so no terrain grading was needed. Shirt colour 0x6a7a3a
+  // (a muted olive) and pants 0x332e28 (dark umber) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual
+  // level. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the cube and its stickers read clearly against the sand is unverified — the usual caveat every
+  // round like this carries. `CubeSolver` has now reached five of the seven worlds; two still left.
+  {
+    const bcsx = -39.5, bcsz = 6, bcsry = atan2(0 - bcsx, 0 - bcsz);
+    const bcsWard = makeWardrobe(r, { shirts: [0x6a7a3a], pants: [0x332e28, 0x2a2420] });
+    const bcsRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: bcsWard }),
+      hat: r.chance(0.5) ? 'sunhat' : null, hatColor: 0xd9c9a8, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.5) });
+    W.add(bcsRig.group);
+    game.npcs.push(new CubeSolver(game, bcsRig, { x: bcsx, z: bcsz, ry: bcsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", 'In my day it was a sliding puzzle, not six colours to chase through the fog.'] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
