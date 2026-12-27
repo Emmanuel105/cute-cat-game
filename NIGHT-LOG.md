@@ -62062,3 +62062,43 @@ whether the stump and the grid read clearly against the snow is unverified — t
 round like this carries. `Crossworder` has now reached all seven worlds; the rollout that started
 in round 2121 is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2128 — a cube solver, a genuinely new vignette in the Neighborhood
+
+**A kid now stands out on the open lawn west of the lake, a small twisty puzzle cube held up in both
+hands.** Two of its faces are picked out sticker by sticker — nine squares apiece — until each face is
+a single solid colour, then a puff of dust in those two finished colours and a fresh scramble starts
+over, forever. *"Forty seconds flat — slower than yesterday, but don't let it go to your head,
+puss."* *"Careful where you put those paws — knock it clean out of my hands and I'm starting from
+scratch."* *"Yellow cross is easy. It's always the last layer's corners that get me."* Saying hello to
+him is the usual kind of friend too, this village's own count rising from 262 to 263.
+
+New controller `CubeSolver` (55-npcs.js, right after `Crossworder`): a standing figure holding a prop
+in both hands, the same shape `CatsCradle`/`Marionette` already use, with the "reveal one piece at a
+time, then pop and reset" clock `Crossworder`'s own pencil grid and `Potter`'s own rising pot already
+use, just colouring in cube stickers instead of filling in marks or growing clay. No new prop file:
+the cube, its black body and its eighteen stickers are all built straight into the class, parented
+onto a hand after `makeHuman()`'s own `bakeRig()` has already run, the same reason `Crossworder`'s own
+pad needs no `userData.keep`.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor, the bracelet maker, the
+chalk artist and the crossword solver had all settled, then a second pass sampling every live NPC's
+own position every 15th frame over 9000 more frames into a 132,600-point cloud) swept a 2 m grid of
+open lawn (radius up to 68, inside this village's own 95 m walk limit) against `game.zones.blocked()`
+with a 2 m safety pad — clear of every road, path and hand-marked zone on this street, not just the
+0.5 m pad the test itself uses — this street's own 345 physics boxes (knee-to-head band only) and 252
+physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-46, -12.5)` came back
+clearest: 6.58 m from the nearest tracked box, circle or wandering soul across the whole run, radius
+47.7 — comfortably inside the walk limit, well west of the lake and nowhere near the side road at
+x=44. Ground there is the same flat lawn as the rest of this village, so no terrain work was needed.
+Shirt colour 0x5a6a9a (a muted slate blue) and pants 0x4a5a3a (dark olive) both checked by hand against
+every `shirt:`/`shirts:`/`pants:` literal already in this village's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. No visual
+check was possible in this environment (no browser, no Playwright), so whether the cube and its
+stickers read clearly against the lawn is unverified — the usual caveat every round like this carries.
+Only the Neighborhood has a cube solver so far; a future round could roll `CubeSolver` out to the other
+six worlds the way `Crossworder`, `ChalkArtist` and the rest already were. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

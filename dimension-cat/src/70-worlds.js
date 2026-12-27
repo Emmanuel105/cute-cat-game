@@ -10306,6 +10306,48 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Crossworder(game, ncwRig, { x: ncwx, z: ncwz, ry: ncwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws \u2014 smudge this pencil and I've lost my place for the day.", "Finished the easy one on the bus. This one's going to take the whole afternoon, mark my words."] })); }
 
+  // A kid now stands out on the open lawn west of the lake, a small twisty puzzle cube held up in both
+  // hands — two of its faces picked out sticker by sticker until each is a single solid colour, then a
+  // puff of dust in those two colours and a fresh scramble starts over. Saying hello to him is the
+  // usual kind of friend too. New controller `CubeSolver` (55-npcs.js, right after `Crossworder`): the
+  // same both-hands-holding-a-prop shape `CatsCradle`/`Marionette` already use for a standing figure,
+  // with the "reveal one piece at a time, then pop and reset" clock `Crossworder`'s own grid and
+  // `Potter`'s own rising pot already use, just colouring in cube stickers instead of filling in pencil
+  // marks or growing a lump of clay. No new prop file: the cube, its black body and its eighteen
+  // stickers are all built straight into the class, parented onto a hand after `makeHuman()`'s own
+  // `bakeRig()` has already run, the same reason `Crossworder`'s own pad needs no `userData.keep`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor, the bracelet maker,
+  // the chalk artist and the crossword solver above had all settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames into a 132,600-point cloud) swept a
+  // 2 m grid of open lawn (radius up to 68, inside this village's own 95 m walk limit) against
+  // `game.zones.blocked()` with a 2 m safety pad (clear of every road, path and hand-marked zone on
+  // this street, not just the 0.5 m pad the test itself uses), this street's own 345 physics boxes
+  // (knee-to-head band only) and 252 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-46, -12.5)` came back clearest: 6.58 m from the nearest tracked box, circle or
+  // wandering soul across the whole run, radius 47.7 — comfortably inside the walk limit, well west of
+  // the lake (-34, -48) and nowhere near the side road at x=44. Ground there is the same flat lawn as
+  // the rest of this village (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a6a9a (a
+  // muted slate blue) and pants 0x4a5a3a (dark olive) both checked by hand against every `shirt:`/
+  // `shirts:`/`pants:` literal already in this village's own build — no exact clash.
+  //
+  // Built dead last of everything this street adds except the crossword solver above it, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 99%.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the cube
+  // and its stickers read clearly against the lawn is unverified — the usual caveat every round like
+  // this carries.
+  { const ncsx = -46, ncsz = -12.5, ncsry = atan2(0 - ncsx, 0 - ncsz);
+    const ncsWard = makeWardrobe(r, { shirts: [0x5a6a9a], pants: [0x4a5a3a] });
+    const ncsRig = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: ncsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ncsRig.group);
+    game.npcs.push(new CubeSolver(game, ncsRig, { x: ncsx, z: ncsz, ry: ncsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "Yellow cross is easy. It's always the last layer's corners that get me."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

@@ -3202,6 +3202,68 @@ class Crossworder {
   }
 }
 
+// ---------------------------------------------------------------- cube solver: a small twisty puzzle cube held up in both hands, two of its faces picked out sticker by sticker (nine apiece) until each is a single solid colour, the same "reveal one piece at a time, then pop and start over" clock Crossworder's own grid and Potter's own rising pot already use, just colouring in squares instead of filling them in or growing something taller
+class CubeSolver {
+  // `side` picks which hand does the main holding, the same left/right choice `Crossworder`'s own pad
+  // hand already takes. `cycleT0`/`cryT0` seed the solve clock and first cry countdown from a
+  // caller-supplied value instead of the shared global `rnd()` sequence, the same escape hatch every
+  // sibling controller in this file carries.
+  constructor(game, rig, { x, z, ry = 0, side = 1, cries = null, cryIcon = '\ud83e\udde9', t0 = null, cryT0 = null, cycleT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const mainHand = rig.hands[side > 0 ? 0 : 1];
+    const cube = group(0, 0.05, 0.1, mainHand); cube.rotation.x = -0.55; cube.rotation.y = (side > 0 ? 1 : -1) * 0.15;   // tilted back so both the front and top faces read, the same prop-toward-the-face trick Crossworder's own pad already uses
+    const PALETTE = [0xf7f3ec, 0xffd54a, 0xd62839, 0xff8c2b, 0x2e9e6e, 0x3f6fd6];   // white, yellow, red, orange, green, blue — the six classic cube colours
+    const cs = 0.095;
+    mesh(G.box(cs, cs, cs), mat(0x1a1a1a, { roughness: 0.5 }), { parent: cube });
+    const cell = 0.028, half = cell * 1.5, off = cs / 2 + 0.002;
+    const cellXY = (i) => { const row = (i / 3) | 0, col = i % 3; return [-half + cell * (col + 0.5), half - cell * (row + 0.5)]; };
+    const stickers = [];
+    for (let i = 0; i < 9; i++) { const [sx, sy] = cellXY(i); stickers.push(mesh(G.box(cell - 0.004, cell - 0.004, 0.006), mat(PALETTE[0], { roughness: 0.7 }), { x: sx, y: sy, z: off, parent: cube })); }
+    for (let i = 0; i < 9; i++) { const [sx, sz] = cellXY(i); stickers.push(mesh(G.box(cell - 0.004, 0.006, cell - 0.004), mat(PALETTE[0], { roughness: 0.7 }), { x: sx, y: off, z: sz, parent: cube })); }
+    this.stickers = stickers; this.PALETTE = PALETTE;
+    this.lockPeriod = 0.5; this.holdDur = 2.2; this.total = 18 * this.lockPeriod + this.holdDur;
+    this.reshuffle();
+    this.cycleT = cycleT0 ?? rnd() * this.total;
+    this.circle = game.physics.addCircle(this, x, z, 0.32);
+    greetable(game, this);
+  }
+  /** Picks a fresh pair of target colours, a fresh scramble and a fresh reveal order for the next cycle. */
+  reshuffle() {
+    this.frontColor = rnd.pick(this.PALETTE); this.topColor = rnd.pick(this.PALETTE.filter((c) => c !== this.frontColor));
+    this.scrambleColors = this.stickers.map(() => rnd.pick(this.PALETTE));
+    const order = [...Array(18).keys()];
+    for (let i = order.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); const tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
+    this.rank = new Array(18); order.forEach((idx, k) => { this.rank[idx] = k; });
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const mainArm = rig.arms[this.side > 0 ? 0 : 1], offArm = rig.arms[this.side > 0 ? 1 : 0];
+      mainArm.sh.rotation.x = damp(mainArm.sh.rotation.x, -1.05, 10, dt); mainArm.el.rotation.x = damp(mainArm.el.rotation.x, -1.35, 10, dt); mainArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+      offArm.sh.rotation.x = damp(offArm.sh.rotation.x, -1.0, 10, dt); offArm.el.rotation.x = damp(offArm.el.rotation.x, -1.3, 10, dt); offArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.22;
+    }
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.12, 6, dt);
+    this.cycleT += dt;
+    if (this.cycleT >= this.total) {   // solved and held a moment: a puff of dust in both finished colours, then a fresh scramble
+      this.cycleT -= this.total; SFX.poof();
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 1.1, p.z + cos(a) * 0.3, { count: 6, colors: [this.frontColor, this.topColor], speed: 0.6, up: 0.6, life: 0.5, gravity: 4 });
+      this.reshuffle();
+    }
+    const lockedCount = min(18, floor(this.cycleT / this.lockPeriod));
+    for (let i = 0; i < 18; i++) {
+      const locked = this.rank[i] < lockedCount, color = locked ? (i < 9 ? this.frontColor : this.topColor) : this.scrambleColors[i];
+      this.stickers[i].material.color.setHex(color);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

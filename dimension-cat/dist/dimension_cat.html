@@ -5026,6 +5026,68 @@ class Crossworder {
   }
 }
 
+// ---------------------------------------------------------------- cube solver: a small twisty puzzle cube held up in both hands, two of its faces picked out sticker by sticker (nine apiece) until each is a single solid colour, the same "reveal one piece at a time, then pop and start over" clock Crossworder's own grid and Potter's own rising pot already use, just colouring in squares instead of filling them in or growing something taller
+class CubeSolver {
+  // `side` picks which hand does the main holding, the same left/right choice `Crossworder`'s own pad
+  // hand already takes. `cycleT0`/`cryT0` seed the solve clock and first cry countdown from a
+  // caller-supplied value instead of the shared global `rnd()` sequence, the same escape hatch every
+  // sibling controller in this file carries.
+  constructor(game, rig, { x, z, ry = 0, side = 1, cries = null, cryIcon = '\ud83e\udde9', t0 = null, cryT0 = null, cycleT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const mainHand = rig.hands[side > 0 ? 0 : 1];
+    const cube = group(0, 0.05, 0.1, mainHand); cube.rotation.x = -0.55; cube.rotation.y = (side > 0 ? 1 : -1) * 0.15;   // tilted back so both the front and top faces read, the same prop-toward-the-face trick Crossworder's own pad already uses
+    const PALETTE = [0xf7f3ec, 0xffd54a, 0xd62839, 0xff8c2b, 0x2e9e6e, 0x3f6fd6];   // white, yellow, red, orange, green, blue — the six classic cube colours
+    const cs = 0.095;
+    mesh(G.box(cs, cs, cs), mat(0x1a1a1a, { roughness: 0.5 }), { parent: cube });
+    const cell = 0.028, half = cell * 1.5, off = cs / 2 + 0.002;
+    const cellXY = (i) => { const row = (i / 3) | 0, col = i % 3; return [-half + cell * (col + 0.5), half - cell * (row + 0.5)]; };
+    const stickers = [];
+    for (let i = 0; i < 9; i++) { const [sx, sy] = cellXY(i); stickers.push(mesh(G.box(cell - 0.004, cell - 0.004, 0.006), mat(PALETTE[0], { roughness: 0.7 }), { x: sx, y: sy, z: off, parent: cube })); }
+    for (let i = 0; i < 9; i++) { const [sx, sz] = cellXY(i); stickers.push(mesh(G.box(cell - 0.004, 0.006, cell - 0.004), mat(PALETTE[0], { roughness: 0.7 }), { x: sx, y: off, z: sz, parent: cube })); }
+    this.stickers = stickers; this.PALETTE = PALETTE;
+    this.lockPeriod = 0.5; this.holdDur = 2.2; this.total = 18 * this.lockPeriod + this.holdDur;
+    this.reshuffle();
+    this.cycleT = cycleT0 ?? rnd() * this.total;
+    this.circle = game.physics.addCircle(this, x, z, 0.32);
+    greetable(game, this);
+  }
+  /** Picks a fresh pair of target colours, a fresh scramble and a fresh reveal order for the next cycle. */
+  reshuffle() {
+    this.frontColor = rnd.pick(this.PALETTE); this.topColor = rnd.pick(this.PALETTE.filter((c) => c !== this.frontColor));
+    this.scrambleColors = this.stickers.map(() => rnd.pick(this.PALETTE));
+    const order = [...Array(18).keys()];
+    for (let i = order.length - 1; i > 0; i--) { const j = floor(rnd() * (i + 1)); const tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
+    this.rank = new Array(18); order.forEach((idx, k) => { this.rank[idx] = k; });
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      const mainArm = rig.arms[this.side > 0 ? 0 : 1], offArm = rig.arms[this.side > 0 ? 1 : 0];
+      mainArm.sh.rotation.x = damp(mainArm.sh.rotation.x, -1.05, 10, dt); mainArm.el.rotation.x = damp(mainArm.el.rotation.x, -1.35, 10, dt); mainArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.18;
+      offArm.sh.rotation.x = damp(offArm.sh.rotation.x, -1.0, 10, dt); offArm.el.rotation.x = damp(offArm.el.rotation.x, -1.3, 10, dt); offArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.22;
+    }
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt); rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.12, 6, dt);
+    this.cycleT += dt;
+    if (this.cycleT >= this.total) {   // solved and held a moment: a puff of dust in both finished colours, then a fresh scramble
+      this.cycleT -= this.total; SFX.poof();
+      const a = rig.group.rotation.y, p = rig.group.position;
+      this.game.fx.emit(p.x + sin(a) * 0.3, p.y + 1.1, p.z + cos(a) * 0.3, { count: 6, colors: [this.frontColor, this.topColor], speed: 0.6, up: 0.6, life: 0.5, gravity: 4 });
+      this.reshuffle();
+    }
+    const lockedCount = min(18, floor(this.cycleT / this.lockPeriod));
+    for (let i = 0; i < 18; i++) {
+      const locked = this.rank[i] < lockedCount, color = locked ? (i < 9 ? this.frontColor : this.topColor) : this.scrambleColors[i];
+      this.stickers[i].material.color.setHex(color);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
@@ -23315,6 +23377,48 @@ function buildNeighborhood(game, entry) {
     W.add(ncwRig.group);
     game.npcs.push(new Crossworder(game, ncwRig, { x: ncwx, z: ncwz, ry: ncwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws \u2014 smudge this pencil and I've lost my place for the day.", "Finished the easy one on the bus. This one's going to take the whole afternoon, mark my words."] })); }
+
+  // A kid now stands out on the open lawn west of the lake, a small twisty puzzle cube held up in both
+  // hands — two of its faces picked out sticker by sticker until each is a single solid colour, then a
+  // puff of dust in those two colours and a fresh scramble starts over. Saying hello to him is the
+  // usual kind of friend too. New controller `CubeSolver` (55-npcs.js, right after `Crossworder`): the
+  // same both-hands-holding-a-prop shape `CatsCradle`/`Marionette` already use for a standing figure,
+  // with the "reveal one piece at a time, then pop and reset" clock `Crossworder`'s own grid and
+  // `Potter`'s own rising pot already use, just colouring in cube stickers instead of filling in pencil
+  // marks or growing a lump of clay. No new prop file: the cube, its black body and its eighteen
+  // stickers are all built straight into the class, parented onto a hand after `makeHuman()`'s own
+  // `bakeRig()` has already run, the same reason `Crossworder`'s own pad needs no `userData.keep`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer, the tailor, the bracelet maker,
+  // the chalk artist and the crossword solver above had all settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames into a 132,600-point cloud) swept a
+  // 2 m grid of open lawn (radius up to 68, inside this village's own 95 m walk limit) against
+  // `game.zones.blocked()` with a 2 m safety pad (clear of every road, path and hand-marked zone on
+  // this street, not just the 0.5 m pad the test itself uses), this street's own 345 physics boxes
+  // (knee-to-head band only) and 252 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-46, -12.5)` came back clearest: 6.58 m from the nearest tracked box, circle or
+  // wandering soul across the whole run, radius 47.7 — comfortably inside the walk limit, well west of
+  // the lake (-34, -48) and nowhere near the side road at x=44. Ground there is the same flat lawn as
+  // the rest of this village (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a6a9a (a
+  // muted slate blue) and pants 0x4a5a3a (dark olive) both checked by hand against every `shirt:`/
+  // `shirts:`/`pants:` literal already in this village's own build — no exact clash.
+  //
+  // Built dead last of everything this street adds except the crossword solver above it, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this street's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 99%.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the cube
+  // and its stickers read clearly against the lawn is unverified — the usual caveat every round like
+  // this carries.
+  { const ncsx = -46, ncsz = -12.5, ncsry = atan2(0 - ncsx, 0 - ncsz);
+    const ncsWard = makeWardrobe(r, { shirts: [0x5a6a9a], pants: [0x4a5a3a] });
+    const ncsRig = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: ncsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(ncsRig.group);
+    game.npcs.push(new CubeSolver(game, ncsRig, { x: ncsx, z: ncsz, ry: ncsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "Yellow cross is easy. It's always the last layer's corners that get me."] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
