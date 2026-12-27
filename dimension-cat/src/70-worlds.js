@@ -27876,6 +27876,55 @@ function buildRobotCity(game, entry) {
       color: 0xe8e4d8, splashColors: [0xf2efe6, 0xd8d2c0, 0xc9c2a8], catIcon: '\ud83d\udcc4', catLine: 'Filed under "ouch," kitty!' }));
   }
 
+  // `Crossworder` (55-npcs.js) reached two of the seven worlds by round 2122 — the Neighborhood's
+  // own park bench and a stump deep in Whisper Woods — and a grep across the whole source still turns
+  // up nobody anywhere else doing a crossword. This carries the same figure, unchanged controller and
+  // grid, to Robot City: third stop of the rollout, five still left.
+  //
+  // **An off-shift worker now sits on an upturned maintenance drum out past the west yard, puzzle pad
+  // propped against one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small
+  // striped mischief-maker' \u2014 I'm not writing your name in this one, puss."* *"Mind your claws on
+  // this drum, now \u2014 it's the only seat going spare out here."* *"Robots don't do crosswords. Too
+  // much fun, they'd say, and they'd be missing the point entirely."* Saying hello to him is the usual
+  // kind of friend too.
+  //
+  // No new controller or prop: `Crossworder` already does the whole figure end to end, the pad and
+  // pencil built straight into the class and parented onto the rig's hands after `makeHuman()`'s own
+  // `bakeRig()` has run. The seat itself reuses the same upturned-drum shape this city's own Knitter
+  // (19216 above, `rkx`/`rkz`) already sits on \u2014 a plain cylinder plus a cap disc, seat height 0.72
+  // \u2014 rather than adding a new prop function for one more stool.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-hub')` directly, 3600 settling frames so every wandering and patrolling robot,
+  // the sentry, the freeze dancer, the Braider, the checkers pair, the ping-pong pair and the paper-
+  // ball fight above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 137,400-point cloud) swept a 2 m grid of open factory floor
+  // (radius 15-90, comfortably short of the 98 m radius where `robotRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this city's own 1299 live physics boxes (knee-to-head
+  // band only) and 270 physics circles plus that whole position cloud, then refined on a 0.5 m grid.
+  // `(-24.5, -54.4)` came back clearest among the safer-radius candidates: 6.52 m from the nearest
+  // tracked box, circle or cloud point across the whole run, radius 59.7 \u2014 well inside the search
+  // cap and 46 m clear of the paper-ball fight above at (-72.5, -53), the nearest hand-placed
+  // neighbour. This city's own floor is a flat `flatPlane()` (`ground0` = 0), so no terrain work was
+  // needed. Shirt colour 0x3a5a7a (a steel blue, checked against every `shirts:` literal already in
+  // this city's own build \u2014 no exact clash) fits this city's own cool industrial palette.
+  //
+  // Built dead last of everything this city adds, right after the paper-ball fight above, for the
+  // usual reason: `makeHuman()` and `randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and anything built earlier would have had its own timing-sensitive pick
+  // shifted by it.
+  { const rcwx = -24.5, rcwz = -54.4, rcwry = atan2(0 - rcwx, 0 - rcwz);
+    const rcwDrumM = mat(0x5a6470, { metalness: 0.5, roughness: 0.45 });
+    mesh(G.cyl(0.38, 0.38, 0.72, 16), rcwDrumM, { x: rcwx, y: 0.36, z: rcwz, parent: W });
+    mesh(G.cyl(0.4, 0.4, 0.04, 16), mat(0x3a4a5a, { metalness: 0.5, roughness: 0.4 }), { x: rcwx, y: 0.72, z: rcwz, parent: W });
+    P.addBox(rcwx, 0.36, rcwz, 0.76, 0.72, 0.76, { cam: false });
+    const rcwWard = makeWardrobe(r, { shirts: [0x3a5a7a, 0x5a7a8a], pants: [0x2a2a30, 0x232830] });
+    const rcwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.4), wardrobe: rcwWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(rcwRig.group);
+    game.npcs.push(new Crossworder(game, rcwRig, { x: rcwx, z: rcwz, ry: rcwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this drum, now \u2014 it's the only seat going spare out here.", "Robots don't do crosswords. Too much fun, they'd say, and they'd be missing the point entirely."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -61856,3 +61856,44 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 graphite marks read clearly against the forest floor is unverified — the usual caveat every round like
 this carries. `Crossworder` has now reached two of the seven worlds; the other five are left for a
 future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2123 — a crossword solver reaches Robot City, third stop of the `Crossworder` rollout
+
+With Round 2121 (Neighborhood) and Round 2122 (Whisper Woods) behind it and a fresh grep still
+turning up nobody else anywhere doing a crossword, this round carried the same figure, unchanged
+controller and grid, on to Robot City — third of seven, five still left.
+
+**An off-shift worker now sits on an upturned maintenance drum out past the west yard, puzzle pad
+propped against one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small
+striped mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on this
+drum, now — it's the only seat going spare out here."* *"Robots don't do crosswords. Too much fun,
+they'd say, and they'd be missing the point entirely."* Saying hello to him is the usual kind of
+friend too, this city's own count rising to 275.
+
+No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end, the
+pad and pencil built straight into the class and parented onto the rig's hands after `makeHuman()`'s
+own `bakeRig()` has run. The seat itself reuses the same upturned-drum shape this city's own Knitter
+already sits on — a plain cylinder plus a cap disc, seat height 0.72 — rather than adding a new prop
+function for one more stool.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(2, 'from-hub')` directly, 3600 settling frames so every wandering and patrolling robot,
+the sentry, the freeze dancer, the Braider, the checkers pair, the ping-pong pair and the paper-ball
+fight had all settled, then a second pass sampling every live NPC's own position every 15th frame
+over 9000 more frames into a 137,400-point cloud) swept a 2 m grid of open factory floor (radius
+15-90, well short of the 98 m radius where `robotRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this city's 1299 physics boxes (knee-to-head band only) and 270 physics
+circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-24.5, -54.4)` came back
+clearest among the safer-radius candidates: 6.52 m from the nearest tracked box, circle or cloud
+point across the whole run, radius 59.7 — comfortably inside the search cap and 46 m clear of the
+paper-ball fight, the nearest hand-placed neighbour. Ground there is this city's usual flat
+`flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour 0x3a5a7a (a steel blue)
+checked against every `shirts:` literal already in this city's own build — no exact clash, and it
+fits the cool industrial palette.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 87%. No visual
+check was possible in this environment (no browser, no Playwright), so whether the grid and its
+graphite marks read clearly against the drum and the factory floor is unverified — the usual caveat
+every round like this carries. `Crossworder` has now reached three of the seven worlds; four are
+left for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
