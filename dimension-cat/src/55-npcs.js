@@ -196,6 +196,11 @@ function makeHuman(o = {}) {
       const stringM = mat(0xece6d8, { roughness: 0.6, transparent: true, opacity: 0.65 });
       for (let si = -2; si <= 2; si++) { noInk(mesh(G.cyl(0.004, 0.004, 0.19, 4), stringM, { x: si * 0.035, y: 0.48, z: 0.03, parent: hand })); noInk(mesh(G.cyl(0.004, 0.004, 0.19, 4), stringM, { x: 0, y: 0.48 + si * 0.035, z: 0.03, rz: PI / 2, parent: hand })); }
     }
+    if (o.paddle && side === 1) {   // a table-tennis paddle: short handle, solid red-faced blade, no strings — unlike the badminton racket just above, nothing to see through
+      mesh(G.cyl(0.013, 0.015, 0.1, 8), mat(0x5a4530, { roughness: 0.75 }), { y: 0.22, z: 0.03, parent: hand });
+      mesh(G.cyl(0.085, 0.085, 0.016, 16), mat(0xd6263a, { roughness: 0.5 }), { y: 0.32, z: 0.034, rx: PI / 2, parent: hand });
+      mesh(G.cyl(0.085, 0.085, 0.002, 16), mat(0x1a1a1a, { roughness: 0.6 }), { y: 0.32, z: 0.026, rx: PI / 2, parent: hand });   // the black back face, peeking just past the red one's own rim
+    }
     if (o.bow && side === -1) {   // an archer's longbow: a grip and two tapering limbs, held upright at rest
       const bowM = mat(0x5a3c22, { roughness: 0.75 });
       mesh(G.cyl(0.02, 0.022, 0.16, 6), bowM, { y: 0.42, z: 0.02, parent: hand });

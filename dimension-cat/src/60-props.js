@@ -816,6 +816,23 @@ function makeYardSaleTable() {
   mesh(G.box(0.34, 0.03, 0.3), mat(0xb08a52, { roughness: 0.95 }), { x: -0.5, y: 0.265, z: 0.4, ry: -0.12, shadow: 'none', parent: g });
   return g;
 }
+/** A small table-tennis table: a green top edged white with a centre line down its own length and a
+ *  low net strung on two short posts across the middle, dividing it into two ends. Shrunk from the
+ *  real rules' own footprint the same way every other table prop in this game already is, for
+ *  readability rather than realism. Faces along z at rest — the two ends sit at z = ±halfLen — so `ry`
+ *  turns the whole table, net included, together. No `update`: nothing on it moves on its own. */
+function makePingPongTable() {
+  const g = new THREE.Group(), topY = 0.76, halfLen = 0.8, halfWid = 0.46, netH = 0.16;
+  const green = mat(0x1e6b4a, { roughness: 0.55 }), white = mat(0xf2f2f2, { roughness: 0.6 }),
+    legM = mat(0x2a2a2a, { roughness: 0.7, metalness: 0.3 }), netM = mat(0x1a1a1a, { roughness: 0.9, transparent: true, opacity: 0.75 }), postM = mat(0xc9c9c9, { metalness: 0.5, roughness: 0.4 });
+  mesh(G.box(halfWid * 2, 0.04, halfLen * 2), green, { y: topY, shadow: 'both', parent: g });
+  mesh(G.box(0.025, 0.002, halfLen * 2 - 0.04), white, { y: topY + 0.021, shadow: 'none', parent: g });   // centre line, lengthwise
+  for (const lx of [-halfWid + 0.025, halfWid - 0.025]) mesh(G.box(0.03, 0.002, halfLen * 2 - 0.04), white, { x: lx, y: topY + 0.021, shadow: 'none', parent: g });   // side lines
+  for (const [lx, lz] of [[-halfWid + 0.06, -halfLen + 0.06], [halfWid - 0.06, -halfLen + 0.06], [-halfWid + 0.06, halfLen - 0.06], [halfWid - 0.06, halfLen - 0.06]]) mesh(G.cyl(0.025, 0.03, topY - 0.02, 8), legM, { x: lx, y: (topY - 0.02) / 2, z: lz, parent: g });
+  for (const lx of [-halfWid, halfWid]) mesh(G.cyl(0.012, 0.012, netH + 0.04, 6), postM, { x: lx, y: topY + (netH + 0.04) / 2 - 0.02, shadow: 'none', parent: g });
+  mesh(G.box(halfWid * 2 + 0.03, netH, 0.012), netM, { y: topY + netH / 2, shadow: 'none', parent: g });
+  return g;
+}
 /** A glass jar of striped peppermints with a red lid, for a candy stall keeper to hold up. */
 function makeCandyJar() {
   const g = new THREE.Group(), glass = mat(0xf0f8ff, { roughness: 0.15, transparent: true, opacity: 0.35 });

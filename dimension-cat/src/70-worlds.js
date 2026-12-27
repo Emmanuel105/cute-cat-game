@@ -27707,6 +27707,56 @@ function buildRobotCity(game, entry) {
       cries: ["Three more bands and it's done \u2014 then I start all over again.", "Mind your claws, puss \u2014 the thread's sharper than it looks when it's pulled tight.", "Everyone on this side of the yard gets one eventually. Haven't decided who's next."] }));
   }
 
+  // Robot City's break room already has two off-shift workers over a checkers board on a steel drum
+  // and a technician brushing test solution on a pipe joint for a bubble, but nothing anyone actually
+  // rallies back and forth — this city, for all its robots, had never once had a ping-pong table.
+  // **Two workers now trade volleys across a small table-tennis table on the open factory floor,
+  // paddles swinging in a steady back-and-forth rally that never quite ends.** *"Forty-one,
+  // forty-two... I keep losing count on the smash."* *"Mind the edge, puss — that thing bounces
+  // harder than it looks."* *"Robots don't play ping-pong either. Not fast enough on the comeback,
+  // the lot of them."* Both players count as the usual kind of friend.
+  //
+  // New prop `makePingPongTable()` (60-props.js, right after `makeYardSaleTable`): a green top edged
+  // white with a centre line and a low net on two posts, legs flush to the floor — half the real
+  // rules' own footprint, the same shrink every other table in this game already takes. New hand prop
+  // `paddle` (55-npcs.js, right after `racket`): a short handle and a solid red-faced blade, no
+  // strings, so it reads as a different tool from the badminton racket rather than the same mesh under
+  // a new name. No new controller: `Badminton` (55-npcs.js) already drives exactly this shape — a
+  // continuous two-player rally over a low net, the ball reversing the instant it reaches a paddle
+  // instead of pausing in anyone's hand — passed a small plain ball instead of a shuttlecock and a
+  // flatter arc than its own badminton default, it needs nothing else changed.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every
+  // wandering and patrolling robot, the sentry, the freeze dancer, the checkers pair and the
+  // Braider above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames to build a position cloud) swept a 2 m grid of open factory floor
+  // (radius 20-90, short of the radius (98) where `robotRegion()`'s own procedural fill takes over)
+  // against `game.zones`, every live physics box and that whole tracked cloud: `(-16, -64)` came back
+  // clearest, 6.75 m from the nearest tracked NPC position over the whole run and 6.88 m from the
+  // nearest box, radius 66 — well inside the hand-built core and clear of every other hand-placed
+  // landmark on this floor (the checkers table at (0, 54), the freeze dancer at (34, -76) and the
+  // Braider at (32, -86) included). This city's own floor is a flat `flatPlane()` (`ground0` = 0), so
+  // no terrain work was needed.
+  //
+  // Built dead last of everything this city adds, right after the Braider above, so its own draws
+  // from this world's local `r()` sequence disturb nothing built earlier.
+  {
+    const ppx = -16, ppz = -64, ppGap = 2.6, ppTopY = 0.76, ppHalfLen = 0.8, ppHalfWid = 0.46;
+    const ppTable = makePingPongTable(); place(game, U, ppTable, ppx, ppz, 0);
+    P.addBox(ppx, ppTopY / 2, ppz, ppHalfWid * 2 + 0.1, ppTopY, ppHalfLen * 2 + 0.1, { cam: false });
+    const ppBall = group(ppx, 0, ppz, W);
+    mesh(G.sphere(0.045, 10, 8), mat(0xf2f2f2, { roughness: 0.4 }), { parent: ppBall });
+    const ppWard = makeWardrobe(r, { shirts: [0xff9f43, 0x6fa8ff], pants: [0x232c34, 0x2a2a30] });
+    const ppA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ppWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3), paddle: true });
+    const ppB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: ppWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.3), paddle: true });
+    W.add(ppA.group); W.add(ppB.group);
+    const ppLines = ['Forty-one, forty-two... I keep losing count on the smash.', 'Mind the edge, puss \u2014 that thing bounces harder than it looks.', "Robots don't play ping-pong either. Not fast enough on the comeback, the lot of them."];
+    game.npcs.push(new Badminton(game, ppA, ppB, ppBall, { cx: ppx, cz: ppz, gap: ppGap, arc: 0.35, cryIcon: '\ud83c\udfd3', cries: ppLines }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

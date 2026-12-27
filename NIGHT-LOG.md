@@ -61499,3 +61499,59 @@ rest (the Neighborhood's lake and park pond, Robot City's drain, Frosty Peak's f
 Whisper Woods' glowing pond) are all either frozen, too small, or already crowded with other water
 life, and may need a different treatment rather than a straight rollout. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2115 — a ping-pong table in Robot City, a genuinely new vignette
+
+This round opened on a stale local `main`: the working checkout's `HEAD` was 44 commits ahead of both
+the local `main` branch and the local `origin/main` tracking ref. `git fetch origin main` showed the
+remote really did already have all 44 commits (the tracking ref had just gone stale sitting idle), so
+`git checkout main && git merge --ff-only origin/main` put local `main` back in step before any new
+work landed on top of it — the same scare, and the same fix, several earlier rounds have already
+flagged as worth watching for.
+
+With that settled: a long search for this round's own actual improvement. Every obvious playground
+game, lawn sport, market stall, water-feature companion and yard fixture this log could name turned up
+already built, usually in all seven worlds — grep after grep came back positive for chandlers, potters,
+tailors, braiders, chalk artists, bird baths, croquet, lawn bowls, egg-and-spoon, freeze dance, jenga,
+double dutch, taffy pullers, sundials, bird feeders, hammocks, wishing wells, even a *second*, derelict
+taffy machine. `BottleTosser`'s own remaining four worlds (logged just above) are each a real obstacle,
+not a simple rollout stop, so this round left that alone rather than risk a red build chasing it. A
+wider keyword sweep — bocce, skittles, foosball, pool, billiards, ping pong, table tennis — turned up
+the one genuinely clean gap: nothing in this game had ever had a paddle in its hand.
+
+**Two workers now trade volleys across a small table-tennis table on the open factory floor in Robot
+City, paddles swinging in a steady back-and-forth rally that never quite ends.** *"Forty-one,
+forty-two... I keep losing count on the smash."* *"Mind the edge, puss — that thing bounces harder
+than it looks."* *"Robots don't play ping-pong either. Not fast enough on the comeback, the lot of
+them."* Both players count as the usual kind of friend, so Robot City's own "to meet" count rose from
+272 to 274.
+
+New prop `makePingPongTable()` (60-props.js, right after `makeYardSaleTable`): a green top edged white
+with a centre line and a low net on two posts, legs flush to the floor — half the real rules' own
+footprint, the same shrink every other table in this game already takes. New hand prop `paddle`
+(55-npcs.js, right after `racket`): a short handle and a solid red-faced blade with a black back face,
+no strings, so it reads as its own tool rather than the badminton racket under a new name. No new
+controller: `Badminton` (55-npcs.js) already drives exactly this shape — a continuous two-player rally
+over a low net, the ball reversing the instant it reaches a paddle instead of pausing in anyone's
+hand — passed a small plain ball instead of a shuttlecock and a flatter arc (0.35 instead of its own
+1.3 badminton default), it needed nothing else changed.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')` directly, 3600 settling frames so every wandering and
+patrolling robot, the sentry, the freeze dancer, the checkers pair and the Braider had all settled,
+then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames to
+build a position cloud) swept a 2 m grid of open factory floor (radius 20-90, short of the radius (98)
+where `robotRegion()`'s own procedural fill takes over) against `game.zones`, every live physics box
+and that whole tracked cloud: `(-16, -64)` came back clearest, 6.75 m from the nearest tracked NPC
+position over the whole run and 6.88 m from the nearest box, radius 66 — well inside the hand-built
+core and clear of every other hand-placed landmark on this floor. This city's own floor is a flat
+`flatPlane()` (`ground0` = 0), so no terrain work was needed. Built dead last of everything this city
+adds, right after the Braider, so its own draws from this world's local `r()` sequence disturb nothing
+built earlier.
+
+`node dimension-cat/test/run.mjs` ran clean three times running: exit 0, all 277 checks `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual
+87%. No visual check was possible in this environment (no browser, no Playwright), so whether the table
+and the paddle actually read clearly against the factory floor, and whether the ball's flatter arc
+looks like a paddle swat rather than a badminton clear, are both unverified — the usual caveat every
+round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
