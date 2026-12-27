@@ -32373,6 +32373,56 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Crossworder(game, ccwRig, { x: ccwx, z: ccwz, ry: ccwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
       cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this gumdrop, now \u2014 it took me three tries to find one solid enough to sit on.", "Gingerbread men don't do crosswords. Say it's not worth the royal icing, and maybe it isn't."] })); }
 
+  // `CubeSolver` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2128, reached Robot City
+  // in round 2129 and Victorian in round 2130. This carries the same unchanged controller and cube to
+  // Candy Land: fourth stop of the rollout, three still left.
+  //
+  // **A standing figure out past the candy-cane ring now works a small twisty puzzle cube over in both
+  // hands.** Two of its faces pick themselves out sticker by sticker \u2014 nine squares apiece \u2014
+  // until each face is a single solid colour, then a puff of dust in those two finished colours and a
+  // fresh scramble starts over, forever. *"Forty seconds flat \u2014 slower than yesterday, but don't
+  // let it go to your head, puss."* *"Careful where you put those paws \u2014 knock it clean out of my
+  // hands and I'm starting from scratch."* *"In my day it was a sliding puzzle, not six colours to
+  // chase through the fog."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `CubeSolver` already does the whole figure end to end, the cube, its
+  // black body and its eighteen stickers all built straight into the class and parented onto a hand
+  // after `makeHuman()`'s own `bakeRig()` has already run. No seat needed \u2014 a standing figure, same
+  // as the other three stops.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread
+  // man, every game and race, the squirrel, the tailor, the braider, the chalker, the bird-bath
+  // sparrows, the bottle tosser, the marshmallow fight and the crossword solver above had all settled,
+  // then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames
+  // into a 138,600-point cloud) swept a 2 m grid of the open meadow (radius 15-88, short of the 92 m
+  // radius where `candyRegion()`'s own procedural fill takes over, clear of the chocolate river's own
+  // exclusion band `abs(z + 18) < 10` and outside the candy-cane ring's own 56-76 m band) against
+  // `game.zones.blocked()`, this land's own 1830 physics boxes (knee-to-head band only) and 256 physics
+  // circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(44.5, 75.5)` came back
+  // clearest: 8.14 m from the nearest tracked box, circle or cloud point across the whole run, radius
+  // 87.8 \u2014 just inside the search cap and the fill boundary both, and 8.51 m clear of the nearest
+  // named neighbour (a wandering gingerbread man). Ground there is this land's usual flat `flatPlane()`
+  // (`ground0` = 0), so no terrain work was needed. Shirt colour 0x6a8a3a (a muted olive) and pants
+  // colour 0x3a2e24 (dark brown) both checked by hand against every `shirt:`/`shirts:`/`pants:` literal
+  // already in this land's own build \u2014 no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual rate.
+  //
+  // Built dead last of everything this land adds, right after the crossword solver above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const ccsx = 44.5, ccsz = 75.5, ccsry = atan2(0 - ccsx, 0 - ccsz);
+    const ccsWard = makeWardrobe(r, { shirts: [0x6a8a3a], pants: [0x3a2e24] });
+    const ccsRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: ccsWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(ccsRig.group);
+    game.npcs.push(new CubeSolver(game, ccsRig, { x: ccsx, z: ccsz, ry: ccsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
+      cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "In my day it was a sliding puzzle, not six colours to chase through the fog."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

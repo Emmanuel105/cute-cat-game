@@ -62180,3 +62180,46 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 its stickers read clearly against this town's own green is unverified — the usual caveat every round
 like this carries. `CubeSolver` has now reached three of the seven worlds; four still left. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2131 — a cube solver reaches Candy Land, fourth stop of the `CubeSolver` rollout
+
+`CubeSolver` has now visited the Neighborhood's lawn, Robot City's concrete and Victorian's green.
+This carries the same unchanged controller and cube out past the candy-cane ring: three worlds
+still left.
+
+**A standing figure now works a small twisty puzzle cube over in both hands, well clear of the
+candy-cane ring.** Two of its faces pick themselves out sticker by sticker — nine squares apiece —
+until each face is a single solid colour, then a puff of dust in those two finished colours and a
+fresh scramble starts over, forever. *"Forty seconds flat — slower than yesterday, but don't let it
+go to your head, puss."* *"Careful where you put those paws — knock it clean out of my hands and
+I'm starting from scratch."* *"In my day it was a sliding puzzle, not six colours to chase through
+the fog."* Saying hello to him is the usual kind of friend too.
+
+No new controller or prop: `CubeSolver` (55-npcs.js) already does the whole figure end to end, the
+cube, its black body and its eighteen stickers all built straight into the class and parented onto
+a hand after `makeHuman()`'s own `bakeRig()` has already run. No seat needed — a standing figure,
+same as the other three stops.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every gingerbread
+man, every game and race, the squirrel, the tailor, the braider, the chalker, the bird-bath
+sparrows, the bottle tosser, the marshmallow fight and the crossword solver had all settled, then a
+second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+138,600-point cloud) swept a 2 m grid of the open meadow (radius 15-88, short of the 92 m radius
+where `candyRegion()`'s own procedural fill takes over, clear of the chocolate river's own exclusion
+band and outside the candy-cane ring's own 56-76 m band) against `game.zones.blocked()`, this land's
+own 1830 physics boxes (knee-to-head band only) and 256 physics circles plus the whole tracked
+cloud, then refined on a 0.5 m grid. `(44.5, 75.5)` came back clearest: 8.14 m from the nearest
+tracked box, circle or cloud point across the whole run, radius 87.8 — just inside both the search
+cap and the fill boundary, and 8.51 m clear of the nearest named neighbour (a wandering gingerbread
+man). Ground there is this land's usual flat `flatPlane()` (`ground0` = 0), so no terrain work was
+needed. Shirt colour 0x6a8a3a (a muted olive) and pants colour 0x3a2e24 (dark brown) both checked by
+hand against every `shirt:`/`shirts:`/`pants:` literal already in this land's own build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, and "every NPC is in the scene graph" held. No visual check was possible in this
+environment (no browser, no Playwright), so whether the cube and its stickers read clearly against
+the candy-striped meadow is unverified — the usual caveat every round like this carries.
+`CubeSolver` has now reached four of the seven worlds; three still left. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
