@@ -61940,3 +61940,45 @@ stool and the grid's graphite marks read clearly against the meadow is unverifie
 every round like this carries. `Crossworder` has now reached four of the seven worlds; Victorian,
 Sunny Shore and Frosty Peak are left for future rounds. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2125 — a crossword solver reaches Victorian, fifth stop of the `Crossworder` rollout
+
+With four worlds done (the Neighborhood's park bench, a Whisper Woods stump, a Robot City drum, a
+Candy Land gumdrop stool) and a fresh grep still turning up nobody else anywhere doing a crossword,
+this round carried the same figure, unchanged controller and grid, on to Victorian — fifth of seven,
+two still left.
+
+**A solver now sits on a park bench on the far green south-west of town, puzzle pad propped against
+one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small striped
+mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on this bench,
+now — the ink's barely dry on today's page."* *"They print these in the morning paper. One a day,
+and today's is a brute."* Saying hello to him is the usual kind of friend too, this town's own count
+rising to 317.
+
+No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end, the
+pad and pencil built straight into the class and parented onto the rig's hands after `makeHuman()`'s
+own `bakeRig()` has run. The seat reuses the plain park bench `makeBench()` (60-props.js) already
+builds for the Neighborhood's own stop, rather than adding a new prop for one more bench.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.load(3, 'from-prev')` directly, 3600 settling frames so every stroller, the lamplighter, the
+bobby, the carriage, the cyclist, the toymaker, the rocking-horse kid, the pin-the-tail kid, the
+potter, the chandler and the chalk artist had all settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames into a 166,800-point cloud) swept a 2 m
+grid of open green (radius 15-80, short of the 88 m radius where `victorianRegion()`'s own
+procedural fill takes over) against `game.zones.blocked()`, this town's 682 physics boxes
+(knee-to-head band only) and 286 physics circles plus the whole tracked cloud, then refined on a
+0.5 m grid. `(-52.5, -54)` came back clearest: 7.29 m from the nearest tracked box, circle or cloud
+point across the whole run, radius 75.3 — comfortably inside the search cap and 70+ m from every
+hand-placed neighbour (the potter, the chandler, the chalk artist's green), 98 m from the Ferris
+wheel on the opposite side of town. Ground there is this town's usual flat open green (`ground0` =
+0), so no terrain work was needed. Shirt colour 0x2a3a2a (a dark hunter green) checked by hand
+against every `shirt:`/`shirts:` literal already in this town's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. No visual
+check was possible in this environment (no browser, no Playwright), so whether the bench and the
+grid's graphite marks read clearly against the green is unverified — the usual caveat every round
+like this carries. `Crossworder` has now reached five of the seven worlds; Sunny Shore and Frosty
+Peak are left for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

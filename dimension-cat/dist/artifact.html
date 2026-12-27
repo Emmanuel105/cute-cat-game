@@ -42980,6 +42980,50 @@ function buildVictorian(game, entry) {
     game.npcs.push(new ChalkArtist(game, vcaRig, { x: vcax, z: vcaz, ry: vcary, t0: r.range(0, 10), cryT0: r.range(5, 10), petalT0: r.range(1.2, 1.8),
       cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", 'Nobody out here to mind the chalk dust but the grass.'] }));
   }
+  // `Crossworder` rollout, stop five of seven: rounds 2121-2124 carried the same class to the
+  // Neighborhood, Whisper Woods, Robot City and Candy Land. Victorian is next, unchanged controller
+  // and grid, only the spot, the seat and the wardrobe new.
+  //
+  // **A solver now sits on a park bench on the far green south-west of town, puzzle pad propped
+  // against one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small
+  // striped mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on
+  // this bench, now — the ink's barely dry on today's page."* *"They print these in the morning
+  // paper. One a day, and today's is a brute."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end,
+  // and the seat reuses `makeBench()` (60-props.js), the same plain park bench the Neighborhood's own
+  // stop already sits someone on.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-prev')` directly, 3600 settling frames so every stroller, the lamplighter,
+  // the bobby, the carriage, the cyclist, the toymaker, the rocking-horse kid, the pin-the-tail kid,
+  // the potter, the chandler and the chalk artist above had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 166,800-point cloud)
+  // swept a 2 m grid of open green (radius 15-80, short of the 88 m radius where `victorianRegion()`'s
+  // own procedural fill takes over) against `game.zones.blocked()`, this town's own 682 physics boxes
+  // (knee-to-head band only) and 286 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-52.5, -54)` came back clearest: 7.29 m from the nearest tracked box, circle or
+  // cloud point across the whole run, radius 75.3 — comfortably short of the 88 m hand-off and far
+  // from every hand-placed neighbour (the potter at (20.5, -22), the chandler at (69.5, -21.5) and
+  // the chalk artist's green at (65.5, 42) are all 70+ m off; the Ferris wheel at (-54, 44) is 98 m
+  // away on the opposite side of town). Ground there reads a flat 0, the same open green the rest of
+  // this town's country runs on, so no terrain work was needed. Shirt colour 0x2a3a2a (a dark hunter
+  // green) checked by hand against every `shirt:`/`shirts:` literal already in this town's own build
+  // — no exact clash.
+  //
+  // Built dead last of everything this town adds, right before `victorianRegion()`'s own procedural
+  // fill, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared
+  // `r()` sequence unconditionally, and anything built earlier would have had its own timing-sensitive
+  // pick shifted by it.
+  { const vcwx = -52.5, vcwz = -54, vcwry = atan2(0 - vcwx, 0 - vcwz);
+    place(game, U, makeBench(), vcwx, vcwz, vcwry); P.addBox(vcwx, 0.4, vcwz, 1.9, 0.8, 0.6, { cam: false });
+    const vcwWard = makeWardrobe(r, { shirts: [0x2a3a2a], pants: [0x1e1e24, 0x2a2420] });
+    const vcwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: vcwWard }),
+      hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x2a2420, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.5) });
+    W.add(vcwRig.group);
+    game.npcs.push(new Crossworder(game, vcwRig, { x: vcwx, z: vcwz, ry: vcwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this bench, now \u2014 the ink's barely dry on today's page.", 'They print these in the morning paper. One a day, and today\u2019s is a brute.'] })); }
+
   victorianRegion(game, U, r, 88, VICTORIAN_LIMIT - 10);
   makeHorizon(game, r, { clear: VICTORIAN_LIMIT + 10, hills: true, hill: 0x3f4a38, rock: 0x3a3f4a, rock2: 0x4a4a58, snow: 0xcfd6e2, woodHue: [0.16, 0.26], woodLight: [0.1, 0.2], trunk: 0x3a2a1e, peaks: 30, woodCount: 420 });
   // people
