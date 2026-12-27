@@ -61600,3 +61600,41 @@ round like this carries. `SnowballFight` has now reached three of the seven worl
 water balloons, Frosty Peak as snow, Candy Land as marshmallows); Robot City, Victorian, Sunny Shore
 and Whisper Woods are left for a future round to find a fitting projectile for, if one exists. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2117 — a pinecone fight reaches Whisper Woods, fourth stop of the `SnowballFight` rollout
+
+Round 2116's own log entry named four worlds still waiting for a `SnowballFight` reskin that fits:
+Robot City, Victorian, Sunny Shore and Whisper Woods. This wood was the easy pick — the forest floor
+has had a fallen pinecone sitting as pure scenery since round 1242, so a pair of kids throwing them at
+each other needed no new idea, just a quiet spot to stand in.
+
+**Two kids now crouch in a far clearing of Whisper Woods, scooping pinecones off the forest floor and
+lobbing them at each other in the same crouch-dodge-throw scuffle every earlier reskin already uses,
+flinching when one lands and taking a shot at any cat that wanders too close.** No dialogue of their
+own — like every `SnowballFight` pair before them, the class never calls `greetable()`, so neither one
+becomes a friend; a cat caught in the crossfire only gets *"🌰 'Watch the bombardment, kitty!'"* if a
+pinecone actually lands on it. No new controller, no new mesh, no new SFX: the same
+`color`/`splashColors`/`catIcon`/`catLine` fields the balloon-fight round already added, just a woody
+brown standing in for snow, water or marshmallow this time.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+hare, frog, dragonfly and every vignette already placed in this wood — the bird bath, tailor, braider
+and chalker included — had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 159,600-point cloud) swept a 1.5 m grid of the open
+forest floor (radius 15-57, short of the radius (58) where `forestRegion()`'s own procedural fill
+takes over) against `game.zones.blocked()`, this wood's 466 physics boxes and 255 physics circles plus
+every tracked soul, then refined on a 0.5 m grid, still capped at 57 m out. `(-53, 20.5)` came back
+clearest within the cap: 6.76 m from the nearest tracked box, circle or soul across the whole run,
+radius 56.8, and 35.8 m clear of the tailor at (-20.5, 35.5), the nearest hand-placed prop in that
+corner of the wood. Ground runs 0.88-1.13 m across the full 5 m throw span, a gentle slope the class's
+own direct `game.physics.ground0()` call per kid already follows, same as every other reskin.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 98%. Whisper
+Woods' own friend count stayed at 298 — this pair was never meetable, same as every `SnowballFight`
+pair before them. No visual check was possible in this environment (no browser, no Playwright), so
+whether the brown pinecones read clearly against the forest floor is unverified — the usual caveat
+every round like this carries. `SnowballFight` has now reached four of the seven worlds; Robot City,
+Victorian and Sunny Shore are left for a future round to find a fitting projectile for, if one exists.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

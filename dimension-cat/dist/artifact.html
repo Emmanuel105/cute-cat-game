@@ -76533,6 +76533,52 @@ function buildForest(game, entry) {
       cries: ["Five colours and it's a flower \u2014 then I wipe it clean and start again.", "Mind your paws, puss \u2014 you'll smudge my petals.", "Dirt's a worse canvas than pavement, but it's the only one this wood's got."] }));
   }
 
+  // `SnowballFight` (55-npcs.js) has now been reskinned twice — snow for the original Frosty Peak pair,
+  // water balloons for the Neighborhood, marshmallows for Candy Land — and round 2116's own log entry
+  // named the four worlds still waiting for a projectile that fits: Robot City, Victorian, Sunny Shore
+  // and Whisper Woods. This wood is the easy one: the forest floor is thick with fallen pinecones
+  // already (round 1242 dropped one as pure scenery near the signpost), so a pair of kids pelting each
+  // other with them needs no new idea, just a quiet far corner to stand in.
+  //
+  // **Two kids now crouch in a far clearing of Whisper Woods, scooping pinecones off the forest floor
+  // and lobbing them at each other in the same crouch-dodge-throw scuffle every other reskin already
+  // uses, flinching when one lands and taking a shot at any cat that wanders too close.** No dialogue
+  // of their own — like every `SnowballFight` pair before them, the class never calls `greetable()`, so
+  // neither becomes a friend; a cat caught in the crossfire only gets *"🌰 'Watch the bombardment,
+  // kitty!'"*. No new controller, no new mesh, no new SFX: the same `color`/`splashColors`/`catIcon`/
+  // `catLine` fields round 2115's own balloon fight added already cover a woody brown instead of snow,
+  // water or marshmallow.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox,
+  // hare, frog, dragonfly and every vignette already placed above — the bird bath, tailor, braider and
+  // chalker included — had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 159,600-point cloud) swept a 1.5 m grid of the open
+  // forest floor (radius 15-57, short of the radius (58) where `forestRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()` (1 m pad), this wood's 466 physics boxes (knee-to-head
+  // band only) and 255 physics circles plus every tracked soul, then refined on a 0.5 m grid, still
+  // capped at 57 m out. `(-53, 20.5)` came back clearest within the cap: 6.76 m from the nearest
+  // tracked box, circle or soul across the whole run, radius 56.8 — comfortably short of the 58 m
+  // hand-off, and 35.8 m clear of the tailor at (-20.5, 35.5), the nearest hand-placed prop in this
+  // corner of the wood. Ground runs 0.88-1.13 m across the full 5 m throw span (the two kids' own
+  // centres sit at roughly (-55.5, 20.5) and (-50.5, 20.5)), a gentle slope the class's own direct
+  // `game.physics.ground0()` call per kid already follows, same as every other reskin.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual level.
+  // Whisper Woods' own friend count is unchanged — this pair was never meetable, same as every
+  // `SnowballFight` pair before them. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the brown pinecones read clearly against the forest floor is unverified —
+  // the usual caveat every round like this carries. `SnowballFight` has now reached four of the seven
+  // worlds; Robot City, Victorian and Sunny Shore are left for a future round to find a fitting
+  // projectile for, if one exists.
+  { const pineWard = makeWardrobe(r, { shirts: [0xe07a5f, 0x3d5a80], pants: [0x2b2d42, 0x4a3a2a], shoes: [0x6b4a2e, 0x3a2a1e] });
+    const pineKids = [false, true].map((female) => makeHuman({ ...randomPerson(r, { female, child: true, wardrobe: pineWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false }));
+    for (const k of pineKids) W.add(k.group);
+    game.npcs.push(new SnowballFight(game, pineKids[0], pineKids[1], { cx: -53, cz: 20.5, gap: 5,
+      color: r.pick([0x6b4a2e, 0x8a6a4a, 0x7a5a3a]), splashColors: [0x8a6a4a, 0xc9a86a, 0x6b4a2e], catIcon: '\ud83c\udf30', catLine: 'Watch the bombardment, kitty!' })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
