@@ -37463,6 +37463,60 @@ function buildVictorian(game, entry) {
       cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", 'Fog and canal water. Sinks about as often as it floats.'] }));
   }
 
+  // `SnowballFight` (55-npcs.js) had reached six of the seven worlds by round 2119, whose own log
+  // entry named Victorian as the only one left \u2014 no snow, no chocolate river, no dune sand, no
+  // loose pinecones and no scrap paper anywhere in this town's own cobbled streets. But this town's
+  // own unpaved back lanes turn to mud whenever the fog settles, and nothing here has slung a
+  // fistful of it yet.
+  //
+  // **Two ragged urchins now scuffle on the open green north of the terraces, scooping handfuls of
+  // mud and flinging them at each other in the same crouch-dodge-pack-and-throw scuffle every
+  // earlier reskin already uses, flinching when one lands and catching any cat that wanders too
+  // close.** No dialogue of their own \u2014 like every `SnowballFight` pair before them, the class
+  // never calls `greetable()`, so neither becomes a friend; a cat caught in the crossfire only gets
+  // \ud83d\udfeb "Caked to the whiskers now, kitty!" if a handful actually lands on it. No new class,
+  // no new mesh, no new SFX: a wet mud-brown palette stands in for snow, water, sand, pinecone or
+  // paper this time, and a fresh drab-brown `makeWardrobe()` pair of ragged children stands in for
+  // the usual substitute `makeHuman()` pair.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade
+  // timer, 3600 settling frames so every top-hat, bonnet, the lamplighter, the puppeteer, the bird
+  // bath's sparrows, the tailor, the braider and the canal's own bottle tosser above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a deduplicated position cloud) swept the open green north of the terraces \u2014
+  // the same stretch the freeze dancer (-56.5, 37), the cat's-cradle kid (-55, 63) and the marionette
+  // puppeteer (-70, 50) already stand on \u2014 against `game.zones.blocked()`, this town's own 700
+  // physics boxes and 284 physics circles plus that whole tracked cloud, requiring both kids' own
+  // positions to stay at radius 80 or under \u2014 well short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over. `(-21.25, 41.25)` came back clearest: 6.65
+  // m from the nearest tracked box, circle or cloud point across the whole run, radius 45-47 from the
+  // town's own origin, comfortably clear of the market square's own bounding zone and every
+  // hand-placed neighbour on that green. Ground here is this town's usual flat `flatPlane` (`ground0`
+  // = 0), so no terrain work was needed.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and "every NPC is in the scene graph" held. Victorian's own friend count is
+  // unaffected \u2014 this pair was never meetable, same as every `SnowballFight` pair before them.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // mud-brown throws read clearly against this town's own green and cobbles is unverified \u2014 the
+  // usual caveat every round like this carries. All seven worlds now have a `SnowballFight` of their
+  // own; the rollout that started on Frosty Peak is complete.
+  //
+  // Built dead last of everything this town adds, right after the canal's own bottle tosser above, so
+  // its own draws from this town's local `r()` sequence disturb nothing built earlier.
+  {
+    const mfx = -21.25, mfz = 41.25, mfGap = 4.5;
+    const mfWard = makeWardrobe(r, { shirts: [0x6b5d42, 0x4f4536], pants: [0x332c24, 0x2c2822] });
+    const mfA = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: mfWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    const mfB = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: mfWard }),
+      hat: null, jacket: null, coat: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(mfA.group); W.add(mfB.group);
+    game.npcs.push(new SnowballFight(game, mfA, mfB, { cx: mfx, cz: mfz, gap: mfGap,
+      color: 0x4a3828, splashColors: [0x5c4530, 0x3a2b1c, 0x6b5338], catIcon: '\ud83d\udfeb', catLine: 'Caked to the whiskers now, kitty!' }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

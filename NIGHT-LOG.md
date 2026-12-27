@@ -61716,3 +61716,46 @@ the paper-coloured throws read clearly against the dark factory floor is unverif
 caveat every round like this carries. `SnowballFight` has now reached six of the seven worlds; only
 Victorian is left, still waiting for a future round to find a fitting projectile for, if one exists.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2120 — a mud fight reaches Victorian, seventh and final stop of the `SnowballFight` rollout
+
+Round 2119's own log entry named Victorian as the only world left without a `SnowballFight` reskin —
+no snow, no chocolate river, no dune sand, no loose pinecones and no scrap paper anywhere in this
+town's own cobbled streets. But this town's own unpaved back lanes turn to mud whenever the fog
+settles, and nothing here had slung a fistful of it yet.
+
+**Two ragged urchins now scuffle on the open green north of the terraces, scooping handfuls of mud
+and flinging them at each other in the same crouch-dodge-pack-and-throw scuffle every earlier reskin
+already uses, flinching when one lands and catching any cat that wanders too close.** No dialogue of
+their own — like every `SnowballFight` pair before them, the class never calls `greetable()`, so
+neither becomes a friend; a cat caught in the crossfire only gets 🟫 *"Caked to the whiskers now,
+kitty!"* if a handful actually lands on it. No new class, no new mesh, no new SFX: a wet mud-brown
+palette stands in for snow, water, sand, pinecone or paper this time, and a fresh drab-brown
+`makeWardrobe()` pair of ragged children stands in for the usual substitute `makeHuman()` pair.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade timer (an
+early attempt that just spun frames without waiting on `game.transitioning` left the world stuck
+mid-load with a stale zone list — fixed by copying the same `while (game.transitioning) { await
+sleep(60); frames(4); }` wait the test suite itself uses), 3600 settling frames so every top-hat,
+bonnet, the lamplighter, the puppeteer, the bird bath's sparrows, the tailor, the braider and the
+canal's own bottle tosser had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a deduplicated position cloud) swept the open green north
+of the terraces — the same stretch the freeze dancer (-56.5, 37), the cat's-cradle kid (-55, 63) and
+the marionette puppeteer (-70, 50) already stand on — against `game.zones.blocked()`, this town's own
+700 physics boxes and 284 physics circles plus that whole tracked cloud, requiring both kids' own
+positions to stay at radius 80 or under — well short of the radius (88) where `victorianRegion()`'s
+own procedural fill takes over, after an unconstrained first pass nearly placed the pair right against
+the market square's own bounding zone (a near miss worth the extra margin). `(-21.25, 41.25)` came
+back clearest: 6.65 m from the nearest tracked box, circle or cloud point across the whole run, radius
+45-47 from the town's own origin. Ground there is this town's usual flat `flatPlane` (`ground0` = 0),
+so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%.
+Victorian's own friend count is unaffected — this pair was never meetable, same as every
+`SnowballFight` pair before them. No visual check was possible in this environment (no browser, no
+Playwright), so whether the mud-brown throws read clearly against this town's own green and cobbles is
+unverified — the usual caveat every round like this carries. All seven worlds now have a
+`SnowballFight` of their own; the rollout that started on Frosty Peak is complete. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
