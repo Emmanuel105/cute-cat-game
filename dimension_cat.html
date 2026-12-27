@@ -67712,6 +67712,54 @@ function buildSnowVillage(game, entry) {
       cries: ["Three balls and he's done \u2014 the top one's always the fiddly one.", "Mind your paws, puss \u2014 you'll have his nose off before I've even stood back to look.", "No point giving this one a name. He never lasts the hour."] }));
   }
 
+  // `Crossworder` rollout, stop seven of seven: rounds 2121-2126 carried the same controller and
+  // grid to the Neighborhood, Whisper Woods, Robot City, Candy Land, Victorian and Sunny Shore.
+  // Frosty Peak was the last world left.
+  //
+  // **A solver now sits on a stump out on the open snowfield east of the square, puzzle pad propped
+  // against one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small
+  // striped mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on
+  // this stump, now — it's colder than it looks under all this snow."* *"Up here the wind keeps
+  // trying to turn the page for me. Unhelpful, every time."* Saying hello to him is the usual kind
+  // of friend too.
+  //
+  // No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end,
+  // and the seat reuses `makeStump()` (62-props-nature.js) with the terrain-aware `placeT`/`boxT`
+  // helpers, the same stump and box dims the tailor elsewhere on this mountain already sits on.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier, husky, courier, every
+  // game-player kneeler and the tailor, the braider, the fort-building boy and the snowman-building
+  // boy above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 144,600-point cloud) swept a 2 m grid of the open snowfield
+  // (radius 12-50, short of the 58 m radius where `snowRegion()`'s own procedural fill takes over)
+  // against `game.zones.blocked()`, this mountain's own 775 physics boxes (knee-to-head band only)
+  // and 266 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(20.8,
+  // 38.5)` came back clearest: 4.11 m from the nearest tracked box, circle or cloud point across the
+  // whole run, radius 43.8 — comfortably short of the search cap and the 58 m hand-off, and 7.5 m
+  // clear of the nearest named neighbour, a sitter at (16, 32.7). Ground there runs a gentle
+  // 0.35-0.40 m across the surrounding 0.6 m square, fine for a stump settled with `placeT`. Shirt
+  // colour 0x6a3a4a (a muted plum) and pants 0x2a3a4a (dark slate-blue) both checked by hand against
+  // every `shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build — no
+  // exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+  // 90s here. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the stump and the grid read clearly against the snow is unverified — the usual caveat
+  // every round like this carries. `Crossworder` has now reached all seven worlds; the rollout is
+  // complete.
+  {
+    const fpcwx = 20.8, fpcwz = 38.5, fpcwry = atan2(0 - fpcwx, 0 - fpcwz);
+    placeT(game, U, makeStump(r), fpcwx, fpcwz, r() * TAU); boxT(game, fpcwx, fpcwz, 1.0, 0.75, 1.0, { cam: false });
+    const fpcwWard = makeWardrobe(r, { shirts: [0x6a3a4a], pants: [0x2a3a4a, 0x2a2420] });
+    const fpcwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: fpcwWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(fpcwRig.group);
+    game.npcs.push(new Crossworder(game, fpcwRig, { x: fpcwx, z: fpcwz, ry: fpcwry, seat: 0.72, t0: r.range(0, 10), cryT0: r.range(9, 16), fillT0: r.range(0, 20),
+      cries: ["Seven letters, 'small striped mischief-maker' \u2014 I'm not writing your name in this one, puss.", "Mind your claws on this stump, now \u2014 it's colder than it looks under all this snow.", 'Up here the wind keeps trying to turn the page for me. Unhelpful, every time.'] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

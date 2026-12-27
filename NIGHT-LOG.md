@@ -62021,3 +62021,44 @@ check was possible in this environment (no browser, no Playwright), so whether t
 pad read clearly against the dune grass is unverified — the usual caveat every round like this
 carries. `Crossworder` has now reached six of the seven worlds; Frosty Peak is the last stop left
 for a future round. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2127 — a crossword solver reaches Frosty Peak, seventh and final stop of the `Crossworder` rollout
+
+Six worlds done (the Neighborhood, Whisper Woods, Robot City, Candy Land, Victorian, Sunny Shore);
+Frosty Peak was the only one left. Same unchanged controller and grid, carried to the mountain to
+close out the rollout.
+
+**A solver now sits on a stump out on the open snowfield east of the square, puzzle pad propped
+against one hand, pencil tapping away at the grid in the other.** *"Seven letters, 'small striped
+mischief-maker' — I'm not writing your name in this one, puss."* *"Mind your claws on this stump,
+now — it's colder than it looks under all this snow."* *"Up here the wind keeps trying to turn the
+page for me. Unhelpful, every time."* Saying hello to him is the usual kind of friend too, this
+mountain's own count rising to 276.
+
+No new controller or prop: `Crossworder` (55-npcs.js) already does the whole figure end to end. The
+seat reuses `makeStump()` (62-props-nature.js) with the terrain-aware `placeT`/`boxT` helpers, the
+same stump and box dims the tailor elsewhere on this mountain already sits on.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy and the
+snowman-building boy had all settled, then a second pass sampling every live NPC's own position
+every 15th frame over 9000 more frames into a 144,600-point cloud) swept a 2 m grid of the open
+snowfield (radius 12-50, short of the 58 m radius where `snowRegion()`'s own procedural fill takes
+over) against `game.zones.blocked()`, this mountain's own 775 physics boxes (knee-to-head band
+only) and 266 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(20.8,
+38.5)` came back clearest: 4.11 m from the nearest tracked box, circle or cloud point across the
+whole run, radius 43.8 — comfortably short of the search cap and the 58 m hand-off, and 7.5 m clear
+of the nearest named neighbour, a sitter at (16, 32.7). Ground there runs a gentle 0.35-0.40 m
+across the surrounding 0.6 m square, fine for a stump settled with `placeT`. Shirt colour 0x6a3a4a
+(a muted plum) and pants 0x2a3a4a (dark slate-blue) both checked by hand against every
+`shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+90s (97%) here. No visual check was possible in this environment (no browser, no Playwright), so
+whether the stump and the grid read clearly against the snow is unverified — the usual caveat every
+round like this carries. `Crossworder` has now reached all seven worlds; the rollout that started
+in round 2121 is complete. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
