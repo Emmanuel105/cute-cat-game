@@ -62470,3 +62470,33 @@ friend count rose to 319. No visual check was possible in this environment (no b
 Playwright), so whether the tiles read clearly against the green is unverified — the usual caveat
 every round like this carries. Four worlds left in the rollout (Candy Land, Sunny Shore, Frosty
 Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2138 — a domino toppler reaches Candy Land
+
+Fourth stop of the `DominoToppler` rollout, carrying the same unchanged controller to the
+sweet-ground south-west of the centre. **A kid now kneels there with a short row of standing
+dominoes lined up in front of her, flicking the lead tile and watching the whole row topple in a
+wave right down the line** before it pops back upright, forever, for another go. *"Flick — flick —
+flick! Every one, right down the line."* *"Took me all afternoon standing these back up, you
+know."* *"Don't you dare sneeze on it, puss."* No new controller or prop — the same class from the
+first three stops builds its own seven tiles straight in.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every
+gingerbread man, the marble shooter, the cup-and-ball kid, the ironhoop trundler, the crossword
+solver and the cube solver had all settled, then a second pass sampling every live NPC's position
+every 15th frame over 9000 more frames into a 139,200-point cloud) swept this land's open
+sweet-ground (radius 15-86, skipping the dressed meadow box x -47..47 / z -52..42 earlier rounds
+already flag) against `game.zones.blocked()`, 1830 physics boxes (knee-to-head band) and 257
+physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(32.5, -55.5)` came back
+clearest: 6.93 m from the nearest tracked box, circle or cloud point, radius 64.3. Candy Land never
+uses terrain height, so no terrain work was needed. Shirt colour 0x5a3a4a (muted maroon) and pants
+0x2a3a2a (dark green-grey) checked by hand against every `shirt:`/`shirts:`/`pants:` literal already
+in this land's build — no exact clash. As with the earlier three stops, `t0`/`cryT0`/`cycleT0` were
+drawn off this land's own seeded `r()` rather than the shared global `rnd()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 91%. Candy Land's own
+friend count rose to 267. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tiles read clearly against the sweet-ground is unverified — the usual
+caveat every round like this carries. Three worlds left in the rollout (Sunny Shore, Frosty Peak,
+Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -19392,6 +19392,59 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new CubeSolver(game, ccsRig, { x: ccsx, z: ccsz, ry: ccsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "In my day it was a sliding puzzle, not six colours to chase through the fog."] })); }
 
+  // `DominoToppler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2135, reached
+  // Robot City in round 2136 and Victorian in round 2137. This carries the same unchanged controller
+  // to Candy Land: fourth stop of the rollout, three still left (Sunny Shore, Frosty Peak, Whisper
+  // Woods).
+  //
+  // **A kid now kneels on the open sweet-ground south-west of the centre, a short row of standing
+  // domino tiles lined up in front of her.** She reaches out, flicks the lead tile, and watches the
+  // whole row topple in a wave right down the line \u2014 each tile tipping a beat after the one
+  // before it. Once the last tile's down and held flat a moment, a puff of dust and the whole row
+  // pops back upright for another go, forever. *"Flick \u2014 flick \u2014 flick! Every one, right
+  // down the line."* *"Took me all afternoon standing these back up, you know."* *"Don't you dare
+  // sneeze on it, puss."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` already builds its own seven tiles straight into the
+  // class as a free-standing group parented onto `game.world`, the same trick it used in all three
+  // earlier stops. No seat needed either, same kneeling pose on bare ground.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, the marble shooter, the cup-and-ball kid, the ironhoop trundler, the
+  // crossword solver, the cube solver above and every other NPC this land builds had already
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 139,200-point cloud) swept a 2 m grid of open sweet-ground (radius 15-86,
+  // skipping the dressed meadow box x -47..47 / z -52..42 earlier rounds already flag) against
+  // `game.zones.blocked()`, this land's own 1830 live physics boxes (knee-to-head band only) and 257
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(32.5, -55.5)` came
+  // back clearest: 6.93 m from the nearest tracked box, circle or cloud point across the whole run,
+  // radius 64.3 \u2014 comfortably short of the 92 m fill boundary. Candy Land never uses terrain
+  // height (`ground0` reads a plain 0 there), so no terrain work was needed. Shirt colour 0x5a3a4a (a
+  // muted maroon) and pants colour 0x2a3a2a (dark green-grey) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this land's own build \u2014 no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual rate. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the tiles read clearly against the ground is unverified \u2014 the usual
+  // caveat every round like this carries.
+  //
+  // Built dead last of everything this land adds, right after the cube solver above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0`/`cryT0`/`cycleT0` are drawn off this land's own seeded `r()` rather than
+  // the shared global `rnd()`, the same escape hatch the earlier three stops needed, to keep this
+  // kid's construction from rippling into any later timing-sensitive check.
+  { const cdtx = 32.5, cdtz = -55.5, cdtry = atan2(0 - cdtx, 0 - cdtz);
+    const cdtWard = makeWardrobe(r, { shirts: [0x5a3a4a], pants: [0x2a3a2a] });
+    const cdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: cdtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cdtRig.group);
+    game.npcs.push(new DominoToppler(game, cdtRig, { x: cdtx, z: cdtz, ry: cdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
