@@ -63037,3 +63037,32 @@ literal already in this mountain's sprawling build; the plate and dot colours ca
 was possible in this environment, so whether the plate's wobble reads clearly against the snow is
 unverified — the usual caveat.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2155 — a plate spinner reaches Whisper Woods, completing the rollout
+
+Seventh and final stop of the `PlateSpinner` rollout. **A street performer now stands on the open
+forest floor east of the glade, one arm raised dead straight overhead, spinning a painted plate on
+a thin stick** — same unchanged controller from the Neighborhood, Candy Land, Robot City, Victorian,
+Sunny Shore and Frosty Peak, no new code needed. *"Round and round and round it goes."* *"Steady...
+steady... THERE we go!"* *"Don't you dare sneeze near this one, puss — I've got one more lined up
+after it."* Saying hello is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every deer, fox, hare, frog, dragonfly, the cube solver, the domino toppler and the jigsaw puzzler
+had all settled, then a second pass sampling every live NPC's position every 15th frame over 9000
+more frames into a 156,600-point cloud) swept a 1 m grid of the open forest floor (radius 10-54,
+short of the 58 m fill boundary, staying at least 6 m clear of every hand-placed landmark already in
+this wood) against `game.zones.blocked()`, this wood's own 475 physics boxes and 261 physics circles
+plus the tracked cloud, then refined on a 0.5 m grid. `(14.5, 20)` came back clearest among the more
+central candidates: 4.61 m from the nearest tracked box, circle or cloud point, radius 24.6, well
+clear of the cube solver, domino toppler and jigsaw puzzler elsewhere in this wood. Ground there runs
+a gentle 0.712-0.790 m corner to corner, flat enough for a standing figure with no terrain grading
+needed. Shirt colour 0x6a2a3a and pants colour 0x2a2a4a checked by hand against every hex literal
+already in this wood's sprawling build; the plate and dot colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (277 of them), 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, friend count in Whisper Woods
+rose to 303 to meet. No visual check was possible in this environment, so whether the plate's wobble
+reads clearly against the forest floor is unverified — the usual caveat. The `PlateSpinner` rollout
+is now complete: all seven worlds have one.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

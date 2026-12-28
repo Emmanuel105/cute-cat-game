@@ -78715,6 +78715,66 @@ function buildForest(game, entry) {
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] }));
   }
 
+  // `PlateSpinner` rollout, seventh and final stop: rounds 2149-2154 carried the same controller and
+  // its own stick-and-plate to the Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and
+  // Frosty Peak. This wood is the last world without one.
+  //
+  // **A street performer now stands on the open forest floor east of the glade, one arm raised dead
+  // straight overhead, spinning a painted plate on a thin stick.** As the spin winds down the plate
+  // tips further and further off level, right up to the edge of toppling, until a quick flick of the
+  // wrist snaps it back flat and spinning fast again, over and over, never once actually dropping it.
+  // *"Round and round and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare
+  // sneeze near this one, puss \u2014 I've got one more lined up after it."* Saying hello to him is
+  // the usual kind of friend too.
+  //
+  // No new controller or prop: `PlateSpinner` (55-npcs.js) already builds its own stick and plate
+  // straight into the class as free-standing meshes parented onto the hand, the same trick it used
+  // on all six earlier stops. No terrain prop either \u2014 `PlateSpinner` places its rig straight on
+  // `game.physics.ground0()`, the same way every other standing figure already does in this wood.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 156,600-point cloud) swept a 1 m grid of the open forest floor (radius 10-54, short of the 58 m
+  // radius where `forestRegion()`'s own procedural fill takes over, staying clear by at least 6 m of
+  // every hand-placed landmark already in this wood's build \u2014 the cube solver, domino toppler,
+  // jigsaw puzzler, the glowing pond and both cup-and-ball kids among them) against
+  // `game.zones.blocked()`, this wood's own 475 physics boxes (knee-to-head band only) and 261
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(14.5, 20)` came
+  // back clearest of the central candidates: 4.61 m from the nearest tracked box, circle or cloud
+  // point across the whole run, radius 24.6 \u2014 comfortably inside the fill boundary and well clear
+  // of the cube solver at (11, 37) and every other hand-placed landmark in this wood's own build.
+  // Ground there runs a gentle 0.712-0.790 m across the surrounding square (0.078 m of slope), flat
+  // enough for a standing figure with no terrain grading needed. Shirt colour 0x6a2a3a (dark wine)
+  // and pants colour 0x2a2a4a (dark navy) both checked by hand against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this wood's own sprawling build \u2014 neither appears anywhere in
+  // this file.
+  //
+  // Built dead last of everything this wood adds, right after the jigsaw puzzler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `PlateSpinner` itself too, the same spare-the-
+  // sequence trick the earlier stops already needed, to keep this performer's idle-gesture clock
+  // from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the plate's wobble reads clearly against the forest floor is unverified
+  // \u2014 the usual caveat every round like this carries. The `PlateSpinner` rollout is now
+  // complete: all seven worlds have one.
+  {
+    const wpsx = 14.5, wpsz = 20, wpsry = atan2(0 - wpsx, 0 - wpsz);
+    const wpsWard = makeWardrobe(r, { shirts: [0x6a2a3a], pants: [0x2a2a4a] });
+    const wpsRig = makeHuman({ ...randomPerson(r, { wardrobe: wpsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(wpsRig.group);
+    game.npcs.push(new PlateSpinner(game, wpsRig, { x: wpsx, z: wpsz, ry: wpsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got one more lined up after it."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
