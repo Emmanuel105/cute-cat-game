@@ -55158,6 +55158,64 @@ function buildBeach(game, entry) {
     game.npcs.push(new PlateSpinner(game, bpsRig, { x: bpsx, z: bpsz, ry: bpsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
 
+  // `BalloonTwister` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2156 and has since
+  // reached Candy Land, Robot City and Victorian. Sunny Shore is next: same unchanged controller and
+  // balloon. Two worlds left after this one (Frosty Peak, Whisper Woods).
+  //
+  // **A street performer now stands on the dry sand north of the jigsaw puzzler, well back from the
+  // dune patrol, one hand held up with a long balloon growing out of it** — blown up straight first,
+  // then bent at the midpoint into a dog-leg loop by the other hand reaching up to twist it, held
+  // there a beat, then it shrinks away to nothing and the next one starts in a different colour —
+  // red, green, blue, purple, amber, forever. *"Hold still now... there we go!"* *"One dog, coming
+  // right up."* *"Don't squeeze it, puss — I've got a whole bag of these left."* Saying hello to them
+  // is the usual kind of friend too.
+  //
+  // No new controller or prop: `BalloonTwister` already builds its own balloon group straight into
+  // the class, parented onto the raised hand, the same trick it used on the four earlier stops; the
+  // five balloon colours carry over unchanged too. No terrain prop needed either — `BalloonTwister`
+  // places its rig straight on `game.physics.ground0()` inside the constructor, the same way the
+  // cube solver, domino toppler, jigsaw puzzler and plate spinner above already do on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+  // crossword solver, the cube solver, the domino toppler, the jigsaw puzzler and the plate spinner
+  // above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 152,400-point cloud) swept a 2 m grid of the dry sand (radius
+  // 15-50, short of the 58 m radius where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this shore's own 299 physics boxes (knee-to-head band only) and 270
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid.
+  // `(-27.5, 33.5)` came back clearest: 3.95 m from the nearest tracked box, circle or cloud point
+  // across the whole run, radius 43.3 — comfortably short of the fill boundary and over 11 m clear of
+  // the domino toppler at (-26, 45), the nearest other vignette. Ground there runs a gentle, smooth
+  // 0.61-0.67 m slope across the surrounding square, well within the smooth-second-derivative terrain
+  // this game needs to keep its ink line from showing as a facet, so no terrain grading was needed.
+  // Shirt colour 0x7a5a9a (a muted violet) and pants colour 0x2a6a5a (a dark teal green) both checked
+  // by hand against every `shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no
+  // exact clash.
+  //
+  // Built dead last of everything this shore adds, right after the plate spinner above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this shore's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `rand: r` is passed through to `BalloonTwister` itself too, the same
+  // spare-the-sequence trick the earlier four stops already needed, to keep this performer's
+  // idle-gesture clock from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the inflate-twist-shrink cycle reads clearly against the sand is
+  // unverified — the usual caveat every round like this carries. `BalloonTwister` has now reached
+  // five of the seven worlds; two still left (Frosty Peak, Whisper Woods).
+  { const bbtx = -27.5, bbtz = 33.5, bbtry = atan2(0 - bbtx, 0 - bbtz);
+    const bbtWard = makeWardrobe(r, { shirts: [0x7a5a9a], pants: [0x2a6a5a] });
+    const bbtRig = makeHuman({ ...randomPerson(r, { wardrobe: bbtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bbtRig.group);
+    game.npcs.push(new BalloonTwister(game, bbtRig, { x: bbtx, z: bbtz, ry: bbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

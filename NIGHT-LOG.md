@@ -63194,3 +63194,33 @@ visual check was possible in this environment, so whether the inflate-twist-shri
 against the open green is unverified — the usual caveat. Three worlds still to go in this rollout
 (Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2160 — a balloon twister reaches Sunny Shore
+
+Fourth stop of the `BalloonTwister` rollout, carrying the unchanged controller from the
+Neighborhood, Candy Land, Robot City and Victorian to Sunny Shore: **a street performer now stands
+on the dry sand north of the jigsaw puzzler, one hand held up with a long balloon growing out of
+it** — blown up straight, bent into a dog-leg loop, held with a small bob, then shrunk away to
+nothing before the next one starts in a new colour. *"Hold still now... there we go!"* *"One dog,
+coming right up."* *"Don't squeeze it, puss — I've got a whole bag of these left."* Saying hello is
+the usual kind of friend too.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this performer's
+raised hand, same as the four earlier stops; it places its own rig straight on
+`game.physics.ground0()`, so no terrain prop was needed on this shore. A headless probe (same
+pattern as the earlier stops: `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames,
+then a second pass over 9000 more frames into a 152,400-point NPC cloud) swept the dry sand (radius
+15-50, short of the 58 m fill boundary) against `game.zones.blocked()`, this shore's 299 physics
+boxes and 270 physics circles plus the tracked cloud, then refined down to a 0.25 m grid. `(-27.5,
+33.5)` came back clearest: 3.95 m from the nearest tracked box, circle or cloud point, over 11 m
+clear of the domino toppler at (-26, 45), the nearest other vignette. Ground there runs a gentle,
+smooth 0.61-0.67 m slope, so no grading was needed. Shirt colour 0x7a5a9a and pants colour 0x2a6a5a
+checked by hand against every hex literal already in this shore's build; the five balloon colours
+carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Sunny Shore rose to 287 to meet. No
+visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads clearly
+against the sand is unverified — the usual caveat. Two worlds still to go in this rollout (Frosty
+Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
