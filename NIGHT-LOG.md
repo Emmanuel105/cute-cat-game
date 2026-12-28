@@ -62532,3 +62532,40 @@ own friend count rose to 284. No visual check was possible in this environment (
 Playwright), so whether the tiles read clearly against the sand is unverified — the usual caveat
 every round like this carries. Two worlds left in the rollout (Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2140 — a domino toppler reaches Frosty Peak
+
+Sixth stop of the `DominoToppler` rollout, carrying the same unchanged controller onto the open
+snowfield west of the village. **A kid now kneels there with a short row of standing dominoes
+lined up in front of her, flicking the lead tile and watching the whole row topple in a wave right
+down the line** before it pops back upright, forever, for another go. *"Flick — flick — flick!
+Every one, right down the line."* *"Took me all afternoon standing these back up, you know."*
+*"Don't you dare sneeze on it, puss."* No new controller or prop — the same class from the first
+five stops builds its own seven tiles straight in. Unlike her bare shirt-and-pants look at the
+other five stops, she gets a `coat: true` and an optional scarf here, matching the cold-weather
+dressing `CubeSolver` and `Crossworder` already picked up for their own Frosty Peak stops, since
+every other soul on this mountain is bundled up.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every skier, husky, courier, every game-player kneeler, the tailor, the braider, the fort-building
+boy, the snowman-building boy, the crossword solver and the cube solver had all settled, then a
+second pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+145,800-point cloud) swept a 2 m grid of the open snowfield (radius 10-50, comfortably short of the
+58 m radius where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`,
+this mountain's own 776 physics boxes (knee-to-head band) and 268 physics circles plus the tracked
+cloud, then refined on a 0.5 m grid, this time also requiring the ground height to stay within
+0.12 m across a tight 1 m box around the candidate, since a toppling row needs a smoother strip
+than a single standing figure does. `(-46, 3)` came back clearest among the flat-enough spots:
+4.03 m from the nearest tracked box, circle or cloud point (a thin wall near the reindeer paddock),
+radius 46.1. Ground there runs a gentle 0.40-0.46 m across the surrounding square, flat enough for
+the row with no terrain grading needed. Shirt colour 0x3a5a4a (muted sage green) and pants 0x2a3a2a
+(dark green-grey) checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this
+mountain's own build — no exact clash. As with the earlier five stops, `t0`/`cryT0`/`cycleT0` were
+drawn off this mountain's own seeded `r()` rather than the shared global `rnd()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 97%. Frosty Peak's
+own friend count rose to 278. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tiles read clearly against the snow is unverified — the usual caveat
+every round like this carries. One world left in the rollout (Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

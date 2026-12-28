@@ -8612,6 +8612,62 @@ function buildSnowVillage(game, entry) {
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", 'In my day it was a sliding puzzle, not six colours to chase through the fog.'] }));
   }
 
+  // `DominoToppler` rollout, sixth stop of seven: rounds 2135-2139 carried the same controller and
+  // its own seven standing tiles to the Neighborhood, Robot City, Victorian, Candy Land and Sunny
+  // Shore. Frosty Peak is next; only Whisper Woods is left after this.
+  //
+  // **A kid now kneels on the open snowfield west of the village, a short row of standing domino
+  // tiles lined up in front of her.** She flicks the lead tile and watches the whole row topple in
+  // a wave right down the line, one tile a beat after the one before it; once the last tile's down
+  // and held flat a moment, a puff of dust and the whole row pops back upright for another go,
+  // forever. *"Flick \u2014 flick \u2014 flick! Every one, right down the line."* *"Took me all
+  // afternoon standing these back up, you know."* *"Don't you dare sneeze on it, puss."* Saying
+  // hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` (55-npcs.js) already builds its own seven tiles
+  // straight into the class as a free-standing group parented onto `game.world`, the same trick it
+  // used in all five earlier stops. No terrain prop needed either \u2014 `DominoToppler` places its
+  // rig straight on `game.physics.ground0()`, the same way the other standing and kneeling figures
+  // already do on this mountain. Unlike those earlier stops' bare shirt-and-pants look, she gets a
+  // `coat: true` and an optional scarf here, the same cold-weather override `CubeSolver` and
+  // `Crossworder` already picked up for their own Frosty Peak stops just above, since every other
+  // soul on this mountain is bundled up.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy, the crossword solver and the cube solver above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into
+  // a 145,800-point cloud) swept a 2 m grid of the open snowfield (radius 10-50, comfortably short
+  // of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this mountain's own 776 physics boxes (knee-to-head band only) and 268
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid \u2014 this time
+  // requiring the ground height to stay within 0.12 m across a tight 1 m box around the candidate,
+  // since a toppling row needs a smoother strip than a single standing figure does. `(-46, 3)` came
+  // back clearest among the flat-enough spots: 4.03 m from the nearest tracked box, circle or cloud
+  // point across the whole run (a thin wall near the reindeer paddock), radius 46.1. Ground there
+  // runs a gentle 0.40-0.46 m across the surrounding square, flat enough for the row with no
+  // terrain grading needed. Shirt colour 0x3a5a4a (muted sage green) and pants 0x2a3a2a (dark
+  // green-grey, already used once on Candy Land but checked here only against this mountain's own
+  // literals) both checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in
+  // this mountain's own sprawling build \u2014 no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the tiles read clearly against the snow is unverified \u2014 the usual
+  // caveat every round like this carries. `DominoToppler` has now reached six of the seven worlds;
+  // Whisper Woods is the only one left.
+  {
+    const fpdtx = -46, fpdtz = 3, fpdtry = atan2(0 - fpdtx, 0 - fpdtz);
+    const fpdtWard = makeWardrobe(r, { shirts: [0x3a5a4a], pants: [0x2a3a2a] });
+    const fpdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: fpdtWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false });
+    W.add(fpdtRig.group);
+    game.npcs.push(new DominoToppler(game, fpdtRig, { x: fpdtx, z: fpdtz, ry: fpdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
