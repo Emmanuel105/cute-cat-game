@@ -62569,3 +62569,39 @@ own friend count rose to 278. No visual check was possible in this environment (
 Playwright), so whether the tiles read clearly against the snow is unverified — the usual caveat
 every round like this carries. One world left in the rollout (Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2141 — a domino toppler reaches Whisper Woods, completing the rollout
+
+Seventh and final stop of the `DominoToppler` rollout, carrying the same unchanged controller onto
+the open forest floor south-west of the glade. **A kid now kneels there with a short row of
+standing dominoes lined up in front of her, flicking the lead tile and watching the whole row
+topple in a wave right down the line** before it pops back upright, forever, for another go.
+*"Flick — flick — flick! Every one, right down the line."* *"Took me all afternoon standing these
+back up, you know."* *"Don't you dare sneeze on it, puss."* No new controller or prop — the same
+class from the first six stops builds its own seven tiles straight in, and no coat override this
+time since nobody else on this forest floor is dressed for cold.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every deer, fox, hare, frog, dragonfly and every vignette already placed in this wood had all
+settled, then a second pass sampling every live NPC's position every 15th frame over 9000 more
+frames into a 155,400-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short
+of the 58 m radius where `forestRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this wood's own 475 physics boxes (knee-to-head band) and 259 physics
+circles plus the tracked cloud, then refined on a 0.5 m grid requiring the ground height to stay
+within 0.12 m across a tight 1 m box, the same smoother-strip check Frosty Peak's stop added. The
+single clearest refined cell sat only 1.8 m from the bare west rock at (-36, 6) — close enough to
+crowd its own "look" prompt — so the next-best cell, `(-42.5, -22)`, was used instead: 4.54 m from
+the nearest tracked box, circle or cloud point (a tree trunk), radius 47.9, and clear of every
+hand-placed stump, rock, log and mushroom cluster in this wood's build by 16 m or more. Ground there
+runs a gentle 0.905-0.944 m across the surrounding square, flat enough with no terrain grading
+needed. Shirt colour 0x4a5a7a (muted blue-grey) and pants 0x2e2a2e (near-black plum) checked
+against every hex literal anywhere in this wood's own build, not just clothing ones — neither
+appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 98%. Whisper
+Woods' own friend count rose to 301. No visual check was possible in this environment (no browser,
+no Playwright), so whether the tiles read clearly against the forest floor is unverified — the
+usual caveat every round like this carries. The `DominoToppler` rollout is now complete: all seven
+worlds have one.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

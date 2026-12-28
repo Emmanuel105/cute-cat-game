@@ -9383,6 +9383,62 @@ function buildForest(game, entry) {
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", 'In my day it was a sliding puzzle, not six colours to chase through the fog.'] }));
   }
 
+  // `DominoToppler` rollout, seventh and final stop: rounds 2135-2140 carried the same controller
+  // and its own seven standing tiles to the Neighborhood, Robot City, Victorian, Candy Land, Sunny
+  // Shore and Frosty Peak. This wood is the last world without one.
+  //
+  // **A kid now kneels on the open forest floor south-west of the glade, a short row of standing
+  // domino tiles lined up in front of her.** She flicks the lead tile and watches the whole row
+  // topple in a wave right down the line, one tile a beat after the one before it; once the last
+  // tile's down and held flat a moment, a puff of dust and the whole row pops back upright for
+  // another go, forever. *"Flick \u2014 flick \u2014 flick! Every one, right down the line."*
+  // *"Took me all afternoon standing these back up, you know."* *"Don't you dare sneeze on it,
+  // puss."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` (55-npcs.js) already builds its own seven tiles
+  // straight into the class as a free-standing group parented onto `game.world`, the same trick it
+  // used in all six earlier stops. No terrain prop either \u2014 `DominoToppler` places its rig
+  // straight on `game.physics.ground0()`, the same way every other standing and kneeling figure
+  // already does in this wood. No coat override here, unlike the Frosty Peak stop \u2014 nobody else
+  // on this forest floor is dressed for cold, so she keeps the bare shirt-and-pants look the first
+  // five stops used.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into
+  // a 155,400-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the
+  // 58 m radius where `forestRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this wood's own 475 physics boxes (knee-to-head band only) and 259
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid \u2014 this time
+  // requiring the ground height to stay within 0.12 m across a tight 1 m box around the candidate,
+  // since a toppling row needs a smoother strip than a single standing figure does (the same extra
+  // check the Frosty Peak stop added). The clearest refined cell sat only 1.8 m from the bare west
+  // rock at (-36, 6) \u2014 close enough to crowd its own "look" prompt \u2014 so the next-best cell,
+  // `(-42.5, -22)`, was used instead: 4.54 m from the nearest tracked box, circle or cloud point
+  // across the whole run (a tree trunk), radius 47.9, and clear of every hand-placed stump, rock,
+  // log and mushroom cluster in this wood's own build by 16 m or more. Ground there runs a gentle
+  // 0.905-0.944 m across the surrounding square, flat enough for the row with no terrain grading
+  // needed. Shirt colour 0x4a5a7a (a muted blue-grey) and pants 0x2e2a2e (a near-black plum) both
+  // checked against every hex literal anywhere in this wood's own sprawling build, not just
+  // `shirt:`/`shirts:`/`pants:` ones \u2014 neither appears anywhere else in the file.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the tiles read clearly against the forest floor is unverified \u2014 the
+  // usual caveat every round like this carries. The `DominoToppler` rollout is now complete: all
+  // seven worlds have one.
+  {
+    const wdtx = -42.5, wdtz = -22, wdtry = atan2(0 - wdtx, 0 - wdtz);
+    const wdtWard = makeWardrobe(r, { shirts: [0x4a5a7a], pants: [0x2e2a2e] });
+    const wdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: wdtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wdtRig.group);
+    game.npcs.push(new DominoToppler(game, wdtRig, { x: wdtx, z: wdtz, ry: wdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
