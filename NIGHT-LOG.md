@@ -63103,3 +63103,33 @@ meet. No visual check was possible in this environment, so whether the inflate-t
 reads clearly on the lawn is unverified — the usual caveat. This is the first of a new rollout; future
 rounds should bring the balloon twister to the other six worlds.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2157 — a balloon twister reaches Candy Land
+
+First stop of the `BalloonTwister` rollout, carrying the unchanged controller from last round's
+Neighborhood debut to Candy Land: **a street performer now stands out on the open sweet-ground to
+the north, one hand held up with a long balloon growing out of it — blown up straight, bent into a
+dog-leg loop, held with a small bob, then shrunk away to nothing before the next one starts in a new
+colour.** *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss —
+I've got a whole bag of these left."* Saying hello is the usual kind of friend too.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this performer's raised
+hand, same as the Neighborhood. A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`
+directly, 3600 settling frames so every gingerbread man, performer and vignette already in this land
+— including the plate spinner — had settled, then a second pass sampling every live NPC's position
+every 15th frame over 9000 more frames into a 132,600-point cloud) swept a 2 m grid of open
+sweet-ground (radius 15-85, short of the 92 m fill boundary, at least 8 m clear of the plate spinner
+at (-42, -57)) against `game.zones.blocked()`, this land's 1841 physics boxes and 260 physics circles
+plus the tracked cloud, then refined on a 0.5 m grid. `(-32.5, 23.5)` came back clearest among the
+more spatially distinct candidates: 7.04 m from the nearest tracked box, circle or cloud point, 81 m
+from the plate spinner on the opposite side of the centre. Ground there reads a flat 0 (Candy Land
+never uses terrain height), so no grading was needed. Shirt colour 0x2a5a6a and pants colour
+0x5a2a6a checked by hand against every hex literal already in this land's build; the five balloon
+colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Candy Land rose to 270 to meet. No
+visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads
+clearly against the sweet-ground is unverified — the usual caveat. Five worlds still to go in this
+rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
