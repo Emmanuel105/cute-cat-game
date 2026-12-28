@@ -62897,3 +62897,29 @@ browser, no Playwright), so whether the plate's wobble and catch actually read c
 lawn is unverified — the usual caveat every round like this carries, on top of the usual one about
 the shared `rnd()` sequence this round ran straight into.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2150 — a plate spinner reaches Candy Land
+
+First stop of the `PlateSpinner` rollout, five still to go (Robot City, Victorian, Sunny Shore,
+Frosty Peak, Whisper Woods). **A street performer now stands on the open sweet-ground south-west
+of the centre, one arm raised dead straight overhead, spinning a painted plate on a thin stick** —
+same unchanged controller from last round's Neighborhood debut, no new code needed. *"Round and
+round and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this
+one, puss — I've got four more lined up after it."* Saying hello is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every gingerbread man and earlier vignette had settled, then a second pass sampling every live
+NPC's position every 15th frame over 9000 more frames into a 140,400-point cloud) swept a 2 m grid
+of open sweet-ground (radius 15-85, short of the 92 m fill boundary) against `game.zones.blocked()`,
+this land's own 1830 physics boxes and 259 physics circles plus the tracked cloud. `(-42, -57)` came
+back clearest: 7.27 m from the nearest tracked box, circle or cloud point, radius 70.8, well clear of
+the domino toppler and jigsaw puzzler already standing elsewhere in this land. Ground there is flat
+(Candy Land never uses terrain height). Shirt colour 0x3a6a5a and pants colour 0x5a2a3a checked by
+hand against every hex literal already in this land's build; the plate and dot colours carry over
+unchanged from the Neighborhood.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count rose to 269. No visual check was
+possible in this environment, so whether the plate's wobble reads clearly against the sweet-ground
+is unverified — the usual caveat.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

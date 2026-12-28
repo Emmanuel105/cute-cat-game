@@ -32844,6 +32844,60 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new JigsawPuzzler(game, cjpRig, { x: cjpx, z: cjpz, ry: cjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
 
+  // `PlateSpinner` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2149. This carries
+  // the same unchanged controller to Candy Land: first stop of its own rollout, five still to go
+  // (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+  //
+  // **A street performer now stands on the open sweet-ground south-west of the centre, one arm raised
+  // dead straight overhead, a thin stick balanced in hand with a painted plate spinning flat on its
+  // tip** — fast at first, winding down and tipping further and further off level as it goes, right
+  // to the edge of toppling, until a quick flick of the wrist snaps it back flat and spinning hard
+  // again, forever just barely saving the trick. *"Round and round and round it goes."* *"Steady...
+  // steady... THERE we go!"* *"Don't you dare sneeze near this one, puss \u2014 I've got four more
+  // lined up after it."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller or prop: `PlateSpinner` already builds its own stick and plate straight into
+  // the class, parented onto the raised hand, the same trick it used on the Neighborhood's own lawn.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, the marble shooter, the cup-and-ball kid, the ironhoop trundler, the crossword
+  // solver, the cube solver, the domino toppler and the jigsaw puzzler above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 140,400-point cloud) swept a 2 m grid of open sweet-ground (radius 15-85, short of the 92 m fill
+  // boundary where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`
+  // with a 2 m safety pad, this land's own 1830 live physics boxes (knee-to-head band only) and 259
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-42, -57)` came back
+  // clearest at 7.27 m from the nearest tracked box, circle or cloud point across the whole run,
+  // radius 70.8 \u2014 well clear of the domino toppler's own kid at (32.5, -55.5) and the jigsaw
+  // puzzler's at (18.5, -39). Candy Land never uses terrain height (`ground0` reads a plain 0 there),
+  // so no terrain work was needed. Shirt colour 0x3a6a5a (deep teal) and pants colour 0x5a2a3a (dark
+  // wine) both checked by hand against every hex literal anywhere in this land's own build, not just
+  // clothing ones \u2014 neither appears anywhere else in the file. The plate (0x4a8aa8) and dot
+  // (0xe8954a) colours carry over unchanged from the Neighborhood's own stand, likewise clear of every
+  // other hex literal here.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual rate. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the plate's wobble and catch read clearly against the ground is unverified
+  // \u2014 the usual caveat every round like this carries.
+  //
+  // Built dead last of everything this land adds, right after the jigsaw puzzler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `PlateSpinner` itself too, the same spare-the-
+  // sequence trick the Neighborhood's own stand already needed, to keep this performer's idle-gesture
+  // clock from rippling into any later timing-sensitive check.
+  { const ccpx = -42, ccpz = -57, ccpry = atan2(0 - ccpx, 0 - ccpz);
+    const ccpWard = makeWardrobe(r, { shirts: [0x3a6a5a], pants: [0x5a2a3a] });
+    const ccpRig = makeHuman({ ...randomPerson(r, { wardrobe: ccpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ccpRig.group);
+    game.npcs.push(new PlateSpinner(game, ccpRig, { x: ccpx, z: ccpz, ry: ccpry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
