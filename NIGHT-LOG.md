@@ -62815,3 +62815,38 @@ no Playwright), so whether the picture reads clearly as it assembles against the
 unverified — the usual caveat every round like this carries. `JigsawPuzzler` has now reached six of
 the seven worlds; Whisper Woods is the only one left.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2148 — a jigsaw puzzler reaches Whisper Woods, completing the rollout
+
+Seventh and final stop of the `JigsawPuzzler` rollout: rounds 2142-2147 carried the same unchanged
+controller and its own frame-and-nine-pieces to the Neighborhood, Candy Land, Robot City, Victorian,
+Sunny Shore and Frosty Peak. Whisper Woods was the last world without one.
+
+**A kid now kneels on the open forest floor west of the glade, a small picture frame laid flat in
+front of her** — sky over a sun over grass, nine loose pieces scattered in a pile off to one side —
+watching one piece at a time lift, hop across and turn right-side up as it settles into its own
+slot, until the whole picture's assembled and held a moment, then a puff of dust sends every piece
+scattering back to the pile, reshuffled, for another go. *"The corners first, always the corners."*
+*"That's not grass, that's sky, you silly thing — look again."* *"Don't you dare scatter these
+before I'm done, puss."* No new controller or prop needed — the same class from the six earlier
+stops builds its own frame and nine pieces straight in.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every deer, fox, hare, frog, dragonfly and vignette already in this wood had settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+156,000-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m
+radius where `forestRegion()`'s own procedural fill takes over, clear of the cube solver, the domino
+toppler, the glowing pond and both cup-and-ball kids) against `game.zones.blocked()`, this wood's own
+475 physics boxes (knee-to-head band) and 260 physics circles plus the tracked cloud, then refined on
+a 0.5 m grid. `(-37.5, 5)` came back clearest: 4.67 m from the nearest tracked box, circle or cloud
+point, radius 37.8, well clear of the domino toppler at (-42.5, -22). Ground there runs a gentle
+0.924-0.972 m across the surrounding square, flat enough that no terrain grading was needed. Shirt
+colour 0x3a5a7a (muted slate blue) and pants colour 0x4a2a2a (dark brick brown) both checked by hand
+against every hex literal already in this wood's own sprawling build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 95%. No visual check was
+possible in this environment (no browser, no Playwright), so whether the picture reads clearly as it
+assembles against the forest floor is unverified — the usual caveat every round like this carries.
+The `JigsawPuzzler` rollout is now complete: all seven worlds have one.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

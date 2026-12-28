@@ -78291,6 +78291,58 @@ function buildForest(game, entry) {
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
   }
 
+  // `JigsawPuzzler` rollout, seventh and final stop: rounds 2142-2147 carried the same controller and
+  // its own frame-and-nine-pieces to the Neighborhood, Candy Land, Robot City, Victorian, Sunny
+  // Shore and Frosty Peak. This wood is the last world without one.
+  //
+  // **A kid now kneels on the open forest floor west of the glade, a small picture frame laid flat
+  // in front of her** — sky over a sun over grass, nine loose pieces scattered in a pile off to one
+  // side. One by one a piece lifts, hops across and turns right-side up as it settles into its own
+  // slot, until the whole picture's assembled and held a moment; then a puff of dust sends every
+  // piece scattering back to the pile, reshuffled, for another go, forever. *"The corners first,
+  // always the corners."* *"That's not grass, that's sky, you silly thing \u2014 look again."*
+  // *"Don't you dare scatter these before I'm done, puss."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // No new controller or prop: `JigsawPuzzler` (55-npcs.js) already builds its own frame and nine
+  // pieces straight into the class as free-standing meshes parented onto `game.world`, the same
+  // trick it used on all six earlier stops. No terrain prop either \u2014 `JigsawPuzzler` places its
+  // rig straight on `game.physics.ground0()`, the same way every other standing and kneeling figure
+  // already does in this wood.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 156,000-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m
+  // radius where `forestRegion()`'s own procedural fill takes over, staying clear of the cube
+  // solver, the domino toppler, the glowing pond and the two cup-and-ball kids above) against
+  // `game.zones.blocked()`, this wood's own 475 physics boxes (knee-to-head band only) and 260
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-37.5, 5)` came
+  // back clearest: 4.67 m from the nearest tracked box, circle or cloud point across the whole run,
+  // radius 37.8, well clear of the domino toppler at (-42.5, -22) and every other hand-placed
+  // landmark in this wood's own build. Ground there runs a gentle 0.924-0.972 m across the
+  // surrounding square (0.048 m of slope), flat enough for a kneeling figure with no terrain grading
+  // needed. Shirt colour 0x3a5a7a (muted slate blue) and pants 0x4a2a2a (dark brick brown) both
+  // checked by hand against every hex literal already in this wood's own sprawling build \u2014
+  // neither appears anywhere else in the file.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the picture reads clearly as it assembles against the forest floor is
+  // unverified \u2014 the usual caveat every round like this carries. The `JigsawPuzzler` rollout is
+  // now complete: all seven worlds have one.
+  {
+    const wjpx = -37.5, wjpz = 5, wjpry = atan2(0 - wjpx, 0 - wjpz);
+    const wjpWard = makeWardrobe(r, { shirts: [0x3a5a7a], pants: [0x4a2a2a] });
+    const wjpRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: wjpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wjpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, wjpRig, { x: wjpx, z: wjpz, ry: wjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
