@@ -62745,3 +62745,37 @@ Playwright), so whether the picture reads clearly as it assembles against the gr
 the usual caveat every round like this carries. Three worlds left if this one's worth finishing the
 rollout (Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2146 — a jigsaw puzzler reaches Sunny Shore
+
+Fourth stop of the `JigsawPuzzler` rollout, carrying the same unchanged controller from the
+Neighborhood (round 2142), Candy Land (round 2143), Robot City (round 2144) and Victorian (round
+2145) onto the open dry sand south of the dune patrol — and, for a change of pace, a boy this time
+instead of a girl. **He kneels there with a small picture frame laid flat in front of him** — sky
+over a sun over grass, nine loose pieces scattered in a pile off to one side — watching one piece at
+a time lift, hop across and turn right-side up as it settles into its own slot, until the whole
+picture's assembled and held a moment, then a puff of dust sends every piece scattering back to the
+pile, reshuffled, for another go. *"The corners first, always the corners."* *"That's not grass,
+that's sky, you silly thing — look again."* *"Don't you dare scatter these before I'm done, puss."*
+No new controller or prop needed — the same class builds its own frame and nine pieces straight in.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so
+every sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+crossword solver, the cube solver and the domino toppler had all settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames into a 151,200-point
+cloud) swept a 2 m grid of the dry sand (radius 5-55, short of the 58 m radius where
+`beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this shore's own
+289 physics boxes (knee-to-head band) and 268 physics circles plus the tracked cloud, then refined
+on a 0.5 m grid. `(-13, -44)` came back clearest: 3.68 m from the nearest tracked box, circle or
+cloud point, radius 45.9, well clear of the domino toppler. Ground there runs a gentle 0.455-0.478 m
+across the surrounding square, smooth enough that no terrain grading was needed. Shirt colour
+0x5a8a9a (muted teal-blue) and pants colour 0x4a3a2a (dark brown) checked against every hex literal
+anywhere in this shore's own build — neither appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 99%. Sunny Shore's
+own friend count rose to 285. No visual check was possible in this environment (no browser, no
+Playwright), so whether the picture reads clearly as it assembles against the sand is unverified —
+the usual caveat every round like this carries. Two worlds left if this one's worth finishing the
+rollout (Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

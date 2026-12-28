@@ -54527,6 +54527,63 @@ function buildBeach(game, entry) {
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
   }
 
+  // `JigsawPuzzler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2142 and has since
+  // reached Candy Land, Robot City and Victorian. Sunny Shore is next: same controller and nine
+  // pieces, unchanged — only the spot, the wardrobe and (for a change) the kid's own gender are new.
+  // Two worlds left after this one (Frosty Peak, Whisper Woods).
+  //
+  // **A boy now kneels on the open dry sand well south of the dune patrol, a small picture frame
+  // laid flat in front of him** — sky over a sun over grass, nine loose pieces scattered in a pile
+  // off to one side. One by one a piece lifts, hops across and turns right-side up as it settles
+  // into its own slot, until the whole picture's assembled and held a moment; then a puff of dust
+  // sends every piece scattering back to the pile, reshuffled, for another go, forever. *"The
+  // corners first, always the corners."* *"That's not grass, that's sky, you silly thing — look
+  // again."* *"Don't you dare scatter these before I'm done, puss."* Saying hello to him is the
+  // usual kind of friend too.
+  //
+  // No new controller or prop: `JigsawPuzzler` already builds its own frame and nine pieces straight
+  // into the class as free-standing meshes parented onto `game.world`, the same trick it used on the
+  // three earlier stops. No terrain prop needed either — `JigsawPuzzler` places its rig straight on
+  // `game.physics.ground0()`, the same way `DominoToppler` above already does on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+  // crossword solver, the cube solver and the domino toppler above had all settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 151,200-point cloud) swept a 2 m grid of the dry sand (radius 5-55, short of the 58 m radius
+  // where `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // shore's own 289 physics boxes (knee-to-head band only) and 268 physics circles plus the whole
+  // tracked cloud, then refined on a 0.5 m grid. `(-13, -44)` came back clearest: 3.68 m from the
+  // nearest tracked box, circle or cloud point across the whole run, radius 45.9 — comfortably short
+  // of the fill boundary and well clear of the domino toppler above. Ground there runs a gentle
+  // 0.455-0.478 m across the surrounding square, well within the smooth-second-derivative terrain
+  // this game needs, so no terrain grading was needed. Shirt colour 0x5a8a9a (muted teal-blue) and
+  // pants colour 0x4a3a2a (dark brown) both checked by hand against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this shore's own build — no exact clash.
+  //
+  // Built dead last of everything this shore adds, right after the domino toppler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this shore's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `t0`/`cryT0`/`cycleT0` are drawn off this shore's own seeded `r()`
+  // rather than the shared global `rnd()`, the same escape hatch every earlier stop in this file
+  // needed, to keep this boy's construction from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the picture reads clearly as it assembles against the sand is
+  // unverified — the usual caveat every round like this carries. `JigsawPuzzler` has now reached
+  // five of the seven worlds; two still left.
+  { const bjpx = -13, bjpz = -44, bjpry = atan2(0 - bjpx, 0 - bjpz);
+    const bjpWard = makeWardrobe(r, { shirts: [0x5a8a9a], pants: [0x4a3a2a] });
+    const bjpRig = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: bjpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bjpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, bjpRig, { x: bjpx, z: bjpz, ry: bjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
