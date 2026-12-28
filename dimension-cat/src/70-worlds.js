@@ -10434,6 +10434,65 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new JigsawPuzzler(game, njpRig, { x: njpx, z: njpz, ry: njpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
 
+  // A grep for "spin" and "plate" across the whole source turned up nothing like this anywhere in the
+  // game: plenty of things spin already (the sign-spinner's placard, every toy top), but nothing that
+  // has to be caught before it falls. **A street performer now stands on the open lawn out past the
+  // quiet field, one arm raised dead straight overhead, a thin stick balanced in hand with a painted
+  // plate spinning flat on its tip** — fast at first, winding down and tipping further and further off
+  // level as it goes, right to the edge of toppling, until a quick flick of the wrist snaps it back
+  // flat and spinning hard again, forever just barely saving the trick. *"Round and round and round it
+  // goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one, puss \u2014
+  // I've got four more lined up after it."* Saying hello to them is the usual kind of friend too.
+  //
+  // New controller `PlateSpinner` (55-npcs.js, right after `JigsawPuzzler`): a decaying spin speed
+  // drives both the plate's own spin rate and how far it tips off level (`wobble = 1 - spin/maxSpin`,
+  // the same 0-to-1 ramp Knitter's growing scarf and Potter's growing pot already use for a different
+  // axis), and once the spin drops to a floor it switches to a brief "catch" state — the raised arm
+  // snaps up through a sine bump, the plate eases back flat, then the spin resets to full and the
+  // whole thing starts over. No new prop file: the stick and the plate are both built straight into
+  // the class, parented onto the raised hand the same way YoYoer's string and BubbleBlower's wand
+  // already are.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer and every vignette already built
+  // above — including the crossword solver, the cube solver, the domino toppler and the jigsaw puzzler
+  // — had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 134,400-point cloud) swept a 2 m grid of the whole village (radius 6-85,
+  // inside `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()` with a 2 m safety pad,
+  // this village's own 345 physics boxes (knee-to-head band only) and 255 physics circles plus the
+  // whole tracked cloud, then refined on a 0.5 m grid. `(80, -12)` came back clearest: 7.5 m from the
+  // nearest tracked box, circle or wandering soul across the whole run, radius 80.9 \u2014 out past
+  // every other hand-placed prop on this street but still comfortably inside the 95 m walk limit.
+  // Ground there is the same flat lawn as the rest of this village (`ground0` = 0 across the whole
+  // square the stick and plate occupy), so no terrain work was needed. Shirt colour 0x6a3a5a (dusty
+  // wine), pants colour 0x2a4a5a (dark teal-navy), plate colour 0x4a8aa8 (slate teal) and dot colour
+  // 0xe8954a (amber) all checked by hand against every hex literal already in this village's own build
+  // \u2014 none appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, right after the jigsaw puzzler above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `rand: r` is passed through to `PlateSpinner`
+  // itself too, the same spare-the-sequence trick `TicTacToe`/`HandClapGame`/`Checkers` already use:
+  // without it, every frame this standing rig's own idle-gesture clock would draw off the shared
+  // `rnd()` at runtime instead, permanently shifting it for every other standing rig in the village
+  // from that point on — which is exactly what broke "a neighbour's greeting prompt still says
+  // 'again' after saying hello" in `test/run.mjs` on the first pass (some other Wanderer ended up at
+  // a different spot entirely, close enough underneath one of the six circling crows to steal the
+  // prompt) until this fix. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual 95%. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the plate's wobble and catch read clearly against the lawn is unverified \u2014 the usual
+  // caveat every round like this carries.
+  { const npsx = 80, npsz = -12, npsry = atan2(0 - npsx, 0 - npsz);
+    const npsWard = makeWardrobe(r, { shirts: [0x6a3a5a], pants: [0x2a4a5a] });
+    const npsRig = makeHuman({ ...randomPerson(r, { wardrobe: npsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(npsRig.group);
+    game.npcs.push(new PlateSpinner(game, npsRig, { x: npsx, z: npsz, ry: npsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

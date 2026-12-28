@@ -62850,3 +62850,50 @@ possible in this environment (no browser, no Playwright), so whether the picture
 assembles against the forest floor is unverified — the usual caveat every round like this carries.
 The `JigsawPuzzler` rollout is now complete: all seven worlds have one.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2149 — a plate spinner, a genuinely new vignette in the Neighborhood
+
+A grep for "spin" and "plate" across the whole source turned up nothing like this anywhere in the
+game: plenty of things spin already (the sign-spinner's placard, every toy top), but nothing that
+has to be caught before it falls. **A street performer now stands on the open lawn out past the
+quiet field, one arm raised dead straight overhead, a thin stick balanced in hand with a painted
+plate spinning flat on its tip** — fast at first, winding down and tipping further and further off
+level as it goes, right to the edge of toppling, until a quick flick of the wrist snaps it back
+flat and spinning hard again, forever just barely saving the trick. *"Round and round and round it
+goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one, puss — I've got
+four more lined up after it."* Saying hello to them is the usual kind of friend too.
+
+New controller `PlateSpinner` (55-npcs.js, right after `JigsawPuzzler`): a decaying spin speed
+drives both the plate's own spin rate and how far it tips off level, and once the spin drops to a
+floor it switches to a brief "catch" state — the raised arm snaps up through a sine bump, the plate
+eases back flat, then the spin resets to full and the whole thing starts over. No new prop file:
+the stick and the plate are both built straight into the class, parented onto the raised hand the
+same way `YoYoer`'s string and `BubbleBlower`'s wand already are.
+
+The first pass of this round broke an existing test in a way worth writing down: the "catch" moment
+originally also threw a little dust-and-sparkle burst with `game.fx.emit()`, which — as this file's
+own `addChimneySmoke` comment already warns — draws several times from the shared `rnd()` sequence
+on every single call. That shifted the timing of every other standing neighbour's idle-gesture
+clock for the rest of the run, and a different Wanderer ended up close enough under one of the six
+circling crows to steal its own greeting prompt, failing `test/run.mjs`'s "the prompt still says
+'again' after saying hello" check. Threading the controller's own `rand` parameter through to
+`rig.animate()` (the same spare-the-sequence trick `TicTacToe`/`HandClapGame`/`Checkers` already
+use, now wired to this street's own seeded `r()`) fixed the idle-gesture half of it, but the catch
+particles were still disturbing the sequence — so they were dropped. The sound effect (`SFX.click()`)
+stayed; it's a no-op against the stub audio context the test runs against anyway.
+
+A headless probe (`game.start('new')`, 3600 settling frames, then a second pass sampling every live
+NPC's position every 15th frame over 9000 more frames into a 134,400-point cloud) swept a 2 m grid
+of the whole village against `game.zones.blocked()`, this village's 345 physics boxes and 255
+physics circles plus the tracked cloud. `(80, -12)` came back clearest: 7.5 m from the nearest
+tracked box, circle or wandering soul, radius 80.9 — out past every other hand-placed prop on this
+street but still inside the 95 m walk limit. Ground there is flat (`ground0` = 0). Shirt colour
+0x6a3a5a, pants colour 0x2a4a5a, plate colour 0x4a8aa8 and dot colour 0xe8954a all checked by hand
+against every hex literal already in this village's build.
+
+`node test/run.mjs` ran clean: exit 0, 277 checks `ok`, 0 console warnings, no `FAIL` anywhere,
+"every NPC is in the scene graph" held. No visual check was possible in this environment (no
+browser, no Playwright), so whether the plate's wobble and catch actually read clearly against the
+lawn is unverified — the usual caveat every round like this carries, on top of the usual one about
+the shared `rnd()` sequence this round ran straight into.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

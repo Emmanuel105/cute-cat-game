@@ -3397,6 +3397,49 @@ class JigsawPuzzler {
   }
 }
 
+// ---------------------------------------------------------------- plate spinner: a thin stick held straight up in one hand, a painted plate balanced flat on its tip and spinning hard — as the spin winds down the plate tips further and further off level, right up to the edge of toppling, until a quick flick of the wrist snaps it back flat and spinning fast again, over and over, never once actually dropping it
+class PlateSpinner {
+  // t0/cryT0 seed the pose clock and first cry countdown, spinT0 the plate's own starting spin speed;
+  // `rand` lets a caller hand in its own world-local seeded `r()` for all three plus the standing
+  // rig's own idle gestures (passed on to `rig.animate` below), the same spare-the-sequence trick
+  // `TicTacToe`/`HandClapGame`/`Checkers` already take — every existing call site leaves it unset and
+  // draws off the shared `rnd()`, unchanged.
+  constructor(game, rig, { x, z, ry = 0, plateColor = 0xff6fb5, dotColor = 0xffe066, cries = null, cryIcon = '🍽️', t0 = null, cryT0 = null, spinT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
+    this.maxSpin = 11; this.minSpin = 1.8; this.decay = 1.7; this.catchDur = 0.42;   // ~5.4s of winding down, then a snap back to full speed
+    this.spin = spinT0 ?? rand.range(this.minSpin, this.maxSpin); this.catching = false; this.catchT = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.stick = group(0, 0, 0, hand);
+    mesh(G.cyl(0.01, 0.01, 0.62, 8), mat(0x6b4a30, { roughness: 0.7 }), { y: 0.31, parent: this.stick });
+    this.plate = group(0, 0.62, 0, this.stick);
+    mesh(G.cyl(0.11, 0.11, 0.015, 18), mat(plateColor, { roughness: 0.45 }), { parent: this.plate });
+    mesh(G.cyl(0.02, 0.02, 0.016, 10), mat(dotColor, { roughness: 0.5 }), { x: 0.07, parent: this.plate });   // off-centre dot, so the spin (and the slowing of it) reads even from the side
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t, this.rand);
+    if (this.catching) {
+      this.catchT += dt; const u = min(1, this.catchT / this.catchDur);
+      this.plate.rotation.x = damp(this.plate.rotation.x, 0, 16, dt); this.plate.rotation.z = damp(this.plate.rotation.z, 0, 16, dt);
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.5 - sin(u * PI) * 0.35, 18, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1 - sin(u * PI) * 0.3, 18, dt); A.sh.rotation.z = -0.1; }
+      if (u >= 1) { this.catching = false; this.spin = this.maxSpin; }
+    } else {
+      this.spin = max(0, this.spin - this.decay * dt);
+      this.plate.rotation.y += dt * this.spin * 1.6;
+      const wobble = 1 - this.spin / this.maxSpin;   // 0 while it's spinning fast, climbing to 1 as it slows toward the catch
+      this.plate.rotation.x = sin(this.t * 9.1) * wobble * 0.55; this.plate.rotation.z = cos(this.t * 7.3) * wobble * 0.5;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.5, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 9, dt); A.sh.rotation.z = -0.1; }
+      if (this.spin <= this.minSpin) { this.catching = true; this.catchT = 0; SFX.click(); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

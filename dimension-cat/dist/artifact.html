@@ -5214,6 +5214,49 @@ class JigsawPuzzler {
   }
 }
 
+// ---------------------------------------------------------------- plate spinner: a thin stick held straight up in one hand, a painted plate balanced flat on its tip and spinning hard — as the spin winds down the plate tips further and further off level, right up to the edge of toppling, until a quick flick of the wrist snaps it back flat and spinning fast again, over and over, never once actually dropping it
+class PlateSpinner {
+  // t0/cryT0 seed the pose clock and first cry countdown, spinT0 the plate's own starting spin speed;
+  // `rand` lets a caller hand in its own world-local seeded `r()` for all three plus the standing
+  // rig's own idle gestures (passed on to `rig.animate` below), the same spare-the-sequence trick
+  // `TicTacToe`/`HandClapGame`/`Checkers` already take — every existing call site leaves it unset and
+  // draws off the shared `rnd()`, unchanged.
+  constructor(game, rig, { x, z, ry = 0, plateColor = 0xff6fb5, dotColor = 0xffe066, cries = null, cryIcon = '🍽️', t0 = null, cryT0 = null, spinT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
+    this.maxSpin = 11; this.minSpin = 1.8; this.decay = 1.7; this.catchDur = 0.42;   // ~5.4s of winding down, then a snap back to full speed
+    this.spin = spinT0 ?? rand.range(this.minSpin, this.maxSpin); this.catching = false; this.catchT = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.stick = group(0, 0, 0, hand);
+    mesh(G.cyl(0.01, 0.01, 0.62, 8), mat(0x6b4a30, { roughness: 0.7 }), { y: 0.31, parent: this.stick });
+    this.plate = group(0, 0.62, 0, this.stick);
+    mesh(G.cyl(0.11, 0.11, 0.015, 18), mat(plateColor, { roughness: 0.45 }), { parent: this.plate });
+    mesh(G.cyl(0.02, 0.02, 0.016, 10), mat(dotColor, { roughness: 0.5 }), { x: 0.07, parent: this.plate });   // off-centre dot, so the spin (and the slowing of it) reads even from the side
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t, this.rand);
+    if (this.catching) {
+      this.catchT += dt; const u = min(1, this.catchT / this.catchDur);
+      this.plate.rotation.x = damp(this.plate.rotation.x, 0, 16, dt); this.plate.rotation.z = damp(this.plate.rotation.z, 0, 16, dt);
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.5 - sin(u * PI) * 0.35, 18, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1 - sin(u * PI) * 0.3, 18, dt); A.sh.rotation.z = -0.1; }
+      if (u >= 1) { this.catching = false; this.spin = this.maxSpin; }
+    } else {
+      this.spin = max(0, this.spin - this.decay * dt);
+      this.plate.rotation.y += dt * this.spin * 1.6;
+      const wobble = 1 - this.spin / this.maxSpin;   // 0 while it's spinning fast, climbing to 1 as it slows toward the catch
+      this.plate.rotation.x = sin(this.t * 9.1) * wobble * 0.55; this.plate.rotation.z = cos(this.t * 7.3) * wobble * 0.5;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, -2.5, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.1, 9, dt); A.sh.rotation.z = -0.1; }
+      if (this.spin <= this.minSpin) { this.catching = true; this.catchT = 0; SFX.click(); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
@@ -23631,6 +23674,65 @@ function buildNeighborhood(game, entry) {
     W.add(njpRig.group);
     game.npcs.push(new JigsawPuzzler(game, njpRig, { x: njpx, z: njpz, ry: njpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
+
+  // A grep for "spin" and "plate" across the whole source turned up nothing like this anywhere in the
+  // game: plenty of things spin already (the sign-spinner's placard, every toy top), but nothing that
+  // has to be caught before it falls. **A street performer now stands on the open lawn out past the
+  // quiet field, one arm raised dead straight overhead, a thin stick balanced in hand with a painted
+  // plate spinning flat on its tip** — fast at first, winding down and tipping further and further off
+  // level as it goes, right to the edge of toppling, until a quick flick of the wrist snaps it back
+  // flat and spinning hard again, forever just barely saving the trick. *"Round and round and round it
+  // goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one, puss \u2014
+  // I've got four more lined up after it."* Saying hello to them is the usual kind of friend too.
+  //
+  // New controller `PlateSpinner` (55-npcs.js, right after `JigsawPuzzler`): a decaying spin speed
+  // drives both the plate's own spin rate and how far it tips off level (`wobble = 1 - spin/maxSpin`,
+  // the same 0-to-1 ramp Knitter's growing scarf and Potter's growing pot already use for a different
+  // axis), and once the spin drops to a floor it switches to a brief "catch" state — the raised arm
+  // snaps up through a sine bump, the plate eases back flat, then the spin resets to full and the
+  // whole thing starts over. No new prop file: the stick and the plate are both built straight into
+  // the class, parented onto the raised hand the same way YoYoer's string and BubbleBlower's wand
+  // already are.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer and every vignette already built
+  // above — including the crossword solver, the cube solver, the domino toppler and the jigsaw puzzler
+  // — had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 134,400-point cloud) swept a 2 m grid of the whole village (radius 6-85,
+  // inside `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()` with a 2 m safety pad,
+  // this village's own 345 physics boxes (knee-to-head band only) and 255 physics circles plus the
+  // whole tracked cloud, then refined on a 0.5 m grid. `(80, -12)` came back clearest: 7.5 m from the
+  // nearest tracked box, circle or wandering soul across the whole run, radius 80.9 \u2014 out past
+  // every other hand-placed prop on this street but still comfortably inside the 95 m walk limit.
+  // Ground there is the same flat lawn as the rest of this village (`ground0` = 0 across the whole
+  // square the stick and plate occupy), so no terrain work was needed. Shirt colour 0x6a3a5a (dusty
+  // wine), pants colour 0x2a4a5a (dark teal-navy), plate colour 0x4a8aa8 (slate teal) and dot colour
+  // 0xe8954a (amber) all checked by hand against every hex literal already in this village's own build
+  // \u2014 none appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, right after the jigsaw puzzler above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `rand: r` is passed through to `PlateSpinner`
+  // itself too, the same spare-the-sequence trick `TicTacToe`/`HandClapGame`/`Checkers` already use:
+  // without it, every frame this standing rig's own idle-gesture clock would draw off the shared
+  // `rnd()` at runtime instead, permanently shifting it for every other standing rig in the village
+  // from that point on — which is exactly what broke "a neighbour's greeting prompt still says
+  // 'again' after saying hello" in `test/run.mjs` on the first pass (some other Wanderer ended up at
+  // a different spot entirely, close enough underneath one of the six circling crows to steal the
+  // prompt) until this fix. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual 95%. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the plate's wobble and catch read clearly against the lawn is unverified \u2014 the usual
+  // caveat every round like this carries.
+  { const npsx = 80, npsz = -12, npsry = atan2(0 - npsx, 0 - npsz);
+    const npsWard = makeWardrobe(r, { shirts: [0x6a3a5a], pants: [0x2a4a5a] });
+    const npsRig = makeHuman({ ...randomPerson(r, { wardrobe: npsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(npsRig.group);
+    game.npcs.push(new PlateSpinner(game, npsRig, { x: npsx, z: npsz, ry: npsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
