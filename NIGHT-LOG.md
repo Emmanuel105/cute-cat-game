@@ -62711,3 +62711,37 @@ Playwright), so whether the picture reads clearly as it assembles against the co
 the usual caveat every round like this carries. Four worlds left if this one's worth finishing the
 rollout (Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2145 — a jigsaw puzzler reaches Victorian
+
+Third stop of the `JigsawPuzzler` rollout, carrying the same unchanged controller from the
+Neighborhood (round 2142), Candy Land (round 2143) and Robot City (round 2144) onto the open green
+north-west of the terraces. **A girl now kneels there with a small picture frame laid flat in front
+of her** — sky over a sun over grass, nine loose pieces scattered in a pile off to one side —
+watching one piece at a time lift, hop across and turn right-side up as it settles into its own
+slot, until the whole picture's assembled and held a moment, then a puff of dust sends every piece
+scattering back to the pile, reshuffled, for another go. *"The corners first, always the corners."*
+*"That's not grass, that's sky, you silly thing — look again."* *"Don't you dare scatter these
+before I'm done, puss."* No new controller or prop needed — the same class from the earlier three
+stops builds its own frame and nine pieces straight in.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so
+every top-hat, bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the
+braider, the canal's own bottle tosser, the mud fight, the cube solver and the domino toppler had
+all settled, then a second pass sampling every live NPC's position every 15th frame over 9000 more
+frames into a 168,600-point cloud) swept a 2 m grid of open green (radius 15-86) against
+`game.zones.blocked()` with a 2 m safety pad, this town's own 684 physics boxes (knee-to-head band)
+and 289 physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(-33, 55)` came back
+clearest: 6.78 m from the nearest tracked box, circle or cloud point across the whole run, radius
+64.1, well short of the procedural fill boundary and 7.52 m clear of the domino toppler just above.
+Victorian's floor is flat (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a6a8a
+(muted slate blue) and pants colour 0x3a2e2a (dark umber) both checked by hand against every hex
+literal already in this town's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 95%. Victorian's
+own friend count rose to 320. No visual check was possible in this environment (no browser, no
+Playwright), so whether the picture reads clearly as it assembles against the green is unverified —
+the usual caveat every round like this carries. Three worlds left if this one's worth finishing the
+rollout (Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

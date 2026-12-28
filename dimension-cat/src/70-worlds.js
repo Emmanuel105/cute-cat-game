@@ -38224,6 +38224,55 @@ function buildVictorian(game, entry) {
     game.npcs.push(new DominoToppler(game, vdtRig, { x: vdtx, z: vdtz, ry: vdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
 
+  // `JigsawPuzzler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2142 and reached
+  // Candy Land in round 2143 and Robot City in round 2144. This carries the same unchanged
+  // controller to Victorian: third stop of the rollout, three still to go (Sunny Shore, Frosty
+  // Peak, Whisper Woods).
+  //
+  // **A girl now kneels on the open green north-west of the terraces, well clear of the domino
+  // toppler just above, a small picture frame laid flat in front of her** \u2014 sky over a sun over
+  // grass, nine loose pieces scattered in a pile off to one side. One by one a piece lifts, hops
+  // across and turns right-side up as it settles into its own slot, until the whole picture's
+  // assembled and held a moment; then a puff of dust sends every piece scattering back to the pile,
+  // reshuffled, for another go, forever. *"The corners first, always the corners."* *"That's not
+  // grass, that's sky, you silly thing \u2014 look again."* *"Don't you dare scatter these before
+  // I'm done, puss."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `JigsawPuzzler` already builds its own frame and nine pieces straight
+  // into the class as free-standing meshes parented onto `game.world`, the same trick it used on the
+  // three earlier stops. No seat needed either, same kneeling pose on bare grass.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every top-hat,
+  // bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the braider,
+  // the canal's own bottle tosser, the mud fight, the cube solver and the domino toppler above had
+  // all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 168,600-point cloud) swept a 2 m grid of open green (radius 15-86, well
+  // short of the 88 m radius where `victorianRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` (2 m pad), this town's own 684 live physics boxes (knee-to-head band
+  // only) and 289 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid.
+  // `(-33, 55)` came back clearest: 6.78 m from the nearest tracked box, circle or cloud point
+  // across the whole run, radius 64.1 \u2014 comfortably short of the fill boundary, and 7.52 m clear
+  // of the domino toppler just above. Ground there is this town's usual flat `flatPlane()`
+  // (`ground0` = 0), so no terrain work was needed. Shirt colour 0x5a6a8a (a muted slate blue) and
+  // pants colour 0x3a2e2a (dark umber) both checked by hand against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this town's own build \u2014 no exact clash.
+  //
+  // Built dead last of everything this town adds, right after the domino toppler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `blinkT0`/`idleT0`/`sway0` are drawn off this town's own seeded `r()` rather
+  // than the shared global `rnd()`, the same escape hatch the earlier stops needed, to keep this
+  // girl's construction from rippling into any later timing-sensitive check.
+  { const vjpx = -33, vjpz = 55, vjpry = atan2(0 - vjpx, 0 - vjpz);
+    const vjpWard = makeWardrobe(r, { shirts: [0x5a6a8a], pants: [0x3a2e2a] });
+    const vjpRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: vjpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vjpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, vjpRig, { x: vjpx, z: vjpz, ry: vjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
