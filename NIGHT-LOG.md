@@ -62645,3 +62645,35 @@ browser, no Playwright), so whether the picture reads clearly as it assembles ag
 unverified — the usual caveat every round like this carries. Six worlds left if this one's worth a
 rollout.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2143 — a jigsaw puzzler reaches Candy Land
+
+First stop of the `JigsawPuzzler` rollout, carrying the same unchanged controller (debuted on the
+Neighborhood's own lawn last round) onto the open sweet-ground south-west of Candy Land's centre.
+**A kid now kneels there with a small picture frame laid flat in front of her** — sky over a sun
+over grass, nine loose pieces scattered in a pile off to one side — watching one piece at a time
+lift, hop across and turn right-side up as it settles into its own slot, until the whole picture's
+assembled and held a moment, then a puff of dust sends every piece scattering back to the pile,
+reshuffled, for another go. *"The corners first, always the corners."* *"That's not grass, that's
+sky, you silly thing — look again."* *"Don't you dare scatter these before I'm done, puss."* No new
+controller or prop needed — the same class from the Neighborhood stop builds its own frame and nine
+pieces straight in.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so
+every gingerbread man and every vignette already placed in this land had all settled, then a second
+pass sampling every live NPC's position every 15th frame over 9000 more frames into a 139,800-point
+cloud) swept a 2 m grid of open sweet-ground (radius 15-86) against `game.zones.blocked()` with a
+2 m safety pad, this land's own 1830 physics boxes (knee-to-head band) and 258 physics circles plus
+the tracked cloud, then refined on a 0.5 m grid. `(18.5, -39)` came back clearest: 6.81 m from the
+nearest tracked box, circle or cloud point, radius 43.5, well clear of the domino toppler's own kid
+at (32.5, -55.5). Candy Land never uses terrain height, so no terrain work was needed. Shirt colour
+0x3a5a7a (muted blue) and pants colour 0x6a3a4a (dusty maroon) checked against every hex literal
+anywhere in this land's own build — neither appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 91%. Candy Land's
+own friend count rose to 268. No visual check was possible in this environment (no browser, no
+Playwright), so whether the picture reads clearly as it assembles against the ground is unverified —
+the usual caveat every round like this carries. Five worlds left if this one's worth finishing the
+rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

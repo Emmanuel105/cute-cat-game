@@ -32695,6 +32695,60 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new DominoToppler(game, cdtRig, { x: cdtx, z: cdtz, ry: cdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
 
+  // `JigsawPuzzler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2142. This carries
+  // the same unchanged controller to Candy Land: first stop of the rollout, five still to go (Robot
+  // City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+  //
+  // **A kid now kneels on the open sweet-ground south-west of the centre, a small picture frame laid
+  // flat in front of her** — sky over a sun over grass, nine loose pieces scattered in a pile off to
+  // one side. One by one a piece lifts, hops across and turns right-side up as it settles into its
+  // own slot, until the whole picture's assembled and held a moment; then a puff of dust sends every
+  // piece scattering back to the pile, reshuffled, for another go, forever. *"The corners first,
+  // always the corners."* *"That's not grass, that's sky, you silly thing \u2014 look again."*
+  // *"Don't you dare scatter these before I'm done, puss."* Saying hello to her is the usual kind of
+  // friend too.
+  //
+  // No new controller or prop: `JigsawPuzzler` already builds its own frame and nine pieces straight
+  // into the class as free-standing meshes parented onto `game.world`, the same trick it used on the
+  // Neighborhood's own lawn. No seat needed either, same kneeling pose on bare ground as
+  // `DominoToppler` just above.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')` directly, 3600 settling frames so every
+  // gingerbread man, the marble shooter, the cup-and-ball kid, the ironhoop trundler, the crossword
+  // solver, the cube solver and the domino toppler above had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 139,800-point cloud)
+  // swept a 2 m grid of open sweet-ground (radius 15-86) against `game.zones.blocked()` with a 2 m
+  // safety pad, this land's own 1830 live physics boxes (knee-to-head band only) and 258 physics
+  // circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(18.5, -39)` came back
+  // clearest at 6.81 m from the nearest tracked box, circle or cloud point across the whole run,
+  // radius 43.5 \u2014 comfortably short of the 92 m fill boundary and well clear of the domino
+  // toppler's own kid at (32.5, -55.5). Candy Land never uses terrain height (`ground0` reads a plain
+  // 0 there), so no terrain work was needed. Shirt colour 0x3a5a7a (muted blue) and pants colour
+  // 0x6a3a4a (dusty maroon) both checked by hand against every hex literal anywhere in this land's
+  // own build, not just clothing ones \u2014 neither appears anywhere else in the file.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual rate. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the picture reads clearly as it assembles against the ground is
+  // unverified \u2014 the usual caveat every round like this carries.
+  //
+  // Built dead last of everything this land adds, right after the domino toppler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `t0`/`cryT0`/`cycleT0` are drawn off this land's own seeded `r()` rather than
+  // the shared global `rnd()`, the same escape hatch every earlier stop in this file needed, to keep
+  // this kid's construction from rippling into any later timing-sensitive check.
+  { const cjpx = 18.5, cjpz = -39, cjpry = atan2(0 - cjpx, 0 - cjpz);
+    const cjpWard = makeWardrobe(r, { shirts: [0x3a5a7a], pants: [0x6a3a4a] });
+    const cjpRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: cjpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cjpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, cjpRig, { x: cjpx, z: cjpz, ry: cjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
