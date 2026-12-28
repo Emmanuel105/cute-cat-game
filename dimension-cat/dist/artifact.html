@@ -54207,6 +54207,56 @@ function buildBeach(game, entry) {
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", 'In my day it was a sliding puzzle, not six colours to chase through the fog.'] }));
   }
 
+  // `DominoToppler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2135 and has since
+  // reached Robot City, Victorian and Candy Land. Sunny Shore is next: same controller and tiles,
+  // unchanged — only the spot and the wardrobe are new. Three worlds left after this one (Frosty
+  // Peak, Whisper Woods).
+  //
+  // **A kid now kneels on the dry sand well back from the dunes, a short row of standing domino
+  // tiles lined up in front of her.** She flicks the lead tile and watches the whole row topple in
+  // a wave right down the line, one tile a beat after the one before it; once the last tile's down
+  // and held flat a moment, a puff of dust and the whole row pops back upright for another go,
+  // forever. *"Flick — flick — flick! Every one, right down the line."* *"Took me all afternoon
+  // standing these back up, you know."* *"Don't you dare sneeze on it, puss."* Saying hello to her
+  // is the usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` already builds its own seven tiles straight into the
+  // class as a free-standing group parented onto `game.world`, the same trick it used in all three
+  // earlier stops. No terrain prop needed either — `DominoToppler` places its rig straight on
+  // `game.physics.ground0()`, the same way `CubeSolver` above already does on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')` waited out through its real portal-fade
+  // timer, 3600 settling frames so every sunbather, the lifeguard, the fisherman, the sellers, the
+  // juggler, the chalk artist, the crossword solver and the cube solver above had all settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames
+  // into a 150,600-point cloud) swept a 1 m grid of the dry sand (x from -55 to 11, z from -56 to
+  // 56, radius 5-55, short of the 58 m radius where `beachRegion()`'s own procedural fill takes
+  // over) against `game.zones.blocked()`, this shore's own 161 physics boxes (knee-to-head band
+  // only) and 267 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid.
+  // `(-26, 45)` came back clearest: 3.77 m from the nearest tracked box, circle or cloud point
+  // across the whole run, radius 52 — comfortably short of the fill boundary. Ground there runs a
+  // gentle 0.570-0.576 m across the surrounding square, well within the smooth-second-derivative
+  // terrain this game needs, so no terrain grading was needed. Shirt colour 0x4a6a6a (muted teal)
+  // and pants 0x3a2a2a (dark brown-red) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this shore's own build — no exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the tiles read clearly against the sand is unverified — the usual
+  // caveat every round like this carries. `DominoToppler` has now reached four of the seven worlds;
+  // three still left.
+  {
+    const bdtx = -26, bdtz = 45, bdtry = atan2(0 - bdtx, 0 - bdtz);
+    const bdtWard = makeWardrobe(r, { shirts: [0x4a6a6a], pants: [0x3a2a2a] });
+    const bdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: bdtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bdtRig.group);
+    game.npcs.push(new DominoToppler(game, bdtRig, { x: bdtx, z: bdtz, ry: bdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
+  }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });

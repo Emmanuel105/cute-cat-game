@@ -62500,3 +62500,35 @@ friend count rose to 267. No visual check was possible in this environment (no b
 Playwright), so whether the tiles read clearly against the sweet-ground is unverified — the usual
 caveat every round like this carries. Three worlds left in the rollout (Sunny Shore, Frosty Peak,
 Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2139 — a domino toppler reaches Sunny Shore
+
+Fifth stop of the `DominoToppler` rollout, carrying the same unchanged controller onto the dry
+sand well back from the dunes. **A kid now kneels there with a short row of standing dominoes
+lined up in front of her, flicking the lead tile and watching the whole row topple in a wave right
+down the line** before it pops back upright, forever, for another go. *"Flick — flick — flick!
+Every one, right down the line."* *"Took me all afternoon standing these back up, you know."*
+*"Don't you dare sneeze on it, puss."* No new controller or prop — the same class from the first
+four stops builds its own seven tiles straight in.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')` waited out through its real
+portal-fade timer, 3600 settling frames so every sunbather, the lifeguard, the fisherman, the
+sellers, the juggler, the chalk artist, the crossword solver and the cube solver had all settled,
+then a second pass sampling every live NPC's position every 15th frame over 9000 more frames into
+a 150,600-point cloud) swept a 1 m grid of the dry sand (x -55..11, z -56..56, radius 5-55, short
+of the 58 m radius where `beachRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this shore's own 161 physics boxes (knee-to-head band) and 267 physics
+circles plus the tracked cloud, then refined on a 0.5 m grid. `(-26, 45)` came back clearest: 3.77 m
+from the nearest tracked box, circle or cloud point, radius 52. Ground there runs a gentle
+0.570-0.576 m across the surrounding square, well within this game's smooth-second-derivative
+terrain needs, so no terrain grading was needed. Shirt colour 0x4a6a6a (muted teal) and pants
+0x3a2a2a (dark brown-red) checked by hand against every `shirt:`/`shirts:`/`pants:` literal already
+in this shore's own build — no exact clash. As with the earlier four stops, `t0`/`cryT0`/`cycleT0`
+were drawn off this shore's own seeded `r()` rather than the shared global `rnd()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 99%. Sunny Shore's
+own friend count rose to 284. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tiles read clearly against the sand is unverified — the usual caveat
+every round like this carries. Two worlds left in the rollout (Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
