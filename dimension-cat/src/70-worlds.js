@@ -10389,6 +10389,51 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new DominoToppler(game, ndtRig, { x: ndtx, z: ndtz, ry: ndtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
 
+  // A kid now kneels behind a small picture frame laid flat on the grass — sky over a sun over grass,
+  // nine loose pieces at a time, scattered in a little pile off to one side. One by one a piece lifts,
+  // hops across and turns right-side up as it settles into its own slot, until the whole picture's
+  // assembled and held a moment — then a puff of dust and every piece scatters back to the pile,
+  // reshuffled, for another go. Saying hello to her is the usual kind of friend too. New controller
+  // `JigsawPuzzler` (55-npcs.js, right after `DominoToppler`): no prop factory needed — the frame and
+  // all nine pieces are built straight into the class as their own free-standing meshes parented onto
+  // `game.world` directly, the same trick `DominoToppler`'s own tiles already use for ground props that
+  // aren't held in a hand. The piece-to-slot hop is `Jacks`'s own scooped-up-jack trick run in reverse
+  // (pile to placed instead of placed to pile), and the "reveal one at a time, then pop and reset" clock
+  // is the same one `Crossworder`'s own grid and `CubeSolver`'s own stickers already use.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer and every vignette already built
+  // above — including the crossword solver, the cube solver and the domino toppler — had all settled,
+  // then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames
+  // into a 133,800-point cloud) swept a 2 m grid of the whole village (radius 6-85, inside
+  // `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()` with a 2 m safety pad (clear of
+  // every road, path and hand-marked zone, not just the 0.5 m pad the test itself uses — including the
+  // hollow-oak stepping-stone path, `Z.addSpan(5, 54, 40, 80)`), this village's own 375 physics boxes
+  // (knee-to-head band only) and 254 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-11.5, 76.5)` came back clearest: 7.70 m from the nearest tracked box, circle or
+  // wandering soul across the whole run — up past the park, well clear of the hollow-oak path (x 5..40)
+  // and its own circle at (40, 78), and far short of the 95 m walk limit. Ground there is the same flat
+  // lawn as the rest of this village (`ground0` = 0 across the whole square the frame and pile occupy),
+  // so no terrain work was needed. Shirt colour 0x3a5a6a (muted teal) and pants colour 0x7a3a5a
+  // (dusty plum) both checked by hand against every hex literal anywhere in this village's own build,
+  // not just clothing ones — neither appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this street's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `node test/run.mjs` ran
+  // clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene
+  // graph" held, and walkability held at its usual 95%. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the picture reads clearly as it assembles
+  // against the lawn is unverified — the usual caveat every round like this carries.
+  { const njpx = -11.5, njpz = 76.5, njpry = atan2(0 - njpx, 0 - njpz);
+    const njpWard = makeWardrobe(r, { shirts: [0x3a5a6a], pants: [0x7a3a5a] });
+    const njpRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: njpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(njpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, njpRig, { x: njpx, z: njpz, ry: njpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

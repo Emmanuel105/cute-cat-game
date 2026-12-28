@@ -62605,3 +62605,43 @@ no Playwright), so whether the tiles read clearly against the forest floor is un
 usual caveat every round like this carries. The `DominoToppler` rollout is now complete: all seven
 worlds have one.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2142 — a jigsaw puzzler, a genuinely new vignette in the Neighborhood
+
+A kid now kneels up past the park, north of the hollow-oak path, with a small wooden picture frame
+laid flat on the grass and nine loose pieces scattered in a little pile off to one side. **One by
+one a piece lifts off the pile, hops across the grass and turns right-side up as it settles into
+its own slot** — sky over a sun over grass — until the whole picture's assembled and held a moment,
+then a puff of dust sends every piece scattering back to the pile, reshuffled, for another go.
+*"The corners first, always the corners."* *"That's not grass, that's sky, you silly thing — look
+again."* *"Don't you dare scatter these before I'm done, puss."* Saying hello to her is the usual
+kind of friend too.
+
+New controller `JigsawPuzzler` (`55-npcs.js`, right after `DominoToppler`): no prop factory needed —
+the frame and all nine pieces are built straight into the class as their own free-standing meshes
+parented onto `game.world` directly, the same trick `DominoToppler`'s own tiles already use for a
+ground prop that isn't held in a hand. The piece-to-slot hop is `Jacks`'s own scooped-up-jack trick
+run in reverse (pile to placed, not placed to pile), each piece turning from a random scatter twist
+back to flat as it lands; the "reveal one at a time, then pop and reset" clock is the same one
+`Crossworder`'s own grid and `CubeSolver`'s own stickers already use.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and every
+vignette already built — including the crossword solver, the cube solver and the domino toppler —
+had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+9000 more frames into a 133,800-point cloud) swept a 2 m grid of the whole village (radius 6-85,
+inside the 95 m walk limit) against `game.zones.blocked()` with a 2 m safety pad, this village's own
+375 physics boxes (knee-to-head band) and 254 physics circles plus the tracked cloud, then refined
+on a 0.5 m grid. `(-11.5, 76.5)` came back clearest: 7.70 m from the nearest tracked box, circle or
+wandering soul across the whole run, well clear of the hollow-oak stepping-stone path and its own
+circle at (40, 78), comfortably short of the walk limit. Ground there is the same flat lawn as the
+rest of the village, so no terrain work was needed. Shirt colour 0x3a5a6a (muted teal) and pants
+colour 0x7a3a5a (dusty plum) both checked by hand against every hex literal already in this
+village's own build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. The
+Neighborhood's own friend count rose to 265. No visual check was possible in this environment (no
+browser, no Playwright), so whether the picture reads clearly as it assembles against the lawn is
+unverified — the usual caveat every round like this carries. Six worlds left if this one's worth a
+rollout.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
