@@ -3440,6 +3440,61 @@ class PlateSpinner {
   }
 }
 
+// ---------------------------------------------------------------- balloon twister: a long balloon held up in one hand grows out of nothing as it's "blown up" — straight at first — then the other hand reaches up and bends it at the midpoint into a dog-leg loop, holds the finished shape up for a beat, then the whole thing shrinks back to nothing and the next one starts in a different colour, forever
+class BalloonTwister {
+  // t0/cryT0 seed the pose clock and first cry countdown; `rand` lets a caller hand in its own
+  // world-local seeded `r()` for both plus the standing rig's own idle gestures (passed on to
+  // `rig.animate` below), the same spare-the-sequence trick PlateSpinner/TicTacToe/HandClapGame/
+  // Checkers already take — every existing call site that leaves it unset draws off the shared
+  // `rnd()` instead, unchanged.
+  constructor(game, rig, { x, z, ry = 0, colors = [0xff6f6f, 0xffd166, 0x6fcf97, 0x6fa8dc, 0xc38fe0], cries = null, cryIcon = '🎈', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
+    this.colors = colors; this.colorI = 0;
+    this.inflateDur = 1.5; this.twistDur = 0.9; this.holdDur = 2.1; this.shrinkDur = 0.5; this.state = 'inflate'; this.stateT = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.balloon = group(0, 0, 0, hand);
+    this.balMat = mat(colors[0], { roughness: 0.35 });
+    mesh(G.sphere(0.03, 8, 6), this.balMat, { parent: this.balloon });   // the knot, pinched in the hand
+    this.seg1 = mesh(G.cyl(0.04, 0.045, 0.26, 10), this.balMat, { y: 0.13, parent: this.balloon });
+    this.joint = group(0, 0.26, 0, this.balloon);
+    this.seg2 = mesh(G.cyl(0.045, 0.035, 0.24, 10), this.balMat, { y: 0.12, parent: this.joint });
+    this.tip = mesh(G.sphere(0.035, 8, 6), this.balMat, { y: 0.24, parent: this.joint });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1], A2 = rig.arms[0];
+    rig.animate(0, false, dt, this.t, this.rand);
+    this.stateT += dt;
+    if (this.state === 'inflate') {
+      const u = min(1, this.stateT / this.inflateDur);
+      this.balloon.scale.setScalar(0.1 + u * 0.9); this.joint.rotation.z = 0;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.9, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 9, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -0.5 - abs(sin(this.t * 11)) * 0.15, 9, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -0.2, 9, dt); }
+      if (u >= 1) { this.state = 'twist'; this.stateT = 0; SFX.click(); }
+    } else if (this.state === 'twist') {
+      const u = min(1, this.stateT / this.twistDur);
+      this.joint.rotation.z = u * 2.3;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.6, 10, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -1.5 - u * 0.3, 10, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -1.1, 10, dt); A2.sh.rotation.z = damp(A2.sh.rotation.z, 0.3, 10, dt); }
+      if (u >= 1) { this.state = 'hold'; this.stateT = 0; }
+    } else if (this.state === 'hold') {
+      this.balloon.position.y = sin(this.t * 2.4) * 0.025;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -2.1, 8, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -0.3, 8, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -0.2, 8, dt); A2.sh.rotation.z = damp(A2.sh.rotation.z, 0, 8, dt); }
+      if (this.stateT >= this.holdDur) { this.state = 'shrink'; this.stateT = 0; }
+    } else {   // shrink
+      const u = min(1, this.stateT / this.shrinkDur);
+      this.balloon.scale.setScalar(max(0.1, 1 - u)); this.balloon.position.y = damp(this.balloon.position.y, 0, 14, dt);
+      if (u >= 1) {
+        this.state = 'inflate'; this.stateT = 0; this.joint.rotation.z = 0;
+        this.colorI = (this.colorI + 1) % this.colors.length; this.balMat.color.setHex(this.colors[this.colorI]);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

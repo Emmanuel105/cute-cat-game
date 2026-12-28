@@ -5264,6 +5264,61 @@ class PlateSpinner {
   }
 }
 
+// ---------------------------------------------------------------- balloon twister: a long balloon held up in one hand grows out of nothing as it's "blown up" — straight at first — then the other hand reaches up and bends it at the midpoint into a dog-leg loop, holds the finished shape up for a beat, then the whole thing shrinks back to nothing and the next one starts in a different colour, forever
+class BalloonTwister {
+  // t0/cryT0 seed the pose clock and first cry countdown; `rand` lets a caller hand in its own
+  // world-local seeded `r()` for both plus the standing rig's own idle gestures (passed on to
+  // `rig.animate` below), the same spare-the-sequence trick PlateSpinner/TicTacToe/HandClapGame/
+  // Checkers already take — every existing call site that leaves it unset draws off the shared
+  // `rnd()` instead, unchanged.
+  constructor(game, rig, { x, z, ry = 0, colors = [0xff6f6f, 0xffd166, 0x6fcf97, 0x6fa8dc, 0xc38fe0], cries = null, cryIcon = '🎈', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
+    this.colors = colors; this.colorI = 0;
+    this.inflateDur = 1.5; this.twistDur = 0.9; this.holdDur = 2.1; this.shrinkDur = 0.5; this.state = 'inflate'; this.stateT = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const hand = rig.hands[1];
+    this.balloon = group(0, 0, 0, hand);
+    this.balMat = mat(colors[0], { roughness: 0.35 });
+    mesh(G.sphere(0.03, 8, 6), this.balMat, { parent: this.balloon });   // the knot, pinched in the hand
+    this.seg1 = mesh(G.cyl(0.04, 0.045, 0.26, 10), this.balMat, { y: 0.13, parent: this.balloon });
+    this.joint = group(0, 0.26, 0, this.balloon);
+    this.seg2 = mesh(G.cyl(0.045, 0.035, 0.24, 10), this.balMat, { y: 0.12, parent: this.joint });
+    this.tip = mesh(G.sphere(0.035, 8, 6), this.balMat, { y: 0.24, parent: this.joint });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, A = rig.arms[1], A2 = rig.arms[0];
+    rig.animate(0, false, dt, this.t, this.rand);
+    this.stateT += dt;
+    if (this.state === 'inflate') {
+      const u = min(1, this.stateT / this.inflateDur);
+      this.balloon.scale.setScalar(0.1 + u * 0.9); this.joint.rotation.z = 0;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.9, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.3, 9, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -0.5 - abs(sin(this.t * 11)) * 0.15, 9, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -0.2, 9, dt); }
+      if (u >= 1) { this.state = 'twist'; this.stateT = 0; SFX.click(); }
+    } else if (this.state === 'twist') {
+      const u = min(1, this.stateT / this.twistDur);
+      this.joint.rotation.z = u * 2.3;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -1.6, 10, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -1.5 - u * 0.3, 10, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -1.1, 10, dt); A2.sh.rotation.z = damp(A2.sh.rotation.z, 0.3, 10, dt); }
+      if (u >= 1) { this.state = 'hold'; this.stateT = 0; }
+    } else if (this.state === 'hold') {
+      this.balloon.position.y = sin(this.t * 2.4) * 0.025;
+      if (!rig.gesture) { A.sh.rotation.x = damp(A.sh.rotation.x, -2.1, 8, dt); A2.sh.rotation.x = damp(A2.sh.rotation.x, -0.3, 8, dt); A2.el.rotation.x = damp(A2.el.rotation.x, -0.2, 8, dt); A2.sh.rotation.z = damp(A2.sh.rotation.z, 0, 8, dt); }
+      if (this.stateT >= this.holdDur) { this.state = 'shrink'; this.stateT = 0; }
+    } else {   // shrink
+      const u = min(1, this.stateT / this.shrinkDur);
+      this.balloon.scale.setScalar(max(0.1, 1 - u)); this.balloon.position.y = damp(this.balloon.position.y, 0, 14, dt);
+      if (u >= 1) {
+        this.state = 'inflate'; this.stateT = 0; this.joint.rotation.z = 0;
+        this.colorI = (this.colorI + 1) % this.colors.length; this.balMat.color.setHex(this.colors[this.colorI]);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
@@ -23740,6 +23795,58 @@ function buildNeighborhood(game, entry) {
     W.add(npsRig.group);
     game.npcs.push(new PlateSpinner(game, npsRig, { x: npsx, z: npsz, ry: npsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
+
+  // A second genuinely new vignette, this one starting its own rollout from scratch like the plate
+  // spinner above once did: nothing in this whole game twists balloons. **A street performer now
+  // stands out on the far lawn, one hand held up with a long balloon growing out of it, blown up
+  // straight first, then bent at the midpoint into a dog-leg loop by the other hand reaching up to
+  // twist it, held there a beat, then it shrinks away to nothing and the next one starts in a
+  // different colour** — red, green, blue, purple, amber, forever. *"Hold still now... there we go!"*
+  // *"One dog, coming right up."* *"Don't squeeze it, puss \u2014 I've got a whole bag of these left."*
+  // Saying hello to them is the usual kind of friend too.
+  //
+  // New controller `BalloonTwister` (55-npcs.js, right after `PlateSpinner`): an `inflate`/`twist`/
+  // `hold`/`shrink` state machine scales a balloon group (a knot sphere, two tapered cylinder segments
+  // either side of a `joint` pivot group, and a tip sphere) up from nothing, bends the joint's own
+  // rotation.z from 0 to 2.3 rad to form the loop, holds with a small bob, then scales back to nothing
+  // and cycles `colorI` into the next of five balloon colours on the shared material. Both hands get a
+  // pose each phase (right hand holds it throughout via `rig.hands[1]`, left hand reaches up only
+  // during the twist). No new prop file needed, same as every hand-held-item controller already in
+  // this file.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and every vignette already built above — including the
+  // crossword solver, the cube solver, the domino toppler, the jigsaw puzzler and the plate spinner
+  // just added — had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 126,000-point cloud) swept a 1 m grid of the whole village
+  // (radius 6-85, inside `P.setLimit(95)`'s own walkable edge, staying 8 m clear of the plate spinner)
+  // against `game.zones.blocked()`, this village's own 345 physics boxes (knee-to-head band only) and
+  // 256 physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(84.5, 0.5)` came back
+  // clearest: 7.68 m from the nearest tracked box, circle or wandering soul, radius 84.5 \u2014 just
+  // inside the 95 m walk limit, out past the plate spinner on the opposite side of the open lawn.
+  // Ground there is flat (`ground0` = 0 at every corner of the footprint), so no terrain work was
+  // needed. Shirt colour 0x8a3a6a and pants colour 0x2a2a4a, plus balloon colours 0xd6456a, 0x4ab572,
+  // 0x5a7ad6, 0x9a4ac8 and 0xe8a85a, all checked by hand against every hex literal already in this
+  // village's own build \u2014 none of the seven appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, same reason as the plate spinner just above it:
+  // `makeHuman()`/`randomPerson()` draw off this street's own shared `r()` sequence unconditionally,
+  // so a fresh rig built any earlier would shift every random pick already placed above it. `rand: r`
+  // is passed through to `BalloonTwister` itself too, the same spare-the-sequence trick the plate
+  // spinner already uses, so this standing rig's own idle-gesture clock draws off `r()` instead of the
+  // shared `rnd()` at runtime. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual 95%. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the inflate-twist-shrink cycle reads clearly on the lawn is unverified \u2014 the usual
+  // caveat every round like this carries.
+  { const nbtx = 84.5, nbtz = 0.5, nbtry = atan2(0 - nbtx, 0 - nbtz);
+    const nbtWard = makeWardrobe(r, { shirts: [0x8a3a6a], pants: [0x2a2a4a] });
+    const nbtRig = makeHuman({ ...randomPerson(r, { wardrobe: nbtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(nbtRig.group);
+    game.npcs.push(new BalloonTwister(game, nbtRig, { x: nbtx, z: nbtz, ry: nbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

@@ -63066,3 +63066,40 @@ rose to 303 to meet. No visual check was possible in this environment, so whethe
 reads clearly against the forest floor is unverified — the usual caveat. The `PlateSpinner` rollout
 is now complete: all seven worlds have one.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2156 — a balloon twister, a genuinely new vignette in the Neighborhood
+
+A fresh rollout starts the way the plate spinner's did seven rounds ago: nothing in this whole game
+twists balloons. **A street performer now stands out on the far lawn, one hand held up with a long
+balloon growing out of it — blown up straight first, then bent at the midpoint into a dog-leg loop
+by the other hand reaching up to twist it, held there a beat, then it shrinks away to nothing and the
+next one starts in a different colour** — red, green, blue, purple, amber, forever. *"Hold still
+now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss — I've got a whole bag
+of these left."* Saying hello is the usual kind of friend too.
+
+New `BalloonTwister` controller (`55-npcs.js`, right after `PlateSpinner`): an inflate/twist/hold/
+shrink state machine scales a balloon group (a knot sphere, two tapered cylinder segments either side
+of a bending joint, and a tip sphere) up from nothing, bends the joint to form the loop, holds with a
+small bob, then shrinks back to nothing and cycles to the next of five balloon colours. No new prop
+file — the balloon is built straight into the class and parented on the raised hand, the same trick
+every other hand-held-item controller already uses. Threads its own seeded `rand` through everywhere
+it draws random numbers, the spare-the-sequence trick the plate spinner already carries, so it never
+disturbs the shared `rnd()` sequence other tests depend on.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and every vignette
+already in the village — including the plate spinner — had settled, then a second pass sampling every
+live NPC's position every 15th frame over 9000 more frames into a 126,000-point cloud) swept a 1 m
+grid of the whole village (radius 6–85, inside `P.setLimit(95)`'s own walkable edge, staying 8 m clear
+of the plate spinner) against `game.zones.blocked()`, this village's 345 physics boxes and 256 physics
+circles plus the tracked cloud, then refined on a 0.5 m grid. `(84.5, 0.5)` came back clearest: 7.68 m
+from the nearest tracked box, circle or wandering soul, radius 84.5 — just inside the 95 m walk limit,
+on the opposite side of the open lawn from the plate spinner. Ground there is flat, so no terrain work
+was needed. Shirt, pants and all five balloon colours checked by hand against every hex literal
+already in this village's build — none appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in the Neighborhood rose to 267 to
+meet. No visual check was possible in this environment, so whether the inflate-twist-shrink cycle
+reads clearly on the lawn is unverified — the usual caveat. This is the first of a new rollout; future
+rounds should bring the balloon twister to the other six worlds.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

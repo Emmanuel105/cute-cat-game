@@ -10493,6 +10493,58 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new PlateSpinner(game, npsRig, { x: npsx, z: npsz, ry: npsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
 
+  // A second genuinely new vignette, this one starting its own rollout from scratch like the plate
+  // spinner above once did: nothing in this whole game twists balloons. **A street performer now
+  // stands out on the far lawn, one hand held up with a long balloon growing out of it, blown up
+  // straight first, then bent at the midpoint into a dog-leg loop by the other hand reaching up to
+  // twist it, held there a beat, then it shrinks away to nothing and the next one starts in a
+  // different colour** — red, green, blue, purple, amber, forever. *"Hold still now... there we go!"*
+  // *"One dog, coming right up."* *"Don't squeeze it, puss \u2014 I've got a whole bag of these left."*
+  // Saying hello to them is the usual kind of friend too.
+  //
+  // New controller `BalloonTwister` (55-npcs.js, right after `PlateSpinner`): an `inflate`/`twist`/
+  // `hold`/`shrink` state machine scales a balloon group (a knot sphere, two tapered cylinder segments
+  // either side of a `joint` pivot group, and a tip sphere) up from nothing, bends the joint's own
+  // rotation.z from 0 to 2.3 rad to form the loop, holds with a small bob, then scales back to nothing
+  // and cycles `colorI` into the next of five balloon colours on the shared material. Both hands get a
+  // pose each phase (right hand holds it throughout via `rig.hands[1]`, left hand reaches up only
+  // during the twist). No new prop file needed, same as every hand-held-item controller already in
+  // this file.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and every vignette already built above — including the
+  // crossword solver, the cube solver, the domino toppler, the jigsaw puzzler and the plate spinner
+  // just added — had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 126,000-point cloud) swept a 1 m grid of the whole village
+  // (radius 6-85, inside `P.setLimit(95)`'s own walkable edge, staying 8 m clear of the plate spinner)
+  // against `game.zones.blocked()`, this village's own 345 physics boxes (knee-to-head band only) and
+  // 256 physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(84.5, 0.5)` came back
+  // clearest: 7.68 m from the nearest tracked box, circle or wandering soul, radius 84.5 \u2014 just
+  // inside the 95 m walk limit, out past the plate spinner on the opposite side of the open lawn.
+  // Ground there is flat (`ground0` = 0 at every corner of the footprint), so no terrain work was
+  // needed. Shirt colour 0x8a3a6a and pants colour 0x2a2a4a, plus balloon colours 0xd6456a, 0x4ab572,
+  // 0x5a7ad6, 0x9a4ac8 and 0xe8a85a, all checked by hand against every hex literal already in this
+  // village's own build \u2014 none of the seven appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, same reason as the plate spinner just above it:
+  // `makeHuman()`/`randomPerson()` draw off this street's own shared `r()` sequence unconditionally,
+  // so a fresh rig built any earlier would shift every random pick already placed above it. `rand: r`
+  // is passed through to `BalloonTwister` itself too, the same spare-the-sequence trick the plate
+  // spinner already uses, so this standing rig's own idle-gesture clock draws off `r()` instead of the
+  // shared `rnd()` at runtime. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual 95%. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the inflate-twist-shrink cycle reads clearly on the lawn is unverified \u2014 the usual
+  // caveat every round like this carries.
+  { const nbtx = 84.5, nbtz = 0.5, nbtry = atan2(0 - nbtx, 0 - nbtz);
+    const nbtWard = makeWardrobe(r, { shirts: [0x8a3a6a], pants: [0x2a2a4a] });
+    const nbtRig = makeHuman({ ...randomPerson(r, { wardrobe: nbtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(nbtRig.group);
+    game.npcs.push(new BalloonTwister(game, nbtRig, { x: nbtx, z: nbtz, ry: nbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
