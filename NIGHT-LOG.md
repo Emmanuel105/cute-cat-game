@@ -62779,3 +62779,39 @@ Playwright), so whether the picture reads clearly as it assembles against the sa
 the usual caveat every round like this carries. Two worlds left if this one's worth finishing the
 rollout (Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2147 — a jigsaw puzzler reaches Frosty Peak
+
+Sixth stop of the `JigsawPuzzler` rollout, carrying the same unchanged controller from the
+Neighborhood (round 2142), Candy Land (round 2143), Robot City (round 2144), Victorian (round 2145)
+and Sunny Shore (round 2146) onto the open snowfield south-west of the village. **A boy now kneels
+there, bundled in a coat against the cold, with a small picture frame laid flat in front of him** —
+sky over a sun over grass, nine loose pieces scattered in a pile off to one side — watching one
+piece at a time lift, hop across and turn right-side up as it settles into its own slot, until the
+whole picture's assembled and held a moment, then a puff of dust sends every piece scattering back
+to the pile, reshuffled, for another go. *"The corners first, always the corners."* *"That's not
+grass, that's sky, you silly thing — look again."* *"Don't you dare scatter these before I'm done,
+puss."* No new controller or prop needed — the same class from the earlier five stops builds its
+own frame and nine pieces straight in, with a `coat: true` and an optional scarf picked up for the
+mountain's cold, the same override the cube solver and domino toppler already use up here.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every skier, husky, courier, the fort-building boy, the snowman-building boy, the crossword solver,
+the cube solver and the domino toppler had all settled, then a second pass sampling every live
+NPC's position every 15th frame over 9000 more frames into a 146,400-point cloud) swept a 2 m grid
+of the open snowfield (radius 10-50) against `game.zones.blocked()`, this mountain's own 776
+physics boxes (knee-to-head band) and 269 physics circles plus the tracked cloud, then refined on a
+0.5 m grid requiring a tight ground-height band. `(-32, -37.5)` came back clearest: 5.61 m from the
+nearest tracked box, circle or cloud point, radius 49.3, well clear of both the cube solver and
+domino toppler spots above. Ground there runs a gentle 1.73-1.79 m across the surrounding square
+(0.06 m of slope), flat enough with no terrain grading needed. Shirt colour 0x5a4a8a (muted purple)
+and pants colour 0x2a2a3a (dark navy-grey) both checked against every hex literal already in this
+mountain's own sprawling build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 97%. Frosty Peak's
+own friend count rose from 278 to 279. No visual check was possible in this environment (no browser,
+no Playwright), so whether the picture reads clearly as it assembles against the snow is
+unverified — the usual caveat every round like this carries. `JigsawPuzzler` has now reached six of
+the seven worlds; Whisper Woods is the only one left.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

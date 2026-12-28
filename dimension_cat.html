@@ -68787,6 +68787,64 @@ function buildSnowVillage(game, entry) {
       cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] }));
   }
 
+  // `JigsawPuzzler` rollout, sixth stop of seven: rounds 2142-2146 carried the same controller and
+  // its own frame-and-nine-pieces straight into the Neighborhood, Candy Land, Robot City, Victorian
+  // and Sunny Shore. Frosty Peak is next; only Whisper Woods is left after this.
+  //
+  // **A boy now kneels on the open snowfield south-west of the village, a small picture frame laid
+  // flat in front of him** — sky over a sun over grass, nine loose pieces scattered in a pile off to
+  // one side. One by one a piece lifts, hops across and turns right-side up as it settles into its
+  // own slot, until the whole picture's assembled and held a moment; then a puff of dust sends every
+  // piece scattering back to the pile, reshuffled, for another go, forever. *"The corners first,
+  // always the corners."* *"That's not grass, that's sky, you silly thing \u2014 look again."*
+  // *"Don't you dare scatter these before I'm done, puss."* Saying hello to him is the usual kind of
+  // friend too.
+  //
+  // No new controller or prop: `JigsawPuzzler` (55-npcs.js) already builds its own frame and nine
+  // pieces straight into the class as free-standing meshes parented onto `game.world`, the same
+  // trick it used on all five earlier stops. No terrain prop needed either \u2014 `JigsawPuzzler`
+  // places its rig straight on `game.physics.ground0()`, the same way `CubeSolver` and
+  // `DominoToppler` above already do on this mountain. He gets a `coat: true` and an optional scarf
+  // here, the same cold-weather override those two already picked up for their own Frosty Peak
+  // stops just above.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy, the crossword solver, the cube solver and the domino toppler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 146,400-point cloud) swept a 2 m grid of the open snowfield (radius 10-50,
+  // comfortably short of the 58 m radius where `snowRegion()`'s own procedural fill takes over,
+  // staying 6 m clear of the cube solver and domino toppler spots above) against
+  // `game.zones.blocked()`, this mountain's own 776 physics boxes (knee-to-head band only) and 269
+  // physics circles plus the whole tracked cloud, then refined on a 0.5 m grid, requiring the ground
+  // height to stay tight across a 1 m box around the candidate the same way the domino toppler's own
+  // spot above did. `(-32, -37.5)` came back clearest among the flat-enough spots: 5.61 m from the
+  // nearest tracked box, circle or cloud point across the whole run, radius 49.3 \u2014 short of the
+  // fill boundary. Ground there runs a gentle 1.73-1.79 m across the surrounding square (0.06 m of
+  // slope), flat enough for a kneeling figure with no terrain grading needed. Shirt colour 0x5a4a8a
+  // (muted purple) and pants colour 0x2a2a3a (dark navy-grey) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build \u2014 no
+  // exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. This mountain's own friend count rose from 278 to 279. No visual
+  // check was possible in this environment (no browser, no Playwright), so whether the picture reads
+  // clearly as it assembles against the snow is unverified \u2014 the usual caveat every round like
+  // this carries. `JigsawPuzzler` has now reached six of the seven worlds; Whisper Woods is the only
+  // one left.
+  {
+    const fpjpx = -32, fpjpz = -37.5, fpjpry = atan2(0 - fpjpx, 0 - fpjpz);
+    const fpjpWard = makeWardrobe(r, { shirts: [0x5a4a8a], pants: [0x2a2a3a] });
+    const fpjpRig = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: fpjpWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpjpRig.group);
+    game.npcs.push(new JigsawPuzzler(game, fpjpRig, { x: fpjpx, z: fpjpz, ry: fpjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
+      cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
