@@ -62677,3 +62677,37 @@ Playwright), so whether the picture reads clearly as it assembles against the gr
 the usual caveat every round like this carries. Five worlds left if this one's worth finishing the
 rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2144 — a jigsaw puzzler reaches Robot City
+
+Second stop of the `JigsawPuzzler` rollout, carrying the same unchanged controller from the
+Neighborhood (round 2142) and Candy Land (round 2143) onto the open factory concrete south of
+downtown. **A worker's kid now kneels there with a small picture frame laid flat in front of her** —
+sky over a sun over grass, nine loose pieces scattered in a pile off to one side — watching one
+piece at a time lift, hop across and turn right-side up as it settles into its own slot, until the
+whole picture's assembled and held a moment, then a puff of dust sends every piece scattering back
+to the pile, reshuffled, for another go. *"The corners first, always the corners."* *"That's not
+grass, that's sky, you silly thing — look again."* *"Don't you dare scatter these before I'm done,
+puss."* No new controller or prop needed — the same class builds its own frame and nine pieces
+straight in.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so
+every robot, the freeze dancer, the ping-pong pair, the paper-ball fight, the crossword solver, the
+cube solver and the domino toppler had all settled, then a second pass sampling every live NPC's own
+position every 15th frame over 9000 more frames into a 148,200-point cloud) swept a 2 m grid of open
+factory floor (radius 15-90, short of the 98 m radius where the procedural outer-country fill takes
+over) against `game.zones.blocked()` with a 2 m safety pad, this city's own 1307 physics boxes
+(knee-to-head band) and 273 physics circles plus the tracked cloud, then refined on a 0.5 m grid.
+`(-20, -77.5)` came back clearest: 6.70 m from the nearest tracked box, circle or cloud point,
+radius 80.0, well clear of the domino toppler's own kid at (34, -63.5). Robot City's floor is a flat
+`flatPlane()`, so no terrain work was needed. Shirt colour 0x4a6a8a (muted steel blue) and pants
+colour 0x5a3a3a (dusty rust) both checked against every hex literal in this city's own build —
+neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at 87%. Robot City's
+own friend count rose to 278. No visual check was possible in this environment (no browser, no
+Playwright), so whether the picture reads clearly as it assembles against the concrete is unverified —
+the usual caveat every round like this carries. Four worlds left if this one's worth finishing the
+rollout (Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
