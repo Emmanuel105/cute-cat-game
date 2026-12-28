@@ -69148,6 +69148,68 @@ function buildSnowVillage(game, entry) {
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] }));
   }
 
+  // `PlateSpinner` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2149 and has since
+  // reached Candy Land, Robot City, Victorian and Sunny Shore. Frosty Peak is next: same unchanged
+  // controller, stick and plate. Only Whisper Woods is left after this one.
+  //
+  // **A street performer now stands on the open snowfield north of the village, well clear of the
+  // cube solver, the domino toppler and the jigsaw puzzler elsewhere on this mountain, one arm
+  // raised dead straight overhead, spinning a painted plate on a thin stick.** As the spin winds
+  // down the plate tips further and further off level, right up to the edge of toppling, until a
+  // quick flick of the wrist snaps it back flat and spinning fast again, over and over, never once
+  // actually dropping it. *"Round and round and round it goes."* *"Steady... steady... THERE we
+  // go!"* *"Don't you dare sneeze near this one, puss \u2014 I've got one more lined up after it."*
+  // Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `PlateSpinner` already builds its own stick and plate straight into
+  // the class, the same trick it used on the four earlier stops; the plate and dot colours carry
+  // over unchanged too. No terrain prop needed either \u2014 `PlateSpinner` places its rig straight
+  // on `game.physics.ground0()`, the same way the cube solver, domino toppler and jigsaw puzzler
+  // above already do on this mountain. He gets a `coat: true` and an optional scarf here, the same
+  // cold-weather override those three already picked up for their own Frosty Peak stops above.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier, husky, courier, every
+  // game-player kneeler, the tailor, the braider, the fort-building boy, the snowman-building boy,
+  // the crossword solver, the cube solver, the domino toppler and the jigsaw puzzler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 147,000-point cloud) swept a 1 m grid of the open snowfield (radius 10-54,
+  // short of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` (1 m pad), this mountain's own 450 physics boxes (knee-to-head band
+  // only) and 270 physics circles plus the whole tracked cloud, then refined on a 0.5 m grid.
+  // `(-19.5, 39.5)` came back clearest: 4.12 m from the nearest tracked box, circle or cloud point
+  // across the whole run, radius 44.1 \u2014 well short of the fill boundary and well clear of the
+  // cube solver at (30.5, -14), the domino toppler at (-46, 3) and the jigsaw puzzler at (-32,
+  // -37.5). Ground there runs a gentle 1.39-1.54 m across the surrounding square (0.15 m of slope),
+  // flat enough for a standing figure with no terrain grading needed. Shirt colour 0x6a2a4a (a dark
+  // maroon) and pants colour 0x3a4a2a (a dark olive) both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build \u2014 no
+  // exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the jigsaw puzzler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `rand: r` is passed through to `PlateSpinner` itself too, the
+  // same spare-the-sequence trick the earlier stops already needed, to keep this performer's
+  // idle-gesture clock from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the plate's wobble reads clearly against the snow is unverified \u2014
+  // the usual caveat. `PlateSpinner` has now reached six of the seven worlds; only Whisper Woods is
+  // left.
+  {
+    const fppsx = -19.5, fppsz = 39.5, fppsry = atan2(0 - fppsx, 0 - fppsz);
+    const fppsWard = makeWardrobe(r, { shirts: [0x6a2a4a], pants: [0x3a4a2a] });
+    const fppsRig = makeHuman({ ...randomPerson(r, { wardrobe: fppsWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fppsRig.group);
+    game.npcs.push(new PlateSpinner(game, fppsRig, { x: fppsx, z: fppsz, ry: fppsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got one more lined up after it."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

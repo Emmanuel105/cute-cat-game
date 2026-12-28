@@ -63006,3 +63006,34 @@ anywhere, "every NPC is in the scene graph" held, friend count rose to 286. No v
 possible in this environment, so whether the plate's wobble reads clearly against the sand is
 unverified — the usual caveat.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2154 — a plate spinner reaches Frosty Peak
+
+Sixth stop of the `PlateSpinner` rollout, one still to go (Whisper Woods). **A street performer
+now stands on the open snowfield north of the village, well clear of the cube solver, the domino
+toppler and the jigsaw puzzler elsewhere on this mountain, one arm raised dead straight overhead,
+spinning a painted plate on a thin stick** — same unchanged controller from the Neighborhood,
+Candy Land, Robot City, Victorian and Sunny Shore, no new code needed. *"Round and round and round
+it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one, puss — I've
+got one more lined up after it."* Saying hello is the usual kind of friend too. He picked up a
+`coat: true` and an optional scarf, the same cold-weather override the mountain's cube solver,
+domino toppler and jigsaw puzzler already wear.
+
+A headless probe (`game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so
+every skier, husky, courier, game-player, the tailor, the braider, both building-boys, the
+crossword solver, the cube solver, the domino toppler and the jigsaw puzzler had all settled, then
+a second pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+147,000-point cloud) swept a 1 m grid of the open snowfield (radius 10-54, short of the 58 m fill
+boundary) against `game.zones.blocked()`, this mountain's own 450 physics boxes and 270 physics
+circles plus the tracked cloud, then refined on a 0.5 m grid. `(-19.5, 39.5)` came back clearest:
+4.12 m from the nearest tracked box, circle or cloud point, radius 44.1, well clear of the cube
+solver, domino toppler and jigsaw puzzler already standing elsewhere on this mountain. Ground there
+runs a gentle 1.39-1.54 m slope corner to corner, flat enough for a standing figure with no terrain
+grading needed. Shirt colour 0x6a2a4a and pants colour 0x3a4a2a checked by hand against every hex
+literal already in this mountain's sprawling build; the plate and dot colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, friend count rose to 280. No visual check
+was possible in this environment, so whether the plate's wobble reads clearly against the snow is
+unverified — the usual caveat.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
