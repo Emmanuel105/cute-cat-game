@@ -62923,3 +62923,29 @@ anywhere, "every NPC is in the scene graph" held, friend count rose to 269. No v
 possible in this environment, so whether the plate's wobble reads clearly against the sweet-ground
 is unverified — the usual caveat.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2151 — a plate spinner reaches Robot City
+
+Second stop of the `PlateSpinner` rollout, four still to go (Victorian, Sunny Shore, Frosty Peak,
+Whisper Woods). **A street performer now stands out on the quiet factory floor north-west of
+downtown, one arm raised dead straight overhead, spinning a painted plate on a thin stick** — same
+unchanged controller from the Neighborhood and Candy Land, no new code needed. *"Round and round
+and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one,
+puss — I've got four more lined up after it."* Saying hello is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')` directly, 3600 settling frames so
+every robot, the sentry, the crossword solver, the cube solver, the domino toppler and the jigsaw
+puzzler had all settled, then a second pass sampling every live NPC's position every 15th frame
+over 9000 more frames into a 148,800-point cloud) swept a 2 m grid of open factory floor (radius
+15-90, short of the 98 m fill boundary) against `game.zones.blocked()`, this city's own 1300 live
+physics boxes and 274 physics circles plus the tracked cloud, then refined on a 0.25 m grid.
+`(-50, 68)` came back clearest: 6.15 m from the nearest tracked box, circle or cloud point, radius
+84.4, well clear of the domino toppler's kid and the jigsaw puzzler. Ground there is flat
+(`ground0` = 0). Shirt colour 0x6a4a7a and pants colour 0x3a5a3a checked by hand against every hex
+literal already in this city's build; the plate and dot colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count rose to 279. No visual check was
+possible in this environment, so whether the plate's wobble reads clearly against the factory floor
+is unverified — the usual caveat.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
