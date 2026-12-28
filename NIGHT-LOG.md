@@ -63133,3 +63133,33 @@ visual check was possible in this environment, so whether the inflate-twist-shri
 clearly against the sweet-ground is unverified — the usual caveat. Five worlds still to go in this
 rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2158 — a balloon twister reaches Robot City
+
+Second stop of the `BalloonTwister` rollout, carrying the unchanged controller from the Neighborhood
+and Candy Land to Robot City: **an off-shift worker now stands out on the open factory floor east of
+downtown, one hand held up with a long balloon growing out of it — blown up straight, bent into a
+dog-leg loop, held with a small bob, then shrunk away to nothing before the next one starts in a new
+colour.** *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss —
+I've got a whole bag of these left."* Saying hello is the usual kind of friend too.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this worker's raised
+hand, same as the other two stops. A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`
+directly, 3600 settling frames so every robot, the sentry, every table-game pair and every vignette
+already in this city — including the plate spinner, cube solver, domino toppler and jigsaw puzzler —
+had settled, then a second pass sampling every live NPC's position every 15th frame over 9000 more
+frames into a 149,400-point cloud) swept a 2 m grid of open factory floor (radius 15-90, short of the
+98 m fill boundary, at least 8 m clear of every other hand-placed vignette in this city) against
+`game.zones.blocked()`, this city's 1307 physics boxes and 275 physics circles plus the tracked cloud,
+then refined on a 0.5 m grid. `(85.5, -22.5)` came back clearest: 6.63 m from the nearest tracked box,
+circle or cloud point, radius 88.4 — short of the east-yard skyline ring but clear of every tower by
+the full margin. Ground there reads a flat 0 (this city never uses terrain height), so no grading was
+needed. Shirt colour 0x3a6a9a and pants colour 0x8a3a5a checked by hand against every hex literal
+already in this city's build; the five balloon colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Robot City rose to 280 to meet. No
+visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads clearly
+against the factory floor is unverified — the usual caveat. Four worlds still to go in this rollout
+(Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
