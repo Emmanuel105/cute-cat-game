@@ -62438,3 +62438,35 @@ Playwright), so whether the tiles read clearly against the concrete is unverifie
 caveat every round like this carries. Five worlds left in the rollout (Victorian, Candy Land, Sunny
 Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2137 — a domino toppler reaches Victorian
+
+Third stop of the `DominoToppler` rollout, carrying the same unchanged controller north of the
+terraces, past the mud fight. **A girl now kneels on the open green there, a short row of standing
+dominoes lined up in front of her, flicking the lead tile and watching the whole row topple in a
+wave right down the line** before it pops back upright, forever, for another go. *"Flick — flick —
+flick! Every one, right down the line."* *"Took me all afternoon standing these back up, you
+know."* *"Don't you dare sneeze on it, puss."* No new controller or prop — the same class from the
+first two stops builds its own seven tiles straight in.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(3, 'from-prev')` waited out through its real portal-fade timer, 3600 settling frames so
+every top-hat, the lamplighter, the photographer, the tailor, the braider, the canal's bottle
+tosser, the mud fight and the cube solver had all settled, then a second pass sampling every live
+NPC's position every 15th frame over 9000 more frames into a 168,000-point cloud) swept a 2 m grid
+of open green (radius 15-75, inside the 88 m fill boundary) against `game.zones.blocked()`, this
+town's own 684 physics boxes (knee-to-head band) and 288 physics circles plus the tracked cloud,
+then refined on a 0.5 m grid. `(-40.5, 55.5)` came back clearest: 7.12 m from the nearest tracked
+box, circle or cloud point, radius 68.7, well clear of the mud fight (23.9 m off). Ground there is
+the usual flat `flatPlane()` (`ground0` = 0), so no terrain work was needed. Shirt colour 0x4a6a3a
+(muted olive) and pants 0x3a2420 (dark reddish brown) checked by hand against every
+`shirt:`/`shirts:`/`pants:` literal already in this town's build — no exact clash. As with the
+earlier two stops, `blinkT0`/`idleT0`/`sway0` were drawn off this town's own seeded `r()` rather
+than the shared global `rnd()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and walkability held at 95%. Victorian's own
+friend count rose to 319. No visual check was possible in this environment (no browser, no
+Playwright), so whether the tiles read clearly against the green is unverified — the usual caveat
+every round like this carries. Four worlds left in the rollout (Candy Land, Sunny Shore, Frosty
+Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

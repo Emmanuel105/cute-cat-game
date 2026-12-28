@@ -37977,6 +37977,54 @@ function buildVictorian(game, entry) {
     game.npcs.push(new CubeSolver(game, vcsRig, { x: vcsx, z: vcsz, ry: vcsry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 11),
       cries: ["Forty seconds flat \u2014 slower than yesterday, but don't let it go to your head, puss.", "Careful where you put those paws \u2014 knock it clean out of my hands and I'm starting from scratch.", "In my day it was a sliding puzzle, not six colours to chase through the fog."] })); }
 
+  // `DominoToppler` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2135 and reached
+  // Robot City in round 2136. This carries the same unchanged controller to Victorian: third stop
+  // of the rollout, four still left (Candy Land, Sunny Shore, Frosty Peak, Whisper Woods).
+  //
+  // **A girl now kneels on the open green well north of the terraces, past the mud fight above, a
+  // short row of standing domino tiles lined up in front of her.** She reaches out, flicks the lead
+  // tile, and watches the whole row topple in a wave right down the line \u2014 each tile tipping a
+  // beat after the one before it. Once the last tile's down and held flat a moment, a puff of dust
+  // and the whole row pops back upright for another go, forever. *"Flick \u2014 flick \u2014 flick!
+  // Every one, right down the line."* *"Took me all afternoon standing these back up, you know."*
+  // *"Don't you dare sneeze on it, puss."* Saying hello to her is the usual kind of friend too.
+  //
+  // No new controller or prop: `DominoToppler` already builds its own seven tiles straight into the
+  // class as a free-standing group parented onto `game.world`, the same trick it used in both
+  // earlier stops. No seat needed either, same kneeling pose on bare grass.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out through its real portal-fade
+  // timer, 3600 settling frames so every top-hat, bonnet, the lamplighter, the photographer, the
+  // bird bath's sparrows, the tailor, the braider, the canal's own bottle tosser, the mud fight and
+  // the cube solver above had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 168,000-point cloud) swept a 2 m grid of open green
+  // (radius 15-75, well short of the 88 m radius where `victorianRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this town's own 684 live physics boxes
+  // (knee-to-head band only) and 288 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid. `(-40.5, 55.5)` came back clearest: 7.12 m from the nearest tracked box, circle or
+  // cloud point across the whole run, radius 68.7 \u2014 comfortably short of the fill boundary, well
+  // clear of the mud fight (-21.25, 41.25, 23.9 m off) and the market square's own bounding zone.
+  // Ground there is this town's usual flat `flatPlane()` (`ground0` = 0), so no terrain work was
+  // needed. Shirt colour 0x4a6a3a (a muted olive green) and pants 0x3a2420 (dark reddish brown) both
+  // checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this town's own
+  // build \u2014 no exact clash.
+  //
+  // Built dead last of everything this town adds, right after the cube solver above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `blinkT0`/`idleT0`/`sway0` are drawn off this town's own seeded `r()` rather
+  // than the shared global `rnd()`, the same escape hatch the earlier two stops needed, to keep this
+  // girl's construction from rippling into any later timing-sensitive check.
+  { const vdtx = -40.5, vdtz = 55.5, vdtry = atan2(0 - vdtx, 0 - vdtz);
+    const vdtWard = makeWardrobe(r, { shirts: [0x4a6a3a], pants: [0x3a2420] });
+    const vdtRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: vdtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vdtRig.group);
+    game.npcs.push(new DominoToppler(game, vdtRig, { x: vdtx, z: vdtz, ry: vdtry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 4),
+      cries: ["Flick \u2014 flick \u2014 flick! Every one, right down the line.", "Took me all afternoon standing these back up, you know.", "Don't you dare sneeze on it, puss."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
