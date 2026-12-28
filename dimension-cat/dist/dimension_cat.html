@@ -51682,6 +51682,56 @@ function buildVictorian(game, entry) {
     game.npcs.push(new JigsawPuzzler(game, vjpRig, { x: vjpx, z: vjpz, ry: vjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
 
+  // `PlateSpinner` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2149 and reached
+  // Candy Land in round 2150 and Robot City in round 2151. This carries the same unchanged
+  // controller to Victorian: fourth stop of the rollout, three still to go (Sunny Shore, Frosty
+  // Peak, Whisper Woods).
+  //
+  // **A street performer now stands on the open green south-east of the terraces, well clear of
+  // the cube solver, domino toppler and jigsaw puzzler above, one arm raised dead straight overhead,
+  // spinning a painted plate on a thin stick.** As the spin winds down the plate tips further and
+  // further off level, right up to the edge of toppling, until a quick flick of the wrist snaps it
+  // back flat and spinning fast again, over and over, never once actually dropping it. *"Round and
+  // round and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near
+  // this one, puss \u2014 I've got four more lined up after it."* Saying hello to him is the usual
+  // kind of friend too.
+  //
+  // No new controller or prop: `PlateSpinner` already builds its own stick and plate straight into
+  // the class, the same trick it used on the three earlier stops; the plate and dot colours carry
+  // over unchanged too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every top-hat,
+  // bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the braider,
+  // the canal's own bottle tosser, the mud fight, the cube solver, the domino toppler and the jigsaw
+  // puzzler above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 169,200-point cloud) swept a 2 m grid of open green
+  // (radius 15-78, well short of the 88 m radius where `victorianRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()` (1 m pad), this town's own 684 live physics boxes
+  // (knee-to-head band only) and 290 physics circles plus the whole tracked cloud, then refined on a
+  // 0.25 m grid. `(32, -44)` came back clearest: 6.85 m from the nearest tracked box, circle or
+  // cloud point across the whole run, radius 54.4 \u2014 comfortably short of the fill boundary and
+  // well clear of the cube solver at (24.5, -68), the domino toppler at (-40.5, 55.5) and the jigsaw
+  // puzzler at (-33, 55). Ground there is this town's usual flat `flatPlane()` (`ground0` = 0), so no
+  // terrain work was needed. Shirt colour 0x7a4a2a (a muted rust brown) and pants colour 0x242a3a (a
+  // dark slate navy) both checked by hand against every hex literal already in this town's own build
+  // \u2014 no exact clash.
+  //
+  // Built dead last of everything this town adds, right after the jigsaw puzzler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `PlateSpinner` itself too, the same spare-the-
+  // sequence trick the earlier three stops already needed, to keep this performer's idle-gesture
+  // clock from rippling into any later timing-sensitive check.
+  { const vpsx = 32, vpsz = -44, vpsry = atan2(0 - vpsx, 0 - vpsz);
+    const vpsWard = makeWardrobe(r, { shirts: [0x7a4a2a], pants: [0x242a3a] });
+    const vpsRig = makeHuman({ ...randomPerson(r, { wardrobe: vpsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vpsRig.group);
+    game.npcs.push(new PlateSpinner(game, vpsRig, { x: vpsx, z: vpsz, ry: vpsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

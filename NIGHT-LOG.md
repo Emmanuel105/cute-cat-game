@@ -62949,3 +62949,31 @@ anywhere, "every NPC is in the scene graph" held, friend count rose to 279. No v
 possible in this environment, so whether the plate's wobble reads clearly against the factory floor
 is unverified — the usual caveat.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2152 — a plate spinner reaches Victorian
+
+Third stop of the `PlateSpinner` rollout, three still to go (Sunny Shore, Frosty Peak, Whisper
+Woods). **A street performer now stands on the open green south-east of the terraces, one arm
+raised dead straight overhead, spinning a painted plate on a thin stick** — same unchanged
+controller from the Neighborhood, Candy Land and Robot City, no new code needed. *"Round and round
+and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one,
+puss — I've got four more lined up after it."* Saying hello is the usual kind of friend too.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so
+every top-hat, bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the
+braider, the canal's own bottle tosser, the mud fight, the cube solver, the domino toppler and the
+jigsaw puzzler had all settled, then a second pass sampling every live NPC's position every 15th
+frame over 9000 more frames into a 169,200-point cloud) swept a 2 m grid of open green (radius
+15-78, well short of the 88 m fill boundary) against `game.zones.blocked()`, this town's own 684
+physics boxes and 290 physics circles plus the tracked cloud, then refined on a 0.25 m grid. `(32,
+-44)` came back clearest: 6.85 m from the nearest tracked box, circle or cloud point, radius 54.4,
+well clear of the cube solver, the domino toppler and the jigsaw puzzler already standing elsewhere
+in this town. Ground there is flat (Victorian never uses terrain height). Shirt colour 0x7a4a2a and
+pants colour 0x242a3a checked by hand against every hex literal already in this town's build; the
+plate and dot colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, 277 checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count rose to 321. No visual check was
+possible in this environment, so whether the plate's wobble reads clearly against the green is
+unverified — the usual caveat.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
