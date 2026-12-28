@@ -62977,3 +62977,32 @@ anywhere, "every NPC is in the scene graph" held, friend count rose to 321. No v
 possible in this environment, so whether the plate's wobble reads clearly against the green is
 unverified — the usual caveat.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2153 — a plate spinner reaches Sunny Shore
+
+Fifth stop of the `PlateSpinner` rollout, two still to go (Frosty Peak, Whisper Woods). **A street
+performer now stands on the open dry sand well south of the jigsaw puzzler and the domino toppler,
+one arm raised dead straight overhead, spinning a painted plate on a thin stick** — same unchanged
+controller from the Neighborhood, Candy Land, Robot City and Victorian, no new code needed. *"Round
+and round and round it goes."* *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near
+this one, puss — I've got four more lined up after it."* Saying hello is the usual kind of friend
+too.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so
+every sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+crossword solver, the cube solver, the domino toppler and the jigsaw puzzler had all settled, then a
+second pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+151,800-point cloud) swept a 1 m grid of the dry sand (radius 15-55, short of the 58 m fill
+boundary) against `game.zones.blocked()`, this shore's own 279 physics boxes and 269 physics circles
+plus the tracked cloud. `(-19, -29)` came back clearest: 3.68 m from the nearest tracked box, circle
+or cloud point, radius 34.7, well clear of the domino toppler and jigsaw puzzler already standing
+elsewhere on this sand. A finer 0.25 m sample of the ground right around the spot ran a smooth,
+monotonic 0.62-0.75 m slope corner to corner, so no terrain grading was needed. Shirt colour
+0x8a4a6a and pants colour 0x2a4a3a checked by hand against every hex literal already in this
+shore's build; the plate and dot colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count rose to 286. No visual check was
+possible in this environment, so whether the plate's wobble reads clearly against the sand is
+unverified — the usual caveat.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

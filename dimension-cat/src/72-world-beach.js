@@ -3106,6 +3106,62 @@ function buildBeach(game, entry) {
     game.npcs.push(new JigsawPuzzler(game, bjpRig, { x: bjpx, z: bjpz, ry: bjpry, t0: r.range(0, 10), cryT0: r.range(9, 16), cycleT0: r.range(0, 7.2),
       cries: ["The corners first, always the corners.", "That's not grass, that's sky, you silly thing \u2014 look again.", "Don't you dare scatter these before I'm done, puss."] })); }
 
+  // `PlateSpinner` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2149 and has since
+  // reached Candy Land, Robot City and Victorian. Sunny Shore is next: same unchanged controller,
+  // stick and plate. Two worlds left after this one (Frosty Peak, Whisper Woods).
+  //
+  // **A street performer now stands on the open dry sand well south of the jigsaw puzzler and the
+  // domino toppler, one arm raised dead straight overhead, spinning a painted plate on a thin
+  // stick.** As the spin winds down the plate tips further and further off level, right up to the
+  // edge of toppling, until a quick flick of the wrist snaps it back flat and spinning fast again,
+  // over and over, never once actually dropping it. *"Round and round and round it goes."*
+  // *"Steady... steady... THERE we go!"* *"Don't you dare sneeze near this one, puss \u2014 I've got
+  // four more lined up after it."* Saying hello to him is the usual kind of friend too.
+  //
+  // No new controller or prop: `PlateSpinner` already builds its own stick and plate straight into
+  // the class, the same trick it used on the three earlier stops; the plate and dot colours carry
+  // over unchanged too. No terrain prop needed either — `PlateSpinner` places its rig straight on
+  // `game.physics.ground0()`, the same way the jigsaw puzzler and domino toppler above already do
+  // on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every
+  // sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+  // crossword solver, the cube solver, the domino toppler and the jigsaw puzzler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 151,800-point cloud) swept a 1 m grid of the dry sand (radius 15-55, short of
+  // the 58 m radius where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` (1 m pad), this shore's own 279 physics boxes (knee-to-head band only)
+  // and 269 physics circles plus the whole tracked cloud. `(-19, -29)` came back clearest: 3.68 m
+  // from the nearest tracked box, circle or cloud point across the whole run, radius 34.7 — well
+  // clear of the domino toppler at (-26, 45) and the jigsaw puzzler at (-13, -44). A finer 0.25 m
+  // sample of the ground right around the spot ran a smooth, monotonic 0.62-0.75 m slope corner to
+  // corner, well within the smooth-second-derivative terrain this game needs, so no terrain grading
+  // was needed. Shirt colour 0x8a4a6a (a muted plum) and pants colour 0x2a4a3a (a dark moss green)
+  // both checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this shore's
+  // own build — no exact clash.
+  //
+  // Built dead last of everything this shore adds, right after the jigsaw puzzler above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this shore's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `rand: r` is passed through to `PlateSpinner` itself too, the
+  // same spare-the-sequence trick the earlier stops already needed, to keep this performer's
+  // idle-gesture clock from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the plate's wobble reads clearly against the sand is unverified — the
+  // usual caveat. `PlateSpinner` has now reached five of the seven worlds; two still left.
+  { const bpsx = -19, bpsz = -29, bpsry = atan2(0 - bpsx, 0 - bpsz);
+    const bpsWard = makeWardrobe(r, { shirts: [0x8a4a6a], pants: [0x2a4a3a] });
+    const bpsRig = makeHuman({ ...randomPerson(r, { wardrobe: bpsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bpsRig.group);
+    game.npcs.push(new PlateSpinner(game, bpsRig, { x: bpsx, z: bpsz, ry: bpsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
+      cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
+
   beachRegion(game, U, r, 58, SHORE_LIMIT - 8);
   // the headland behind the dunes: hills and peaks inland only, never out to sea
   makeHorizon(game, r, { clear: SHORE_LIMIT + 8, hill: 0x8c9a58, rock: 0x7a7060, rock2: 0x8a8272, snowLine: 58, peaks: 26, woodCount: 260, woodHue: [0.18, 0.28], woodLight: [0.18, 0.3], keep: (x) => x < -SHORE_LIMIT * 0.15 });
