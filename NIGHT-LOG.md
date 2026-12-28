@@ -63163,3 +63163,34 @@ visual check was possible in this environment, so whether the inflate-twist-shri
 against the factory floor is unverified — the usual caveat. Four worlds still to go in this rollout
 (Victorian, Sunny Shore, Frosty Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2159 — a balloon twister reaches Victorian
+
+Third stop of the `BalloonTwister` rollout, carrying the unchanged controller from the Neighborhood,
+Candy Land and Robot City to Victorian: **a street performer now stands on the open green west of
+the terraces, one hand held up with a long balloon growing out of it — blown up straight, bent into a
+dog-leg loop, held with a small bob, then shrunk away to nothing before the next one starts in a new
+colour.** *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss —
+I've got a whole bag of these left."* Saying hello is the usual kind of friend too.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this performer's raised
+hand, same as the three earlier stops. A headless probe (`game.start('new')`, `game.load(3,
+'from-hub')` directly, 3600 settling frames so every top-hat, bonnet, the lamplighter, photographer,
+tailor, braider, bottle tosser, mud fight, cube solver, domino toppler, jigsaw puzzler and plate
+spinner already in this town had settled, then a second pass sampling every live NPC's position every
+15th frame over 9000 more frames into a 145,800-point cloud) swept a 2 m grid of open green (radius
+15-85, short of the 88 m fill boundary, at least 8 m clear of the cube solver, domino toppler, jigsaw
+puzzler and plate spinner) against `game.zones.blocked()`, this town's physics boxes and circles plus
+the tracked cloud, then refined on a 0.5 m grid. `(-79, -31)` came back clearest: 8.76 m from the
+nearest tracked box, circle or cloud point, radius 84.9 — just inside the fill boundary, on the quiet
+west side of town away from every other vignette. Ground there reads a flat 0 (this town never uses
+terrain height outside the hills past the fill boundary), so no grading was needed. Shirt colour
+0x6a4a9a and pants colour 0x2a5a4a checked by hand against every hex literal already in this town's
+build; the five balloon colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Victorian rose to 322 to meet. No
+visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads clearly
+against the open green is unverified — the usual caveat. Three worlds still to go in this rollout
+(Sunny Shore, Frosty Peak, Whisper Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

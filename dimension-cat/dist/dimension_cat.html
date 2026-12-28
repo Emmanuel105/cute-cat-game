@@ -51945,6 +51945,57 @@ function buildVictorian(game, entry) {
     game.npcs.push(new PlateSpinner(game, vpsRig, { x: vpsx, z: vpsz, ry: vpsry, plateColor: 0x4a8aa8, dotColor: 0xe8954a, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), spinT0: r.range(1.8, 11),
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got four more lined up after it."] })); }
 
+  // `BalloonTwister` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2156 and reached
+  // Candy Land in round 2157 and Robot City in round 2158. This carries the same unchanged controller
+  // to Victorian: fourth stop of the rollout, three still to go (Sunny Shore, Frosty Peak, Whisper
+  // Woods).
+  //
+  // **A street performer now stands on the open green west of the terraces, well clear of the cube
+  // solver, domino toppler, jigsaw puzzler and plate spinner above, one hand held up with a long
+  // balloon growing out of it** \u2014 blown up straight first, then bent at the midpoint into a
+  // dog-leg loop by the other hand reaching up to twist it, held there a beat, then it shrinks away to
+  // nothing and the next one starts in a different colour \u2014 red, green, blue, purple, amber,
+  // forever. *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it,
+  // puss \u2014 I've got a whole bag of these left."* Saying hello to them is the usual kind of friend
+  // too.
+  //
+  // No new controller or prop: `BalloonTwister` already builds its own balloon group straight into
+  // the class, parented onto the raised hand, the same trick it used on the three earlier stops; the
+  // five balloon colours carry over unchanged too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every top-hat,
+  // bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the braider, the
+  // canal's own bottle tosser, the mud fight, the cube solver, the domino toppler, the jigsaw puzzler
+  // and the plate spinner above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 145,800-point cloud) swept a 2 m grid of
+  // open green (radius 15-85, short of the 88 m radius where `victorianRegion()`'s own procedural fill
+  // takes over, and at least 8 m clear of the cube solver at (24.5, -68), the domino toppler at
+  // (-40.5, 55.5), the jigsaw puzzler at (-33, 55) and the plate spinner at (32, -44)) against
+  // `game.zones.blocked()`, this town's own live physics boxes (knee-to-head band only) and physics
+  // circles plus the whole tracked cloud, then refined on a 0.5 m grid. `(-79, -31)` came back
+  // clearest: 8.76 m from the nearest tracked box, circle or cloud point across the whole run, radius
+  // 84.9 \u2014 just inside the fill boundary, on the quiet west side of town away from every other
+  // hand-placed vignette. Ground there is this town's usual flat `flatPlane()` (`ground0` = 0), so no
+  // terrain work was needed. Shirt colour 0x6a4a9a (a muted plum) and pants colour 0x2a5a4a (a dark
+  // teal) both checked by hand against every hex literal already in this town's own build \u2014 no
+  // exact clash.
+  //
+  // Built dead last of everything this town adds, right after the plate spinner above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `BalloonTwister` itself too, the same spare-the-
+  // sequence trick the earlier three stops already needed, to keep this performer's idle-gesture clock
+  // from rippling into any later timing-sensitive check.
+  { const vbtx = -79, vbtz = -31, vbtry = atan2(0 - vbtx, 0 - vbtz);
+    const vbtWard = makeWardrobe(r, { shirts: [0x6a4a9a], pants: [0x2a5a4a] });
+    const vbtRig = makeHuman({ ...randomPerson(r, { wardrobe: vbtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vbtRig.group);
+    game.npcs.push(new BalloonTwister(game, vbtRig, { x: vbtx, z: vbtz, ry: vbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
