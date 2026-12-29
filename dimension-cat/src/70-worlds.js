@@ -39169,6 +39169,51 @@ function buildVictorian(game, entry) {
     place(game, U, makeDartboard(), vdpBx, vdpBz, vdpry);
     game.physics.addBox(vdpBx, 0.65, vdpBz, 0.35, 1.3, 0.35, { cam: false }); }
 
+  // SKITTLES rollout, fourth stop (Neighborhood round 2177, Candy Land round 2178, Robot City round
+  // 2179): the same kid, garden skittles and `Skittler` controller (55-npcs.js) carried over
+  // unchanged — a wooden ball rolled along the ground at a short row of five pins, two or three
+  // knocked flat each time, a beat, then stood back up in a puff of dust for another go.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(3, 'from-prev')`, 3600 settling frames so every top-hat, bonnet, the lamplighter,
+  // the photographer, the bird bath's sparrows, the tailor, the braider, the canal's own bottle
+  // tosser, the mud fight, the cube solver, the domino toppler, the jigsaw puzzler, the plate
+  // spinner, the balloon twister, the boxer and the darts player above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 147,600-point cloud) swept a 2 m grid of open green (radius 15-85, short of the 88 m
+  // `victorianRegion()` fill boundary, at least 8 m clear of every hand-placed neighbour above —
+  // the cube solver at (24.5, -68), the domino toppler at (-40.5, 55.5), the jigsaw puzzler at
+  // (-33, 55), the plate spinner at (32, -44), the balloon twister at (-79, -31), the boxer at
+  // (48, 70), the darts player at (55.5, -51.2) and the braider at (43, -20.5)) against
+  // `game.zones.blocked()`, this town's own live physics boxes in the knee-to-head band, its physics
+  // circles and the tracked cloud, then refined on a 0.5 m grid. `(-2, 43)` came back clearest:
+  // 7.80 m from the nearest tracked box, circle or cloud point, radius 43.0 — well short of the fill
+  // boundary and over 48 m from the braider, the closest hand-placed neighbour. Facing east (+x)
+  // cleared the pin row best: 6.06 m to the row centre with 5.62-6.50 m to spare at each end, against
+  // narrower margins for the other three facings checked. Victorian's own floor is a flat
+  // `flatPlane()` (`ground0` = 0 at both points), so no terrain work was needed. Shirt colour
+  // 0x2a8a9a and pants colour 0x9a3a4a both checked by hand against every hex literal already in
+  // this town's own build — neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the ball and the pins
+  // line up convincingly against the green is unverified — the usual caveat every round like this
+  // carries.
+  //
+  // Built dead last of everything this town adds, right after the darts player above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const vslx = -2, vslz = 43, vslry = PI / 2;
+    const vslWard = makeWardrobe(r, { shirts: [0x2a8a9a], pants: [0x9a3a4a] });
+    const vslRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: vslWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vslRig.group);
+    game.npcs.push(new Skittler(game, vslRig, { x: vslx, z: vslz, ry: vslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss — I'm about to roll.", "Watch this — straight down the middle."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

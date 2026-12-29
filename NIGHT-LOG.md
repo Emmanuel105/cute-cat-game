@@ -63875,3 +63875,40 @@ at round 2178's own commit, matching `origin/main` exactly; the local `main` ref
 committing — nothing was at risk, just the same stale local branch pointer recent rounds keep running
 into. Four worlds left in this rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2180 — skittles reaches Victorian
+
+The `Skittler` rollout's fourth stop (Neighborhood round 2177, Candy Land round 2178, Robot City round
+2179): the same kid, garden skittles and controller carried over unchanged, now set up on the green
+north of the terraces. **A kid rolls a wooden ball along the ground at a short row of five pins, knocks
+two or three flat, holds a beat, then stands them back up in a puff of dust for another go.** *"Three
+down, two to go."* *"Mind your tail, puss — I'm about to roll."* *"Watch this — straight down the
+middle."* Saying hello to them is a new friend, same as everyone else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, the pins and ball still the controller's
+own meshes parented straight to `game.world` rather than a baked prop. A headless probe (a scratch
+script against `test/stub-three.mjs`: `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling
+frames so every top-hat, bonnet, the lamplighter, the photographer, the bird bath's sparrows, the
+tailor, the braider, the canal's own bottle tosser, the mud fight, the cube solver, the domino toppler,
+the jigsaw puzzler, the plate spinner, the balloon twister, the boxer and the darts player had all
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames into a 147,600-point cloud) swept a 2 m grid of the open green (radius 15-85, short of the 88 m
+`victorianRegion()` fill boundary, at least 8 m clear of every hand-placed neighbour already there)
+against `game.zones.blocked()`, this town's own physics boxes in the knee-to-head band, its physics
+circles and the tracked cloud, then refined on a 0.5 m grid. `(-2, 43)` came back clearest: 7.80 m from
+the nearest tracked box, circle or cloud point, radius 43.0 — well short of the fill boundary and over
+48 m from the braider, the closest hand-placed neighbour. Facing east cleared the pin row best: 6.06 m
+to the row centre with 5.62-6.50 m to spare at each end, against narrower margins for the other three
+facings checked. Victorian's own floor is a flat `flatPlane()` (`ground0` = 0 at both points), so no
+terrain work was needed. Shirt colour 0x2a8a9a and pants colour 0x9a3a4a both checked by hand against
+every hex literal already in this town's own build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 95%, and Victorian's
+friend count rose from 324 to 325 to meet (confirmed via `git stash`). No visual check was possible in
+this environment, so whether the ball and the pins line up convincingly against the green is
+unverified — the usual caveat. While starting this round, found the local checkout on a detached HEAD
+at round 2179's own commit, matching `origin/main` exactly; the local `main` ref was moved to it before
+committing — nothing was at risk, just the same stale local branch pointer recent rounds keep running
+into. Three worlds left in this rollout (Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
