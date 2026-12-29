@@ -63950,3 +63950,44 @@ is unverified — the usual caveat. The local checkout was again on a detached H
 own commit, matching `origin/main`; the local `main` ref was moved to it before committing. Two
 worlds left in this rollout (Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2182 — skittles reaches Frosty Peak
+
+The `Skittler` rollout's sixth stop (Neighborhood round 2177, Candy Land round 2178, Robot City
+round 2179, Victorian round 2180, Sunny Shore round 2181): the same kid, garden skittles and
+controller carried over unchanged, now set up on the open snowfield north-west of the village.
+**A kid rolls a wooden ball along the ground at a short row of five pins, knocks two or three
+flat, holds a beat, then stands them back up in a puff of dust for another go.** *"Three down,
+two to go."* *"Mind your tail, puss — I'm about to roll."* *"Watch this — straight down the
+middle."* Saying hello to them is a new friend, same as everyone else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, which already calls
+`game.physics.ground0()` for the rig, the pins and the ball, so it needed no `placeT`/`boxT` to
+work on this mountain's rolling ground, the same way the balloon twister and darts player already
+skip them here. A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.load(5, 'from-hub')` directly, 3600 settling frames so every skier, husky, courier, every
+game-player kneeler, the tailor, the braider, the fort-building boy, the snowman-building boy, the
+crossword solver, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner, the
+balloon twister and the darts player had all settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames into a 149,400-point cloud) swept a 2 m
+grid of the open snowfield (radius 29-52, clear of the village's own 26 m keep-out circle and
+short of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this mountain's own 791 physics boxes, 274 physics circles and the
+tracked cloud, then refined on a 0.5 m grid. `(-34, 30)` came back clearest: 2.24 m from the
+nearest tracked point (a wandering soul's own roam, not a static neighbour — the nearest
+hand-placed prop, a vendor's stall at (-37, 33), sits 4.24 m off), radius 45.3 — well short of the
+fill boundary and well clear of the village circle. Facing south cleared the pin row far better
+than the other three facings checked: 3.42 m to the nearest tracked point at the row's tightest
+pin, against 0.63-1.14 m for north, east and west. Ground there runs a flat 1.500-1.575 m across
+the surrounding 0.8 m square, so no terrain grading was needed. Shirt colour 0x2a7a6a and pants
+colour 0x9a5a7a both checked by hand against every hex literal already in this mountain's own
+build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at its usual 98%, and
+Frosty Peak's friend count rose from 283 to 284 to meet (confirmed via `git stash`). No visual
+check was possible in this environment, so whether the ball and the pins line up convincingly
+against the snow is unverified — the usual caveat. `Skittler` has now reached six of the seven
+worlds; only Whisper Woods is left. The local checkout was again on a detached HEAD at round
+2181's own commit, matching `origin/main`; the local `main` ref was moved to it before
+committing. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

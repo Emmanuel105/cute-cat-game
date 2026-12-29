@@ -8942,6 +8942,49 @@ function buildSnowVillage(game, entry) {
     placeT(game, U, makeDartboard(), fpdpBx, fpdpBz, fpdpry);
     boxT(game, fpdpBx, fpdpBz, 0.35, 1.3, 0.35, { cam: false }); }
 
+  // the `Skittler` rollout's sixth stop (Neighborhood round 2177, Candy Land round 2178, Robot City
+  // round 2179, Victorian round 2180, Sunny Shore round 2181), the same kid, garden skittles and
+  // controller carried over unchanged, now set up on the open snowfield north-west of the village.
+  // `Skittler`'s own constructor already calls `game.physics.ground0()` for the rig, the pins and
+  // the ball, so like the balloon twister and darts player above it needs no change for this
+  // mountain's rolling ground.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy, the crossword solver, the cube solver, the domino toppler, the jigsaw
+  // puzzler, the plate spinner, the balloon twister and the darts player above had all settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames into
+  // a 149,400-point cloud) swept a 2 m grid of the open snowfield (radius 29-52, clear of the
+  // village's own 26 m keep-out circle and short of the 58 m radius where `snowRegion()`'s own
+  // procedural fill takes over) against `game.zones.blocked()`, this mountain's own 791 physics
+  // boxes (knee-to-head band only), 274 physics circles and the tracked cloud, then refined on a
+  // 0.5 m grid. `(-34, 30)` came back clearest for the row: 2.24 m from the nearest tracked box,
+  // circle or cloud point at the rig's own spot (a wandering soul's own roam, not a static
+  // neighbour — the nearest hand-placed prop, a vendor's stall at (-37, 33), sits 4.24 m off),
+  // radius 45.3 \u2014 well short of the fill boundary and well clear of the village circle. Facing
+  // south (-z) cleared the pin row far better than the other three: 3.42 m to the nearest tracked
+  // point at the row's tightest pin, against 0.63-1.14 m for north, east and west. Ground there runs
+  // a flat 1.500-1.575 m across the surrounding 0.8 m square, so no terrain grading was needed.
+  // Shirt colour 0x2a7a6a and pants colour 0x9a5a7a both checked by hand against every hex literal
+  // already in this mountain's own build \u2014 neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the ball and the pins
+  // line up convincingly against the snow is unverified \u2014 the usual caveat every round like
+  // this carries. `Skittler` has now reached six of the seven worlds; only Whisper Woods is left.
+  // Built dead last of everything this mountain adds, right after the darts player above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses.
+  { const fpskx = -34, fpskz = 30, fpskry = PI;
+    const fpskWard = makeWardrobe(r, { shirts: [0x2a7a6a], pants: [0x9a5a7a] });
+    const fpskRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: fpskWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpskRig.group);
+    game.npcs.push(new Skittler(game, fpskRig, { x: fpskx, z: fpskz, ry: fpskry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
