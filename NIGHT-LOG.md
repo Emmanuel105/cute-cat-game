@@ -63719,3 +63719,42 @@ commits behind the local `main` ref's own last fetch; a fresh fetch confirmed `o
 matched the detached HEAD, so fast-forwarded local `main` to it before committing — nothing was at
 risk, just a stale local branch pointer, the same thing round 2173 ran into. One world left in this
 rollout (Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2176 — darts reaches Whisper Woods, completing the rollout
+
+Seventh and final stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and
+controller to Whisper Woods: **a dartboard on a post now stands on the open forest floor west of the
+glade, with a kid in front who winds up overhand, throws, and leaves the dart stuck in the rings for
+a beat before drawing the next one.** *"Bullseye... or close enough that nobody's counting."* *"Mind
+your tail, puss — that board's had worse things stuck to it than a dart."* *"Three in the middle ring
+and I call it a night."* Saying hello to them is the usual kind of friend too. The `DartsPlayer`
+rollout is now complete — every one of the seven worlds has one.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from `60-props.js`,
+with `placeT`/`boxT` for the dartboard prop so it follows this wood's own terrain, the same trick the
+rollout has used on every sloped world since Sunny Shore. A headless probe (a scratch script on the
+same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(6, 'from-hub')`
+directly, 3600 settling frames so every deer, fox, hare, frog, dragonfly and every vignette already
+in this wood had all settled, then a second pass sampling every live NPC's own position every 15th
+frame over 9000 more frames into a 158,400-point cloud) swept a 2 m grid of the open forest floor
+(radius 10-50, short of the 58 m radius where `forestRegion()`'s own procedural fill takes over,
+staying at least 8 m clear of every hand-placed landmark already in this wood — the tailor, braider,
+chalk artist, crossworder, cube solver, domino toppler, jigsaw puzzler, plate spinner, balloon
+twister, bird bath and the two pinecone-fight kids) against `game.zones.blocked()`, this wood's 713
+physics boxes and 264 physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(-48.5,
+-3)` came back clearest: 4.43 m from the nearest tracked box, circle or cloud point, radius 48.6 —
+short of the fill boundary and 13.6 m clear of the nearest hand-placed neighbour. A quarter-turn past
+facing straight at the glade cleared best for the board: 3.88 m to spare against 2.5-3.0 m for the
+other three facings checked. Ground runs 1.00-1.10 m across the surrounding square at both spots,
+flat enough for the usual stance. Shirt colour 0x5a6a2a and pants colour 0x6a3a5a checked by hand
+against every hex literal already in this wood's own build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Whisper Woods rose from 305 to 306
+to meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly against the forest floor is unverified — the usual caveat.
+While finishing this round, found the local checkout on a detached HEAD at round 2175's own commit,
+one commit ahead of the local `main` ref; a fresh fetch confirmed `origin/main` already matched the
+detached HEAD, so fast-forwarded local `main` to it before committing — nothing was at risk, just a
+stale local branch pointer, the same thing the last few rounds have run into. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

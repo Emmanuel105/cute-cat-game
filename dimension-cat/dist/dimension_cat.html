@@ -79899,6 +79899,66 @@ function buildForest(game, entry) {
       cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] }));
   }
 
+  // `DartsPlayer` rollout, seventh and final stop: rounds 2170-2175 carried the same kid, dartboard
+  // and controller to the Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and Frosty
+  // Peak. This wood is the last world without one.
+  //
+  // **A kid now stands on the open forest floor west of the glade, a dartboard on a post a couple of
+  // metres out in front, winding up overhand, throwing, and leaving the dart stuck in the rings for
+  // a beat before drawing the next one.** *"Bullseye... or close enough that nobody's counting."*
+  // *"Mind your tail, puss — that board's had worse things stuck to it than a dart."* *"Three in the
+  // middle ring and I call it a night."* Saying hello to them is the usual kind of friend too.
+  //
+  // No new controller or prop: the same `DartsPlayer` class (55-npcs.js) and `makeDartboard()`
+  // (60-props.js) from all six earlier stops, unchanged. `DartsPlayer`'s own constructor already
+  // calls `game.physics.ground0()` for both the rig and the throw target, the same way every other
+  // standing figure in this wood already does, so no change was needed there; the dartboard prop
+  // itself uses `placeT`/`boxT` to follow the terrain, the same trick this rollout picked up at Sunny
+  // Shore and has used on every sloped world since.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 158,400-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m
+  // radius where `forestRegion()`'s own procedural fill takes over, staying at least 8 m clear of
+  // every hand-placed landmark already in this wood's build — the tailor, braider, chalk artist,
+  // crossworder, cube solver, domino toppler, jigsaw puzzler, plate spinner, balloon twister, bird
+  // bath and the two pinecone-fight kids among them) against `game.zones.blocked()` (1 m pad), this
+  // wood's own 713 physics boxes (knee-to-head band only) and 264 physics circles plus the whole
+  // tracked cloud, then refined on a 0.5 m grid. `(-48.5, -3)` came back clearest: 4.43 m from the
+  // nearest tracked box, circle or cloud point across the whole run, radius 48.6 — comfortably short
+  // of the 58 m hand-off and 13.6 m clear of the nearest hand-placed landmark. Facing a quarter-turn
+  // past straight at the glade cleared best for the board, 3.88 m to spare at the board's own spot
+  // against 2.5-3.0 m for the other three facings checked. Ground runs a gentle 1.00-1.10 m across
+  // the surrounding 0.7 m square at both the kid's own spot and the board's, flat enough for the
+  // usual stance with no terrain grading needed. Shirt colour 0x5a6a2a (a mossy olive) and pants
+  // colour 0x6a3a5a (a dusty plum) both checked by hand against every hex literal already in this
+  // wood's own sprawling build — neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the throw and the board line up convincingly against the forest floor is
+  // unverified — the usual caveat every round like this carries. The `DartsPlayer` rollout is now
+  // complete: all seven worlds have one. Built dead last of everything this wood adds, right after
+  // the balloon twister above and right before `spawnBySquirrel()`'s own call, the same tail-end spot
+  // every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  {
+    const wdpx = -48.5, wdpz = -3, wdpry = atan2(0 - wdpx, 0 - wdpz) + PI / 2;
+    const wdpWard = makeWardrobe(r, { shirts: [0x5a6a2a], pants: [0x6a3a5a] });
+    const wdpRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: wdpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(wdpRig.group);
+    game.npcs.push(new DartsPlayer(game, wdpRig, { x: wdpx, z: wdpz, ry: wdpry, t0: r.range(0, 10), timer0: r.range(0.6, 1.4), cryT0: r.range(5, 10),
+      cries: ["Bullseye... or close enough that nobody's counting.", "Mind your tail, puss \u2014 that board's had worse things stuck to it than a dart.", "Three in the middle ring and I call it a night."] }));
+    const wdpBx = wdpx + sin(wdpry) * 1.9, wdpBz = wdpz + cos(wdpry) * 1.9;
+    placeT(game, U, makeDartboard(), wdpBx, wdpBz, wdpry);
+    boxT(game, wdpBx, wdpBz, 0.35, 1.3, 0.35, { cam: false });
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
