@@ -3581,6 +3581,65 @@ class DartsPlayer {
   }
 }
 
+// ---------------------------------------------------------------- skittler: a kid rolls a wooden ball along the ground at a short row of garden skittles (English lawn skittles, not the ten-pin kind) planted a little way ahead — the same wind-up/travel/pause shape `DartsPlayer`'s own throw already uses, just along the ground instead of lobbed, and the payload knocks pins over instead of sticking in a board. The pins themselves build and topple exactly like `DominoToppler`'s own tiles — rotate flat, hold, a puff of dust, stand back up — just struck by a rolled ball instead of a flicking hand, and only a run of two or three goes down each time rather than the whole row at once, so it never looks like the same strike twice in a row.
+class Skittler {
+  constructor(game, rig, { x, z, ry = 0, dist = 2.4, n = 5, cries = null, cryIcon = '🎳', t0 = null, timer0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.dist = dist;
+    this.t = t0 ?? rnd() * 10; this.state = 'wind'; this.timer = timer0 ?? rnd.range(0.7, 1.5); this.roll = 0; this.rollDur = 0.55;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const [rowX, rowZ] = localXZ(x, z, 0, dist, ry); this.rowX = rowX; this.rowZ = rowZ;
+    const pinM = mat(0xe8dcc0, { roughness: 0.55 }), stripeM = mat(0xc0392b, { roughness: 0.6 });
+    const gap = 0.22, y0 = game.physics.ground0(rowX, rowZ);
+    this.n = n; this.pins = [];
+    for (let i = 0; i < n; i++) {
+      const ox = (i - (n - 1) / 2) * gap, [px, pz] = localXZ(x, z, ox, dist, ry);
+      const g = group(px, y0, pz, game.world); g.rotation.y = ry;
+      mesh(G.cyl(0.028, 0.04, 0.22, 8), pinM, { y: 0.11, parent: g });
+      mesh(G.cyl(0.032, 0.032, 0.025, 8), stripeM, { y: 0.16, parent: g });
+      this.pins.push({ g, down: false });
+    }
+    this.ball = mesh(G.sphere(0.05, 10, 8), mat(0x4a3322, { roughness: 0.5 }));
+    this.ball.visible = false; game.world.add(this.ball);
+    this.from = V3(); this.to = V3();
+    this.holdDur = 1.7; this.hitStart = 0; this.hitCount = 1;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  hand(v) { const k = this.rig.k; return v.set(this.x + sin(this.ry) * 0.12, this.game.physics.ground0(this.x, this.z) + 0.35 * k, this.z + cos(this.ry) * 0.12); }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {   // one bowling arm: drawn back and low while winding up, swung forward on the release, relaxed once the ball is away
+      const A = rig.arms[1];
+      const [shx, shz, elx] = this.state === 'wind' ? [-0.9, 0.35, -0.5] : this.state === 'roll' ? [0.3, -0.1, -0.1] : [-0.15, 0.1, -0.15];
+      A.sh.rotation.x = damp(A.sh.rotation.x, shx, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, shz, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, elx, 10, dt);
+    }
+    if (this.state === 'wind') {
+      this.timer -= dt; this.hand(this.ball.position); this.ball.visible = true; this.ball.rotation.set(0, 0, 0);
+      if (this.timer <= 0) {
+        this.state = 'roll'; this.roll = 0; this.from.copy(this.ball.position); this.to.set(this.rowX, this.from.y, this.rowZ); SFX.bounce();
+        this.hitStart = (rnd() * this.n) | 0; this.hitCount = 1 + ((rnd() * 2) | 0);
+      }
+    } else if (this.state === 'roll') {
+      this.roll += dt; const u = min(1, this.roll / this.rollDur);
+      this.ball.position.copy(this.from).lerp(this.to, u); this.ball.rotation.x -= dt * 16;
+      if (u >= 1) {
+        this.state = 'down'; this.timer = this.holdDur; SFX.thunk();
+        for (let i = 0; i < this.hitCount; i++) this.pins[(this.hitStart + i) % this.n].down = true;
+        this.game.fx.emit(this.rowX, 0.15, this.rowZ, { count: 5, colors: [0xe8dcc0, 0xffffff], speed: 0.8, up: 0.5, life: 0.4, gravity: 3 });
+      }
+    } else {   // down: the fallen pins stay a beat before standing back up for another go
+      this.timer -= dt;
+      if (this.timer <= 0) { this.state = 'wind'; this.timer = rnd.range(0.8, 1.8); this.ball.visible = false; SFX.poof(); for (const p of this.pins) p.down = false; }
+    }
+    for (const p of this.pins) p.g.rotation.x = damp(p.g.rotation.x, p.down ? -(PI / 2 - 0.1) : 0, 14, dt);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

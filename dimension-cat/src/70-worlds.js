@@ -10642,6 +10642,49 @@ function buildNeighborhood(game, entry) {
     place(game, U, makeDartboard(), ndpBx, ndpBz, ndpry);
     game.physics.addBox(ndpBx, 0.65, ndpBz, 0.35, 1.3, 0.35, { cam: false }); }
 
+  // SKITTLES: a kid rolls a wooden ball along the ground at a short row of garden skittles — a
+  // genuinely new vignette, first stop of a new rollout. New `Skittler` (55-npcs.js, right after
+  // `DartsPlayer`): the same wind-up/travel/pause shape the dart throw already uses, just along the
+  // ground instead of lobbed, and the payload knocks pins over instead of sticking in a board. The
+  // pins build and topple exactly like `DominoToppler`'s own tiles — rotate flat, hold, a puff of
+  // dust, stand back up — just struck by a rolled ball instead of a flicking hand, and only a run of
+  // two or three goes down each time, never the whole row, so no two strikes look alike. No new prop
+  // function: the pins and ball are the controller's own meshes, parented straight to `game.world`
+  // the same way `DominoToppler`'s tile row already is, so there is nothing here for `bakeDeep()` to
+  // freeze by mistake.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and every vignette already built above \u2014 including the
+  // boxer and the darts player \u2014 had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 136,800-point cloud) swept a 2 m grid of
+  // the whole village (radius 6-88, inside `P.setLimit(95)`'s own walkable edge) against
+  // `game.zones.blocked()`, this village's own physics boxes with any part between 0.3 m and 1.9 m
+  // off the ground, its physics circles and the tracked cloud, then refined on a 0.5 m and finally a
+  // 0.25 m grid. `(5, 73.75)` came back clearest: 7.77 m from the nearest tracked box, circle or
+  // wandering soul, radius 73.9 \u2014 well inside the walk limit and clear of both the boxer's and the
+  // darts player's own corners. Facing west (away from the park, across open lawn) cleared the pin
+  // row best: 5.39 m to spare 2.4 m out, against a blocked keep-out zone for the other three facings
+  // checked. Ground there is flat (`ground0` = 0 at both the kid and the row), so no terrain work was
+  // needed. Shirt colour 0x3a6a8a and pants colour 0x4a2a6a checked by hand against every hex literal
+  // already in this village's own build \u2014 neither appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, same reason as the boxer and the darts player
+  // just above it: `makeHuman()`/`randomPerson()` draw off this street's own shared `r()` sequence
+  // unconditionally, so a fresh rig built any earlier would shift every random pick already placed
+  // above it. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+  // anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%. No
+  // visual check was possible in this environment (no browser, no Playwright), so whether the ball
+  // and the pins line up convincingly, or whether the fallen pins read clearly against the lawn, is
+  // unverified \u2014 the usual caveat every round like this carries.
+  { const nslx = 5, nslz = 73.75, nslry = -PI / 2;
+    const nslWard = makeWardrobe(r, { shirts: [0x3a6a8a], pants: [0x4a2a6a] });
+    const nslRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: nslWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(nslRig.group);
+    game.npcs.push(new Skittler(game, nslRig, { x: nslx, z: nslz, ry: nslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

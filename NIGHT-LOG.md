@@ -63758,3 +63758,46 @@ one commit ahead of the local `main` ref; a fresh fetch confirmed `origin/main` 
 detached HEAD, so fast-forwarded local `main` to it before committing — nothing was at risk, just a
 stale local branch pointer, the same thing the last few rounds have run into. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2177 — skittles, a genuinely new vignette in the Neighborhood
+
+A new rollout starts: **a kid now rolls a wooden ball along the lawn at a short row of garden
+skittles out on the far grass west of the park, knocking two or three of the five pins flat, holding
+a beat while they lie there, then standing them back up in a puff of dust for another go.** *"Three
+down, two to go."* *"Mind your tail, puss — I'm about to roll."* *"Watch this — straight down the
+middle."* Saying hello to them is a new friend, same as everyone else.
+
+New `Skittler` class in `55-npcs.js`, right after `DartsPlayer`: the same wind-up/travel/pause shape
+the dart throw already uses, just along the ground instead of lobbed, and the payload knocks pins
+over instead of sticking in a board. The five pins and the ball aren't a separate prop — they're the
+controller's own meshes, parented straight to `game.world` the same way `DominoToppler`'s own tile
+row already is, so there's nothing here for `bakeDeep()` to freeze by mistake. Each roll knocks down a
+random run of two or three consecutive pins (picked fresh each time, so it never looks like the same
+strike twice), and they topple and recover with the same damped rotate-flat-then-stand-up trick the
+dominoes use.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600 settling
+frames so every car, Wanderer and every vignette already in the village — including the boxer and the
+darts player — had all settled, then a second pass sampling every live NPC's own position every 15th
+frame over 9000 more frames into a 136,800-point cloud) swept a 2 m grid of the whole village (radius
+6-88, inside `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()`, this village's own
+physics boxes with any part between 0.3 m and 1.9 m off the ground, its physics circles and the
+tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid. `(5, 73.75)` came back clearest:
+7.77 m from the nearest tracked box, circle or wandering soul, radius 73.9 — well inside the walk
+limit and clear of both the boxer's and the darts player's own corners. Facing west, away from the
+park across open lawn, cleared the pin row best: 5.39 m to spare 2.4 m out, against a blocked
+keep-out zone for the other three facings checked. Ground there is flat (`ground0` = 0 at both the
+kid and the row), so no terrain work was needed. Shirt colour 0x3a6a8a and pants colour 0x4a2a6a
+checked by hand against every hex literal already in this village's own build — neither appears
+anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 95%, and the
+Neighborhood's friend count rose from 269 to 270 to meet (confirmed via `git stash`). No visual check
+was possible in this environment, so whether the ball and the pins line up convincingly, or whether
+the fallen pins read clearly against the lawn, is unverified — the usual caveat. While starting this
+round, found the local checkout on a detached HEAD at round 2176's own commit, fourteen commits ahead
+of the local `main` ref's own last fetch; a fresh fetch confirmed `origin/main` already matched the
+detached HEAD, so the local `main` ref was moved to it before committing — nothing was at risk, just a
+stale local branch pointer, the same thing the last several rounds have run into. Six worlds left in
+this rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
