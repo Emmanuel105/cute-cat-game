@@ -73572,6 +73572,51 @@ function buildForest(game, entry) {
       cries: ['Froze you! ...wait, you don\'t move anyway.', 'Bet you can\'t hold still as long as me.', 'The beat always comes back. Always.'] }));
   }
 
+  // Boxer rollout, stop seven of seven — the last: round 2162 introduced `Boxer` (55-npcs.js) in the
+  // Neighborhood, and rounds 2164-2168 carried the same unchanged controller to Candy Land, Robot
+  // City, Victorian, Sunny Shore and Frosty Peak in turn. This wood's own open floor south of the
+  // conkers pair and the freeze dancer takes the guard-and-combo stance the same way every other
+  // flat-enough patch already has, so a local now stands out there too, red gloves up, bouncing
+  // lightly from foot to foot, who throws a quick jab-cross combo every couple of seconds. No new
+  // code: the same `Boxer` class and its glove geometry are reused outright.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling frames so every deer, fox, frog,
+  // owl, fairy, butterfly, the drake and hen, the conkers pair and the freeze dancer above had all
+  // settled, then a second pass sampling every live NPC's own *world-space* position — via
+  // `getWorldPosition()` — every 15th frame over 9000 more frames to build a 136,200-point position
+  // cloud) swept a 2 m grid of this wood's own floor (radius 10-54, short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this wood's
+  // own 375 physics boxes and 258 physics circles plus that tracked cloud, then refined the best
+  // candidate first to a 0.5 m grid and then to a 0.25 m grid. `(34, -36.5)` came back clearest:
+  // 6.77 m from the nearest tracked box, circle or cloud point throughout the whole window, radius
+  // 49.88 — comfortably short of the 54 m search cap and the 58 m hand-off, and well clear of the
+  // freeze dancer at (38, -38) and the conkers pair at (20, -21.5). Ground there is flat (`ground0`
+  // returns exactly 0 across a 2 m square centred on it), so no terrain work was needed. Shirt colour
+  // 0x3a6a4a and pants colour 0x2a2420 checked by hand against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this wood's own build — no exact clash on either; the glove colour is the
+  // shared class's own fixed red, unchanged.
+  //
+  // Built dead last of everything this wood adds, right before `forestRegion()`'s own procedural
+  // fill, the same tail-end spot every round like this uses: `makeHuman()`/`randomPerson()` both
+  // draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it. `rand: r` is passed through to
+  // `Boxer` itself too, the same spare-the-sequence trick every vignette above it already needs.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and this wood's own friend total rose by
+  // exactly one to meet. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the guard-and-combo cycle reads clearly against the forest floor is
+  // unverified — the usual caveat. `Boxer` has now reached all seven worlds; this rollout is done.
+  { const fbxx = 34, fbxz = -36.5, fbxry = atan2(0 - fbxx, 0 - fbxz);
+    const fbxWard = makeWardrobe(r, { shirts: [0x3a6a4a], pants: [0x2a2420] });
+    const fbxRig = makeHuman({ ...randomPerson(r, { wardrobe: fbxWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fbxRig.group);
+    game.npcs.push(new Boxer(game, fbxRig, { x: fbxx, z: fbxz, ry: fbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
+      cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
+
   forestRegion(game, U, r, 58, WOODS_LIMIT - 8);
   makeHorizon(game, r, { clear: WOODS_LIMIT + 8, hills: true, hill: 0x2f4a30, rock: 0x3a4a3a, rock2: 0x44505a, snow: 0xdfe8f0, snowLine: 52, peaks: 28, woodCount: 460, woodBand: 44, woodHue: [0.26, 0.36], woodLight: [0.1, 0.2], trunk: 0x3a2a1c });
   // hollow oak home (north end of the stepping-stone path)

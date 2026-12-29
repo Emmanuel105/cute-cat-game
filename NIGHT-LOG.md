@@ -63477,3 +63477,34 @@ to 282 to meet (confirmed via `git stash`). No visual check was possible in this
 whether the guard-and-combo cycle reads clearly against the snow is unverified — the usual caveat.
 One world still to go in this rollout (Whisper Woods). Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2169 — a boxer reaches Whisper Woods, completing the rollout
+
+Seventh and last stop of the `Boxer` rollout: round 2162 introduced the class in the Neighborhood,
+and rounds 2164-2168 carried it unchanged to Candy Land, Robot City, Victorian, Sunny Shore and
+Frosty Peak. **A local now stands out on the open forest floor south of the conkers pair and the
+freeze dancer, red gloves up in a guard, bouncing lightly from foot to foot, who throws a quick
+jab-cross combo every couple of seconds.** *"Keep that guard up, puss — one-two, one-two!"*
+*"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."*
+Saying hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling frames so
+every deer, fox, frog, owl, fairy, butterfly, the drake and hen, the conkers pair and the freeze
+dancer had all settled, then a second pass sampling every live NPC's own world-space position every
+15th frame over 9000 more frames into a 136,200-point cloud) swept a 2 m grid of this wood's own
+floor (radius 10-54, short of the 58 m `forestRegion()` fill boundary) against `game.zones.blocked()`,
+this wood's 375 live physics boxes and 258 physics circles plus the tracked cloud, then refined on a
+0.5 m and finally a 0.25 m grid. `(34, -36.5)` came back clearest: 6.77 m from the nearest tracked
+box, circle or cloud point throughout the whole window, radius 49.88 — well clear of the freeze
+dancer at (38, -38) and the conkers pair at (20, -21.5). Ground there is flat (`ground0` returns
+exactly 0 across the whole square), so no terrain work was needed. Shirt colour 0x3a6a4a and pants
+colour 0x2a2420 checked by hand against every hex literal already in this wood's build; the glove
+colour is the shared class's own fixed red, unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, friend count in Whisper Woods rose from
+304 to 305 to meet (confirmed via `git stash`). No visual check was possible in this environment,
+so whether the guard-and-combo cycle reads clearly against the forest floor is unverified — the
+usual caveat. `Boxer` has now reached all seven worlds; the rollout that started at round 2162 is
+done. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
