@@ -63681,3 +63681,41 @@ meet (confirmed via `git stash`). No visual check was possible in this environme
 throw and the board line up convincingly on the sloped sand is unverified — the usual caveat. Two
 worlds left in this rollout (Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2175 — darts reaches Frosty Peak
+
+Sixth stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and controller to
+Frosty Peak: **a dartboard on a post now stands on the open snowfield east of the village, with a
+kid in a coat who winds up overhand, throws, and leaves the dart stuck in the rings for a beat
+before drawing the next one.** *"Bullseye... or close enough that nobody's counting."* *"Mind your
+tail, puss — that board's had worse things stuck to it than a dart."* *"Three in the middle ring and
+I call it a night."* Saying hello to them is the usual kind of friend too.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from `60-props.js`,
+with `placeT`/`boxT` for the dartboard prop so it follows the snow, the same trick this rollout
+picked up at Sunny Shore. A headless probe (a scratch script on the same stub-three harness
+`test/run.mjs` itself uses: `game.travel(5, 'from-hub')` directly, 3600 settling frames so every
+skier, husky, courier, game-player, the tailor, the braider, both snow-building kids, the crossword
+solver, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner and the balloon
+twister had all settled, then a second pass sampling every live NPC's own position every 15th frame
+over 9000 more frames into a 148,800-point cloud) swept a 2 m grid of the open snowfield (radius
+28-54, clear of the village's own keep-out circle and short of the 58 m radius where `snowRegion()`'s
+own procedural fill takes over) against `game.zones.blocked()`, this mountain's 790 physics boxes,
+273 physics circles and the tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid.
+`(53.25, 0.25)` came back clearest: 5.23 m from the nearest tracked box, circle or cloud point,
+radius 53.25 — short of the fill boundary and well clear of the rope-bridge post at (54, 6), this
+mountain's nearest hand-placed neighbour. Facing east cleared best for the board, 1.9 m further out
+again: 4.95 m to spare against 3.38-3.63 m for the other three facings checked. Ground there runs
+0.44-0.75 m across the surrounding metre, flat enough for the usual stance. Shirt colour 0x2a4a8a
+and pants colour 0x8a3a2a checked by hand against every hex literal already in this mountain's own
+build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Frosty Peak rose from 282 to 283 to
+meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly against the snow is unverified — the usual caveat. While
+starting this round, found the local checkout on a detached HEAD at the Sunny Shore commit, twelve
+commits behind the local `main` ref's own last fetch; a fresh fetch confirmed `origin/main` already
+matched the detached HEAD, so fast-forwarded local `main` to it before committing — nothing was at
+risk, just a stale local branch pointer, the same thing round 2173 ran into. One world left in this
+rollout (Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

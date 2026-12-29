@@ -8896,6 +8896,52 @@ function buildSnowVillage(game, entry) {
       cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] }));
   }
 
+  // the `DartsPlayer` rollout's sixth stop (Neighborhood, Candy Land, Robot City, Victorian and Sunny
+  // Shore already done), the same kid, dartboard and controller carried over unchanged: a dartboard on
+  // a post stands a couple of metres out in front of a kid who winds up overhand, throws, and leaves
+  // the dart stuck in the rings for a beat before drawing the next one. `DartsPlayer`'s own constructor
+  // already calls `game.physics.ground0()` for both the rig and the throw target, so like the balloon
+  // twister above it needs no change for this mountain's open ground; the dartboard prop itself uses
+  // `placeT`/`boxT` to follow the snow, the same beach-coast trick this rollout picked up at Sunny
+  // Shore.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(5, 'from-hub')` directly, 3600 settling frames so every skier, husky, courier, every
+  // game-player kneeler, the tailor, the braider, the fort-building boy, the snowman-building boy, the
+  // crossword solver, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner and
+  // the balloon twister above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 148,800-point cloud) swept a 2 m grid of
+  // the open snowfield (radius 28-54, clear of the village's own keep-out circle and short of the 58 m
+  // radius where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // mountain's 790 physics boxes, 273 physics circles and the tracked cloud, then refined on a 0.5 m
+  // and finally a 0.25 m grid. `(53.25, 0.25)` came back clearest: 5.23 m from the nearest tracked
+  // box, circle or cloud point, radius 53.25 \u2014 short of the fill boundary and well clear of the
+  // rope-bridge post at (54, 6), this mountain's nearest hand-placed neighbour. Facing east cleared
+  // best for the board, 1.9 m further out again: 4.95 m to spare against 3.38-3.63 m for the other
+  // three facings checked. Ground there runs 0.44-0.75 m across the surrounding metre, flat enough for
+  // the usual stance. Shirt colour 0x2a4a8a and pants colour 0x8a3a2a both checked by hand against
+  // every `shirt:`/`shirts:`/`pants:` literal already in this mountain's own build \u2014 neither
+  // appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the throw and the board line up
+  // convincingly against the snow is unverified \u2014 the usual caveat every round like this carries.
+  // `DartsPlayer` has now reached six of the seven worlds; only Whisper Woods is left. Built dead last
+  // of everything this mountain adds, right after the balloon twister above and right before
+  // `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses.
+  { const fpdpx = 53.25, fpdpz = 0.25, fpdpry = PI / 2;
+    const fpdpWard = makeWardrobe(r, { shirts: [0x2a4a8a], pants: [0x8a3a2a] });
+    const fpdpRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: fpdpWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpdpRig.group);
+    game.npcs.push(new DartsPlayer(game, fpdpRig, { x: fpdpx, z: fpdpz, ry: fpdpry, t0: r.range(0, 10), timer0: r.range(0.6, 1.4), cryT0: r.range(5, 10),
+      cries: ["Bullseye... or close enough that nobody's counting.", "Mind your tail, puss \u2014 that board's had worse things stuck to it than a dart.", "Three in the middle ring and I call it a night."] }));
+    const fpdpBx = fpdpx + sin(fpdpry) * 1.9, fpdpBz = fpdpz + cos(fpdpry) * 1.9;
+    placeT(game, U, makeDartboard(), fpdpBx, fpdpBz, fpdpry);
+    boxT(game, fpdpBx, fpdpBz, 0.35, 1.3, 0.35, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
