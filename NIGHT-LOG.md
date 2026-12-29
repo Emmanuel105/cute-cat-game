@@ -63585,3 +63585,36 @@ locally but never actually reached `origin/main` — a stale local branch ref, n
 confirmed `origin/main` already had all eight, so nothing was at risk. Five worlds left in this
 rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2172 — darts reaches Robot City
+
+Third stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and controller to
+Robot City: **a dartboard on a post now stands out on the open factory floor, with a kid in front
+who winds up overhand, throws, and leaves the dart stuck in the rings for a beat before drawing the
+next one.** *"Bullseye... or close enough that nobody's counting."* *"Mind your tail, puss — that
+board's had worse things stuck to it than a dart."* *"Three in the middle ring and I call it a
+night."* Saying hello to them is the usual kind of friend too.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from
+`60-props.js`. A headless probe (`game.start('new')`, `game.travel(2, 'from-hub')`, 3600 settling
+frames so every wandering and patrolling robot plus every vignette already built — including the
+balloon twister and the boxer just finished — had settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames into a 136,800-point cloud) swept a 2 m
+grid of open factory floor (radius 15-90, short of the 98 m `robotRegion()` fill boundary) against
+`game.zones.blocked()`, this city's 376 physics boxes, 259 physics circles and the tracked cloud,
+then refined on a 0.5 m and finally a 0.25 m grid, capped throughout at the 90 m radius ceiling.
+`(-89.25, -11.5)` came back clearest: 11.0 m from the nearest tracked box, circle or cloud point,
+radius 90.0 — right at the probe's own ceiling but still 8 m inside the fill boundary, and over 100 m
+from every other hand-placed neighbour in this city. Facing west cleared best for the board, 1.9 m
+further out again: 12.09 m to spare against 9.12-10.42 m for the other three facings checked. This
+city's floor is flat (`ground0` = 0 at both points), so no terrain work was needed. Shirt colour
+0x2a6a3a and pants colour 0x3a2a5a checked by hand against every hex literal already in this city's
+own build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Robot City rose from 281 to 282 to
+meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly, or whether the spot at the radius ceiling actually reads as
+open ground rather than crowded, is unverified — the usual caveat. Four worlds left in this rollout
+(Victorian, Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
