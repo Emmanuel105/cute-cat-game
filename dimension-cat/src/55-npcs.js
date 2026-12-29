@@ -3495,6 +3495,46 @@ class BalloonTwister {
   }
 }
 
+// ---------------------------------------------------------------- boxer: shadow-boxing on the spot — a bouncing guard, rocking from foot to foot, throwing a jab-cross combo every couple of seconds that snaps an arm straight out and back before settling back on guard, forever
+class Boxer {
+  // t0/cryT0 seed the pose clock and first cry countdown, punchT0 the first combo's own countdown;
+  // `rand` lets a caller hand in its own world-local seeded `r()` for all three plus the standing
+  // rig's own idle gestures (passed on to `rig.animate` below), the same spare-the-sequence trick
+  // PlateSpinner/BalloonTwister/TicTacToe already take — every existing call site that leaves it
+  // unset draws off the shared `rnd()` instead, unchanged.
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🥊', t0 = null, cryT0 = null, punchT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
+    this.punchDur = 0.32; this.punch = 0; this.arm = 0; this.punchT = punchT0 ?? rand.range(0.8, 2.2);
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const gloveM = mat(0xcc2a2a, { roughness: 0.55 });   // a pair of padded fists, the only thing that marks this out from anyone else's idle stance
+    for (const h of rig.hands) mesh(G.sphere(0.09, 10, 8), gloveM, { parent: h });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t, this.rand);
+    const bounce = abs(sin(this.t * 3.6));
+    rig.body.position.y = bounce * 0.035; rig.spine.rotation.z = sin(this.t * 1.7) * 0.08;
+    for (const L of rig.legs) { L.hip.rotation.x = -0.2 - bounce * 0.1; L.knee.rotation.x = 0.4 + bounce * 0.18; L.ankle.rotation.x = 0.08; }
+    this.punch -= dt;
+    if (!rig.gesture) for (let i = 0; i < 2; i++) {
+      const A = rig.arms[i], guardZ = (i ? 1 : -1) * 0.35;
+      let shx = -1.15, shz = guardZ, elx = -1.85;
+      if (this.punch > 0 && this.arm === i) {
+        const u = sin(min(1, 1 - this.punch / this.punchDur) * PI);   // straight out and back on a sine, quick
+        shx = -1.15 - u * 0.8; shz = guardZ * (1 - u); elx = -1.85 + u * 1.75;
+      }
+      A.sh.rotation.x = damp(A.sh.rotation.x, shx, 16, dt); A.sh.rotation.z = damp(A.sh.rotation.z, shz, 12, dt); A.el.rotation.x = damp(A.el.rotation.x, elx, 16, dt);
+    }
+    this.punchT -= dt;
+    if (this.punchT <= 0) { SFX.thunk(); this.punch = this.punchDur; this.arm = this.arm === 0 ? 1 : 0; this.punchT = this.rand.range(0.7, 2.0); }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = this.rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + this.rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {

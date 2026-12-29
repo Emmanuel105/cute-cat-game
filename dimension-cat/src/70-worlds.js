@@ -10545,6 +10545,58 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new BalloonTwister(game, nbtRig, { x: nbtx, z: nbtz, ry: nbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
       cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
 
+  // A third genuinely new vignette, starting its own rollout from scratch the same way the plate
+  // spinner and balloon twister both already did: nothing in this whole game throws a punch.
+  // **A boxer now stands out on the lawn, red gloves up in a guard, bouncing lightly from foot to
+  // foot and rocking side to side, who throws a quick jab-cross combo every couple of seconds — an
+  // arm snapping straight out and back on a fast sine before settling back on guard — forever.**
+  // *"Keep that guard up, puss \u2014 one-two, one-two!"* *"Footwork, footwork, never flat-footed."*
+  // *"No ring out here, just the open grass. Still counts."* Saying hello to them is the usual kind
+  // of friend too.
+  //
+  // New controller `Boxer` (55-npcs.js, right after `BalloonTwister`): a continuous bounce (both
+  // knees and the hip height driven off one `sin()`) plus a light side-to-side sway, with a
+  // `punch`/`punchT` pair of counters that pick an arm and snap it from guard to full extension and
+  // back on a sine over 0.32s, then roll a fresh wait before the next combo \u2014 the same windup/
+  // release shape `TopSpinner`'s own fling already uses, just gated on which arm rather than on a
+  // state name. Two small red sphere gloves (`mesh(G.sphere(...))`, parented straight onto
+  // `rig.hands[0]` and `rig.hands[1]`) are the only new geometry; everything else is the shared
+  // human rig already has.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and every vignette already built above \u2014 including
+  // the plate spinner and the balloon twister just added \u2014 had all settled, then a second pass
+  // sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 135,600-point cloud) swept a 1 m grid of the whole village (radius 6-85, inside `P.setLimit(95)`'s
+  // own walkable edge, staying 8 m clear of the balloon twister) against `game.zones.blocked()`, this
+  // village's own 375 physics boxes (knee-to-head band only) and 257 physics circles plus the tracked
+  // cloud, then refined on a 0.25 m grid. `(-68.25, -50.5)` came back clearest: 7.93 m from the
+  // nearest tracked box, circle or wandering soul, radius 84.9 \u2014 just inside the 95 m walk limit,
+  // out on the quiet far corner of the lawn opposite every other hand-placed landmark. Ground there
+  // is flat (`ground0` = 0 at every corner of the footprint), so no terrain work was needed. Shirt
+  // colour 0x7a2a2a and pants colour 0x2a2a7a, plus the glove colour 0xcc2a2a, all checked by hand
+  // against every hex literal already in this village's own build \u2014 none of the three appears
+  // anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, same reason as the plate spinner and balloon
+  // twister just above it: `makeHuman()`/`randomPerson()` draw off this street's own shared `r()`
+  // sequence unconditionally, so a fresh rig built any earlier would shift every random pick already
+  // placed above it. `rand: r` is passed through to `Boxer` itself too, the same spare-the-sequence
+  // trick the two vignettes above it already use, so this standing rig's own idle-gesture clock draws
+  // off `r()` instead of the shared `rnd()` at runtime. `node test/run.mjs` ran clean: exit 0, every
+  // check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and
+  // walkability held at its usual 95%. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the guard-and-combo cycle reads clearly on the lawn is unverified \u2014
+  // the usual caveat every round like this carries.
+  { const nbxx = -68.25, nbxz = -50.5, nbxry = atan2(0 - nbxx, 0 - nbxz);
+    const nbxWard = makeWardrobe(r, { shirts: [0x7a2a2a], pants: [0x2a2a7a] });
+    const nbxRig = makeHuman({ ...randomPerson(r, { wardrobe: nbxWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(nbxRig.group);
+    game.npcs.push(new Boxer(game, nbxRig, { x: nbxx, z: nbxz, ry: nbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
+      cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

@@ -63290,3 +63290,40 @@ No visual check was possible in this environment, so whether the inflate-twist-s
 clearly against the forest floor is unverified — the usual caveat. The `BalloonTwister` rollout is
 now complete: all seven worlds have one.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2163 — a boxer, a genuinely new vignette in the Neighborhood
+
+A third fresh rollout, started the same way the plate spinner and the balloon twister both already
+did: nothing in this whole game had ever thrown a punch. **A boxer now stands out on the lawn, red
+gloves up in a guard, bouncing lightly from foot to foot and rocking side to side, who throws a
+quick jab-cross combo every couple of seconds** — an arm snapping straight out and back on a fast
+sine before settling back on guard, forever. *"Keep that guard up, puss — one-two, one-two!"*
+*"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."*
+Saying hello to them is the usual kind of friend too.
+
+New controller `Boxer` (`55-npcs.js`, right after `BalloonTwister`): a continuous bounce (knees and
+hip height driven off one `sin()`) plus a light side-to-side sway, with a `punch`/`punchT` pair of
+counters that pick an arm and snap it from guard to full extension and back on a sine over 0.32s,
+then roll a fresh wait before the next combo — the same windup/release shape `TopSpinner`'s own
+fling already uses, just gated on which arm rather than on a state name. Two small red sphere gloves
+parented straight onto `rig.hands[0]` and `rig.hands[1]` are the only new geometry; everything else
+is the shared human rig already has.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and every
+vignette already built — including the plate spinner and the balloon twister — had all settled, then
+a second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+135,600-point cloud) swept a 1 m grid of the whole village (radius 6-85, clear of the balloon
+twister by 8 m) against `game.zones.blocked()`, this village's 375 physics boxes and 257 physics
+circles plus the tracked cloud, then refined on a 0.25 m grid. `(-68.25, -50.5)` came back clearest:
+7.93 m from the nearest tracked box, circle or wandering soul, radius 84.9 — just inside the 95 m
+walk limit, on the quiet far corner of the lawn opposite every other hand-placed landmark. Ground
+there is flat, so no terrain work was needed. Shirt colour 0x7a2a2a, pants colour 0x2a2a7a and glove
+colour 0xcc2a2a all checked by hand against every hex literal already in this village's build — none
+of the three appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in the Neighborhood rose to 268 to
+meet. No visual check was possible in this environment, so whether the guard-and-combo cycle reads
+clearly on the lawn is unverified — the usual caveat. One vignette down, six worlds still to go in
+this rollout.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
