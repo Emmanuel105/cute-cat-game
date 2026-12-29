@@ -19982,6 +19982,48 @@ function buildCandyLand(game, entry) {
     place(game, U, makeDartboard(), cdpBx, cdpBz, cdpry);
     game.physics.addBox(cdpBx, 0.65, cdpBz, 0.35, 1.3, 0.35, { cam: false }); }
 
+  // the `Skittler` rollout's second stop (first was the Neighborhood, round 2177), the same kid,
+  // garden skittles and controller carried over unchanged: a kid rolls a wooden ball along the
+  // sweet-ground at a short row of five pins, knocks two or three flat, holds a beat, then stands
+  // them back up in a puff of dust for another go. No new prop function here either \u2014 the pins
+  // and ball are the controller's own meshes, parented straight to `game.world`, same as the
+  // Neighborhood stop.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every
+  // gumdrop beetle and vignette above \u2014 including the plate spinner, the balloon twister, the
+  // boxer and the darts player \u2014 had all settled, then a second pass sampling every live NPC's and
+  // squirrel's own position every 15th frame over 9000 more frames into a 142,800-point cloud) swept a
+  // 2 m grid of the open sweet-ground (radius 15-85, clear of the chocolate river band and short of
+  // the 92 m radius where `candyRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this land's own physics boxes with any part between 0.3 m and 1.9 m off
+  // the ground, its physics circles and the tracked cloud, then refined on a 0.5 m and finally a
+  // 0.25 m grid. `(9.5, -35)` came back clearest: 6.83 m from the nearest tracked box, circle or cloud
+  // point, radius 36.3 \u2014 well inside the 92 m fill boundary and over 42 m from both the boxer and
+  // the darts player. Facing west (-x, away from the river) cleared the pin row best: 6.24 m to spare,
+  // against 4.5-5.0 m for the other three facings checked. Candy Land never uses terrain height
+  // (`ground0` reads a plain 0 at both the kid and the row), so no terrain work was needed. Shirt
+  // colour 0x5a3a8a and pants colour 0x8a3a5a both checked by hand against every hex literal already
+  // in this land's own build \u2014 neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the ball and the pins line up
+  // convincingly, or whether the fallen pins read clearly against the candy ground, is unverified \u2014
+  // the usual caveat every round like this carries.
+  //
+  // Built dead last of everything this land adds, right after the darts player above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const cslx = 9.5, cslz = -35, cslry = -PI / 2;
+    const cslWard = makeWardrobe(r, { shirts: [0x5a3a8a], pants: [0x8a3a5a] });
+    const cslRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: cslWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cslRig.group);
+    game.npcs.push(new Skittler(game, cslRig, { x: cslx, z: cslz, ry: cslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -63801,3 +63801,40 @@ of the local `main` ref's own last fetch; a fresh fetch confirmed `origin/main` 
 detached HEAD, so the local `main` ref was moved to it before committing — nothing was at risk, just a
 stale local branch pointer, the same thing the last several rounds have run into. Six worlds left in
 this rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2178 — skittles reaches Candy Land
+
+The `Skittler` rollout's second stop (first was the Neighborhood, round 2177): the same kid, garden
+skittles and controller carried over unchanged. **A kid rolls a wooden ball along the sweet-ground at
+a short row of five pins, knocks two or three flat, holds a beat, then stands them back up in a puff
+of dust for another go.** *"Three down, two to go."* *"Mind your tail, puss — I'm about to roll."*
+*"Watch this — straight down the middle."* Saying hello to them is a new friend, same as everyone
+else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, the pins and ball still the controller's
+own meshes parented straight to `game.world` rather than a baked prop. A headless probe (a scratch
+script against `test/stub-three.mjs`: `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling
+frames so every gumdrop beetle and vignette already in this land — including the plate spinner, the
+balloon twister, the boxer and the darts player — had all settled, then a second pass sampling every
+live NPC's and squirrel's own position every 15th frame over 9000 more frames into a 142,800-point
+cloud) swept a 2 m grid of the open sweet-ground (radius 15-85, clear of the chocolate river band and
+short of the 92 m radius where `candyRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this land's own physics boxes with any part between 0.3 m and 1.9 m off the
+ground, its physics circles and the tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid.
+`(9.5, -35)` came back clearest: 6.83 m from the nearest tracked box, circle or cloud point, radius
+36.3 — well inside the fill boundary and over 42 m from both the boxer and the darts player. Facing
+west cleared the pin row best: 6.24 m to spare, against 4.5-5.0 m for the other three facings checked.
+Candy Land never uses terrain height, so no terrain work was needed. Shirt colour 0x5a3a8a and pants
+colour 0x8a3a5a both checked by hand against every hex literal already in this land's own build —
+neither appears anywhere in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 91%, and Candy Land's
+friend count rose from 272 to 273 to meet (confirmed via `git stash`). No visual check was possible
+in this environment, so whether the ball and pins line up convincingly against the candy ground is
+unverified — the usual caveat. While starting this round, found the local checkout on a detached HEAD
+at round 2177's own commit, one commit ahead of the local `main` ref's own last fetch; a fresh fetch
+confirmed `origin/main` already matched the detached HEAD, so the local `main` ref was moved to it
+before committing — nothing was at risk, just a stale local branch pointer, the same thing recent
+rounds keep running into. Five worlds left in this rollout. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
