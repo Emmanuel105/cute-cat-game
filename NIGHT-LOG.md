@@ -64033,3 +64033,58 @@ complete: all seven worlds have one, joining the darts player, boxer, balloon tw
 spinner before it. The local checkout was again on a detached HEAD at round 2182's own commit,
 matching `origin/main`; the local `main` ref was moved to it before committing. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2184 — a bottle now gets tossed into the Neighborhood's own lake
+
+With the `Skittler` rollout wrapped up last round, this one continues an older, unfinished one
+instead: the `BottleTosser` class (`55-npcs.js`) reached Sunny Shore's surf, Candy Land's
+chocolate river and Victorian's canal a few hundred rounds back, but a `grep` for `new
+BottleTosser(` turned up nothing in the Neighborhood, even though the village has two real ponds
+of its own — the park pond and this lake — and neither one ever had anyone throw anything in just
+to watch it float.
+
+**A kid now stands on the lake's own west bank, directly opposite the jetty, and lobs a corked
+bottle out into the water in a lazy arc — it lands with a splash of pale droplets and bobs in
+place a while before they wade in for it and start again.** *"Who do you think will find this
+one, puss?"* *"Short note this time — I'm running low on paper."* *"Lake water, not the sea —
+don't expect it to get far."* Saying hello to them is a new friend, same as everyone else.
+
+No new code: `BottleTosser` is reused exactly as the other three worlds already use it — same
+windup-throw-bob cycle, same corked glass bottle built inline in its own constructor, no prop
+function and no controller changes needed.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+settling frames so every car, Wanderer and vignette already built in the Neighborhood — the
+lake's own stone skipper, jetty angler, duck pair and koi pair included — had settled, then a
+second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+137,400-point cloud) swept a ring 7.8-9.6 m out from the lake's own centre (-34, -48) against
+`game.zones.blocked()`, this village's own physics boxes (knee-to-head band only), its physics
+circles and the tracked cloud. `(-43, -48)` came back clearest: directly opposite the jetty
+(which sits east of the lake's centre), short of the ring where this build's own bushes start
+(9.5-14 m out), and well clear of the stone skipper's own north-bank spot (-34, -40.1) — 4.37 m
+from the nearest tracked box, circle or wandering soul, at radius 9.0 from the lake's own centre,
+just past its own 7.5 m waterline. Facing east sends the fixed 3 m throw to (-40, -48), 6.0 m from
+the lake's own centre and comfortably inside the water. Ground is this village's usual flat
+plane, so no terrain work was needed. Shirt colour 0x2a8a5a was checked by a second scratch
+script against all 214 other shirt colours already worn in this village — no clash, which matters
+here more than in any other world: the Neighborhood is the only one `test/run.mjs` actually checks
+for "no two neighbours wear the same shirt".
+
+Built dead last of everything this village adds, right before `makeDayNight`, for the usual
+reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+placed above it. `BottleTosser`'s own draws (`this.t`, `this.wait`, `this.bobDur`) come off the
+shared global `rnd()` instead, so it costs nothing later either way.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+held, and walkability held at its usual 95%+. The Neighborhood's own friend count rose from 270
+to 271 to meet (confirmed via `git stash`); every other world's count held exactly steady. No
+visual check was possible in this environment (no browser, no Playwright), so whether the bottle
+actually reads clearly bobbing against the lake is unverified — the usual caveat every round like
+this carries. Three worlds remain for the `BottleTosser` rollout: Robot City, Frosty Peak and
+Whisper Woods (Robot City has no obvious open water beyond a sealed coolant vat, and Frosty
+Peak's own pond is frozen solid, so whether either one actually fits is a question for whichever
+future round gets to them). The local checkout was again on a detached HEAD, this time at round
+2183's own commit, matching `origin/main`; the local `main` ref was moved to it before
+committing. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

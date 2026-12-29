@@ -24146,6 +24146,54 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Skittler(game, nslRig, { x: nslx, z: nslz, ry: nslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
 
+  // The `BottleTosser` rollout (55-npcs.js) has reached Sunny Shore's surf, Candy Land's chocolate
+  // river and Victorian's canal by now, but the Neighborhood has two real ponds of its own — this
+  // lake and the park pond — and neither one ever had anyone toss anything in just to watch it
+  // float. Reuses `BottleTosser` unchanged: same windup-throw-bob cycle, same corked glass bottle,
+  // just facing lake water instead of tide, chocolate or fog.
+  //
+  // **A kid now stands on the lake's own west bank, directly opposite the jetty, and lobs a bottle
+  // out into the water in a lazy arc — it lands with a splash of pale droplets and bobs in place a
+  // while before they wade in for it and start again.** *"Who do you think will find this one,
+  // puss?"* *"Short note this time — I'm running low on paper."* *"Lake water, not the sea — don't
+  // expect it to get far."* Saying hello to them is the usual kind of friend too.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, Wanderer and vignette already built —
+  // the lake's own stone skipper, jetty angler, duck pair and koi pair included — had settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 137,400-point cloud) swept a ring 7.8-9.6 m out from the lake's own centre (-34, -48) against
+  // `game.zones.blocked()`, this village's own physics boxes (knee-to-head band only), its physics
+  // circles and the tracked cloud. `(-43, -48)` came back clearest: directly opposite the jetty
+  // (which sits east, `Z.addSpan(-38.5, -49.2, -26, -46.8)`), short of the bush ring that starts 9.5 m
+  // out, and well clear of the stone skipper's own north-bank spot (-34, -40.1) — 4.37 m from the
+  // nearest tracked box, circle or wandering soul, at radius 9.0 from the lake's own centre, just past
+  // its 7.5 m waterline. Facing east (`ry: PI/2`, `fx=1, fz=0`) sends the fixed 3 m throw to
+  // (-40, -48), 6.0 m from the lake's own centre and comfortably inside the water. Ground is this
+  // village's usual flat `flatPlane` (`ground0` = 0), so no terrain work was needed. Shirt colour
+  // 0x2a8a5a checked against all 214 other shirt colours already in this village's build (the "no two
+  // neighbours wear the same shirt" test) — no clash.
+  //
+  // Built dead last of everything this village adds, right before `makeDayNight`, for the usual
+  // reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BottleTosser`'s own draws (`this.t`, `this.wait`, `this.bobDur`) come off the
+  // shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held at 215 people/215 colours, and walkability held at its usual 95%+. No visual check was
+  // possible in this environment, so whether the bottle actually reads clearly against the lake is
+  // unverified — the usual caveat every round like this carries. Three worlds remain for the
+  // `BottleTosser` rollout: Robot City, Frosty Peak and Whisper Woods.
+  { const btx = -43, btz = -48, btry = PI / 2;
+    const btWard = makeWardrobe(r, { shirts: [0x2a8a5a], pants: [0x3a2a4a, 0x2a2a30] });
+    const btRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: btWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(btRig.group);
+    game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: btry,
+      cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", "Lake water, not the sea \u2014 don't expect it to get far."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
