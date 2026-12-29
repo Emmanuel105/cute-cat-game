@@ -63618,3 +63618,39 @@ throw and the board line up convincingly, or whether the spot at the radius ceil
 open ground rather than crowded, is unverified — the usual caveat. Four worlds left in this rollout
 (Victorian, Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2173 — darts reaches Victorian
+
+Fourth stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and controller to
+Victorian: **a dartboard on a post now stands out on the open green in the quiet north-east of town,
+with a kid in front who winds up overhand, throws, and leaves the dart stuck in the rings for a beat
+before drawing the next one.** *"Bullseye... or close enough that nobody's counting."* *"Mind your
+tail, puss — that board's had worse things stuck to it than a dart."* *"Three in the middle ring and
+I call it a night."* Saying hello to them is the usual kind of friend too.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from `60-props.js`.
+A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so every
+top-hat, bonnet and vignette already built — including the cube solver, the domino toppler, the
+jigsaw puzzler, the plate spinner, the balloon twister and the boxer just finished — had settled,
+then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames into
+a 171,000-point cloud) swept a 2 m grid of the open green (radius 15-85, short of the 88 m
+`victorianRegion()` fill boundary) against `game.zones.blocked()`, this town's physics boxes (knee-to-
+head band), its physics circles and the tracked cloud, then a finer 0.5 m pass over the same radius
+band turned up a clearer spot at a different bearing than the coarse grid's own best cell, refined
+down to 0.25 m from there. `(55.5, -51.2)` came back clearest: 7.13 m from the nearest tracked box,
+circle or cloud point, radius 75.9 — well short of the fill boundary and over 33 m from the braider at
+(43, -20.5), the closest hand-placed neighbour. Facing west cleared best for the board, 1.9 m further
+out again: 6.00 m to spare against 5.55-5.68 m for the other three facings checked. Victorian's floor
+is a flat `flatPlane()` (`ground0` = 0 at both points), so no terrain work was needed. Shirt colour
+0x2a6a8a and pants colour 0x4a3a7a checked by hand against every hex literal already in this town's
+own build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Victorian rose from 323 to 324 to
+meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly is unverified — the usual caveat. While finishing this round,
+found the local checkout sitting on a detached HEAD ten commits ahead of the local `main` ref (the
+boxer and darts rounds so far, never actually merged into `main` locally); fast-forwarded `main` to
+match before committing — a fresh fetch confirmed `origin/main` already had all ten, so nothing was
+at risk, just a stale local branch pointer. Three worlds left in this rollout (Sunny Shore, Frosty
+Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
