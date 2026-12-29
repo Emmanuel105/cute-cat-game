@@ -8788,6 +8788,69 @@ function buildSnowVillage(game, entry) {
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got one more lined up after it."] }));
   }
 
+  // `BalloonTwister` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2156 and has since
+  // reached Candy Land, Robot City, Victorian and Sunny Shore. Frosty Peak is next: same unchanged
+  // controller and balloon. Only Whisper Woods is left after this one.
+  //
+  // **A street performer now stands on the open snowfield in the mountain's south-east corner, well
+  // clear of the cube solver, domino toppler, jigsaw puzzler and plate spinner elsewhere on this
+  // mountain, one hand held up with a long balloon growing out of it** — blown up straight, bent
+  // into a dog-leg loop, held with a small bob, then shrunk away to nothing before the next one
+  // starts in a new colour. *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't
+  // squeeze it, puss \u2014 I've got a whole bag of these left."* Saying hello to them is the usual
+  // kind of friend too.
+  //
+  // No new controller or prop: `BalloonTwister` already builds its own balloon group straight into
+  // the class, parented onto the raised hand, the same trick it used on the four earlier stops; the
+  // five balloon colours carry over unchanged too. No terrain prop needed either \u2014
+  // `BalloonTwister` places its rig straight on `game.physics.ground0()`, the same way the cube
+  // solver, domino toppler, jigsaw puzzler and plate spinner above already do on this mountain. She
+  // gets a `coat: true` and an optional scarf here, the same cold-weather override those four
+  // already picked up for their own Frosty Peak stops above.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy, the crossword solver, the cube solver, the domino toppler, the jigsaw
+  // puzzler and the plate spinner above had all settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 147,600-point cloud) swept a
+  // 2 m grid of the open snowfield (radius 10-54, short of the 58 m radius where `snowRegion()`'s own
+  // procedural fill takes over, staying 8 m clear of the cube solver, domino toppler, jigsaw puzzler
+  // and plate spinner spots above) against `game.zones.blocked()` (1 m pad), this mountain's own 776
+  // physics boxes (knee-to-head band only) and 271 physics circles plus the whole tracked cloud, then
+  // refined on a 0.25 m grid. `(34, -40)` came back clearest: 3.92 m from the nearest tracked box,
+  // circle or cloud point across the whole run (a static physics circle at (32, -43.72), not another
+  // vignette), radius 52.5 \u2014 short of the fill boundary and well clear of every other hand-placed
+  // spot on this mountain. Ground there runs a gentle -0.045 to 0.007 m across the surrounding square
+  // (barely any slope), flat enough for a standing figure with no terrain grading needed. Shirt
+  // colour 0x8a4a3a (a dark brick red) and pants colour 0x2a4a3a (a dark forest green) both checked
+  // by hand against every `shirt:`/`shirts:`/`pants:` literal already in this mountain's own
+  // sprawling build \u2014 no exact clash.
+  //
+  // Built dead last of everything this mountain adds, right after the plate spinner above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `rand: r` is passed through to `BalloonTwister` itself too, the same
+  // spare-the-sequence trick the earlier four stops already needed, to keep this performer's
+  // idle-gesture clock from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the inflate-twist-shrink cycle reads clearly against the snow is
+  // unverified \u2014 the usual caveat every round like this carries. `BalloonTwister` has now
+  // reached six of the seven worlds; only Whisper Woods is left.
+  {
+    const fpbtx = 34, fpbtz = -40, fpbtry = atan2(0 - fpbtx, 0 - fpbtz);
+    const fpbtWard = makeWardrobe(r, { shirts: [0x8a4a3a], pants: [0x2a4a3a] });
+    const fpbtRig = makeHuman({ ...randomPerson(r, { wardrobe: fpbtWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpbtRig.group);
+    game.npcs.push(new BalloonTwister(game, fpbtRig, { x: fpbtx, z: fpbtz, ry: fpbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

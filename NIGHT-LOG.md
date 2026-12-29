@@ -63224,3 +63224,37 @@ visual check was possible in this environment, so whether the inflate-twist-shri
 against the sand is unverified — the usual caveat. Two worlds still to go in this rollout (Frosty
 Peak, Whisper Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2161 — a balloon twister reaches Frosty Peak
+
+Fifth stop of the `BalloonTwister` rollout, carrying the unchanged controller from the
+Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore to Frosty Peak: **a street
+performer now stands on the open snowfield in the mountain's south-east corner, well clear of the
+cube solver, domino toppler, jigsaw puzzler and plate spinner elsewhere on this mountain, one hand
+held up with a long balloon growing out of it** — blown up straight, bent into a dog-leg loop, held
+with a small bob, then shrunk away to nothing before the next one starts in a new colour. *"Hold
+still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss — I've got a
+whole bag of these left."* Saying hello is the usual kind of friend too. She also gets the same
+`coat: true` and optional scarf the mountain's other performers already picked up for the cold.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this performer's
+raised hand, same as the four earlier stops. A headless probe (`game.start('new')`, `game.load(5,
+'from-hub')` directly, 3600 settling frames so every skier, husky, courier, kneeler, the tailor, the
+braider, the fort-building boy, the snowman-building boy, the crossword solver, the cube solver, the
+domino toppler, the jigsaw puzzler and the plate spinner already on this mountain had settled, then
+a second pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+147,600-point cloud) swept a 2 m grid of open snowfield (radius 10-54, short of the 58 m fill
+boundary, at least 8 m clear of the four other hand-placed vignettes) against `game.zones.blocked()`,
+this mountain's 776 physics boxes and 271 physics circles plus the tracked cloud, then refined on a
+0.25 m grid. `(34, -40)` came back clearest: 3.92 m from the nearest tracked box, circle or cloud
+point (a stray static physics circle, not another vignette), radius 52.5. Ground there runs a
+near-flat -0.045 to 0.007 m across the surrounding square, so no grading was needed. Shirt colour
+0x8a4a3a and pants colour 0x2a4a3a checked by hand against every hex literal already in this
+mountain's build; the five balloon colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Frosty Peak rose to 281 to meet. No
+visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads clearly
+against the snow is unverified — the usual caveat. One world still to go in this rollout (Whisper
+Woods).
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
