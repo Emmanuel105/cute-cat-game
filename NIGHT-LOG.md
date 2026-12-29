@@ -63654,3 +63654,30 @@ boxer and darts rounds so far, never actually merged into `main` locally); fast-
 match before committing — a fresh fetch confirmed `origin/main` already had all ten, so nothing was
 at risk, just a stale local branch pointer. Three worlds left in this rollout (Sunny Shore, Frosty
 Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2174 — darts reaches Sunny Shore
+
+Fifth stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and controller to
+Sunny Shore: **a dartboard on a post now stands on the open dry dunes north of the umbrellas, with a
+kid in front who winds up overhand, throws, and leaves the dart stuck in the rings for a beat before
+drawing the next one.** *"Bullseye... or close enough that nobody's counting."* *"Mind your tail,
+puss — that board's had worse things stuck to it than a dart."* *"Three in the middle ring and I call
+it a night."* Saying hello to them is the usual kind of friend too.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from `60-props.js`,
+just with `placeT`/`boxT` in place of the flat-floor worlds' `place`/`addBox` for the dartboard prop,
+since the controller itself already builds on `game.physics.ground0()` and needed no change for this
+coast's rolling dunes. A headless probe (`game.load(4, 'from-hub')`, 3600 settling frames so every
+palm, hut, crab, turtle, sunbather, dolphin, dancer, vendor and both sand-fight kids had settled, then
+a second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+139,200-point cloud) swept the open dry sand (x < 12, radius 10-55, short of the 58 m hand-off where
+`beachRegion()`'s own fill takes over) against 259 physics boxes, 272 physics circles and the tracked
+cloud. `(3.75, 23)` came back clearest: 4.33 m to the nearest tracked box, circle or cloud point, 5 m
+north of the nearest umbrella/towel pair. Facing north cleared best for the board, 3.11 m to spare.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Sunny Shore rose from 288 to 289 to
+meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly on the sloped sand is unverified — the usual caveat. Two
+worlds left in this rollout (Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
