@@ -10597,6 +10597,51 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Boxer(game, nbxRig, { x: nbxx, z: nbxz, ry: nbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
       cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
 
+  // DARTS: a kid throws at a round board on a post out on the far lawn — a genuinely new vignette,
+  // first stop of a new rollout. New `makeDartboard()` (60-props.js, right after `makeXylophone`): the
+  // same stacked-ring-of-short-cylinders trick the archery target's own straw boss already uses —
+  // concentric cream/black/green/red rings on a short post, visible edge-on or face-on from either
+  // side, so there's no texture and no facing to get wrong. New `DartsPlayer` (55-npcs.js, right after
+  // `Boxer`): the same wind-up/flight/stuck-pause shape `Archer`'s own bow draw already uses, just one
+  // throwing arm instead of two and a small dart lobbed overhand at close range instead of a nocked
+  // arrow. The dart's own target height is kept on the thrower's own rig, not read off the board — the
+  // same loose coupling `Archer` and its own straw boss already get away with.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and every vignette already built above \u2014 including the
+  // boxer just added \u2014 had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 136,200-point cloud) swept a 2 m grid of the whole
+  // village (radius 6-85, inside `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()`,
+  // this village's own physics boxes with any part between 0.3 m and 1.9 m off the ground, its physics
+  // circles and the tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid. `(16.5, 80)` came
+  // back clearest: 8.11 m from the nearest tracked box, circle or wandering soul, radius 81.7 \u2014
+  // well inside the 95 m walk limit, out on the far lawn past the boxer's own corner. The board sits
+  // 1.9 m further out again, facing away from the hub rather than toward it: toward the hub (and due
+  // south) its own point fell inside a keep-out zone the same probe flagged; facing north instead
+  // cleared with 7.44 m to spare. Ground there is flat (`ground0` = 0 at both points), so no terrain
+  // work was needed. Shirt colour 0x2a6a3a and pants colour 0x3a2a5a checked by hand against every hex
+  // literal already in this village's own build \u2014 neither appears anywhere else in the file.
+  //
+  // Built dead last of everything this street adds, same reason as the boxer just above it:
+  // `makeHuman()`/`randomPerson()` draw off this street's own shared `r()` sequence unconditionally, so
+  // a fresh rig built any earlier would shift every random pick already placed above it. `node
+  // test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, "every
+  // NPC is in the scene graph" held, and walkability held at its usual 95%. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the rings actually read as a
+  // dartboard at a glance, or whether the throw and the board line up convincingly, is unverified \u2014
+  // the usual caveat every round like this carries.
+  { const ndpx = 16.5, ndpz = 80, ndpry = 0;
+    const ndpWard = makeWardrobe(r, { shirts: [0x2a6a3a], pants: [0x3a2a5a] });
+    const ndpRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: ndpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ndpRig.group);
+    game.npcs.push(new DartsPlayer(game, ndpRig, { x: ndpx, z: ndpz, ry: ndpry, t0: r.range(0, 10), timer0: r.range(0.6, 1.4), cryT0: r.range(5, 10),
+      cries: ["Bullseye... or close enough that nobody's counting.", "Mind your tail, puss \u2014 that board's had worse things stuck to it than a dart.", "Three in the middle ring and I call it a night."] }));
+    const ndpBx = ndpx + sin(ndpry) * 1.9, ndpBz = ndpz + cos(ndpry) * 1.9;
+    place(game, U, makeDartboard(), ndpBx, ndpBz, ndpry);
+    game.physics.addBox(ndpBx, 0.65, ndpBz, 0.35, 1.3, 0.35, { cam: false }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

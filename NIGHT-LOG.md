@@ -63508,3 +63508,44 @@ colour is the shared class's own fixed red, unchanged.
 so whether the guard-and-combo cycle reads clearly against the forest floor is unverified — the
 usual caveat. `Boxer` has now reached all seven worlds; the rollout that started at round 2162 is
 done. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2170 — darts, a genuinely new vignette in the Neighborhood
+
+With the boxer rollout wrapped up last round, this one starts fresh: **a kid now stands on the far
+lawn of the Neighborhood, throwing darts overhand at a round board mounted on a post a couple of
+metres out in front — wind up near the ear, release, and the dart sticks in the rings for a beat
+before the next one's drawn.** *"Bullseye... or close enough that nobody's counting."* *"Mind your
+tail, puss — that board's had worse things stuck to it than a dart."* *"Three in the middle ring
+and I call it a night."* Saying hello to them is the usual kind of friend too.
+
+Two new pieces. `makeDartboard()` (`60-props.js`, right after `makeXylophone`) builds the board out
+of the same stacked-ring-of-short-cylinders trick the archery target's own straw boss already uses:
+concentric cream, black, green and red rings on a short post, each ring a thin cylinder standing on
+its rim rather than a flat plane, so it reads from either side and there's no texture and no facing
+to get wrong. `DartsPlayer` (`55-npcs.js`, right after `Boxer`) is the same wind-up/flight/stuck-
+pause shape `Archer`'s own bow draw already uses, just one throwing arm instead of two and a dart
+built the way `StoneSkipper`/`BottleTosser` build their own stone and bottle, lobbed overhand at
+close range instead of a nocked arrow. Its own target height comes off the thrower's own rig, not
+read back off the board — the same loose coupling `Archer` and its straw boss already get away with.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and every
+vignette already built — including the boxer just finished — had settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames into a 136,200-point
+cloud) swept a 2 m grid of the whole village (radius 6-85, inside the 95 m walk limit) against
+`game.zones.blocked()`, this village's own physics boxes with any part between 0.3 m and 1.9 m off
+the ground, its physics circles and the tracked cloud, then refined on a 0.5 m and finally a 0.25 m
+grid. `(16.5, 80)` came back clearest: 8.11 m from the nearest tracked box, circle or wandering
+soul, radius 81.7 — well inside the walk limit, out past the boxer's own corner. The board sits
+1.9 m further out again, facing away from the hub: facing toward the hub (or due south) put the
+board's own point inside a keep-out zone the same probe flagged; facing north cleared with 7.44 m to
+spare. Ground is flat at both points, so no terrain work was needed. Shirt colour 0x2a6a3a and
+pants colour 0x3a2a5a checked by hand against every hex literal already in this village's build —
+neither appears anywhere else in the file.
+
+Built dead last of everything this street adds, for the usual `makeHuman()`/`randomPerson()` shared-
+sequence reason. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, friend count in the Neighborhood rose from
+268 to 269 to meet (confirmed via `git stash`). No visual check was possible in this environment, so
+whether the rings actually read as a dartboard at a glance, or whether the throw and the board line
+up convincingly, is unverified — the usual caveat. Whether this becomes a seven-world rollout is for
+a future round to decide. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

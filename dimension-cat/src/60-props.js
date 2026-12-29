@@ -1225,6 +1225,26 @@ function makeXylophone(game) {
   return g;
 }
 /**
+ * A dartboard: concentric coloured rings mounted on a waist-high post, built with the same stacked-
+ * ring-of-short-cylinders trick the archery target's own straw boss (70-worlds.js) already uses — every
+ * ring is a short cylinder standing on its rim rather than a flat plane, so it reads edge-on or face-on
+ * from either side and there's no texture and no "which way does it face" to get wrong.
+ * `g.userData.faceY` is the local height of the board's own face centre, there for anyone who wants it;
+ * nobody currently reads it back — `DartsPlayer` (55-npcs.js) keeps its own target height off its
+ * thrower's own rig instead, the same loose coupling `Archer` and its own straw boss already get away
+ * with.
+ */
+function makeDartboard() {
+  const g = new THREE.Group();
+  const postH = 1.0;
+  mesh(G.cyl(0.03, 0.035, postH, 8), mat(0x5b3d24, { roughness: 0.9 }), { y: postH / 2, shadow: 'both', parent: g });   // the post, planted in the ground
+  const faceY = postH + 0.05;
+  const ringSpecs = [[0.3, 0x2a1d12], [0.27, 0xf3ead6], [0.21, 0x2b2118], [0.16, 0x1e8a4a], [0.115, 0xc0392b], [0.07, 0x1e8a4a], [0.035, 0xc0392b]];
+  ringSpecs.forEach(([rad, c], i) => mesh(G.cyl(rad, rad, 0.05 + i * 0.006, 20), mat(c, { roughness: i === 0 ? 0.9 : 0.6 }), { y: faceY, rx: PI / 2, shadow: i === 0 ? 'both' : 'none', parent: g }));
+  g.userData.faceY = faceY;
+  return g;
+}
+/**
  * A tabletop orrery: a short metal stand holding a glowing "sun" at the centre, with three arms of
  * different lengths swinging round it, closest arm fastest, same as the real thing. Each arm is a
  * fixed-length rod with one coloured planet on the end, and `g.userData.update` just adds that arm's

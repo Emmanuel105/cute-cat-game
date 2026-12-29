@@ -3535,6 +3535,52 @@ class Boxer {
   }
 }
 
+// ---------------------------------------------------------------- darts: close-range overhand throw at a round board on a post (makeDartboard(), 60-props.js) planted a couple of metres out in front — the same wind-up/flight/stuck-pause shape Archer's own bow draw already uses, just one throwing arm instead of two, and the payload is a small dart lobbed overhand rather than a nocked arrow. Builds its own dart, the way StoneSkipper/BottleTosser build their own stone/bottle, rather than taking one as a parameter the way Archer takes its arrow.
+class DartsPlayer {
+  constructor(game, rig, { x, z, ry = 0, dist = 1.9, dur = 0.3, arc = 0.15, cries = null, cryIcon = '🎯', t0 = null, timer0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.dur = dur; this.arc = arc;
+    this.t = t0 ?? rnd() * 10; this.state = 'wind'; this.timer = timer0 ?? rnd.range(0.6, 1.4); this.flight = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.target = V3(x + sin(ry) * dist, game.physics.ground0(x, z) + 0.95 * rig.k + 0.3, z + cos(ry) * dist);
+    this.dart = group(0, 0, 0);
+    mesh(G.cyl(0.006, 0.007, 0.1, 6), mat(0x2a2a2a, { roughness: 0.6 }), { rx: PI / 2, parent: this.dart });                                   // barrel
+    mesh(G.cone(0.012, 0.03, 6), mat(0xb8bcc2, { metalness: 0.55, roughness: 0.35 }), { z: -0.065, rx: -PI / 2, parent: this.dart });           // point, at local -Z so lookAt() faces it forward
+    const finM = mat(0xcc2a2a, { roughness: 0.75 });
+    for (let fi = 0; fi < 3; fi++) mesh(G.box(0.05, 0.001, 0.028), finM, { z: 0.045, rz: fi / 3 * TAU, shadow: 'none', parent: this.dart });     // flight
+    this.dart.visible = false; this.dart.rotation.y = ry; game.world.add(this.dart);
+    this.from = V3(); this.to = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  hand(v) { const k = this.rig.k; return v.set(this.x + sin(this.ry) * 0.1, this.game.physics.ground0(this.x, this.z) + 0.95 * k + 0.3, this.z + cos(this.ry) * 0.1); }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {   // one throwing arm: up near the ear while winding up, extended on release, relaxed while the dart sits stuck in the board
+      const A = rig.arms[1];
+      const [shx, shz, elx] = this.state === 'wind' ? [-1.95, 0.25, -1.85] : this.state === 'flight' ? [-0.25, -0.1, -0.1] : [-0.15, 0.05, -0.15];
+      A.sh.rotation.x = damp(A.sh.rotation.x, shx, 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, shz, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, elx, 10, dt);
+    }
+    if (this.state === 'wind') {
+      this.timer -= dt; this.hand(this.dart.position); this.dart.visible = true; this.dart.lookAt(this.target);
+      if (this.timer <= 0) { this.state = 'flight'; this.flight = 0; this.from.copy(this.dart.position); this.to.copy(this.target); SFX.bounce(); }
+    } else if (this.state === 'flight') {
+      this.flight += dt; const u = min(1, this.flight / this.dur);
+      this.dart.position.copy(this.from).lerp(this.to, u); this.dart.position.y += sin(u * PI) * this.arc; this.dart.lookAt(this.to);
+      if (u >= 1) {
+        this.state = 'stuck'; this.timer = rnd.range(1.8, 3.0); SFX.thunk();
+        this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 4, colors: [0xd9c9a0, 0xffffff], speed: 0.5, up: 0.3, life: 0.35, gravity: 2.5, spread: 0.5 });
+      }
+    } else {   // stuck: a pause with the dart left standing in the board before the next one is drawn
+      this.timer -= dt; if (this.timer <= 0) { this.state = 'wind'; this.dart.visible = false; this.timer = rnd.range(0.7, 1.6); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- potter: seated at a kick-wheel (makePotterWheel(), 60-props.js) that spins on its own clock; both hands reach down to the clay riding on top and work it taller, row by row, the same growing trick Knitter's scarf already uses — until it's tall enough to be a finished pot, when it's lifted clear in a puff of dust and a fresh lump drops to start again
 class Potter {
   constructor(game, rig, wheel, { x, z, ry = 0, seat = 0.48, cries = null, cryIcon = '🏺', clayColors = [0xb5693a, 0xa85c30, 0xc17a46], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
