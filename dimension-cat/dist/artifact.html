@@ -33300,6 +33300,47 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Boxer(game, cbxRig, { x: cbxx, z: cbxz, ry: cbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
       cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
 
+  // the `DartsPlayer` rollout's second stop (first was the Neighborhood, round 2170), the same kid,
+  // dartboard and controller carried over unchanged: a dartboard on a post stands a couple of metres
+  // out in front of a kid who winds up overhand, throws, and leaves the dart stuck in the rings for a
+  // beat before drawing the next one.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so every
+  // gumdrop beetle and vignette above \u2014 including the plate spinner, the balloon twister and the
+  // boxer just added \u2014 had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 142,200-point cloud) swept a 2 m grid of the open
+  // sweet-ground (radius 15-85, short of the 92 m radius where `candyRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this land's own physics boxes with any part between
+  // 0.3 m and 1.9 m off the ground, its physics circles and the tracked cloud, then refined on a 0.5 m
+  // and finally a 0.25 m grid. `(-28.5, -55)` came back clearest: 7.08 m from the nearest tracked box,
+  // circle or cloud point, radius 61.9 \u2014 well short of the 92 m fill boundary and over 20 m from
+  // the boxer at (-22, -77). Facing south (-x, away from both the boxer and the chocolate river)
+  // cleared best for the board, 1.9 m further out again: 6.19 m to spare, against 5.21-5.86 m for
+  // every other facing the same probe checked. Candy Land never uses terrain height (`ground0` reads a
+  // plain 0 there, confirmed at both points), so no terrain work was needed. Shirt colour 0x2a8a2a and
+  // pants colour 0x4a2a6a both checked by hand against every hex literal already in this land's own
+  // build \u2014 neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the throw and the board line up
+  // convincingly is unverified \u2014 the usual caveat every round like this carries.
+  //
+  // Built dead last of everything this land adds, right after the boxer above, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence unconditionally,
+  // and a fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const cdpx = -28.5, cdpz = -55, cdpry = -PI / 2;
+    const cdpWard = makeWardrobe(r, { shirts: [0x2a8a2a], pants: [0x4a2a6a] });
+    const cdpRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: cdpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cdpRig.group);
+    game.npcs.push(new DartsPlayer(game, cdpRig, { x: cdpx, z: cdpz, ry: cdpry, t0: r.range(0, 10), timer0: r.range(0.6, 1.4), cryT0: r.range(5, 10),
+      cries: ["Bullseye... or close enough that nobody's counting.", "Mind your tail, puss \u2014 that board's had worse things stuck to it than a dart.", "Three in the middle ring and I call it a night."] }));
+    const cdpBx = cdpx + sin(cdpry) * 1.9, cdpBz = cdpz + cos(cdpry) * 1.9;
+    place(game, U, makeDartboard(), cdpBx, cdpBz, cdpry);
+    game.physics.addBox(cdpBx, 0.65, cdpBz, 0.35, 1.3, 0.35, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

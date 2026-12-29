@@ -63549,3 +63549,39 @@ sequence reason. `node test/run.mjs` ran clean: exit 0, every check `ok`, 0 cons
 whether the rings actually read as a dartboard at a glance, or whether the throw and the board line
 up convincingly, is unverified — the usual caveat. Whether this becomes a seven-world rollout is for
 a future round to decide. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2171 — darts reaches Candy Land
+
+Second stop of the `DartsPlayer` rollout, carrying the unchanged kid, dartboard and controller from
+the Neighborhood to Candy Land: **a dartboard on a post now stands a couple of metres out on the
+open sweet-ground, with a kid in front who winds up overhand, throws, and leaves the dart stuck in
+the rings for a beat before drawing the next one.** *"Bullseye... or close enough that nobody's
+counting."* *"Mind your tail, puss — that board's had worse things stuck to it than a dart."*
+*"Three in the middle ring and I call it a night."* Saying hello to them is the usual kind of friend
+too.
+
+No new code — the same `DartsPlayer` class from `55-npcs.js` and `makeDartboard()` from
+`60-props.js`, same stacked-ring board and overhand throw. A headless probe (`game.start('new')`,
+`game.travel(1, 'from-hub')`, 3600 settling frames so every gumdrop beetle and vignette already
+built — including the plate spinner, the balloon twister and the boxer — had settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+142,200-point cloud) swept a 2 m grid of the open sweet-ground (radius 15-85, short of the 92 m
+radius where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+land's own physics boxes with any part between 0.3 m and 1.9 m off the ground, its physics circles
+and the tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid. `(-28.5, -55)` came back
+clearest: 7.08 m from the nearest tracked box, circle or cloud point, radius 61.9 — well short of the
+fill boundary and over 20 m from the boxer at (-22, -77). Facing south (-x) cleared best for the
+board, 1.9 m further out again: 6.19 m to spare against 5.21-5.86 m for every other facing the same
+probe checked. Candy Land never uses terrain height (`ground0` = 0 at both points), so no terrain
+work was needed. Shirt colour 0x2a8a2a and pants colour 0x4a2a6a checked by hand against every hex
+literal already in this land's own build — neither appears anywhere else in the file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Candy Land rose from 271 to 272 to
+meet (confirmed via `git stash`). No visual check was possible in this environment, so whether the
+throw and the board line up convincingly is unverified — the usual caveat. Along the way this round
+also found that the previous eight rounds (the boxer rollout plus the darts debut) had been committed
+locally but never actually reached `origin/main` — a stale local branch ref, not lost work; a fetch
+confirmed `origin/main` already had all eight, so nothing was at risk. Five worlds left in this
+rollout (Robot City, Victorian, Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
