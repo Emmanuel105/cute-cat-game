@@ -63447,3 +63447,33 @@ No visual check was possible in this environment, so whether the guard-and-combo
 clearly against the sand is unverified — the usual caveat. Two worlds still to go in this rollout
 (Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2168 — a boxer reaches Frosty Peak
+
+Sixth stop of the `Boxer` rollout, carrying the unchanged controller from the Neighborhood, Candy
+Land, Robot City, Victorian and Sunny Shore to Frosty Peak: **a local now stands out on the open
+snowfield east of the square, red gloves up in a guard, bouncing lightly from foot to foot, who
+throws a quick jab-cross combo every couple of seconds.** *"Keep that guard up, puss — one-two,
+one-two!"* *"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass.
+Still counts."* Saying hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so
+every skier, husky, courier, knitter, the cocoa vendor, the rocking-horse toddler, the Ferris
+wheel, the conkers pair, the pin-the-tail kid, the freeze dancer, the potter and the chandler had
+all settled, then a second pass over 9000 more frames into a 136,200-point NPC cloud) swept a 2 m
+grid of the open snowfield (radius 20-54, short of the 58 m `snowRegion()` fill boundary) against
+`game.zones.blocked()`, this mountain's 375 live physics boxes and 258 physics circles plus the
+tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid. `(33.96, -17.51)` came back
+clearest: 6.62 m from the nearest tracked box, circle or cloud point, radius 38.21 — at least
+14.6 m from the pin-the-tail board, the closest hand-placed neighbour. Ground there is dead flat
+(`ground0` returns exactly 0 across the whole square), so no terrain work was needed. Shirt colour
+0x9a5a2a and pants colour 0x33241e checked by hand against every hex literal already in this
+mountain's build; the glove colour is the shared class's own fixed red, unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, friend count on Frosty Peak rose from 281
+to 282 to meet (confirmed via `git stash`). No visual check was possible in this environment, so
+whether the guard-and-combo cycle reads clearly against the snow is unverified — the usual caveat.
+One world still to go in this rollout (Whisper Woods). Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
