@@ -79160,6 +79160,65 @@ function buildForest(game, entry) {
       cries: ["Round and round and round it goes.", "Steady... steady... THERE we go!", "Don't you dare sneeze near this one, puss \u2014 I've got one more lined up after it."] }));
   }
 
+  // `BalloonTwister` (55-npcs.js) debuted on the Neighborhood's own lawn in round 2156 and has since
+  // reached Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak. This wood is the last
+  // world without one, and completes the rollout.
+  //
+  // **A street performer now stands on open forest floor east of the glade, well clear of the cube
+  // solver, domino toppler, jigsaw puzzler, plate spinner and the cup-and-ball kids elsewhere in this
+  // wood, one hand held up with a long balloon growing out of it** — blown up straight, bent into a
+  // dog-leg loop, held with a small bob, then shrunk away to nothing before the next one starts in a
+  // new colour. *"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it,
+  // puss \u2014 I've got a whole bag of these left."* Saying hello to her is the usual kind of friend
+  // too.
+  //
+  // No new controller or prop: `BalloonTwister` already builds its own balloon group straight into
+  // the class, parented onto the raised hand, the same trick it used on all five earlier stops; the
+  // five balloon colours carry over unchanged too. No terrain prop needed either \u2014
+  // `BalloonTwister` places its rig straight on `game.physics.ground0()`, the same way every other
+  // standing figure already does in this wood.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 157,200-point cloud) swept a 2 m grid of the open forest floor (radius 15-50, short of the 58 m
+  // radius where `forestRegion()`'s own procedural fill takes over, staying 8 m clear of the cube
+  // solver, domino toppler, jigsaw puzzler, plate spinner, the glowing pond and the cup-and-ball
+  // kids) against `game.zones.blocked()` (1 m pad), this wood's own 809 physics boxes (knee-to-head
+  // band only) and 262 physics circles plus the whole tracked cloud, then refined on a 0.25 m grid.
+  // `(36, 4)` came back clearest: 4.12 m from the nearest tracked box, circle or cloud point across
+  // the whole run (a static physics circle at (34, 8), not another vignette), radius 36.2 \u2014 well
+  // inside the fill boundary and clear of every other hand-placed spot in this wood. Ground there
+  // runs a gentle 1.057-1.130 m across the surrounding square (0.073 m of slope), flat enough for a
+  // standing figure with no terrain grading needed. Shirt colour 0x8a5a7a (dusty mauve) and pants
+  // colour 0x4a2a3a (dark wine) both checked by hand against every `shirt:`/`shirts:`/`pants:`
+  // literal already in this wood's own sprawling build \u2014 neither appears anywhere in this file.
+  //
+  // Built dead last of everything this wood adds, right after the plate spinner above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `BalloonTwister` itself too, the same
+  // spare-the-sequence trick the earlier five stops already needed, to keep this performer's
+  // idle-gesture clock from rippling into any later timing-sensitive check.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the inflate-twist-shrink cycle reads clearly against the forest floor is
+  // unverified \u2014 the usual caveat every round like this carries. The `BalloonTwister` rollout is
+  // now complete: all seven worlds have one.
+  {
+    const wbtx = 36, wbtz = 4, wbtry = atan2(0 - wbtx, 0 - wbtz);
+    const wbtWard = makeWardrobe(r, { shirts: [0x8a5a7a], pants: [0x4a2a3a] });
+    const wbtRig = makeHuman({ ...randomPerson(r, { wardrobe: wbtWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(wbtRig.group);
+    game.npcs.push(new BalloonTwister(game, wbtRig, { x: wbtx, z: wbtz, ry: wbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
+      cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] }));
+  }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

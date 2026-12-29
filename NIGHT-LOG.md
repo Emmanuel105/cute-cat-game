@@ -63258,3 +63258,35 @@ visual check was possible in this environment, so whether the inflate-twist-shri
 against the snow is unverified — the usual caveat. One world still to go in this rollout (Whisper
 Woods).
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2162 — a balloon twister reaches Whisper Woods, completing the rollout
+
+Sixth and final stop of the `BalloonTwister` rollout, carrying the unchanged controller from the
+Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak to Whisper Woods: **a
+street performer now stands on open forest floor east of the glade, well clear of the cube solver,
+domino toppler, jigsaw puzzler, plate spinner and the cup-and-ball kids elsewhere in this wood, one
+hand held up with a long balloon growing out of it** — blown up straight, bent into a dog-leg loop,
+held with a small bob, then shrunk away to nothing before the next one starts in a new colour.
+*"Hold still now... there we go!"* *"One dog, coming right up."* *"Don't squeeze it, puss — I've got
+a whole bag of these left."* Saying hello to her is the usual kind of friend too.
+
+No new code — the same `BalloonTwister` class from `55-npcs.js` parented onto this performer's
+raised hand, same as the five earlier stops; it places its own rig straight on
+`game.physics.ground0()`, so no terrain prop was needed. A headless probe (`game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames, then a second pass over 9000 more frames into a
+157,200-point NPC cloud) swept the open forest floor (radius 15-50, short of the 58 m fill
+boundary, at least 8 m clear of the cube solver, domino toppler, jigsaw puzzler, plate spinner, the
+glowing pond and the cup-and-ball kids) against `game.zones.blocked()`, this wood's 809 physics
+boxes and 262 physics circles plus the tracked cloud, then refined on a 0.25 m grid. `(36, 4)` came
+back clearest: 4.12 m from the nearest tracked box, circle or cloud point (a static physics circle
+at (34, 8), not another vignette), radius 36.2. Ground there runs a gentle 1.057-1.130 m slope
+across the surrounding square, flat enough that no grading was needed. Shirt colour 0x8a5a7a and
+pants colour 0x4a2a3a checked by hand against every hex literal already in this wood's build; the
+five balloon colours carry over unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Whisper Woods rose to 304 to meet.
+No visual check was possible in this environment, so whether the inflate-twist-shrink cycle reads
+clearly against the forest floor is unverified — the usual caveat. The `BalloonTwister` rollout is
+now complete: all seven worlds have one.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
