@@ -38827,6 +38827,47 @@ function buildVictorian(game, entry) {
     game.npcs.push(new BalloonTwister(game, vbtRig, { x: vbtx, z: vbtz, ry: vbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
       cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
 
+  // the `Boxer` rollout's fourth stop, same controller carried over unchanged from the Neighborhood,
+  // Candy Land and Robot City: a local stands out on the open green, red gloves up in a guard,
+  // bouncing and swaying, who throws a quick jab-cross combo every couple of seconds.
+  //
+  // A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames so every
+  // top-hat, bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the
+  // braider, the canal's own bottle tosser, the mud fight, the cube solver, the domino toppler, the
+  // jigsaw puzzler, the plate spinner and the balloon twister above had all settled, then a second
+  // pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 170,400-point cloud) swept a 1 m grid of open green (radius 15-85, short of the 88 m
+  // `victorianRegion()` fill boundary, at least 8 m clear of the cube solver at (24.5, -68), the
+  // domino toppler at (-40.5, 55.5), the jigsaw puzzler at (-33, 55), the plate spinner at (32, -44)
+  // and the balloon twister at (-79, -31)) against `game.zones.blocked()` and this town's own live
+  // physics boxes (knee-to-head band only) and circles plus the tracked cloud, then refined on a
+  // 0.25 m grid. `(48, 70)` came back clearest: 7.20 m from the nearest tracked box, circle or cloud
+  // point, radius 84.75 — the quiet north-east corner of town, over 80 m from the jigsaw puzzler, the
+  // closest hand-placed neighbour. Victorian's own floor is a flat `flatPlane()` (`ground0` = 0), so
+  // no terrain work was needed. Shirt colour 0x5a2a6a and pants colour 0x2a6a5a both checked by hand
+  // against every hex literal already in this town's own build — neither appears anywhere else in it;
+  // the glove colour is the shared `Boxer` class's own fixed 0xcc2a2a, unchanged.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the guard-and-combo cycle
+  // reads clearly against the open green is unverified — the usual caveat every round like this
+  // carries.
+  //
+  // Built dead last of everything this town adds, right after the balloon twister above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `Boxer` itself too, the same spare-the-sequence
+  // trick every vignette above it already needs.
+  { const vbxx = 48, vbxz = 70, vbxry = atan2(0 - vbxx, 0 - vbxz);
+    const vbxWard = makeWardrobe(r, { shirts: [0x5a2a6a], pants: [0x2a6a5a] });
+    const vbxRig = makeHuman({ ...randomPerson(r, { wardrobe: vbxWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vbxRig.group);
+    game.npcs.push(new Boxer(game, vbxRig, { x: vbxx, z: vbxz, ry: vbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
+      cries: ["Keep that guard up, puss — one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

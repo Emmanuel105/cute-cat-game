@@ -63385,3 +63385,34 @@ anywhere, "every NPC is in the scene graph" held, friend count in Robot City ros
 visual check was possible in this environment, so whether the guard-and-combo cycle reads clearly
 against the factory floor is unverified — the usual caveat. Four worlds still to go in this rollout.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2166 — a boxer reaches Victorian
+
+Fourth stop of the `Boxer` rollout, carrying the unchanged controller from the Neighborhood, Candy
+Land and Robot City to Victorian: **a local now stands out on the open green in the quiet
+north-east corner of town, red gloves up in a guard, bouncing lightly from foot to foot, who throws
+a quick jab-cross combo every couple of seconds.** *"Keep that guard up, puss — one-two, one-two!"*
+*"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."*
+Saying hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.load(3, 'from-hub')`, 3600 settling frames so
+every top-hat, bonnet, the lamplighter, the photographer, the bird bath's sparrows, the tailor, the
+braider, the canal's own bottle tosser, the mud fight, the cube solver, the domino toppler, the
+jigsaw puzzler, the plate spinner and the balloon twister had all settled, then a second pass over
+9000 more frames into a 170,400-point NPC cloud) swept a 1 m grid of open green (radius 15-85,
+short of the 88 m `victorianRegion()` fill boundary, at least 8 m clear of the cube solver, domino
+toppler, jigsaw puzzler, plate spinner and balloon twister) against `game.zones.blocked()`, this
+town's live physics boxes and circles plus the tracked cloud, then refined on a 0.25 m grid.
+`(48, 70)` came back clearest: 7.20 m from the nearest tracked box, circle or cloud point, radius
+84.75 — over 80 m from the jigsaw puzzler, the closest hand-placed neighbour. Victorian's floor is
+a flat `flatPlane()`, so no terrain work was needed. Shirt colour 0x5a2a6a and pants colour
+0x2a6a5a checked by hand against every hex literal already in this town's build; the glove colour
+is the shared class's own fixed red, unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Victorian rose to 323 to meet. No
+visual check was possible in this environment, so whether the guard-and-combo cycle reads clearly
+against the open green is unverified — the usual caveat. Three worlds still to go in this rollout
+(Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.
