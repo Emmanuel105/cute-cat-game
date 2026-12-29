@@ -63912,3 +63912,41 @@ at round 2179's own commit, matching `origin/main` exactly; the local `main` ref
 committing — nothing was at risk, just the same stale local branch pointer recent rounds keep running
 into. Three worlds left in this rollout (Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2181 — skittles reaches Sunny Shore
+
+The `Skittler` rollout's fifth stop (Neighborhood round 2177, Candy Land round 2178, Robot City
+round 2179, Victorian round 2180): the same kid, garden skittles and controller carried over
+unchanged, now set up on the dry sand south-west of the plate spinner. **A kid rolls a wooden ball
+along the ground at a short row of five pins, knocks two or three flat, holds a beat, then stands
+them back up in a puff of dust for another go.** *"Three down, two to go."* *"Mind your tail, puss —
+I'm about to roll."* *"Watch this — straight down the middle."* Saying hello to them is a new friend,
+same as everyone else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, which already calls
+`game.physics.ground0()` for the rig, the pins and the ball, so it needed no `placeT`/`boxT` to work
+on this coast's rolling dunes. A headless probe (a scratch script against `test/stub-three.mjs`:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every palm, hut, crab,
+turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids and the darts player had
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames into a 154,200-point cloud) swept a 2 m grid of the open dry sand (x ≤ 11, short of the
+wet-sand line, radius 10-50, short of the 58 m `beachRegion()` fill boundary) against
+`game.zones.blocked()`, this coast's 154 live physics boxes in the knee-to-head band, its 273
+physics circles and the tracked cloud, then refined on a 0.5 m grid. `(-34, -36)` came back
+clearest: 3.53 m from the nearest tracked box, circle or cloud point, radius 49.5 — well short of
+the fill boundary and over 16 m from the plate spinner at (-19,-29), the closest hand-placed
+neighbour. Facing south cleared the pin row best, though only by 1.91 m at the tightest pin — this
+stretch of sand is far more built-up than the other worlds' own hand-built hearts, so the margin
+here runs tighter than most other stops in this rollout, but it's still clear. Ground there runs a
+gentle, smooth 0.665-0.717 m slope, so no terrain grading was needed. Shirt colour 0x3a8a4a and
+pants colour 0x2a2a6a both checked by hand against every hex literal already in this coast's own
+build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 99%, and Sunny
+Shore's friend count rose from 289 to 290 to meet (confirmed via `git stash`). No visual check was
+possible in this environment, so whether the ball and the pins line up convincingly against the sand
+is unverified — the usual caveat. The local checkout was again on a detached HEAD at round 2180's
+own commit, matching `origin/main`; the local `main` ref was moved to it before committing. Two
+worlds left in this rollout (Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

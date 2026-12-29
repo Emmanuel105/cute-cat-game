@@ -8816,6 +8816,53 @@ function buildBeach(game, entry) {
     placeT(game, U, makeDartboard(), sdpBx, sdpBz, sdpry);
     boxT(game, sdpBx, sdpBz, 0.35, 1.3, 0.35, { cam: false }); }
 
+  // SKITTLES rollout, fifth stop (Neighborhood round 2177, Candy Land round 2178, Robot City round
+  // 2179, Victorian round 2180): the same kid, garden skittles and `Skittler` controller (55-npcs.js)
+  // carried over unchanged — a wooden ball rolled along the ground at a short row of five pins, two
+  // or three knocked flat each time, a beat, then stood back up in a puff of dust for another go.
+  // `Skittler`'s own constructor already calls `game.physics.ground0()` for the rig, the pins and the
+  // ball, so it needs no change to work on this coast's rolling dunes — no `placeT`/`boxT` needed,
+  // the same way `CubeSolver`, `DominoToppler`, `JigsawPuzzler`, `PlateSpinner` and `BalloonTwister`
+  // above already skip them on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')` directly, 3600 settling frames so every palm,
+  // hut, crab, turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids and the darts
+  // player above had settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 154,200-point cloud) swept a 2 m grid of the open dry sand
+  // (x <= 11, short of the wet-sand zone `game.zones` marks off from there, radius 10-50, short of
+  // the 58 m hand-off where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this coast's own 154 live physics boxes in the knee-to-head band, its
+  // 273 physics circles and the tracked cloud, then refined on a 0.5 m grid. `(-34, -36)` came back
+  // clearest: 3.53 m from the nearest tracked box, circle or cloud point, radius 49.5 — well short
+  // of the fill boundary and over 16 m from the plate spinner at (-19,-29), the closest hand-placed
+  // neighbour. Facing south (-z) cleared the pin row best: 1.91 m to the nearest tracked point at
+  // the row's tightest pin, against 1.25-1.84 m for the other three facings checked — this stretch
+  // of sand is far more built-up than the other worlds' own hand-built hearts, so the margin here
+  // runs tighter than most other stops in this rollout, but still clear. Ground there runs a gentle,
+  // smooth 0.665-0.717 m slope across the surrounding 0.8 m square, well within the
+  // smooth-second-derivative terrain this game needs to keep its ink line from showing as a facet,
+  // so no terrain grading was needed. Shirt colour 0x3a8a4a and pants colour 0x2a2a6a both checked
+  // by hand against every hex literal already in this coast's own build — neither appears anywhere
+  // else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the ball and the pins line up convincingly against the sand is
+  // unverified — the usual caveat every round like this carries. Two worlds left in this rollout
+  // (Frosty Peak, Whisper Woods). Built dead last of everything this coast adds, right after the
+  // darts player above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every
+  // round like this uses.
+  { const sskx = -34, sskz = -36, sskry = PI;
+    const sskWard = makeWardrobe(r, { shirts: [0x3a8a4a], pants: [0x2a2a6a] });
+    const sskRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: sskWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(sskRig.group);
+    game.npcs.push(new Skittler(game, sskRig, { x: sskx, z: sskz, ry: sskry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
