@@ -63355,3 +63355,33 @@ anywhere, "every NPC is in the scene graph" held, friend count in Candy Land ros
 visual check was possible in this environment, so whether the guard-and-combo cycle reads clearly
 against the sweet-ground is unverified — the usual caveat. Five worlds still to go in this rollout.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2165 — a boxer reaches Robot City
+
+Third stop of the `Boxer` rollout, carrying the unchanged controller from the Neighborhood and
+Candy Land to Robot City: **an off-shift worker now stands out on the open factory floor east of
+downtown, red gloves up in a guard, bouncing lightly from foot to foot, who throws a quick
+jab-cross combo every couple of seconds.** *"Keep that guard up, puss — one-two, one-two!"*
+*"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."*
+Saying hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so
+every wandering and patrolling robot, the sentry, the freeze dancer, the Braider, the checkers and
+ping-pong pairs, the paper-ball fight, the crossword and cube solvers, the domino toppler, the
+jigsaw puzzler, the plate spinner and the balloon twister had all settled, then a second pass over
+9000 more frames into a 150,000-point NPC cloud) swept a 2 m grid of open factory floor (radius
+15-90, short of the 98 m procedural-fill boundary, at least 8 m clear of the jigsaw puzzler, domino
+toppler, plate spinner, cube solver, balloon twister and the radar-dish tower) against
+`game.zones.blocked()`, this city's 1307 live physics boxes and 276 physics circles plus the
+tracked cloud, then refined on a 0.5 m grid. `(20.5, -63)` came back clearest: 6.50 m from the
+nearest tracked box, circle or cloud point, radius 66.25 — 13.5 m from the domino toppler, the
+closest hand-placed neighbour. Robot City's floor is a flat `flatPlane()`, so no terrain work was
+needed. Shirt colour 0x2a5a8a and pants colour 0x6a3a2a checked by hand against every hex literal
+already in this city's build; the glove colour is the shared class's own fixed red, unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Robot City rose to 281 to meet. No
+visual check was possible in this environment, so whether the guard-and-combo cycle reads clearly
+against the factory floor is unverified — the usual caveat. Four worlds still to go in this rollout.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
