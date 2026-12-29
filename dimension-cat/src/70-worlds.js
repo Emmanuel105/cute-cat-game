@@ -19813,6 +19813,46 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new BalloonTwister(game, cbtRig, { x: cbtx, z: cbtz, ry: cbtry, colors: [0xd6456a, 0x4ab572, 0x5a7ad6, 0x9a4ac8, 0xe8a85a], rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16),
       cries: ["Hold still now... there we go!", "One dog, coming right up.", "Don't squeeze it, puss \u2014 I've got a whole bag of these left."] })); }
 
+  // the `Boxer` rollout's second stop, same controller carried over from the Neighborhood unchanged:
+  // a street performer stands out on open sweet-ground, red gloves up in a guard, bouncing and
+  // swaying, who throws a quick jab-cross combo every couple of seconds.
+  //
+  // A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every
+  // gumdrop beetle and vignette above \u2014 including the plate spinner and the balloon twister \u2014
+  // had all settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a 141,600-point cloud) swept a 2 m grid of open sweet-ground (radius 15-85,
+  // short of the 92 m fill boundary where `candyRegion()`'s own procedural fill takes over, and at
+  // least 8 m clear of both the plate spinner at (-42, -57) and the balloon twister at (-32.5, 23.5))
+  // against `game.zones.blocked()`, this land's own 1843 live physics boxes and 261 physics circles
+  // plus the whole tracked cloud, then refined on a 0.5 m grid. `(-22, -77)` came back clearest: 6.58 m
+  // from the nearest tracked box, circle or cloud point, radius 80.1 \u2014 well inside the fill
+  // boundary, 28 m from the plate spinner and over 100 m from the balloon twister. Candy Land never
+  // uses terrain height (`ground0` reads a plain 0 there, confirmed at this spot and its corners too),
+  // so no terrain work was needed. Shirt colour 0x3a6a8a and pants colour 0x6a2a4a both checked by
+  // hand against every hex literal already in this land's own build \u2014 neither appears anywhere in
+  // it; the glove colour is the shared `Boxer` class's own fixed 0xcc2a2a, unchanged from every other
+  // stop.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the guard-and-combo cycle reads
+  // clearly against the sweet-ground is unverified \u2014 the usual caveat every round like this
+  // carries.
+  //
+  // Built dead last of everything this land adds, right after the balloon twister above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `rand: r` is passed through to `Boxer` itself too, the same spare-the-sequence
+  // trick the two vignettes above it already need.
+  { const cbxx = -22, cbxz = -77, cbxry = atan2(0 - cbxx, 0 - cbxz);
+    const cbxWard = makeWardrobe(r, { shirts: [0x3a6a8a], pants: [0x6a2a4a] });
+    const cbxRig = makeHuman({ ...randomPerson(r, { wardrobe: cbxWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cbxRig.group);
+    game.npcs.push(new Boxer(game, cbxRig, { x: cbxx, z: cbxz, ry: cbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
+      cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

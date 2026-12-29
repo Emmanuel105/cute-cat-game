@@ -63327,3 +63327,31 @@ meet. No visual check was possible in this environment, so whether the guard-and
 clearly on the lawn is unverified — the usual caveat. One vignette down, six worlds still to go in
 this rollout.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2164 — a boxer reaches Candy Land
+
+Second stop of the `Boxer` rollout, carrying the unchanged controller from the Neighborhood to
+Candy Land: **a street performer now stands out on the open sweet-ground south of the chocolate
+river, red gloves up in a guard, bouncing lightly from foot to foot, who throws a quick jab-cross
+combo every couple of seconds.** *"Keep that guard up, puss — one-two, one-two!"* *"Footwork,
+footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."* Saying
+hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then
+a second pass over 9000 more frames into a 141,600-point NPC cloud) swept a 2 m grid of open
+sweet-ground (radius 15-85, short of the 92 m procedural-fill boundary, at least 8 m clear of the
+plate spinner and the balloon twister) against `game.zones.blocked()`, this land's 1843 physics
+boxes and 261 physics circles plus the tracked cloud, then refined on a 0.5 m grid. `(-22, -77)`
+came back clearest: 6.58 m from the nearest tracked box, circle or cloud point, radius 80.1 — well
+south of the chocolate river, 28 m from the plate spinner and over 100 m from the balloon twister.
+Candy Land is flat everywhere (`ground0` reads 0 at the spot and all four corners), so no terrain
+work was needed. Shirt colour 0x3a6a8a and pants colour 0x6a2a4a checked by hand against every hex
+literal already in this land's build; the glove colour is the shared class's own fixed red,
+unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count in Candy Land rose to 271 to meet. No
+visual check was possible in this environment, so whether the guard-and-combo cycle reads clearly
+against the sweet-ground is unverified — the usual caveat. Five worlds still to go in this rollout.
+Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
