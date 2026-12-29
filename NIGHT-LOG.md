@@ -63838,3 +63838,40 @@ confirmed `origin/main` already matched the detached HEAD, so the local `main` r
 before committing — nothing was at risk, just a stale local branch pointer, the same thing recent
 rounds keep running into. Five worlds left in this rollout. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2179 — skittles reaches Robot City
+
+The `Skittler` rollout's third stop (Neighborhood round 2177, Candy Land round 2178): the same kid,
+garden skittles and controller carried over unchanged, now set up on the open factory floor.
+**A kid rolls a wooden ball along the ground at a short row of five pins, knocks two or three flat,
+holds a beat, then stands them back up in a puff of dust for another go.** *"Three down, two to go."*
+*"Mind your tail, puss — I'm about to roll."* *"Watch this — straight down the middle."* Saying hello
+to them is a new friend, same as everyone else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, the pins and ball still the controller's
+own meshes parented straight to `game.world` rather than a baked prop. A headless probe (a scratch
+script against `test/stub-three.mjs`: `game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling
+frames so every wandering and patrolling robot, the sentry, the Braider, the checkers and ping-pong
+pairs, the paper-ball fight, the crossword and cube solvers, the domino toppler, the jigsaw puzzler,
+the plate spinner, the balloon twister, the boxer and the darts player had all settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+151,200-point cloud) swept a 2 m grid of the open factory floor (radius 15-90, short of the 98 m
+`robotRegion()` fill boundary) against `game.zones.blocked()`, this city's 1302 live physics boxes in
+the knee-to-head band, its 278 physics circles and the tracked cloud, then refined on a 0.5 m and
+finally a 0.25 m grid. `(55.5, 66)` came back clearest: 6.27 m from the nearest tracked box, circle or
+cloud point, radius 86.2 — well inside the fill boundary and over 93 m from the balloon twister, the
+boxer and the darts player, this city's other hand-placed neighbours. Facing north (+z) cleared the
+pin row best: 5.37 m to spare 2.4 m out, against 3.91-4.65 m for the other three facings checked.
+This city's own floor is a flat `flatPlane()` (`ground0` = 0 at both points), so no terrain work was
+needed. Shirt colour 0x3a8a4a and pants colour 0x2a2a6a both checked by hand against every hex
+literal already in this city's own build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, walkability held at its usual 87%, and Robot City's
+friend count rose from 282 to 283 to meet (confirmed via `git stash`). No visual check was possible in
+this environment, so whether the ball and the pins line up convincingly against the factory floor is
+unverified — the usual caveat. While starting this round, found the local checkout on a detached HEAD
+at round 2178's own commit, matching `origin/main` exactly; the local `main` ref was moved to it before
+committing — nothing was at risk, just the same stale local branch pointer recent rounds keep running
+into. Four worlds left in this rollout. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
