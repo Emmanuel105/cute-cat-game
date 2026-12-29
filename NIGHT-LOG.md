@@ -63416,3 +63416,34 @@ visual check was possible in this environment, so whether the guard-and-combo cy
 against the open green is unverified — the usual caveat. Three worlds still to go in this rollout
 (Sunny Shore, Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2167 — a boxer reaches Sunny Shore
+
+Fifth stop of the `Boxer` rollout, carrying the unchanged controller from the Neighborhood, Candy
+Land, Robot City and Victorian to Sunny Shore: **a local now stands out on the dry sand north of
+the pier, red gloves up in a guard, bouncing lightly from foot to foot, who throws a quick
+jab-cross combo every couple of seconds.** *"Keep that guard up, puss — one-two, one-two!"*
+*"Footwork, footwork, never flat-footed."* *"No ring out here, just the open grass. Still counts."*
+Saying hello to them is the usual kind of friend too.
+
+No new code — the same `Boxer` class from `55-npcs.js`, same red glove geometry parented onto both
+hands. A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so
+every sunbather, the lifeguard, the fisherman, the sellers, the juggler, the chalk artist, the
+crossword solver, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner and
+the balloon twister had all settled, then a second pass over 9000 more frames into a
+153,000-point NPC cloud) swept a 2 m grid of the dry sand (radius 15-50, short of the 58 m
+`beachRegion()` fill boundary) against `game.zones.blocked()`, this shore's 252 live physics boxes
+and 271 physics circles plus the tracked cloud, then refined on a 0.5 m and finally a 0.25 m grid.
+`(-15, 24.5)` came back clearest: 4.16 m from the nearest tracked box, circle or cloud point,
+radius 28.7 — 4.9 m from the photographer, the closest fixed neighbour (a wandering Wanderer
+passed 4.5 m off too, but that one only ever drifts through). Ground there runs a gentle
+0.02-0.04 m rise per metre in every direction, smooth enough that no terrain grading was needed.
+Shirt colour 0x8a3a3a and pants colour 0x4a3a5a checked by hand against every hex literal already
+in this shore's build; the glove colour is the shared class's own fixed red, unchanged.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, friend count on Sunny Shore rose to 288 to meet.
+No visual check was possible in this environment, so whether the guard-and-combo cycle reads
+clearly against the sand is unverified — the usual caveat. Two worlds still to go in this rollout
+(Frosty Peak, Whisper Woods). Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
