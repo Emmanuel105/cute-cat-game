@@ -80280,6 +80280,56 @@ function buildForest(game, entry) {
     boxT(game, wdpBx, wdpBz, 0.35, 1.3, 0.35, { cam: false });
   }
 
+  // the `Skittler` rollout's seventh and last stop (Neighborhood round 2177, Candy Land round
+  // 2178, Robot City round 2179, Victorian round 2180, Sunny Shore round 2181, Frosty Peak round
+  // 2182): the same kid, garden skittles and controller carried over unchanged, set up on the open
+  // forest floor east of the glade. `Skittler`'s own constructor already calls
+  // `game.physics.ground0()` for the rig, the pins and the ball, the same way the darts player
+  // above already does on this wood's own uneven floor, so no change was needed for it to work
+  // here.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above — including the darts
+  // player just above — had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 159,000-point cloud) swept a 2 m grid of the open
+  // forest floor (radius 10-50, short of the 58 m radius where `forestRegion()`'s own procedural
+  // fill takes over, against `game.zones.blocked()`, this wood's own 714 physics boxes
+  // (knee-to-head band only), 265 physics circles and the tracked cloud, then refined on a 0.5 m
+  // grid. `(22, 9)` came back clearest: 5.58 m from the nearest tracked box, circle or cloud point
+  // at the rig's own spot, radius 23.8 — comfortably short of the 58 m hand-off and well clear of
+  // the darts player at (-48.5, -3) on the far side of the glade. Facing straight ahead (+z, `ry =
+  // 0`) cleared the pin row best: 4.42 m to the nearest tracked point at the row's own spot against
+  // 3.37-4.53 m for the other three facings checked, and left the row's own ground nearly flat
+  // (0.883-0.921 m across the row's 0.88 m span, against 0.937-1.010 m for the next-best facing) —
+  // `Skittler` bakes every pin to one shared ground height, so the flattest facing was the right
+  // call even though its own row-clearance edge over the runner-up was a fraction of a metre.
+  // Ground slopes gently from the rig's own 1.13 m down to the row's own ~0.90 m over the 2.4 m gap
+  // between them, an ordinary forest-floor grade, no terrain grading needed. Shirt colour 0x3a7a6a
+  // and pants colour 0x6a2a5a both checked by hand against every hex literal already in this
+  // wood's own sprawling build — neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the ball and the pins line up convincingly against the forest floor is
+  // unverified — the usual caveat every round like this carries. The `Skittler` rollout is now
+  // complete: all seven worlds have one, same as the darts player, boxer, balloon twister and plate
+  // spinner before it. Built dead last of everything this wood adds, right after the darts player
+  // above and right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like
+  // this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own
+  // shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted
+  // every random pick already placed above it.
+  {
+    const wslx = 22, wslz = 9, wslry = 0;
+    const wslWard = makeWardrobe(r, { shirts: [0x3a7a6a], pants: [0x6a2a5a] });
+    const wslRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: wslWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(wslRig.group);
+    game.npcs.push(new Skittler(game, wslRig, { x: wslx, z: wslz, ry: wslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
+      cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

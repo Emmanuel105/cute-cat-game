@@ -63991,3 +63991,45 @@ against the snow is unverified — the usual caveat. `Skittler` has now reached 
 worlds; only Whisper Woods is left. The local checkout was again on a detached HEAD at round
 2181's own commit, matching `origin/main`; the local `main` ref was moved to it before
 committing. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2183 — skittles finishes the rollout in Whisper Woods
+
+The `Skittler` rollout's seventh and last stop (Neighborhood round 2177, Candy Land round 2178,
+Robot City round 2179, Victorian round 2180, Sunny Shore round 2181, Frosty Peak round 2182): the
+same kid, garden skittles and controller carried over unchanged, now set up on the open forest
+floor east of the glade, past the darts player on the far side. **A kid rolls a wooden ball along
+the ground at a short row of five pins, knocks two or three flat, holds a beat, then stands them
+back up in a puff of dust for another go.** *"Three down, two to go."* *"Mind your tail, puss —
+I'm about to roll."* *"Watch this — straight down the middle."* Saying hello to them is a new
+friend, same as everyone else.
+
+No new code — the same `Skittler` class from `55-npcs.js`, which already calls
+`game.physics.ground0()` for the rig, the pins and the ball, so it needed no `placeT`/`boxT` to
+work on this wood's uneven floor, the same way the darts player right above it already manages.
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.load(6, 'from-hub')` directly, 3600 settling frames so every deer, fox, hare, frog,
+dragonfly and every vignette already placed in this wood — darts player included — had all
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+more frames into a 159,000-point cloud) swept a 2 m grid of the open forest floor (radius 10-50,
+short of the 58 m radius where `forestRegion()`'s own procedural fill takes over) against
+`game.zones.blocked()`, this wood's own 714 physics boxes, 265 physics circles and the tracked
+cloud, then refined on a 0.5 m grid. `(22, 9)` came back clearest: 5.58 m from the nearest tracked
+box, circle or cloud point, radius 23.8 — comfortably inside the fill boundary and well clear of
+the darts player at (-48.5, -3) across the glade. Facing straight ahead cleared the pin row best
+(4.42 m against 3.37-4.53 m for the other three facings) and left the row's shared ground height
+nearly flat, 0.883-0.921 m across its own 0.88 m span, against a steeper 0.937-1.010 m for the
+next-best facing — `Skittler` bakes every pin to one shared height, so flatness mattered more
+than the raw clearance edge. Ground slopes gently from the rig's own 1.13 m down to the row's
+~0.90 m over the 2.4 m gap between them, an ordinary forest grade, no terrain grading needed.
+Shirt colour 0x3a7a6a and pants colour 0x6a2a5a both checked by hand against every hex literal
+already in this wood's own sprawling build — neither appears anywhere else in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at its usual 98%, and
+Whisper Woods' friend count rose from 306 to 307 to meet (confirmed via `git stash`). No visual
+check was possible in this environment, so whether the ball and the pins line up convincingly
+against the forest floor is unverified — the usual caveat. The `Skittler` rollout is now
+complete: all seven worlds have one, joining the darts player, boxer, balloon twister and plate
+spinner before it. The local checkout was again on a detached HEAD at round 2182's own commit,
+matching `origin/main`; the local `main` ref was moved to it before committing. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
