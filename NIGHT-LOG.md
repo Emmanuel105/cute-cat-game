@@ -64374,3 +64374,35 @@ check was possible in this environment (no browser, no Playwright), so whether t
 clears the board, or whether the hole reads clearly against the raised end, is unverified — the usual
 caveat every round like this carries. Six worlds remain for the rollout: Candy Land, Robot City,
 Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2193 — the cornhole board reaches Candy Land
+
+Second stop of the `CornholeTosser`/`makeCornholeBoard()` rollout, both pieces carried over from the
+Neighborhood unchanged: a kid lobs a bean bag underhand at a raised, slanted board with a hole near
+its high end, most throws thumping flat onto the wood, roughly one in three vanishing through the
+hole with a puff and a click. *"Through the hole and it's a gumdrop, same as it's always been."*
+*"Board's sturdier than it looks, puss — go on, stand closer."* *"Miss the hole and it still counts
+— just not for as much."* Saying hello to them is a new friend.
+
+A headless probe (`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so every
+gingerbread man and vignette already built — the coin flipper included — had settled, then a second
+pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+144,000-point cloud) swept a 2 m grid of open sweet-ground (radius 15-85, short of the 92 m radius
+where the procedural outer fill takes over) against `game.zones.blocked()`, this land's own 1831 live
+physics boxes in the knee-to-head band, its 265 physics circles and the tracked cloud, then refined
+on a 0.5 m grid without improving on the coarse pass. `(-35.5, -68.3)` came back clearest: 7.30 m
+from the nearest tracked box, circle or cloud point, radius 77.0 — short of the fill boundary and
+clear of the coin flipper, skittler, balloon twister, boxer and plate spinner already out there.
+Facing `ry: -π/2` put the board 2.08 m west at (-37.58, -68.3), itself 6.32 m clear of everything
+else the same sweep tracked. Candy Land never uses terrain height (`ground0` reads a plain 0 at both
+points), so no terrain work was needed. Shirt colour 0x2a6a9a and pants colour 0x3a2a5a both checked
+by hand against every hex literal already in this land's own build — no clash.
+
+Built dead last, right after the coin flipper, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this land's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Candy Land's friend count
+rose to 275. No visual check was possible in this environment (no browser, no Playwright), so whether
+the toss actually clears the board, or whether the hole reads clearly against the sweet-ground, is
+unverified — the usual caveat every round like this carries. Five worlds remain for the rollout:
+Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.

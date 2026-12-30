@@ -20201,6 +20201,52 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new CoinFlipper(game, ccfRig, { x: ccfx, z: ccfz, ry: ccfry,
       cries: ["Heads it's a gumdrop, tails it's a toffee \u2014 either way I win.", "Call it quick, puss, before it lands in the frosting.", "Three heads running \u2014 my luck's as sweet as this place."] })); }
 
+  // the `CornholeTosser`/`makeCornholeBoard()` rollout's second stop (Neighborhood round 2192),
+  // same two pieces carried over unchanged: a kid lobs a bean bag underhand at a raised, slanted
+  // board with a hole near its high end, most throws thumping flat onto the wood, roughly one in
+  // three vanishing through the hole with a puff and a click.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man and vignette above
+  // \u2014 including the coin flipper just above \u2014 had settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 144,000-point
+  // cloud) swept a 2 m grid of open sweet-ground (radius 15-85, short of the 92 m radius where
+  // `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this land's
+  // own 1831 live physics boxes (knee-to-head band only), 265 physics circles and the whole tracked
+  // cloud, then refined on a 0.5 m grid without improving on the coarse pass. `(-35.5, -68.3)` came
+  // back clearest: 7.30 m from the nearest tracked box, circle or cloud point, at radius 77.0 \u2014
+  // short of the 92 m fill boundary and clear of the coin flipper, skittler, balloon twister, boxer
+  // and plate spinner already standing on this land's own sweet-ground. Facing `ry: -PI/2` put the
+  // board 2.08 m west at (-37.58, -68.3), itself 6.32 m clear of everything else the same sweep
+  // tracked. Candy Land never uses terrain height (`ground0` reads a plain 0 at both points,
+  // confirmed), so no terrain work was needed. Shirt colour 0x2a6a9a and pants colour 0x3a2a5a both
+  // checked against every hex literal already in this land's own build \u2014 neither appears
+  // anywhere in it.
+  //
+  // Built dead last of everything this land adds, right after the coin flipper above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`, `this.inHole`) come off
+  // the shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the toss actually
+  // clears the board, or whether the hole reads clearly against the raised end, is unverified \u2014
+  // the usual caveat every round like this carries. Five worlds remain for the rollout: Robot City,
+  // Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const cchx = -35.5, cchz = -68.3, cchry = -PI / 2;
+    const cchWard = makeWardrobe(r, { shirts: [0x2a6a9a], pants: [0x3a2a5a] });
+    const cchRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: cchWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cchRig.group);
+    game.npcs.push(new CornholeTosser(game, cchRig, { x: cchx, z: cchz, ry: cchry,
+      cries: ["Through the hole and it's a gumdrop, same as it's always been.", "Board's sturdier than it looks, puss \u2014 go on, stand closer.", "Miss the hole and it still counts \u2014 just not for as much."] }));
+    const cchBx = cchx + sin(cchry) * 2.08, cchBz = cchz + cos(cchry) * 2.08;
+    place(game, U, makeCornholeBoard(), cchBx, cchBz, cchry);
+    game.physics.addBox(cchBx, 0.25, cchBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
