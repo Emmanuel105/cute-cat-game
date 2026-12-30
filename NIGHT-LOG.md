@@ -64657,3 +64657,34 @@ usual caveat this time, since this round invented a new water feature rather tha
 Frosty Peak remains the last world for the `BottleTosser` rollout, and will need a water feature of
 its own too — the village pond there is frozen but for one small ice-fishing hole, the same scale
 problem this round just solved for Robot City.
+
+## Round 2201 — a hot spring finishes the `BottleTosser` rollout on Frosty Peak
+
+Seventh and last stop of the `BottleTosser` rollout, closing the gap round 2200 flagged: this
+mountain's only open water, the angler's pond, is frozen solid but for his own 0.55 m fishing hole —
+nowhere near the class's fixed 3 m throw. Same fix as Robot City's coolant tank, adapted to the
+theme rather than copied outright: the mountain gets a patch of ground the cold can't reach.
+**A small geothermal hot spring now steams on the open snow south of the village square, teal water
+glowing between a ring of bare, rain-dark volcanic rock, and a traveller lobs an empty bottle out
+into it in the same windup-throw-bob arc as every other stop on this rollout.** *"Warmest spot on
+the whole mountain, and somehow I still can't find my own bottle in it."* *"Careful where you step,
+puss — that rock's slicker than it looks."* *"Message says 'help, trapped in a hot spring.' Wrote it
+myself, for a laugh."* Saying hello to him is a new friend.
+
+New `makeHotSpring()` (62-props-nature.js, right beside `makeIcePond()`): the ice pond's own shape
+with the ice swapped for a teal, slowly-scrolling surface (`makeGlowPond()`'s current trick), the
+snow-chunk ring swapped for volcanic rock, and a handful of drifting steam wisps borrowed from
+`makeCocoaMug()`'s own fading sprite — no physics box, same as every pond in the game.
+
+A headless probe (`game.load(5, 'from-hub')`, 3600 settling frames, then a 9000-frame position
+sample into a 142,800-point cloud) swept the open snowfield south of the square and found `(3,
+-13.5)` for the spring and `(1, -10)` for the traveller, facing it: both well over 7 m clear of
+everything tracked, and the bottle's own fixed throw lands just 1.03 m from the spring's centre —
+comfortably inside its 2.5 m radius. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held,
+walkability held at 98%, and Frosty Peak's friend count rose to 287. No visual check was possible in
+this environment (no browser, no Playwright), so whether the spring reads as warm against the snow,
+or a bottle floating in it looks believable, is unverified — more than the usual caveat, since this
+invents a new water feature rather than reusing one. `BottleTosser` has now reached all seven
+worlds, joining the darts player, skittler, boxer, balloon twister, coin flipper, plate spinner and
+cornhole kid as a completed rollout.

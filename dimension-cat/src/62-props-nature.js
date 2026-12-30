@@ -646,6 +646,28 @@ function makeIcePond(game, x, z, rad, r = rnd) {
   for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; mesh(G.sphere(1, 7, 5), mat(0xdfe8f0, { roughness: 1 }), { x: cos(a) * (rad + 0.4), y: 0.05, z: sin(a) * (rad + 0.4), sx: r.range(0.2, 0.35), sy: r.range(0.15, 0.25), sz: r.range(0.2, 0.35), parent: g }); }
   return g;
 }
+/** A geothermal hot spring: open, steaming water the mountain's own cold never quite reaches, built
+    on `makeIcePond()`'s own shape but with the ice swapped for a teal-glowing, slowly scrolling
+    surface (the current trick `makeGlowPond()` already uses), the snow-chunk ring swapped for bare,
+    rain-dark volcanic rock (meltwater keeps the snow off it the same few feet out that keeps it off
+    the water itself), and a handful of steam wisps drifting up off the surface and fading before they
+    rise far — the same drifting-sprite trick `makeCocoaMug()`'s own steam already uses, just taller
+    and slower. No physics box, same as every other pond in the game: the cat already walks on open
+    water everywhere else, so this one is no different. */
+function makeHotSpring(game, x, z, rad, r = rnd) {
+  const y0 = game.physics.ground0(x, z), g = group(x, y0, z, game.world);
+  const water = mat(0x2a7a7a, { roughness: 0.15, metalness: 0.15, transparent: true, opacity: 0.88, emissive: 0x4fd0c8, emissiveIntensity: 0.45, map: TEX.water() });
+  mesh(G.cyl(rad, rad, 0.06, 28), water, { y: 0.02, shadow: 'receive', parent: g });
+  mesh(G.cyl(rad + 0.5, rad + 0.65, 0.14, 28), mat(0x4a443e, { roughness: 1 }), { y: -0.01, shadow: 'receive', parent: g });   // bare wet rock, melted clear of snow
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; mesh(G.sphere(1, 7, 5), mat(0x3f3a34, { roughness: 1 }), { x: cos(a) * (rad + 0.4), y: 0.08, z: sin(a) * (rad + 0.4), sx: r.range(0.25, 0.45), sy: r.range(0.2, 0.35), sz: r.range(0.25, 0.45), parent: g }); }   // volcanic rocks ringing it, in place of the ice pond's snow chunks
+  const wisps = []; for (let i = 0; i < 5; i++) { const a = r() * TAU, d = r() * rad * 0.7; wisps.push({ s: glowSprite(0xeaf6f6, 0.5, 0.4, g), x0: cos(a) * d, z0: sin(a) * d, ph: r() * TAU }); }
+  g.userData.light = pointLight(0x4fd0c8, 9, 10, 0, 0.6, 0, g);
+  g.userData.update = (dt, t) => {
+    water.map.offset.x = t * 0.006; g.userData.light.intensity = 7 + sin(t * 1.1) * 2;
+    for (const w of wisps) { const k = (t * 0.28 + w.ph / TAU) % 1; w.s.position.set(w.x0, 0.15 + k * 1.3, w.z0); w.s.material.opacity = 0.4 * (1 - k); w.s.scale.setScalar(0.4 + k * 0.7); }
+  };
+  return g;
+}
 /** A low three-legged stool, just tall enough to sit a fisherman beside an ice hole. */
 function makeIceStool() {
   const g = new THREE.Group(), wood = mat(0x5a3a22, { roughness: 0.9, map: TEX.planks(24, 20) });

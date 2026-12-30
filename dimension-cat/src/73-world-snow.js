@@ -9083,6 +9083,71 @@ function buildSnowVillage(game, entry) {
     placeT(game, U, makeCornholeBoard(), fpchBx, fpchBz, fpchry);
     boxT(game, fpchBx, fpchBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // The `BottleTosser` rollout (55-npcs.js) reached six of the seven worlds by round 2200 — Sunny
+  // Shore's surf, Candy Land's chocolate river, Victorian's canal, the Neighborhood's lake, Whisper
+  // Woods' glowing pond and Robot City's own purpose-built coolant pool — and stalled here for the
+  // same reason it stalled in Robot City: this mountain's only body of open water, the pond at (18, 8)
+  // (`makeIcePond()`, above), is frozen solid but for the angler's own 0.55 m ice-fishing hole, nowhere
+  // near the 3 m throw the class needs. Rather than force it onto that hole, this mountain gets the
+  // thing it was actually missing: a patch of ground the cold never quite reaches. **A small
+  // geothermal hot spring now steams on the open snow south of the square, water glowing teal between
+  // a ring of bare, rain-dark volcanic rock — and a traveller lobs an empty bottle out into it in the
+  // same lazy overhand arc as every other stop on this rollout, splashing down and bobbing in the
+  // steam before he wades in for it and starts again.** *"Warmest spot on the whole mountain, and
+  // somehow I still can't find my own bottle in it."* *"Careful where you step, puss — that rock's
+  // slicker than it looks."* *"Message says 'help, trapped in a hot spring.' Wrote it myself, for
+  // a laugh."* Saying hello to him is a new friend.
+  //
+  // New `makeHotSpring()` (62-props-nature.js, right after `makeIcePond()`): that function's own
+  // shape with the ice swapped for a teal-glowing, slowly scrolling surface (`makeGlowPond()`'s own
+  // current trick), the snow-chunk ring swapped for bare volcanic rock, and a handful of drifting
+  // steam wisps reusing `makeCocoaMug()`'s own fading-sprite trick, taller and slower. No physics box,
+  // same as every pond in the game.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer already built — including the cornhole kid and coin
+  // flipper just above — had settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 142,800-point cloud) swept a 1.5 m grid of the open
+  // snowfield south of the square (radius 10-45) against this mountain's physics boxes (knee-to-head
+  // band), physics circles and the tracked cloud: the clearest ground sat just south of the village
+  // path, around (3, -12), 6.8-7.5 m clear of anything tracked. Refining there, a 48-angle sweep around
+  // candidate centres (checking the traveller's own stand point, 4 m back from the pool, and the
+  // bottle's fixed 3 m landing spot, not just the pool's centre) picked `(3, -13.5)` for the spring and
+  // `(1, -10)` for the traveller, facing the pool (`ry = atan2(2, -3.5)`): the stand comes back 7.12 m
+  // clear, the landing spot 7.83 m clear, and the throw itself lands only 1.03 m from the pool's own
+  // centre — comfortably inside its 2.5 m radius even after the bob's own slow outward drift, the same
+  // margin Robot City's own coolant pool settled for. Ground there runs 0.49-0.55 m across the whole
+  // span (0.08 m of slope over 7 m), flat enough to need no terrain work beyond the pond's own single
+  // `ground0()` lookup every other pond in this game already relies on. Shirt colour 0x3a7a8a and
+  // pants colour 0x2a5a7a both checked against every hex literal already in this mountain's own build
+  // — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the spring actually reads as warm
+  // against the snow, or whether a bottle floating in it looks believable, is unverified — more than
+  // the usual caveat this time, since this round invented a new water feature rather than reusing one.
+  // `BottleTosser` has now reached all seven worlds, joining the darts player, skittler, boxer,
+  // balloon twister, coin flipper, plate spinner and cornhole kid as a completed rollout.
+  //
+  // Built dead last of everything this mountain adds, right after the cornhole kid above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it. `BottleTosser`'s own draws
+  // (`this.t`, `this.wait`, `this.bobDur`) come off the shared global `rnd()` instead, so it costs
+  // nothing later either way.
+  { const hspX = 3, hspZ = -13.5, hspRad = 2.5;
+    const spring = makeHotSpring(game, hspX, hspZ, hspRad, r); U.push(spring.userData.update);
+    const btx = 1, btz = -10, btry = atan2(hspX - btx, hspZ - btz);
+    const btWard = makeWardrobe(r, { shirts: [0x3a7a8a], pants: [0x2a5a7a] });
+    const btRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: btWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: 0xd9c9a8, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(btRig.group);
+    game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: btry,
+      cries: ["Warmest spot on the whole mountain, and somehow I still can't find my own bottle in it.", "Careful where you step, puss — that rock's slicker than it looks.", "Message says 'help, trapped in a hot spring.' Wrote it myself, for a laugh."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
