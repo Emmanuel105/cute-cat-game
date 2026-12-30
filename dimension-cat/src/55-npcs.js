@@ -5722,6 +5722,55 @@ class BottleTosser {
   }
 }
 
+// ---------------------------------------------------------------- boomerang thrower: stands put, winds up and sends a two-armed V spinning out on a curved outbound-and-return loop that comes right back to the throwing hand — the loop is two matched sine lobes (forward never goes negative, so the path stays in front of the thrower the whole time and can't clip back through the rig), rather than the straight from/to lerp every other thrown prop in this file (StoneSkipper, BottleTosser, PaperPlaneKid, Slinger) uses, since those all fly one way and this one has to curve itself home. No new prop file entry: the boomerang is built directly here, two thin flat arms in local XY meeting near the origin, spinning about local Z the whole flight for the classic whirl.
+class BoomerangThrower {
+  constructor(game, rig, { x, z, ry = 0, reach = 2.6, swing = 1.1, height = 1.5, cries = null, cryIcon = '🪃', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry); this.sx = this.fz; this.sz = -this.fx;   // sx/sz: the sideways unit the loop bows out along, perpendicular to facing
+    this.reach = reach; this.swing = swing; this.height = height;
+    const boomM = mat(0xff8a3d, { roughness: 0.7 }), tipM = mat(0xf5f0e4, { roughness: 0.6 });
+    this.boomerang = group(0, 0, 0);
+    mesh(G.box(0.2, 0.045, 0.012), boomM, { x: 0.08, rz: 0.4, parent: this.boomerang });
+    mesh(G.box(0.2, 0.045, 0.012), boomM, { x: -0.08, rz: -0.4, parent: this.boomerang });
+    mesh(G.box(0.04, 0.045, 0.014), tipM, { x: 0.165, rz: 0.4, parent: this.boomerang });   // a pale tip on one arm so the spin actually reads
+    this.boomerang.visible = false; this.boomerang.rotation.y = ry; game.world.add(this.boomerang);
+    this.flying = false; this.flightT = 0; this.flightDur = 1.7;
+    this.wait = rnd.range(1.6, 3);
+    this.hand = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  throwBoomerang() {
+    const k = this.rig.k;
+    this.hand.set(this.x + this.fx * 0.3, 0.9 * k, this.z + this.fz * 0.3);
+    this.flightT = 0; this.flying = true; this.boomerang.visible = true;
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (this.flying) {
+      this.flightT += dt; const u = min(1, this.flightT / this.flightDur);
+      const forward = this.reach * sin(u * PI), side = this.swing * sin(u * TAU);
+      this.boomerang.position.set(this.hand.x + this.fx * forward + this.sx * side, this.hand.y + this.height * sin(u * PI), this.hand.z + this.fz * forward + this.sz * side);
+      this.boomerang.rotation.z += dt * 16;
+      if (!rig.gesture) { const A = rig.arms[1]; const reaching = u > 0.82; A.sh.rotation.x = damp(A.sh.rotation.x, reaching ? -1.25 : 0.1, reaching ? 9 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, reaching ? 0.3 : -0.1, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, reaching ? -0.25 : -0.1, 9, dt); }
+      if (u >= 1) {
+        this.game.fx.emit(this.hand.x, this.hand.y, this.hand.z, { count: 6, colors: [0xff8a3d, 0xf5f0e4], speed: 0.9, up: 0.6, life: 0.4, gravity: 3 });
+        SFX.bounce(); this.flying = false; this.boomerang.visible = false; this.wait = rnd.range(2.2, 3.6);
+      }
+    } else {
+      this.wait -= dt; const windup = this.wait < 0.6;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.3 : -0.2, windup ? 6 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, windup ? -0.45 : 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, windup ? -0.3 : -0.15, 8, dt); }
+      if (this.wait <= 0) { SFX.click(); this.throwBoomerang(); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- hoop trundler: an ordinary Patroller, running her own short beat with an iron hoop (`makeIronHoop()`, 60-props.js) bowled along in front by the stick her `hoopStick`-handed makeHuman() already holds. The hoop's own spin is tied to distance actually covered (arc length over radius) rather than to time, so it never slides against the ground, and — see `makeIronHoop()`'s own comment — it genuinely tumbles end over end rather than spinning uselessly about its own axle.
 class HoopTrundler extends Patroller {
   constructor(game, rig, hoop, o) {

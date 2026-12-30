@@ -7546,6 +7546,55 @@ class BottleTosser {
   }
 }
 
+// ---------------------------------------------------------------- boomerang thrower: stands put, winds up and sends a two-armed V spinning out on a curved outbound-and-return loop that comes right back to the throwing hand — the loop is two matched sine lobes (forward never goes negative, so the path stays in front of the thrower the whole time and can't clip back through the rig), rather than the straight from/to lerp every other thrown prop in this file (StoneSkipper, BottleTosser, PaperPlaneKid, Slinger) uses, since those all fly one way and this one has to curve itself home. No new prop file entry: the boomerang is built directly here, two thin flat arms in local XY meeting near the origin, spinning about local Z the whole flight for the classic whirl.
+class BoomerangThrower {
+  constructor(game, rig, { x, z, ry = 0, reach = 2.6, swing = 1.1, height = 1.5, cries = null, cryIcon = '🪃', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.fx = sin(ry); this.fz = cos(ry); this.sx = this.fz; this.sz = -this.fx;   // sx/sz: the sideways unit the loop bows out along, perpendicular to facing
+    this.reach = reach; this.swing = swing; this.height = height;
+    const boomM = mat(0xff8a3d, { roughness: 0.7 }), tipM = mat(0xf5f0e4, { roughness: 0.6 });
+    this.boomerang = group(0, 0, 0);
+    mesh(G.box(0.2, 0.045, 0.012), boomM, { x: 0.08, rz: 0.4, parent: this.boomerang });
+    mesh(G.box(0.2, 0.045, 0.012), boomM, { x: -0.08, rz: -0.4, parent: this.boomerang });
+    mesh(G.box(0.04, 0.045, 0.014), tipM, { x: 0.165, rz: 0.4, parent: this.boomerang });   // a pale tip on one arm so the spin actually reads
+    this.boomerang.visible = false; this.boomerang.rotation.y = ry; game.world.add(this.boomerang);
+    this.flying = false; this.flightT = 0; this.flightDur = 1.7;
+    this.wait = rnd.range(1.6, 3);
+    this.hand = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  throwBoomerang() {
+    const k = this.rig.k;
+    this.hand.set(this.x + this.fx * 0.3, 0.9 * k, this.z + this.fz * 0.3);
+    this.flightT = 0; this.flying = true; this.boomerang.visible = true;
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (this.flying) {
+      this.flightT += dt; const u = min(1, this.flightT / this.flightDur);
+      const forward = this.reach * sin(u * PI), side = this.swing * sin(u * TAU);
+      this.boomerang.position.set(this.hand.x + this.fx * forward + this.sx * side, this.hand.y + this.height * sin(u * PI), this.hand.z + this.fz * forward + this.sz * side);
+      this.boomerang.rotation.z += dt * 16;
+      if (!rig.gesture) { const A = rig.arms[1]; const reaching = u > 0.82; A.sh.rotation.x = damp(A.sh.rotation.x, reaching ? -1.25 : 0.1, reaching ? 9 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, reaching ? 0.3 : -0.1, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, reaching ? -0.25 : -0.1, 9, dt); }
+      if (u >= 1) {
+        this.game.fx.emit(this.hand.x, this.hand.y, this.hand.z, { count: 6, colors: [0xff8a3d, 0xf5f0e4], speed: 0.9, up: 0.6, life: 0.4, gravity: 3 });
+        SFX.bounce(); this.flying = false; this.boomerang.visible = false; this.wait = rnd.range(2.2, 3.6);
+      }
+    } else {
+      this.wait -= dt; const windup = this.wait < 0.6;
+      if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.3 : -0.2, windup ? 6 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, windup ? -0.45 : 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, windup ? -0.3 : -0.15, 8, dt); }
+      if (this.wait <= 0) { SFX.click(); this.throwBoomerang(); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- hoop trundler: an ordinary Patroller, running her own short beat with an iron hoop (`makeIronHoop()`, 60-props.js) bowled along in front by the stick her `hoopStick`-handed makeHuman() already holds. The hoop's own spin is tied to distance actually covered (arc length over radius) rather than to time, so it never slides against the ground, and — see `makeIronHoop()`'s own comment — it genuinely tumbles end over end rather than spinning uselessly about its own axle.
 class HoopTrundler extends Patroller {
   constructor(game, rig, hoop, o) {
@@ -24444,6 +24493,60 @@ function buildNeighborhood(game, entry) {
     const chBx = chx + sin(chry) * 2.08, chBz = chz + cos(chry) * 2.08;
     place(game, U, makeCornholeBoard(), chBx, chBz, chry);
     game.physics.addBox(chBx, 0.25, chBz, 0.7, 0.5, 0.85, { cam: false }); }
+
+  // BOOMERANG: a genuinely new vignette rather than another stop on an existing rollout. A keyword
+  // sweep for "boomerang" across every one of the 23 modules came back with zero hits — a clean gap
+  // this deep into the run, and an obvious one: every other thrown toy in this file (a stone, a
+  // bottle, a paper dart, a dart, a bean bag) flies one way and stops; nothing had ever come back to
+  // the hand that sent it. New `BoomerangThrower` (55-npcs.js, right after `BottleTosser`): the
+  // thrown prop is a flat two-armed V spinning on its own local Z the whole flight, and its path is
+  // two matched sine lobes — `forward = reach * sin(u*PI)` (zero at both ends, so it never swings
+  // back through the thrower) and `side = swing * sin(u*TAU)` (zero at both ends and at the dead-
+  // ahead apex, bowing out to one side on the way and the other side on the way back) — rather than
+  // the straight from/to lerp every other throw in this file uses, since this is the one that has to
+  // curve itself home instead of landing. It ends exactly back at the hand's own position (u=1 gives
+  // forward=0, side=0), where a quick reach-up "catch" pose plays over the last 18% of the flight.
+  // **A kid now stands on the open grass south of the cornhole board, winding up and sending a bright
+  // orange boomerang spinning out in a curve and right back into their own hand, over and over.**
+  // *"Comes back every time \u2014 unless the wind's doing something stupid."* *"Mind your tail, puss
+  // \u2014 this thing doesn't know whose face is in the way."* *"Four throws, four catches. Today's a
+  // good day."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood \u2014 the
+  // cornhole kid just above included \u2014 had settled, then a second pass sampling every live NPC's
+  // own world-space position every 15th frame over 9000 more frames into a 139,200-point cloud) swept
+  // a 2 m grid of this village's own open ground (radius 10-82) against `game.zones.blocked()` (1.5 m
+  // pad), its physics boxes (knee-to-head band only), its physics circles and the tracked cloud, then
+  // refined near the best candidates on a 0.5 m grid. `(34, -36.5)` came back clear by 6.77 m at the
+  // thrower's own spot, and a second pass walked the boomerang's whole loop at 5% steps (`reach: 2.6,
+  // swing: 1.1`) rather than just the stand point \u2014 the tightest spot on the entire loop still
+  // held 5.16 m clear of everything tracked. Facing `ry: atan2(-34, 36.5)` (\u22480.75 rad) points the
+  // kid back toward the village centre, the same convention every stop like this uses. Ground is this
+  // village's usual flat plane (`ground0` = 0 at both points), so no terrain work was needed. Shirt
+  // colour 0x2a8a2a checked by hand against every hex literal already in this village's own build (the
+  // "no two neighbours wear the same shirt" test) \u2014 no clash.
+  //
+  // Built dead last of everything this village adds, right after the cornhole kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BoomerangThrower`'s own draws (`this.t`, `this.wait`) come off the shared global
+  // `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held, and walkability held at its usual 95%+. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the loop actually reads as a boomerang curving home, rather
+  // than a toy just swinging on a string, is unverified \u2014 the usual caveat every round like this
+  // carries. Six worlds remain for the `BoomerangThrower` rollout: Candy Land, Robot City, Victorian,
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const bgx = 34, bgz = -36.5, bgry = atan2(0 - bgx, 0 - bgz);
+    const bgWard = makeWardrobe(r, { shirts: [0x2a8a2a], pants: [0x2a2a30, 0x3a3a2e] });
+    const bgRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: bgWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bgRig.group);
+    game.npcs.push(new BoomerangThrower(game, bgRig, { x: bgx, z: bgz, ry: bgry,
+      cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day."] })); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);

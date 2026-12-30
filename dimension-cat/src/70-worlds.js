@@ -10823,6 +10823,60 @@ function buildNeighborhood(game, entry) {
     place(game, U, makeCornholeBoard(), chBx, chBz, chry);
     game.physics.addBox(chBx, 0.25, chBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // BOOMERANG: a genuinely new vignette rather than another stop on an existing rollout. A keyword
+  // sweep for "boomerang" across every one of the 23 modules came back with zero hits — a clean gap
+  // this deep into the run, and an obvious one: every other thrown toy in this file (a stone, a
+  // bottle, a paper dart, a dart, a bean bag) flies one way and stops; nothing had ever come back to
+  // the hand that sent it. New `BoomerangThrower` (55-npcs.js, right after `BottleTosser`): the
+  // thrown prop is a flat two-armed V spinning on its own local Z the whole flight, and its path is
+  // two matched sine lobes — `forward = reach * sin(u*PI)` (zero at both ends, so it never swings
+  // back through the thrower) and `side = swing * sin(u*TAU)` (zero at both ends and at the dead-
+  // ahead apex, bowing out to one side on the way and the other side on the way back) — rather than
+  // the straight from/to lerp every other throw in this file uses, since this is the one that has to
+  // curve itself home instead of landing. It ends exactly back at the hand's own position (u=1 gives
+  // forward=0, side=0), where a quick reach-up "catch" pose plays over the last 18% of the flight.
+  // **A kid now stands on the open grass south of the cornhole board, winding up and sending a bright
+  // orange boomerang spinning out in a curve and right back into their own hand, over and over.**
+  // *"Comes back every time \u2014 unless the wind's doing something stupid."* *"Mind your tail, puss
+  // \u2014 this thing doesn't know whose face is in the way."* *"Four throws, four catches. Today's a
+  // good day."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood \u2014 the
+  // cornhole kid just above included \u2014 had settled, then a second pass sampling every live NPC's
+  // own world-space position every 15th frame over 9000 more frames into a 139,200-point cloud) swept
+  // a 2 m grid of this village's own open ground (radius 10-82) against `game.zones.blocked()` (1.5 m
+  // pad), its physics boxes (knee-to-head band only), its physics circles and the tracked cloud, then
+  // refined near the best candidates on a 0.5 m grid. `(34, -36.5)` came back clear by 6.77 m at the
+  // thrower's own spot, and a second pass walked the boomerang's whole loop at 5% steps (`reach: 2.6,
+  // swing: 1.1`) rather than just the stand point \u2014 the tightest spot on the entire loop still
+  // held 5.16 m clear of everything tracked. Facing `ry: atan2(-34, 36.5)` (\u22480.75 rad) points the
+  // kid back toward the village centre, the same convention every stop like this uses. Ground is this
+  // village's usual flat plane (`ground0` = 0 at both points), so no terrain work was needed. Shirt
+  // colour 0x2a8a2a checked by hand against every hex literal already in this village's own build (the
+  // "no two neighbours wear the same shirt" test) \u2014 no clash.
+  //
+  // Built dead last of everything this village adds, right after the cornhole kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BoomerangThrower`'s own draws (`this.t`, `this.wait`) come off the shared global
+  // `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held, and walkability held at its usual 95%+. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the loop actually reads as a boomerang curving home, rather
+  // than a toy just swinging on a string, is unverified \u2014 the usual caveat every round like this
+  // carries. Six worlds remain for the `BoomerangThrower` rollout: Candy Land, Robot City, Victorian,
+  // Sunny Shore, Frosty Peak and Whisper Woods.
+  { const bgx = 34, bgz = -36.5, bgry = atan2(0 - bgx, 0 - bgz);
+    const bgWard = makeWardrobe(r, { shirts: [0x2a8a2a], pants: [0x2a2a30, 0x3a3a2e] });
+    const bgRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: bgWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bgRig.group);
+    game.npcs.push(new BoomerangThrower(game, bgRig, { x: bgx, z: bgz, ry: bgry,
+      cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

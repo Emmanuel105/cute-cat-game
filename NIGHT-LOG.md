@@ -64688,3 +64688,40 @@ or a bottle floating in it looks believable, is unverified — more than the usu
 invents a new water feature rather than reusing one. `BottleTosser` has now reached all seven
 worlds, joining the darts player, skittler, boxer, balloon twister, coin flipper, plate spinner and
 cornhole kid as a completed rollout.
+
+## Round 2202 — a boomerang, a genuinely new vignette in the Neighborhood
+
+With the `BottleTosser` rollout closed out last round, this one went looking for a gap rather than
+another stop on an existing rollout. A keyword sweep for "boomerang" across all 23 modules came back
+with zero hits — every other thrown toy in this game (a skipped stone, a tossed bottle, a paper dart,
+a dart, a bean bag) flies one way and stops; nothing had ever come back to the hand that sent it.
+**A kid now stands on the open grass south of the cornhole board, winding up and sending a bright
+orange boomerang spinning out in a curve and right back into their own hand, over and over.**
+*"Comes back every time — unless the wind's doing something stupid."* *"Mind your tail, puss — this
+thing doesn't know whose face is in the way."* *"Four throws, four catches. Today's a good day."*
+Saying hello to them is a new friend, the Neighborhood's own count rising from 273 to 274.
+
+New `BoomerangThrower` (55-npcs.js, right after `BottleTosser`): the boomerang is a flat two-armed V
+spinning on its own local Z the whole flight, and its path is two matched sine lobes — `forward =
+reach * sin(u*PI)` (zero at both ends, so the loop never swings back through the thrower's own body)
+and `side = swing * sin(u*TAU)` (zero at both ends and at the dead-ahead apex, bowing out to one side
+on the way out and the other side on the way back) — rather than the straight from/to lerp every
+other throw in this file uses, since this is the one prop that has to curve itself home instead of
+landing somewhere. It lands back exactly on the hand's own position (u=1 gives forward=0, side=0),
+with a quick reach-up "catch" pose playing over the last 18% of the flight.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600 settling
+frames so every car, Wanderer and vignette already in the Neighborhood — the cornhole kid included —
+had settled, then a second pass sampling every live NPC's own world-space position every 15th frame
+over 9000 more frames into a 139,200-point cloud) swept a 2 m grid of open ground against
+`game.zones.blocked()`, every physics box and circle, and the tracked cloud, then refined near the
+best candidates on a 0.5 m grid. `(34, -36.5)` came back clear by 6.77 m at the thrower's own spot,
+and a second pass walked the whole loop at 5% steps rather than just the stand point — the tightest
+spot on the entire loop still held 5.16 m clear of everything tracked. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the
+scene graph" held, "no two neighbours wear the same shirt" held, and walkability held at its usual
+95%+. No visual check was possible in this environment (no browser, no Playwright), so whether the
+loop actually reads as a boomerang curving home, rather than a toy just swinging on a string, is
+unverified — the usual caveat every round like this carries. Six worlds remain for the
+`BoomerangThrower` rollout: Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper
+Woods.
