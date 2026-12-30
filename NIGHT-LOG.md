@@ -64725,3 +64725,38 @@ loop actually reads as a boomerang curving home, rather than a toy just swinging
 unverified — the usual caveat every round like this carries. Six worlds remain for the
 `BoomerangThrower` rollout: Candy Land, Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper
 Woods.
+
+## Round 2203 — the boomerang reaches Candy Land
+
+The `BoomerangThrower` rollout's second stop, the same prop and controller carried over unchanged
+from last round's Neighborhood debut: a kid winds up and sends a boomerang curving out and back into
+their own hand, over and over, never landing. **A kid now stands on the open sweet-ground on the far
+side of the chocolate river, well past the coin flipper and the cornhole board, throwing a boomerang
+in a tight curving loop that always ends back in their hand.** *"Comes back every time — unless the
+wind's doing something stupid."* *"Mind your tail, puss — this thing doesn't know whose face is in
+the way."* *"Four throws, four catches. Today's a good day, same as every day here."* Saying hello to
+them is the usual kind of friend, Candy Land's own count rising from 275 to 276.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man and vignette already in
+this land — the cornhole kid included — had settled, then a second pass sampling every live NPC's
+own position every 15th frame over 9000 more frames into a 136,200-point cloud) swept a 2 m grid of
+open sweet-ground (radius 10-85, short of the 92 m radius where the procedural outer fill takes
+over) against `game.zones.blocked()`, this land's own 1832 live physics boxes in the knee-to-head
+band, its 266 physics circles and the tracked cloud, then refined on a 0.5 m grid. `(-72, 1.7)` came
+back clearest: 7.37 m from the nearest tracked box, circle or cloud point, at radius 72.0 — short of
+the fill boundary and clear of everything else already out there. A second pass walked the
+boomerang's whole loop at 5% steps rather than just the stand point — the tightest spot on the entire
+loop still held 5.21 m clear of everything tracked. Facing back toward this land's own centre put the
+same shirt and pants colours (0x2a6a4a, 0x4a2a8a) through the usual by-hand check against every hex
+literal already in this land's own build — no clash. Candy Land never uses terrain height (`ground0`
+reads a plain 0 at this spot), so no terrain work was needed.
+
+Built dead last, right after the cornhole kid, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this land's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every one of 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+was possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
+boomerang curving home against the sweet-ground is unverified — the usual caveat every round like
+this carries. Five worlds remain for the rollout: Robot City, Victorian, Sunny Shore, Frosty Peak and
+Whisper Woods.

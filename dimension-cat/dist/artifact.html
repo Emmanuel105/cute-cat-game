@@ -33965,6 +33965,49 @@ function buildCandyLand(game, entry) {
     place(game, U, makeCornholeBoard(), cchBx, cchBz, cchry);
     game.physics.addBox(cchBx, 0.25, cchBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // the `BoomerangThrower` rollout's second stop (Neighborhood round 2202), the same prop and
+  // controller carried over unchanged: a kid winds up and sends a boomerang curving out and back
+  // into their own hand on a loop, over and over.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man and vignette above
+  // — including the cornhole kid just above — had settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 136,200-point cloud) swept a
+  // 2 m grid of open sweet-ground (radius 10-85, short of the 92 m radius where `candyRegion()`'s
+  // own procedural fill takes over) against `game.zones.blocked()` (1.5 m pad), this land's own 1832
+  // live physics boxes (knee-to-head band only), 266 physics circles and the whole tracked cloud,
+  // then refined on a 0.5 m grid. `(-72, 1.7)` came back clearest: 7.37 m from the nearest tracked
+  // box, circle or cloud point, at radius 72.0 — short of the 92 m fill boundary and clear of the
+  // coin flipper and cornhole kid already standing on this land's own sweet-ground. A second pass
+  // walked the boomerang's whole loop at 5% steps (`reach: 2.6, swing: 1.1`) rather than just the
+  // stand point — the tightest spot on the entire loop still held 5.21 m clear of everything
+  // tracked. Facing `ry: atan2(72, -1.7)` (≈1.594 rad) points the kid back toward this land's own
+  // centre, the same convention every stop like this uses. Candy Land never uses terrain height
+  // (`ground0` reads a plain 0 at this spot, confirmed), so no terrain work was needed. Shirt colour
+  // 0x2a6a4a and pants colour 0x4a2a8a both checked by hand against every hex literal already in
+  // this land's own build — neither appears anywhere in it.
+  //
+  // Built dead last of everything this land adds, right after the cornhole kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BoomerangThrower`'s own draws (`this.t`, `this.wait`) come off the shared
+  // global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the loop actually reads
+  // as a boomerang curving home is unverified — the usual caveat every round like this carries.
+  // Five worlds remain for the rollout: Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper
+  // Woods.
+  { const cbgx = -72, cbgz = 1.7, cbgry = atan2(0 - cbgx, 0 - cbgz);
+    const cbgWard = makeWardrobe(r, { shirts: [0x2a6a4a], pants: [0x4a2a8a] });
+    const cbgRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: cbgWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cbgRig.group);
+    game.npcs.push(new BoomerangThrower(game, cbgRig, { x: cbgx, z: cbgz, ry: cbgry,
+      cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
