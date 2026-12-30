@@ -64856,3 +64856,40 @@ ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere. 
 possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
 boomerang curving home against the sand is unverified — the usual caveat every round like this
 carries. One world remains for the rollout: Whisper Woods.
+
+## Round 2207 — the boomerang finishes in Whisper Woods
+
+The `BoomerangThrower` rollout's seventh and last stop, the same prop and controller carried over
+unchanged from the Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore: a worker winds
+up and sends a boomerang curving out and back into their own hand, over and over, never landing.
+**A worker now stands on the forest floor out past the pond, well clear of the darts player,
+skittler, coin flipper, cornhole kid and bottle tosser already out there, throwing a boomerang in a
+tight curving loop that always ends back in their hand.** *"Comes back every time — unless the
+fairies are doing something stupid."* *"Mind your tail, puss — this thing doesn't know whose face
+is in the way."* *"Four throws, four catches. Today's a good day, same as every day here."* Saying
+hello to them is a new friend.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames so every deer, fox, hare, frog, dragonfly and
+every hand-placed performer already in this wood had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames into a point cloud) swept a 2°/2 m
+grid of the open forest floor (radius 10-54, short of the 58 m `forestRegion()` fill boundary)
+against `game.zones.blocked()`, this wood's own live physics boxes (knee-to-head band), its physics
+circles and the tracked cloud, then refined the best coarse centre on a 0.5 m grid. `(-43.4, 36.2)`
+came back clearest: 6.27 m from the nearest tracked box, circle or cloud point, at radius 56.5 —
+comfortably short of the fill boundary. A second pass walked the boomerang's whole loop (reach
+2.6 m, swing 1.1 m) at 5% steps rather than just the stand point — the tightest spot on the entire
+loop still held 3.91 m clear of everything tracked. This wood's own floor runs a gentle,
+0.033 m-across-the-footprint slope there, well within tolerance, so no terrain grading was needed
+beyond the rig's own `ground0()` lookup.
+
+Built dead last, right after the bottle tosser above, for the usual reason: `makeHuman()`/
+`randomPerson()` draw off this wood's own shared `r()` sequence, and a fresh rig built any earlier
+would have shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every
+check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and
+Whisper Woods' own friend count rose by one as expected. No visual
+check was possible in this environment (no browser, no Playwright), so whether the loop actually
+reads as a boomerang curving home against the forest floor is unverified — the usual caveat every
+round like this carries. The `BoomerangThrower` rollout is now complete: all seven worlds have one,
+same as the darts player, skittler, boxer, balloon twister, coin flipper, plate spinner and cornhole
+tosser before it.
