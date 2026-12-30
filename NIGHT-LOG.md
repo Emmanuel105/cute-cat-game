@@ -64197,3 +64197,36 @@ friend count rose to 284. No visual check was possible in this environment (no b
 Playwright), so whether the coin reads clearly against the factory floor is unverified — the usual
 caveat every round like this carries. Four worlds remain for the `CoinFlipper` rollout: Victorian,
 Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2188 — the coin flip reaches Victorian
+
+The fourth stop in the rollout: `CoinFlipper` (debuted in the Neighborhood, round 2185; Candy
+Land, round 2186; Robot City, round 2187) carried over unchanged to Victorian, same controller, a
+fresh rig standing on open green on the far side of town.
+
+**A figure now stands out on the green past the skittle alley, flicking a coin up off the thumb
+and catching it, tipping a look down at the face each time it lands.** *"Heads for the penny
+dreadful, tails for the broadsheet."* *"Call it quick, puss, before the fog rolls back in."*
+*"Three heads running — my luck's as bright as the gaslights."* Saying hello is a new friend.
+
+A headless probe (`game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so
+every top-hat, bonnet, the lamplighter, the photographer, the tailor, the braider, the bottle
+tosser, the mud fight, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner,
+the balloon twister, the boxer, the darts player and the skittler had all settled, then a second
+pass sampling every live NPC's position every 15th frame over 9000 more frames into a
+138,600-point cloud) swept a 2 m grid of open green (radius 15-85, short of the 88 m
+`victorianRegion()` fill boundary) against `game.zones.blocked()`, this town's 351 live physics
+boxes in the knee-to-head band, its 262 physics circles and the tracked cloud, staying at least
+8 m clear of every other hand-placed performer, then refined on a 0.5 m grid. `(65.5, -32.5)` came
+back clearest: 7.56 m from the nearest tracked box, circle or cloud point, at radius 72.9. Shirt
+colour 0x3a7a8a and pants colour 0x9a2a2a both checked against every hex literal already in this
+town's own build — no clash.
+
+Built dead last, right after the skittler, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this town's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and
+Victorian's friend count rose from 325 to 326. No visual check was possible in this environment
+(no browser, no Playwright), so whether the coin reads clearly against the Victorian green is
+unverified — the usual caveat every round like this carries. Three worlds remain for the
+`CoinFlipper` rollout: Sunny Shore, Frosty Peak and Whisper Woods.

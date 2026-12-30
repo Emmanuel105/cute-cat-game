@@ -52867,6 +52867,50 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Skittler(game, vslRig, { x: vslx, z: vslz, ry: vslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss — I'm about to roll.", "Watch this — straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's fourth stop (Neighborhood round 2185, Candy Land round 2186,
+  // Robot City round 2187), the same controller carried over unchanged: a person flicks a coin up
+  // off the thumb, catches it, and tips a quick look down at the face before flicking it up again.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(3, 'from-prev')`, 3600 settling frames so every top-hat, bonnet, the lamplighter,
+  // the photographer, the bird bath's sparrows, the tailor, the braider, the canal's own bottle
+  // tosser, the mud fight, the cube solver, the domino toppler, the jigsaw puzzler, the plate
+  // spinner, the balloon twister, the boxer, the darts player and the skittler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 138,600-point cloud) swept a 2 m grid of open green (radius 15-85, short of
+  // the 88 m `victorianRegion()` fill boundary) against `game.zones.blocked()`, this town's 351
+  // live physics boxes in the knee-to-head band, its 262 physics circles and the tracked cloud,
+  // staying at least 8 m clear of every other hand-placed performer — the cube solver at (24.5,
+  // -68), the domino toppler at (-40.5, 55.5), the jigsaw puzzler at (-33, 55), the plate spinner
+  // at (32, -44), the balloon twister at (-79, -31), the boxer at (48, 70), the darts player at
+  // (55.5, -51.2), the braider at (43, -20.5) and the skittler at (-2, 43) — then refined on a 0.5 m
+  // grid. `(65.5, -32.5)` came back clearest: 7.56 m from the nearest tracked box, circle or cloud
+  // point, at radius 72.9 — comfortably inside the fill boundary and well off from every other
+  // performer above. Victorian's own floor is a flat `flatPlane()` (`ground0` = 0 at that point
+  // too), so no terrain work was needed. Shirt colour 0x3a7a8a and pants colour 0x9a2a2a both
+  // checked by hand against every hex literal already in this town's own build — neither appears
+  // anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the flip-spin-catch
+  // cycle reads clearly against the Victorian green is unverified — the usual caveat every round
+  // like this carries.
+  //
+  // Built dead last of everything this town adds, right after the skittler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `CoinFlipper`'s own draws (`this.t`, `this.heads`, `this.caught`)
+  // come off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const vcfx = 65.5, vcfz = -32.5, vcfry = atan2(0 - vcfx, 0 - vcfz);
+    const vcfWard = makeWardrobe(r, { shirts: [0x3a7a8a], pants: [0x9a2a2a] });
+    const vcfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: vcfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vcfRig.group);
+    game.npcs.push(new CoinFlipper(game, vcfRig, { x: vcfx, z: vcfz, ry: vcfry,
+      cries: ["Heads for the penny dreadful, tails for the broadsheet.", "Call it quick, puss, before the fog rolls back in.", "Three heads running — my luck's as bright as the gaslights."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
