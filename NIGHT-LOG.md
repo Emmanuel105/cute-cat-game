@@ -64794,3 +64794,38 @@ scene graph" held. No visual check was possible in this environment (no browser,
 whether the loop actually reads as a boomerang curving home against the factory floor is unverified —
 the usual caveat every round like this carries. Four worlds remain for the rollout: Victorian, Sunny
 Shore, Frosty Peak and Whisper Woods.
+
+## Round 2205 — the boomerang reaches Victorian
+
+The `BoomerangThrower` rollout's fourth stop, the same prop and controller carried over unchanged
+from the Neighborhood, Candy Land and Robot City: a worker winds up and sends a boomerang curving
+out and back into their own hand, over and over, never landing. **A worker now stands on the open
+green out past the cornhole kid, well clear of every other performer in this town, throwing a
+boomerang in a tight curving loop that always ends back in their hand.** *"Comes back every time —
+unless the fog's doing something stupid."* *"Mind your tail, puss — this thing doesn't know whose
+face is in the way."* *"Four throws, four catches. Today's a good day, same as every day here."*
+Saying hello to them is a new friend.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.travel(3, 'from-hub')`, 3600 settling frames so every top-hat, bonnet, the lamplighter, the
+photographer, the bird bath's sparrows, the tailor, the braider, the canal's own bottle tosser, the
+mud fight, the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner, the balloon
+twister, the boxer, the darts player, the skittler, the coin flipper and the cornhole kid had all
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames into a 130,800-point cloud) swept a 2 m grid of open green (radius 15-85, short of the 88 m
+`victorianRegion()` fill boundary) against `game.zones.blocked()`, this town's own 354 live physics
+boxes in the knee-to-head band, its 264 physics circles and the tracked cloud, then refined the best
+coarse centres on a 0.5 m grid. `(-14.5, -73.5)` came back clearest: 7.16 m from the nearest tracked
+box, circle or cloud point, at radius 74.9 — well inside the fill boundary and clear of every other
+performer already out there. A second pass walked the boomerang's whole loop at 5% steps rather than
+just the stand point — the tightest spot on the entire loop still held 5.18 m clear of everything
+tracked. Victorian's own floor is a flat `flatPlane()` (`ground0` reads a plain 0 at this spot), so
+no terrain work was needed.
+
+Built dead last, right after the cornhole kid, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this town's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every one of 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+was possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
+boomerang curving home against the green is unverified — the usual caveat every round like this
+carries. Three worlds remain for the rollout: Sunny Shore, Frosty Peak and Whisper Woods.

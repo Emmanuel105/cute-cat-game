@@ -53484,6 +53484,50 @@ function buildVictorian(game, entry) {
     place(game, U, makeCornholeBoard(), vchBx, vchBz, vchry);
     game.physics.addBox(vchBx, 0.25, vchBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // the `BoomerangThrower` rollout's fourth stop (Neighborhood round 2202, Candy Land round 2203,
+  // Robot City round 2204), the same prop and controller carried over unchanged: a worker winds up
+  // and sends a boomerang curving out and back into their own hand on a loop, over and over, never
+  // landing.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(3, 'from-hub')`, 3600 settling frames so every top-hat, bonnet and hand-placed
+  // performer above — the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner,
+  // the balloon twister, the boxer, the darts player, the braider, the skittler, the coin flipper
+  // and the cornhole kid — had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 130,800-point cloud) swept a 2 m grid of
+  // open green (radius 15-85, short of the 88 m `victorianRegion()` fill boundary) against
+  // `game.zones.blocked()`, this town's own 354 live physics boxes in the knee-to-head band, its
+  // 264 physics circles and the tracked cloud, then refined the best coarse centres on a 0.5 m grid.
+  // `(-14.5, -73.5)` came back clearest: 7.16 m from the nearest tracked box, circle or cloud point,
+  // at radius 74.9 — well inside the fill boundary and clear of every other performer above. A
+  // second pass walked the boomerang's whole loop at 5% steps rather than just the stand point — the
+  // tightest spot on the entire loop still held 5.18 m clear of everything tracked. Facing
+  // `ry: atan2(-x, -z)` points the worker back toward this town's own centre, the same convention
+  // every stop on this rollout uses. Victorian's own floor is a flat `flatPlane()` (`ground0` = 0 at
+  // this spot), so no terrain work was needed. Shirt colour 0x5a8a7a and pants colour 0x7a3a9a both
+  // checked by hand against every hex literal already in this town's own build — neither appears
+  // anywhere in it.
+  //
+  // Built dead last of everything this town adds, right after the cornhole kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BoomerangThrower`'s own draws (`this.t`, `this.wait`) come off the shared
+  // global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
+  // boomerang curving home against the green is unverified — the usual caveat every round like this
+  // carries. Three worlds remain for the rollout: Sunny Shore, Frosty Peak and Whisper Woods.
+  { const vbgx = -14.5, vbgz = -73.5, vbgry = atan2(0 - vbgx, 0 - vbgz);
+    const vbgWard = makeWardrobe(r, { shirts: [0x5a8a7a], pants: [0x7a3a9a] });
+    const vbgRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: vbgWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vbgRig.group);
+    game.npcs.push(new BoomerangThrower(game, vbgRig, { x: vbgx, z: vbgz, ry: vbgry,
+      cries: ["Comes back every time \u2014 unless the fog's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
