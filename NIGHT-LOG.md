@@ -64513,3 +64513,40 @@ Sunny Shore's friend count rose to 292. No visual check was possible in this env
 no Playwright), so whether the toss actually clears the board, or whether the hole reads clearly
 against the sand, is unverified — the usual caveat every round like this carries. Two worlds remain
 for the rollout: Frosty Peak and Whisper Woods.
+
+## Round 2197 — the cornhole board reaches Frosty Peak
+
+Sixth stop of the `CornholeTosser`/`makeCornholeBoard()` rollout, both pieces carried over from the
+Neighborhood, Candy Land, Robot City, Victorian and Sunny Shore unchanged: a kid lobs a bean bag
+underhand at a raised, slanted board with a hole near its high end, most throws thumping flat onto
+the wood, roughly one in three vanishing through the hole with a puff and a click. *"Through the
+hole and you've won the race."* *"Mind your tail, puss — I'll fetch my own bag."* *"Miss the hole
+and it still counts — just not for as much."* Saying hello to them is a new friend.
+
+Frosty Peak's own open snowfield turned out to be the most crowded yet: a headless probe (`game.start
+('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky, courier and every
+hand-placed performer already built had settled, then a second pass sampling every live NPC's own
+position every 15th frame over 9000 more frames into a 150,600-point cloud) found 167 separate
+fixed-position performers already standing on this mountain (sorted out from every wandering skier,
+husky and courier by comparing each NPC's own position before and 300 frames after). The usual 8 m
+clearance from every other performer wasn't available anywhere short of the radius-58 fill boundary,
+so this round relaxed that to 7 m while leaving the real safety check — physical clearance against
+every physics box, circle and the tracked cloud — untouched. That opened up `(45, -28)`: 3.67 m from
+the nearest tracked box, circle or cloud point, radius 53, and 7.61 m from the sack racer, this
+mountain's nearest hand-placed neighbour. Facing east cleared the board best, 2.08 m further out
+again at `(47.08, -28)`: 3.20 m clear of everything else the same sweep tracked, radius 54.78 — a
+comfortable 3.2 m short of the fill boundary. Ground there runs flat (-0.087 to -0.104 m across the
+surrounding 0.8 m square), so like Sunny Shore the board prop and its collider used the terrain-aware
+`placeT`/`boxT` in place of a bare `place()`/`addBox()` at y=0. Shirt colour 0x8a3a4a and pants
+colour 0x4a7a2a both checked by hand against every hex literal already in this mountain's own
+sprawling build — neither appears anywhere in it.
+
+Built dead last, right after the coin flipper and right before `spawnBySquirrel()`'s own call, the
+usual reason: `makeHuman()`/`randomPerson()` draw off this mountain's own shared `r()` sequence, and a
+fresh rig built any earlier would have shifted every pick above it. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the
+scene graph" held, walkability held at 98%, and Frosty Peak's friend count rose to 286. No visual
+check was possible in this environment (no browser, no Playwright), so whether the toss actually
+clears the board, or whether the hole reads clearly against the snow, is unverified — the usual
+caveat every round like this carries. `CornholeTosser` has now reached six of the seven worlds; only
+Whisper Woods is left.

@@ -71214,6 +71214,60 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new CoinFlipper(game, fpcfRig, { x: fpcfx, z: fpcfz, ry: fpcfry,
       cries: ["Heads for the first run down, tails for the second.", "Call it quick, puss \u2014 my fingers are going numb.", "Five tails running. This mountain's bad luck for me."] })); }
 
+  // the `CornholeTosser`/`makeCornholeBoard()` rollout's sixth stop (Neighborhood round 2192, Candy
+  // Land round 2193, Robot City round 2194, Victorian round 2195, Sunny Shore round 2196 already
+  // behind it), both pieces carried over unchanged: a kid lobs a bean bag underhand at a raised,
+  // slanted board with a hole near its high end, most throws thumping flat onto the wood, roughly one
+  // in three vanishing through the hole with a puff and a click. `CornholeTosser`'s own constructor
+  // already calls `game.physics.ground0()` for the rig, so like the darts player, skittler and coin
+  // flipper above it needs no change for this mountain's rolling ground \u2014 but the board prop and
+  // its collider are raised, so (like Sunny Shore before it) they use the terrain-aware `placeT`/
+  // `boxT` in place of a bare `place()`/`addBox()` at y=0.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler and every hand-placed performer above had settled, then
+  // a second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 150,600-point cloud) swept a 1 m grid of the open snowfield (radius 10-53, short of the radius 58
+  // where `snowRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // mountain's 791 physics boxes (428 in the knee-to-head band) and 276 physics circles. This
+  // mountain's own build has grown dense enough \u2014 167 separate fixed-position performers, once
+  // every wandering skier, husky and courier was told apart from them by comparing each NPC's own
+  // position before and 300 frames after \u2014 that the usual 8 m clearance from every other
+  // performer wasn't available anywhere short of the fill boundary; relaxing that to 7 m (keeping the
+  // real safety check \u2014 physical clearance against every box, circle and the tracked cloud \u2014
+  // unchanged) opened up `(45, -28)`: 3.67 m from the nearest tracked box, circle or cloud point,
+  // radius 53, and 7.61 m from the sack racer, this mountain's nearest hand-placed neighbour. Facing
+  // east cleared the board best, 2.08 m further out again at `(47.08, -28)`: 3.20 m clear of
+  // everything else the same sweep tracked, radius 54.78 \u2014 a comfortable 3.2 m short of the fill
+  // boundary. Ground there runs a flat -0.087 to -0.104 m across the surrounding 0.8 m square (0.017 m
+  // of slope), so no grading was needed beyond `placeT`/`boxT`'s own height lookup. Shirt colour
+  // 0x8a3a4a and pants colour 0x4a7a2a both checked by hand against every hex literal already in this
+  // mountain's own sprawling build \u2014 neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its
+  // usual high level. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the toss actually clears the board, or whether the hole reads clearly against the snow, is
+  // unverified \u2014 the usual caveat every round like this carries. `CornholeTosser` has now reached
+  // six of the seven worlds; only Whisper Woods is left. Built dead last of everything this mountain
+  // adds, right after the coin flipper above and right before `spawnBySquirrel()`'s own call, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this mountain's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`, `this.inHole`) come
+  // off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const fpchx = 45, fpchz = -28, fpchry = PI / 2;
+    const fpchWard = makeWardrobe(r, { shirts: [0x8a3a4a], pants: [0x4a7a2a] });
+    const fpchRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: fpchWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpchRig.group);
+    game.npcs.push(new CornholeTosser(game, fpchRig, { x: fpchx, z: fpchz, ry: fpchry,
+      cries: ["Through the hole and you've won the race.", "Mind your tail, puss \u2014 I'll fetch my own bag.", "Miss the hole and it still counts \u2014 just not for as much."] }));
+    const fpchBx = fpchx + sin(fpchry) * 2.08, fpchBz = fpchz + cos(fpchry) * 2.08;
+    placeT(game, U, makeCornholeBoard(), fpchBx, fpchBz, fpchry);
+    boxT(game, fpchBx, fpchBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
