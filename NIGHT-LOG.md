@@ -64298,3 +64298,37 @@ shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0
 friend count rose to 285. No visual check was possible in this environment (no browser, no
 Playwright), so whether the coin reads clearly against the snow is unverified — the usual caveat
 every round like this carries. One world remains for the `CoinFlipper` rollout: Whisper Woods.
+
+## Round 2191 — the coin flip finishes in Whisper Woods
+
+The seventh and last stop in the rollout: `CoinFlipper` (Neighborhood round 2185, Candy Land round
+2186, Robot City round 2187, Victorian round 2188, Sunny Shore round 2189, Frosty Peak round 2190)
+carried over unchanged to Whisper Woods, same controller, a fresh rig standing on the open forest
+floor north-east of the glade.
+
+**A figure now stands out on the forest floor, flicking a coin up off the thumb and catching it,
+tipping a look down at the face each time it lands.** *"Heads says the fairies are watching. Tails
+says they're bored of me."* *"Call it in the air, puss — this wood keeps its own luck."* *"Three
+heads running. Someone's rigged this forest."* Saying hello to them is a new friend.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so every
+deer, fox, hare, frog, dragonfly and every vignette already in this wood's build — the darts
+player and skittler included — had settled, then a second pass sampling every live NPC's position
+every 15th frame over 9000 more frames into a 159,600-point cloud) swept a 2 m grid of the open
+forest floor (radius 10-50, short of the 58 m hand-off where `forestRegion()`'s procedural fill
+takes over) against `game.zones.blocked()`, this wood's 475 live physics boxes in the knee-to-head
+band, its 266 physics circles and the tracked cloud, staying at least 8 m clear of the darts
+player and the skittler, then refined on a 0.5 m grid. `(46.5, -14)` came back clearest: 4.32 m
+from the nearest tracked box, circle or cloud point, radius 48.56. Ground runs a gentle 0.790-0.883
+m across the surrounding square, so no terrain grading was needed. Shirt colour 0x2a6a9a and pants
+colour 0x4a3a5a both checked against every hex literal already in this wood's own build — no
+clash.
+
+Built dead last, right after the skittler, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this wood's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Whisper
+Woods' friend count rose to 308. No visual check was possible in this environment (no browser, no
+Playwright), so whether the coin reads clearly against the forest floor is unverified — the usual
+caveat every round like this carries. The `CoinFlipper` rollout is now complete: all seven worlds
+have one, same as the darts player, skittler, boxer, balloon twister and plate spinner before it.

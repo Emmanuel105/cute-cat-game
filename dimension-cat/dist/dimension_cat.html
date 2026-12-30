@@ -80657,6 +80657,52 @@ function buildForest(game, entry) {
     game.npcs.push(new Skittler(game, wslRig, { x: wslx, z: wslz, ry: wslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's seventh and last stop (Neighborhood round 2185, Candy Land round
+  // 2186, Robot City round 2187, Victorian round 2188, Sunny Shore round 2189, Frosty Peak round
+  // 2190): the same controller carried over unchanged to the open forest floor north-east of the
+  // glade, a figure flicking a coin up off the thumb, catching it, and tipping a quick look down at
+  // the face before flicking it up again. `CoinFlipper`'s own constructor already calls
+  // `game.physics.ground0()` for the rig, the same way the darts player and skittler above already
+  // do on this wood's own uneven floor, so no change was needed for it to work here.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above \u2014 including the darts
+  // player and skittler just above \u2014 had all settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 159,600-point cloud) swept a
+  // 2 m grid of the open forest floor (radius 10-50, short of the 58 m radius where
+  // `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this wood's
+  // own 475 physics boxes (knee-to-head band only), 266 physics circles and the tracked cloud,
+  // staying at least 8 m clear of the darts player and the skittler above, then refined on a 0.5 m
+  // grid. `(46.5, -14)` came back clearest: 4.32 m from the nearest tracked box, circle or cloud
+  // point, radius 48.56 \u2014 comfortably short of the 58 m hand-off and well clear of both earlier
+  // vignettes on the far side of the glade. Ground runs a gentle 0.790-0.883 m across the
+  // surrounding 0.8 m square, an ordinary forest-floor grade, no terrain grading needed. Shirt
+  // colour 0x2a6a9a and pants colour 0x4a3a5a both checked by hand against every hex literal
+  // already in this wood's own sprawling build \u2014 neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the flip-spin-catch cycle reads clearly against the forest floor is
+  // unverified \u2014 the usual caveat every round like this carries. The `CoinFlipper` rollout is
+  // now complete: all seven worlds have one, same as the darts player, skittler, boxer, balloon
+  // twister and plate spinner before it. Built dead last of everything this wood adds, right after
+  // the skittler above and right before `spawnBySquirrel()`'s own call, the same tail-end spot
+  // every round like this uses, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it. `CoinFlipper`'s own draws (`this.t`,
+  // `this.heads`, `this.caught`) come off the shared global `rnd()` instead, so it costs nothing
+  // later either way.
+  { const wcfx = 46.5, wcfz = -14, wcfry = atan2(0 - wcfx, 0 - wcfz);
+    const wcfWard = makeWardrobe(r, { shirts: [0x2a6a9a], pants: [0x4a3a5a] });
+    const wcfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: wcfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(wcfRig.group);
+    game.npcs.push(new CoinFlipper(game, wcfRig, { x: wcfx, z: wcfz, ry: wcfry,
+      cries: ["Heads says the fairies are watching. Tails says they're bored of me.", "Call it in the air, puss \u2014 this wood keeps its own luck.", "Three heads running. Someone's rigged this forest."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
