@@ -64760,3 +64760,37 @@ was possible in this environment (no browser, no Playwright), so whether the loo
 boomerang curving home against the sweet-ground is unverified — the usual caveat every round like
 this carries. Five worlds remain for the rollout: Robot City, Victorian, Sunny Shore, Frosty Peak and
 Whisper Woods.
+
+## Round 2204 — the boomerang reaches Robot City
+
+The `BoomerangThrower` rollout's third stop, the same prop and controller carried over unchanged
+from the Neighborhood and Candy Land: a worker winds up and sends a boomerang curving out and back
+into their own hand, over and over, never landing. **A worker now stands on the open factory floor
+past the coolant runoff pool, well clear of every other vignette in this city, throwing a boomerang
+in a tight curving loop that always ends back in their hand.** *"Comes back every time — unless the
+wind's doing something stupid."* *"Mind your tail, puss — this thing doesn't know whose face is in
+the way."* *"Four throws, four catches. Today's a good day, same as every day here."* Saying hello
+to them is a new friend.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+`game.load(2, 'from-prev')`, 3600 settling frames so every wandering and patrolling robot, the
+sentry, the balloon twister, the boxer, the darts player, the skittler, the coin flipper, the
+cornhole kid and the coolant-pool bottle tosser had all settled, then a second pass sampling every
+live NPC's own position every 15th frame over 9000 more frames into a 144,600-point cloud) swept a
+2 m grid of the open factory floor (radius 15-90, short of the 98 m `robotRegion()` fill boundary)
+against `game.zones.blocked()`, this city's own 1309 live physics boxes in the knee-to-head band, its
+282 physics circles and the tracked cloud, then refined the best coarse centres on a 0.5 m grid.
+`(60, 30.5)` came back clearest: 6.38 m from the nearest tracked box, circle or cloud point, at
+radius 67.3. A second pass walked the boomerang's whole loop at 5% steps rather than just the stand
+point — the tightest spot on the entire loop still held 4.36 m clear of everything tracked. This
+city's own floor is a flat `flatPlane()` (`ground0` reads a plain 0 at this spot), so no terrain work
+was needed.
+
+Built dead last, right after the coolant-pool bottle tosser, for the usual reason:
+`makeHuman()`/`randomPerson()` draw off this city's own shared `r()` sequence, and a fresh rig built
+any earlier would have shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean:
+exit 0, every one of 277 checks `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the
+scene graph" held. No visual check was possible in this environment (no browser, no Playwright), so
+whether the loop actually reads as a boomerang curving home against the factory floor is unverified —
+the usual caveat every round like this carries. Four worlds remain for the rollout: Victorian, Sunny
+Shore, Frosty Peak and Whisper Woods.
