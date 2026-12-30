@@ -64230,3 +64230,36 @@ Victorian's friend count rose from 325 to 326. No visual check was possible in t
 (no browser, no Playwright), so whether the coin reads clearly against the Victorian green is
 unverified — the usual caveat every round like this carries. Three worlds remain for the
 `CoinFlipper` rollout: Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2189 — the coin flip reaches Sunny Shore
+
+The fifth stop in the rollout: `CoinFlipper` (debuted in the Neighborhood, round 2185; Candy
+Land, round 2186; Robot City, round 2187; Victorian, round 2188) carried over unchanged to Sunny
+Shore, same controller, a fresh rig standing on the open dry sand near the dunes.
+
+**A figure now stands out on the sand past the skittle row, flicking a coin up off the thumb and
+catching it, tipping a look down at the face each time it lands.** *"Heads I swim, tails I
+sunbathe."* *"Call it in the air, puss — you've got better odds than me."* *"Four tails running.
+This coin's had enough sun."* Saying hello to them is a new friend.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every
+palm, hut, crab, turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids, the darts
+player and the skittler had all settled, then a second pass sampling every live NPC's position
+every 15th frame over 9000 more frames into a 154,800-point cloud) swept a 2 m grid of the open
+dry sand (x ≤ 11, short of the wet-sand zone, radius 10-50, short of the 58 m hand-off where the
+procedural fill takes over) against `game.zones.blocked()`, this coast's 154 live physics boxes in
+the knee-to-head band, its 274 physics circles and the tracked cloud, staying at least 8 m clear
+of every other hand-placed performer, then refined on a 0.5 m grid. `(-11, -33.5)` came back
+clearest: 3.04 m from the nearest tracked point — tighter than most other stops in this rollout,
+since this stretch of sand is the most built-up any world here has offered so far, but still clear
+and 9.18 m from the plate spinner, the closest neighbour. Shirt colour 0x4a9aa8 and pants colour
+0x6a4a6a both checked against every hex literal already in this coast's own build — no clash.
+
+Built dead last, right after the skittler, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this coast's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Sunny
+Shore's friend count rose to 291. No visual check was possible in this environment (no browser, no
+Playwright), so whether the coin reads clearly against the sand is unverified — the usual caveat
+every round like this carries. Two worlds remain for the `CoinFlipper` rollout: Frosty Peak and
+Whisper Woods.

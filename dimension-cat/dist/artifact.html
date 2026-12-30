@@ -61781,6 +61781,53 @@ function buildBeach(game, entry) {
     game.npcs.push(new Skittler(game, sskRig, { x: sskx, z: sskz, ry: sskry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's fifth stop (Neighborhood round 2185, Candy Land round 2186, Robot
+  // City round 2187, Victorian round 2188 already behind it): the same controller (55-npcs.js)
+  // carried over unchanged — a person flicks a coin up off the thumb, catches it, and tips a quick
+  // look down at the face before flicking it up again. `CoinFlipper`'s own constructor already
+  // calls `game.physics.ground0()` for the rig, so it needs no `placeT`/`boxT` of its own, the same
+  // way the darts player and the skittler above skip them on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every palm, hut, crab,
+  // turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids, the darts player and the
+  // skittler above had all settled, then a second pass sampling every live NPC's own position every
+  // 15th frame over 9000 more frames into a 154,800-point cloud) swept a 2 m grid of the open dry
+  // sand (x <= 11, short of the wet-sand zone `game.zones` marks off from there, radius 10-50, short
+  // of the 58 m hand-off where `beachRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this coast's own 154 live physics boxes in the knee-to-head band, its
+  // 274 physics circles and the tracked cloud, staying at least 8 m clear of every other
+  // hand-placed performer — the cube solver at (-39.5, 6), the domino toppler at (-26, 45), the
+  // jigsaw puzzler at (-13, -44), the plate spinner at (-19, -29), the balloon twister at (-27.5,
+  // 33.5), the boxer at (-15, 24.5), the darts player at (3.75, 23) and the skittler at (-34, -36)
+  // — then refined on a 0.5 m grid. `(-11, -33.5)` came back clearest: 3.04 m from the nearest
+  // tracked box, circle or cloud point, radius 35.26 — well short of the fill boundary and 9.18 m
+  // from the plate spinner, the closest hand-placed neighbour. This stretch of dry sand is the most
+  // built-up ground any world in this rollout has offered so far, so the margin here runs tighter
+  // than most other stops, same as the skittler's own 1.91 m above, but still clear. Ground there
+  // runs a gentle, smooth 0.708-0.759 m slope across the surrounding 0.8 m square, well within the
+  // smooth-second-derivative terrain this game needs to keep its ink line from showing as a facet,
+  // so no terrain grading was needed. Shirt colour 0x4a9aa8 and pants colour 0x6a4a6a both checked
+  // by hand against every hex literal already in this coast's own build — neither appears anywhere
+  // else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the flip-spin-catch cycle reads clearly against the sand is unverified
+  // — the usual caveat every round like this carries. Two worlds left in this rollout (Frosty Peak,
+  // Whisper Woods). Built dead last of everything this coast adds, right after the skittler above
+  // and right before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this
+  // uses.
+  { const scfx = -11, scfz = -33.5, scfry = atan2(0 - scfx, 0 - scfz);
+    const scfWard = makeWardrobe(r, { shirts: [0x4a9aa8], pants: [0x6a4a6a] });
+    const scfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: scfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(scfRig.group);
+    game.npcs.push(new CoinFlipper(game, scfRig, { x: scfx, z: scfz, ry: scfry,
+      cries: ["Heads I swim, tails I sunbathe.", "Call it in the air, puss \u2014 you've got better odds than me.", "Four tails running. This coin's had enough sun."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
