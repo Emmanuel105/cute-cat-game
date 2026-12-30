@@ -81079,6 +81079,68 @@ function buildForest(game, entry) {
     game.npcs.push(new CoinFlipper(game, wcfRig, { x: wcfx, z: wcfz, ry: wcfry,
       cries: ["Heads says the fairies are watching. Tails says they're bored of me.", "Call it in the air, puss \u2014 this wood keeps its own luck.", "Three heads running. Someone's rigged this forest."] })); }
 
+  // the `CornholeTosser`/`makeCornholeBoard()` rollout's seventh and last stop (Neighborhood round
+  // 2192, Candy Land round 2193, Robot City round 2194, Victorian round 2195, Sunny Shore round
+  // 2196, Frosty Peak round 2197 already behind it): the same pieces carried over unchanged to the
+  // open forest floor south-east of the glade, a kid lobbing a bean bag underhand at a raised,
+  // slanted board with a hole near its high end, most throws thumping flat onto the wood, roughly
+  // one in three vanishing through the hole with a puff and a click. `CornholeTosser`'s own
+  // constructor already calls `game.physics.ground0()` for the rig, the same way the darts player,
+  // skittler and coin flipper above already do on this wood's own uneven floor, so no change was
+  // needed there — but the board prop and its collider are raised, so (like Sunny Shore and Frosty
+  // Peak before it) they use the terrain-aware `placeT`/`boxT` in place of a bare `place()`/
+  // `addBox()` at y=0, the same way the dartboard above already does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, frog, dragonfly and every vignette already placed above — including the darts
+  // player, skittler and coin flipper just above — had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames into a 160,200-point
+  // cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m radius where
+  // `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this wood's
+  // own 475 physics boxes (knee-to-head band only), 267 physics circles and the tracked cloud, then
+  // refined on a 0.5 m grid. This wood's own 165 fixed-position performers (sorted out from every
+  // wandering deer, fox, hare, frog and dragonfly by comparing each NPC's own position before and
+  // 300 frames after) left no spot with the usual 8 m clearance from every other performer free
+  // without badly undercutting the real safety check — physical clearance against every box,
+  // circle and the tracked cloud — so, like Frosty Peak before it, that margin was relaxed in
+  // favour of the real check. `(32, -5)` came back clearest while keeping both: 3.82 m from the
+  // nearest tracked box, circle or cloud point at the rig's own spot, 4.10 m from the chalker, this
+  // wood's own nearest fixed-position neighbour. Facing south (`ry = PI`, toward the glade's own
+  // south edge) put the board 2.08 m further out at (32, -7.08): 3.70 m clear of everything else
+  // the same sweep tracked, and the hole 0.21 m past that cleared by 3.66 m — both comfortably
+  // inside the 50 m sweep ceiling and the 58 m fill boundary alike. Ground there runs a flat
+  // 1.416-1.441 m across the board's own 0.8 m square (0.025 m of slope), an ordinary forest-floor
+  // grade, so no grading was needed beyond `placeT`/`boxT`'s own height lookup. Shirt colour
+  // 0x7a3a6a and pants colour 0x2a4a7a both checked by hand against every hex literal already in
+  // this wood's own sprawling build — neither appears anywhere else in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the toss actually clears the board, or whether the hole reads clearly
+  // against the forest floor, is unverified — the usual caveat every round like this carries. The
+  // `CornholeTosser` rollout is now complete: all seven worlds have one, same as the darts player,
+  // skittler, boxer, balloon twister, coin flipper and plate spinner before it. Built dead last of
+  // everything this wood adds, right after the coin flipper above and right before
+  // `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`,
+  // `this.inHole`) come off the shared global `rnd()` instead, so it costs nothing later either
+  // way.
+  { const wchx = 32, wchz = -5, wchry = PI;
+    const wchWard = makeWardrobe(r, { shirts: [0x7a3a6a], pants: [0x2a4a7a] });
+    const wchRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: wchWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(wchRig.group);
+    game.npcs.push(new CornholeTosser(game, wchRig, { x: wchx, z: wchz, ry: wchry,
+      cries: ["Through the hole and you win the whole wood.", "Mind your tail, puss \u2014 I'll fetch my own bag.", "Miss the hole and it still counts \u2014 just not for as much."] }));
+    const wchBx = wchx + sin(wchry) * 2.08, wchBz = wchz + cos(wchry) * 2.08;
+    placeT(game, U, makeCornholeBoard(), wchBx, wchBz, wchry);
+    boxT(game, wchBx, wchBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

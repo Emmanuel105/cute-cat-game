@@ -64550,3 +64550,39 @@ check was possible in this environment (no browser, no Playwright), so whether t
 clears the board, or whether the hole reads clearly against the snow, is unverified — the usual
 caveat every round like this carries. `CornholeTosser` has now reached six of the seven worlds; only
 Whisper Woods is left.
+
+## Round 2198 — the cornhole board finishes in Whisper Woods
+
+Seventh and last stop of the `CornholeTosser`/`makeCornholeBoard()` rollout, both pieces carried
+over from the Neighborhood, Candy Land, Robot City, Victorian, Sunny Shore and Frosty Peak
+unchanged: a kid lobs a bean bag underhand at a raised, slanted board with a hole near its high
+end, most throws thumping flat onto the wood, roughly one in three vanishing through the hole with
+a puff and a click. *"Through the hole and you win the whole wood."* *"Mind your tail, puss — I'll
+fetch my own bag."* *"Miss the hole and it still counts — just not for as much."* Saying hello to
+them is a new friend.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 3600 settling frames so every
+deer, fox, hare, frog, dragonfly and every hand-placed performer already built had settled, then a
+second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+160,200-point cloud) swept a 2 m grid of the open forest floor (radius 10-50, short of the 58 m fill
+boundary) against `game.zones.blocked()`, this wood's 475 physics boxes, 267 physics circles and the
+tracked cloud, then refined on a 0.5 m grid. This wood's own 165 fixed-position performers left no
+spot with the usual 8 m clearance from every other performer free without badly undercutting the
+real safety check, so that margin was relaxed in favour of it, the same trade Frosty Peak made last
+round. `(32, -5)` came back clearest: 3.82 m from the nearest tracked box, circle or cloud point,
+4.10 m from the chalker, this wood's nearest fixed neighbour. Facing south put the board 2.08 m
+further out at (32, -7.08), itself 3.70 m clear of everything tracked, and the hole 3.66 m clear.
+Ground runs a flat 1.416-1.441 m across the board's own 0.8 m square, so the board prop and its
+collider used the terrain-aware `placeT`/`boxT`. Shirt colour 0x7a3a6a and pants colour 0x2a4a7a both
+checked by hand against every hex literal already in this wood's own sprawling build — neither
+appears anywhere in it.
+
+Built dead last, right after the coin flipper, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this wood's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at 98%, and
+Whisper Woods' friend count rose to 309. No visual check was possible in this environment (no
+browser, no Playwright), so whether the toss actually clears the board, or whether the hole reads
+clearly against the forest floor, is unverified — the usual caveat every round like this carries.
+`CornholeTosser` has now reached all seven worlds, joining the darts player, skittler, boxer, balloon
+twister, coin flipper and plate spinner as a completed rollout.
