@@ -64893,3 +64893,40 @@ reads as a boomerang curving home against the forest floor is unverified — the
 round like this carries. The `BoomerangThrower` rollout is now complete: all seven worlds have one,
 same as the darts player, skittler, boxer, balloon twister, coin flipper, plate spinner and cornhole
 tosser before it.
+
+## Round 2208 — a washboard joins the Neighborhood's folk set
+
+A genuinely new vignette, not another stop on a rollout. A keyword sweep for "washboard" across
+every one of this build's 23 modules turned up exactly one hit — the ribbed scrub-board already
+leaning against the Victorian laundress's own tin tub — but that one is scenery propped against a
+basin, never held or played. The Neighborhood already has a fiddler, a harmonica player, an
+accordionist, a banjo picker, a tambourine shaker, a recorder player, a kazoo buzzer, a pair of
+clacking spoons and a drummer — a full folk set missing only the one instrument that's just
+corrugated tin and a couple of thimbles. **A busker now stands on the open grass well past the back
+gardens, a small washboard strapped to their chest, both hands raking down the ridges in a fast
+alternating scrub.** *"Nobody ever claps along, but nobody ever asks me to stop either."* *"Mind
+your claws, puss — those ridges'll catch more than a thimble."* *"My grandmother scrubbed actual
+laundry on one of these. I just make noise."* Saying hello to them is a new friend.
+
+New `Washboard` controller (`55-npcs.js`, right after `Drummer`): a corrugated frame on a neck
+strap, tipped up against the chest, with `Spoons`' and `Drummer`'s own beat-subdivision trick reused
+to swing both arms in an alternating scrub instead of one hand holding steady. A headless probe (a
+scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600 settling frames so every
+car, Wanderer and vignette already built in the Neighborhood had settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames into a 139,800-point
+cloud) swept a 2 m grid of the open grass (radius 10-80) against `game.zones.blocked()`, this
+village's 377 physics boxes, 264 physics circles and the tracked cloud, staying 10 m clear of every
+other hand-placed performer, then refined the best candidates on a 0.5 m grid: `(65.5, -32.5)` came
+back clearest, 7.56 m from the nearest tracked box, circle or cloud point, at radius 73.1 — well
+inside the village's walkable edge. Ground there is this village's usual flat plane, so no terrain
+work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+held (shirt colour 0x9a3a2a checked clean by hand first), and the Neighborhood's own friend count
+rose by one as expected (now 275 to meet). No visual check was possible in this environment (no
+browser, no Playwright), so whether the scrub actually reads as a washboard rhythm, rather than a
+person just patting their own chest, is unverified — the usual caveat every round like this carries.
+This is a fresh vignette rather than a rollout stop, so no other world owes it a visit — though
+nothing stops a future round from giving Victorian's own laundress a washboard-playing neighbour of
+her own.

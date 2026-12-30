@@ -1808,6 +1808,41 @@ class Drummer {
   }
 }
 
+// ---------------------------------------------------------------- washboard: a corrugated frame strapped to the chest, both hands raking down across the ridges in a fast alternating scrub — the one folk rhythm section this file's long line of fiddlers, banjos, tambourines and kazoos never actually had
+class Washboard {
+  constructor(game, rig, { x, z, ry = 0, frameColor = 0x6a4a2e, ridgeColor = 0xb8bec4, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const frameM = mat(frameColor, { roughness: 0.75 }), ridgeM = mat(ridgeColor, { roughness: 0.35, metalness: 0.6 });
+    this.board = group(0, 0.42, 0.22, rig.spine); this.board.rotation.x = -0.22;                            // strapped to the chest, tipped up a little so both hands can rake down across it
+    mesh(G.box(0.32, 0.5, 0.02), frameM, { parent: this.board });                                           // the wooden frame
+    for (let i = 0; i < 7; i++) mesh(G.box(0.27, 0.035, 0.014), ridgeM, { y: -0.21 + i * 0.07, z: 0.015, parent: this.board });   // the corrugated ridges, proud of the frame face
+    noInk(mesh(G.cyl(0.01, 0.01, 0.64, 6), frameM, { y: 0.34, z: -0.12, rx: -0.5, parent: this.board }));   // neck strap, running up and over the shoulder
+    this.thimbleR = group(0, -0.03, 0, rig.hands[1]); mesh(G.torus(0.02, 0.009, 5, 8), ridgeM, { rx: PI / 2, parent: this.thimbleR });
+    this.thimbleL = group(0, -0.03, 0, rig.hands[0]); mesh(G.torus(0.02, 0.009, 5, 8), ridgeM, { rx: PI / 2, parent: this.thimbleL });
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const beat = 0.22, cyc = beat * 2, ph = this.t % cyc, rTurn = ph < beat, local = (rTurn ? ph : ph - beat) / beat;
+    const scrub = local < 0.6 ? sin(local / 0.6 * PI) : 0;
+    const kR = rTurn ? scrub : 0, kL = rTurn ? 0 : scrub;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.3 + kR * 0.55, 15, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.6, 12, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.18, 9, dt);     // the scrubbing hand, raking down the ridges on its own beat
+      L.sh.rotation.x = damp(L.sh.rotation.x, -1.3 + kL * 0.55, 15, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.6, 12, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.18, 9, dt);       // the other hand, raking on the alternate beat
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.1 + (kR + kL) * 0.015, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.12, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cat's cradle: a loop of string stretched between both raised hands, slowly bulging from a narrow "candles" figure into a wide diamond and back
 class CatsCradle {
   // t0/cryT0 seed the sway clock and first cry countdown from a caller-supplied value instead of the shared

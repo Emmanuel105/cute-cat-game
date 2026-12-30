@@ -10877,6 +10877,57 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new BoomerangThrower(game, bgRig, { x: bgx, z: bgz, ry: bgry,
       cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day."] })); }
 
+  // WASHBOARD: a genuinely new vignette rather than another stop on an existing rollout. A keyword
+  // sweep for "washboard" across every one of this build's 23 modules turns up exactly one hit — the
+  // ribbed scrub-board propped against the Victorian laundress's own tin tub (`makeLaundryBoiler()`,
+  // 60-props.js) — but that one is scenery leaned against a tub, not held by anyone, and nobody in
+  // the whole game has ever actually played one as an instrument. This street already has a fiddler,
+  // a harmonica player, an accordionist, a banjo picker, a tambourine shaker, a recorder player, a
+  // kazoo buzzer, a pair of clacking spoons and a drummer — a full folk set missing only the one
+  // instrument that's just corrugated tin and a couple of thimbles. New `Washboard` (55-npcs.js,
+  // right after `Drummer`): a small corrugated frame on a neck strap, tipped up against the chest,
+  // both hands raking down the ridges in a fast alternating scrub — `Spoons`' and `Drummer`'s own
+  // beat-subdivision trick, just with both arms doing the striking instead of one holding steady.
+  // **A busker now stands on the open grass well past the back gardens, scrubbing a washboard
+  // strapped to their chest in a quick two-handed rhythm.** *"Nobody ever claps along, but nobody
+  // ever asks me to stop either."* *"Mind your claws, puss — those ridges'll catch more than a
+  // thimble."* *"My grandmother scrubbed actual laundry on one of these. I just make noise."* Saying
+  // hello to them is a new friend.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood had
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 139,800-point cloud) swept a 2 m grid of this village's own open ground
+  // (radius 10-80) against `game.zones.blocked()` (1 m pad), its 377 physics boxes (knee-to-head
+  // band only), its 264 physics circles and the tracked cloud, staying 10 m clear of every other
+  // hand-placed performer, then refined the best coarse candidates on a 0.5 m grid. `(65.5, -32.5)`
+  // came back clearest: 7.56 m from the nearest tracked box, circle or cloud point, at radius 73.1 —
+  // comfortably inside the village's own walkable edge. Ground is this village's usual flat plane
+  // (`ground0` sampled flat in every direction there), so no terrain work was needed. Facing
+  // `ry: atan2(-65.5, 32.5)` points the busker back toward the village centre, the same convention
+  // every stop like this uses. Shirt colour 0x9a3a2a checked by hand against every shirt colour
+  // already drawn in this street's own wardrobe calls — no clash.
+  //
+  // Built dead last of everything this village adds, right after the boomerang kid above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `Washboard`'s own draw (`this.t`) comes off
+  // the shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held, and walkability held at its usual 95%+. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the scrub actually reads as a washboard rhythm rather than
+  // just a person patting their own chest is unverified — the usual caveat every round like this
+  // carries.
+  { const wbx = 65.5, wbz = -32.5, wbry = atan2(0 - wbx, 0 - wbz);
+    const wbWard = makeWardrobe(r, { shirts: [0x9a3a2a], pants: [0x3a2a1e, 0x2a2a2a] });
+    const wbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: wbWard }),
+      hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x3a2a1e, scarf: null, jacket: null, bag: null, backpack: null });
+    W.add(wbRig.group);
+    game.npcs.push(new Washboard(game, wbRig, { x: wbx, z: wbz, ry: wbry,
+      cries: ["Nobody ever claps along, but nobody ever asks me to stop either.", "Mind your claws, puss \u2014 those ridges'll catch more than a thimble.", "My grandmother scrubbed actual laundry on one of these. I just make noise."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
