@@ -655,6 +655,29 @@ function makeCoolantVat() {
   mesh(G.cyl(0.03, 0.035, 0.1, 8), dark, { x: 0.3, y: 0.14, rz: PI / 2, parent: g });                 // a stubby drain valve low on one side
   return g;
 }
+/** A sunken coolant runoff pool, the vat's own glowing cyan-green surface at full size instead of
+    knee-high, ringed by a raised steel lip with a hazard-yellow band and six squat bollards standing
+    in for the pond-reed ring `makePond()`/`makeGlowPond()` plant around their own water. Lives on the
+    world directly (not free-standing, since it has to sit at the caller's own ground height), with a
+    slow pulse on the glow the same `userData.update` trick `makeGlowPond()` already uses in place of
+    that function's own scrolling water texture — nothing here scrolls, so a plain pulse reads as well
+    against a flat factory floor without implying a current that isn't there. */
+function makeCoolantPool(game, x, z, rad, r = rnd) {
+  const y0 = game.physics.ground0(x, z), g = group(x, y0, z, game.world);
+  const steel = mat(0x4a525c, { metalness: 0.7, roughness: 0.4 }), dark = mat(0x22262e, { roughness: 0.55, metalness: 0.5 });
+  const liquid = glowMat(0x4ade80, 1.0);
+  mesh(G.cyl(rad, rad, 0.06, 28), liquid, { y: 0.02, shadow: 'receive', parent: g });
+  mesh(G.cyl(rad + 0.4, rad + 0.5, 0.12, 28), dark, { y: -0.02, shadow: 'receive', parent: g });        // raised steel lip
+  mesh(G.torus(rad + 0.42, 0.04, 6, 28), mat(0xffb020, { roughness: 0.6 }), { y: 0.05, rx: PI / 2, shadow: 'none', parent: g });   // hazard-yellow band
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, bx = cos(a) * (rad + 0.55), bz = sin(a) * (rad + 0.55);
+    mesh(G.cyl(0.07, 0.08, 0.3, 10), steel, { x: bx, y: 0.15, z: bz, parent: g });                       // a squat bollard
+    mesh(G.cyl(0.085, 0.085, 0.03, 10), mat(0xffb020, { roughness: 0.6 }), { x: bx, y: 0.3, z: bz, shadow: 'none', parent: g }); }   // its hazard cap
+  const pipeA = r() * TAU, px = cos(pipeA) * (rad + 0.3), pz = sin(pipeA) * (rad + 0.3);
+  mesh(G.cyl(0.09, 0.09, 0.7, 10), steel, { x: px, y: 0.35, z: pz, rx: PI / 2 - 0.4, parent: g });        // a short runoff pipe feeding the pool
+  g.userData.light = pointLight(0x4ade80, 9, 9, 0, 0.6, 0, g);
+  g.userData.update = (dt, t) => { const k = 0.9 + sin(t * 1.6) * 0.3; liquid.emissiveIntensity = k; g.userData.light.intensity = 7 + sin(t * 1.6) * 2; };
+  return g;
+}
 /** A black iron cauldron of simmering potion, built on the fudge cauldron's own shape, with a glowing
     violet-green surface in place of fudge and a pair of dried herb bundles tied to the rim in place of
     handle rings. Free-standing, fully static, same reasoning as the cauldron above. */

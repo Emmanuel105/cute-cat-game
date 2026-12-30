@@ -29421,6 +29421,63 @@ function buildRobotCity(game, entry) {
     place(game, U, makeCornholeBoard(), rchBx, rchBz, rchry);
     game.physics.addBox(rchBx, 0.25, rchBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // the `BottleTosser` rollout (55-npcs.js) reached five of seven worlds by round 2199 — Sunny
+  // Shore's surf, Candy Land's chocolate river, Victorian's canal, the Neighborhood's lake and
+  // Whisper Woods' glowing pond — and stalled on the two worlds with no real body of open water
+  // to throw into: Frosty Peak's pond is frozen solid but for one 0.55 m ice-fishing hole, and this
+  // city's own coolant vat (the `Stirrer`'s, a few hundred lines up) is a knee-high tank barely a
+  // third of a metre across — nowhere near the 3 m throw `BottleTosser` needs. Rather than force the
+  // class onto either, this city gets the thing it was actually missing: a second, much bigger body
+  // of coolant. **A runoff pool now sits sunken into the factory floor on a quiet stretch between
+  // the yards, its surface glowing the same cyan-green as the vat, ringed by a raised steel lip, a
+  // hazard-yellow band and six squat bollards — and a worker lobs an empty bottle out into it in a
+  // lazy overhand arc, same windup-throw-bob cycle as every other stop on this rollout, splashing
+  // down and bobbing in the glow before he wades in for it and starts again.** *"Manual says glass
+  // doesn't go in the coolant. Manual also says I get a lunch break."* *"Mind your tail, puss — that
+  // stuff glows for a reason."* *"Fishes it out, tosses it back in. Foreman's stopped asking why."*
+  // Saying hello to him is a new friend.
+  //
+  // New `makeCoolantPool()` (60-props.js, right after `makeCoolantVat()`): the vat's own shape and
+  // glow colour (0x4ade80) at pond scale instead of tank scale, the raised lip and bollards standing
+  // in for `makePond()`'s stones and `makeGlowPond()`'s reeds, a slow emissive pulse (`userData.update`,
+  // pushed onto `U` same as `makeGlowPond()`'s own scrolling texture) in place of a current that
+  // doesn't belong on a sunken factory pool. No physics box, same as every other pond and the glow
+  // pond before it — the cat already walks on open water everywhere else in this game, so a runoff
+  // pool is no different.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.load(2, 'from-hub')`, 3600 settling frames so every wandering and patrolling robot, the
+  // sentry, the balloon twister, the boxer, the darts player, the skittler, the coin flipper and the
+  // cornhole kid above had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 153,000-point cloud) swept a 2 m grid of the open
+  // factory floor (radius 12-45, short of the 98 m `robotRegion()` fill boundary, clear of every hand-
+  // placed prop above) against this city's 1309 live physics boxes in the knee-to-head band, its
+  // physics circles and the tracked cloud, then for the clearest dozen centres tried 48 facing angles
+  // each, checking the clearance at the worker's own stand (4 m back from the pool's own rim) and at
+  // the bottle's fixed 3 m landing spot, not just the pool's own centre. `(-3, 33)` won outright: facing
+  // due west (`ry = -PI/2`) puts the worker at `(1, 33)`, 5.43 m clear of the nearest tracked box,
+  // circle or cloud point, the throw landing at `(-2, 33)`, 5.48 m clear and only 1 m in from the pool's
+  // own centre — comfortably inside its 3 m radius even after the bob's own slow outward drift. This
+  // city's own floor is a flat `flatPlane()` (`ground0` = 0 everywhere), so no terrain work was needed.
+  // Shirt colour 0x5a3a8a and pants colour 0x2a6a8a both checked by hand against every hex literal
+  // already in this city's own build — neither appears anywhere in it.
+  //
+  // Built dead last of everything this city adds, right after the cornhole kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `BottleTosser`'s own draws (`this.t`, `this.wait`, `this.bobDur`) come off the
+  // shared global `rnd()` instead, so it costs nothing later either way.
+  { const poolX = -3, poolZ = 33, poolRadius = 3.0;
+    const pool = makeCoolantPool(game, poolX, poolZ, poolRadius, r); U.push(pool.userData.update);
+    const rbx = 1, rbz = 33, rbry = atan2(poolX - rbx, poolZ - rbz);
+    const rbWard = makeWardrobe(r, { shirts: [0x5a3a8a], pants: [0x2a6a8a] });
+    const rbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: false, wardrobe: rbWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(rbRig.group);
+    game.npcs.push(new BottleTosser(game, rbRig, { x: rbx, z: rbz, ry: rbry,
+      cries: ["Manual says glass doesn't go in the coolant. Manual also says I get a lunch break.", 'Mind your tail, puss — that stuff glows for a reason.', "Fishes it out, tosses it back in. Foreman's stopped asking why."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

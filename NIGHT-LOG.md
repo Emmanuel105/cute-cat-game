@@ -64617,3 +64617,43 @@ caveat every round like this carries. Two worlds remain for the `BottleTosser` r
 Peak, and Robot City — which has no real open water anywhere in it, so it will likely need the same
 kind of workaround the drain-fishing technician already found for `IceFisher` rather than a plain
 reuse of this prop.
+
+## Round 2200 — a coolant runoff pool gives Robot City somewhere to toss a bottle
+
+Sixth stop of the `BottleTosser` rollout (55-npcs.js), and the first of the two worlds round 2199
+flagged as needing a workaround rather than a plain reuse: Robot City had no real open water
+anywhere in it — the village's coolant vat (the `Stirrer`'s, where a technician stands stirring the
+glow) is barely a third of a metre across, nowhere near big enough for the class's fixed 3 m throw.
+Rather than force the class onto something too small, the city gets a second, much bigger body of
+coolant instead. **A runoff pool now sits sunken into the factory floor between the yards, glowing
+the same cyan-green as the vat, ringed by a raised steel lip, a hazard-yellow band and six squat
+bollards, and a worker lobs an empty bottle out into it in a lazy overhand arc — same windup-throw-
+bob cycle as every other stop on this rollout, splashing down and bobbing in the glow before he
+wades in for it and starts again.** *"Manual says glass doesn't go in the coolant. Manual also says
+I get a lunch break."* *"Mind your tail, puss — that stuff glows for a reason."* *"Fishes it out,
+tosses it back in. Foreman's stopped asking why."* Saying hello to him is a new friend.
+
+New `makeCoolantPool()` (60-props.js, right after `makeCoolantVat()`): the vat's own shape and glow
+colour at pond scale instead of tank scale, with a raised lip and bollards standing in for
+`makePond()`'s stones and `makeGlowPond()`'s reeds, and a slow emissive pulse in place of a current
+that doesn't belong on a sunken factory pool. No physics box, same as every other pond in the game —
+the cat already walks on open water everywhere else, so this one is no different.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-hub')`, 3600 settling frames so every
+wandering and patrolling robot, the sentry and every hand-placed performer already built had
+settled, then a second pass sampling every live NPC's own position every 15th frame over 9000 more
+frames into a 153,000-point cloud) swept a 2 m grid of the open factory floor against the city's own
+physics boxes, circles and the tracked cloud, then for the clearest candidates tried 48 facing angles
+each, checking clearance at the worker's own stand and at the bottle's landing spot, not just the
+pool's centre. `(-3, 33)` won outright: facing due west puts the worker at `(1, 33)`, 5.43 m clear of
+the nearest tracked box, circle or cloud point, the throw landing at `(-2, 33)`, 5.48 m clear and
+only 1 m in from the pool's own centre — comfortably inside its 3 m radius even after the bob's own
+outward drift. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Robot City's friend count
+rose to 286. No visual check was possible in this environment (no browser, no Playwright), so
+whether a glass bottle actually reads as believable floating in glowing coolant, or whether the pool
+looks like part of the factory rather than a hole punched into it, is unverified — more than the
+usual caveat this time, since this round invented a new water feature rather than reusing one.
+Frosty Peak remains the last world for the `BottleTosser` rollout, and will need a water feature of
+its own too — the village pond there is frozen but for one small ice-fishing hole, the same scale
+problem this round just solved for Robot City.
