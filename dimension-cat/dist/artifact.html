@@ -33599,6 +33599,45 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new Skittler(game, cslRig, { x: cslx, z: cslz, ry: cslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's second stop, same controller carried over from the Neighborhood
+  // unchanged: a person flicks a coin up off the thumb, catches it, and tips a quick look down at
+  // the face before flicking it up again.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.load(1, 'from-hub')`, 3600 settling frames so every gingerbread man and vignette above \u2014
+  // including the skittler just above \u2014 had settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 143,400-point cloud) swept a
+  // 2 m grid of open sweet-ground (radius 15-85, short of the 92 m radius where `candyRegion()`'s own
+  // procedural fill takes over, and at least 8 m clear of the plate spinner, the balloon twister, the
+  // boxer and the skittler) against `game.zones.blocked()`, this land's own 1831 live physics boxes
+  // (knee-to-head band only) and 264 physics circles plus the whole tracked cloud, then refined on a
+  // 0.5 m grid without improving on the coarse pass. `(-71, -39)` came back clearest: 6.84 m from the
+  // nearest tracked box, circle or cloud point, at radius 81.0 \u2014 comfortably short of the 92 m
+  // fill boundary and on the far side of the land from every other performer above. Candy Land never
+  // uses terrain height (`ground0` reads a plain 0 there, confirmed at this spot too), so no terrain
+  // work was needed. Shirt colour 0x6a3a2a and pants colour 0x2a4a6a both checked by hand against
+  // every hex literal already in this land's own build \u2014 neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the flip-spin-catch cycle
+  // reads clearly against the sweet-ground is unverified \u2014 the usual caveat every round like this
+  // carries.
+  //
+  // Built dead last of everything this land adds, right after the skittler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `CoinFlipper`'s own draws (`this.t`, `this.heads`, `this.caught`) come off the
+  // shared global `rnd()` instead, so it costs nothing later either way.
+  { const ccfx = -71, ccfz = -39, ccfry = atan2(0 - ccfx, 0 - ccfz);
+    const ccfWard = makeWardrobe(r, { shirts: [0x6a3a2a], pants: [0x2a4a6a] });
+    const ccfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: ccfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(ccfRig.group);
+    game.npcs.push(new CoinFlipper(game, ccfRig, { x: ccfx, z: ccfz, ry: ccfry,
+      cries: ["Heads it's a gumdrop, tails it's a toffee \u2014 either way I win.", "Call it quick, puss, before it lands in the frosting.", "Three heads running \u2014 my luck's as sweet as this place."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

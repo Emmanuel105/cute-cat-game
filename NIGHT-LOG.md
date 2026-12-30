@@ -64134,3 +64134,35 @@ paper-boat kid), tight enough that it was left alone again rather than force a f
 checkout was again on a detached HEAD, this time at round 2184's own commit, matching
 `origin/main`; the local `main` ref was moved to it before committing. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2186 — the coin flip reaches Candy Land
+
+The second stop in a new rollout: `CoinFlipper` (debuted last round in the Neighborhood) carried
+over unchanged to Candy Land, the same controller, just a fresh rig and a fresh patch of sweet
+ground.
+
+**A woman now stands on open sweet-grass on the far side of the land, flicking a coin up and
+catching it, same habit as her counterpart back home.** *"Heads it's a gumdrop, tails it's a
+toffee — either way I win."* *"Call it quick, puss, before it lands in the frosting."* *"Three
+heads running — my luck's as sweet as this place."* Saying hello to her is a new friend.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every
+gingerbread man and vignette above — plate spinner, balloon twister, boxer, skittler included —
+had settled, then a second pass sampling every live NPC's position every 15th frame over 9000 more
+frames into a 143,400-point cloud) swept a 2 m grid of open sweet-ground (radius 15-85, short of
+the 92 m radius where `candyRegion()`'s own procedural fill takes over, and at least 8 m clear of
+every other performer) against `game.zones.blocked()`, this land's 1831 live physics boxes
+(knee-to-head band only) and 264 physics circles plus the tracked cloud. `(-71, -39)` came back
+clearest: 6.84 m from the nearest tracked box, circle or cloud point, at radius 81.0 — comfortably
+inside the fill boundary and on the far side of the land from everyone else. Shirt colour
+0x6a3a2a and pants colour 0x2a4a6a both checked against every hex literal already in this land's
+build — no clash.
+
+Built dead last, right after the skittler, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this land's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks
+`ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Candy
+Land's friend count rose from 273 to 274. No visual check was possible in this environment (no
+browser, no Playwright), so whether the coin reads clearly against the candy ground is unverified —
+the usual caveat every round like this carries. Five worlds remain for the `CoinFlipper` rollout:
+Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
