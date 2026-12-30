@@ -42733,6 +42733,45 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Skittler(game, rslRig, { x: rslx, z: rslz, ry: rslry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss — I'm about to roll.", "Watch this — straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's third stop (Neighborhood round 2185, Candy Land round 2186), the
+  // same controller carried over unchanged: a person flicks a coin up off the thumb, catches it,
+  // and tips a quick look down at the face before flicking it up again.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(2, 'from-prev')`, 3600 settling frames so every wandering and patrolling robot,
+  // the sentry, the balloon twister, the boxer, the darts player and the skittler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 151,800-point cloud) swept a 2 m grid of the open factory floor (radius
+  // 15-90, short of the 98 m `robotRegion()` fill boundary) against `game.zones.blocked()`, this
+  // city's 1301 live physics boxes in the knee-to-head band, its 279 physics circles and the
+  // tracked cloud, staying at least 8 m clear of the balloon twister, the boxer, the darts player
+  // and the skittler above, then refined on a 0.5 m grid. `(63.5, 8)` came back clearest: 6.29 m
+  // from the nearest tracked box, circle or cloud point, at radius 64.0 — comfortably inside the
+  // fill boundary and well off from every other performer above. This city's own floor is a flat
+  // `flatPlane()` (`ground0` = 0 at that point too), so no terrain work was needed. Shirt colour
+  // 0x8a5a2a and pants colour 0x2a3a6a both checked by hand against every hex literal already in
+  // this city's own build — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the flip-spin-catch
+  // cycle reads clearly against the factory floor is unverified — the usual caveat every round
+  // like this carries.
+  //
+  // Built dead last of everything this city adds, right after the skittler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `CoinFlipper`'s own draws (`this.t`, `this.heads`, `this.caught`)
+  // come off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const rcfx = 63.5, rcfz = 8, rcfry = atan2(0 - rcfx, 0 - rcfz);
+    const rcfWard = makeWardrobe(r, { shirts: [0x8a5a2a], pants: [0x2a3a6a] });
+    const rcfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: rcfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(rcfRig.group);
+    game.npcs.push(new CoinFlipper(game, rcfRig, { x: rcfx, z: rcfz, ry: rcfry,
+      cries: ["Heads it's a double shift, tails I clock off early.", "Call it in the air, puss — the foreman never does.", "Three tails straight. Someone rigged this coin."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -64166,3 +64166,34 @@ Land's friend count rose from 273 to 274. No visual check was possible in this e
 browser, no Playwright), so whether the coin reads clearly against the candy ground is unverified —
 the usual caveat every round like this carries. Five worlds remain for the `CoinFlipper` rollout:
 Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2187 — the coin flip reaches Robot City
+
+The third stop in the rollout: `CoinFlipper` (debuted in the Neighborhood, round 2185; Candy Land,
+round 2186) carried over unchanged to Robot City, same controller, a fresh rig standing on the
+open factory floor.
+
+**A worker now stands out on the plant floor, flicking a coin up and catching it between shifts.**
+*"Heads it's a double shift, tails I clock off early."* *"Call it in the air, puss — the foreman
+never does."* *"Three tails straight. Someone rigged this coin."* Saying hello to her is a new
+friend.
+
+A headless probe (`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so
+every wandering and patrolling robot, the sentry, the balloon twister, the boxer, the darts player
+and the skittler had all settled, then a second pass sampling every live NPC's position every 15th
+frame over 9000 more frames into a 151,800-point cloud) swept a 2 m grid of the open factory floor
+(radius 15-90, short of the 98 m `robotRegion()` fill boundary) against `game.zones.blocked()`,
+this city's 1301 live physics boxes in the knee-to-head band, its 279 physics circles and the
+tracked cloud, staying at least 8 m clear of every other hand-placed performer, then refined on a
+0.5 m grid. `(63.5, 8)` came back clearest: 6.29 m from the nearest tracked box, circle or cloud
+point, at radius 64.0. Shirt colour 0x8a5a2a and pants colour 0x2a3a6a both checked against every
+hex literal already in this city's own build — no clash.
+
+Built dead last, right after the skittler, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this city's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`,
+0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Robot City's
+friend count rose to 284. No visual check was possible in this environment (no browser, no
+Playwright), so whether the coin reads clearly against the factory floor is unverified — the usual
+caveat every round like this carries. Four worlds remain for the `CoinFlipper` rollout: Victorian,
+Sunny Shore, Frosty Peak and Whisper Woods.
