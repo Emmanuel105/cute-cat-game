@@ -64475,3 +64475,41 @@ rose to 327. No visual check was possible in this environment (no browser, no Pl
 the toss actually clears the board, or whether the hole reads clearly against the green, is
 unverified — the usual caveat every round like this carries. Three worlds remain for the rollout:
 Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2196 — the cornhole board reaches Sunny Shore
+
+Fifth stop of the `CornholeTosser`/`makeCornholeBoard()` rollout, both pieces carried over from the
+Neighborhood, Candy Land, Robot City and Victorian unchanged: a kid lobs a bean bag underhand at a
+raised, slanted board with a hole near its high end, most throws thumping flat onto the wood,
+roughly one in three vanishing through the hole with a puff and a click. *"Through the hole and
+you've won the last coconut."* *"Mind the sand, puss — I'll fetch the bag myself."* *"Miss the hole
+and it still counts — just not for as much."* Saying hello to them is a new friend.
+
+This is the rollout's first stop on rolling terrain rather than a flat floor, so the board prop and
+its collider switched from a bare `place()`/`addBox()` at y=0 to the terrain-aware `placeT`/`boxT`
+the rest of this coast's own props already use; the tosser's own rig still needs neither, since
+`CornholeTosser`'s constructor calls `game.physics.ground0()` for itself.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every
+palm, hut, crab, turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids and every
+hand-placed performer already built had settled, then a second pass sampling every live NPC's own
+position every 15th frame over 9000 more frames into a 155,400-point cloud) swept a 2 m grid of the
+open dry sand (x <= 11, radius 10-50, short of the 58 m fill boundary) against `game.zones.blocked()`,
+this coast's 260 live physics boxes, 275 physics circles and the tracked cloud, staying at least 8 m
+clear of every other performer, then refined on a 0.5 m grid. `(-12.5, -1.5)` came back clearest:
+3.29 m from the nearest tracked box, circle or cloud point, radius 12.59 — well inside the fill
+boundary and 26.12 m from the boxer, the nearest hand-placed neighbour. Facing toward the shore's
+own centre put the board 2.08 m further in at (-10.43, -1.25), itself 2.85 m clear of everything
+else tracked. Ground there runs a smooth 0.297-0.318 m slope across the surrounding 0.8 m square, so
+no grading was needed beyond `placeT`/`boxT`'s own height lookup. Shirt colour 0x5a3a8a and pants
+colour 0x3a8a6a both checked by hand against every hex literal already in this coast's own build —
+neither appears anywhere in it.
+
+Built dead last, right after the coin flipper, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this coast's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at 99%, and
+Sunny Shore's friend count rose to 292. No visual check was possible in this environment (no browser,
+no Playwright), so whether the toss actually clears the board, or whether the hole reads clearly
+against the sand, is unverified — the usual caveat every round like this carries. Two worlds remain
+for the rollout: Frosty Peak and Whisper Woods.

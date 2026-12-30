@@ -62102,6 +62102,61 @@ function buildBeach(game, entry) {
     game.npcs.push(new CoinFlipper(game, scfRig, { x: scfx, z: scfz, ry: scfry,
       cries: ["Heads I swim, tails I sunbathe.", "Call it in the air, puss \u2014 you've got better odds than me.", "Four tails running. This coin's had enough sun."] })); }
 
+  // the `CornholeTosser`/`makeCornholeBoard()` rollout's fifth stop (Neighborhood round 2192, Candy
+  // Land round 2193, Robot City round 2194, Victorian round 2195 already behind it), both pieces
+  // carried over unchanged: a kid lobs a bean bag underhand at a raised, slanted board with a hole
+  // near its high end, most throws thumping flat onto the wood, roughly one in three vanishing
+  // through the hole with a puff and a click. `CornholeTosser`'s own constructor already calls
+  // `game.physics.ground0()` for the rig, so it needs no `placeT`/`boxT` of its own, the same way the
+  // darts player and the coin flipper above skip them on this sand — but the board prop and its
+  // collider are raised, so (unlike the four flat-floor towns this rollout already reached) they do
+  // need the terrain-aware `placeT`/`boxT` in place of a bare `place()`/`addBox()` at y=0.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')`, 3600 settling frames so every palm, hut, crab, turtle, sunbather,
+  // dolphin, dog, dancer, vendor, both sand-fight kids, the cube solver, the domino toppler, the
+  // jigsaw puzzler, the plate spinner, the balloon twister, the boxer, the darts player, the
+  // skittler and the coin flipper above had all settled, then a second pass sampling every live
+  // NPC's own position every 15th frame over 9000 more frames into a 155,400-point cloud) swept a
+  // 2 m grid of the open dry sand (x <= 11, short of the wet-sand zone `game.zones` marks off from
+  // there, radius 10-50, short of the 58 m hand-off where `beachRegion()`'s own procedural fill
+  // takes over) against `game.zones.blocked()`, this coast's 260 live physics boxes in the
+  // knee-to-head band, its 275 physics circles and the tracked cloud, staying at least 8 m clear of
+  // every other hand-placed performer above, then refined on a 0.5 m grid. `(-12.5, -1.5)` came back
+  // clearest: 3.29 m from the nearest tracked box, circle or cloud point, at radius 12.59 — well
+  // inside the fill boundary, and 26.12 m from the boxer, the nearest hand-placed neighbour. Facing
+  // `ry: atan2(-x, -z)` (toward the shore's own centre, the same formula the coin flipper above
+  // uses) put the board 2.08 m further in at (-10.43, -1.25), itself 2.85 m clear of everything else
+  // the same sweep tracked. Ground there runs a gentle, smooth 0.297-0.318 m slope across the
+  // surrounding 0.8 m square — well within the smooth-second-derivative terrain this game needs, so
+  // no grading was needed beyond `placeT`/`boxT`'s own height lookup. Shirt colour 0x5a3a8a and
+  // pants colour 0x3a8a6a both checked by hand against every hex literal already in this coast's own
+  // build — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the toss actually clears the board, or whether the hole reads clearly
+  // against the sand, is unverified — the usual caveat every round like this carries. Two worlds
+  // remain for the rollout: Frosty Peak and Whisper Woods.
+  //
+  // Built dead last of everything this coast adds, right after the coin flipper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`,
+  // `this.inHole`) come off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const schx = -12.5, schz = -1.5, schry = atan2(0 - schx, 0 - schz);
+    const schWard = makeWardrobe(r, { shirts: [0x5a3a8a], pants: [0x3a8a6a] });
+    const schRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: schWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(schRig.group);
+    game.npcs.push(new CornholeTosser(game, schRig, { x: schx, z: schz, ry: schry,
+      cries: ["Through the hole and you've won the last coconut.", "Mind the sand, puss \u2014 I'll fetch the bag myself.", "Miss the hole and it still counts \u2014 just not for as much."] }));
+    const schBx = schx + sin(schry) * 2.08, schBz = schz + cos(schry) * 2.08;
+    placeT(game, U, makeCornholeBoard(), schBx, schBz, schry);
+    boxT(game, schBx, schBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
