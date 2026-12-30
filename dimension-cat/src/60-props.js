@@ -1245,6 +1245,29 @@ function makeDartboard() {
   return g;
 }
 /**
+ * A cornhole board: a slanted plywood ramp, flat at the low front edge (resting against a short lip)
+ * and raised to about knee height at the back on two short legs, with a dark painted hole inset near
+ * the raised end. The hole is a plain flat disc parented straight onto the board's own tilted face
+ * mesh, so it inherits that tilt for free instead of needing its own trigonometry — the same trick
+ * this file's own dartboard rings already get away with by standing on their post's own face rather
+ * than a separately-computed one. The whole group is built centred on its own local origin (the lip
+ * sits a little behind it, the raised back a little ahead), so one `place()` call and one matching
+ * `game.physics.addBox()` at the same point cover it, same as the dartboard's post does. Nothing here
+ * reads back `CornholeTosser`'s (55-npcs.js) own landing spots or vice versa — the usual loose
+ * coupling `DartsPlayer` and its own board already get away with — so the two have to agree with
+ * wherever this actually gets planted.
+ */
+function makeCornholeBoard() {
+  const g = new THREE.Group();
+  const W = 0.6, T = 0.045, L = 0.85, tilt = 0.4, shift = 0.39;
+  const boardM = mat(0xc9a06a, { roughness: 0.75 }), legM = mat(0x8a6a42, { roughness: 0.82 }), holeM = mat(0x16110d, { roughness: 0.95 });
+  mesh(G.box(W, 0.09, 0.03), boardM, { y: 0.045, z: -shift, shadow: 'both', parent: g });                                 // front lip, flush with the ground
+  for (const sx of [-1, 1]) mesh(G.box(0.045, 0.46, 0.045), legM, { x: sx * (W / 2 - 0.06), y: 0.23, z: 0.33, shadow: 'both', parent: g });   // two back legs holding the raised end up
+  const board = mesh(G.box(W, T, L), boardM, { y: 0.2762, z: -0.007, rx: -tilt, shadow: 'both', parent: g });
+  mesh(G.cyl(0.085, 0.085, 0.01, 20), holeM, { y: T / 2 + 0.003, z: L / 2 - 0.2, shadow: 'none', parent: board });        // the hole, near the raised end
+  return g;
+}
+/**
  * A tabletop orrery: a short metal stand holding a glowing "sun" at the centre, with three arms of
  * different lengths swinging round it, closest arm fastest, same as the real thing. Each arm is a
  * fixed-length rod with one coloured planet on the end, and `g.userData.update` just adds that arm's

@@ -10763,6 +10763,66 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new CoinFlipper(game, cfRig, { x: cfx, z: cfz, ry: cfry,
       cries: ['Heads again \u2014 that\'s three in a row now.', 'Call it in the air next time, puss \u2014 too late once it\'s down.', "Tails. Close one."] })); }
 
+  // CORNHOLE: a kid lobs a bean bag underhand at a raised, slanted board with a hole near its high
+  // end \u2014 a genuinely new vignette, first stop of a new rollout. New `makeCornholeBoard()`
+  // (60-props.js, right after `makeDartboard`): a slanted plywood ramp on two back legs, flat at the
+  // low front edge and raised to about knee height at the back, with a dark hole inset near the
+  // raised end, parented straight onto the board's own tilted face mesh so it inherits that tilt for
+  // free instead of needing its own trigonometry. New `CornholeTosser` (55-npcs.js, right after
+  // `CoinFlipper`): the same wind-up/flight/stuck-pause shape `DartsPlayer`'s own throw already uses,
+  // just lobbed underhand on a higher arc and landing one of two ways instead of always the same way
+  // \u2014 most throws land flat on the board and sit there through the pause, roughly one in three
+  // fly clean through the hole instead, with a puff and a satisfying click. The board's own two
+  // landing spots are handed to the tosser directly rather than read back off the scene, worked out
+  // once by hand off `makeCornholeBoard()`'s own geometry (the hole sits about 0.21 m further out and
+  // 0.09 m higher than the board's own centre, inboard of the raised, far edge) \u2014 the same loose
+  // coupling `DartsPlayer`'s own board already gets away with, so the two have to agree with wherever
+  // this actually gets planted.
+  //
+  // **A kid now stands on the open grass east of the street, lobbing a bean bag underhand at a
+  // slanted board a couple of metres off \u2014 most throws thump down and sit on the wood, every
+  // third or so disappears clean through the hole with a puff of dust.** *"Through the hole and
+  // that's four points, same as it's always been."* *"Board's older than I am and still dead
+  // straight."* *"Miss the hole and it still counts, puss \u2014 just not for as much."* Saying hello
+  // to them is a new friend.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood \u2014 the
+  // coin flipper just above included \u2014 had settled, then a second pass sampling every live NPC's
+  // own position every 15th frame over 9000 more frames into a 147,000-point cloud) swept a 2 m grid
+  // of this village's own open ground (radius 5-48) against `game.zones.blocked()`, its physics boxes
+  // (knee-to-head band only), its physics circles and the tracked cloud, then refined on a 0.5 m
+  // grid. `(34, -17.5)` came back clearest: 6.6 m from the nearest tracked box, circle or wandering
+  // soul across the whole run, radius 38.2 \u2014 open grass well east of the street. Facing `ry:
+  // -2.8` put the board 2.08 m out at (33.3, -19.46), itself 6.09 m clear of everything else the same
+  // sweep tracked. Ground is this village's usual flat plane (`ground0` = 0 at both points), so no
+  // terrain work was needed. Shirt colour 0x6a2a9a checked by hand against every hex literal already
+  // in this village's own build (the "no two neighbours wear the same shirt" test) \u2014 no clash.
+  //
+  // Built dead last of everything this village adds, right after the coin flipper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`, `this.inHole`) come off
+  // the shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held, and walkability held at its usual 95%+. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the toss actually clears the board, or whether the hole
+  // reads clearly against the raised end, is unverified \u2014 the usual caveat every round like this
+  // carries. Six worlds remain for the `CornholeTosser`/`makeCornholeBoard()` rollout: Candy Land,
+  // Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const chx = 34, chz = -17.5, chry = -2.8;
+    const chWard = makeWardrobe(r, { shirts: [0x6a2a9a], pants: [0x2a2a30, 0x3a3a2e] });
+    const chRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: chWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chRig.group);
+    game.npcs.push(new CornholeTosser(game, chRig, { x: chx, z: chz, ry: chry,
+      cries: ["Through the hole and that's four points, same as it's always been.", "Board's older than I am and still dead straight.", "Miss the hole and it still counts, puss \u2014 just not for as much."] }));
+    const chBx = chx + sin(chry) * 2.08, chBz = chz + cos(chry) * 2.08;
+    place(game, U, makeCornholeBoard(), chBx, chBz, chry);
+    game.physics.addBox(chBx, 0.25, chBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

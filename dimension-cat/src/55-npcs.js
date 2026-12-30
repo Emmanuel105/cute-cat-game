@@ -5199,6 +5199,56 @@ class CoinFlipper {
   }
 }
 
+// ---------------------------------------------------------------- cornhole tosser: stands a short way back from a raised, slanted board with a hole near its high end (`makeCornholeBoard()`, 60-props.js) and underhand-lobs a bean bag at it on a repeating cycle — the same wind-up/flight/stuck-pause shape `DartsPlayer`'s own throw already uses, just along a higher arc and landing one of two ways instead of always the same way: most throws land flat on the board and sit there through the pause, roughly one in three instead flies clean through the hole with a puff and a satisfying click. No board read back from the scene to find either landing spot — same loose coupling `DartsPlayer`'s own board already gets away with — so `boardDist`/`boardY` and the hole's offset from them (worked out once by hand off `makeCornholeBoard()`'s own geometry: about 0.21 m further out and 0.09 m higher, since the hole sits inboard of the raised, far edge) have to agree with wherever the board actually gets planted.
+class CornholeTosser {
+  constructor(game, rig, { x, z, ry = 0, boardDist = 2.08, boardY = 0.30, holeOffset = 0.21, holeRise = 0.09, arc = 0.8, dur = 0.65, inChance = 0.32, cries = null, cryIcon = '\ud83c\udf3d', t0 = null, timer0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.arc = arc; this.dur = dur; this.inChance = inChance;
+    this.t = t0 ?? rnd() * 10; this.state = 'wind'; this.timer = timer0 ?? rnd.range(0.8, 1.6); this.flight = 0; this.inHole = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const y0 = game.physics.ground0(x, z);
+    this.boardSpot = V3(x + sin(ry) * boardDist, y0 + boardY, z + cos(ry) * boardDist);
+    this.holeSpot = V3(x + sin(ry) * (boardDist + holeOffset), y0 + boardY + holeRise, z + cos(ry) * (boardDist + holeOffset));
+    this.bag = mesh(G.box(0.14, 0.05, 0.1), mat(0xcc9a3a, { roughness: 0.9 }), {});
+    this.bag.visible = false; game.world.add(this.bag);
+    this.from = V3(); this.to = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  hand(v) { const k = this.rig.k; return v.set(this.x + sin(this.ry) * 0.08, this.game.physics.ground0(this.x, this.z) + 0.55 * k, this.z + cos(this.ry) * 0.08); }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {   // one underhand tossing arm: cocked back and low while winding up, swung forward and up on release, relaxed during the pause
+      const A = rig.arms[1];
+      const [shx, elx] = this.state === 'wind' ? [1.3, -0.3] : this.state === 'flight' ? [-0.6, -0.1] : [-0.1, -0.1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, shx, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, elx, 9, dt); A.sh.rotation.z = -0.12;
+    }
+    if (this.state === 'wind') {
+      this.timer -= dt; this.hand(this.bag.position); this.bag.rotation.set(0, 0, 0); this.bag.visible = true;
+      if (this.timer <= 0) {
+        this.state = 'flight'; this.flight = 0; this.from.copy(this.bag.position);
+        this.inHole = rnd() < this.inChance; this.to.copy(this.inHole ? this.holeSpot : this.boardSpot);
+        SFX.bounce();
+      }
+    } else if (this.state === 'flight') {
+      this.flight += dt; const u = min(1, this.flight / this.dur);
+      this.bag.position.copy(this.from).lerp(this.to, u); this.bag.position.y += sin(u * PI) * this.arc;
+      this.bag.rotation.x += dt * 10;
+      if (u >= 1) {
+        this.state = 'stuck'; this.timer = rnd.range(1.6, 2.6);
+        if (this.inHole) { this.bag.visible = false; SFX.click(); this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 6, colors: [0xcc9a3a, 0xffffff], speed: 0.5, up: 0.4, life: 0.4, gravity: 1.8, spread: 0.6 }); }
+        else { this.bag.rotation.set(0, rnd() * TAU, 0); SFX.thunk(); this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 4, color: 0xd9c9a0, speed: 0.4, up: 0.3, life: 0.35, gravity: 2.2, spread: 0.5 }); }
+      }
+    } else {   // stuck: a pause before the next bag is drawn, whichever way the last one landed
+      this.timer -= dt; if (this.timer <= 0) { this.state = 'wind'; this.bag.visible = false; this.timer = rnd.range(0.8, 1.7); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- juggler: stands on the spot, three balls looping hand to hand, never dropped
 class Juggler {
   // `t0`/`cryT0` let a caller fix the animation phase and first-cry countdown directly instead of

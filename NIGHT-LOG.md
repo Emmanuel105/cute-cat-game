@@ -64332,3 +64332,45 @@ Woods' friend count rose to 308. No visual check was possible in this environmen
 Playwright), so whether the coin reads clearly against the forest floor is unverified — the usual
 caveat every round like this carries. The `CoinFlipper` rollout is now complete: all seven worlds
 have one, same as the darts player, skittler, boxer, balloon twister and plate spinner before it.
+
+## Round 2192 — a cornhole board, a genuinely new vignette in the Neighborhood
+
+A new rollout, starting the way the last several have: one new vignette in the Neighborhood,
+reaching the other six worlds one round at a time after this. **A kid now stands on the open grass
+east of the street, lobbing a bean bag underhand at a slanted board a couple of metres off — most
+throws thump down and sit flat on the wood, every third or so disappears clean through the dark hole
+near the raised end with a puff of dust.** *"Through the hole and that's four points, same as it's
+always been."* *"Board's older than I am and still dead straight."* *"Miss the hole and it still
+counts, puss — just not for as much."* Saying hello to them is a new friend.
+
+Two new pieces: `makeCornholeBoard()` (60-props.js) is a slanted plywood ramp on two short back legs,
+flat at the low front edge and raised to about knee height at the back, with the hole itself just a
+dark flat disc parented straight onto the board's own tilted face mesh so it inherits the tilt for
+free instead of needing its own trigonometry. `CornholeTosser` (55-npcs.js) reuses `DartsPlayer`'s
+own wind-up/flight/stuck-pause shape, just lobbed underhand on a higher arc and landing one of two
+ways instead of always the same way — most bags land flat on the board, roughly one in three vanish
+through the hole with a satisfying click instead of a thump. Neither new piece reads the other back:
+the tosser is handed the board's two landing spots directly, worked out once by hand off the board's
+own geometry (the hole sits about 0.21 m further out and 0.09 m higher than the board's own centre),
+the same loose coupling `DartsPlayer` and its own dartboard already get away with.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, Wanderer and vignette
+already built in the Neighborhood — the coin flipper included — had settled, then a second pass
+sampling every live NPC's own position every 15th frame over 9000 more frames into a 147,000-point
+cloud) swept a 2 m grid of this village's own open ground (radius 5-48) against `game.zones.blocked()`,
+its physics boxes in the knee-to-head band, its physics circles and the tracked cloud, then refined on
+a 0.5 m grid. `(34, -17.5)` came back clearest: 6.6 m from the nearest tracked box, circle or
+wandering soul, radius 38.2. Facing `ry: -2.8` put the board 2.08 m out at (33.3, -19.46), itself
+6.09 m clear of everything else the same sweep tracked. Ground is flat (`ground0` = 0 at both
+points), so no terrain work was needed. Shirt colour 0x6a2a9a checked by hand against all 216 other
+shirt colours already in this village's build — no clash.
+
+Built dead last, right after the coin flipper, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this village's own shared `r()` sequence, and a fresh rig built any earlier would have
+shifted every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`,
+0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours
+wear the same shirt" held at 217/217, and the Neighborhood's friend count rose to 273. No visual
+check was possible in this environment (no browser, no Playwright), so whether the toss actually
+clears the board, or whether the hole reads clearly against the raised end, is unverified — the usual
+caveat every round like this carries. Six worlds remain for the rollout: Candy Land, Robot City,
+Victorian, Sunny Shore, Frosty Peak and Whisper Woods.

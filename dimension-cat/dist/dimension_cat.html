@@ -7023,6 +7023,56 @@ class CoinFlipper {
   }
 }
 
+// ---------------------------------------------------------------- cornhole tosser: stands a short way back from a raised, slanted board with a hole near its high end (`makeCornholeBoard()`, 60-props.js) and underhand-lobs a bean bag at it on a repeating cycle — the same wind-up/flight/stuck-pause shape `DartsPlayer`'s own throw already uses, just along a higher arc and landing one of two ways instead of always the same way: most throws land flat on the board and sit there through the pause, roughly one in three instead flies clean through the hole with a puff and a satisfying click. No board read back from the scene to find either landing spot — same loose coupling `DartsPlayer`'s own board already gets away with — so `boardDist`/`boardY` and the hole's offset from them (worked out once by hand off `makeCornholeBoard()`'s own geometry: about 0.21 m further out and 0.09 m higher, since the hole sits inboard of the raised, far edge) have to agree with wherever the board actually gets planted.
+class CornholeTosser {
+  constructor(game, rig, { x, z, ry = 0, boardDist = 2.08, boardY = 0.30, holeOffset = 0.21, holeRise = 0.09, arc = 0.8, dur = 0.65, inChance = 0.32, cries = null, cryIcon = '\ud83c\udf3d', t0 = null, timer0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.arc = arc; this.dur = dur; this.inChance = inChance;
+    this.t = t0 ?? rnd() * 10; this.state = 'wind'; this.timer = timer0 ?? rnd.range(0.8, 1.6); this.flight = 0; this.inHole = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const y0 = game.physics.ground0(x, z);
+    this.boardSpot = V3(x + sin(ry) * boardDist, y0 + boardY, z + cos(ry) * boardDist);
+    this.holeSpot = V3(x + sin(ry) * (boardDist + holeOffset), y0 + boardY + holeRise, z + cos(ry) * (boardDist + holeOffset));
+    this.bag = mesh(G.box(0.14, 0.05, 0.1), mat(0xcc9a3a, { roughness: 0.9 }), {});
+    this.bag.visible = false; game.world.add(this.bag);
+    this.from = V3(); this.to = V3();
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  hand(v) { const k = this.rig.k; return v.set(this.x + sin(this.ry) * 0.08, this.game.physics.ground0(this.x, this.z) + 0.55 * k, this.z + cos(this.ry) * 0.08); }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {   // one underhand tossing arm: cocked back and low while winding up, swung forward and up on release, relaxed during the pause
+      const A = rig.arms[1];
+      const [shx, elx] = this.state === 'wind' ? [1.3, -0.3] : this.state === 'flight' ? [-0.6, -0.1] : [-0.1, -0.1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, shx, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, elx, 9, dt); A.sh.rotation.z = -0.12;
+    }
+    if (this.state === 'wind') {
+      this.timer -= dt; this.hand(this.bag.position); this.bag.rotation.set(0, 0, 0); this.bag.visible = true;
+      if (this.timer <= 0) {
+        this.state = 'flight'; this.flight = 0; this.from.copy(this.bag.position);
+        this.inHole = rnd() < this.inChance; this.to.copy(this.inHole ? this.holeSpot : this.boardSpot);
+        SFX.bounce();
+      }
+    } else if (this.state === 'flight') {
+      this.flight += dt; const u = min(1, this.flight / this.dur);
+      this.bag.position.copy(this.from).lerp(this.to, u); this.bag.position.y += sin(u * PI) * this.arc;
+      this.bag.rotation.x += dt * 10;
+      if (u >= 1) {
+        this.state = 'stuck'; this.timer = rnd.range(1.6, 2.6);
+        if (this.inHole) { this.bag.visible = false; SFX.click(); this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 6, colors: [0xcc9a3a, 0xffffff], speed: 0.5, up: 0.4, life: 0.4, gravity: 1.8, spread: 0.6 }); }
+        else { this.bag.rotation.set(0, rnd() * TAU, 0); SFX.thunk(); this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 4, color: 0xd9c9a0, speed: 0.4, up: 0.3, life: 0.35, gravity: 2.2, spread: 0.5 }); }
+      }
+    } else {   // stuck: a pause before the next bag is drawn, whichever way the last one landed
+      this.timer -= dt; if (this.timer <= 0) { this.state = 'wind'; this.bag.visible = false; this.timer = rnd.range(0.8, 1.7); }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- juggler: stands on the spot, three balls looping hand to hand, never dropped
 class Juggler {
   // `t0`/`cryT0` let a caller fix the animation phase and first-cry countdown directly instead of
@@ -9905,6 +9955,29 @@ function makeDartboard() {
   const ringSpecs = [[0.3, 0x2a1d12], [0.27, 0xf3ead6], [0.21, 0x2b2118], [0.16, 0x1e8a4a], [0.115, 0xc0392b], [0.07, 0x1e8a4a], [0.035, 0xc0392b]];
   ringSpecs.forEach(([rad, c], i) => mesh(G.cyl(rad, rad, 0.05 + i * 0.006, 20), mat(c, { roughness: i === 0 ? 0.9 : 0.6 }), { y: faceY, rx: PI / 2, shadow: i === 0 ? 'both' : 'none', parent: g }));
   g.userData.faceY = faceY;
+  return g;
+}
+/**
+ * A cornhole board: a slanted plywood ramp, flat at the low front edge (resting against a short lip)
+ * and raised to about knee height at the back on two short legs, with a dark painted hole inset near
+ * the raised end. The hole is a plain flat disc parented straight onto the board's own tilted face
+ * mesh, so it inherits that tilt for free instead of needing its own trigonometry — the same trick
+ * this file's own dartboard rings already get away with by standing on their post's own face rather
+ * than a separately-computed one. The whole group is built centred on its own local origin (the lip
+ * sits a little behind it, the raised back a little ahead), so one `place()` call and one matching
+ * `game.physics.addBox()` at the same point cover it, same as the dartboard's post does. Nothing here
+ * reads back `CornholeTosser`'s (55-npcs.js) own landing spots or vice versa — the usual loose
+ * coupling `DartsPlayer` and its own board already get away with — so the two have to agree with
+ * wherever this actually gets planted.
+ */
+function makeCornholeBoard() {
+  const g = new THREE.Group();
+  const W = 0.6, T = 0.045, L = 0.85, tilt = 0.4, shift = 0.39;
+  const boardM = mat(0xc9a06a, { roughness: 0.75 }), legM = mat(0x8a6a42, { roughness: 0.82 }), holeM = mat(0x16110d, { roughness: 0.95 });
+  mesh(G.box(W, 0.09, 0.03), boardM, { y: 0.045, z: -shift, shadow: 'both', parent: g });                                 // front lip, flush with the ground
+  for (const sx of [-1, 1]) mesh(G.box(0.045, 0.46, 0.045), legM, { x: sx * (W / 2 - 0.06), y: 0.23, z: 0.33, shadow: 'both', parent: g });   // two back legs holding the raised end up
+  const board = mesh(G.box(W, T, L), boardM, { y: 0.2762, z: -0.007, rx: -tilt, shadow: 'both', parent: g });
+  mesh(G.cyl(0.085, 0.085, 0.01, 20), holeM, { y: T / 2 + 0.003, z: L / 2 - 0.2, shadow: 'none', parent: board });        // the hole, near the raised end
   return g;
 }
 /**
@@ -24266,6 +24339,66 @@ function buildNeighborhood(game, entry) {
     W.add(cfRig.group);
     game.npcs.push(new CoinFlipper(game, cfRig, { x: cfx, z: cfz, ry: cfry,
       cries: ['Heads again \u2014 that\'s three in a row now.', 'Call it in the air next time, puss \u2014 too late once it\'s down.', "Tails. Close one."] })); }
+
+  // CORNHOLE: a kid lobs a bean bag underhand at a raised, slanted board with a hole near its high
+  // end \u2014 a genuinely new vignette, first stop of a new rollout. New `makeCornholeBoard()`
+  // (60-props.js, right after `makeDartboard`): a slanted plywood ramp on two back legs, flat at the
+  // low front edge and raised to about knee height at the back, with a dark hole inset near the
+  // raised end, parented straight onto the board's own tilted face mesh so it inherits that tilt for
+  // free instead of needing its own trigonometry. New `CornholeTosser` (55-npcs.js, right after
+  // `CoinFlipper`): the same wind-up/flight/stuck-pause shape `DartsPlayer`'s own throw already uses,
+  // just lobbed underhand on a higher arc and landing one of two ways instead of always the same way
+  // \u2014 most throws land flat on the board and sit there through the pause, roughly one in three
+  // fly clean through the hole instead, with a puff and a satisfying click. The board's own two
+  // landing spots are handed to the tosser directly rather than read back off the scene, worked out
+  // once by hand off `makeCornholeBoard()`'s own geometry (the hole sits about 0.21 m further out and
+  // 0.09 m higher than the board's own centre, inboard of the raised, far edge) \u2014 the same loose
+  // coupling `DartsPlayer`'s own board already gets away with, so the two have to agree with wherever
+  // this actually gets planted.
+  //
+  // **A kid now stands on the open grass east of the street, lobbing a bean bag underhand at a
+  // slanted board a couple of metres off \u2014 most throws thump down and sit on the wood, every
+  // third or so disappears clean through the hole with a puff of dust.** *"Through the hole and
+  // that's four points, same as it's always been."* *"Board's older than I am and still dead
+  // straight."* *"Miss the hole and it still counts, puss \u2014 just not for as much."* Saying hello
+  // to them is a new friend.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood \u2014 the
+  // coin flipper just above included \u2014 had settled, then a second pass sampling every live NPC's
+  // own position every 15th frame over 9000 more frames into a 147,000-point cloud) swept a 2 m grid
+  // of this village's own open ground (radius 5-48) against `game.zones.blocked()`, its physics boxes
+  // (knee-to-head band only), its physics circles and the tracked cloud, then refined on a 0.5 m
+  // grid. `(34, -17.5)` came back clearest: 6.6 m from the nearest tracked box, circle or wandering
+  // soul across the whole run, radius 38.2 \u2014 open grass well east of the street. Facing `ry:
+  // -2.8` put the board 2.08 m out at (33.3, -19.46), itself 6.09 m clear of everything else the same
+  // sweep tracked. Ground is this village's usual flat plane (`ground0` = 0 at both points), so no
+  // terrain work was needed. Shirt colour 0x6a2a9a checked by hand against every hex literal already
+  // in this village's own build (the "no two neighbours wear the same shirt" test) \u2014 no clash.
+  //
+  // Built dead last of everything this village adds, right after the coin flipper above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`, `this.inHole`) come off
+  // the shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+  // held, and walkability held at its usual 95%+. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the toss actually clears the board, or whether the hole
+  // reads clearly against the raised end, is unverified \u2014 the usual caveat every round like this
+  // carries. Six worlds remain for the `CornholeTosser`/`makeCornholeBoard()` rollout: Candy Land,
+  // Robot City, Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+  { const chx = 34, chz = -17.5, chry = -2.8;
+    const chWard = makeWardrobe(r, { shirts: [0x6a2a9a], pants: [0x2a2a30, 0x3a3a2e] });
+    const chRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: chWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(chRig.group);
+    game.npcs.push(new CornholeTosser(game, chRig, { x: chx, z: chz, ry: chry,
+      cries: ["Through the hole and that's four points, same as it's always been.", "Board's older than I am and still dead straight.", "Miss the hole and it still counts, puss \u2014 just not for as much."] }));
+    const chBx = chx + sin(chry) * 2.08, chBz = chz + cos(chry) * 2.08;
+    place(game, U, makeCornholeBoard(), chBx, chBz, chry);
+    game.physics.addBox(chBx, 0.25, chBz, 0.7, 0.5, 0.85, { cam: false }); }
 
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
