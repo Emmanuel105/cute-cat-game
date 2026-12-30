@@ -8985,6 +8985,50 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Skittler(game, fpskRig, { x: fpskx, z: fpskz, ry: fpskry, t0: r.range(0, 10), timer0: r.range(0.7, 1.5), cryT0: r.range(4, 9),
       cries: ["Three down, two to go.", "Mind your tail, puss \u2014 I'm about to roll.", "Watch this \u2014 straight down the middle."] })); }
 
+  // the `CoinFlipper` rollout's sixth stop (Neighborhood round 2185, Candy Land round 2186, Robot
+  // City round 2187, Victorian round 2188, Sunny Shore round 2189 already done), the same controller
+  // carried over unchanged to the open snowfield south-west of the village: a figure flicks a coin
+  // up off the thumb, catches it, and tips a quick look down at the face before flicking it up
+  // again. `CoinFlipper`'s own constructor already calls `game.physics.ground0()` for the rig, so
+  // like the darts player and skittler above it needs no `placeT`/`boxT` of its own on this
+  // mountain's rolling ground. She gets the same `coat: true` and optional scarf every adult
+  // standing figure on this mountain already picked up above.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier, every game-player kneeler, the tailor, the braider, the fort-building boy, the
+  // snowman-building boy, the crossword solver, the cube solver, the domino toppler, the jigsaw
+  // puzzler, the plate spinner, the balloon twister, the darts player and the skittler above had all
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 150,000-point cloud) swept a 2 m grid of the open snowfield (radius 10-54,
+  // short of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this mountain's own 415 physics boxes (knee-to-head band only), 275
+  // physics circles and the tracked cloud, staying at least 8 m clear of every other hand-placed
+  // performer, then refined on a 0.5 m grid. `(-20, -48.5)` came back clearest: 3.86 m from the
+  // nearest tracked box, circle or cloud point, radius 52.46 \u2014 short of the fill boundary and
+  // 16.28 m from the skittler, the closest hand-placed neighbour. Ground there runs a flat
+  // 1.3365-1.3548 m across the surrounding 0.8 m square (0.018 m of slope), so no terrain grading
+  // was needed. Shirt colour 0x4a6a2a and pants colour 0x2a3a6a both checked by hand against every
+  // `shirt:`/`shirts:`/`pants:` literal already in this mountain's own sprawling build \u2014 no
+  // exact clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the flip-spin-catch cycle reads clearly against the snow is unverified
+  // \u2014 the usual caveat every round like this carries. `CoinFlipper` has now reached six of the
+  // seven worlds; only Whisper Woods is left. Built dead last of everything this mountain adds,
+  // right after the skittler above and right before `spawnBySquirrel()`'s own call, the same
+  // tail-end spot every round like this uses.
+  { const fpcfx = -20, fpcfz = -48.5, fpcfry = atan2(0 - fpcfx, 0 - fpcfz);
+    const fpcfWard = makeWardrobe(r, { shirts: [0x4a6a2a], pants: [0x2a3a6a] });
+    const fpcfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: fpcfWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpcfRig.group);
+    game.npcs.push(new CoinFlipper(game, fpcfRig, { x: fpcfx, z: fpcfz, ry: fpcfry,
+      cries: ["Heads for the first run down, tails for the second.", "Call it quick, puss \u2014 my fingers are going numb.", "Five tails running. This mountain's bad luck for me."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
