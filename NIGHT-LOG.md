@@ -64440,3 +64440,38 @@ rose to 285. No visual check was possible in this environment (no browser, no Pl
 the toss actually clears the board, or whether the hole reads clearly against the factory floor, is
 unverified — the usual caveat every round like this carries. Four worlds remain for the rollout:
 Victorian, Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2195 — the cornhole board reaches Victorian
+
+Fourth stop of the `CornholeTosser`/`makeCornholeBoard()` rollout, both pieces carried over from the
+Neighborhood, Candy Land and Robot City unchanged: a kid lobs a bean bag underhand at a raised,
+slanted board with a hole near its high end, most throws thumping flat onto the wood, roughly one
+in three vanishing through the hole with a puff and a click. *"Through the hole and it's a
+shilling, same as it's always been."* *"Board's sturdier than it looks, puss — go on, stand
+closer."* *"Miss the hole and it still counts — just not for as much."* Saying hello to them is a
+new friend.
+
+A headless probe (`game.start('new')`, `game.travel(3, 'from-hub')`, 3600 settling frames so every
+top-hat, bonnet and hand-placed performer already built — the coin flipper included — had settled,
+then a second pass sampling every live NPC's own position every 15th frame over 9000 more frames
+into a 172,800-point cloud) swept a 2 m grid of open green (radius 15-80, short of the 88 m
+`victorianRegion()` fill boundary) against `game.zones.blocked()`, this town's 647 live physics
+boxes in the knee-to-head band, its 296 physics circles and the tracked cloud, staying at least 8 m
+clear of the cube solver, the domino toppler, the jigsaw puzzler, the plate spinner, the balloon
+twister, the boxer, the darts player, the braider, the skittler and the coin flipper, then refined
+on a 0.5 m grid. `(-33, -30)` came back clearest: 7.40 m from the nearest tracked box, circle or
+cloud point, radius 44.6 — well inside the fill boundary and clear of every other performer already
+out there. Facing toward the green's own centre put the board 2.08 m further in at (-31.46, -28.60),
+itself 5.64 m clear of everything else the same sweep tracked. Victorian's own floor is flat
+(`ground0` reads 0 at both points), so no terrain work was needed. Shirt colour 0x2a4a8a and pants
+colour 0x8a3a6a both checked by hand against every hex literal already in this town's own build —
+no clash.
+
+Built dead last, right after the coin flipper, for the usual reason: `makeHuman()`/`randomPerson()`
+draw off this town's own shared `r()` sequence, and a fresh rig built any earlier would have shifted
+every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Victorian's friend count
+rose to 327. No visual check was possible in this environment (no browser, no Playwright), so whether
+the toss actually clears the board, or whether the hole reads clearly against the green, is
+unverified — the usual caveat every round like this carries. Three worlds remain for the rollout:
+Sunny Shore, Frosty Peak and Whisper Woods.

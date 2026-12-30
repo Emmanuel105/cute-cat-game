@@ -53137,6 +53137,54 @@ function buildVictorian(game, entry) {
     game.npcs.push(new CoinFlipper(game, vcfRig, { x: vcfx, z: vcfz, ry: vcfry,
       cries: ["Heads for the penny dreadful, tails for the broadsheet.", "Call it quick, puss, before the fog rolls back in.", "Three heads running — my luck's as bright as the gaslights."] })); }
 
+  // the `CornholeTosser`/`makeCornholeBoard()` rollout's fourth stop (Neighborhood round 2192,
+  // Candy Land round 2193, Robot City round 2194), same two pieces carried over unchanged: a kid
+  // lobs a bean bag underhand at a raised, slanted board with a hole near its high end, most throws
+  // thumping flat onto the wood, roughly one in three vanishing through the hole with a puff and a
+  // click.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(3, 'from-hub')`, 3600 settling frames so every top-hat, bonnet and hand-placed
+  // performer above had all settled, then a second pass sampling every live NPC's own position
+  // every 15th frame over 9000 more frames into a 172,800-point cloud) swept a 2 m grid of open
+  // green (radius 15-80, short of the 88 m `victorianRegion()` fill boundary) against
+  // `game.zones.blocked()`, this town's 647 live physics boxes in the knee-to-head band, its 296
+  // physics circles and the tracked cloud, staying at least 8 m clear of the cube solver, the
+  // domino toppler, the jigsaw puzzler, the plate spinner, the balloon twister, the boxer, the
+  // darts player, the braider, the skittler and the coin flipper above, then refined on a 0.5 m
+  // grid. `(-33, -30)` came back clearest: 7.40 m from the nearest tracked box, circle or cloud
+  // point, at radius 44.6 — well inside the fill boundary and clear of every other performer above.
+  // Facing `ry: atan2(-x, -z)` (toward the green's own centre, the same formula the coin flipper
+  // above uses) put the board 2.08 m further in at (-31.46, -28.60), itself 5.64 m clear of
+  // everything else the same sweep tracked. Victorian's own floor is a flat `flatPlane()`
+  // (`ground0` = 0 at both points), so no terrain work was needed. Shirt colour 0x2a4a8a and pants
+  // colour 0x8a3a6a both checked by hand against every hex literal already in this town's own
+  // build — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check
+  // was possible in this environment (no browser, no Playwright), so whether the toss actually
+  // clears the board, or whether the hole reads clearly against the green, is unverified — the
+  // usual caveat every round like this carries. Three worlds remain for the rollout: Sunny Shore,
+  // Frosty Peak and Whisper Woods.
+  //
+  // Built dead last of everything this town adds, right after the coin flipper above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `CornholeTosser`'s own draws (`this.t`, `this.timer`, `this.inHole`) come off
+  // the shared global `rnd()` instead, so it costs nothing later either way.
+  { const vchx = -33, vchz = -30, vchry = atan2(0 - vchx, 0 - vchz);
+    const vchWard = makeWardrobe(r, { shirts: [0x2a4a8a], pants: [0x8a3a6a] });
+    const vchRig = makeHuman({ ...randomPerson(r, { child: true, wardrobe: vchWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(vchRig.group);
+    game.npcs.push(new CornholeTosser(game, vchRig, { x: vchx, z: vchz, ry: vchry,
+      cries: ["Through the hole and it's a shilling, same as it's always been.", "Board's sturdier than it looks, puss — go on, stand closer.", "Miss the hole and it still counts — just not for as much."] }));
+    const vchBx = vchx + sin(vchry) * 2.08, vchBz = vchz + cos(vchry) * 2.08;
+    place(game, U, makeCornholeBoard(), vchBx, vchBz, vchry);
+    game.physics.addBox(vchBx, 0.25, vchBz, 0.7, 0.5, 0.85, { cam: false }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
