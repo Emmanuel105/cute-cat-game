@@ -64829,3 +64829,30 @@ every pick above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every 
 was possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
 boomerang curving home against the green is unverified — the usual caveat every round like this
 carries. Three worlds remain for the rollout: Sunny Shore, Frosty Peak and Whisper Woods.
+
+## Round 2206 — the boomerang reaches Sunny Shore
+
+The `BoomerangThrower` rollout's fifth stop, the same prop and controller carried over unchanged
+from the Neighborhood, Candy Land, Robot City and Victorian: a worker winds up and sends a
+boomerang curving out and back into their own hand, over and over, never landing. **A worker now
+stands on the dry sand past the cornhole kid, throwing a boomerang in a tight curving loop that
+always ends back in their hand.** *"Comes back every time — unless the sea breeze is doing
+something stupid."* *"Mind your tail, puss — this thing doesn't know whose face is in the way."*
+*"Four throws, four catches. Today's a good day, same as every day here."* Saying hello to them is
+a new friend.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every
+palm, hut, crab, turtle, sunbather, dolphin and every hand-placed performer already on this coast
+had settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+more frames into a 141,600-point cloud) swept the open dry sand (x <= 11, radius 10-50) against
+`game.zones.blocked()`, this coast's 261 live physics boxes, 276 physics circles and the tracked
+cloud, staying 8 m clear of every other hand-placed performer. This time the probe also walked each
+candidate's whole boomerang loop at 5% steps, not just the stand point, since the loop itself swings
+1.1 m sideways and 2.6 m forward — `(-3, -10.5)` scored best standing still but its loop pinched to
+1.59 m at the tightest point, while `(-4.5, 13.5)` gave up a little standing clearance (4.10 m vs
+4.26 m) for a full 2.27 m clear along the whole loop, so it won out. No terrain grading was needed;
+the ground there runs a gentle, smooth slope well within tolerance. `node dimension-cat/test/run.mjs`
+ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no `FAIL` anywhere. No visual check was
+possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
+boomerang curving home against the sand is unverified — the usual caveat every round like this
+carries. One world remains for the rollout: Whisper Woods.

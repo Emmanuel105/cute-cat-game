@@ -62500,6 +62500,58 @@ function buildBeach(game, entry) {
     placeT(game, U, makeCornholeBoard(), schBx, schBz, schry);
     boxT(game, schBx, schBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // the `BoomerangThrower` rollout's sixth stop (Neighborhood round 2202, Candy Land round 2203,
+  // Robot City round 2204, Victorian round 2205 already behind it), the same prop and controller
+  // (55-npcs.js) carried over unchanged: a worker winds up and sends a boomerang curving out and
+  // back into their own hand on a loop, over and over, never landing. `BoomerangThrower`'s own
+  // constructor already calls `game.physics.ground0()` for the rig, so it needs no `placeT`/`boxT`
+  // of its own, the same way the coin flipper and the cornhole tosser above skip them on this sand.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every palm, hut, crab,
+  // turtle, sunbather, dolphin, dog, dancer, vendor, both sand-fight kids, the cube solver, the
+  // domino toppler, the jigsaw puzzler, the plate spinner, the balloon twister, the boxer, the darts
+  // player, the skittler, the coin flipper and the cornhole tosser above had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into a
+  // 141,600-point cloud) swept a 2 m grid of the open dry sand (x <= 11, short of the wet-sand zone
+  // `game.zones` marks off from there, radius 10-50, short of the 58 m hand-off where
+  // `beachRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this coast's
+  // own 261 live physics boxes in the knee-to-head band, its 276 physics circles and the tracked
+  // cloud, staying at least 8 m clear of every other hand-placed performer above, then refined the
+  // best coarse centres on a 0.5 m grid and, this time, also walked each candidate's whole boomerang
+  // loop at 5% steps rather than scoring only the stand point — the tightest spot along the loop
+  // matters more here than anywhere flat, since the loop itself swings 1.1 m sideways and 2.6 m
+  // forward. `(-3, -10.5)` scored highest on the stand point alone (4.26 m clear, radius 10.92) but
+  // its own loop pinched to just 1.59 m at the tightest point; `(-4.5, 13.5)` placed second on the
+  // stand point (4.10 m clear, radius 14.23) but held a full 2.27 m clear along the whole loop, so it
+  // won out. Ground there runs a gentle, smooth 0.6-0.65 m slope across the surrounding 0.8 m square
+  // — well within the smooth-second-derivative terrain this game needs to keep its ink line from
+  // showing as a facet, so no terrain grading was needed. Facing `ry: atan2(-x, -z)` points the
+  // worker back toward this coast's own centre, the same convention every stop on this rollout uses.
+  // Shirt colour 0x5a8a3a and pants colour 0x3a4a8a both checked by hand against every hex literal
+  // already in this coast's own build — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the loop actually reads as a boomerang curving home against the sand is
+  // unverified — the usual caveat every round like this carries. One world remains for the rollout:
+  // Whisper Woods.
+  //
+  // Built dead last of everything this coast adds, right after the cornhole tosser above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `BoomerangThrower`'s own draws (`this.t`, `this.wait`) come off the
+  // shared global `rnd()` instead, so it costs nothing later either way.
+  { const sbgx = -4.5, sbgz = 13.5, sbgry = atan2(0 - sbgx, 0 - sbgz);
+    const sbgWard = makeWardrobe(r, { shirts: [0x5a8a3a], pants: [0x3a4a8a] });
+    const sbgRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: sbgWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(sbgRig.group);
+    game.npcs.push(new BoomerangThrower(game, sbgRig, { x: sbgx, z: sbgz, ry: sbgry,
+      cries: ["Comes back every time \u2014 unless the sea breeze is doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
