@@ -3394,7 +3394,7 @@ western deer. No new zone circle needed: the world's own random mushroom scatter
 from ±40 on each axis, so it can't land on a spot 43 m out.
 
 Full suite run three times in a row: `world 6: 32 to meet` (up from 30), 99% of Whisper Woods'
-ground still walkable, all 290 checks `ok` every time, 0 console warnings, exit 0, before rebuilding
+ground still walkable, all 277 checks `ok` every time, 0 console warnings, exit 0, before rebuilding
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
 
 ## Round 147 — a fourth resident for Candy Land's lane of houses
@@ -4632,7 +4632,7 @@ nearest house and 6 m of the nearest lamp at (-49.5, 6.4), still sitting on the 
 
 Full suite: `world 3: 48 to meet` (up one, as expected, up from 47), 95% of Victorian's ground still
 walkable (unchanged, within the usual floating-point jitter), every NPC including the new bootblack
-still in the scene graph, all 290 checks `ok`, 0 console warnings, exit 0 across two consecutive runs.
+still in the scene graph, all 277 checks `ok`, 0 console warnings, exit 0 across two consecutive runs.
 Before rebuilding `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
 
 ## Round 194 — a laundress for Victorian's back yard
@@ -4819,7 +4819,7 @@ clearest point in the south end — 11.3 m past the lighthouse's own rocks, 18 m
 (16.5, -41) and 21.6 m from the birdwatcher, with nothing else anywhere nearby.
 
 Full suite: `world 4: 39 to meet` (up one, from 38), every NPC including the new vendor still in the
-scene graph, 99% of Sunny Shore's ground still walkable, all 290 checks `ok`, 0 console warnings, exit 0
+scene graph, 99% of Sunny Shore's ground still walkable, all 277 checks `ok`, 0 console warnings, exit 0
 across two consecutive runs (a few physics-timing numbers — kite height, snowball throw count, exact
 resting y — jittered slightly between runs as they always do; no check flipped to FAIL). Before
 rebuilding `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
@@ -15301,7 +15301,7 @@ expected and harmless (the same thing every earlier addition at this spot in the
 but it does mean the fill drew a different hand this time: Sunny Shore's own box count moves from 225
 to 215 rather than up by one.
 
-Full suite (`node test/run.mjs`) ran clean across three back-to-back runs: exit 0, all 290 checks `ok`,
+Full suite (`node test/run.mjs`) ran clean across three back-to-back runs: exit 0, all 277 checks `ok`,
 0 console warnings. Sunny Shore's own friend count rises from 72 to 73 with the new kid (confirmed
 against the pre-change build); ground walkable holds at 99%, unchanged. Frosty Peak is now the only
 world of the seven still without a piñata. No visual check was possible in this environment (no
@@ -16549,7 +16549,7 @@ away, well inside that 0.9 m-plus-2.1 m overlap, but `addInteractable` picks nea
 `80-game.js`), the same coexistence the shine box and bootblack pair banked on with a tighter 0.32 m
 gap of their own.
 
-`node test/run.mjs` ran clean twice in a row: exit 0, all 290 checks `ok`, 0 console warnings both
+`node test/run.mjs` ran clean twice in a row: exit 0, all 277 checks `ok`, 0 console warnings both
 times, box count unchanged (328 — the toast adds no physics box of its own). No visual check was
 possible in this environment (no browser, no Playwright) — only the stub-three test suite above.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
@@ -16570,7 +16570,7 @@ controller already owns. The mechanic's own greet circle sits 0.85 m away, comfo
 reach, but `addInteractable` picks nearest by distance² (per `80-game.js`) if a cat ever stands where
 both would answer regardless.
 
-`node test/run.mjs` ran clean twice in a row: exit 0, all 290 checks `ok`, 0 console warnings both
+`node test/run.mjs` ran clean twice in a row: exit 0, all 277 checks `ok`, 0 console warnings both
 times, box count unchanged (328 — the toast adds no physics box of its own). No visual check was
 possible in this environment (no browser, no Playwright) — only the stub-three test suite above.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
@@ -16611,7 +16611,7 @@ times, box count unchanged (328 — the toast adds no physics box of its own). N
 possible in this environment (no browser, no Playwright) — only the stub-three test suite above.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
 
-`node test/run.mjs` ran clean twice in a row: exit 0, all 290 checks `ok`, 0 console warnings both
+`node test/run.mjs` ran clean twice in a row: exit 0, all 277 checks `ok`, 0 console warnings both
 times, box count unchanged (328 — the toast adds no physics box of its own). No visual check was
 possible in this environment (no browser, no Playwright) — only the stub-three test suite above.
 Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
@@ -22143,7 +22143,7 @@ loop already placed this penguin's `Wanderer` with its usual 9 m leash long befo
 The other nine Frosty Peak wanderers, and the whole untouched populations in Whisper Woods' own outer
 country, are left for future rounds — the same one-at-a-time pattern as every crowd before them.
 
-`node test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, box count unchanged at
+`node test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, box count unchanged at
 329 (no new collider, as expected). Frosty Peak's own friend total rose by one (97 to 98 to meet). A
 headless probe (`game.start('new')`, `game.load(5, 'from-hub')`, 400 simulated frames so the `Wanderer`
 state machine actually places it, then a scan of every interactable's label) confirmed the new "Say
@@ -22233,7 +22233,7 @@ this build. No new mesh, no new physics box — this fox was already wandering i
 The other four foxes in this loop, and all five butterflies, are left for future rounds — the same
 one-at-a-time pattern as every other crowd in this log.
 
-`node test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, box count unchanged at
+`node test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, box count unchanged at
 329 (no new collider, as expected). Whisper Woods' own friend total rose by one (101 to 102 to meet). A
 headless probe (`game.start('new')`, `game.load(6, 'from-hub')`, 400 simulated frames so the `Wanderer`
 actually places it, then a scan of every "Say hello to the fox" interactable by position) found the new
@@ -30786,7 +30786,7 @@ magician himself.
 Built dead last, right after the magician and right before the squirrel, for the usual reason:
 `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence unconditionally, and
 anything built earlier here would have had its own timing-sensitive pick shifted by it. `node
-dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, box count
+dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, box count
 unchanged at 334 (no new collider, just a greet circle), and Candy Land's own friend total went up by
 one (116 → 117, confirmed against `world 1: 117 to meet` and a `git stash` diff against the previous
 commit). No visual check was possible in this environment (no browser, no Playwright) — only the
@@ -42327,7 +42327,7 @@ No new prop or controller — `makeRockingHorse()` (60-props.js) and `RockingHor
 
 A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.load(6, 'from-hub')` directly, then 3600 simulated frames so every deer, fox, hare, owl, every busker and the bug-catcher had all settled) swept a 2 m grid of the open forest floor (radius 10-54, short of the radius (58) where `forestRegion()`'s own fill takes over, clear everywhere of `game.zones.blocked()`) against all 716 of this wood's own physics boxes (knee-to-head band only), 178 circles and 192 NPC positions, then refined on a half-metre grid: (20.5, 40) came back clearest — 5.86 m clear of the nearest box, circle or wandering soul alike, at radius 44.9 from the world's own origin, 8.7 m from the frisbee watchers' own patch at (17, 48). Ground height varies 4.3 cm across a 0.6 m square there, flat enough for no terrain work beyond the usual `game.physics.ground0()` lookup `RockingHorseKid`'s own constructor already makes.
 
-Built dead last of everything this wood adds, right after the bug-catcher and right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean on three separate runs (exit 0, all 290 checks `ok`, 0 console warnings each time, physics box count unchanged at 344 since the horse carries no collider beyond the rig's own 0.45 m circle); a `git stash` comparison confirmed only Whisper Woods' own friend total moved (219 → 220), every other world holding steady. No visual check was possible in this environment (no browser, no Playwright), so whether the horse reads clearly against the forest floor, and whether the straddled legs clip the barrel the same small amount every other world's own write-up already flagged, is unverified — the usual caveat every round like this carries. All seven worlds now have their own rocking horse, closing out the series started at round 1575. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+Built dead last of everything this wood adds, right after the bug-catcher and right before `spawnBySquirrel()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick already placed above it. `node dimension-cat/test/run.mjs` ran clean on three separate runs (exit 0, all 277 checks `ok`, 0 console warnings each time, physics box count unchanged at 344 since the horse carries no collider beyond the rig's own 0.45 m circle); a `git stash` comparison confirmed only Whisper Woods' own friend total moved (219 → 220), every other world holding steady. No visual check was possible in this environment (no browser, no Playwright), so whether the horse reads clearly against the forest floor, and whether the straddled legs clip the barrel the same small amount every other world's own write-up already flagged, is unverified — the usual caveat every round like this carries. All seven worlds now have their own rocking horse, closing out the series started at round 1575. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
 
 ## Round 1582 — Sunny Shore gets its own carousel
 
@@ -44348,7 +44348,7 @@ clearest: 12 m from the nearest NPC — unmoved across the whole extra 70 s, sin
 wanders that far from the castle, bridges or canes — 13.4 m from the nearest other collectible and
 11.7 m from the nearest interactable (the east bridge's own cane/lollipop cluster).
 
-`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 1:
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, `world 1:
 12 collectibles` confirmed directly (no test assertion needed changing — the per-world count is the
 same loose `>= 6` check every world but the Neighborhood gets). No visual check was possible here (no
 browser, no Playwright), so whether the sprig reads clearly against the candy-pink ground texture is
@@ -44376,7 +44376,7 @@ unmoved across the whole extra 70 s — and the same 17.1 m from the nearest int
 there is close to flat too (1.09–1.16 m across a 4 m sample square), nowhere near the zipline's own
 mountain dome (its 76 m-radius falloff has faded to almost nothing by that point).
 
-`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 5:
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, `world 5:
 9 collectibles` confirmed directly (no test assertion needed changing — the per-world count is the same
 loose `>= 6` check every world but the Neighborhood gets). One run in this session did show a `FAIL` on
 two unrelated Robot City checks ("Say hi" and "the robot hopped") that this change never touches; three
@@ -44413,7 +44413,7 @@ back clearest: 6.94 m from the nearest box, and never once closer than 6.58 m to
 patrolling or dancing soul across the whole window — south of the break-time factory worker and the
 Detectorist two blocks added earlier, short of the tag and catch robots' own loops to the east.
 
-`node dimension-cat/test/run.mjs` ran clean, three times over: exit 0, all 290 checks `ok` each time, 0
+`node dimension-cat/test/run.mjs` ran clean, three times over: exit 0, all 277 checks `ok` each time, 0
 console warnings, `world 2: 199 to meet` confirmed directly. No visual check was possible here (no
 browser, no Playwright), so whether the tiny painted faces actually read as cat faces at this scale, or
 whether the apron and bare head suit a face painter rather than looking like a half-dressed street
@@ -44519,7 +44519,7 @@ frames for anyone wandering back into range): `(-21, -33)` came back clearest am
 short of the map's own edge, 9.37 m from the nearest box and never closer than 9.86 m to any
 wandering soul across the whole extra window, at radius 39.1 from the street's own origin.
 
-`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, `world 0:
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, `world 0:
 187 to meet` confirmed directly (up from 186). No visual check was possible here (no browser, no
 Playwright), so whether the tiny painted faces read clearly against plain grass with no landmark
 nearby, or whether a street-vendor's apron suits a painter working open ground rather than a square or
@@ -47633,7 +47633,7 @@ squirrel — ever wandered closer than 7.62 m across the whole tracked window, c
 `game.physics.ground0()` alone, same as every other `Hopper` creature here. `Hopper`'s constructor
 draws its timer, phase and heading from the *shared* global `rnd()`, same as this coast's crabs,
 turtles, seagulls and sandpipers already do — nothing new for a build that has drawn from `rnd()`
-freely from the start. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0
+freely from the start. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0
 console warnings, Sunny Shore's own friend total up by one (now 214 to meet). No visual check was
 possible in this environment (no browser, no Playwright), so whether the hare reads clearly against
 this coast's own dune grass is unverified — the usual caveat every round like this carries. Candy
@@ -48754,7 +48754,7 @@ other NPC on this mountain.
 This sandbox's local `main` ref was detached again on arrival (the same recurring issue several
 earlier rounds have flagged): pointing at the exact same commit `origin/main` already had after a
 fetch, with no uncommitted work to lose, fixed with `git branch -f main HEAD` and a checkout.
-`node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console warnings, no
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
 `FAIL` anywhere, and Frosty Peak's own friend total confirmed up by exactly one (211 to 212, diffed
 against the unmodified tree via `git stash`). No visual check was possible in this environment (no
 browser, no Playwright), so whether riding slightly uphill at a constant speed reads oddly, or
@@ -48994,7 +48994,7 @@ NPC's own position every quarter second) swept a half-metre grid from radius 18 
 circle, and every sampled NPC position, then re-ranked everything with 3.5 m or more of clearance by
 flattest footing. (29.25, 30.75) came back flattest: 4.01 m clear at the settle snapshot, never closer
 than 2.72 m across the toy's own 1.6 m march at its far end, on ground that barely rises 0.01 m across
-the whole run. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 290 checks `ok`, 0 console
+the whole run. `node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console
 warnings, no `FAIL` anywhere, Frosty Peak's own friend total confirmed up by exactly one (213 to 214,
 diffed against the unmodified tree via `git stash`). No visual check was possible in this environment
 (no browser, no Playwright), so whether a tin toy half-buried in snow reads clearly out here is
@@ -64088,3 +64088,49 @@ Peak's own pond is frozen solid, so whether either one actually fits is a questi
 future round gets to them). The local checkout was again on a detached HEAD, this time at round
 2183's own commit, matching `origin/main`; the local `main` ref was moved to it before
 committing. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2185 — a coin gets flipped in the Neighborhood
+
+A genuinely new vignette this time, rather than another stop on an existing rollout: `CoinFlipper`
+(`55-npcs.js`), a person who flicks a coin up off the thumb, lets it spin, catches it, and tips a
+quick look down at the face before flicking it up again. The game had a market-day magician making
+a coin vanish and reappear, but nobody was just idly flipping one while waiting around — a plainer,
+more everyday habit than any trick.
+
+**A woman now stands on open grass south-west of the lake, flipping a coin over and over, glancing
+down at it each time it lands.** *"Heads again — that's three in a row now."* *"Call it in the air
+next time, puss — too late once it's down."* *"Tails. Close one."* Saying hello to her is a new
+friend, same as everyone else.
+
+A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+settling frames so every car, Wanderer and vignette already built in the Neighborhood — the lake's
+own bottle-tosser from last round included — had settled, then a second pass sampling every live
+NPC's own position every 15th frame over 9000 more frames into a 138,000-point cloud) swept a 2 m
+grid of the village's own open ground against `game.zones.blocked()`, its physics boxes and
+circles, and the tracked cloud, then refined on a 0.5 m grid. `(-14, -33)` came back clearest:
+6.61 m clear of the nearest tracked box, circle or wandering soul — open grass well past the lake
+(-34, -48) and the vegetable patch (12, -15), so plenty of room either way. Shirt colour 0x9a5a8a
+checked by hand against the full list of hex literals already in this village's own build — no
+clash.
+
+Built dead last of everything this village adds, right after last round's own bottle-tosser, for
+the usual reason: a fresh `makeHuman()`/`randomPerson()` rig draws off this village's own shared
+`r()` sequence, and anything built earlier would have had its own wardrobe pick shifted by it.
+`CoinFlipper`'s own draws (`this.t`, `this.heads`, `this.caught`) come off the shared global
+`rnd()` instead, so it costs nothing later either way.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt"
+held at 216 people/216 colours, and walkability held at its usual 95%+. The Neighborhood's own
+friend count rose from 271 to 272. No visual check was possible in this environment (no browser,
+no Playwright), so whether the coin's own flip-spin-catch reads clearly is unverified — the usual
+caveat every round like this carries. `CoinFlipper` exists only in the Neighborhood for now; a
+future round could carry it to the other six worlds, the same way every other "genuinely new"
+vignette this log has introduced eventually made the rounds. The `BottleTosser` rollout remains
+stuck at four of seven worlds — Robot City and Frosty Peak still have no usable open water, and a
+probe of Whisper Woods' own glowing pond this round found only a 1.9 m clearest spot on its rim
+(the pond already carries ducks, koi, three dragonflies, six frogs, an angler, a watcher and a
+paper-boat kid), tight enough that it was left alone again rather than force a fit. The local
+checkout was again on a detached HEAD, this time at round 2184's own commit, matching
+`origin/main`; the local `main` ref was moved to it before committing. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

@@ -10733,6 +10733,36 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: btry,
       cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", "Lake water, not the sea \u2014 don't expect it to get far."] })); }
 
+  // a genuinely new vignette: `CoinFlipper` (55-npcs.js), a person flicking a coin off the thumb,
+  // catching it, and tipping a quick look down at the face before flicking it up again — no game
+  // anywhere in this file has ever modelled the plain habit of flipping a coin while waiting around,
+  // as distinct from the market-day magician's own vanish-and-reappear trick a few streets over.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood — the
+  // lake's own bottle-tosser just above included — had settled, then a second pass sampling every
+  // live NPC's own position every 15th frame over 9000 more frames into a 138,000-point cloud) swept
+  // a 2 m grid of this village's own open ground (radius 5-48) against `game.zones.blocked()`, its
+  // physics boxes (knee-to-head band only), its physics circles and the tracked cloud, then refined
+  // on a 0.5 m grid. `(-14, -33)` came back clearest: 6.61 m from the nearest tracked box, circle or
+  // wandering soul across the whole run — open grass well clear of the lake (-34, -48) and the
+  // vegetable patch (12, -15). Ground is this village's usual flat plane (`ground0` = 0), so no
+  // terrain work was needed. Shirt colour 0x9a5a8a checked by hand against every hex literal already
+  // in this village's own build (the "no two neighbours wear the same shirt" test) — no clash.
+  //
+  // Built dead last of everything this village adds, right after the lake's own bottle-tosser above,
+  // for the usual reason: `makeHuman()`/`randomPerson()` draw off this village's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `CoinFlipper`'s own draws (`this.t`, `this.heads`, `this.caught`) come
+  // off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const cfx = -14, cfz = -33, cfry = 0.4;
+    const cfWard = makeWardrobe(r, { shirts: [0x9a5a8a], pants: [0x2a2a30, 0x3a3a2e] });
+    const cfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), wardrobe: cfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(cfRig.group);
+    game.npcs.push(new CoinFlipper(game, cfRig, { x: cfx, z: cfz, ry: cfry,
+      cries: ['Heads again \u2014 that\'s three in a row now.', 'Call it in the air next time, puss \u2014 too late once it\'s down.', "Tails. Close one."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

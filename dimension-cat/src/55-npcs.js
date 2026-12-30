@@ -5163,6 +5163,42 @@ class Magician {
   }
 }
 
+// ---------------------------------------------------------------- coin flipper: stands on the spot, flicking a coin off the thumb, catching it, and tipping a look down at the face before flicking it again
+class CoinFlipper {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🪙', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.coin = group(0, 0.03, 0, rig.hands[1]);
+    mesh(G.cyl(0.028, 0.028, 0.006, 12), mat(0xd4af37, { metalness: 0.6, roughness: 0.3 }), { rx: PI / 2, parent: this.coin });
+    this.cyc = 1.9; this.cycleN = -1; this.heads = true; this.caught = true;
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    const n = floor(this.t / this.cyc);
+    if (n !== this.cycleN) { this.cycleN = n; this.heads = rnd() < 0.5; this.caught = false; }
+    const ph = (this.t % this.cyc) / this.cyc;
+    let y = 0.03, flick = 0;
+    if (ph < 0.55) {   // flicked up, spinning, and falling back toward the palm
+      const u = ph / 0.55;
+      y = 0.03 + sin(u * PI) * 0.46; flick = sin(u * PI);
+      this.coin.rotation.y += dt * 26;
+      if (u >= 1 && !this.caught) { this.caught = true; SFX.click(); }
+    } else this.coin.rotation.y = this.heads ? 0 : PI;   // settled flat in the palm, showing its face
+    this.coin.position.y = y;
+    if (!rig.gesture) {
+      const A = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.55 - flick * 0.3, 9, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.9 + flick * 0.25, 9, dt); A.sh.rotation.z = -0.18;
+      rig.head.rotation.x = damp(rig.head.rotation.x, ph >= 0.55 ? 0.25 : 0, 7, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- juggler: stands on the spot, three balls looping hand to hand, never dropped
 class Juggler {
   // `t0`/`cryT0` let a caller fix the animation phase and first-cry countdown directly instead of
