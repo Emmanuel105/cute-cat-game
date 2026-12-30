@@ -81148,6 +81148,56 @@ function buildForest(game, entry) {
     placeT(game, U, makeCornholeBoard(), wchBx, wchBz, wchry);
     boxT(game, wchBx, wchBz, 0.7, 0.5, 0.85, { cam: false }); }
 
+  // the `BottleTosser` rollout (55-npcs.js) has reached Sunny Shore's surf, Candy Land's chocolate
+  // river, Victorian's canal and the Neighborhood's own lake by now, but this glade's own glowing
+  // pond — already working harder than any other body of water in the game, with a duck pair, a
+  // koi pair, three dragonflies and the angler's own hole all going at once — never had anyone toss
+  // anything in just to watch it float. Reuses `BottleTosser` unchanged: same windup-throw-bob
+  // cycle, same corked glass bottle, just facing the glow instead of the tide, chocolate or lake.
+  //
+  // **A girl now stands on the pond's own north-west bank, a bottle in hand, and lobs it out into
+  // the glow in a lazy arc — it lands with a splash of pale droplets and bobs in place a while
+  // before she wades in for it and starts again.** *"Who do you think will find this one, puss?"*
+  // *"Short note this time — I'm running low on paper."* *"Pond water, not the sea — but the
+  // fairies might read it first."* Saying hello to her is the usual kind of friend too.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling
+  // frames so every deer, fox, hare, frog, dragonfly and every vignette already placed above —
+  // the darts player, skittler, coin flipper and cornhole kid included — had all settled, then a
+  // second pass sampling every live NPC's own position every 15th frame over 9000 more frames into
+  // a 160,800-point cloud) swept a 2° ring 5.3-7.5 m out from the pond's own centre (8, -6) against
+  // `game.physics.blocked()` (knee-to-head band, the same test `test/run.mjs` itself runs) and the
+  // tracked cloud, staying short of 7.5 m out so the fixed 3 m throw still lands inside the pond's
+  // own 4.5 m rim rather than short of it in the reeds. This pond's own rim is the most crowded
+  // shore in the game — six frogs ringing it at 5.6 m, the angler and his hole at (8, -1)/(8, -3),
+  // three dragonflies orbiting 2.6-4.0 m out — so the usual several-metre clearance other rounds
+  // hold out for wasn't available; `(3.57, -0.33)` came back clearest within the throw-length
+  // constraint, 1.44 m from the nearest tracked box, circle or wandering soul, at radius 7.20 from
+  // the pond's own centre. Facing south-east toward the glow (`ry = atan2(8 - 3.57, -6 + 0.33)` ≈
+  // 2.478 rad) sends the fixed 3 m throw to (5.42, -2.69), radius 4.20 from the pond's own centre —
+  // past the koi ring (3.2 m) and short of the reeds (5.0 m), squarely in open water. Ground there
+  // runs 1.091-1.165 m across the stand's own 0.8 m square (0.074 m of slope, an ordinary glade
+  // grade); `BottleTosser`'s own constructor already calls `game.physics.ground0()` for the rig the
+  // same way the darts player, skittler and coin flipper above already do on this wood's own uneven
+  // floor, so no extra terrain work was needed here. Shirt colour 0x2a5a6a and pants colour
+  // 0x5a2a6a both checked by hand against every hex literal already in this wood's own sprawling
+  // build — neither appears anywhere else in it.
+  //
+  // Built dead last of everything this wood adds, right after the cornhole kid above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it. `BottleTosser`'s own draws (`this.t`, `this.wait`, `this.bobDur`)
+  // come off the shared global `rnd()` instead, so it costs nothing later either way.
+  { const btx = 3.57, btz = -0.33, btry = Math.atan2(8 - btx, -6 - btz);
+    const btWard = makeWardrobe(r, { shirts: [0x2a5a6a], pants: [0x5a2a6a] });
+    const btRig = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: btWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(btRig.group);
+    game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: btry,
+      cries: ['Who do you think will find this one, puss?', "Short note this time \u2014 I'm running low on paper.", 'Pond water, not the sea \u2014 but the fairies might read it first.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

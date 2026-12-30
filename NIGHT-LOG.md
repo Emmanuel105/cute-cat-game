@@ -64586,3 +64586,34 @@ browser, no Playwright), so whether the toss actually clears the board, or wheth
 clearly against the forest floor, is unverified — the usual caveat every round like this carries.
 `CornholeTosser` has now reached all seven worlds, joining the darts player, skittler, boxer, balloon
 twister, coin flipper and plate spinner as a completed rollout.
+
+## Round 2199 — a bottle gets tossed into Whisper Woods' own glowing pond
+
+Fifth stop of the older `BottleTosser` rollout (55-npcs.js), which had sat half-finished since
+round ~1700 at Sunny Shore's surf, Candy Land's chocolate river, Victorian's canal and the
+Neighborhood's own lake: a kid lobs a corked bottle into open water in a lazy arc, splashing down
+and bobbing in place a while before they wade in for it and start again. This glade's own glowing
+pond — already the busiest body of water in the game, with a duck pair, a koi pair, three
+dragonflies and the angler's own fishing hole all going at once — gets the same treatment. **A girl
+now stands on the pond's north-west bank and tosses a bottle out into the glow.** *"Who do you
+think will find this one, puss?"* *"Short note this time — I'm running low on paper."* *"Pond
+water, not the sea — but the fairies might read it first."* Saying hello to her is a new friend.
+
+This pond's own rim turned out to be the most crowded shore in the game — six frogs ringing it at
+5.6 m, the angler and his hole, three dragonflies orbiting overhead — so a headless probe
+(`game.load(6, 'from-hub')`, 3600 settling frames, then a 9000-frame, 15th-frame position sample
+into a 160,800-point cloud) swept a ring 5.3–7.5 m out from the pond's own centre (8, -6) against
+`game.physics.blocked()` and the tracked cloud, staying inside 7.5 m so the bottle's fixed 3 m
+throw still lands in the pond rather than short of it in the reeds. `(3.57, -0.33)` came back
+clearest within that constraint — only 1.44 m from the nearest tracked soul, tighter than this
+rollout usually settles for, but the real safety check (no physical overlap) held. The throw lands
+at (5.42, -2.69), radius 4.20 from the pond's centre — past the koi ring, short of the reeds,
+squarely in open water. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0
+console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, walkability held at
+98%, and Whisper Woods' friend count rose to 310. No visual check was possible in this environment
+(no browser, no Playwright), so whether the bottle actually reads clearly against the glow, or
+whether 1.44 m of clearance looks as crowded as the numbers suggest, is unverified — the usual
+caveat every round like this carries. Two worlds remain for the `BottleTosser` rollout: Frosty
+Peak, and Robot City — which has no real open water anywhere in it, so it will likely need the same
+kind of workaround the drain-fishing technician already found for `IceFisher` rather than a plain
+reuse of this prop.
