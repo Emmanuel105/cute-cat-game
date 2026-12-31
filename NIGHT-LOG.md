@@ -65228,3 +65228,37 @@ anywhere, and a `git stash` comparison confirmed Victorian's own friend count mo
 no Playwright), so whether the bag, drones and chanter read against this town's own green is
 unverified — the usual caveat every round like this carries. `Bagpiper` has now reached three of the
 seven worlds; Candy Land, Sunny Shore, the Neighborhood and Whisper Woods are still open.
+
+## Round 2217 — the bagpiper reaches Sunny Shore
+
+`Bagpiper` (round 2214, Frosty Peak; round 2215, Robot City; round 2216, Victorian) plays its fourth
+world tonight. **A piper now sits alone on a quiet rise of dune north of Sunny Shore's own busking
+corner, working a sea-glass green bag under one elbow while three drones fan up off his shoulder,
+both hands holding a chanter down in front of him, angled back toward the recorder player's music
+drifting up from below.** *"No seagull does this. Just lungs and a bag."* *"Mind your claws, puss —
+salt air's harder on a reed than you'd think."* *"Three drones hum the one note together. The
+chanter's the only one that gets to say anything else."* Saying hello to him is a new friend
+(293 → 294).
+
+No new controller or geometry: the same class the mountain, the city and the town already use,
+recoloured a fourth way — sea-glass green bag, driftwood trim, mustard shirt — rather than the
+mountain's tartan red, the city's violet or the town's brick-brown.
+
+A headless probe (`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames, then a ring
+search from radius 5 to 20 m around the recorder player's own (0, 18.5), rejecting anywhere
+`game.zones.blocked()` claims, scored against this coast's 154 physics boxes, 277 physics circles and
+237 live NPCs, refined to a tenth-of-a-metre grid) found (-6.8, 29.1) clearest: 4.61 m from anything
+at the settle snapshot, 12.6 m north of the recorder herself — this coast's busking corner has filled
+in a lot over 2000-odd rounds, so this is the clearest spot still loosely part of it rather than a
+patch right beside her. A further 70 s re-check found a wanderer passing as close as 0.37 m at the
+tightest point, same margin every busker on this coast already lives with. Ground is a gentle
+0.72-0.75 m there, so no terrain work was needed. Shirt colour 0xb5892a checked clean against every
+shirt colour already drawn on this coast.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and a direct probe confirmed Sunny Shore's
+own friend total moved by exactly one (293 → 294) and every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the bag, drones
+and chanter read against this coast's own sand is unverified — the usual caveat every round like this
+carries. `Bagpiper` has now reached four of the seven worlds; the Neighborhood, Candy Land and Whisper
+Woods are still open.

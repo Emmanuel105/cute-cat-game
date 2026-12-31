@@ -9017,6 +9017,70 @@ function buildBeach(game, entry) {
     game.npcs.push(new BoomerangThrower(game, sbgRig, { x: sbgx, z: sbgz, ry: sbgry,
       cries: ["Comes back every time \u2014 unless the sea breeze is doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
 
+  // `Bagpiper` (55-npcs.js, round 2214) has so far reached Frosty Peak, Robot City and Victorian; this
+  // round gives Sunny Shore the fourth. **A piper now sits alone on a quiet rise of dune north of the
+  // busking corner, working a sea-glass green bag under one elbow while three drones fan up off his
+  // shoulder, both hands holding a chanter down in front of him, angled back toward the music
+  // drifting up from the recorder below.** *"No seagull does this. Just lungs and a bag."* *"Mind
+  // your claws, puss \u2014 salt air's harder on a reed than you'd think, and a startled squeeze is
+  // the last thing this bag needs."* *"Three drones hum the one note together. The chanter's the
+  // only one that gets to say anything else."* Saying hello to him is a new friend.
+  //
+  // No new controller or geometry: the same class the mountain, the city and the town already use,
+  // recoloured a fourth way \u2014 a weathered sea-glass bag and mustard shirt, rather than the
+  // mountain's tartan red, the city's violet or the town's brick-brown.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull, dolphin, sunbather,
+  // lifeguard, juggler, ball game, tightrope walker, stargazer, face painter, banjo picker,
+  // tambourine player, recorder player and the boomerang thrower above had all settled, then a ring
+  // search from radius 5 to 20 m around the recorder player's own (0, 18.5), rejecting anywhere
+  // `game.zones.blocked()` claims, scored against all 154 of this coast's own physics boxes
+  // (knee-to-head band), 277 physics circles and 237 live NPC positions, refined on a tenth-of-a-metre
+  // grid) found `(-6.8, 29.1)` clearest: 4.61 m from the nearest box, circle or NPC at the settle
+  // snapshot, 12.6 m north of the recorder player herself \u2014 this coast's own busking corner has
+  // filled in a lot over 2000-odd rounds, so this is the clearest spot still loosely part of it rather
+  // than a patch right beside her \u2014 at radius 29.9 from the world's own origin, comfortably
+  // inside the 58 m where `beachRegion()`'s own procedural fill takes over. A further 70 s re-check
+  // (4200 more frames) found a wanderer passing as close as 0.37 m at the tightest point \u2014
+  // `game.physics.blocked()` already keeps every wanderer's own path check from stepping inside the
+  // new 0.4 m circle, same protection every busker on this coast already relies on. Ground there runs
+  // a gentle 0.72-0.75 m across the half-metre sampled around it, under 1.5 cm of slope in any
+  // direction, well inside the smooth-second-derivative terrain this game needs, so no terrain work
+  // was needed. Shirt colour 0xb5892a checked against every shirt literal already drawn on this coast
+  // above it \u2014 closest neighbour sits 27+ units away in RGB space, no clash.
+  //
+  // Learned the same two lessons every `Bagpiper`/`Recorder` addition on this coast already paid for:
+  // `blinkT0`/`idleT0`/`sway0` frozen the usual `1e6`/`1e6`/`0` way, and no `cries` handed to
+  // `Bagpiper` itself \u2014 its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared*
+  // global `rnd()` sequence every time one fires. The toast instead runs off a local `U.push` timer
+  // keyed to this coast's own `r()`, with `t0` drawn from that same local `r()` too, so the whole
+  // addition draws nothing from the shared sequence, ever.
+  //
+  // Built dead last of everything this coast adds, right after the boomerang thrower above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and a direct probe confirmed Sunny
+  // Shore's own friend total moved by exactly one (293 \u2192 294) and every other world's own total
+  // unchanged. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the bag, drones and chanter read against this coast's own sand, the way they read on the
+  // mountain, in the city and in the town, is unverified \u2014 the usual caveat every round like this
+  // carries. `Bagpiper` has now reached four of the seven worlds; the Neighborhood, Candy Land and
+  // Whisper Woods are still open for a future round to pick up.
+  { const bgpx = -6.8, bgpz = 29.1, bgpry = atan2(0 - bgpx, 18.5 - bgpz);
+    const bgpWard = makeWardrobe(r, { shirts: [0xb5892a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const piper4 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: bgpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(piper4.group);
+    game.npcs.push(new Bagpiper(game, piper4, { x: bgpx, z: bgpz, ry: bgpry, bagColor: 0x5a8a7a, trimColor: 0x4a3a2a, pipeColor: 0xd8cdb0, t0: r() * 10 }));
+    const pipeLines4 = ["No seagull does this. Just lungs and a bag.", "Mind your claws, puss \u2014 salt air's harder on a reed than you'd think.", "Three drones hum the one note together. The chanter's the only one that gets to say anything else."];
+    let pipeCryT4 = r.range(9, 16);
+    U.push((dt) => { pipeCryT4 -= dt; if (pipeCryT4 <= 0) { pipeCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgpx, bgpz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines4) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
