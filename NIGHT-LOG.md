@@ -64959,3 +64959,46 @@ friend count moved by exactly one (328 → 329) and nothing else shifted. No vis
 in this environment (no browser, no Playwright), so whether the two scrubbing rhythms actually read
 as in time with each other across 10 m of green is unverified — the usual caveat every round like
 this carries.
+
+## Round 2210 — the boomerang actually reaches Frosty Peak
+
+Round 2207 closed the `BoomerangThrower` rollout with "all seven worlds have one," but a grep for
+`BoomerangThrower` across every world-building file turned up only six: the Neighborhood (round
+2202), Candy Land (2203), Robot City (2204), Victorian (2205), Sunny Shore (2206) and Whisper Woods
+(2207). Frosty Peak was never actually given a stop — round 2206's own closing line named Whisper
+Woods as the one world left, skipping this mountain by mistake, and round 2207 then closed the
+rollout without anyone catching the gap. This round is the real seventh and last stop.
+
+**A worker now stands on the open snowfield east of the lift queue, well clear of the sack racer and
+the hot spring's own traveller, throwing a boomerang in a tight curving loop that always ends back in
+their hand.** *"Comes back every time — unless the wind off the peak is doing something stupid."*
+*"Mind your tail, puss — this thing doesn't know whose face is in the way."* *"Four throws, four
+catches. Today's a good day, same as every day here."* Saying hello to them is a new friend.
+
+No new controller or prop: the same `BoomerangThrower` (55-npcs.js) and boomerang mesh carried over
+unchanged from every other stop. A headless probe (`test/run.mjs`'s own stub-three harness:
+`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky, courier
+and hand-placed performer had settled, then a second pass tracking every live NPC's own position
+every 15th frame over 9000 more frames) swept the open snowfield (radius 10-45) against
+`game.zones.blocked()`, this mountain's 792 physics boxes and 278 physics circles, then refined on a
+0.5 m grid and walked each candidate's whole boomerang loop at 5% steps rather than scoring only the
+stand point. `(19.5, 26.5)` came back clearest: 4.39 m clear standing still, 2.04 m clear at the
+tightest point of the loop, radius 32.9, and 4.74 m from the dog walker's own patrol, the nearest
+fixed performer tracked. Ground there runs -0.23 to -0.12 m across the surrounding 0.8 m square —
+more grade than most of this rollout's other stops, but no terrain work was needed since the rig
+already calls `ground0()` every frame. Shirt colour 0x9a7a2a and pants colour 0x2a3a3a both checked
+by hand against every hex literal already in this mountain's own sprawling build — neither appears
+anywhere in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and confirmed via `git stash` that Frosty Peak's
+own friend count moved by exactly one (287 → 288) and nothing else shifted. No visual check was
+possible in this environment (no browser, no Playwright), so whether the loop actually reads as a
+boomerang curving home against the snow is unverified — the usual caveat every round like this
+carries. `BoomerangThrower` has now actually reached all seven worlds.
+
+This round's local checkout also turned up the same detached-HEAD scare this log has flagged before:
+`git status` reported `HEAD detached from refs/heads/main`, with the local `main` ref several
+commits behind `origin/main` (and behind this detached `HEAD` itself, which matched `origin/main`
+exactly). Fixed with `git branch -f main HEAD` followed by `git checkout main`, which moved the
+`main` ref forward without touching the working tree or losing this round's own uncommitted edit.

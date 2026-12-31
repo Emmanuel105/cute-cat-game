@@ -71845,6 +71845,66 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new BottleTosser(game, btRig, { x: btx, z: btz, ry: btry,
       cries: ["Warmest spot on the whole mountain, and somehow I still can't find my own bottle in it.", "Careful where you step, puss — that rock's slicker than it looks.", "Message says 'help, trapped in a hot spring.' Wrote it myself, for a laugh."] })); }
 
+  // The `BoomerangThrower` rollout (55-npcs.js) was logged as finished at round 2207 — "all seven
+  // worlds have one" — but a grep for `BoomerangThrower` across every world-building file turned up
+  // only six: the Neighborhood (round 2202), Candy Land (2203), Robot City (2204), Victorian (2205),
+  // Sunny Shore (2206) and Whisper Woods (2207). Frosty Peak was never actually given a stop; round
+  // 2206's own closing line named Whisper Woods as the one world left, skipping this mountain by
+  // mistake, and round 2207 then closed the rollout without anyone noticing the gap. This round is
+  // the real seventh and last stop, the same prop and controller carried over unchanged: a worker
+  // winds up and sends a boomerang curving out and back into their own hand, over and over, never
+  // landing. **A worker now stands on the open snowfield east of the lift queue, well clear of the
+  // sack racer and the hot spring's own traveller, throwing a boomerang in a tight curving loop that
+  // always ends back in their hand.** *"Comes back every time — unless the wind off the peak is
+  // doing something stupid."* *"Mind your tail, puss — this thing doesn't know whose face is in the
+  // way."* *"Four throws, four catches. Today's a good day, same as every day here."* Saying hello
+  // to them is a new friend. `BoomerangThrower`'s own constructor already calls
+  // `game.physics.ground0()` for the rig, so it needs no `placeT`/`boxT` of its own, same as every
+  // other stop on this rollout.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')` directly, 3600 settling frames so every skier,
+  // husky, courier and every hand-placed performer above — including the hot spring's own traveller
+  // — had settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a point cloud) swept a 2 m grid of the open snowfield (radius 10-45, short
+  // of the 58 m radius where `snowRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this mountain's 792 physics boxes (416 in the knee-to-head band) and 278
+  // physics circles, then refined the best coarse centres on a 0.5 m grid and, as the beach and
+  // forest stops both did, walked each candidate's whole boomerang loop at 5% steps rather than
+  // scoring only the stand point, since the loop swings 1.1 m sideways and 2.6 m forward. `(19.5,
+  // 26.5)` came back clearest: 4.39 m from the nearest tracked box, circle or cloud point standing
+  // still (a physics circle), 2.04 m clear at the tightest point of the whole loop, radius 32.9 — and
+  // 4.74 m from the dog walker's own patrol, the nearest fixed performer tracked. Ground there runs
+  // -0.23 to -0.12 m across the surrounding 0.8 m square, more grade than most of this rollout's
+  // other stops but still gentle enough for a stand that only needs `ground0()`'s own per-frame foot
+  // height, not a terrain-graded collider. Facing `ry = atan2(-x, -z)` points the worker back toward
+  // this mountain's own centre, the same convention every stop on this rollout uses. Shirt colour
+  // 0x9a7a2a and pants colour 0x2a3a3a both checked by hand against every hex literal already in
+  // this mountain's own sprawling build — neither appears anywhere in it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability
+  // held at its usual high level. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the loop actually reads as a boomerang curving home against the snow is
+  // unverified — the usual caveat every round like this carries. `BoomerangThrower` has now actually
+  // reached all seven worlds, joining the darts player, skittler, boxer, balloon twister, coin
+  // flipper, plate spinner and cornhole tosser as a completed rollout.
+  //
+  // Built dead last of everything this mountain adds, right after the hot spring traveller above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it. `BoomerangThrower`'s
+  // own draws (`this.t`, `this.wait`, `this.cryT`) come off the shared global `rnd()` instead, so it
+  // costs nothing later either way.
+  { const fpbgX = 19.5, fpbgZ = 26.5, fpbgRy = atan2(0 - fpbgX, 0 - fpbgZ);
+    const fpbgWard = makeWardrobe(r, { shirts: [0x9a7a2a], pants: [0x2a3a3a] });
+    const fpbgRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: fpbgWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpbgRig.group);
+    game.npcs.push(new BoomerangThrower(game, fpbgRig, { x: fpbgX, z: fpbgZ, ry: fpbgRy,
+      cries: ["Comes back every time — unless the wind off the peak is doing something stupid.", "Mind your tail, puss — this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
