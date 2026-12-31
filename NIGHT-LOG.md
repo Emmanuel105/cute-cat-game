@@ -65790,3 +65790,33 @@ environment (no browser, no Playwright), so whether the bench and hammer read cl
 sand is unverified — the usual caveat every round like this carries. `Cobbler` has now reached four
 of the seven worlds; Candy Land, the Neighborhood and Whisper Woods remain open for a future round
 to pick up.
+
+## Round 2232 — the cobbler reaches Candy Land
+
+`Cobbler` (round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City, round 2231 Sunny
+Shore) had four stops. This land's sweet-ground already has every busker this game owns, a taffy
+puller, a river angler and a whole gingerbread town, but nobody mending a boot — and a gumdrop-beetle
+chase or a cane-forest ramble wears a sole through same as anywhere else.
+
+**South of the chocolate river, on open sweet-ground short of the cane-forest ring, a cobbler now
+kneels at a small bench, a boot propped on an iron last, driving tacks into its sole one at a
+time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws,
+puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough,
+and I'll stand by it."* Saying hello to them raised Candy Land's own friend count from 279 to 280.
+
+No new controller: `Cobbler` carried over unchanged, same `game.physics.ground0()` kneeling trick
+its own constructor already makes for the rig and bench. A headless probe (`game.start('new')`,
+`game.load(1, 'from-hub')`, 3600 settling frames so every gumdrop beetle, gingerbread man, busker
+and vignette already here had settled, then 9000 more tracking every live NPC into a
+220,500-point cloud) swept open sweet-ground south of the river against this land's 1839 live
+physics boxes, 270 circles, the cloud and `game.zones`. `(32.5, -43.5)` came back clearest: 6.96 m
+from the nearest tracked box, at radius 54.3 — short of the cane-forest ring's own inner edge (56
+m) and clear of the river angler and every bridge.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Candy Land's own friend total moved by exactly one (279 →
+280) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against the
+sweet-ground is unverified — the usual caveat every round like this carries. `Cobbler` has now
+reached five of the seven worlds; the Neighborhood and Whisper Woods remain open for a future round
+to pick up.
