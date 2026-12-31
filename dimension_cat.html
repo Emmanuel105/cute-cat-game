@@ -51009,6 +51009,58 @@ function buildVictorian(game, entry) {
     let recCryT4 = r.range(9, 16);
     U.push((dt) => { recCryT4 -= dt; if (recCryT4 <= 0) { recCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx4, rcz4, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines4) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Bagpiper` (55-npcs.js, round 2214, built for Frosty Peak's own busker corner, then rolled to Robot
+  // City in round 2215) reaches a third world here: Victorian, recoloured a third way — a brick-brown
+  // bag and dark trim instead of either tartan red or brushed steel, the piper himself in a teal shirt
+  // not drawn anywhere else in this town. **A piper stands alone on the green north-west of the
+  // recorder player above, working a brick-brown bag under one elbow while three drones fan up off his
+  // shoulder and both hands hold a chanter down in front of him.** *"No parlour piano does this. Just
+  // lungs and a bag."* *"Mind your claws, puss — that bag doesn't care for surprises any more than
+  // you'd care for a tail-pull."* *"Three drones hold one note. The chanter's the only one that gets
+  // to argue."* Saying hello to him is the usual kind of friend, Victorian's own count rising by one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.travel(3, 'from-prev')`, 3600 settling frames so the bobby, lamplighter, both buskers, the
+  // showman and the recorder player above had all settled, then a ring search around that recorder's
+  // own (-43.5, -28.1) from radius 6 to 18 m, rejecting anywhere `game.zones.blocked()` claims, scored
+  // against this town's own physics boxes (knee-to-head band), physics circles and every NPC position,
+  // refined on a quarter-metre grid and re-checked over a further 4200 simulated frames for anyone
+  // wandering back into range) found (-38, -16.84) clearest: 6.04 m from the nearest box, circle or
+  // wandering soul throughout, at radius 41.6 from the town's own origin — well short of the 88 where
+  // `victorianRegion()`'s own procedural fill takes over, and tighter than this town's roomier finds
+  // only because the busker corner has filled in over 2000-odd rounds; still clear of everything.
+  // Ground there is flat (Victorian never uses terrain height), so no terrain work was needed.
+  //
+  // Same two lessons the recorder above already paid for: `blinkT0`/`idleT0`/`sway0` are frozen
+  // (`1e6, 1e6, 0`) rather than drawn off the shared global `rnd()` sequence, since this town sits
+  // between two of Robot City's own visits in the test's own travel order, and no `cries` handed to
+  // `Bagpiper` itself — its own cry-reset draws off that same shared sequence every time one fires, so
+  // the toast runs off a local `U.push` timer keyed to this town's own `r()` instead, with `t0` drawn
+  // from that same local `r()` too. Shirt colour 0x3a7a8a and bag colour 0x6a3a2a both checked against
+  // every shirt/bag/trim literal already drawn anywhere in this file first — no clash.
+  //
+  // Built right after the recorder player above and right before the jigsaw table below, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console
+  // warnings, no FAIL anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison
+  // confirmed Victorian's own friend total moved by exactly one and every other world's own total
+  // unchanged. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the bag, drones and chanter read as bagpipes against this town's own green, the way they
+  // do on the mountain and in the city, is unverified — the usual caveat every round like this
+  // carries. `Bagpiper` has now reached three of the seven worlds; Candy Land, Sunny Shore, the
+  // Neighborhood and Whisper Woods are still open for a future round to pick up.
+  { const bgx3 = -38, bgz3 = -16.84, bgry3 = atan2(-bgx3, -bgz3);
+    const pipeWard3 = makeWardrobe(r, { shirts: [0x3a7a8a], pants: [0x2a2420, 0x3a3327] });
+    const piper3 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: pipeWard3 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(piper3.group);
+    game.npcs.push(new Bagpiper(game, piper3, { x: bgx3, z: bgz3, ry: bgry3, bagColor: 0x6a3a2a, trimColor: 0x2a2420, pipeColor: 0xd8cdb0, t0: r() * 10 }));
+    const pipeLines3 = ['No parlour piano does this. Just lungs and a bag.', "Mind your claws, puss — that bag doesn't care for surprises any more than you'd care for a tail-pull.", "Three drones hold one note. The chanter's the only one that gets to argue."];
+    let pipeCryT3 = r.range(9, 16);
+    U.push((dt) => { pipeCryT3 -= dt; if (pipeCryT3 <= 0) { pipeCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx3, bgz3, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines3) + '"', 2400); SFX.talk(); } } }); }
+
   // Victorian is period-correct for this one: the jigsaw was an English invention of the 1760s and a
   // Victorian parlour staple by the time this town is set in, yet after dominoes, draughts, chess,
   // checkers, cards and mancala already spread between the other six worlds, nobody in this whole

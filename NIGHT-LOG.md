@@ -65197,3 +65197,34 @@ exactly one (288 → 289) and nothing else shifted. No visual check was possible
 city's own neon floor, the way they read on the mountain, is unverified — the usual caveat every
 round like this carries. `Bagpiper` has now reached two of the seven worlds; the other five are
 still open for a future round to pick up.
+
+## Round 2216 — the bagpiper reaches Victorian
+
+`Bagpiper` (round 2214, Frosty Peak; round 2215, Robot City) plays its third world tonight. **A piper
+now stands alone on the green north-west of Victorian's own recorder player, working a brick-brown
+bag under one elbow while three drones fan up off his shoulder, both hands holding a chanter down in
+front of him.** *"No parlour piano does this. Just lungs and a bag."* *"Mind your claws, puss — that
+bag doesn't care for surprises any more than you'd care for a tail-pull."* *"Three drones hold one
+note. The chanter's the only one that gets to argue."* Saying hello to him is a new friend
+(330 → 331).
+
+No new controller or geometry: the same class the mountain and the city already use, recoloured a
+third way (brick-brown bag, dark trim, a teal shirt not drawn anywhere else in this town). Victorian
+sits between two of Robot City's visits in the test's own travel order, so — same as its own
+recorder player — `blinkT0`/`idleT0`/`sway0` are frozen rather than drawn off the shared `rnd()`,
+and cries run off a local `U.push` timer keyed to this town's own `r()` rather than through the
+constructor's `cries` option, for the same reason Robot City's piper needed it.
+
+A headless probe (`game.travel(3, 'from-prev')`, 3600 settling frames, then a ring search from
+radius 6 to 18 m around the recorder player's own (-43.5, -28.1), rejecting anywhere
+`game.zones.blocked()` claims, scored against every physics box, circle and NPC position, refined on
+a quarter-metre grid) found (-38, -16.84) clearest: 6.04 m from anything throughout a further 70 s
+re-check — tighter than Robot City's open floor, since Victorian's busker corner has filled in over
+2000-odd rounds, but still clear. Ground there is flat, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and a `git stash` comparison confirmed Victorian's own friend count moved by exactly one
+(330 → 331) and nothing else shifted. No visual check was possible in this environment (no browser,
+no Playwright), so whether the bag, drones and chanter read against this town's own green is
+unverified — the usual caveat every round like this carries. `Bagpiper` has now reached three of the
+seven worlds; Candy Land, Sunny Shore, the Neighborhood and Whisper Woods are still open.
