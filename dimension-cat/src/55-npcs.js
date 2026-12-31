@@ -1606,6 +1606,50 @@ class Accordion {
   }
 }
 
+// ---------------------------------------------------------------- bagpiper: a bladder-shaped bag clamped under one elbow, squeezed on a slow breathing cycle, three drones fanned up off a stock over the shoulder and a chanter held low in both hands below it
+class Bagpiper {
+  constructor(game, rig, { x, z, ry = 0, bagColor = 0x7a2432, trimColor = 0x3a2a1a, pipeColor = 0xd8cdb0, cries = null, cryIcon = '🪈', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bagM = mat(bagColor, { roughness: 0.65 }), trimM = mat(trimColor, { roughness: 0.7 }), pipeM = mat(pipeColor, { roughness: 0.4 });
+    this.bag = group(-0.18, 0.56, 0.1, rig.spine);
+    this.bag.rotation.set(0.08, 0, 0.1);
+    this.bagMesh = mesh(G.sphere(0.145, 12, 10), bagM, { y: 0.1, sy: 1.3, sz: 0.85, parent: this.bag });
+    const stock = group(0, 0.24, 0, this.bag);
+    mesh(G.cyl(0.05, 0.06, 0.07, 10), trimM, { parent: stock });                                     // the wooden stock where everything gathers
+    const drones = [[-0.09, 0.32, -0.02], [0, 0.42, 0.02], [0.09, 0.32, -0.02]];
+    for (const [dx, h, dz] of drones) {
+      const dr = group(dx, 0.02, dz, stock); dr.rotation.x = -0.2;
+      mesh(G.cyl(0.014, 0.019, h, 6), pipeM, { y: h / 2, parent: dr });
+      mesh(G.cyl(0.022, 0.018, 0.045, 6), trimM, { y: h * 0.62, parent: dr });                       // a tuning joint partway up each drone
+    }
+    this.blow = mesh(G.cyl(0.009, 0.011, 0.5, 6), pipeM, { parent: stock });
+    this.blow.position.set(-0.07, 0.1, -0.03); this.blow.rotation.set(1.05, 0, 0.5);                 // the blowpipe, angled up toward the mouth
+    this.chanter = group(0.02, -0.14, 0.12, this.bag);
+    this.chanter.rotation.x = 1.55;
+    mesh(G.cyl(0.012, 0.02, 0.38, 7), pipeM, { y: 0.19, parent: this.chanter });
+    for (let i = 0; i < 4; i++) noInk(mesh(G.torus(0.0135, 0.003, 4, 8), mat(0x1a1a1a), { y: 0.08 + i * 0.07, parent: this.chanter }));   // finger holes, banded round the tube
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, squeeze = 0.5 + sin(this.t * 1.7) * 0.5;
+    rig.animate(0, false, dt, this.t);
+    this.bagMesh.scale.set(1 - squeeze * 0.16, 1.3 - squeeze * 0.14, 0.85 - squeeze * 0.08);
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.45 - squeeze * 0.12, 9, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.55, 9, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.6, 9, dt);         // left elbow pinned against the bag, pressing it on the beat
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.15, 9, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.4, 9, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.18, 9, dt);                        // right hand down on the chanter
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08, 6, dt); rig.spine.rotation.z = damp(rig.spine.rotation.z, 0.05, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.18, 6, dt); rig.head.rotation.z = damp(rig.head.rotation.z, -0.06, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- banjo picker: a round-rimmed drum and a long fretted neck held diagonally across the chest, one hand pinned to the neck, the other rolling fast at the head
 class Banjo {
   constructor(game, rig, { x, z, ry = 0, color = 0xc9a35a, rimColor = 0xd8d8d8, cries = null, cryIcon = '🪕', t0 = null, cryT0 = null }) {

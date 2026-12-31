@@ -3430,6 +3430,50 @@ class Accordion {
   }
 }
 
+// ---------------------------------------------------------------- bagpiper: a bladder-shaped bag clamped under one elbow, squeezed on a slow breathing cycle, three drones fanned up off a stock over the shoulder and a chanter held low in both hands below it
+class Bagpiper {
+  constructor(game, rig, { x, z, ry = 0, bagColor = 0x7a2432, trimColor = 0x3a2a1a, pipeColor = 0xd8cdb0, cries = null, cryIcon = '🪈', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const bagM = mat(bagColor, { roughness: 0.65 }), trimM = mat(trimColor, { roughness: 0.7 }), pipeM = mat(pipeColor, { roughness: 0.4 });
+    this.bag = group(-0.18, 0.56, 0.1, rig.spine);
+    this.bag.rotation.set(0.08, 0, 0.1);
+    this.bagMesh = mesh(G.sphere(0.145, 12, 10), bagM, { y: 0.1, sy: 1.3, sz: 0.85, parent: this.bag });
+    const stock = group(0, 0.24, 0, this.bag);
+    mesh(G.cyl(0.05, 0.06, 0.07, 10), trimM, { parent: stock });                                     // the wooden stock where everything gathers
+    const drones = [[-0.09, 0.32, -0.02], [0, 0.42, 0.02], [0.09, 0.32, -0.02]];
+    for (const [dx, h, dz] of drones) {
+      const dr = group(dx, 0.02, dz, stock); dr.rotation.x = -0.2;
+      mesh(G.cyl(0.014, 0.019, h, 6), pipeM, { y: h / 2, parent: dr });
+      mesh(G.cyl(0.022, 0.018, 0.045, 6), trimM, { y: h * 0.62, parent: dr });                       // a tuning joint partway up each drone
+    }
+    this.blow = mesh(G.cyl(0.009, 0.011, 0.5, 6), pipeM, { parent: stock });
+    this.blow.position.set(-0.07, 0.1, -0.03); this.blow.rotation.set(1.05, 0, 0.5);                 // the blowpipe, angled up toward the mouth
+    this.chanter = group(0.02, -0.14, 0.12, this.bag);
+    this.chanter.rotation.x = 1.55;
+    mesh(G.cyl(0.012, 0.02, 0.38, 7), pipeM, { y: 0.19, parent: this.chanter });
+    for (let i = 0; i < 4; i++) noInk(mesh(G.torus(0.0135, 0.003, 4, 8), mat(0x1a1a1a), { y: 0.08 + i * 0.07, parent: this.chanter }));   // finger holes, banded round the tube
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, squeeze = 0.5 + sin(this.t * 1.7) * 0.5;
+    rig.animate(0, false, dt, this.t);
+    this.bagMesh.scale.set(1 - squeeze * 0.16, 1.3 - squeeze * 0.14, 0.85 - squeeze * 0.08);
+    if (!rig.gesture) {
+      const L = rig.arms[0], R = rig.arms[1];
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.45 - squeeze * 0.12, 9, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.55, 9, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.6, 9, dt);         // left elbow pinned against the bag, pressing it on the beat
+      R.sh.rotation.x = damp(R.sh.rotation.x, -1.15, 9, dt); R.el.rotation.x = damp(R.el.rotation.x, -1.4, 9, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.18, 9, dt);                        // right hand down on the chanter
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.08, 6, dt); rig.spine.rotation.z = damp(rig.spine.rotation.z, 0.05, 6, dt);
+      rig.head.rotation.x = damp(rig.head.rotation.x, 0.18, 6, dt); rig.head.rotation.z = damp(rig.head.rotation.z, -0.06, 6, dt);
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- banjo picker: a round-rimmed drum and a long fretted neck held diagonally across the chest, one hand pinned to the neck, the other rolling fast at the head
 class Banjo {
   constructor(game, rig, { x, z, ry = 0, color = 0xc9a35a, rimColor = 0xd8d8d8, cries = null, cryIcon = '🪕', t0 = null, cryT0 = null }) {
@@ -69106,6 +69150,48 @@ function buildSnowVillage(game, entry) {
     const recLines6 = ['Only instrument up here simple enough not to freeze shut.', 'Mind your claws, puss — three holes, not air vents.', 'The other two keep the beat. I just try not to need my fingers to feel anything.'];
     let recCryT6 = r.range(9, 16);
     U.push((dt) => { recCryT6 -= dt; if (recCryT6 <= 0) { recCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rpx, rpz, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines6) + '"', 2400); SFX.talk(); } } }); }
+
+  // Frosty Peak's own busker cluster — banjo picker, tambourine player, recorder — has never had a
+  // piper, and no world has. New `Bagpiper` (55-npcs.js, right after `Accordion`, the same bellows-
+  // breathing idea applied to a bag instead of a box) is this round's addition. **A piper now stands
+  // a few steps south-west of the recorder above, a round bag clamped under one elbow, three drones
+  // fanned up off its stock over his shoulder, squeezing out a slow breath while both hands hold a
+  // chanter down in front of him.** *"Cold doesn't touch the reed. Just my fingers."* *"Mind your
+  // claws, puss — that bag's the only thing up here that minds being squeezed."* *"Three drones, one
+  // tune. The mountain doesn't ask for requests."* Saying hello to him is a new friend, same as the
+  // rest of this cluster.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')`, 3600 settling frames so the banjo picker, tambourine player and
+  // recorder above had all settled, then a further 9000 frames sampling every live NPC's own
+  // position every 15th frame into a cloud, then a ring scan from radius 3 to 14 m around the
+  // recorder's own (0, 28.9), rejecting anywhere `game.zones.blocked()` claims, scored against every
+  // physics box in the knee-to-head band, every physics circle and that whole sampled cloud) found
+  // (-6.11, 26.68) clearest: 3.64 m from the nearest box, circle or wandering soul throughout, 6.5 m
+  // from the recorder herself. Ground is gently sloped there (`ground0` runs 0.573-0.588 m across the
+  // 0.6 m square sampled around it), well inside what `Bagpiper`'s own ground lookup already handles.
+  // Shirt colour 0x7a2432 (the bag's own tartan red, doubled as the scarf) checked against every
+  // shirt colour this mountain already draws above first — no clash.
+  //
+  // Built dead last of everything this mountain adds so far, right after the recorder above and
+  // right before the sled, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the bag, drones and chanter actually read as bagpipes rather than an odd bundle of pipes is
+  // unverified — the usual caveat every round like this carries.
+  { const bgx = -6.11, bgz = 26.68, bgry = atan2(0 - bgx, 28.9 - bgz);
+    const pipeWard = makeWardrobe(r, { shirts: [0x7a2432], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const piper = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.5), beard: r.chance(0.6), wardrobe: pipeWard }),
+      hat: 'beanie', hatColor: 0x3a2a1a, coat: true, scarf: 0x7a2432, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(piper.group);
+    game.npcs.push(new Bagpiper(game, piper, { x: bgx, z: bgz, ry: bgry, t0: r() * 10 }));
+    const pipeLines = ["Cold doesn't touch the reed. Just my fingers.", "Mind your claws, puss — that bag's the only thing up here that minds being squeezed.", "Three drones, one tune. The mountain doesn't ask for requests."];
+    let pipeCryT = r.range(9, 16);
+    U.push((dt) => { pipeCryT -= dt; if (pipeCryT <= 0) { pipeCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx, bgz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines) + '"', 2400); SFX.talk(); } } }); }
 
   // Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike and
   // Victorian's mutoscope have all picked up a broken or abandoned twin by now; this mountain never

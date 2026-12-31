@@ -6145,6 +6145,48 @@ function buildSnowVillage(game, entry) {
     let recCryT6 = r.range(9, 16);
     U.push((dt) => { recCryT6 -= dt; if (recCryT6 <= 0) { recCryT6 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rpx, rpz, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines6) + '"', 2400); SFX.talk(); } } }); }
 
+  // Frosty Peak's own busker cluster — banjo picker, tambourine player, recorder — has never had a
+  // piper, and no world has. New `Bagpiper` (55-npcs.js, right after `Accordion`, the same bellows-
+  // breathing idea applied to a bag instead of a box) is this round's addition. **A piper now stands
+  // a few steps south-west of the recorder above, a round bag clamped under one elbow, three drones
+  // fanned up off its stock over his shoulder, squeezing out a slow breath while both hands hold a
+  // chanter down in front of him.** *"Cold doesn't touch the reed. Just my fingers."* *"Mind your
+  // claws, puss — that bag's the only thing up here that minds being squeezed."* *"Three drones, one
+  // tune. The mountain doesn't ask for requests."* Saying hello to him is a new friend, same as the
+  // rest of this cluster.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(5, 'from-hub')`, 3600 settling frames so the banjo picker, tambourine player and
+  // recorder above had all settled, then a further 9000 frames sampling every live NPC's own
+  // position every 15th frame into a cloud, then a ring scan from radius 3 to 14 m around the
+  // recorder's own (0, 28.9), rejecting anywhere `game.zones.blocked()` claims, scored against every
+  // physics box in the knee-to-head band, every physics circle and that whole sampled cloud) found
+  // (-6.11, 26.68) clearest: 3.64 m from the nearest box, circle or wandering soul throughout, 6.5 m
+  // from the recorder herself. Ground is gently sloped there (`ground0` runs 0.573-0.588 m across the
+  // 0.6 m square sampled around it), well inside what `Bagpiper`'s own ground lookup already handles.
+  // Shirt colour 0x7a2432 (the bag's own tartan red, doubled as the scarf) checked against every
+  // shirt colour this mountain already draws above first — no clash.
+  //
+  // Built dead last of everything this mountain adds so far, right after the recorder above and
+  // right before the sled, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // mountain's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no FAIL
+  // anywhere. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the bag, drones and chanter actually read as bagpipes rather than an odd bundle of pipes is
+  // unverified — the usual caveat every round like this carries.
+  { const bgx = -6.11, bgz = 26.68, bgry = atan2(0 - bgx, 28.9 - bgz);
+    const pipeWard = makeWardrobe(r, { shirts: [0x7a2432], pants: [0x2a2a2a, 0x3a3a3a], shoes: [0x2a2018] });
+    const piper = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.5), beard: r.chance(0.6), wardrobe: pipeWard }),
+      hat: 'beanie', hatColor: 0x3a2a1a, coat: true, scarf: 0x7a2432, cuffs: 0x3a3a3a, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(piper.group);
+    game.npcs.push(new Bagpiper(game, piper, { x: bgx, z: bgz, ry: bgry, t0: r() * 10 }));
+    const pipeLines = ["Cold doesn't touch the reed. Just my fingers.", "Mind your claws, puss — that bag's the only thing up here that minds being squeezed.", "Three drones, one tune. The mountain doesn't ask for requests."];
+    let pipeCryT = r.range(9, 16);
+    U.push((dt) => { pipeCryT -= dt; if (pipeCryT <= 0) { pipeCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx, bgz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines) + '"', 2400); SFX.talk(); } } }); }
+
   // Candy Land's taffy machine, Robot City's robot, Sunny Shore's rowboat, Whisper Woods' bike and
   // Victorian's mutoscope have all picked up a broken or abandoned twin by now; this mountain never
   // did. **A kid's sled now lies abandoned nose-down in a snowdrift far up the open mountainside,

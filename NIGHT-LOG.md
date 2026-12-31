@@ -65121,3 +65121,43 @@ stepping-stone path's own zone rectangle, well inside `P.setLimit(95)`'s walkabl
 and the chat check this round broke and then fixed), 0 console warnings, no `FAIL` anywhere. No
 visual check was possible in this environment (no browser, no Playwright), so whether the top reads
 as genuinely spinning and toppling is unverified — the usual caveat every round like this carries.
+
+## Round 2214 — a piper joins Frosty Peak's busker cluster
+
+Every world already has its full set of buskers — fiddler, harmonica, accordion, banjo, tambourine,
+recorder, kazoo, drummer — but none of them had ever had a set of bagpipes. **A piper now stands a
+few steps south-west of Frosty Peak's own recorder, a round tartan-red bag clamped under one elbow,
+three drones fanned up off its stock over his shoulder, squeezing out a slow breath while both hands
+hold a chanter down in front of him.** *"Cold doesn't touch the reed. Just my fingers."* *"Mind your
+claws, puss — that bag's the only thing up here that minds being squeezed."* *"Three drones, one
+tune. The mountain doesn't ask for requests."* Saying hello to him is a new friend (288 → 289).
+
+New `Bagpiper` class (`55-npcs.js`, right after `Accordion`): the same breathing-bellows idea
+`Accordion` already uses, just applied to a single bladder-shaped bag (a scaled sphere) instead of a
+two-handed box, with three drones (thin cylinders with a tuning-joint collar partway up each) fanned
+off a small stock at the bag's neck, a blowpipe angled up toward the mouth, and a chanter held low in
+both hands with four dark rings banded round it standing in for finger holes. The left elbow pins in
+against the bag on the same slow sine cycle the bag itself breathes to; the right hand holds the
+chanter steady below. No new prop file, no new geometry helper beyond what `G.sphere`/`G.cyl`/
+`G.torus` already offer.
+
+A headless probe (a scratch script against `test/stub-three.mjs`, the same harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so the banjo
+picker, tambourine player and recorder already on this mountain had all settled, then 9000 more
+frames sampling every live NPC's own position every 15th frame into a cloud, then a ring scan from
+radius 3 to 14 m around the recorder's own (0, 28.9) rejecting anywhere `game.zones.blocked()`
+claims, scored against every physics box in the knee-to-head band, every physics circle and that
+whole sampled cloud) found (-6.11, 26.68) clearest: 3.64 m from the nearest box, circle or wandering
+soul throughout, 6.5 m from the recorder herself — tighter than most of this mountain's earlier
+clearances, since the busker corner has filled in a lot over 2000-odd rounds, but still clear of
+everything. Ground there runs 0.573-0.588 m across the half-metre sampled around it, gentle enough
+that no terrain work was needed. Shirt colour 0x7a2432 (doubled as the scarf) checked against every
+shirt literal already drawn on this mountain above it — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison confirmed Frosty
+Peak's own friend count moved by exactly one (288 → 289) and nothing else shifted. No visual check
+was possible in this environment (no browser, no Playwright), so whether the bag, drones and chanter
+actually read as bagpipes rather than an odd bundle of pipes is unverified — the usual caveat every
+round like this carries. `Bagpiper` exists in only this one world so far; the other six are open for
+a future round to pick up the rollout.
