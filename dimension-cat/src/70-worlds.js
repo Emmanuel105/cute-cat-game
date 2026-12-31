@@ -20576,6 +20576,62 @@ function buildCandyLand(game, entry) {
     let cbpCryT = r.range(9, 16);
     U.push((dt) => { cbpCryT -= dt; if (cbpCryT <= 0) { cbpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cbpx, cbpz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(cbpLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian) has only ever
+  // reached two of the seven worlds. This land's own busker cluster already has a fiddler, an
+  // organ-grinder, a harmonica player, a squeezebox, a banjo picker, a tambourine shaker, a
+  // recorder player, a pair of spoons, a drummer, a kazoo buzzer and a bagpiper \u2014 every reed,
+  // string and skin this game owns, but no corrugated tin. **A busker now stands alone on open
+  // sweet-ground well south of this land's own cluster, a small washboard strapped to the chest,
+  // both hands raking down the ridges in a fast alternating scrub.** *"No barrel organ, no fiddle
+  // \u2014 just tin and two thimbles."* *"Mind your claws, puss \u2014 those ridges catch more than
+  // a thimble."* *"Every other busker here has strings or a reed. I've got laundry day."* Saying
+  // hello to them is a new friend.
+  //
+  // No new controller: `Washboard` (55-npcs.js) reused unchanged, same as every other recolour of
+  // this land's own buskers. A headless probe (`game.start('new')`, `game.load(1, 'from-prev')`,
+  // 3600 settling frames so every gingerbread man and vignette above had settled, then a second
+  // pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+  // cloud) swept a 2 m grid of open sweet-ground (radius 10-85) against `game.zones.blocked()`
+  // (1.5 m pad), this land's own live physics boxes, circles and the tracked cloud, then refined on
+  // a quarter-metre grid. `(-8.25, 67.5)` came back clearest: 6.88 m from the nearest tracked box,
+  // circle or cloud point, at radius 68 \u2014 clear of this land's whole busker row. A further 70 s
+  // re-check (4200 more frames, sampling every 5th frame) found nobody wandering closer than
+  // 7.27 m throughout. Candy Land never uses terrain height here (`ground0` reads a plain 0 at this
+  // spot, confirmed), so no `placeT`/`boxT` call was needed. Shirt colour 0x8a7a3a checked by hand
+  // against every `shirts: [0x` literal already in this land's own build \u2014 no exact clash.
+  //
+  // Candy Land is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson every other recolour of this land's own buskers already paid for: no `cries` handed to
+  // `Washboard` itself, since its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared*
+  // global `rnd()` sequence every time it fires, and a second build in the same test run would draw
+  // a different value than the first. The toast instead runs off a local `U.push` timer keyed to
+  // this land's own `r()`, same as the bagpiper, drummer and every other busker above, and `t0`,
+  // `blinkT0`, `idleT0` and `sway0` are all drawn from that same local `r()` too, rather than left
+  // to default onto the shared sequence.
+  //
+  // Built dead last of everything this land adds, right after the bagpiper above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and this land's
+  // own friend total moved by exactly one. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the scrub reads against this land's own sweet-ground is
+  // unverified \u2014 the usual caveat every round like this carries. `Washboard` has now reached
+  // three of the seven worlds; Robot City, Sunny Shore, Frosty Peak and Whisper Woods are still
+  // open.
+  { const cwbx = -8.25, cwbz = 67.5, cwbry = atan2(0 - cwbx, 0 - cwbz);
+    const cwbWard = makeWardrobe(r, { shirts: [0x8a7a3a], pants: [0x2a2420, 0x3a3a3a] });
+    const cwbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: cwbWard }),
+      hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x3a2a1e, scarf: null, jacket: null, bag: null, backpack: null,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cwbRig.group);
+    game.npcs.push(new Washboard(game, cwbRig, { x: cwbx, z: cwbz, ry: cwbry, t0: r() * 10 }));
+    const cwbLines = ['No barrel organ, no fiddle \u2014 just tin and two thimbles.', "Mind your claws, puss \u2014 those ridges catch more than a thimble.", "Every other busker here has strings or a reed. I've got laundry day."];
+    let cwbCryT = r.range(9, 16);
+    U.push((dt) => { cwbCryT -= dt; if (cwbCryT <= 0) { cwbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cwbx, cwbz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(cwbLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -65427,3 +65427,39 @@ environment (no browser, no Playwright), so whether the string, the crab and the
 clearly against the tideline is unverified — the usual caveat every round like this carries. A
 genuinely new vignette, not yet rolled out to the other six worlds — still open for a future round
 to pick up.
+
+## Round 2222 — the washboard reaches Candy Land
+
+`Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian) had only ever reached
+two of the seven worlds, while Candy Land's own busker cluster already had a fiddler, an
+organ-grinder, a harmonica player, a squeezebox, a banjo picker, a tambourine shaker, a recorder
+player, a pair of spoons, a drummer, a kazoo buzzer and a bagpiper — every reed, string and skin
+this game owns, but no corrugated tin. **A busker now stands alone on open sweet-ground well south
+of that whole cluster, a small washboard strapped to the chest, both hands raking down the ridges in
+a fast alternating scrub.** *"No barrel organ, no fiddle — just tin and two thimbles."* *"Mind your
+claws, puss — those ridges catch more than a thimble."* *"Every other busker here has strings or a
+reed. I've got laundry day."* Saying hello to them raised Candy Land's own friend count from 277 to
+278.
+
+No new controller: `Washboard` (55-npcs.js) reused unchanged. A headless probe (`game.start('new')`,
+`game.load(1, 'from-prev')`, 3600 settling frames, then 9000 more tracking every live NPC into a
+cloud sampled every 10th frame) swept a 2 m grid of open sweet-ground (radius 10–85) against
+`game.zones.blocked()`, every live physics box, circle and the tracked cloud, then refined on a
+quarter-metre grid. `(-8.25, 67.5)` came back clearest: 6.88 m from anything tracked, at radius 68 —
+clear of the whole busker row. A further 70 s re-check found nobody wandering closer than 7.27 m.
+Ground there reads flat (`ground0` = 0), so no terrain work was needed, and shirt colour 0x8a7a3a
+checked clean against every colour already in this land's build.
+
+Candy Land is built twice in the same test (`from-prev` then `from-next`), the same lesson every
+other recolour of this land's own buskers already paid for: no `cries` handed to `Washboard` itself,
+since its cry-reset draws off the *shared* global `rnd()` sequence and a second build would draw a
+different value than the first. The toast instead runs off a local `U.push` timer keyed to this
+land's own `r()`, same as the bagpiper and every other busker above.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison confirmed
+Candy Land's own friend total moved by exactly one (277 → 278) with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the scrub reads against this land's own sweet-ground is unverified — the usual caveat every round
+like this carries. `Washboard` has now reached three of the seven worlds; Robot City, Sunny Shore,
+Frosty Peak and Whisper Woods are still open.
