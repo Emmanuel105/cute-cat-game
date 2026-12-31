@@ -65044,3 +65044,45 @@ browser, no Playwright), so whether the jaw clack actually reads as talking, rat
 just nodding, is unverified — the usual caveat every round like this carries. This is a fresh
 vignette rather than a rollout stop, so no other world owes it a visit, though nothing stops a later
 round giving another world's own busker a dummy of their own.
+
+## Round 2212 — a welder sparks a seam in Robot City
+
+A survey of every tradesperson already working this factory floor — the `Mechanic` wrenching on the
+robot dog, the `Grinder` sharpening blades at a treadle stone — turned up a whole city of riveted
+hull plating and patched-up robots with nobody actually welding any of it, the one trade a place
+like this would obviously need most. **A worker now kneels at a loose steel panel on the open
+factory floor, torch held to the seam, which flares in bright white-blue sparks and a flickering
+light behind a dark visor that never comes up — then pauses every couple of seconds, torch lowered
+and the seam gone dark, before leaning back in.** *"Seam's clean enough to pass inspection twice
+over."* *"Mind your eyes, puss — don't stare at the bright bit."* *"Last patch job before the
+whistle. Hope it holds."* Saying hello to them is a new friend.
+
+New `Welder` controller (`55-npcs.js`, right after `Grinder`): the same kneeling stance `Grinder`'s
+and `Mechanic`'s own rigs already use, but welding a stationary panel instead of turning a
+grindstone or swinging a wrench — a two-phase `weld`/`inspect` clock just like `Grinder`'s own
+`grind`/`inspect`, a glowing torch tip and a real `pointLight()` riding in the working hand that
+both flicker off a deterministic sine product, and small sparks off the same `sparkT` countdown
+`Grinder` already uses, just four times as frequent and white-blue instead of yellow. The dark
+visor is one extra box parented straight onto the head, flipped down for the whole job rather than
+animated, so it costs nothing per frame.
+
+A headless probe (a scratch script against `test/stub-three.mjs`, the same harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every
+wandering and patrolling robot, the sentry, the balloon twister, the boxer, the darts player, the
+skittler, the coin flipper, the cornhole kid, the coolant-pool bottle tosser and the boomerang
+thrower had all settled, then a second pass tracking every live NPC's own position every 15th frame
+over 9000 more frames into a 154,200-point cloud) swept a 2 m grid of the open factory floor
+(radius 15-90) against this city's 1309 physics boxes, 283 physics circles, the whole tracked cloud
+and `game.zones.blocked()`, then refined on a 0.5 m grid. `(36, 63)` came back clear: 6.17 m from the
+nearest tracked box, circle or cloud point at the worker's own stand, radius 73.3; the panel itself,
+0.7 m further out along the same inward-facing convention every other stop on this floor uses, still
+held 5.69 m clear. The floor here is flat (`ground0` = 0), so no terrain work was needed. Shirt
+colour 0x5a7a3a and pants colour 0x2a2a4a both checked by hand against every hex literal already in
+this city's own build — neither appears anywhere in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and confirmed via `git stash` that Robot City's own
+friend count moved by exactly one (287 → 288) and nothing else shifted. No visual check was possible
+in this environment (no browser, no Playwright), so whether the flicker and sparks actually read as
+a torch against the factory floor, rather than just a bright blob, is unverified — the usual caveat
+every round like this carries.

@@ -29670,6 +29670,61 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new BoomerangThrower(game, rbgRig, { x: rbgx, z: rbgz, ry: rbgry,
       cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
 
+  // the Mechanic wrenches on the robot dog, the Grinder sharpens blades at a treadle stone — but
+  // nobody in the whole city actually welds, the one trade a factory full of riveted hull plating
+  // and patched-up robots would obviously need most. **A worker now kneels at a loose steel panel on
+  // the open factory floor, torch held to the seam, which flares in bright white-blue sparks and a
+  // flickering light behind a dark visor that never comes up — then pauses every couple of seconds,
+  // torch lowered and the seam gone dark, before leaning back in.** *"Seam's clean enough to pass
+  // inspection twice over."* *"Mind your eyes, puss \u2014 don't stare at the bright bit."* *"Last
+  // patch job before the whistle. Hope it holds."* Saying hello to them is a new friend.
+  //
+  // New `Welder` (`55-npcs.js`, right after `Grinder`): the same kneeling stance `Grinder`'s and
+  // `Mechanic`'s own rigs already use, but welding a stationary panel instead of turning a
+  // grindstone or swinging a wrench \u2014 a two-phase `weld`/`inspect` clock exactly like `Grinder`'s
+  // own `grind`/`inspect`, a torch tip and a real `pointLight()` (33-lights.js) riding in the working
+  // hand that both flicker off a deterministic sine product rather than true noise, and continuous
+  // small sparks off the same `sparkT` countdown `Grinder` already uses, just four times as frequent
+  // and white-blue instead of yellow. The dark visor is one extra box parented straight onto
+  // `rig.head`, flipped down for the whole job rather than animated, so it costs nothing per frame.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`, the same harness `test/run.mjs`
+  // itself uses: `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every
+  // wandering and patrolling robot, the sentry, the balloon twister, the boxer, the darts player,
+  // the skittler, the coin flipper, the cornhole kid, the coolant-pool bottle tosser and the
+  // boomerang thrower above had all settled, then a second pass sampling every live NPC's own
+  // position every 15th frame over 9000 more frames into a 154,200-point cloud) swept a 2 m grid of
+  // the open factory floor (radius 15-90, short of the 98 m `robotRegion()` fill boundary) against
+  // this city's 1309 live physics boxes in the knee-to-head band, its 283 physics circles, the whole
+  // tracked cloud and `game.zones.blocked()`, then refined the best coarse centre on a 0.5 m grid.
+  // `(36, 63)` came back clear: 6.17 m from the nearest tracked box, circle or cloud point at the
+  // worker's own stand, radius 73.3, well inside the fill boundary; the panel itself, 0.7 m further
+  // out along the facing the worker shares with every other stop on this floor (`ry = atan2(-x,
+  // -z)`, pointing back toward this city's own centre), still held 5.69 m clear. This city's own
+  // floor is a flat `flatPlane()` (`ground0` = 0 at this spot, confirmed), so no terrain work was
+  // needed. Shirt colour 0x5a7a3a and pants colour 0x2a2a4a both checked by hand against every hex
+  // literal already in this city's own build \u2014 neither appears anywhere in it.
+  //
+  // Built dead last of everything this city adds, right after the boomerang thrower above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it. `Welder`'s own draws (`this.t`, `this.phaseT`, `this.sparkT`) come off the
+  // shared global `rnd()` instead, so it costs nothing later either way.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held. No visual check was
+  // possible in this environment (no browser, no Playwright), so whether the flicker and sparks
+  // actually read as a torch against the factory floor, rather than just a bright blob, is
+  // unverified \u2014 the usual caveat every round like this carries.
+  { const rwx = 36, rwz = 63, rwry = atan2(0 - rwx, 0 - rwz);
+    const rwWard = makeWardrobe(r, { shirts: [0x5a7a3a], pants: [0x2a2a4a] });
+    const rwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: rwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(rwRig.group);
+    game.npcs.push(new Welder(game, rwRig, { x: rwx, z: rwz, ry: rwry,
+      cries: ["Seam's clean enough to pass inspection twice over.", "Mind your eyes, puss \u2014 don't stare at the bright bit.", "Last patch job before the whistle. Hope it holds."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -3070,6 +3070,57 @@ class Grinder {
   }
 }
 
+// ---------------------------------------------------------------- welder: kneels at a steel panel, torch held to a seam that flares in bright white-blue sparks and a flickering light while a dark visor stays down over the face the whole time; pauses now and then with the torch lowered and the seam dark before leaning back in
+class Welder {
+  /** t0/cryT0/sparkT0 seed the pose clock, the first cry countdown and the first spark interval from a
+   * caller-supplied value instead of the shared global `rnd()` sequence, the same spare-the-sequence
+   * trick `Grinder`/`Mechanic` already take, so a future round can give a welder its own clock without
+   * shifting any other world's own `rnd()` draw count. */
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔥', t0 = null, cryT0 = null, phaseT0 = null, sparkT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.phase = 'weld'; this.phaseT = phaseT0 ?? rnd.range(1.6, 2.6); this.sparkT = sparkT0 ?? rnd.range(0.04, 0.09);
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing
+    const steel = mat(0x8a929c, { metalness: 0.7, roughness: 0.35 }), darkM = mat(0x3a3f45, { metalness: 0.5, roughness: 0.5 });
+    const px = x + sin(ry) * 0.7, pz = z + cos(ry) * 0.7, py0 = game.physics.ground0(px, pz);
+    const panel = group(px, py0, pz, game.world); panel.rotation.y = ry;
+    mesh(G.box(0.9, 1.1, 0.06), steel, { y: 0.75, shadow: 'both', parent: panel });
+    this.seam = mesh(G.box(0.6, 0.03, 0.07), glowMat(0x9fe8ff, 0.2), { y: 0.75, parent: panel });
+    this.wx = px; this.wy = py0 + 0.75; this.wz = pz;
+    game.physics.addBox(px, py0 + 0.55, pz, 0.9, 1.1, 0.1, { cam: false });
+    // the torch, held in the working hand, tip glowing, a real light riding along with it
+    mesh(G.cyl(0.028, 0.034, 0.26, 8), darkM, { y: 0.17, z: 0.1, rx: 0.5, parent: rig.hands[0] });
+    this.tip = mesh(G.cone(0.02, 0.06, 7), glowMat(0xdff6ff, 2.2), { y: 0.33, z: 0.18, rx: 0.5, shadow: 'none', parent: rig.hands[0] });
+    this.light = pointLight(0x9fe8ff, 0, 5, 0, 0.33, 0.18, rig.hands[0]);
+    // a dark visor, flipped down over the face for the whole job
+    mesh(G.box(0.17, 0.09, 0.04), mat(0x1c1f24, { metalness: 0.4, roughness: 0.6 }), { y: 0.02, z: 0.12, parent: rig.head });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, welding = this.phase === 'weld';
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.4, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.1, 6, dt);
+    if (!rig.gesture) {
+      rig.arms[0].sh.rotation.x = damp(rig.arms[0].sh.rotation.x, welding ? -1.3 : -0.5, 9, dt); rig.arms[0].el.rotation.x = damp(rig.arms[0].el.rotation.x, -1.3, 9, dt); rig.arms[0].sh.rotation.z = 0.15;
+      rig.arms[1].sh.rotation.x = damp(rig.arms[1].sh.rotation.x, -0.6, 9, dt); rig.arms[1].el.rotation.x = damp(rig.arms[1].el.rotation.x, -0.5, 9, dt); rig.arms[1].sh.rotation.z = -0.3;
+    }
+    this.phaseT -= dt;
+    if (welding) {
+      const flick = 0.5 + 0.5 * sin(this.t * 53) * sin(this.t * 17 + 1);
+      this.tip.material.emissiveIntensity = 1.6 + flick * 1.4; this.light.intensity = 1.4 + flick * 1.6; this.seam.material.emissiveIntensity = 1.0 + flick * 1.2;
+      this.sparkT -= dt;
+      if (this.sparkT <= 0) { this.sparkT = rnd.range(0.04, 0.09); SFX.grind(); this.game.fx.emit(this.wx, this.wy, this.wz, { count: 3, colors: [0xdff6ff, 0xffffff, 0x9fe8ff], speed: 1.8, up: 1.0, life: 0.25, gravity: 9, spread: 0.08 }); }
+    } else { this.tip.material.emissiveIntensity = 0.15; this.light.intensity = 0; this.seam.material.emissiveIntensity = 0.2; }
+    if (this.phaseT <= 0) { this.phase = welding ? 'inspect' : 'weld'; this.phaseT = welding ? rnd.range(1.0, 1.6) : rnd.range(1.6, 2.6); }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- organ grinder: a barrel organ on its own leg stands beside the player, one arm turning a crank in a steady circle while the other steadies the cabinet
 class OrganGrinder {
   constructor(game, rig, organ, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🎶', t0 = null, cryT0 = null }) {
