@@ -65299,3 +65299,50 @@ exactly one (276 → 277) on both of its builds in the same test run. No visual 
 this environment (no browser, no Playwright), so whether the bag, drones and chanter read against this
 land's own sweet-ground is unverified — the usual caveat every round like this carries. `Bagpiper` has
 now reached five of the seven worlds; the Neighborhood and Whisper Woods are still open.
+
+## Round 2219 — the bagpiper reaches the Neighborhood
+
+`Bagpiper` (55-npcs.js, round 2214 Frosty Peak, round 2215 Robot City, round 2216 Victorian, round
+2217 Sunny Shore, round 2218 Candy Land) plays its sixth world tonight. **A piper now stands alone on
+open grass in the Neighborhood's own north-east quarter, working a navy-blue bag under one elbow
+while three drones fan up off his shoulder, both hands holding a golden chanter down in front of
+him.** No spoken lines this time — the usual gap for a dead-last Neighborhood addition, below.
+Saying hello to him is a new friend (276 → 277).
+
+No new controller or geometry: the same class the mountain, the city, the town, the coast and the
+sweet-land already use, recoloured a sixth way — navy bag, dark-brown trim, golden pipe — rather than
+tartan, violet, brick-brown, sea-glass green or cherry-red.
+
+The Neighborhood is the one world built eagerly at module load, before any other, so — the same
+lesson the banjo picker, the face painter and the tambourine player all paid for earlier in this same
+street's build — he gets no `cries`: `Bagpiper`'s own cry-reset draws a fresh `rnd.range(9, 16)` off
+the *shared* global `rnd()` sequence every time one fires, and `SFX.talk()` jitters its pitch off that
+same sequence regardless of which controller fired it, so any cry at all would land inside some other
+world's own frame-exact timing check by the time the test suite gets there. `t0` is set explicitly
+rather than left to draw from the shared sequence, and `makeHuman()` freezes
+`blinkT0`/`idleT0`/`sway0` the usual way.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames, then a further 9000 frames tracking every live NPC's own
+position every 15th frame into a cloud) swept a 2 m grid of the village (radius <= 90, clear
+everywhere of `game.zones.blocked()`) against all 347 of this village's own physics boxes
+(knee-to-head band only), 266 circles and the tracked cloud, then refined on a quarter-metre grid:
+(30, 54) came back clearest among the spots well short of the map's own 95 m edge — 7.66 m from the
+nearest box, circle or cloud point, at radius 61.8 from the village's own origin. A further 70 s
+re-check (4200 more frames, sampling every live NPC every 5th frame) found nobody wandering closer
+than 7.47 m throughout. Ground there reads a flat 0 across a 0.6 m square, so no terrain work was
+needed. Shirt colour 0xb08030 checked against all 220 shirt colours already drawn in this village —
+no clash.
+
+Built dead last of everything this village adds, right after the top-spinning boy, for the usual
+reason: `makeHuman()`/`randomPerson()` both draw off this village's own shared `r()` sequence
+unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, "no two neighbours wear the same shirt" held,
+and a direct `git stash` comparison confirmed the Neighborhood's own friend total moved by exactly one
+(276 → 277). No visual check was possible in this environment (no browser, no Playwright), so whether
+the bag, drones and chanter read against this village's own grass is unverified — the usual caveat
+every round like this carries. `Bagpiper` has now reached six of the seven worlds; only Whisper Woods
+is still open.

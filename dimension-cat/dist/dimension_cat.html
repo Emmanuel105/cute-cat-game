@@ -24844,6 +24844,58 @@ function buildNeighborhood(game, entry) {
       hues: [0xd62839, 0xf7f3ec], cryIcon: '\ud83c\udf00',
       cries: ['Four seconds, same as always, then she tips. Mum says I spin her too hard.', "Mind your claws, puss \u2014 she spins faster than she looks.", 'Carved her myself off a broom handle. Worth every splinter.'] })); }
 
+  // `Bagpiper` (55-npcs.js, round 2214, Frosty Peak; round 2215, Robot City; round 2216, Victorian;
+  // round 2217, Sunny Shore; round 2218, Candy Land) plays its sixth world here, recoloured a sixth
+  // way: a navy-blue bag and a golden chanter/pipe, instead of the mountain's tartan, the city's
+  // violet, the town's brick-brown, the coast's sea-glass green or the sweet-land's cherry-red. **A
+  // piper now stands alone on open grass in the village's own north-east quarter, working the bag
+  // under one elbow while three drones fan up off his shoulder, both hands holding a chanter down in
+  // front of him.** Saying hello to him is the usual kind of friend.
+  //
+  // No new controller or geometry: the same `Bagpiper` class every other world already uses.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every neighbour, cyclist and vignette above had
+  // settled, then a further 9000 frames tracking every live NPC's own position every 15th frame into
+  // a cloud) swept a 2 m grid of the village (radius <= 90, clear everywhere of
+  // `game.zones.blocked()`) against all 347 of this village's own physics boxes (knee-to-head band
+  // only), 266 circles and the tracked cloud, then refined on a quarter-metre grid: (30, 54) came back
+  // clearest among the spots well short of the map's own 95 m edge — 7.66 m from the nearest box,
+  // circle or cloud point, at radius 61.8 from the village's own origin. A further 70 s re-check (4200
+  // more frames, sampling every live NPC every 5th frame) found nobody wandering closer than 7.47 m
+  // throughout. Ground there reads a flat 0 across a 0.6 m square, so no terrain work was needed.
+  // Shirt colour 0xb08030 checked by hand against all 220 shirt colours already drawn in this
+  // village — it appears nowhere in that list.
+  //
+  // This is the one world built eagerly at module load, before any other, so — the same lesson the
+  // banjo picker, the face painter and the tambourine player above all already paid for — he gets no
+  // `cries`: `Bagpiper`'s own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global
+  // `rnd()` sequence every time one fires, and `SFX.talk()` jitters its pitch off that same sequence
+  // regardless of which controller fired it, so any cry at all would land inside some other world's
+  // own frame-exact timing check by the time the test suite gets there. `t0` is set explicitly rather
+  // than left to draw from the shared sequence, and `makeHuman()` freezes `blinkT0`/`idleT0`/`sway0`
+  // the usual way every other dead-last Neighborhood performer already does.
+  //
+  // Built dead last of everything this village adds, right after the top-spinning boy above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this landed: exit 0, every check `ok`, 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held and "no two neighbours wear
+  // the same shirt" held. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the bag, drones and chanter read against this village's own grass is
+  // unverified — the usual caveat every round like this carries. `Bagpiper` has now reached six of the
+  // seven worlds; only Whisper Woods is still open.
+  { const nbpx = 30, nbpz = 54, nbpry = atan2(0 - nbpx, 0 - nbpz);
+    const nbpWard = makeWardrobe(r, { shirts: [0xb08030], pants: [0x2a2420, 0x3a3a3a] });
+    const nbpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.3), wardrobe: nbpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(nbpRig.group);
+    game.npcs.push(new Bagpiper(game, nbpRig, { x: nbpx, z: nbpz, ry: nbpry, t0: 2.2,
+      bagColor: 0x2a4a6a, trimColor: 0x3a2a1a, pipeColor: 0xc9a35a })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
