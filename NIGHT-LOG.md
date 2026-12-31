@@ -65086,3 +65086,38 @@ friend count moved by exactly one (287 → 288) and nothing else shifted. No vis
 in this environment (no browser, no Playwright), so whether the flicker and sparks actually read as
 a torch against the factory floor, rather than just a bright blob, is unverified — the usual caveat
 every round like this carries.
+
+## Round 2213 — a top spinner reaches the Neighborhood, and two timing bugs it uncovered along the way
+
+`TopSpinner` (round ~2180s, Candy Land's own sugar-top girl) had since reached Robot City and
+Victorian, but never the one world it was introduced closest to — the Neighborhood itself. **A boy
+now stands on the open grass north of the hollow-oak stepping-stone path, winding up and flinging a
+striped wooden top down to spin at his feet, wobbling wider as it loses speed until it keels over
+and he starts the whole thing over.** *"Four seconds, same as always, then she tips. Mum says I spin
+her too hard."* *"Mind your claws, puss — she spins faster than she looks."* *"Carved her myself off
+a broom handle. Worth every splinter."* Saying hello to him is a new friend (275 → 276).
+
+This one came with a real lesson, not just a placement. Dropping the controller in unchanged broke
+two of the Neighborhood's own tests — "a painter at her easel by the pond, two daubs in" (her rig
+picked up a stray 'wave' gesture mid-check) and "two neighbours chat, facing each other, taking
+turns" (an arm-angle threshold missed by a hair) — neither anywhere near where the new boy actually
+stands. The cause: `rig.animate()`'s idle-gesture picks and `SFX.talk()`'s own pitch jitter both draw
+off the one shared global `rnd()` sequence, and the Neighborhood is the one world every test travel
+starts from, so any new consumer of that sequence nudges every other rig's exact timing a frame or
+two in either direction. `TopSpinner` gained the same `rand` constructor option `Boxer`/`PlateSpinner`
+already carry (default `rnd`, every other world's call site untouched) and this stop passes its own
+local `r()` through it; the cry itself still calls `SFX.talk()` regardless, so its first fire was
+pushed out past 116.9 simulated seconds — the measured length of the whole initial Neighborhood test
+block, instrumented directly in a scratch copy of `test/run.mjs` — so it never lands inside a timing-
+sensitive check at all.
+
+A headless probe (`game.start('new')`, 3600 settling frames, then 9000 more sampling every live
+NPC's own position every 15th frame into a 140,400-point cloud) swept this village's own open ground
+and found `(46, 70)` clear: 7.41 m from the nearest box, circle or cloud point, 4.47 m clear of the
+stepping-stone path's own zone rectangle, well inside `P.setLimit(95)`'s walkable edge. Shirt colour
+0x4a8fd4 checked against every shirt literal already in this street's own wardrobe calls — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok` (including both the painter
+and the chat check this round broke and then fixed), 0 console warnings, no `FAIL` anywhere. No
+visual check was possible in this environment (no browser, no Playwright), so whether the top reads
+as genuinely spinning and toppling is unverified — the usual caveat every round like this carries.

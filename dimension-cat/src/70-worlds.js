@@ -10928,6 +10928,79 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Washboard(game, wbRig, { x: wbx, z: wbz, ry: wbry,
       cries: ["Nobody ever claps along, but nobody ever asks me to stop either.", "Mind your claws, puss \u2014 those ridges'll catch more than a thimble.", "My grandmother scrubbed actual laundry on one of these. I just make noise."] })); }
 
+  // `TopSpinner` (55-npcs.js, introduced for Candy Land's own sugar-top girl) has since reached
+  // Robot City (a technician's bearing-top) and Victorian (a boy's carved top in the square), but
+  // never the Neighborhood it was never actually tried in first. A boy on the open ground north of
+  // the hollow-oak stepping-stone path gets the original toy back: a plain wooden top, striped in
+  // the same red-and-cream the Victorian boy's own top already settled on, flung down to spin at his
+  // feet until it wobbles wide and keels over, then wound up again. *"Four seconds, same as always,
+  // then she tips. Mum says I spin her too hard."* *"Mind your claws, puss \u2014 she spins faster
+  // than she looks."* *"Carved her myself off a broom handle. Worth every splinter."* Saying hello
+  // to him is a new friend.
+  //
+  // No new prop: `TopSpinner` already builds the top inline (three stacked `G.cyl` meshes) and does
+  // the whole wind-up/spin/wobble/topple cycle end to end, the same figure Candy Land, Robot City
+  // and Victorian already use. The controller itself gained one thing it never needed in those three
+  // worlds: an optional `rand` constructor option (default `rnd`, every existing call site
+  // untouched), used for `spinDur`/`wait`'s own redraws, the cry timer and — threaded through to
+  // `rig.animate`'s own fifth argument — the standing rig's idle-gesture picks, the identical
+  // spare-the-sequence trick `Boxer`/`PlateSpinner`/`BalloonTwister` already take. A first attempt at
+  // this stop left `rand` unset and the shared `rnd()` promptly drew a 'wave' gesture onto an
+  // unrelated painter's own rig at exactly the frame the "two daubs in" test reads her arm, since
+  // this village is the one world every test travel starts from and the very first one built — the
+  // exact gap round 2020's own tic-tac-toe attempt ran into, named right in `55-npcs.js`'s own
+  // comment above `rig.animate`. Passing `rand: r` below (this village's own local seeded sequence)
+  // keeps the shared one untouched, the same fix every other Neighborhood-only controller already
+  // takes.
+  //
+  // `rand: r` alone wasn't quite enough: `SFX.talk()` (`30-audio.js`) still draws its pitch jitter
+  // off the shared `rnd()` on every single cry regardless of which `rand` a controller threads
+  // through its own timers, and firing one early enough still shifted a *later* test's own exact
+  // frame count (the two-neighbours-chat arm-angle check) by the same mechanism. Instrumenting
+  // `game.loop` in a scratch copy of `test/run.mjs` found the whole initial Neighborhood test block
+  // — from `game.start('new')` to the first `game.travel()` away from it — spans 116.9 simulated
+  // seconds; `cryT0: r.range(130, 160)` below keeps this boy's first cry (and so his first
+  // `SFX.talk()`) past the end of that whole stretch with margin, after which nothing in this test
+  // suite reads a hard timing threshold against the Neighborhood's own first build again. Every
+  // later cry still redraws its own gap off `rand.range(9, 16)` (`55-npcs.js`), same as any other
+  // stop's own cries, since by then the shared sequence is nobody's problem.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`, 3600
+  // settling frames so every car, Wanderer and vignette already built in the Neighborhood had
+  // settled, then a second pass sampling every live NPC's own position every 15th frame over 9000
+  // more frames into a 140,400-point cloud) swept a 2 m grid of this village's own open ground
+  // (radius 15-84, inside `P.setLimit(95)`'s own walkable edge) against `game.zones.blocked()`
+  // (0.4 m pad), its own physics boxes, its own physics circles and the tracked cloud, then refined
+  // the best coarse candidate on a 0.5 m grid. `(46, 70)` came back clearest: 7.41 m from the
+  // nearest tracked box, circle or cloud point at radius 83.8, 4.47 m clear of the nearest zone
+  // rectangle (the stepping-stone path to the hollow oak, `Z.addSpan(5, 54, 40, 80)`, whose own x
+  // edge sits 6 m west of this spot) — comfortably inside the village's own walkable edge. Ground
+  // there reads a flat 0 (`ground0` sampled flat across the whole square), so no terrain work was
+  // needed. Facing `ry: atan2(-46, -70)` points the boy back toward the village centre, the same
+  // convention every stop like this uses. Shirt colour 0x4a8fd4 checked by hand against every
+  // shirt colour already drawn in this street's own wardrobe calls \u2014 no clash.
+  //
+  // Built dead last of everything this village adds, right after the washboard busker above and
+  // right before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` draw off
+  // this village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` including "a painter at
+  // her easel by the pond, two daubs in" and "two neighbours chat, facing each other, taking turns"
+  // (the two checks this round's first two attempts broke before the fixes above), 0 console
+  // warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at
+  // its usual 95%+. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the top actually reads as spinning and toppling, rather than just floating and tilting,
+  // is unverified \u2014 the usual caveat every round like this carries.
+  { const nspx = 46, nspz = 70, nspry = atan2(0 - nspx, 0 - nspz);
+    const nspWard = makeWardrobe(r, { shirts: [0x4a8fd4], pants: [0x2a2a30, 0x3a3a3a] });
+    const topBoy = makeHuman({ ...randomPerson(r, { female: false, child: true, wardrobe: nspWard }),
+      hat: r.chance(0.5) ? 'cap' : null, hatColor: 0xe0503c, jacket: null, scarf: null, bag: null, backpack: null });
+    W.add(topBoy.group);
+    game.npcs.push(new TopSpinner(game, topBoy, { x: nspx, z: nspz, ry: nspry, rand: r, t0: r.range(0, 10), cryT0: r.range(130, 160),
+      hues: [0xd62839, 0xf7f3ec], cryIcon: '\ud83c\udf00',
+      cries: ['Four seconds, same as always, then she tips. Mum says I spin her too hard.', "Mind your claws, puss \u2014 she spins faster than she looks.", 'Carved her myself off a broom handle. Worth every splinter.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

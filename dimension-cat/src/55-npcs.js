@@ -2189,9 +2189,13 @@ class CardSharp {
 
 // ---------------------------------------------------------------- top spinner: winds up with the same overhand pull `StoneSkipper` and `PaperPlaneKid` already use, then flings a wooden top straight down instead of forward — it spins fast underfoot, the wobble widening as it loses speed, until it keels over and lies still for a beat before the whole cycle starts again
 class TopSpinner {
-  constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀', t0 = null, cryT0 = null }) {
-    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.t = t0 ?? rnd() * 10;
-    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+  // `rand` lets a caller hand in its own world-local seeded `r()` for the spin/wait clocks and the
+  // standing rig's own idle gestures (passed on to `rig.animate` below), the same spare-the-sequence
+  // trick `Boxer`/`PlateSpinner`/`BalloonTwister` already take — every existing call site (Candy Land,
+  // Robot City, Victorian) that leaves it unset draws off the shared `rnd()` instead, unchanged.
+  constructor(game, rig, { x, z, ry = 0, hues = [0xd62839, 0xf7f3ec], cries = null, cryIcon = '🌀', t0 = null, cryT0 = null, rand = rnd }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.ry = ry; this.rand = rand; this.t = t0 ?? rand() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rand.range(4, 9)) : 0;
     this.look = 0; this.lookW = 0;
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
     this.fx = sin(ry); this.fz = cos(ry);
@@ -2200,13 +2204,13 @@ class TopSpinner {
     mesh(G.cyl(0.097, 0.097, 0.025, 12), mat(hues[1], { roughness: 0.5 }), { y: 0.148, parent: this.top });   // a pale band round the crown
     mesh(G.cyl(0.012, 0.012, 0.03, 6), mat(0x3a3a3a, { roughness: 0.6, metalness: 0.3 }), { y: 0.175, parent: this.top });   // the steel peg on top
     this.top.visible = false;
-    this.spinning = false; this.spinT = 0; this.spinDur = rnd.range(3.4, 4.2); this.toppled = 0; this.wait = rnd.range(1.2, 2.2);
+    this.spinning = false; this.spinT = 0; this.spinDur = rand.range(3.4, 4.2); this.toppled = 0; this.wait = rand.range(1.2, 2.2);
     this.circle = game.physics.addCircle(this, x, z, 0.35);
     greetable(game, this);
   }
   update(dt) {
-    this.t += dt; const rig = this.rig;
-    rig.animate(0, false, dt, this.t);
+    this.t += dt; const rig = this.rig, rand = this.rand;
+    rig.animate(0, false, dt, this.t, rand);
     if (!this.spinning && this.toppled <= 0) {
       this.wait -= dt; const windup = this.wait < 0.7;
       if (!rig.gesture) { const A = rig.arms[1]; A.sh.rotation.x = damp(A.sh.rotation.x, windup ? -1.5 : -0.3, windup ? 7 : 10, dt); A.sh.rotation.z = damp(A.sh.rotation.z, windup ? 0.15 : 0.1, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, windup ? -1.5 : -0.2, 8, dt); }
@@ -2222,10 +2226,10 @@ class TopSpinner {
       if (u >= 1) { SFX.thunk(); this.top.rotation.set(0, 0, PI / 2); this.top.position.y = 0.09; this.spinning = false; this.toppled = 1.3; }
     } else {
       this.toppled -= dt;
-      if (this.toppled <= 0) { this.top.visible = false; this.wait = rnd.range(1.6, 2.6); this.spinDur = rnd.range(3.4, 4.2); }
+      if (this.toppled <= 0) { this.top.visible = false; this.wait = rand.range(1.6, 2.6); this.spinDur = rand.range(3.4, 4.2); }
     }
     Wanderer.prototype.lookAtCat.call(this, dt);
-    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rand.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rand.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }
 }
 
