@@ -64930,3 +64930,32 @@ person just patting their own chest, is unverified — the usual caveat every ro
 This is a fresh vignette rather than a rollout stop, so no other world owes it a visit — though
 nothing stops a future round from giving Victorian's own laundress a washboard-playing neighbour of
 her own.
+
+## Round 2209 — the laundress gets a washboard-playing neighbour
+
+Round 2208's own log entry closed by noting nothing stops a later round giving Victorian's
+laundress "a washboard-playing neighbour of her own" — this round takes it up. **A neighbour's girl
+now stands in the open green south of the laundress's own yard, a spare washboard strapped to her
+own chest, keeping time with the scrubbing two yards north.** *"Mother says I scrub louder than the
+wash itself."* *"Mind your claws, puss — those ridges catch more than a thimble."* *"Nobody taught
+me a tune. I just copy the scrubbing."* Saying hello to her is a new friend. A small wicker peg
+basket sits at her feet, built the same way the laundress's own washing basket already is.
+
+No new controller: `Washboard` (55-npcs.js, built round 2208 for the Neighborhood's busker) reused
+unchanged. A headless probe (`test/run.mjs`'s own stub-three harness: `game.start('new')`,
+`game.load(3, 'from-prev')`, 3600 settling frames so the laundress, the paper plane kid and every
+stroller already built had settled, then a second pass tracking every live NPC's own position every
+15th frame over 9000 more frames) swept a 1 m grid of the open green south of the laundress's yard
+against `game.zones.blocked()`, every live physics box and circle, and the tracked cloud, then
+refined on a 0.1 m grid. `(-48.8, -30.3)` came back clearest nearby: 5.30 m from the nearest tracked
+box, circle or cloud point (a wandering soul passing at (-54, -28.1)), 10.33 m south of the
+laundress's own tub and 5.76 m north of the paper plane kid's own patch, whose 3 m throw lands short
+of here. Ground there is flat, so no terrain work was needed. Shirt colour 0x7a4a6a checked by hand
+against every colour already in this town's build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and confirmed via `git stash` that Victorian's own
+friend count moved by exactly one (328 → 329) and nothing else shifted. No visual check was possible
+in this environment (no browser, no Playwright), so whether the two scrubbing rhythms actually read
+as in time with each other across 10 m of green is unverified — the usual caveat every round like
+this carries.

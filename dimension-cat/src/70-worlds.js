@@ -39907,6 +39907,51 @@ function buildVictorian(game, entry) {
     W.add(vbgRig.group);
     game.npcs.push(new BoomerangThrower(game, vbgRig, { x: vbgx, z: vbgz, ry: vbgry,
       cries: ["Comes back every time \u2014 unless the fog's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
+  // round 2208's own log entry, closing out the Neighborhood's washboard busker, noted that nothing
+  // stops a later round giving Victorian's own laundress (x=-48, z=-20, round ~1750-ish) "a
+  // washboard-playing neighbour of her own" — this is that round. `Washboard` (55-npcs.js, built for
+  // that busker) is reused unchanged: same corrugated frame strapped to the chest, same alternating
+  // scrub. **A neighbour's girl now stands in the open green south of the laundress's own yard, a
+  // spare washboard of her own strapped on, keeping time with the scrubbing two yards north.**
+  // *"Mother says I scrub louder than the wash itself."* *"Mind your claws, puss \u2014 those ridges
+  // catch more than a thimble."* *"Nobody taught me a tune. I just copy the scrubbing."* Saying
+  // hello to her is a new friend.
+  //
+  // A small wicker peg basket sits at her feet \u2014 the one new prop, built the same way the
+  // laundress's own washing basket two doors north already is (`G.cyl` body, a scatter of small
+  // boxes for pegs).
+  //
+  // A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-prev')` directly, 3600 settling frames so the laundress, the paper plane kid
+  // and every stroller, performer and wanderer already built above had settled, then a second pass
+  // tracking every live NPC's own position every 15th frame over 9000 more frames into a tracked
+  // cloud) swept a 1 m grid of the open green south of the laundress's yard (x -75..-35, z -40..-10,
+  // short of the radius (88) where `victorianRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, every live physics box and circle, and the whole tracked cloud, then
+  // refined the best candidate near the laundress on a 0.1 m grid. `(-48.8, -30.3)` came back
+  // clearest nearby: 5.30 m from the nearest tracked box, circle or cloud point (a wandering soul
+  // passing at (-54, -28.1)) \u2014 10.16 m from the nearest static box, 10.33 m south of the
+  // laundress's own tub and 5.76 m north of the paper plane kid's own patch at (-48, -36), whose
+  // 3 m throw lands at (-48, -33), short of here. Ground there reads a flat 0, the same open green
+  // the rest of this town's country runs on, so no terrain work was needed. Shirt colour 0x7a4a6a
+  // checked by hand against every `shirt:`/`shirts:` literal already in this town's own build \u2014
+  // no exact clash.
+  //
+  // Built dead last of everything this town adds, right after the boomerang thrower above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const wnx = -48.8, wnz = -30.3, wnry = atan2(-48 - wnx, -20 - wnz);
+    const pegBasket = group(wnx - 0.5, 0, wnz + 0.4, W);
+    mesh(G.cyl(0.16, 0.13, 0.18, 10), mat(0xa9824a, { roughness: 0.9 }), { y: 0.1, shadow: 'both', parent: pegBasket });
+    for (let i = 0; i < 4; i++) mesh(G.box(0.03, 0.09, 0.015), mat(0xd8c8a0, { roughness: 0.85 }), { x: (i - 1.5) * 0.045, y: 0.21, ry: r() * 0.3, parent: pegBasket });
+    P.addBox(wnx - 0.5, 0.1, wnz + 0.4, 0.32, 0.2, 0.32, { cam: false });
+    const wnWard = makeWardrobe(r, { shirts: [0x7a4a6a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const neighbour = makeHuman({ ...randomPerson(r, { female: true, child: true, wardrobe: wnWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(neighbour.group);
+    game.npcs.push(new Washboard(game, neighbour, { x: wnx, z: wnz, ry: wnry,
+      cries: ["Mother says I scrub louder than the wash itself.", "Mind your claws, puss \u2014 those ridges catch more than a thimble.", "Nobody taught me a tune. I just copy the scrubbing."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
