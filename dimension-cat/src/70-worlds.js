@@ -39952,6 +39952,43 @@ function buildVictorian(game, entry) {
     W.add(neighbour.group);
     game.npcs.push(new Washboard(game, neighbour, { x: wnx, z: wnz, ry: wnry,
       cries: ["Mother says I scrub louder than the wash itself.", "Mind your claws, puss \u2014 those ridges catch more than a thimble.", "Nobody taught me a tune. I just copy the scrubbing."] })); }
+  // a genuinely new vignette: this town's never had a ventriloquist act. New `Ventriloquist`
+  // (55-npcs.js, right after `Knitter`) seats a performer on a bench with a dummy braced upright on
+  // the near knee, the same hand-held-prop trick Whittler's wood block and Knitter's needles already
+  // use, its hinged lower jaw clapping in a steady comic patter off the world clock alone. **A
+  // ventriloquist now sits on a bench in the open green behind the south-row terrace, working a dummy
+  // propped on one knee, its jaw clacking away.** *"He gets the laughs. I get the ventriloquism
+  // lessons."* *"Mind your claws, puss \u2014 that's stitched felt, not a mouse."* *"Throw my voice
+  // far enough and even I can't tell where it landed."* Saying hello to them is a new friend.
+  //
+  // A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(3, 'from-prev')` directly, 3600 settling frames so the laundress, the washboard
+  // neighbour and every other performer, wanderer and stroller already built above had settled, then
+  // a second pass tracking every live NPC's own position every 15th frame over 9000 more frames into
+  // a 150,600-point cloud) swept a 1 m grid of the open green east of the south-row terrace (x
+  // -45..45, z -45..45) against `game.zones.blocked()`, this town's 687 physics boxes and 299
+  // physics circles, and the whole tracked cloud, then refined on a 0.2 m grid. `(-38.1, 17.5)` came
+  // back clearest: 6.87 m from the nearest tracked box, circle or cloud point (the x=-48 south-row
+  // house's own back wall, 6.87 m; an `ArmWrestlers` pair at (-32, 21.35), 6.91 m), well clear of
+  // every zone rectangle this town's build already adds and short of the radius (88) where
+  // `victorianRegion()`'s own procedural fill takes over. Ground there reads a flat 0, the same open
+  // green the rest of this town's country runs on, so no terrain work was needed. Shirt colour
+  // 0x4a2a3a checked by hand against every `shirt:`/`shirts:` literal already in this town's own
+  // build \u2014 no exact clash.
+  //
+  // Built dead last of everything this town adds, right after the washboard neighbour above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  { const vlx = -38.1, vlz = 17.5, vlry = atan2(-vlx, -vlz);
+    place(game, U, makeBench(), vlx, vlz, vlry); P.addBox(vlx, 0.4, vlz, 1.9, 0.8, 0.6, { cam: false });
+    const vlWard = makeWardrobe(r, { shirts: [0x4a2a3a], pants: [0x241f1f], shoes: [0x2a2018] });
+    const vlRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: vlWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(vlRig.group);
+    game.npcs.push(new Ventriloquist(game, vlRig, { x: vlx, z: vlz, ry: vlry, seat: 0.48,
+      suitColor: r.pick([0x3a5a7a, 0x6a2a3a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
+      cries: ["He gets the laughs. I get the ventriloquism lessons.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", "Throw my voice far enough and even I can't tell where it landed."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

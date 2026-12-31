@@ -65002,3 +65002,45 @@ This round's local checkout also turned up the same detached-HEAD scare this log
 commits behind `origin/main` (and behind this detached `HEAD` itself, which matched `origin/main`
 exactly). Fixed with `git branch -f main HEAD` followed by `git checkout main`, which moved the
 `main` ref forward without touching the working tree or losing this round's own uncommitted edit.
+
+## Round 2211 — a ventriloquist sits down in Victorian
+
+A survey of every controller class in `55-npcs.js` turned up puppeteers of every other kind
+(`Marionette`'s hanging string-puppet, `Magician`, `Mime`) but no ventriloquist act, and Victorian's
+gaslit music-hall feel seemed the natural home for one that none of this town's many street
+performers had yet covered. **A ventriloquist now sits on a bench in the open green behind the
+south-row terrace, a dummy braced upright on one knee, its jaw clacking away in a steady comic
+patter.** *"He gets the laughs. I get the ventriloquism lessons."* *"Mind your claws, puss — that's
+stitched felt, not a mouse."* *"Throw my voice far enough and even I can't tell where it landed."*
+Saying hello to them is a new friend.
+
+New `Ventriloquist` controller (`55-npcs.js`, right after `Knitter`): built on the same seated-prop
+pattern `Whittler`'s wood block and `Knitter`'s needles already use — the dummy (a stubby suited
+torso, a painted bow tie, a round head with button eyes and a hinged lower jaw) is built straight
+into the steady hand's own hold group, braced against the near knee, and its jaw opens and shuts on
+a fixed comic clock (`0.1 + max(0, sin(t*7)) * 0.32`) off the world clock alone — no speaking flag to
+track, so it claps away whether or not a line is currently on the HUD. Suit, hair and bow colours are
+drawn from `r.pick()` off Victorian's own seeded RNG, the same escape hatch every other reskinned
+prop here already uses.
+
+A headless probe (a scratch script against `test/stub-three.mjs`, the same harness `test/run.mjs`
+itself uses: `game.start('new')`, `game.travel(3, 'from-prev')`, 3600 settling frames so the
+laundress, the washboard neighbour and every other performer, wanderer and stroller already built
+had settled, then a second pass tracking every live NPC's own position every 15th frame over 9000
+more frames into a 150,600-point cloud) swept a 1 m grid of the open green east of the south-row
+terrace (x -45..45, z -45..45) against `game.zones.blocked()`, this town's 687 physics boxes and 299
+physics circles, and the whole tracked cloud, then refined on a 0.2 m grid. `(-38.1, 17.5)` came back
+clearest: 6.87 m from the nearest tracked box, circle or cloud point (the x=-48 south-row house's own
+back wall; an `ArmWrestlers` pair performing 6.91 m away), comfortably clear of every zone rectangle
+this town's build adds and well short of the radius (88) where `victorianRegion()`'s own procedural
+fill takes over. Ground there reads a flat 0, so no terrain work was needed. Shirt colour 0x4a2a3a
+checked by hand against every `shirt:`/`shirts:` literal already in this town's own build — no exact
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and Victorian's own friend count rose by exactly
+one (329 → 330) with nothing else shifted. No visual check was possible in this environment (no
+browser, no Playwright), so whether the jaw clack actually reads as talking, rather than a dummy
+just nodding, is unverified — the usual caveat every round like this carries. This is a fresh
+vignette rather than a rollout stop, so no other world owes it a visit, though nothing stops a later
+round giving another world's own busker a dummy of their own.

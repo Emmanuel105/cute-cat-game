@@ -3181,6 +3181,44 @@ class Knitter {
   }
 }
 
+// ---------------------------------------------------------------- ventriloquist: seated, a dummy perched upright on the near knee braced in the steady hand the same way Whittler's wood block and Knitter's needles already ride a hand — its hinged lower jaw claps away in a steady comic patter off the world clock alone, no speaking flag to track
+class Ventriloquist {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.48, side = 1, suitColor = 0x2a3a5a, hairColor = 0x2a2018, bowColor = 0xc82838, cries = null, cryIcon = '\ud83c\udfad', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const holdHand = rig.hands[side > 0 ? 1 : 0];
+    const hold = group(0, 0.02, 0.06, holdHand); hold.rotation.x = -0.5;   // braces the dummy upright against the near knee, same trick Whittler's own wood block already uses
+    const skin = mat(0xe8b894, { roughness: 0.6 }), suit = mat(suitColor, { roughness: 0.6 }), hairM = mat(hairColor, { roughness: 0.75 }), bowM = mat(bowColor, { roughness: 0.4 });
+    mesh(G.capsule(0.05, 0.1, 8), suit, { y: 0.09, parent: hold });                                                    // the dummy's stubby torso
+    mesh(G.box(0.05, 0.02, 0.014), bowM, { y: 0.15, z: 0.048, parent: hold });                                         // its painted bow tie
+    const head = group(0, 0.19, 0, hold);
+    mesh(G.sphere(0.055, 12, 10), skin, { parent: head });
+    mesh(G.sphere(0.056, 10, 8), hairM, { y: 0.02, sy: 0.6, parent: head });                                           // painted-on hair cap
+    for (const s of [-1, 1]) mesh(G.sphere(0.009, 6, 5), mat(0x1a1a1a, { roughness: 0.3 }), { x: s * 0.022, y: 0.01, z: 0.048, parent: head });   // button eyes
+    mesh(G.cone(0.014, 0.02, 8), skin, { y: -0.01, z: 0.052, rx: PI / 2, parent: head });                              // little painted nose
+    this.jaw = group(0, -0.025, 0.03, head);
+    mesh(G.box(0.044, 0.022, 0.04), skin, { y: -0.008, z: 0.006, parent: this.jaw });                                  // the hinged lower jaw
+    this.circle = game.physics.addCircle(this, x, z, 0.3);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const holdArm = rig.arms[this.side > 0 ? 1 : 0], freeArm = rig.arms[this.side > 0 ? 0 : 1];
+      holdArm.sh.rotation.x = damp(holdArm.sh.rotation.x, -0.6, 8, dt); holdArm.el.rotation.x = damp(holdArm.el.rotation.x, -1.3, 8, dt);
+      holdArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.25;
+      freeArm.sh.rotation.x = damp(freeArm.sh.rotation.x, -0.45, 8, dt); freeArm.el.rotation.x = damp(freeArm.el.rotation.x, -1.0, 8, dt);
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, -0.08, 6, dt);
+    this.jaw.rotation.x = 0.1 + max(0, sin(this.t * 7)) * 0.32;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- crossword solver: seated, a folded puzzle pad rides the steady hand propped toward the face while a pencil in the other taps away above it — the grid's white squares darken into graphite marks one at a time in reading order until the whole thing's filled in, then a puff of eraser dust, the page turns, and a fresh blank grid starts
 class Crossworder {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, markColor = 0x3a3a3a, cries = null, cryIcon = '\u270f\ufe0f', t0 = null, cryT0 = null, fillT0 = null }) {
