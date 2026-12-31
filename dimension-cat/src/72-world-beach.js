@@ -9081,6 +9081,39 @@ function buildBeach(game, entry) {
     let pipeCryT4 = r.range(9, 16);
     U.push((dt) => { pipeCryT4 -= dt; if (pipeCryT4 <= 0) { pipeCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgpx, bgpz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines4) + '"', 2400); SFX.talk(); } } }); }
 
+  // the clam digger works the tideline for shellfish and the sand-crab digger scoops at the dune
+  // grass with a toy shovel, but nobody on this whole coast — nobody in any of the seven worlds, in
+  // 2220 rounds — has ever actually gone crabbing: a baited string dropped straight into the shallows
+  // and hauled back up. A girl now kneels at the water's edge well north of the clam digger, a thin
+  // string trailing off her raised hand into the sea a few metres out, hauling up a small crab
+  // (`makeCrab()`, 56-npcs-wild.js) clinging to the end every so often before lowering it back in.
+  //
+  // New `CrabCatcher` controller (55-npcs.js, right after `IceFisher`): the same rod-tip/line/haul-timer
+  // shape `IceFisher` already uses for the lake's jetty angler and every world's own ice hole, with the
+  // "hole" swapped for a patch of open shallows and the catch itself a scaled-down `makeCrab()` rig
+  // that fades in clinging to the line's end — reusing its own `animate()` so the claws snap and the
+  // legs settle for free — rather than a particle burst alone.
+  //
+  // A headless probe (the stub-three harness `test/run.mjs` itself uses, `game.load(4, 'from-hub')`
+  // directly since `travel()` only queues its real work behind a real `setTimeout` a one-off script
+  // never sees fire) built the real Sunny Shore, ran 3600 settling frames so every crab, gull,
+  // sunbather and wanderer had already moved, then tracked every live NPC's own position every 10th
+  // frame over 9000 more frames into a cloud, and swept the open tideline (x >= 13) against that cloud
+  // and every one of the coast's own physics boxes and circles: `(21, -28.5)` came back clearest for
+  // the kneeling spot — 3.33 m from the nearest box, circle or tracked NPC — with ground there still
+  // just above the waterline (0.089 m) and the string's own far end at `(25, -28.5)`, 4 m further out,
+  // sitting a clear 0.15 m under it.
+  //
+  // Built dead last of everything this coast adds, right after the bagpiper above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const ccx = 21, ccz = -28.5, ccwx = 25, ccwz = -28.5, ccry = atan2(ccwx - ccx, ccwz - ccz);
+    const crabKid = beachPerson(r.chance(0.5), true);
+    const crabRig = makeCrab(r.pick([0xe8492b, 0xff7043, 0xc62828]));
+    game.npcs.push(new CrabCatcher(game, crabKid, crabRig, { x: ccx, z: ccz, ry: ccry, waterX: ccwx, waterZ: ccwz,
+      cries: ['Got a nibble that time!', 'Careful, puss, it pinches.', "Bucket's only got two in it so far."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

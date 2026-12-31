@@ -65379,3 +65379,51 @@ unchanged. No visual check was possible in this environment (no browser, no Play
 the bag, drones and chanter read clearly against this wood's own dappled floor is unverified — the
 usual caveat every round like this carries. The `Bagpiper` rollout is now complete: all seven worlds
 have one, the same as `Banjo`, `Tambourine` and `Recorder` before it.
+
+## Round 2221 — a girl goes crabbing on Sunny Shore, a genuinely new vignette
+
+With `Bagpiper` closing out its full seven-world rollout last round, this one went looking for a
+fresh idea rather than another reskin. A keyword sweep across every source file for things this
+game has never had at all — waterslide, crabbing, treasure map, message in a bottle (that one
+already exists, round 442-ish), tarot, palm reading, scavenger hunt — turned up exactly one real
+gap: no world, in 2220 rounds, has ever had anyone actually go **crabbing**. Sunny Shore already has
+a clam digger working the tideline for shellfish and a boy scooping at the dune grass for sand
+crabs, but nobody has ever dropped a baited string into the sea and hauled anything up.
+
+**A girl now kneels at the water's edge well north of the clam digger, a thin string trailing off
+her raised hand into the shallows a few metres out, hauling up a small crab clinging to the end
+every so often before lowering it back in.** *"Got a nibble that time!"* *"Careful, puss, it
+pinches."* *"Bucket's only got two in it so far."* Saying hello to her raised Sunny Shore's own
+friend count from 294 to 295.
+
+New `CrabCatcher` controller (55-npcs.js, right after `IceFisher`): modelled closely on `IceFisher`'s
+own rod-tip/line/haul-timer shape, already doing duty for the lake's jetty angler and every world's
+own ice hole, with the "hole" swapped for a patch of open shallows. The catch itself is a
+scaled-down `makeCrab()` rig (56-npcs-wild.js, the same crab the colony, the hermit crab and the crab
+race all already use) that fades in clinging to the line's end and calls its own `animate()` every
+frame it's visible, so the claws snap and the legs settle for free rather than needing any new
+animation of their own.
+
+A headless probe (the stub-three harness `test/run.mjs` itself uses, `game.load(4, 'from-hub')`
+directly since `travel()` only queues its real work behind a real `setTimeout` a one-off script
+never sees fire) built the real Sunny Shore, ran 3600 settling frames so every crab, gull, sunbather
+and wanderer had already moved, then tracked every live NPC's own position every 10th frame over
+9000 more frames into a cloud, and swept the open tideline (x ≥ 13) against that cloud and every one
+of the coast's own physics boxes and circles: `(21, -28.5)` came back clearest for the kneeling spot
+— 3.33 m from the nearest box, circle or tracked NPC — with ground there still just above the
+waterline (0.089 m) and the string's own far end at `(25, -28.5)`, 4 m further out, sitting a clear
+0.15 m under it.
+
+Built dead last of everything this coast adds, right after the bagpiper and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison confirmed
+Sunny Shore's own friend total moved by exactly one (294 → 295), its own walkable-ground percentage
+unchanged (99%), and every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the string, the crab and the kneeling pose read
+clearly against the tideline is unverified — the usual caveat every round like this carries. A
+genuinely new vignette, not yet rolled out to the other six worlds — still open for a future round
+to pick up.

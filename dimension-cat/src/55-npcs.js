@@ -4472,6 +4472,49 @@ class IceFisher {
   }
 }
 
+// ---------------------------------------------------------------- crab catcher: kneels at the tideline, a baited string dropped a few metres out into the shallows, and hauls a small crab (`makeCrab()`, 56-npcs-wild.js) up clinging to the end every so often before lowering it back in. Modelled closely on `IceFisher` just above (same rod-tip/line/bite-timer shape, water in place of an ice hole), but no world, in 2220 rounds, had ever actually gone crabbing rather than digging or angling for it.
+class CrabCatcher {
+  constructor(game, rig, crabRig, { x, z, ry = 0, waterX, waterZ, waterY, cries = null, cryIcon = '🦀', t0, cryT0 }) {
+    this.game = game; this.rig = rig; this.crabRig = crabRig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.haulT = rnd.range(6, 11); this.haul = 0; this.caught = 0;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling, same shins-flat offset `Kneeler` already uses
+    const linePivot = group(0, 0.02, 0.03, rig.hands[0]); linePivot.rotation.x = -0.9;
+    this.tip = group(0, -0.35, 0, linePivot); this.tipWorld = V3();
+    this.waterWorld = V3(waterX, waterY ?? game.physics.ground0(waterX, waterZ) + 0.03, waterZ);
+    this.line = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.004, 0.004, 1, 4), mat(0x3a3a3a, { roughness: 1 }), { rx: PI / 2, shadow: 'none', parent: this.line }));
+    crabRig.group.scale.setScalar(0.5); crabRig.group.position.copy(this.waterWorld); crabRig.group.visible = false;
+    game.world.add(crabRig.group);
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.4, 6, dt); rig.body.position.y = 0;
+    this.haul -= dt; const haul = this.haul > 0.5 ? 1 : this.haul > 0 ? this.haul / 0.5 : 0;
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.65 - haul * 0.5, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.55 + haul * 0.3, 8, dt); A.sh.rotation.z = 0.18;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.3, 8, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.5, 8, dt); B.sh.rotation.z = -0.12;
+    }
+    this.haulT -= dt;
+    if (this.haulT <= 0 && this.haul <= 0) {
+      this.haul = 1.3; this.haulT = rnd.range(7, 13); this.caught++; SFX.tag();
+      this.game.fx.emit(this.waterWorld.x, this.waterWorld.y + 0.1, this.waterWorld.z, { count: 8, colors: [0xbfe8ff, 0xffffff], speed: 0.9, up: 1.0, life: 0.5, gravity: 2 });
+      const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) this.game.toast('🦀 "Got one!"', 1800);
+    }
+    this.crabRig.group.visible = haul > 0;
+    if (haul > 0) { this.crabRig.group.position.y = this.waterWorld.y + 0.03 + haul * 0.08; this.crabRig.group.rotation.y = sin(this.t * 3) * 0.3; this.crabRig.animate(0, false, dt, this.t); }
+    this.tip.getWorldPosition(this.tipWorld);
+    this.line.position.copy(this.tipWorld).lerp(this.waterWorld, 0.5); this.line.lookAt(this.waterWorld); this.line.scale.set(1, 1, max(0.01, this.tipWorld.distanceTo(this.waterWorld)));
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- marchers: a column following a leader, all in step
 class Marchers {
   constructor(game, rigs, o) {

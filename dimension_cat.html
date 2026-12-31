@@ -6296,6 +6296,49 @@ class IceFisher {
   }
 }
 
+// ---------------------------------------------------------------- crab catcher: kneels at the tideline, a baited string dropped a few metres out into the shallows, and hauls a small crab (`makeCrab()`, 56-npcs-wild.js) up clinging to the end every so often before lowering it back in. Modelled closely on `IceFisher` just above (same rod-tip/line/bite-timer shape, water in place of an ice hole), but no world, in 2220 rounds, had ever actually gone crabbing rather than digging or angling for it.
+class CrabCatcher {
+  constructor(game, rig, crabRig, { x, z, ry = 0, waterX, waterZ, waterY, cries = null, cryIcon = '🦀', t0, cryT0 }) {
+    this.game = game; this.rig = rig; this.crabRig = crabRig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(5, 10)) : 0;
+    this.haulT = rnd.range(6, 11); this.haul = 0; this.caught = 0;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling, same shins-flat offset `Kneeler` already uses
+    const linePivot = group(0, 0.02, 0.03, rig.hands[0]); linePivot.rotation.x = -0.9;
+    this.tip = group(0, -0.35, 0, linePivot); this.tipWorld = V3();
+    this.waterWorld = V3(waterX, waterY ?? game.physics.ground0(waterX, waterZ) + 0.03, waterZ);
+    this.line = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.004, 0.004, 1, 4), mat(0x3a3a3a, { roughness: 1 }), { rx: PI / 2, shadow: 'none', parent: this.line }));
+    crabRig.group.scale.setScalar(0.5); crabRig.group.position.copy(this.waterWorld); crabRig.group.visible = false;
+    game.world.add(crabRig.group);
+    this.circle = game.physics.addCircle(this, x, z, 0.35);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.4, 6, dt); rig.body.position.y = 0;
+    this.haul -= dt; const haul = this.haul > 0.5 ? 1 : this.haul > 0 ? this.haul / 0.5 : 0;
+    if (!rig.gesture) {
+      const A = rig.arms[0], B = rig.arms[1];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -0.65 - haul * 0.5, 8, dt); A.el.rotation.x = damp(A.el.rotation.x, -0.55 + haul * 0.3, 8, dt); A.sh.rotation.z = 0.18;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.3, 8, dt); B.el.rotation.x = damp(B.el.rotation.x, -0.5, 8, dt); B.sh.rotation.z = -0.12;
+    }
+    this.haulT -= dt;
+    if (this.haulT <= 0 && this.haul <= 0) {
+      this.haul = 1.3; this.haulT = rnd.range(7, 13); this.caught++; SFX.tag();
+      this.game.fx.emit(this.waterWorld.x, this.waterWorld.y + 0.1, this.waterWorld.z, { count: 8, colors: [0xbfe8ff, 0xffffff], speed: 0.9, up: 1.0, life: 0.5, gravity: 2 });
+      const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) this.game.toast('🦀 "Got one!"', 1800);
+    }
+    this.crabRig.group.visible = haul > 0;
+    if (haul > 0) { this.crabRig.group.position.y = this.waterWorld.y + 0.03 + haul * 0.08; this.crabRig.group.rotation.y = sin(this.t * 3) * 0.3; this.crabRig.animate(0, false, dt, this.t); }
+    this.tip.getWorldPosition(this.tipWorld);
+    this.line.position.copy(this.tipWorld).lerp(this.waterWorld, 0.5); this.line.lookAt(this.waterWorld); this.line.scale.set(1, 1, max(0.01, this.tipWorld.distanceTo(this.waterWorld)));
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- marchers: a column following a leader, all in step
 class Marchers {
   constructor(game, rigs, o) {
@@ -63262,6 +63305,39 @@ function buildBeach(game, entry) {
     const pipeLines4 = ["No seagull does this. Just lungs and a bag.", "Mind your claws, puss \u2014 salt air's harder on a reed than you'd think.", "Three drones hum the one note together. The chanter's the only one that gets to say anything else."];
     let pipeCryT4 = r.range(9, 16);
     U.push((dt) => { pipeCryT4 -= dt; if (pipeCryT4 <= 0) { pipeCryT4 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgpx, bgpz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines4) + '"', 2400); SFX.talk(); } } }); }
+
+  // the clam digger works the tideline for shellfish and the sand-crab digger scoops at the dune
+  // grass with a toy shovel, but nobody on this whole coast — nobody in any of the seven worlds, in
+  // 2220 rounds — has ever actually gone crabbing: a baited string dropped straight into the shallows
+  // and hauled back up. A girl now kneels at the water's edge well north of the clam digger, a thin
+  // string trailing off her raised hand into the sea a few metres out, hauling up a small crab
+  // (`makeCrab()`, 56-npcs-wild.js) clinging to the end every so often before lowering it back in.
+  //
+  // New `CrabCatcher` controller (55-npcs.js, right after `IceFisher`): the same rod-tip/line/haul-timer
+  // shape `IceFisher` already uses for the lake's jetty angler and every world's own ice hole, with the
+  // "hole" swapped for a patch of open shallows and the catch itself a scaled-down `makeCrab()` rig
+  // that fades in clinging to the line's end — reusing its own `animate()` so the claws snap and the
+  // legs settle for free — rather than a particle burst alone.
+  //
+  // A headless probe (the stub-three harness `test/run.mjs` itself uses, `game.load(4, 'from-hub')`
+  // directly since `travel()` only queues its real work behind a real `setTimeout` a one-off script
+  // never sees fire) built the real Sunny Shore, ran 3600 settling frames so every crab, gull,
+  // sunbather and wanderer had already moved, then tracked every live NPC's own position every 10th
+  // frame over 9000 more frames into a cloud, and swept the open tideline (x >= 13) against that cloud
+  // and every one of the coast's own physics boxes and circles: `(21, -28.5)` came back clearest for
+  // the kneeling spot — 3.33 m from the nearest box, circle or tracked NPC — with ground there still
+  // just above the waterline (0.089 m) and the string's own far end at `(25, -28.5)`, 4 m further out,
+  // sitting a clear 0.15 m under it.
+  //
+  // Built dead last of everything this coast adds, right after the bagpiper above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const ccx = 21, ccz = -28.5, ccwx = 25, ccwz = -28.5, ccry = atan2(ccwx - ccx, ccwz - ccz);
+    const crabKid = beachPerson(r.chance(0.5), true);
+    const crabRig = makeCrab(r.pick([0xe8492b, 0xff7043, 0xc62828]));
+    game.npcs.push(new CrabCatcher(game, crabKid, crabRig, { x: ccx, z: ccz, ry: ccry, waterX: ccwx, waterZ: ccwz,
+      cries: ['Got a nibble that time!', 'Careful, puss, it pinches.', "Bucket's only got two in it so far."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
