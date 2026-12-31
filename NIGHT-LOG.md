@@ -65585,3 +65585,42 @@ Frosty Peak's own friend total moved by exactly one (289 to 290) with every othe
 unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
 the scrub reads against this mountain's own snow is unverified — the usual caveat every round like
 this carries. `Washboard` has now reached six of the seven worlds; only Whisper Woods is still open.
+
+## Round 2226 — the washboard finishes in Whisper Woods, closing the set
+
+`Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy Land,
+round 2223 Robot City, round 2224 Sunny Shore, round 2225 Frosty Peak) had reached six of the seven
+worlds. Whisper Woods already has a fiddler, a harmonica busker, a banjo picker, a tambourine player,
+a recorder player and a bagpiper clustered together on its forest floor — every string, reed and
+bellows this game owns — but no corrugated tin, the same gap every earlier stop on this rollout has
+closed in turn.
+
+**A busker now kneels on the forest floor well out past that cluster, a small washboard strapped to
+the chest, both hands raking down the ridges in a fast alternating scrub.** *"No reed to split out
+here, no skin to split either. Just tin, and the fairies don't seem to mind."* *"Mind your claws,
+puss — these ridges scratch harder than moss looks."* *"Every other sound in this wood came from
+something alive once. Not this one."* Saying hello to them raised Whisper Woods' own friend count
+from 312 to 313.
+
+No new controller: `Washboard` (55-npcs.js) reused unchanged. A headless probe (a scratch script on
+the same stub-three harness `test/run.mjs` itself uses: `game.travel(6, 'from-hub')`, 3600 settling
+frames so every deer, fox, hare, owl, fairy and every busker already built — including the bagpiper
+— had settled, then a further 9000 frames sampling every live NPC's own position every 10th frame
+into a cloud) swept a 0.5 m grid of the forest floor (the same busker-cluster box the bagpiper round
+already used: x from -35 to -8, z from 18 to 42, clear everywhere of `game.zones.blocked()`) against
+this wood's own physics boxes, circles and the tracked cloud, then refined on a 0.1 m grid.
+`(-26.6, 42.5)` came back clearest: 4.04 m from the nearest tracked box, circle or cloud point, at
+radius 50.1 m from the wood's own origin — short of the 58 m radius where `forestRegion()`'s own
+procedural fill takes over — and 10.31 m from the tambourine player, the nearest of the four
+buskers already in the cluster. Ground there runs 1.21-1.23 m across the surrounding half-metre
+square, flat enough to need no terrain work. Shirt colour 0x5a9a7a checked clean against every
+shirt colour already drawn in this wood (nearest neighbour 22.6 units away in RGB space).
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison
+confirmed Whisper Woods' own friend total moved by exactly one (312 → 313) with every other world's
+own total unchanged. No visual check was possible in this environment (no browser, no Playwright),
+so whether the scrub reads against this wood's own forest floor is unverified — the usual caveat
+every round like this carries. The `Washboard` rollout is now complete: all seven worlds have one,
+the same way the boomerang, the bagpiper, the banjo, the tambourine and the recorder closed theirs
+before it.

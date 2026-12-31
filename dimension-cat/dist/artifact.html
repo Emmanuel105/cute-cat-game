@@ -82862,6 +82862,69 @@ function buildForest(game, entry) {
     let pipeCryT7 = r.range(9, 16);
     U.push((dt) => { pipeCryT7 -= dt; if (pipeCryT7 <= 0) { pipeCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx7, bgz7, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines7) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy
+  // Land, round 2223 Robot City, round 2224 Sunny Shore, round 2225 Frosty Peak) had reached six of
+  // the seven worlds. This wood already has a fiddler, a harmonica busker, a banjo picker, a
+  // tambourine player, a recorder player and now a bagpiper in its own cluster — every string, reed
+  // and bellows this game owns — but no corrugated tin, the same gap every earlier stop on this
+  // rollout has closed in turn.
+  //
+  // **A busker now kneels on the forest floor well out past the hand-built cluster, a small
+  // washboard strapped to the chest, both hands raking down the ridges in a fast alternating
+  // scrub.** *"No reed to split out here, no skin to split either. Just tin, and the fairies don't
+  // seem to mind."* *"Mind your claws, puss — these ridges scratch harder than moss looks."* *"Every
+  // other sound in this wood came from something alive once. Not this one."* Saying hello to them is
+  // a new friend.
+  //
+  // No new controller: `Washboard` (55-npcs.js) reused unchanged, same as every other stop on this
+  // rollout. A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself
+  // uses: `game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling frames so every deer, fox,
+  // hare, owl, fairy and every busker already built above — including the bagpiper just above — had
+  // settled, then a further 9000 frames sampling every live NPC's own position every 10th frame into
+  // a cloud) swept a 0.5 m grid of the forest floor (x from -35 to -8, z from 18 to 42, the same
+  // busker-cluster box the bagpiper round above already used, clear everywhere of
+  // `game.zones.blocked()`) against all of this wood's own physics boxes (knee-to-head band only),
+  // physics circles and the tracked cloud, then refined on a 0.1 m grid. `(-26.6, 42.5)` came back
+  // clearest: 4.04 m from the nearest tracked box, circle or cloud point, at radius 50.1 m from the
+  // wood's own origin — short of the 58 m radius where `forestRegion()`'s own procedural fill takes
+  // over — and 10.31 m from the tambourine player, the nearest of the four buskers already in the
+  // cluster (16.94 m from the banjo picker, 17.33 m from the recorder, 23.75 m from the bagpiper).
+  // Ground there runs 1.21-1.23 m across the surrounding half-metre square, flat enough to need no
+  // terrain work beyond the usual single `ground0()` lookup. Shirt colour 0x5a9a7a checked against
+  // every shirt colour already drawn in this wood above; nearest neighbour sits 22.6 units away in
+  // RGB space.
+  //
+  // This wood's test build only ever runs once (unlike Candy Land, Robot City, Sunny Shore and
+  // Frosty Peak, it has no `from-prev`/`from-next` round trip), but the toast still runs off a
+  // local `U.push` timer keyed to this wood's own `r()` rather than any `cries` handed to
+  // `Washboard` itself, same as every other busker above — the habit costs nothing and keeps this
+  // file consistent with its own convention. Learned the same lesson every busker in this wood
+  // already paid for too: `blinkT0`/`idleT0`/`sway0` frozen the usual `1e6`/`1e6`/`0` way.
+  //
+  // Built dead last of everything this wood adds, right after the bagpiper above and right before
+  // `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Whisper Woods' own friend total up
+  // by exactly one, every other world's own total unchanged. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the scrub reads against this wood's own
+  // forest floor is unverified — the usual caveat every round like this carries. `Washboard` has now
+  // reached all seven worlds, closing this rollout the same way the boomerang, the bagpiper, the
+  // banjo, the tambourine and the recorder closed theirs.
+  { const wwbx = -26.6, wwbz = 42.5, wwbry = atan2(0 - wwbx, 0 - wwbz);
+    const wwbWard = makeWardrobe(r, { shirts: [0x5a9a7a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const wwbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.25), wardrobe: wwbWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(wwbRig.group);
+    game.npcs.push(new Washboard(game, wwbRig, { x: wwbx, z: wwbz, ry: wwbry, t0: r() * 10 }));
+    const wwbLines = ["No reed to split out here, no skin to split either. Just tin, and the fairies don't seem to mind.", 'Mind your claws, puss — these ridges scratch harder than moss looks.', "Every other sound in this wood came from something alive once. Not this one."];
+    let wwbCryT = r.range(9, 16);
+    U.push((dt) => { wwbCryT -= dt; if (wwbCryT <= 0) { wwbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(wwbx, wwbz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(wwbLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
