@@ -26785,6 +26785,60 @@ function buildRobotCity(game, entry) {
     let recCryT3 = r.range(9, 16);
     U.push((dt) => { recCryT3 -= dt; if (recCryT3 <= 0) { recCryT3 = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcx3, rcz3, c.x, c.z) < 400) { game.toast('🎵 "' + r.pick(recLines3) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Bagpiper` (round ~2214, a piper on Frosty Peak's own busker corner) has so far reached only the
+  // one mountain it was built for. Robot City gets it next, with the same no-new-geometry build the
+  // mountain's own piper used, just recoloured: a deep violet bag instead of tartan red, brushed-steel
+  // trim and drones instead of wood and brass, the same idea either way — a breathing bag, three
+  // fanned drones, a held chanter. **A piper stands alone in a quiet stretch of open floor south-west
+  // of the recorder player, working a dark violet bag under one elbow while three steel-collared
+  // drones angle up off his shoulder and both hands hold a chanter down in front of him.** *"No
+  // circuit does this. Just lungs and a bag."* *"Mind your claws, puss — that bag doesn't like being
+  // startled any more than you'd like being sat on."* *"Three drones drone together. The chanter's
+  // the only one that gets to say anything."* Saying hello to him is the usual kind of friend, Robot
+  // City's own count rising by one.
+  //
+  // A headless probe (`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so
+  // every wandering robot and human already on this floor had moved through its own loop at least
+  // once, then a 2 m grid out to radius 20 around the recorder player above, refined to a quarter-
+  // metre grid around the best candidate and rejecting anywhere `game.zones.blocked()` claims, scored
+  // against every physics box, physics circle and this city's own 235 live NPCs) found (-64.4, -38.2)
+  // clearest: 8.6 m from the nearest box, circle or wandering soul at the settle snapshot, re-checked
+  // over a further independent 4200-frame (70 s) window tracking the closest any of them ever came —
+  // 8.87 m, so nothing drifts into it later either — at radius 74.9 from this city's own origin, well
+  // short of the radius (98) where `robotRegion()`'s own procedural fill takes over. Ground is flat
+  // there (`ground0` = 0, this city's whole floor being one `flatPlane`), so no terrain work was
+  // needed. Bag colour 0x5a4a8a and shirt colour 0x3a6a4a both checked against every shirt and bag/
+  // trim colour already drawn in this city above first — no clash.
+  //
+  // No new controller or cries path: the same `Bagpiper` class the mountain already has, and the same
+  // local-timer toast trick `Recorder` just above it uses rather than passing `cries` straight into
+  // the constructor, since `Bagpiper.update()`'s own cry-reset draws a fresh `rnd.range(9, 16)` off
+  // the *shared* global sequence every time one fires, and this city's own build runs twice in the
+  // same test (once `from-prev`, once more `from-next`). Blink, idle and sway are rolled normally off
+  // this city's own `r()`, the same as the accordion squeezer above it — no reason to freeze them the
+  // way the mountain's own piper did.
+  //
+  // Built right after the fourth recorder player above and right before the jigsaw table below, for
+  // the usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random pick
+  // already placed above it. `node dimension-cat/test/run.mjs` ran clean: exit 0, all checks `ok`, 0
+  // console warnings, no FAIL anywhere, "every NPC is in the scene graph" held, and a `git stash`
+  // comparison confirmed Robot City's own friend count moved by exactly one and nothing else shifted.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the bag,
+  // drones and chanter read as bagpipes against this city's own neon floor, the way they read on the
+  // mountain, is unverified — the usual caveat every round like this carries. `Bagpiper` has now
+  // reached two of the seven worlds; the other five are still open for a future round to pick up.
+  { const bgx2 = -64.4, bgz2 = -38.2, bgry2 = atan2(-bgx2, -bgz2);
+    const pipeWard2 = makeWardrobe(r, { shirts: [0x3a6a4a], pants: [0x2a2a30, 0x3a3a3a] });
+    const piper2 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: pipeWard2 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r() * TAU });
+    W.add(piper2.group);
+    game.npcs.push(new Bagpiper(game, piper2, { x: bgx2, z: bgz2, ry: bgry2, bagColor: 0x5a4a8a, trimColor: 0x3a3a3a, pipeColor: 0xb0b8c0, t0: r() * 10 }));
+    const pipeLines2 = ['No circuit does this. Just lungs and a bag.', "Mind your claws, puss — that bag doesn't like being startled any more than you'd like being sat on.", "Three drones drone together. The chanter's the only one that gets to say anything."];
+    let pipeCryT2 = r.range(9, 16);
+    U.push((dt) => { pipeCryT2 -= dt; if (pipeCryT2 <= 0) { pipeCryT2 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx2, bgz2, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines2) + '"', 2400); SFX.talk(); } } }); }
+
   // Victorian got the game's first jigsaw (round 1685, an old woman alone with a sky-and-field
   // scene) — the one table pastime that needs no one else to play it, which makes it the one that
   // travels anywhere. This round gives Robot City its own, with the obvious local twist: the picture

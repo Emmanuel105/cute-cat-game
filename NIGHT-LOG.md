@@ -65161,3 +65161,39 @@ was possible in this environment (no browser, no Playwright), so whether the bag
 actually read as bagpipes rather than an odd bundle of pipes is unverified — the usual caveat every
 round like this carries. `Bagpiper` exists in only this one world so far; the other six are open for
 a future round to pick up the rollout.
+
+## Round 2215 — the bagpiper reaches Robot City
+
+`Bagpiper` (round 2214, Frosty Peak's own busker) had so far played in only the one mountain it was
+built for. **A piper now stands alone in a quiet stretch of open floor south-west of Robot City's
+recorder player, working a dark violet bag under one elbow while three steel-collared drones angle
+up off his shoulder, both hands holding a chanter down in front of him.** *"No circuit does this.
+Just lungs and a bag."* *"Mind your claws, puss — that bag doesn't like being startled any more than
+you'd like being sat on."* *"Three drones drone together. The chanter's the only one that gets to
+say anything."* Saying hello to him is a new friend (288 → 289).
+
+No new controller, no new geometry: the same `Bagpiper` class the mountain already has, just
+recoloured for this city — a deep violet bag, brushed-steel trim and drones instead of wood and
+tartan red. It picked up the same lesson `Recorder` already paid for in this city: cries are driven
+by a local `U.push` timer keyed to this city's own `r()` rather than passed straight into the
+constructor, since `Bagpiper.update()`'s own cry-reset draws off the *shared* global `rnd()`
+sequence every time one fires, and this city's build runs twice in the same test. Blink, idle and
+sway are rolled normally off `r()`, unlike the mountain's own piper, which freezes them — no reason
+to copy that here when the accordion squeezer right above it doesn't either.
+
+A headless probe (`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames, then a
+2 m grid out to radius 20 around the recorder player, refined to a quarter-metre grid and rejecting
+anywhere `game.zones.blocked()` claims, scored against every physics box, circle and this city's own
+235 live NPCs) found (-64.4, -38.2) clearest: 8.6 m from anything at the settle snapshot, 8.87 m the
+closest anyone ever came over a further 70 s re-check, at radius 74.9 — well short of the radius
+(98) where the procedural fill takes over. Ground is flat there (this city's whole floor is one
+`flatPlane`). Bag colour 0x5a4a8a and shirt colour 0x3a6a4a both checked against every colour
+already drawn in this city — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 276 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, and a `git stash` comparison confirmed Robot City's own friend count moved by
+exactly one (288 → 289) and nothing else shifted. No visual check was possible in this environment
+(no browser, no Playwright), so whether the bag, drones and chanter read as bagpipes against this
+city's own neon floor, the way they read on the mountain, is unverified — the usual caveat every
+round like this carries. `Bagpiper` has now reached two of the seven worlds; the other five are
+still open for a future round to pick up.
