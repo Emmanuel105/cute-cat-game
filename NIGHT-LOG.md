@@ -65700,3 +65700,30 @@ own total unchanged. No visual check was possible in this environment (no browse
 so whether the hammer, the last and the tack-glint read clearly against this town's own green is
 unverified — the usual caveat every round like this carries. `Cobbler` exists in only this one
 world so far; the other six are open for a future round to pick up the rollout.
+
+## Round 2229 — the cobbler reaches Frosty Peak
+
+`Cobbler` (round 2228, Victorian) had only one stop. This mountain already had a grinder
+sharpening edges, a mechanic with a spanner and a woodcutter's axe, but nobody who actually mends
+a split sole — and every boot up here takes a beating the cobblestones of a gaslit street never do.
+
+**Far out on the open snowfield, well past the lift queue and the hot spring, a cobbler now kneels
+at a small bench, a boot propped on an iron last, driving tacks into its sole one at a time.**
+*"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws, puss — a
+loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough, and I'll
+stand by it."* Saying hello to them raised Frosty Peak's own friend count from 290 to 291.
+
+No new controller: `Cobbler` carried over unchanged, same `game.physics.ground0()` trick its own
+constructor already uses that `Grinder`'s kneeling rig on this same mountain relies on, so no
+`placeT`/`boxT` was needed. A headless probe (`game.start('new')`, `game.load(5, 'from-hub')`,
+3600 settling frames, then 9000 more tracking every live NPC into a 230,400-point cloud) swept the
+open snow (radius 26–55) against 792 physics boxes, 281 circles, the cloud and `game.zones`.
+`(-53.75, 10.75)` came back clearest: 6.25 m from anything tracked, flat ground, well clear of the
+boomerang thrower and washboard busker on the far side of the village.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Frosty Peak's own friend total moved by exactly one (290 →
+291) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against the
+snow is unverified — the usual caveat every round like this carries. `Cobbler` has now reached two
+of the seven worlds; five remain open for a future round to pick up.

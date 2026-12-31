@@ -72982,6 +72982,47 @@ function buildSnowVillage(game, entry) {
     let fpwbCryT = r.range(9, 16);
     U.push((dt) => { fpwbCryT -= dt; if (fpwbCryT <= 0) { fpwbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(fpwbX, fpwbZ, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(fpwbLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Cobbler` (55-npcs.js, round 2228, Victorian) has reached one world so far. This mountain has a
+  // boot-maker's whole winter cast — the grinder sharpening edges, the mechanic with a spanner, the
+  // woodcutter's axe — but nobody who actually mends a split sole, and every boot up here takes a
+  // beating the cobblestones of a gaslit street never do. Second stop on the rollout, the same
+  // controller carried over unchanged: a mender kneels at a low bench, a boot fitted over an iron
+  // last, one hand gripping the toe steady while the other brings a small hammer down again and
+  // again — a knock and a bright tack-glint on every strike. **Far out on the open snowfield, well
+  // past the lift queue and the hot spring, a cobbler kneels at a small bench, a boot propped on an
+  // iron last, driving tacks into its sole one at a time.** *"Every sole tells its own story, if you
+  // know where the wear sits."* *"Mind your claws, puss — a loose tack's sharper than it looks."*
+  // *"Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."* Saying hello to them
+  // is a new friend. `Cobbler`'s own constructor already calls `game.physics.ground0()` for the rig
+  // and its bench, exactly as `Grinder`'s own kneeling rig already does on this same mountain, so it
+  // needs no `placeT`/`boxT` of its own.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer above — including the washboard busker just above — had
+  // settled, then a second pass sampling every live NPC's own position every 10th frame over 9000
+  // more frames into a 230,400-point cloud) swept a 2 m grid of open snow (radius 26-55, clear of the
+  // village's own 26 m keep-out circle and short of the 58 m radius where `snowRegion()`'s own
+  // procedural fill takes over) against this mountain's 792 physics boxes, 281 physics circles, the
+  // tracked cloud and `game.zones.blocked()` (1.5 m pad), then refined on a quarter-metre grid.
+  // `(-53.75, 10.75)` came back clearest: 6.25 m from the nearest tracked box, circle or cloud point,
+  // at radius 54.9 — well inside the 58 m fill line and well clear of the boomerang thrower and the
+  // washboard busker on the far side of the village. Ground there runs 1.07 m at the stand point and
+  // under 0.5 cm of slope across the surrounding 0.4 m square, flat enough to need no terrain work
+  // beyond the usual single `ground0()` lookup `Cobbler`'s own constructor already makes. Facing
+  // `ry = atan2(-x, -z)` points the kneeling mender back toward the village, the same convention
+  // every stop on the boomerang and washboard rollouts above already uses.
+  //
+  // Shirt colour 0x5a4a30 and apron colour 0x3a2a1e both checked by hand against every hex literal
+  // already in this mountain's own sprawling build — neither appears anywhere in it.
+  { const cox = -53.75, coz = 10.75, cory = atan2(-cox, -coz);
+    const coWard = makeWardrobe(r, { shirts: [0x5a4a30], pants: [0x2a2420, 0x332e28], shoes: [0x2a2018] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: coWard }),
+      apron: 0x3a2a1e, hat: 'beanie', hatColor: 0x332e28, coat: true, scarf: r.chance(0.6) ? 0xd9c9a8 : null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory,
+      cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
