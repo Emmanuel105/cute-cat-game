@@ -65727,3 +65727,35 @@ direct `git stash` comparison confirmed Frosty Peak's own friend total moved by 
 environment (no browser, no Playwright), so whether the bench and hammer read clearly against the
 snow is unverified — the usual caveat every round like this carries. `Cobbler` has now reached two
 of the seven worlds; five remain open for a future round to pick up.
+
+## Round 2230 — the cobbler reaches Robot City
+
+`Cobbler` (round 2228 Victorian, round 2229 Frosty Peak) had two stops. This city's factory floor
+has a welder patching seams, a mechanic with a spanner, a sentry on patrol — plenty of hands fixing
+machines — but nobody who mends a boot, and every worker crossing that metal floor shift after
+shift wears a sole through eventually.
+
+**Out on the open factory floor well north of downtown, a cobbler now kneels at a small bench, a
+boot propped on an iron last, driving tacks into its sole one at a time.** *"Every sole tells its
+own story, if you know where the wear sits."* *"Mind your claws, puss — a loose tack's sharper than
+it looks."* *"Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."* Saying hello
+to them raised Robot City's own friend count from 290 to 291.
+
+No new controller: `Cobbler` carried over unchanged, same `game.physics.ground0()` trick its own
+constructor already makes for the rig and bench. A headless probe (`game.start('new')`, `game.load(2,
+'from-prev')`, 3600 settling frames, then 9000 more tracking every live NPC into a 234,000-point
+cloud) swept the open factory floor (radius 15–90, short of the 98 m fill boundary) against 1303
+physics boxes, 286 circles, the cloud and `game.zones`. `(-12, 46.5)` came back clearest: 5.97 m
+from anything tracked, flat ground, clear of the welder and washboard busker already on this floor.
+Robot City builds twice in the same test run (`from-prev` and `from-next`), so — same lesson the
+washboard busker already paid for on this floor — no `cries` were handed straight to `Cobbler`
+itself (its cry-reset draws off the shared global `rnd()`, which would differ between the two
+builds); the toast instead runs off a local timer keyed to this city's own seeded `r()`.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Robot City's own friend total moved by exactly one (290 →
+291) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against the
+glowing metal floor is unverified — the usual caveat every round like this carries. `Cobbler` has
+now reached three of the seven worlds; Candy Land, Sunny Shore, the Neighborhood and Whisper Woods
+remain open for a future round to pick up.

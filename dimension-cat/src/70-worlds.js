@@ -30113,6 +30113,56 @@ function buildRobotCity(game, entry) {
     let rcwCryT = r.range(9, 16);
     U.push((dt) => { rcwCryT -= dt; if (rcwCryT <= 0) { rcwCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcwx, rcwz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(rcwLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Cobbler` (55-npcs.js, round 2228 Victorian, round 2229 Frosty Peak) has reached two of the
+  // seven worlds so far. Third stop: this city's factory floor has the welder above, a mechanic
+  // with a spanner, a sentry on patrol — plenty of hands fixing machines — but nobody who mends a
+  // boot, and every worker crossing this metal floor shift after shift wears through a sole
+  // eventually. Same controller carried over unchanged: a mender kneels at a low bench, a boot
+  // fitted over an iron last, one hand gripping the toe steady while the other brings a small
+  // hammer down again and again. **Out on the open factory floor well north of downtown, a cobbler
+  // kneels at a small bench, a boot propped on an iron last, driving tacks into its sole one at a
+  // time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your
+  // claws, puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel.
+  // Fair enough, and I'll stand by it."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every wandering and
+  // patrolling robot, the sentry, every busker and vignette above — including the washboard busker
+  // just above — had settled, then a second pass tracking every live NPC's own position every 10th
+  // frame over 9000 more frames into a 234,000-point cloud) swept a 2 m grid of the open factory
+  // floor (radius 15-90, short of the 98 m `robotRegion()` fill boundary) against this city's 1303
+  // live physics boxes in the knee-to-head band, its 286 physics circles, the tracked cloud and
+  // `game.zones.blocked()` (1.5 m pad), then refined on a half-metre grid. `(-12, 46.5)` came back
+  // clearest: 5.97 m from the nearest tracked box, circle or cloud point, at radius 48.0 — well
+  // inside the fill boundary and clear of the welder and washboard busker above; the bench itself,
+  // 0.5 m further out along the facing the mender shares with every other stop on this rollout
+  // (`ry = atan2(-x, -z)`, pointing back toward this city's own centre), still held 5.86 m clear.
+  // This city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot, confirmed), so no
+  // terrain work was needed. Shirt colour 0x7a6a3a checked by hand against every hex literal
+  // already in this city's own build — it appears nowhere in it.
+  //
+  // Robot City is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson the washboard busker above already paid for: no `cries` handed to `Cobbler` itself,
+  // since its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global `rnd()`
+  // sequence every time it fires, and a second build in the same test run would draw a different
+  // value than the first. The toast instead runs off a local `U.push` timer keyed to this city's
+  // own `r()`, same as the washboard busker above, and `t0` is drawn from that same local `r()`
+  // too, rather than left to default onto the shared sequence.
+  //
+  // Built dead last of everything this city adds, right after the washboard busker above, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any earlier would have shifted every random
+  // pick already placed above it.
+  { const cox = -12, coz = 46.5, cory = atan2(0 - cox, 0 - coz);
+    const coWard = makeWardrobe(r, { shirts: [0x7a6a3a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: coWard }),
+      apron: 0x3a2a1e, hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x332e28, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory, t0: r() * 10 }));
+    const coLines = ['Every sole tells its own story, if you know where the wear sits.', 'Mind your claws, puss \u2014 a loose tack\u2019s sharper than it looks.', 'Tuppence a sole, a farthing a heel. Fair enough, and I\u2019ll stand by it.'];
+    let coCryT = r.range(9, 16);
+    U.push((dt) => { coCryT -= dt; if (coCryT <= 0) { coCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cox, coz, c.x, c.z) < 400) { game.toast('🔨 "' + r.pick(coLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
