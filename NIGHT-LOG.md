@@ -65657,3 +65657,46 @@ in RGB space of every one of the 452 distinct colours already drawn in this land
 exactly one with every other world's own total unchanged. No visual check was possible in this
 environment (no browser, no Playwright), so whether the stretch-and-fold reads clearly against the
 sweet-grass is unverified — the usual caveat every round like this carries.
+
+## Round 2228 — a cobbler, a genuinely new vignette in Victorian
+
+Every gentleman on this street steps out in a top hat and a cane, the back-lane shoeshine box keeps
+their boots gleaming, and even the market square has its own bootblack by the fountain — but a
+shine is not a repair, and in over 2200 rounds nobody who'd actually split a sole or pulled a heel
+loose had ever had it mended.
+
+**A cobbler now kneels at a low bench on the quiet green east of the street, a boot propped on an
+iron last, driving tacks into its sole one at a time — one hand gripping the toe steady, the other
+raising a small hammer and bringing it down again and again, a knock and a bright tack-glint on
+every strike.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your
+claws, puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair
+enough, and I'll stand by it."* Saying hello to them raised Victorian's own friend count from 331
+to 332.
+
+A new controller, `Cobbler` (55-npcs.js, right after `Chandler`): the same kneeling pose `Grinder`
+already uses (hips a shin's length lower than standing), with its own small bench-and-last prop
+built inline exactly the way `Grinder`'s wheel-stand is, and a hammer swing driven by a bare phase
+clock rather than any named rig gesture — raise over the first half of an 0.8 s cycle, a fast snap
+down, then a short rest at the bottom before the next raise. A `struck` flag (reset once per cycle,
+tripped once the swing passes the bottom of the strike) fires `SFX.click()` and a three-particle
+tack-glint burst at the hammer's landing spot, the same discrete-event shape `Chopper`'s axe-strike
+and `Grinder`'s grinding-wheel sparks already use for this game's other "tool meets work" moments.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+timer, then 3600 settling frames so every one of this town's own 237 NPCs had settled) swept a 2 m
+grid of the open country east of the street (x -60..60, z -90..60, clear of `game.zones.blocked()`)
+against every one of this town's own physics boxes. `(48, 20)` came back clearest among the spots
+still inside the hand-built town — radius 52.0, short of the 88 where `victorianRegion()`'s own
+procedural fill takes over: 9.47 m from the nearest physics box and 10.4 m from the nearest other
+soul, a `CrossingGuard` well off to the west. Ground there is flat (`ground0` = 0), so no terrain
+work was needed, and `ry` points the kneeling mender back toward the town centre, with the bench
+built 0.5 m out along that same facing line.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison
+confirmed Victorian's own friend total moved by exactly one (331 → 332) with every other world's
+own total unchanged. No visual check was possible in this environment (no browser, no Playwright),
+so whether the hammer, the last and the tack-glint read clearly against this town's own green is
+unverified — the usual caveat every round like this carries. `Cobbler` exists in only this one
+world so far; the other six are open for a future round to pick up the rollout.

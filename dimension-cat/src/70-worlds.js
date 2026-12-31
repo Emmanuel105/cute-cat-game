@@ -40484,6 +40484,41 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Ventriloquist(game, vlRig, { x: vlx, z: vlz, ry: vlry, seat: 0.48,
       suitColor: r.pick([0x3a5a7a, 0x6a2a3a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
       cries: ["He gets the laughs. I get the ventriloquism lessons.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", "Throw my voice far enough and even I can't tell where it landed."] })); }
+  // the back-lane shoeshine box (above) gets a boot gleaming, but a shine is not a repair: nobody on
+  // this whole street who's actually split a sole or pulled a heel loose has ever had it mended. A
+  // genuinely new vignette: this town's never had a cobbler. New `Cobbler` (55-npcs.js, right after
+  // `Chandler`) kneels a mender at a low bench, a boot fitted over an iron last, one hand gripping the
+  // toe steady while the other brings a small hammer down again and again — a knock and a bright
+  // tack-glint on every strike, the same discrete-event shape `Chopper`'s axe and `Grinder`'s sparks
+  // already use, just a lighter tool and a slower beat. **A cobbler now kneels at a low bench on the
+  // quiet green east of the street, a boot propped on an iron last, driving tacks into its sole one at
+  // a time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws,
+  // puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough,
+  // and I'll stand by it."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+  // timer, then 3600 settling frames so every one of this town's own 237 NPCs had settled) swept a 2 m
+  // grid of the open country east of the street (x -60..60, z -90..60, radius 8+ to clear the spawn
+  // point) against `game.zones.blocked()` and every one of this town's own physics boxes. `(48, 20)`
+  // came back clearest among the spots still inside the hand-built town (radius 52.0, short of the 88
+  // where `victorianRegion()`'s own procedural fill takes over): 9.47 m from the nearest physics box
+  // and 10.4 m from the nearest other soul, a `CrossingGuard` well off to the west. Ground there reads
+  // a flat 0, the same open green the rest of this town's country runs on, so no terrain work was
+  // needed. `ry` points the kneeling mender back toward the town centre, with the bench built 0.5 m out
+  // along that same facing line, exactly the forward offset `Grinder`'s own wheel-stand already uses.
+  //
+  // Built dead last of everything this town adds, right after the ventriloquist above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const cox = 48, coz = 20, cory = atan2(-cox, -coz);
+    const coWard = makeWardrobe(r, { shirts: [0x6a5a3a, 0x5a4a30], pants: [0x2a2420, 0x332e28], shoes: [0x2a2018] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: coWard }),
+      apron: 0x3a2a1e, hat: 'flatcap', hatColor: 0x332e28, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory,
+      cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

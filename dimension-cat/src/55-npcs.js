@@ -3930,6 +3930,55 @@ class Chandler {
   }
 }
 
+// ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
+class Cobbler {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.struck = false; this.cyc = 0.8;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing, same as Grinder
+    const bx = x + sin(ry) * 0.5, bz = z + cos(ry) * 0.5, by0 = game.physics.ground0(bx, bz);
+    const bench = group(bx, by0, bz, game.world); bench.rotation.y = ry;
+    const woodM = mat(0x5a3f28, { roughness: 0.85 }), ironM = mat(0x3a3a3a, { metalness: 0.5, roughness: 0.45 }), leatherM = mat(0x2e2016, { roughness: 0.65 }), soleM = mat(0x1a1410, { roughness: 0.8 });
+    mesh(G.box(0.3, 0.26, 0.24), woodM, { y: 0.13, shadow: 'both', parent: bench });     // the low bench block, stool height
+    const last = group(0, 0.26, 0.02, bench);
+    mesh(G.cyl(0.035, 0.05, 0.3, 8), ironM, { rz: PI / 2, y: 0.03, parent: last });       // the iron last, lying on its side
+    mesh(G.box(0.1, 0.07, 0.2), leatherM, { x: 0.12, y: 0.07, parent: last });            // the boot's upper, fitted over the toe end
+    mesh(G.box(0.1, 0.02, 0.22), soleM, { x: 0.12, y: 0.02, parent: last });              // the sole getting its tacks
+    this.hx = bx + sin(ry) * 0.12; this.hy = by0 + 0.33; this.hz = bz + cos(ry) * 0.12;   // where the hammer lands, for the tack-glint burst
+    const handM = mat(0x6a4a2e, { roughness: 0.8 }), headM = mat(0x8a8a86, { metalness: 0.5, roughness: 0.4 });
+    this.hammer = group(0, -0.03, 0.02, rig.hands[1]);
+    mesh(G.cyl(0.012, 0.014, 0.26, 7), handM, { y: -0.1, rx: 0.15, parent: this.hammer });
+    mesh(G.box(0.05, 0.035, 0.07), headM, { y: -0.22, parent: this.hammer });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    game.physics.addBox(bx, by0 + 0.2, bz, 0.22, 0.4, 0.18, { cam: false });
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.42, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.22, 6, dt);
+    const ph = (this.t % this.cyc) / this.cyc;
+    if (ph < 0.05) this.struck = false;
+    let k;   // 0 (down, at the last) .. 1 (raised, ready) .. 0 (the strike) .. rests at 0 till the next cycle
+    if (ph < 0.5) k = ph / 0.5; else if (ph < 0.64) k = 1 - (ph - 0.5) / 0.14; else k = 0;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -0.6 - k * 1.5, 18, dt); R.el.rotation.x = damp(R.el.rotation.x, -0.3 - k * 1.1, 18, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.1, 10, dt);
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.85, 10, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.3, 10, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.28, 10, dt);   // the other hand, holding the boot steady against the last
+    }
+    if (!this.struck && ph >= 0.6) {
+      this.struck = true; SFX.click();
+      this.game.fx.emit(this.hx, this.hy, this.hz, { count: 3, colors: [0xe8dcc0, 0xffe49a], speed: 0.9, up: 0.8, life: 0.3, gravity: 9 });
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {

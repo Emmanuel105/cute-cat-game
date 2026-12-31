@@ -5754,6 +5754,55 @@ class Chandler {
   }
 }
 
+// ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
+class Cobbler {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.struck = false; this.cyc = 0.8;
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing, same as Grinder
+    const bx = x + sin(ry) * 0.5, bz = z + cos(ry) * 0.5, by0 = game.physics.ground0(bx, bz);
+    const bench = group(bx, by0, bz, game.world); bench.rotation.y = ry;
+    const woodM = mat(0x5a3f28, { roughness: 0.85 }), ironM = mat(0x3a3a3a, { metalness: 0.5, roughness: 0.45 }), leatherM = mat(0x2e2016, { roughness: 0.65 }), soleM = mat(0x1a1410, { roughness: 0.8 });
+    mesh(G.box(0.3, 0.26, 0.24), woodM, { y: 0.13, shadow: 'both', parent: bench });     // the low bench block, stool height
+    const last = group(0, 0.26, 0.02, bench);
+    mesh(G.cyl(0.035, 0.05, 0.3, 8), ironM, { rz: PI / 2, y: 0.03, parent: last });       // the iron last, lying on its side
+    mesh(G.box(0.1, 0.07, 0.2), leatherM, { x: 0.12, y: 0.07, parent: last });            // the boot's upper, fitted over the toe end
+    mesh(G.box(0.1, 0.02, 0.22), soleM, { x: 0.12, y: 0.02, parent: last });              // the sole getting its tacks
+    this.hx = bx + sin(ry) * 0.12; this.hy = by0 + 0.33; this.hz = bz + cos(ry) * 0.12;   // where the hammer lands, for the tack-glint burst
+    const handM = mat(0x6a4a2e, { roughness: 0.8 }), headM = mat(0x8a8a86, { metalness: 0.5, roughness: 0.4 });
+    this.hammer = group(0, -0.03, 0.02, rig.hands[1]);
+    mesh(G.cyl(0.012, 0.014, 0.26, 7), handM, { y: -0.1, rx: 0.15, parent: this.hammer });
+    mesh(G.box(0.05, 0.035, 0.07), headM, { y: -0.22, parent: this.hammer });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    game.physics.addBox(bx, by0 + 0.2, bz, 0.22, 0.4, 0.18, { cam: false });
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.42, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.22, 6, dt);
+    const ph = (this.t % this.cyc) / this.cyc;
+    if (ph < 0.05) this.struck = false;
+    let k;   // 0 (down, at the last) .. 1 (raised, ready) .. 0 (the strike) .. rests at 0 till the next cycle
+    if (ph < 0.5) k = ph / 0.5; else if (ph < 0.64) k = 1 - (ph - 0.5) / 0.14; else k = 0;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -0.6 - k * 1.5, 18, dt); R.el.rotation.x = damp(R.el.rotation.x, -0.3 - k * 1.1, 18, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.1, 10, dt);
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.85, 10, dt); L.el.rotation.x = damp(L.el.rotation.x, -1.3, 10, dt); L.sh.rotation.z = damp(L.sh.rotation.z, 0.28, 10, dt);   // the other hand, holding the boot steady against the last
+    }
+    if (!this.struck && ph >= 0.6) {
+      this.struck = true; SFX.click();
+      this.game.fx.emit(this.hx, this.hy, this.hz, { count: 3, colors: [0xe8dcc0, 0xffe49a], speed: 0.9, up: 0.8, life: 0.3, gravity: 9 });
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {
@@ -54406,6 +54455,41 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Ventriloquist(game, vlRig, { x: vlx, z: vlz, ry: vlry, seat: 0.48,
       suitColor: r.pick([0x3a5a7a, 0x6a2a3a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
       cries: ["He gets the laughs. I get the ventriloquism lessons.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", "Throw my voice far enough and even I can't tell where it landed."] })); }
+  // the back-lane shoeshine box (above) gets a boot gleaming, but a shine is not a repair: nobody on
+  // this whole street who's actually split a sole or pulled a heel loose has ever had it mended. A
+  // genuinely new vignette: this town's never had a cobbler. New `Cobbler` (55-npcs.js, right after
+  // `Chandler`) kneels a mender at a low bench, a boot fitted over an iron last, one hand gripping the
+  // toe steady while the other brings a small hammer down again and again — a knock and a bright
+  // tack-glint on every strike, the same discrete-event shape `Chopper`'s axe and `Grinder`'s sparks
+  // already use, just a lighter tool and a slower beat. **A cobbler now kneels at a low bench on the
+  // quiet green east of the street, a boot propped on an iron last, driving tacks into its sole one at
+  // a time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws,
+  // puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough,
+  // and I'll stand by it."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+  // timer, then 3600 settling frames so every one of this town's own 237 NPCs had settled) swept a 2 m
+  // grid of the open country east of the street (x -60..60, z -90..60, radius 8+ to clear the spawn
+  // point) against `game.zones.blocked()` and every one of this town's own physics boxes. `(48, 20)`
+  // came back clearest among the spots still inside the hand-built town (radius 52.0, short of the 88
+  // where `victorianRegion()`'s own procedural fill takes over): 9.47 m from the nearest physics box
+  // and 10.4 m from the nearest other soul, a `CrossingGuard` well off to the west. Ground there reads
+  // a flat 0, the same open green the rest of this town's country runs on, so no terrain work was
+  // needed. `ry` points the kneeling mender back toward the town centre, with the bench built 0.5 m out
+  // along that same facing line, exactly the forward offset `Grinder`'s own wheel-stand already uses.
+  //
+  // Built dead last of everything this town adds, right after the ventriloquist above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const cox = 48, coz = 20, cory = atan2(-cox, -coz);
+    const coWard = makeWardrobe(r, { shirts: [0x6a5a3a, 0x5a4a30], pants: [0x2a2420, 0x332e28], shoes: [0x2a2018] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: coWard }),
+      apron: 0x3a2a1e, hat: 'flatcap', hatColor: 0x332e28, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory,
+      cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
