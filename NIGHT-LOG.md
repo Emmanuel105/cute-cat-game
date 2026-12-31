@@ -65543,3 +65543,45 @@ by exactly one (295 → 296) with every other world's own total unchanged. No vi
 possible in this environment (no browser, no Playwright), so whether the scrub reads against this
 coast's own sand is unverified — the usual caveat every round like this carries. `Washboard` has
 now reached five of the seven worlds; only Frosty Peak and Whisper Woods are still open.
+
+## Round 2225 — the washboard reaches Frosty Peak
+
+`Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy Land,
+round 2223 Robot City, round 2224 Sunny Shore) had reached five of the seven worlds. Frosty Peak
+already has a juggler, a harmonica busker, a squeezebox player, a bagpiper, a kazoo busker, a
+banjo picker, a tambourine player and a recorder player scattered across its slopes — every string,
+reed and bellows this game owns — but no corrugated tin, the same gap every earlier stop on this
+rollout has closed in turn.
+
+**A busker now stands alone on open snow well out from the hand-built core, a small washboard
+strapped to the chest, both hands raking down the ridges in a fast alternating scrub.** *"No reed
+to freeze solid up here, no string to snap in the cold. Just tin, and tin doesn't care."* *"Mind
+your claws, puss — these ridges bite harder than a drift looks."* *"Keeps me warmer than standing
+still ever would."* Saying hello to them raised Frosty Peak's own friend count from 289 to 290.
+
+No new controller: `Washboard` (55-npcs.js) reused unchanged. A headless probe (`game.load(5,
+'from-hub')`, 3600 settling frames so every skier, husky, courier and every hand-placed performer
+already on this mountain had settled, then a second pass tracking every live NPC's own position
+every 10th frame over 9000 more frames into a cloud) swept a 2 m grid of open snow (radius 26-54,
+clear of the village's own 26 m keep-out circle and short of the 58 m radius where `snowRegion()`'s
+own procedural fill takes over) against this mountain's own live physics boxes, circles, the tracked
+cloud and `game.zones.blocked()`, then refined on a quarter-metre grid. `(36.5, 34.25)` came back
+clearest: 4.23 m from the nearest tracked box, circle or cloud point, at radius 50.05 — clear of the
+boomerang thrower's own loop and every other hand-placed performer on this mountain. Ground there
+runs a gentle 0.04-0.08 m across the stand, so no terrain work was needed, and shirt colour
+0x6a9a8a checked clean against every colour already in this mountain's sprawling build, if tighter
+than most of this rollout's other stops (22.6 units in RGB space) simply because this file now
+carries more buskers and townsfolk than any other world.
+
+Frosty Peak is built twice in the same test (`from-prev` then `from-next`), the same lesson every
+other stop on this rollout already paid for: no `cries` handed to `Washboard` itself, since its own
+cry-reset draws off the *shared* global `rnd()` sequence and a second build would draw a different
+value than the first. The toast instead runs off a local `U.push` timer keyed to this mountain's own
+`r()`, same as every other busker above.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison confirmed
+Frosty Peak's own friend total moved by exactly one (289 to 290) with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the scrub reads against this mountain's own snow is unverified — the usual caveat every round like
+this carries. `Washboard` has now reached six of the seven worlds; only Whisper Woods is still open.

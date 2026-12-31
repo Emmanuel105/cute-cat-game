@@ -72769,6 +72769,58 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new BoomerangThrower(game, fpbgRig, { x: fpbgX, z: fpbgZ, ry: fpbgRy,
       cries: ["Comes back every time — unless the wind off the peak is doing something stupid.", "Mind your tail, puss — this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
 
+  // `Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy
+  // Land, round 2223 Robot City, round 2224 Sunny Shore) has reached five of the seven worlds.
+  // This mountain already has a juggler, a harmonica busker, a squeezebox player, a carver, a
+  // bagpiper, a kazoo busker, a banjo picker, a tambourine player and a recorder player — every
+  // string, reed, bellows and skin this game owns — but no corrugated tin, the same gap every
+  // earlier stop on this rollout has closed in turn.
+  //
+  // **A busker now stands alone on open snow well out from the hand-built core, a small washboard
+  // strapped to the chest, both hands raking down the ridges in a fast alternating scrub.** *"No
+  // reed to freeze solid up here, no string to snap in the cold. Just tin, and tin doesn't care."*
+  // *"Mind your claws, puss — these ridges bite harder than a drift looks."* *"Keeps me warmer than
+  // standing still ever would."* Saying hello to them is a new friend.
+  //
+  // No new controller: `Washboard` (55-npcs.js) reused unchanged, same as every other stop on this
+  // rollout. A headless probe (a scratch script on the same stub-three harness `test/run.mjs`
+  // itself uses: `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every
+  // skier, husky, courier and every hand-placed performer above — including the boomerang thrower
+  // just above — had settled, then a second pass sampling every live NPC's own position every 10th
+  // frame over 9000 more frames into a 216,900-point cloud) swept a 2 m grid of open snow (radius
+  // 26-54, clear of the village's own 26 m keep-out circle and short of the 58 m radius where
+  // `snowRegion()`'s own procedural fill takes over) against this mountain's 416 physics boxes in
+  // the knee-to-head band, its 280 physics circles, the tracked cloud and `game.zones.blocked()`
+  // (1.5 m pad), then refined on a quarter-metre grid. `(36.5, 34.25)` came back clearest: 4.23 m
+  // from the nearest tracked box, circle or cloud point, at radius 50.05 — well clear of the
+  // boomerang thrower's own loop and everything else hand-placed on this mountain. Ground there
+  // runs 0.04 m at the stand point and 0.08 m of slope across the surrounding half-metre square, flat
+  // enough to need no terrain work beyond the usual single `ground0()` lookup. Shirt colour
+  // 0x6a9a8a checked against every shirt literal already in this mountain's own sprawling build —
+  // nearest neighbour sits 22.6 units away in RGB space, tighter than most of this rollout's other
+  // stops simply because this file now carries more buskers and townsfolk than any other world.
+  //
+  // Frosty Peak is built twice in the same test (`from-prev` then `from-next`), the same lesson
+  // every other stop on this rollout already paid for: no `cries` handed to `Washboard` itself,
+  // since its own cry-reset draws off the *shared* global `rnd()` sequence and a second build would
+  // draw a different value than the first. The toast instead runs off a local `U.push` timer keyed
+  // to this mountain's own `r()`, same as every other busker above.
+  //
+  // Built dead last of everything this mountain adds, right after the boomerang thrower above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  { const fpwbX = 36.5, fpwbZ = 34.25, fpwbRy = atan2(0 - fpwbX, 0 - fpwbZ);
+    const fpwbWard = makeWardrobe(r, { shirts: [0x6a9a8a], pants: [0x2a2a2a, 0x3a3a3a] });
+    const fpwbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.25), wardrobe: fpwbWard }),
+      hat: 'beanie', hatColor: 0x3a3a3a, coat: true, scarf: r.chance(0.6) ? 0xd9c9a8 : null, bag: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(fpwbRig.group);
+    game.npcs.push(new Washboard(game, fpwbRig, { x: fpwbX, z: fpwbZ, ry: fpwbRy, t0: r() * 10 }));
+    const fpwbLines = ["No reed to freeze solid up here, no string to snap in the cold. Just tin, and tin doesn't care.", 'Mind your claws, puss — these ridges bite harder than a drift looks.', 'Keeps me warmer than standing still ever would.'];
+    let fpwbCryT = r.range(9, 16);
+    U.push((dt) => { fpwbCryT -= dt; if (fpwbCryT <= 0) { fpwbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(fpwbX, fpwbZ, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(fpwbLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
