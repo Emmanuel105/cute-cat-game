@@ -65346,3 +65346,36 @@ and a direct `git stash` comparison confirmed the Neighborhood's own friend tota
 the bag, drones and chanter read against this village's own grass is unverified — the usual caveat
 every round like this carries. `Bagpiper` has now reached six of the seven worlds; only Whisper Woods
 is still open.
+
+## Round 2220 — the bagpiper reaches Whisper Woods, closing the set
+
+`Bagpiper` (55-npcs.js, round 2214 Frosty Peak, 2215 Robot City, 2216 Victorian, 2217 Sunny Shore,
+2218 Candy Land, 2219 the Neighborhood) plays its seventh and last world tonight. **A piper now
+stands a short way off from Whisper Woods' own busker cluster — the banjo picker, tambourine player
+and recorder — working a moss-green bag under one elbow while three drones fan up off his shoulder,
+both hands holding a golden chanter down in front of him.** *"No owl hoot carries like this. Just
+lungs and a bag."* *"Mind your claws, puss — that bag doesn't care for surprises any more than you'd
+care for a tail-pull."* *"Three drones hold one note. The chanter's the only one that gets to
+argue."* Saying hello to him is a new friend.
+
+No new controller or geometry: the same `Bagpiper` class every other world already uses, recoloured a
+seventh way — moss-green bag, dark-wood trim, golden chanter — rather than tartan, violet,
+brick-brown, sea-glass green, cherry-red or navy. A headless probe (`game.start('new')`,
+`game.load(6, 'from-hub')`, 3600 settling frames, then 9000 more tracking every live NPC into a
+cloud) swept a half-metre grid of the forest floor around the existing busker cluster, rejecting
+anywhere `game.zones.blocked()` claims and scoring against every physics box, circle and the tracked
+cloud, then refined on a tenth-metre grid. `(-18.85, 20.05)` came back clearest: 4.45 m from anything
+tracked — 7.11 m from the banjo picker, 8.51 m from the recorder, 13.69 m from the tambourine player —
+and a further 70 s re-check found nobody wandering any closer. Ground there rolls very gently
+(1.174–1.218 m across the surrounding 0.6 m square), well inside `Bagpiper`'s own ground lookup, so no
+`placeT`/`boxT` call was needed. Shirt colour 0x9a7a4a and bag colour 0x3a5a2a both checked against
+everything already drawn in this wood and against the other six bagpipers' own bag colours — no
+clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison confirmed
+Whisper Woods' own friend total moved by exactly one (311 → 312) with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the bag, drones and chanter read clearly against this wood's own dappled floor is unverified — the
+usual caveat every round like this carries. The `Bagpiper` rollout is now complete: all seven worlds
+have one, the same as `Banjo`, `Tambourine` and `Recorder` before it.

@@ -82515,6 +82515,73 @@ function buildForest(game, entry) {
     game.npcs.push(new BoomerangThrower(game, wbgRig, { x: wbgx, z: wbgz, ry: wbgry,
       cries: ["Comes back every time \u2014 unless the fairies are doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
 
+  // `Bagpiper` (55-npcs.js, round 2214 Frosty Peak, round 2215 Robot City, round 2216 Victorian,
+  // round 2217 Sunny Shore, round 2218 Candy Land, round 2219 the Neighborhood) plays its seventh and
+  // last world tonight, closing out the set the same way `Banjo`, `Tambourine` and `Recorder` already
+  // closed out theirs above. **A piper now stands a short way off from this wood's own busker
+  // cluster — the banjo picker, tambourine player and recorder above — working a moss-green bag
+  // under one elbow while three drones fan up off his shoulder, both hands holding a golden chanter
+  // down in front of him.** *"No owl hoot carries like this. Just lungs and a bag."* *"Mind your
+  // claws, puss — that bag doesn't care for surprises any more than you'd care for a tail-pull."*
+  // *"Three drones hold one note. The chanter's the only one that gets to argue."* Saying hello to
+  // him is a new friend.
+  //
+  // No new controller or geometry: the same `Bagpiper` class every other world already uses,
+  // recoloured a seventh way — moss-green bag, dark-wood trim, golden chanter — rather than tartan,
+  // violet, brick-brown, sea-glass green, cherry-red or navy.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so every deer,
+  // fox, hare, owl, every busker and vendor — including the banjo picker, tambourine player and
+  // recorder above — had all settled, then a further 9000 frames sampling every live NPC's own
+  // position every 15th frame into a cloud) swept a 0.5 m grid of the forest floor around the
+  // cluster (x from -35 to -8, z from 18 to 42, clear everywhere of `game.zones.blocked()`) against
+  // all of this wood's own physics boxes (knee-to-head band only), physics circles and the tracked
+  // cloud, then refined on a 0.1 m grid. `(-18.85, 20.05)` came back clearest: 4.45 m from the
+  // nearest box, circle or cloud point, at radius 27.5 from the wood's own origin — well short of
+  // the 58 m radius where `forestRegion()`'s own procedural fill takes over — 7.11 m from the banjo
+  // picker, 8.51 m from the recorder and 13.69 m from the tambourine player. A further 70 s of
+  // simulated frames found nobody wandering any closer than that same 4.45 m. Ground there rolls
+  // very gently (`ground0` runs 1.174-1.218 m across the surrounding 0.6 m square), well inside what
+  // `Bagpiper`'s own ground lookup already handles, so no `placeT`/`boxT` call was needed. Shirt
+  // colour 0x9a7a4a checked against every shirt colour already drawn in this wood above first, and
+  // bag colour 0x3a5a2a checked against every other bagpiper's own bag colour across the six other
+  // worlds (tartan red, violet, brick-brown, sea-glass green, cherry-red, navy) — no clash either
+  // way.
+  //
+  // Learned the same lesson every busker in this wood already paid for: `blinkT0`/`idleT0`/`sway0`
+  // frozen the usual `1e6`/`1e6`/`0` way, and no `cries` handed to `Bagpiper` itself, since its own
+  // cry-reset draws off the *shared* global `rnd()` sequence; the toast instead runs off a local
+  // `U.push` timer keyed to this wood's own seeded `r()`, with `t0` drawn from that same local `r()`
+  // too. Wrote the facing angle off the recorder's own literal coordinates
+  // (`atan2(-16.69 - bgx7, 28.28 - bgz7)`) rather than reusing `rcx7`/`rcz7`, which are `const`s
+  // block-scoped inside that recorder's own `{ }` well above and throw `ReferenceError` once that
+  // block closes — the same trap every busker round in this wood already paid for.
+  //
+  // Built dead last of everything this wood adds, right after the boomerang thrower above and right
+  // before `spawnBySquirrel()`'s own call, the same tail-end spot every round like this uses, for the
+  // usual reason: `makeHuman()`/`randomPerson()` both draw off this wood's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Whisper Woods' own friend total up
+  // by exactly one, every other world's own total unchanged. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the bag, drones and chanter read clearly
+  // next to the rest of this wood's own busker cluster is unverified — the usual caveat every round
+  // like this carries. The `Bagpiper` rollout is now complete: all seven worlds have one, the same
+  // as `Banjo`, `Tambourine` and `Recorder` before it.
+  { const bgx7 = -18.85, bgz7 = 20.05, bgry7 = atan2(-16.69 - bgx7, 28.28 - bgz7);
+    const pipeWard7 = makeWardrobe(r, { shirts: [0x9a7a4a], pants: [0x2a2420, 0x3a3327] });
+    const piper7 = makeHuman({ ...randomPerson(r, { female: r.chance(0.3), child: false, elder: r.chance(0.3), wardrobe: pipeWard7 }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(piper7.group);
+    game.npcs.push(new Bagpiper(game, piper7, { x: bgx7, z: bgz7, ry: bgry7, bagColor: 0x3a5a2a, trimColor: 0x2a2018, pipeColor: 0xc9a35a, t0: r() * 10 }));
+    const pipeLines7 = ['No owl hoot carries like this. Just lungs and a bag.', "Mind your claws, puss \u2014 that bag doesn't care for surprises any more than you'd care for a tail-pull.", "Three drones hold one note. The chanter's the only one that gets to argue."];
+    let pipeCryT7 = r.range(9, 16);
+    U.push((dt) => { pipeCryT7 -= dt; if (pipeCryT7 <= 0) { pipeCryT7 = r.range(9, 16); const c = game.cat.group.position; if (dist2(bgx7, bgz7, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(pipeLines7) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
