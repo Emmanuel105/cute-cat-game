@@ -65504,3 +65504,42 @@ unchanged. No visual check was possible in this environment (no browser, no Play
 the scrub reads against this city's own factory floor is unverified — the usual caveat every round
 like this carries. `Washboard` has now reached four of the seven worlds; Sunny Shore, Frosty Peak
 and Whisper Woods are still open.
+
+## Round 2224 — the washboard reaches Sunny Shore
+
+`Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy Land,
+round 2223 Robot City) had reached four of the seven worlds. Sunny Shore already has a fiddler, an
+organ grinder, a harmonica busker, a tambourine player, a recorder player, a bagpiper and a pair of
+spoons scattered across its busking corner — every string, reed and skin this game owns — but no
+corrugated tin, the same gap every earlier stop on this rollout has closed in turn.
+
+**A busker now kneels on open sand near the middle of the beach, a small washboard strapped to the
+chest, both hands raking down the ridges in a fast alternating scrub.** *"Salt won't touch tin the
+way it eats through everything else out here."* *"Mind your claws, puss — these ridges scratch
+harder than they look."* *"No strings to break out here, no reeds to swell. Just two thimbles and
+some good tin."* Saying hello to them raised Sunny Shore's own friend count from 295 to 296.
+
+No new controller: `Washboard` (55-npcs.js) reused unchanged. A headless probe (`game.load(4,
+'from-hub')`, 3600 settling frames so every crab, gull, sunbather and busker already in this world
+had settled, then a second pass tracking every live NPC's own position every 10th frame over 9000
+more frames into a cloud) swept a 2 m grid of open sand (radius capped at 58 m, short of
+`beachRegion()`'s own procedural fill boundary) against this coast's own live physics boxes,
+circles, the tracked cloud and `game.zones.blocked()`, then refined on a quarter-metre grid.
+`(0.25, -3)` came back clearest: 4.8 m from the nearest tracked box, circle or cloud point — clear
+of the sandcastle, the umbrellas and the whole busking corner further north. Ground there runs a
+gentle 0.64 m (`ground0`), so no terrain work was needed, and shirt colour 0x8a9a6a checked clean
+against every colour already in this coast's build (nearest neighbour 33.8 units away in RGB
+space).
+
+Sunny Shore is built twice in the same test (`from-prev` then `from-next`), the same lesson every
+other stop on this rollout already paid for: no `cries` handed to `Washboard` itself, since its
+own cry-reset draws off the *shared* global `rnd()` sequence and a second build would draw a
+different value than the first. The toast instead runs off a local `U.push` timer keyed to this
+coast's own `r()`, same as the tambourine, the recorder and every other busker above.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and Sunny Shore's own friend total moved
+by exactly one (295 → 296) with every other world's own total unchanged. No visual check was
+possible in this environment (no browser, no Playwright), so whether the scrub reads against this
+coast's own sand is unverified — the usual caveat every round like this carries. `Washboard` has
+now reached five of the seven worlds; only Frosty Peak and Whisper Woods are still open.

@@ -63444,6 +63444,53 @@ function buildBeach(game, entry) {
     game.npcs.push(new CrabCatcher(game, crabKid, crabRig, { x: ccx, z: ccz, ry: ccry, waterX: ccwx, waterZ: ccwz,
       cries: ['Got a nibble that time!', 'Careful, puss, it pinches.', "Bucket's only got two in it so far."] })); }
 
+  // `Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy
+  // Land, round 2223 Robot City) has reached four of the seven worlds. This coast already has a
+  // fiddler, an organ grinder, a harmonica busker, a tambourine player, a recorder player, a
+  // bagpiper and a pair of spoons scattered across it — every string, reed and skin this game owns
+  // — but no corrugated tin, the same gap every earlier stop on this rollout has closed in turn.
+  //
+  // **A busker now kneels on open sand well south of the busking corner, a small washboard strapped
+  // to the chest, both hands raking down the ridges in a fast alternating scrub.** *"Salt won't
+  // touch tin the way it eats through everything else out here."* *"Mind your claws, puss — these
+  // ridges scratch harder than they look."* *"No strings to break out here, no reeds to swell. Just
+  // two thimbles and some good tin."* Saying hello to them is a new friend.
+  //
+  // No new controller: `Washboard` (55-npcs.js) reused unchanged, same as every other stop on this
+  // rollout. A headless probe (`game.load(4, 'from-hub')`, 3600 settling frames so every crab,
+  // gull, sunbather and busker above had already settled, then a second pass tracking every live
+  // NPC's own position every 10th frame over 9000 more frames into a cloud) swept a 2 m grid of
+  // open sand (radius capped at 58 m, short of `beachRegion()`'s own procedural fill boundary)
+  // against this coast's own live physics boxes, circles, the tracked cloud and
+  // `game.zones.blocked()` (1.5 m pad), then refined on a quarter-metre grid. `(0.25, -3)` came
+  // back clearest: 4.8 m from the nearest tracked box, circle or cloud point, at radius 3 — clear
+  // of the sandcastle, the umbrellas and the whole busking corner further north. Ground there runs
+  // a gentle 0.64 m (`ground0`), so no terrain work was needed. Shirt colour 0x8a9a6a checked
+  // clean against every shirt literal already drawn on this coast — nearest neighbour sits 33.8
+  // units away in RGB space.
+  //
+  // Sunny Shore is built twice in the same test (`from-prev` then `from-next`), the same lesson
+  // every other stop on this rollout already paid for: no `cries` handed to `Washboard` itself,
+  // since its own cry-reset draws off the *shared* global `rnd()` sequence and a second build
+  // would draw a different value than the first. The toast instead runs off a local `U.push` timer
+  // keyed to this coast's own `r()`, same as the tambourine, the recorder and every other busker
+  // above.
+  //
+  // Built dead last of everything this coast adds, right before `spawnBySquirrel()`'s own call,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this coast's own shared
+  // `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+  // random pick already placed above it.
+  { const swbx = 0.25, swbz = -3, swbry = atan2(0 - swbx, 0 - swbz);
+    const swbWard = makeWardrobe(r, { shirts: [0x8a9a6a], pants: [0x3a3a3a, 0x2a2a2a] });
+    const swbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: swbWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(swbRig.group);
+    game.npcs.push(new Washboard(game, swbRig, { x: swbx, z: swbz, ry: swbry, t0: r() * 10 }));
+    const swbLines = ["Salt won't touch tin the way it eats through everything else out here.", 'Mind your claws, puss — these ridges scratch harder than they look.', 'No strings to break out here, no reeds to swell. Just two thimbles and some good tin.'];
+    let swbCryT = r.range(9, 16);
+    U.push((dt) => { swbCryT -= dt; if (swbCryT <= 0) { swbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(swbx, swbz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(swbLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
