@@ -30016,6 +30016,62 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new Welder(game, rwRig, { x: rwx, z: rwz, ry: rwry,
       cries: ["Seam's clean enough to pass inspection twice over.", "Mind your eyes, puss \u2014 don't stare at the bright bit.", "Last patch job before the whistle. Hope it holds."] })); }
 
+  // `Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy
+  // Land) has reached three of the seven worlds so far. This city's own factory floor already has a
+  // fiddler, a harmonica busker, an organ-grinder, a tambourine shaker, a recorder player, two
+  // bagpipers and a pair of spoons scattered across it \u2014 every reed, string and skin this game
+  // owns \u2014 but, same gap every other stop on this rollout has closed in turn, no corrugated tin.
+  // **A busker now stands alone on open factory floor well west of downtown, a small washboard
+  // strapped to the chest, both hands raking down the ridges in a fast alternating scrub.** *"Half
+  // this city runs on gears \u2014 the other half can run on tin and two thimbles."* *"Mind your
+  // claws, puss \u2014 these ridges bite harder than a servo."* *"No circuit board under this one.
+  // Just scrap metal and a steady wrist."* Saying hello to them is a new friend.
+  //
+  // No new controller: `Washboard` (55-npcs.js) reused unchanged, same as every other stop on this
+  // rollout. A headless probe (the stub-three harness `test/run.mjs` itself uses: `game.load(2,
+  // 'from-prev')`, 3600 settling frames so every wandering robot, busker and vignette above had
+  // settled, then a second pass tracking every live NPC's own position every 10th frame over 9000
+  // more frames into a cloud) swept a 2 m grid of the open factory floor (radius 15-90, short of the
+  // 98 m `robotRegion()` fill boundary) against this city's own live physics boxes, circles, the
+  // tracked cloud and `game.zones.blocked()` (1.5 m pad), then refined on a quarter-metre grid.
+  // `(-58, 51.5)` came back clearest: 6.75 m from the nearest tracked box, circle or cloud point, at
+  // radius 77.9 \u2014 clear of the whole busker scatter and the welder above. A further re-check
+  // (4200 more frames, sampling every 5th frame) found nobody wandering closer than 7.13 m
+  // throughout. This city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot,
+  // confirmed), so no terrain work was needed. Shirt colour 0x9a8a3a checked by hand against every
+  // `shirts: [0x` literal already in this city's own build \u2014 no exact clash.
+  //
+  // Robot City is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson every other stop on this rollout already paid for: no `cries` handed to `Washboard`
+  // itself, since its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global `rnd()`
+  // sequence every time it fires, and a second build in the same test run would draw a different
+  // value than the first. The toast instead runs off a local `U.push` timer keyed to this city's own
+  // `r()`, same as the fiddler, the bagpipers and every other busker above, and `t0`, `blinkT0`,
+  // `idleT0` and `sway0` are all drawn from that same local `r()` too, rather than left to default
+  // onto the shared sequence.
+  //
+  // Built dead last of everything this city adds, right after the welder above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and this city's own
+  // friend total moved by exactly one. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the scrub reads against this city's own factory floor is unverified
+  // \u2014 the usual caveat every round like this carries. `Washboard` has now reached four of the
+  // seven worlds; Sunny Shore, Frosty Peak and Whisper Woods are still open.
+  { const rcwx = -58, rcwz = 51.5, rcwry = atan2(0 - rcwx, 0 - rcwz);
+    const rcwWard = makeWardrobe(r, { shirts: [0x9a8a3a], pants: [0x2a2420, 0x3a3a3a] });
+    const rcwRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: rcwWard }),
+      hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x3a2a1e, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(rcwRig.group);
+    game.npcs.push(new Washboard(game, rcwRig, { x: rcwx, z: rcwz, ry: rcwry, t0: r() * 10 }));
+    const rcwLines = ['Half this city runs on gears \u2014 the other half can run on tin and two thimbles.', 'Mind your claws, puss \u2014 these ridges bite harder than a servo.', 'No circuit board under this one. Just scrap metal and a steady wrist.'];
+    let rcwCryT = r.range(9, 16);
+    U.push((dt) => { rcwCryT -= dt; if (rcwCryT <= 0) { rcwCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(rcwx, rcwz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(rcwLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -65463,3 +65463,44 @@ unchanged. No visual check was possible in this environment (no browser, no Play
 the scrub reads against this land's own sweet-ground is unverified — the usual caveat every round
 like this carries. `Washboard` has now reached three of the seven worlds; Robot City, Sunny Shore,
 Frosty Peak and Whisper Woods are still open.
+
+## Round 2223 — the washboard reaches Robot City
+
+`Washboard` (55-npcs.js, round 2208 the Neighborhood, round 2209 Victorian, round 2222 Candy Land)
+had reached three of the seven worlds. Robot City's own factory floor already has a fiddler, a
+harmonica busker, an organ-grinder, a tambourine shaker, a recorder player, two bagpipers and a
+pair of spoons — every reed, string and skin this game owns — but no corrugated tin, the same gap
+every earlier stop on this rollout has closed in turn.
+
+**A busker now stands alone on open factory floor well west of downtown, a small washboard strapped
+to the chest, both hands raking down the ridges in a fast alternating scrub.** *"Half this city runs
+on gears — the other half can run on tin and two thimbles."* *"Mind your claws, puss — these ridges
+bite harder than a servo."* *"No circuit board under this one. Just scrap metal and a steady
+wrist."* Saying hello to them raised Robot City's own friend count from 289 to 290.
+
+No new controller: `Washboard` (55-npcs.js) reused unchanged. A headless probe (`game.load(2,
+'from-prev')`, 3600 settling frames so every wandering robot, busker and vignette already in this
+city had settled, then a second pass tracking every live NPC's own position every 10th frame over
+9000 more frames into a cloud) swept a 2 m grid of the open factory floor (radius 15–90, short of
+the 98 m `robotRegion()` fill boundary, to stay clear of chunks the outer-country fill only loads
+near the cat) against this city's own live physics boxes, circles, the tracked cloud and
+`game.zones.blocked()`, then refined on a quarter-metre grid. `(-58, 51.5)` came back clearest:
+6.75 m from the nearest tracked box, circle or cloud point, at radius 77.9 — clear of the whole
+busker scatter and the welder. A further re-check (4200 more frames, sampling every 5th frame)
+found nobody wandering closer than 7.13 m throughout. The floor there is a flat `flatPlane()`
+(`ground0` = 0), so no terrain work was needed, and shirt colour 0x9a8a3a checked clean against
+every colour already in this city's build.
+
+Robot City is built twice in the same test (`from-prev` then `from-next`), the same lesson every
+other stop on this rollout already paid for: no `cries` handed to `Washboard` itself, since its own
+cry-reset draws off the *shared* global `rnd()` sequence and a second build would draw a different
+value than the first. The toast instead runs off a local `U.push` timer keyed to this city's own
+`r()`, same as every other busker above.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `git stash` comparison confirmed
+Robot City's own friend total moved by exactly one (289 → 290) with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the scrub reads against this city's own factory floor is unverified — the usual caveat every round
+like this carries. `Washboard` has now reached four of the seven worlds; Sunny Shore, Frosty Peak
+and Whisper Woods are still open.
