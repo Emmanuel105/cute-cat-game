@@ -63709,6 +63709,52 @@ function buildBeach(game, entry) {
     let swbCryT = r.range(9, 16);
     U.push((dt) => { swbCryT -= dt; if (swbCryT <= 0) { swbCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(swbx, swbz, c.x, c.z) < 400) { game.toast('🎶 "' + r.pick(swbLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Cobbler` (55-npcs.js, round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City) has
+  // reached three of the seven worlds so far. Fourth stop: this coast has a fiddler, an organ
+  // grinder, a harmonica busker, a tambourine player, a bagpiper and now a washboard busker above
+  // — every sound this game's own buskers make — but nobody mending the one thing that actually
+  // wears through out here: a sandal sole, scuffed raw by every barefoot errand across hot sand and
+  // sharp shell. Same controller carried over unchanged: a mender kneels at a low bench, a boot
+  // fitted over an iron last, one hand gripping the toe steady while the other brings a small
+  // hammer down again and again. **Well south of the busking corner, on open dry sand, a cobbler
+  // now kneels at a small bench, a boot propped on an iron last, driving tacks into its sole one at
+  // a time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your
+  // claws, puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel.
+  // Fair enough, and I'll stand by it."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // sunbather and busker above — including the washboard busker just above — had settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into
+  // a 237,600-point cloud) swept a 2 m grid of open dry sand (radius 4-56, short of
+  // `beachRegion()`'s own procedural fill boundary at 58) against this coast's own live physics
+  // boxes in the knee-to-head band, its physics circles, the tracked cloud and
+  // `game.zones.blocked()` (1.5 m pad), then refined on a half-metre grid. `(-20, -21.5)` came back
+  // clearest: 3.6 m from the nearest tracked box, circle or cloud point (a wandering crab, not a
+  // fixed prop), at radius 29.6 — west of the whole busking corner and clear of the two blocked
+  // rectangles and the circle this coast's own `zones` already carve out nearby. Ground there reads
+  // a flat 0.87 m (`ground0`), the gentle dune swell this coast's own `T()` gives everywhere west of
+  // its surf ridge, so no terrain work was needed. `ry` points the kneeling mender back toward the
+  // coast's own centre, with the bench built 0.5 m out along that same facing line. Shirt colour
+  // 0x6e451c checked by hand against every shirt literal already in this coast's own build — nearest
+  // neighbour sits 41.5 units away in RGB space.
+  //
+  // Sunny Shore is built once in the test (`game.load(4, 'from-hub')`), so unlike the washboard
+  // rollout's multi-build stops, `cries` are handed straight to `Cobbler` itself, same as the
+  // Victorian and Frosty Peak stops on this same rollout.
+  //
+  // Built dead last of everything this coast adds, right after the washboard busker above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/
+  // `randomPerson()` both draw off this coast's own shared `r()` sequence unconditionally, and a
+  // fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const cbx = -20, cbz = -21.5, cbry = atan2(0 - cbx, 0 - cbz);
+    const cbWard = makeWardrobe(r, { shirts: [0x6e451c], pants: [0x2a2420, 0x332e28], shoes: [0x2a2018] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: false, child: false, elder: r.chance(0.35), wardrobe: cbWard }),
+      apron: 0x3a2a1e, hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x332e28, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.25) });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cbx, z: cbz, ry: cbry,
+      cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

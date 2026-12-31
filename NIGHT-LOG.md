@@ -65759,3 +65759,34 @@ environment (no browser, no Playwright), so whether the bench and hammer read cl
 glowing metal floor is unverified — the usual caveat every round like this carries. `Cobbler` has
 now reached three of the seven worlds; Candy Land, Sunny Shore, the Neighborhood and Whisper Woods
 remain open for a future round to pick up.
+
+## Round 2231 — the cobbler reaches Sunny Shore
+
+`Cobbler` (round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City) had three stops.
+This coast already has a fiddler, an organ grinder, a harmonica busker, a tambourine player, a
+bagpiper and a washboard busker — every sound this game's buskers make — but nobody mending the
+one thing that actually wears out here: a sandal sole, scuffed raw by hot sand and sharp shell.
+
+**Well south of the busking corner, on open dry sand, a cobbler now kneels at a small bench, a boot
+propped on an iron last, driving tacks into its sole one at a time.** *"Every sole tells its own
+story, if you know where the wear sits."* *"Mind your claws, puss — a loose tack's sharper than it
+looks."* *"Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."* Saying hello to
+them raised Sunny Shore's own friend count from 296 to 297.
+
+No new controller: `Cobbler` carried over unchanged, same `game.physics.ground0()` kneeling trick
+its own constructor already makes. A headless probe (`game.start('new')`, `game.load(4,
+'from-hub')`, 3600 settling frames so every crab, gull, sunbather and busker had settled, then 9000
+more tracking every live NPC into a 237,600-point cloud) swept open dry sand (radius 4–56, short of
+`beachRegion()`'s own fill boundary at 58) against this coast's own physics boxes, circles, the
+cloud and `game.zones`. `(-20, -21.5)` came back clearest: 3.6 m from the nearest tracked hazard (a
+wandering crab, not a fixed prop), flat ground (`ground0` = 0.87), west of the busking corner and
+clear of the hand-carved zone rectangles nearby. Sunny Shore builds only once in the test, so
+`cries` went straight to `Cobbler` itself rather than a local toast timer.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Sunny Shore's own friend total moved by exactly one (296 →
+297) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against the
+sand is unverified — the usual caveat every round like this carries. `Cobbler` has now reached four
+of the seven worlds; Candy Land, the Neighborhood and Whisper Woods remain open for a future round
+to pick up.
