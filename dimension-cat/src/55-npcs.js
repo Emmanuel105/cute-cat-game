@@ -3238,6 +3238,42 @@ class Stirrer {
   }
 }
 
+// ---------------------------------------------------------------- taffy puller: standing with both arms working together, a candy-cane-striped rope
+// stretches taut between the two hands as the elbows straighten, then slackens into a loose fold as
+// they draw back in — the real pull-and-fold rhythm of hand-pulled taffy, not a loop, a spin or a toss
+// like every other use of `TEX.candyCane()` already scattered through this file. A small puff of sugar
+// dust marks the fold, the same soft-landing trick the sack race's own stakes already use instead of sparks.
+class TaffyPuller {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🍬', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const stripeM = mat(0xffffff, { roughness: 0.4, map: TEX.candyCane() });
+    this.taffy = group(0, 0, 0, game.world); noInk(mesh(G.cyl(0.028, 0.028, 1, 6), stripeM, { rx: PI / 2, shadow: 'none', parent: this.taffy }));
+    this.hL = V3(); this.hR = V3(); this.folded = false;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, t = this.t;
+    rig.animate(0, false, dt, t);
+    const pull = sin(t * 1.1) * 0.5 + 0.5;   // 0 = folded in close to the chest, 1 = arms out and the rope stretched taut
+    if (!rig.gesture) for (const A of rig.arms) {
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.1, 8, dt);
+      A.sh.rotation.z = (A === rig.arms[0] ? 1 : -1) * (0.3 + pull * 0.25);
+      A.el.rotation.x = damp(A.el.rotation.x, -1.8 + pull * 1.5, 8, dt);
+    }
+    rig.hands[0].getWorldPosition(this.hL); rig.hands[1].getWorldPosition(this.hR);
+    const len = max(0.05, this.hL.distanceTo(this.hR));
+    this.taffy.position.copy(this.hL).lerp(this.hR, 0.5); this.taffy.lookAt(this.hR); this.taffy.scale.set(1, 1, len);
+    const folded = pull < 0.1;
+    if (folded && !this.folded) this.game.fx.emit(this.taffy.position.x, this.taffy.position.y, this.taffy.position.z, { count: 5, colors: [0xffffff, 0xffe9f4], speed: 0.5, up: 0.4, life: 0.4, gravity: 3 });
+    this.folded = folded;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- knitter: seated, two needles tucked in one hand click back and forth, and the knitted strip between them actually grows row by row — until it's long enough, when it's cast off (a little puff of fluff, a fresh colour) and the next one starts from nothing
 class Knitter {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, stripes = [0xff6fb5, 0x7fd7ff, 0xffd54a], cries = null, cryIcon = '🧶', t0 = null, cryT0 = null, rowT0 = null, period0 = null }) {

@@ -65624,3 +65624,36 @@ so whether the scrub reads against this wood's own forest floor is unverified �
 every round like this carries. The `Washboard` rollout is now complete: all seven worlds have one,
 the same way the boomerang, the bagpiper, the banjo, the tambourine and the recorder closed theirs
 before it.
+
+## Round 2227 — a taffy puller, a genuinely new vignette in Candy Land
+
+Candy Land has a fudge maker stirring a cauldron, a chili cook, a rope coiler, a chalk artist and
+dozens more besides, but in over 2000 rounds nobody had ever actually pulled taffy — the one
+candy-making motion this land's whole cast had never performed.
+
+**South of the chocolate river, a sweets-maker in an apple-green shirt and a cream apron stands
+pulling a long candy-cane-striped rope of taffy — elbows straightening to stretch it taut, then
+folding back in until it slackens, a little puff of sugar dust marking every fold.** *"Pull and
+fold, pull and fold — that's what gets the shine in."* *"Three hundred pulls, near enough. My arms
+don't lie about it."* *"Mind the claws, puss — fresh taffy sticks to everything it touches."*
+Saying hello to her raised Candy Land's own friend count from 278 to 279.
+
+A new controller, `TaffyPuller` (55-npcs.js): both elbows straighten and bend together on a slow
+cycle, and a single candy-cane-striped cylinder is stretched between the two tracked hand positions
+every frame (the same trick `CatsCradle`'s own string loop and `DogWalker`'s own lead already use)
+so the rope visibly lengthens and slackens in time with the arms, rather than looping or spinning
+like everything else `TEX.candyCane()` is already wrapped around in this game. A headless probe
+(`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a further 9000 frames
+tracking every live NPC's position every 10th frame into a cloud) swept a 2 m grid of the open
+sweet-grass south of the river (radius 15-70, short of where `candyRegion()`'s own procedural fill
+takes over) against this land's physics boxes, circles and the tracked cloud, then refined on a
+0.1 m grid. `(-20.7, -53.2)` came back clearest: 6.88 m from anything tracked, 7.2 m from the rope
+coiler, the nearest other soul in this land's cast. Ground there is flat (`ground0` = 0), so no
+terrain work was needed, and the shirt colour (an apple green, 0xc0ed62) checked 61.8 units clear
+in RGB space of every one of the 452 distinct colours already drawn in this land's build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and Candy Land's own friend total moved by
+exactly one with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the stretch-and-fold reads clearly against the
+sweet-grass is unverified — the usual caveat every round like this carries.
