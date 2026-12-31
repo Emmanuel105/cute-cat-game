@@ -65262,3 +65262,40 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 and chanter read against this coast's own sand is unverified — the usual caveat every round like this
 carries. `Bagpiper` has now reached four of the seven worlds; the Neighborhood, Candy Land and Whisper
 Woods are still open.
+
+## Round 2218 — the bagpiper reaches Candy Land
+
+`Bagpiper` (round 2214, Frosty Peak; round 2215, Robot City; round 2216, Victorian; round 2217, Sunny
+Shore) plays its fifth world tonight. **A piper now stands alone on a quiet stretch of open
+sweet-ground north of this land's own cluster of street musicians — the banjo picker, tambourine
+player and recorder player — working a cherry-red bag under one elbow while three cream drones fan up
+off his shoulder, both hands holding a chanter down in front of him.** *"No barrel organ does this.
+Just lungs and a bag."* *"Mind your claws, puss — that bag doesn't care for surprises any more than
+you'd care for a tail-pull."* *"Three drones hold one note. The chanter's the only one that gets to
+argue."* Saying hello to him is a new friend (276 → 277).
+
+No new controller or geometry: the same class the mountain, the city, the town and the coast already
+use, recoloured a fifth way — cherry-red bag, cream trim, teal shirt — rather than tartan, violet,
+brick-brown or sea-glass green. Candy Land is built twice in the same test run (once `from-prev`, once
+more `from-next`), the same lesson every other recolour of this land's own buskers already paid for:
+cries run off a local `U.push` timer keyed to this land's own `r()` rather than through `Bagpiper`'s
+own `cries` option, since its cry-reset draws a fresh value off the *shared* global `rnd()` sequence
+every time one fires; `t0`, `blinkT0`, `idleT0` and `sway0` are all drawn from that same local `r()`
+too.
+
+A headless probe (`game.start('new')`, `game.travel(1, 'from-prev')`, 3600 settling frames, then a
+further 9000 frames tracking every live NPC's own position every 15th frame into a cloud) swept a 2 m
+grid of this land's open sweet-ground from radius 10 to 85 — short of the 92 m radius where
+`candyRegion()`'s own procedural fill takes over — rejecting anywhere `game.zones.blocked()` claims,
+scored against every physics box, circle and the tracked cloud, then refined on a quarter-metre grid.
+`(-35, 76.4)` came back clearest: 7.27 m from anything at the settle snapshot, and a further 70 s
+re-check found nobody wandering closer than 7.67 m throughout. Candy Land's floor is one flat plane,
+so no terrain work was needed. Shirt colour 0x3a8a9a checked against every shirt colour already drawn
+in this land — no clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held, and Candy Land's own friend total moved by
+exactly one (276 → 277) on both of its builds in the same test run. No visual check was possible in
+this environment (no browser, no Playwright), so whether the bag, drones and chanter read against this
+land's own sweet-ground is unverified — the usual caveat every round like this carries. `Bagpiper` has
+now reached five of the seven worlds; the Neighborhood and Whisper Woods are still open.

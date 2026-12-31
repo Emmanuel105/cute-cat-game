@@ -20468,6 +20468,62 @@ function buildCandyLand(game, entry) {
     game.npcs.push(new BoomerangThrower(game, cbgRig, { x: cbgx, z: cbgz, ry: cbgry,
       cries: ["Comes back every time \u2014 unless the wind's doing something stupid.", "Mind your tail, puss \u2014 this thing doesn't know whose face is in the way.", "Four throws, four catches. Today's a good day, same as every day here."] })); }
 
+  // `Bagpiper` (55-npcs.js, round 2214, Frosty Peak; round 2215, Robot City; round 2216, Victorian;
+  // round 2217, Sunny Shore) plays its fifth world here, recoloured a fifth way: a cherry-red bag,
+  // cream trim and a teal shirt, instead of the mountain's tartan, the city's violet, the town's
+  // brick-brown or the coast's sea-glass green. A piper now stands alone on a quiet stretch of open
+  // sweet-ground north of this land's own cluster of street musicians (the banjo picker, tambourine
+  // player and recorder player above), working the bag under one elbow while three cream drones fan
+  // up off his shoulder, both hands holding a chanter down in front of him. Saying hello to him is a
+  // new friend, this land's own total rising from 276 to 277.
+  //
+  // A headless probe (a scratch script against `test/stub-three.mjs`: `game.start('new')`,
+  // `game.travel(1, 'from-prev')`, 3600 settling frames so every gingerbread man and vignette above
+  // had settled, then a second pass sampling every live NPC's own position every 15th frame over
+  // 9000 more frames into a tracked cloud) swept a 2 m grid of open sweet-ground (radius 10-85, short
+  // of the 92 m radius where `candyRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()` (1.5 m pad), this land's own live physics boxes (knee-to-head band only),
+  // physics circles and the whole tracked cloud, then refined on a quarter-metre grid. `(-35, 76.4)`
+  // came back clearest: 7.27 m from the nearest tracked box, circle or cloud point, at radius 84 —
+  // short of the 92 m fill boundary and clear of every other performer on this land's own
+  // sweet-ground. A further 70 s re-check (4200 more frames, sampling every live NPC every 5th frame)
+  // found nobody wandering closer than 7.67 m throughout. Candy Land never uses terrain height
+  // (`ground0` reads a plain 0 at this spot, confirmed), so no terrain work was needed. Shirt colour
+  // 0x3a8a9a checked by hand against every `shirt:`/`shirts: [0x` literal already in this land's own
+  // build — it appears nowhere in it.
+  //
+  // Candy Land is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson every other recolour of this land's own buskers already paid for: no `cries` handed to
+  // `Bagpiper` itself — its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global
+  // `rnd()` sequence every time one fires, and a second build in the same test run would draw a
+  // different value than the first. The toast instead runs off a local `U.push` timer keyed to this
+  // land's own `r()`, same as the banjo, tambourine and recorder players above, and `t0`,
+  // `blinkT0`, `idleT0` and `sway0` are all drawn from that same local `r()` too, rather than left to
+  // default onto the shared sequence.
+  //
+  // Built dead last of everything this land adds, right after the boomerang kid above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this land's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean after this change: exit 0, every check `ok`, 0
+  // console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and this land's own
+  // friend total moved by exactly one. No visual check was possible in this environment (no browser,
+  // no Playwright), so whether the bag, drones and chanter read against this land's own sweet-ground
+  // is unverified — the usual caveat every round like this carries. `Bagpiper` has now reached five of
+  // the seven worlds; the Neighborhood and Whisper Woods are still open.
+  { const cbpx = -35, cbpz = 76.4, cbpry = atan2(0 - cbpx, 0 - cbpz);
+    const cbpWard = makeWardrobe(r, { shirts: [0x3a8a9a], pants: [0x2a2420, 0x3a3a3a] });
+    const cbpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.3), wardrobe: cbpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(cbpRig.group);
+    game.npcs.push(new Bagpiper(game, cbpRig, { x: cbpx, z: cbpz, ry: cbpry, t0: r() * 10,
+      bagColor: 0xc23b3b, trimColor: 0xe8dcc0, pipeColor: 0xc9a35a }));
+    const cbpLines = ['No barrel organ does this. Just lungs and a bag.', "Mind your claws, puss \u2014 that bag doesn't care for surprises any more than you'd care for a tail-pull.", "Three drones hold one note. The chanter's the only one that gets to argue."];
+    let cbpCryT = r.range(9, 16);
+    U.push((dt) => { cbpCryT -= dt; if (cbpCryT <= 0) { cbpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cbpx, cbpz, c.x, c.z) < 400) { game.toast('🪈 "' + r.pick(cbpLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
