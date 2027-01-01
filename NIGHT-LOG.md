@@ -66314,3 +66314,48 @@ environment (no browser, no Playwright), so whether the bench, bottles and herb 
 against this coast's own sand is unverified — the usual caveat every round like this carries.
 `Apothecary` has now reached five of the seven worlds; two remain (Candy Land, the Neighborhood)
 for future rounds to pick up.
+
+## Round 2245 — the apothecary reaches Candy Land
+
+`Apothecary` (controller `Stirrer`, 55-npcs.js) had reached five of the seven worlds (Victorian,
+round 2235; Robot City, round 2241; Frosty Peak, round 2242; Whisper Woods, round 2243; Sunny
+Shore, round 2244). Sixth stop: Candy Land, which already has every busker this game owns, a
+taffy puller, a river angler and a cobbler, but nobody grinding a cure for the one ailment this
+land guarantees — a bellyache from too many sweets. **North of the gumdrop patches, on open
+sweet-ground short of the candy-cane forest, an apothecary now works a small counter, grinding
+something green to paste in a shallow stone mortar, a pair of corked bottles and a tied herb
+bundle laid out beside it.** *"Peppermint oil for a bellyache, something bitter for a toothache
+gone sharp on sweets. Nothing at all, sadly, for a cat's own curiosity."* *"Mind your nose, puss —
+crushed liquorice root stings worse than it smells."* *"Every apothecary in this land grinds the
+same six roots and calls each one a different cure."* Saying hello to them is a new friend.
+
+No new controller or prop: `Stirrer` and `makeApothecaryBench()` carried over unchanged, same
+green herb-paste colours and pestle as every other stop. A headless probe (the same stub-three
+harness `test/run.mjs` itself uses: `game.start('new')`, `game.travel(1, 'from-hub')` waited out
+for real against its own 520 ms fade timer rather than a bare `game.load()` — an early version of
+this probe skipped that wait and silently swept the wrong, still-loading world — then 3600
+settling frames so every busker, gingerbread man and vignette had settled, then 9000 more frames
+sampling every live NPC's own position every 10th frame into a 454,500-point cloud) swept a 2 m
+grid of open sweet-ground (radius 28-75, short of where `candyRegion()`'s own procedural fill
+takes over at 92) against this land's 1841 live physics boxes, the tracked cloud,
+`game.zones.blocked()` and the sixteen `makeGumdrops()` patches (which carry no physics box of
+their own, so a plain box sweep would have missed them), then refined on a quarter-metre grid.
+`(-23.5, 70.25)` came back clearest: 6.80 m from the nearest tracked box or cloud point, at radius
+74.1 — well short of the fill line and a good 13-15 m from the bagpiper and washboard busker, the
+nearest hand-placed stops on this side of the land. Ground there reads a flat 0 across the
+surrounding half-metre square, so no terrain work was needed.
+
+Candy Land is built twice in the same test (once `from-prev`, once more `from-next`): no `cries`
+handed to `Stirrer` itself, since its own cry-reset draws a fresh `rnd.range(9, 16)` off the shared
+global `rnd()` sequence and a second build would draw a different value. The toast instead runs
+off a local `U.push` timer keyed to this land's own `r()`, same trick the washboard busker and
+cobbler immediately above it already use. Shirt colours 0x5a6a48/0x4a6a48 and apron colour
+0x3a2e20 (the same wardrobe every `Apothecary` stop has worn) checked by hand against every
+`shirts: [0x` literal already in this land's own sprawling build — neither appears in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Candy Land's own friend total moved by exactly one
+(281 → 282) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read
+clearly against this land's own sweet-ground is unverified — the usual caveat every round like
+this carries. `Apothecary` has now reached six of the seven worlds; only the Neighborhood remains.
