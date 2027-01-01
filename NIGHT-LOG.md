@@ -65937,3 +65937,39 @@ environment (no browser, no Playwright), so whether the counter and mortar read 
 this town's own green is unverified — the usual caveat every round like this carries. A one-off
 vignette, the same as the taffy puller and the crabbing girl before it: nothing about a mortar and
 pestle asks to be rolled out to six more worlds, so none is planned.
+
+## Round 2236 — the ventriloquist reaches Robot City
+
+`Ventriloquist` (round 2235, Victorian) had reached just one of the seven worlds. Robot City's
+factory floor already had a welder, a mechanic, a sentry on patrol and a robot drummer keeping the
+place noisy, but no puppeteer act — and a ventriloquist's bench-and-dummy routine travels to any
+crowd, the same way the magician, the juggler and the mime already tour all seven.
+
+**Well south of downtown, on the open factory floor, a ventriloquist now sits on a bench working a
+dummy propped on one knee, its jaw clacking away.** *"Half this city runs on gears — mine still
+gets the same laughs either way."* *"Mind your claws, puss — that's stitched felt, not a mouse."*
+*"Throw my voice far enough and even the robots look round to check."* Saying hello to them raised
+Robot City's own friend count from 291 to 292.
+
+Same controller carried over unchanged, exactly as the cobbler rollout already set the pattern for
+this city: since Robot City is built twice in the same test run (once `from-prev`, once more
+`from-next`), `cries` were never handed straight to `Ventriloquist`'s own constructor — its cry
+timer draws off the *shared* global `rnd()` sequence, which would fire differently on each build
+and throw off later timing-sensitive checks the same way the washboard busker's particle bursts
+once did. Instead the toast runs off a local `U.push` timer keyed to this city's own seeded `r()`,
+with `t0` also drawn from that same local sequence.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so every wandering and
+patrolling robot, the welder, the cobbler and every other vignette had settled, then 9000 more
+frames sampling every live NPC's own position every 10th frame into a 213,300-point cloud) swept
+the open factory floor (radius 15-75, short of the 98 m `robotRegion()` fill boundary) against
+347 physics boxes, 268 physics circles, the cloud and `game.zones`. `(-6, -50)` came back clearest:
+6.69 m from the nearest tracked box, circle or cloud point, flat ground on every side sampled.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct comparison confirmed Robot City's own friend total moved by exactly one (291 → 292) with
+every other world's own total unchanged. No visual check was possible in this environment (no
+browser, no Playwright), so whether the bench and dummy read clearly against this city's own
+factory floor is unverified — the usual caveat every round like this carries. `Ventriloquist` has
+now reached two of the seven worlds; five remain for future rounds to pick up.

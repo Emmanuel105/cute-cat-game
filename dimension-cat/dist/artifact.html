@@ -44279,6 +44279,55 @@ function buildRobotCity(game, entry) {
     let coCryT = r.range(9, 16);
     U.push((dt) => { coCryT -= dt; if (coCryT <= 0) { coCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cox, coz, c.x, c.z) < 400) { game.toast('🔨 "' + r.pick(coLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Ventriloquist` (55-npcs.js, round 2235 Victorian) has reached one of the seven worlds so
+  // far. Second stop: this city's factory floor has a welder, a mechanic, a sentry on patrol, even
+  // a robot drummer — plenty of acts, but no puppeteer. Same controller carried over unchanged: a
+  // performer sits on a bench with a dummy braced upright on the near knee, the same hand-held-prop
+  // trick Cobbler's boot and Whittler's wood block already use, its hinged jaw clacking in a steady
+  // comic patter off the world clock alone. **Well south of downtown, on the open factory floor, a
+  // ventriloquist now sits on a bench working a dummy propped on one knee, its jaw clacking away.**
+  // *"Half this city runs on gears \u2014 mine still gets the same laughs either way."* *"Mind your
+  // claws, puss \u2014 that's stitched felt, not a mouse."* *"Throw my voice far enough and even
+  // the robots look round to check."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so every wandering and
+  // patrolling robot, the welder, the cobbler and every other vignette above had settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into
+  // a 213,300-point cloud) swept a 2 m grid of the open factory floor (radius 15-75, short of the
+  // 98 m `robotRegion()` fill boundary) against this city's 347 live physics boxes in the knee-to-
+  // head band, its 268 physics circles, the tracked cloud and `game.zones.blocked()`, then refined
+  // on a half-metre grid. `(-6, -50)` came back clearest: 6.69 m from the nearest tracked box,
+  // circle or cloud point, at radius 50.4 \u2014 well inside the fill boundary and clear of every
+  // vignette above. This city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot and
+  // every neighbour sampled, confirmed), so no terrain work was needed. Shirt colour 0x4a6a3a
+  // checked by hand against every hex literal already in this city's own build \u2014 no exact
+  // clash.
+  //
+  // Robot City is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson the cobbler and washboard busker above already paid for: no `cries` handed to
+  // `Ventriloquist` itself, since its own cry-reset draws a fresh `rnd.range(9, 16)` off the
+  // *shared* global `rnd()` sequence every time it fires, and a second build in the same test run
+  // would draw a different value than the first. The toast instead runs off a local `U.push` timer
+  // keyed to this city's own `r()`, same as the cobbler above, and `t0` is drawn from that same
+  // local `r()` too, rather than left to default onto the shared sequence.
+  //
+  // Built dead last of everything this city adds, right after the cobbler above, for the usual
+  // reason: `makeHuman()`/`randomPerson()` both draw off this city's own shared `r()` sequence
+  // unconditionally, and a fresh rig built any earlier would have shifted every random pick already
+  // placed above it.
+  { const vqx = -6, vqz = -50, vqry = atan2(-vqx, -vqz);
+    place(game, U, makeBench(), vqx, vqz, vqry); P.addBox(vqx, 0.4, vqz, 1.9, 0.8, 0.6, { cam: false });
+    const vqWard = makeWardrobe(r, { shirts: [0x4a6a3a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const vqRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: vqWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(vqRig.group);
+    game.npcs.push(new Ventriloquist(game, vqRig, { x: vqx, z: vqz, ry: vqry, seat: 0.48,
+      suitColor: r.pick([0x6a3a5a, 0x3a5a7a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]), t0: r() * 10 }));
+    const vqLines = ['Half this city runs on gears \u2014 mine still gets the same laughs either way.', 'Mind your claws, puss \u2014 that\u2019s stitched felt, not a mouse.', 'Throw my voice far enough and even the robots look round to check.'];
+    let vqCryT = r.range(9, 16);
+    U.push((dt) => { vqCryT -= dt; if (vqCryT <= 0) { vqCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(vqx, vqz, c.x, c.z) < 400) { game.toast('🎭 "' + r.pick(vqLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
