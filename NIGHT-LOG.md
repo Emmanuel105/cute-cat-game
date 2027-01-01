@@ -65820,3 +65820,36 @@ environment (no browser, no Playwright), so whether the bench and hammer read cl
 sweet-ground is unverified — the usual caveat every round like this carries. `Cobbler` has now
 reached five of the seven worlds; the Neighborhood and Whisper Woods remain open for a future round
 to pick up.
+
+## Round 2233 — the cobbler reaches Whisper Woods
+
+`Cobbler` (round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City, round 2231 Sunny
+Shore, round 2232 Candy Land) had five stops. This wood already has a whittler's knife, a
+trapper's snares and a fortune teller's cards, but nobody mending a boot — and a day spent jumping
+stumps and wading the glowing pond wears a sole as thin as any cobblestone street does.
+
+**Well out past the busker cluster, on the open forest floor south-west of the glade, a cobbler now
+kneels at a small bench, a boot propped on an iron last, driving tacks into its sole one at a
+time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws,
+puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough,
+and I'll stand by it."* Saying hello to them raised Whisper Woods' own friend count from 313 to
+314.
+
+No new controller: `Cobbler` carried over unchanged, same `game.physics.ground0()` kneeling trick
+its own constructor already makes for the rig and bench, so it needs no `placeT`/`boxT` of its own
+even on this wood's bumpy terrain. A headless probe (`game.start('new')`, `game.travel(6,
+'from-hub')`, 3600 settling frames so every deer, fox, hare, owl, fairy and every hand-placed
+vignette had settled, then 9000 more tracking every live NPC into a 245,700-point cloud) swept the
+open forest floor (radius 10-54, short of the 58 m fill boundary) against 715 physics boxes, 272
+circles, the cloud and `game.zones`. `(-40.5, -35.5)` came back clearest: 4.7 m from anything
+tracked, flat ground (3.1 cm of slope across 0.4 m), 5.17 m from the nearest other soul. This
+wood's test build only ever runs once, so `cries` went straight to `Cobbler` itself rather than a
+local toast timer.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Whisper Woods' own friend total moved by exactly one (313 →
+314) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against this
+wood's own forest floor is unverified — the usual caveat every round like this carries. `Cobbler`
+has now reached six of the seven worlds; only the Neighborhood remains for a future round to pick
+up.
