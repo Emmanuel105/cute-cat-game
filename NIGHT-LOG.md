@@ -66605,3 +66605,43 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 reads clearly against the sky is unverified — the usual caveat every round like this carries.
 `DronePilot` has now reached three of the seven worlds; Sunny Shore and Whisper Woods remain the
 only two that still suit it.
+
+## Round 2252 — the drone pilot reaches Sunny Shore
+
+Continuing the rollout the last round flagged: Sunny Shore already has a kite flyer out on the open
+sand, and a toy quadcopter fits right alongside one. **Well north of the food-stall cluster, on a
+quiet stretch of open dry sand, a kid stands with a small remote control held up near her chest,
+thumbs on the sticks, watching a toy quadcopter drift in a lazy loop above head height, rotors
+spinning, its nose light blinking.** *"Trying to get the whole bay in one shot before the tide
+turns."* *"Mind your tail, puss — the wind's got it further out than I meant to fly it."* *"Third
+dunk in the surf today. Good thing it floats. Mostly."* Saying hello to her raised Sunny Shore's
+own friend count from 299 to 300.
+
+Same `DronePilot` controller and `makeToyDrone()` prop reused unchanged a fourth time — the drone
+still carries no physics box or circle of its own, so only the kid standing underneath it needed a
+clearance probe. A headless probe (the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+sunbather and hand-placed stop had settled, then 9000 more frames tracking every live NPC's and
+physics circle's own position every 10th frame into a 473,400-point cloud) swept a 2 m grid of
+open dry sand (radius 6-56, short of `beachRegion()`'s own fill boundary at 58) against this
+coast's 156 physics boxes in the knee-to-head band and the tracked cloud, then refined on a
+quarter-metre grid. `(-20, 17.5)` came back clearest: 3.91 m from the nearest tracked box or cloud
+point, at radius 26.6 — a good 16 m clear of the apothecary, the nearest hand-placed stop on this
+stretch of sand. Ground there runs a flat 0.74 m with under 6 cm of slope across the surrounding
+half-metre square, so no terrain work was needed. Shirt colour 0x2e6a8a (reused from the Frosty
+Peak stop) checked by hand against every shirt literal already in this coast's own build — it
+doesn't appear.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+`git stash` comparison confirmed Sunny Shore's own friend total moved by exactly one (299 → 300)
+with every other world's own total unchanged. No visual check was possible in this environment (no
+browser, no Playwright), so whether the drone reads clearly against the sky and sea is unverified —
+the usual caveat every round like this carries. `DronePilot` has now reached four of the seven
+worlds; Whisper Woods is the only one left.
+
+Also worth a note for whoever picks up the next round: this session found 39 commits sitting on a
+detached `HEAD` in the container, never pushed to `origin/main` — real work from many earlier
+rounds (the washboard, cobbler, apothecary, ventriloquist and drone-pilot rollouts above) that had
+simply never landed. That's fixed now — `main` and `origin/main` both point at it — but if a future
+round ever finds itself on a detached `HEAD` again, fast-forward `main` to it and push before doing
+anything else, rather than trusting that a prior round's "pushed" claim actually took.

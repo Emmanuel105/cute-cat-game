@@ -64641,6 +64641,67 @@ function buildBeach(game, entry) {
       toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', t0: r() * 10,
       cries: ["Aloe for the sunburn, something bitter for a jellyfish sting. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed sea holly stings worse than it smells.", "Every apothecary on this coast grinds the same six roots and calls each one a different cure."] })); }
 
+  // `DronePilot` (controller + `makeToyDrone()`, 55/60-npcs-props.js; round 2249 Robot City, round
+  // 2250 Frosty Peak, round 2251 the Neighborhood) has reached three of the seven worlds so far.
+  // Fourth stop: Sunny Shore already has a kite flyer out on the open sand, and a modern
+  // remote-control toy is exactly the kind of thing that turns up on a beach alongside one, so this
+  // coast is an easy next fit. **Well north of the food-stall cluster, on a quiet stretch of open dry
+  // sand, a kid stands with a small remote control held up near her chest, thumbs on the sticks,
+  // watching a toy quadcopter drift in a lazy loop above head height, rotors spinning, its nose light
+  // blinking.** *"Trying to get the whole bay in one shot before the tide turns."* *"Mind your tail,
+  // puss \u2014 the wind's got it further out than I meant to fly it."* *"Third dunk in the surf
+  // today. Good thing it floats. Mostly."* Saying hello to her raises this coast's own friend count by
+  // one.
+  //
+  // Same `DronePilot` controller and `makeToyDrone()` prop reused unchanged a fourth time \u2014 the
+  // drone carries no physics box or circle of its own, floating clear of the "knee-to-head" band the
+  // same way the kite flyer's own kite already does, so only the kid standing underneath it needed a
+  // clearance probe.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // sunbather and every hand-placed stop above \u2014 including the apothecary just above \u2014 had
+  // settled, then 9000 more frames tracking every live NPC's own position and every live physics
+  // circle's own position every 10th frame into a 473,400-point cloud) swept a 2 m grid of open dry
+  // sand (radius 6-56, short of `beachRegion()`'s own procedural fill boundary at 58, and west of the
+  // x > 12 waterline `fillRing` itself skips) against this coast's 156 physics boxes in the
+  // knee-to-head band and the tracked cloud, then refined on a quarter-metre grid. `(-20, 17.5)` came
+  // back clearest: 3.91 m from the nearest tracked box or cloud point, at radius 26.6 \u2014 well
+  // inside the fill boundary and a good 16 m clear of the apothecary above, the nearest hand-placed
+  // stop on this stretch of sand, with every food-stall and seller cluster further still. Ground there
+  // runs 0.74 m (`ground0`) with under 6 cm of variation across the surrounding half-metre square,
+  // flat enough to need no terrain work beyond the usual single `ground0()` lookup `DronePilot`'s own
+  // constructor already makes. `ry = atan2(-x, -z)` points her back toward the coast's own centre, the
+  // same convention every stop on this coast already uses.
+  //
+  // Shirt colour 0x2e6a8a (the same one the Frosty Peak stop wears) and the reused drone shell colour
+  // 0xd8d8e0 checked by hand against every `shirt:`/`shirts:` literal already in this coast's own
+  // build \u2014 neither appears in it.
+  //
+  // Sunny Shore is built once in the test (`game.load(4, 'from-hub')`), so `cries` went straight to
+  // `DronePilot`'s own constructor, same as the cobbler, ventriloquist and apothecary above.
+  //
+  // Built dead last of everything this coast adds, right after the apothecary above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and a direct `git stash` comparison confirmed Sunny Shore's own friend total
+  // moved by exactly one with every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the drone reads clearly against the sky
+  // and sea, rather than vanishing into it, is unverified \u2014 the usual caveat every round like
+  // this carries. `DronePilot` has now reached four of the seven worlds; Whisper Woods is the only one
+  // left for a future round to pick up.
+  { const dpx = -20, dpz = 17.5, dpry = atan2(-dpx, -dpz), dpside = r.chance(0.5) ? 1 : -1;
+    const dpWard = makeWardrobe(r, { shirts: [0x2e6a8a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const dpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: dpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(dpRig.group);
+    const dpLines = ['Trying to get the whole bay in one shot before the tide turns.', "Mind your tail, puss \u2014 the wind's got it further out than I meant to fly it.", 'Third dunk in the surf today. Good thing it floats. Mostly.'];
+    game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
+      t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
