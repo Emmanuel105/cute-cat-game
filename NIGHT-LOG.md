@@ -66528,3 +66528,40 @@ environment (no browser, no Playwright), so whether the drone reads clearly agai
 rather than vanishing into it, is unverified — the usual caveat every round like this carries. A
 genuinely new vignette, not yet rolled out to the other six worlds — still open for a future round to
 pick up.
+
+## Round 2250 — the drone pilot reaches Frosty Peak
+
+Last round flagged the toy drone as a genuinely new vignette, not yet rolled out anywhere else. A
+remote-control quadcopter doesn't belong in the candy or Victorian worlds, but Frosty Peak is already
+a modern-ish ski resort (it has a photographer, a zipline, a gondola), so it was the obvious next
+stop. **Out past the sled run, on open snow, a kid stands with a small remote control held up near
+her chest, thumbs on the sticks, watching a toy quadcopter drift in a lazy loop above head height,
+rotors spinning, its nose light blinking.** *"Filming the aurora from up here — beats freezing my
+fingers off waiting for the shot."* *"Mind your ears, puss — the rotors whine worse than the wind
+does."* *"Crashed it in a snowdrift twice already. Still flies."* Saying hello to her raised Frosty
+Peak's own friend count from 293 to 294.
+
+Same `DronePilot` controller and `makeToyDrone()` prop reused unchanged — the drone carries no
+physics box or circle of its own, floating clear of the "knee-to-head" band the same way every kite
+on this mountain already does, so only the kid standing underneath it needed a clearance probe.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+courier and every hand-placed performer had settled, then 9000 more frames tracking every live NPC's
+own position and every live physics circle's own position every 10th frame into a 488,700-point
+cloud) swept a 2 m grid of open snow (radius 26-57, short of the 58 m radius where `snowRegion()`'s
+own procedural fill takes over) against this mountain's 794 physics boxes in the knee-to-head band
+and the tracked cloud, then refined on a quarter-metre grid. `(19.09, 48.47)` came back clearest:
+4.08 m from the nearest tracked box or cloud point, at radius 52.1 — well inside the fill line. Ground
+there runs 0.90 m with under 3 cm of slope across the surrounding half-metre square, flat enough to
+need no terrain work beyond the usual single `ground0()` lookup `DronePilot`'s own constructor
+already makes. Shirt colour 0x2e6a8a and the reused drone shell colour 0xd8d8e0 checked by hand
+against every hex literal already in this mountain's own sprawling build — neither appears in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and a direct `git stash` comparison confirmed Frosty Peak's own friend total moved by
+exactly one (293 → 294) with every other world's own total unchanged. No visual check was possible in
+this environment (no browser, no Playwright), so whether the drone reads clearly against the snow and
+sky, rather than vanishing into it, is unverified — the usual caveat every round like this carries.
+`DronePilot` has now reached two of the seven worlds; five remain (Candy Land, Victorian, Sunny
+Shore, Whisper Woods, the Neighborhood) for future rounds to pick up.

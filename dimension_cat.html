@@ -74076,6 +74076,64 @@ function buildSnowVillage(game, entry) {
       toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', t0: r() * 10,
       cries: ["Chilblain salve for the fingers, peppermint oil for a blocked nose. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed juniper stings worse than it smells.", "Every apothecary on this mountain grinds the same six roots and calls each one a different cure."] })); }
 
+  // `DronePilot` (controller + `makeToyDrone()`, 55/60-npcs-props.js; round 2249, Robot City) has
+  // reached one of the seven worlds so far \u2014 a genuinely new vignette the last round's own log
+  // flagged as "still open for a future round to pick up." A modern remote-control toy fits this
+  // mountain's own ski-resort setting (already has a photographer, a zipline, a gondola) far better
+  // than it would the candy or Victorian worlds, so this is the obvious next stop. **Out past the
+  // sled run, on open snow short of the fill line, a kid stands with a small remote control held up
+  // near her chest, thumbs on the sticks, watching a toy quadcopter drift in a lazy loop above head
+  // height, rotors spinning, its nose light blinking.** *"Filming the aurora from up here \u2014 beats
+  // freezing my fingers off waiting for the shot."* *"Mind your ears, puss \u2014 the rotors whine
+  // worse than the wind does."* *"Crashed it in a snowdrift twice already. Still flies."* Saying
+  // hello to her is a new friend.
+  //
+  // Same controller and prop reused unchanged: the drone carries no physics box or circle of its
+  // own, floating well clear of the "knee-to-head" collision band the same way every kite on this
+  // mountain already does, so it never needs a clearance probe of its own \u2014 only the kid
+  // standing underneath it does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer above \u2014 including the apothecary just above \u2014
+  // had settled, then 9000 more frames tracking every live NPC's own position and every live
+  // physics circle's own position every 10th frame into a 488,700-point cloud) swept a 2 m grid of
+  // open snow (radius 26-57, short of the 58 m radius where `snowRegion()`'s own procedural fill
+  // takes over) against this mountain's 794 physics boxes in the knee-to-head band and the tracked
+  // cloud, then refined on a quarter-metre grid. `(19.09, 48.47)` came back clearest: 4.08 m from
+  // the nearest tracked box or cloud point, at radius 52.1 \u2014 well inside the fill line and a
+  // good 6 m clear of the patroller's own turning point nearby, the closest hand-placed stop on
+  // this side of the mountain. Ground there runs 0.90 m at the stand point with under 3 cm of
+  // slope across the surrounding half-metre square, flat enough to need no terrain work beyond the
+  // usual single `ground0()` lookup `DronePilot`'s own constructor already makes. Facing `ry =
+  // atan2(-x, -z)` points her back toward the village, the same convention every stop on this
+  // mountain already uses.
+  //
+  // Shirt colour 0x2e6a8a and drone shell colour 0xd8d8e0 (reused from the Robot City stop)
+  // checked by hand against every hex literal already in this mountain's own sprawling build \u2014
+  // neither appears in it.
+  //
+  // Built dead last of everything this mountain adds, right after the apothecary above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and a direct `git stash` comparison confirmed Frosty Peak's own friend total
+  // moved by exactly one with every other world's own total unchanged. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the drone reads clearly against the
+  // snow and sky, rather than vanishing into it, is unverified \u2014 the usual caveat every round
+  // like this carries. `DronePilot` has now reached two of the seven worlds; five remain (Candy
+  // Land, Victorian, Sunny Shore, Whisper Woods, the Neighborhood) for future rounds to pick up.
+  { const dpx = 19.09, dpz = 48.47, dpry = atan2(-dpx, -dpz), dpside = r.chance(0.5) ? 1 : -1;
+    const dpWard = makeWardrobe(r, { shirts: [0x2e6a8a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const dpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: dpWard }),
+      hat: r.chance(0.6) ? 'beanie' : null, hatColor: 0x8a3a3a, scarf: r.chance(0.5) ? 0xd9c9a8 : null, coat: true, bag: null, backpack: null, glasses: false });
+    W.add(dpRig.group);
+    const dpLines = ['Filming the aurora from up here \u2014 beats freezing my fingers off waiting for the shot.', "Mind your ears, puss \u2014 the rotors whine worse than the wind does.", 'Crashed it in a snowdrift twice already. Still flies.'];
+    game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
+      t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
