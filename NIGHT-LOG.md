@@ -65973,3 +65973,40 @@ every other world's own total unchanged. No visual check was possible in this en
 browser, no Playwright), so whether the bench and dummy read clearly against this city's own
 factory floor is unverified — the usual caveat every round like this carries. `Ventriloquist` has
 now reached two of the seven worlds; five remain for future rounds to pick up.
+
+## Round 2237 — the ventriloquist reaches Candy Land
+
+`Ventriloquist` (round 2211, Victorian) had reached two of the seven worlds — Victorian and Robot
+City. Candy Land already has a bagpiper, a washboard neighbour and a chalk artist, but no
+puppeteer act — and a bench-and-dummy routine travels to any crowd, the same way the magician, the
+juggler and the mime already tour all seven.
+
+**Out past the badminton court, on the open sweet-grass, a ventriloquist now sits on a bench
+working a dummy propped on one knee, its jaw clacking away.** *"Half this land runs on sugar —
+mine still gets the same laughs either way."* *"Mind your claws, puss — that's stitched felt, not
+a mouse."* *"Throw my voice far enough and even the gingerbread men look round to check."* Saying
+hello to them raised Candy Land's own friend count from 280 to 281.
+
+Same controller carried over unchanged, exactly as the Robot City rollout already set the pattern
+for this land: since Candy Land is built twice in the same test run (once `from-prev`, once more
+`from-next`), `cries` were never handed straight to `Ventriloquist`'s own constructor — its cry
+timer draws off the *shared* global `rnd()` sequence, which would fire differently on each build
+and throw off later timing-sensitive checks the same way the washboard busker's particle bursts
+once did. Instead the toast runs off a local `U.push` timer keyed to this land's own seeded `r()`,
+with `t0` also drawn from that same local sequence.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man,
+game, race and craftsperson already built had settled, then 9000 more frames sampling every live
+NPC's own position every 10th frame into a 213,300-point cloud) swept the open sweet-grass
+(radius 15-84, clear of the chocolate river's own band, short of the radius (92) where
+`candyRegion()`'s own procedural fill takes over) against 359 physics boxes, 268 physics circles
+and the cloud. `(29.5, 69.7)` came back clearest: 11.14 m from the nearest tracked box, circle or
+soul, clear of the badminton net and its two kids.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct comparison confirmed Candy Land's own friend total moved by exactly one (280 → 281) with
+every other world's own total unchanged. No visual check was possible in this environment (no
+browser, no Playwright), so whether the bench and dummy read clearly against this land's own
+sweet-grass is unverified — the usual caveat every round like this carries. `Ventriloquist` has
+now reached three of the seven worlds; four remain for future rounds to pick up.

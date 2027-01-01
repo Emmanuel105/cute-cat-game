@@ -26511,6 +26511,49 @@ function buildCandyLand(game, entry) {
       cries: ['Pull and fold, pull and fold \u2014 that\u2019s what gets the shine in.', 'Three hundred pulls, near enough. My arms don\u2019t lie about it.', 'Mind the claws, puss \u2014 fresh taffy sticks to everything it touches.'] }));
   }
 
+  // `Ventriloquist` (55-npcs.js, round 2211, Victorian) has now reached two of the seven worlds —
+  // Victorian and Robot City — and a bench-and-dummy act travels to any crowd the same way the
+  // magician, the juggler and the mime already tour all seven. Candy Land has buskers of its own
+  // (the bagpiper, the washboard neighbour) but no puppeteer.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(1, 'from-hub')`, 3600 settling frames so every gingerbread man,
+  // game, race and craftsperson already built had settled, then a second pass tracking every live
+  // NPC's own position every 10th frame over 9000 more frames into a 213,300-point cloud) swept a 2 m
+  // grid of the open sweet-grass (radius 15-84, clear of the chocolate river's own band at
+  // `abs(z + 18) < 8`, short of the radius (92) where `candyRegion()`'s own procedural fill takes
+  // over) against this land's own 359 physics boxes, 268 physics circles and the tracked cloud, then
+  // refined on a 0.1 m grid. `(29.5, 69.7)` came back clearest: 11.14 m from the nearest tracked box,
+  // circle or soul, at radius 75.7 \u2014 clear of the badminton net and its two kids up at (22, 72).
+  // Ground there is this land's own flat `flatPlane` (`ground0` = 0), so no terrain work was needed.
+  //
+  // Same controller carried over unchanged, exactly as the Robot City rollout already set the pattern
+  // for this land: since Candy Land is built twice in the same test run (once `from-prev`, once more
+  // `from-next`), `cries` were never handed straight to `Ventriloquist`'s own constructor — its cry
+  // timer draws off the *shared* global `rnd()` sequence, which would fire differently on each build
+  // and throw off later timing-sensitive checks the same way the washboard busker's particle bursts
+  // once did. Instead the toast runs off a local `U.push` timer keyed to this land's own seeded `r()`,
+  // with `t0` also drawn from that same local sequence.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+  // direct comparison confirmed Candy Land's own friend total moved by exactly one with every other
+  // world's own total unchanged. No visual check was possible in this environment (no browser, no
+  // Playwright), so whether the bench and dummy read clearly against this land's own sweet-grass is
+  // unverified \u2014 the usual caveat every round like this carries. `Ventriloquist` has now reached
+  // three of the seven worlds; four remain for future rounds to pick up.
+  { const cvqx = 29.5, cvqz = 69.7, cvqry = atan2(-cvqx, -cvqz);
+    place(game, U, makeBench(), cvqx, cvqz, cvqry); P.addBox(cvqx, 0.4, cvqz, 1.9, 0.8, 0.6, { cam: false });
+    const cvqWard = makeWardrobe(r, { shirts: [0x5a2a6a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const cvqRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: cvqWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(cvqRig.group);
+    game.npcs.push(new Ventriloquist(game, cvqRig, { x: cvqx, z: cvqz, ry: cvqry, seat: 0.48,
+      suitColor: r.pick([0x5a2a6a, 0x2a4a6a, 0x6a3a2a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]), t0: r() * 10 }));
+    const cvqLines = ['Half this land runs on sugar \u2014 mine still gets the same laughs either way.', 'Mind your claws, puss \u2014 that\u2019s stitched felt, not a mouse.', 'Throw my voice far enough and even the gingerbread men look round to check.'];
+    let cvqCryT = r.range(9, 16);
+    U.push((dt) => { cvqCryT -= dt; if (cvqCryT <= 0) { cvqCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(cvqx, cvqz, c.x, c.z) < 400) { game.toast('🎭 "' + r.pick(cvqLines) + '"', 2400); SFX.talk(); } } });
+  }
+
   candyRegion(game, U, r, 92, CANDY_LIMIT - 8);
   for (const [x, z] of [[-14, 18], [18, 16], [-8, -10], [10, -12], [-28, 8], [30, 4], [-22, 30], [22, 32], [-34, -32], [34, -36], [2, -30]]) { const b = makeMarshmallowBush(r); b.position.set(x, 0, z); W.add(b); P.addBox(x, 0.5, z, 1.2, 1, 1.2, { cam: false }); }
   for (const [x, z, ry, c] of [[-16, 8, 0.3, 0xff6fb5], [20, -8, -0.8, 0x7fd7ff], [0, 26, 1.5, 0xffd54a]]) { const d = makeDonut(c); d.position.set(x, 0, z); d.rotation.y = ry; W.add(d); addRotBox(game, x, 1.2, z, 0.6, 2.4, 3.4, ry, { cam: false }); }
