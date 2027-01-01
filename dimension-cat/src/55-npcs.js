@@ -3202,9 +3202,10 @@ class OrganGrinder {
 
 // ---------------------------------------------------------------- stirrer: a cauldron of fudge stands beside the player, one arm turning a long spoon through it in a steady circle while the other steadies the rim
 class Stirrer {
-  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426, t0, cryT0, dripT0 }) {
+  constructor(game, rig, cauldron, { x, z, ry = 0, side = 1, cries = null, cryIcon = '🍫', dripColors = [0x6b3a1f, 0x8a5a32], toolColor = 0x6a4426, t0, cryT0, dripT0, rand = null }) {
     this.game = game; this.rig = rig; this.cauldron = cauldron; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.rand = rand;   // optional seeded generator for the drip burst's own re-draw, the same `rand` trick `Cobbler`'s hammer strike already takes — a stop built in the Neighborhood (the one world whose own tests read timing off the shared `rnd()` sequence) passes its own local `r` here so the drip every ~2s doesn't drain that sequence
     this.dripColors = dripColors;
     this.look = 0; this.lookW = 0; this.dripT = dripT0 ?? rnd.range(1.6, 2.6);
     rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
@@ -3232,7 +3233,7 @@ class Stirrer {
       rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
     }
     this.dripT -= dt;
-    if (this.dripT <= 0) { this.dripT = rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: this.dripColors, speed: 0.6, up: 0.6, life: 0.5, gravity: 4 }); }
+    if (this.dripT <= 0) { this.dripT = this.rand ? this.rand.range(1.8, 2.8) : rnd.range(1.8, 2.8); this.game.fx.emit(this.cx, this.cy + 0.45, this.cz, { count: 4, colors: this.dripColors, speed: 0.6, up: 0.6, life: 0.5, gravity: 4, rand: this.rand }); }
     Wanderer.prototype.lookAtCat.call(this, dt);
     if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
   }

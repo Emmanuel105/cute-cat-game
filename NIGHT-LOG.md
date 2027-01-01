@@ -66359,3 +66359,53 @@ direct `git stash` comparison confirmed Candy Land's own friend total moved by e
 environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read
 clearly against this land's own sweet-ground is unverified — the usual caveat every round like
 this carries. `Apothecary` has now reached six of the seven worlds; only the Neighborhood remains.
+
+## Round 2246 — the apothecary reaches the Neighborhood, closing the set
+
+`Apothecary` (controller `Stirrer`, 55-npcs.js; round 2235 Victorian, round 2241 Robot City, round
+2242 Frosty Peak, round 2243 Whisper Woods, round 2244 Sunny Shore, round 2245 Candy Land) had six
+stops. Last stop: the Neighborhood already has a knitter and a chili cook on the same `Stirrer`
+controller, but nobody grinding and bottling anything. **Out past both of them, on the open back
+field south of the street, an apothecary now works a small counter, grinding something green to
+paste in a shallow stone mortar, a pair of corked bottles and a tied herb bundle laid out beside
+it.** *"Lavender for a headache, something bitter for a wasp sting. Nothing at all, sadly, for a
+cat's own curiosity."* *"Mind your nose, puss — crushed comfrey stings worse than it smells."*
+*"Every apothecary on this street grinds the same six roots and calls each one a different cure."*
+Saying hello to them raised the Neighborhood's own friend count from 278 to 279 — `Apothecary` has
+now reached all seven worlds.
+
+This stop needed the same real fix the cobbler paid for back in round 2234, not just a careful
+placement: `Stirrer`'s own drip-burst timer re-draws its own interval straight off the *shared*
+global `rnd()` sequence every ~2 seconds, which is exactly the trap that once shifted `Talkers`'
+own turn-length draw and broke the "two neighbours chat" check. Gave `Stirrer` the same optional
+`rand` `Cobbler` already carries — stored on the instance, used for both the interval re-draw and
+threaded into the `rand` option `game.fx.emit()`'s burst already takes — and passed this village's
+own local seeded `r` into it here. The other six worlds' apothecaries pass no `rand`, so their own
+drips are untouched; they were never timing-sensitive to begin with.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, neighbour, busker, the knitter, the chili
+cook and the cobbler had all settled, then 9000 more frames sampling every live NPC's own position
+every 10th frame into a 213,300-point cloud) swept a 2 m grid of this village's own open ground
+(radius 15–82, inside `P.setLimit(95)`'s own walkable edge, clear of `game.zones.blocked()` with a
+1.5 m pad) against all 353 of this street's own physics boxes in the knee-to-head band and its 268
+physics circles, then refined on a quarter-metre grid. `(1, -36.75)` came back clearest: 6.90 m
+from the nearest tracked box, circle or cloud point, at radius 36.76 — roughly midway between the
+knitter's bench (-48, -32) and the chili cook (40, -32.5), a good 39 m from either and clear of the
+lake. Ground there reads a flat 0 across the surrounding half-metre square, so no terrain work was
+needed.
+
+Same lesson the cobbler above already paid for: no `cries` (any cry at all draws a fresh
+`rnd.range(9, 16)` off the shared sequence, and `SFX.talk()` jitters its pitch off that same
+sequence regardless of which controller fired it), `t0` set explicitly, and
+`blinkT0`/`idleT0`/`sway0` frozen the usual way every other dead-last performer in this village
+already is. Shirt colours 0x5a6a48/0x4a6a48 (the same wardrobe every `Apothecary` stop so far has
+worn) checked by hand against every `shirts: [0x` literal already in this village's own sprawling
+build — neither appears in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed the Neighborhood's own friend total moved by exactly one
+(278 → 279) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly
+against this street's own grass is unverified — the usual caveat every round like this carries.
+`Apothecary` has now reached every world in the game.

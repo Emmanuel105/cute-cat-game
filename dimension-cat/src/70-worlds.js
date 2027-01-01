@@ -11119,6 +11119,62 @@ function buildNeighborhood(game, entry) {
     W.add(cobblerRig.group);
     game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory, t0: 2.5, rand: r })); }
 
+  // `Apothecary` (controller `Stirrer`, 55-npcs.js; round 2235 Victorian, round 2241 Robot City, round
+  // 2242 Frosty Peak, round 2243 Whisper Woods, round 2244 Sunny Shore, round 2245 Candy Land) has
+  // reached six of the seven worlds. Last stop: the knitter and the chili cook both already use
+  // `Stirrer` on this street, but an apothecary is a different trade from either — nothing on this
+  // street has ever been ground into a paste and bottled before. **Out past both of them, on the open
+  // back field south of the street, an apothecary now works a small counter, grinding something green
+  // to paste in a shallow stone mortar, a pair of corked bottles and a tied herb bundle laid out
+  // beside it.** *"Lavender for a headache, something bitter for a wasp sting. Nothing at all, sadly,
+  // for a cat's own curiosity."* *"Mind your nose, puss — crushed comfrey stings worse than it
+  // smells."* *"Every apothecary on this street grinds the same six roots and calls each one a
+  // different cure."* Saying hello to them is a new friend — the last of the seven worlds to get one.
+  //
+  // No new controller or prop: `Stirrer` and `makeApothecaryBench()` carried over unchanged. One real
+  // change, learned from `Cobbler`'s own fix just above: `Stirrer`'s drip-burst timer re-draws its own
+  // interval straight off the *shared* global `rnd()` sequence every ~2s, the same trap that shifted
+  // `Talkers`' own turn-length draw and broke the "two neighbours chat" check the first time `Cobbler`
+  // hammered here. Gave `Stirrer` the same optional `rand` `Cobbler` already takes (55-npcs.js),
+  // threaded through both the interval re-draw and the `rand` it now passes into its own
+  // `game.fx.emit()` burst. Passing `rand: r` below (this village's own local seeded sequence) keeps
+  // the shared one untouched for as long as this apothecary grinds; the other six worlds' own
+  // apothecaries pass no `rand`, so their own drips are untouched — they were never timing-sensitive.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, neighbour, busker, the knitter, the chili
+  // cook and the cobbler above had all settled, then 9000 more frames sampling every live NPC's own
+  // position every 10th frame into a 213,300-point cloud) swept a 2 m grid of this village's own open
+  // ground (radius 15-82, inside `P.setLimit(95)`'s own walkable edge, clear of `game.zones.blocked()`
+  // with a 1.5 m pad) against all 353 of this street's own physics boxes in the knee-to-head band and
+  // its 268 physics circles, then refined on a quarter-metre grid. `(1, -36.75)` came back clearest:
+  // 6.90 m from the nearest tracked box, circle or cloud point, at radius 36.76 — roughly midway
+  // between the knitter's bench (-48, -32) and the chili cook (40, -32.5) above, a good 39 m from
+  // either and clear of the lake's own zone circle to the south-west. Ground there reads a flat 0
+  // across the surrounding half-metre square, so no terrain work was needed. `ry` points the counter
+  // back toward the village centre, the same convention every other stop on this rollout already uses.
+  //
+  // Same lesson the cobbler above already paid for: no `cries` — any cry at all draws a fresh
+  // `rnd.range(9, 16)` off the shared sequence and `SFX.talk()` jitters its pitch off it regardless of
+  // which controller fired it, so it would land inside some other world's own frame-exact timing check
+  // by the time the test suite gets there. `t0` is set explicitly, and `blinkT0`/`idleT0`/`sway0` are
+  // frozen the usual way every other dead-last performer in this village already is. Shirt colours
+  // 0x5a6a48/0x4a6a48 (the same wardrobe every `Apothecary` stop so far has worn) checked by hand
+  // against every `shirts: [0x` literal already in this village's own build — neither appears in it.
+  //
+  // Built dead last of everything this village adds, right after the cobbler above and right before
+  // `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `Apothecary` has now reached all seven worlds.
+  { const apx = 1, apz = -36.75, apry = atan2(0 - apx, 0 - apz);
+    const apWard = makeWardrobe(r, { shirts: [0x5a6a48, 0x4a6a48], pants: [0x2a2420, 0x3a3a3a] });
+    const apothecaryRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: apWard }),
+      apron: 0x3a2e20, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3),
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(apothecaryRig.group);
+    game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
+      toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], t0: 3.5, rand: r })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
