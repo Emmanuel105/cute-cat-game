@@ -9402,6 +9402,67 @@ function buildSnowVillage(game, entry) {
       suitColor: r.pick([0x5a2a6a, 0x2a4a6a, 0x6a3a2a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
       cries: ["Cold doesn't get into stitched felt the way it gets into fingers \u2014 lucky him.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", 'Throw my voice far enough and even the yeti looks round to check.'] })); }
 
+  // `Apothecary` (controller `Stirrer`, 55-npcs.js; round 2235 Victorian, round 2241 Robot City) has
+  // reached two of the seven worlds. This mountain already has a grinder, a cobbler and a
+  // ventriloquist above, but nobody selling a remedy for the cold itself — every other apothecary
+  // stop so far has worked an indoor or factory counter; this is the first one set out in the open
+  // air. Same controller reused unchanged, same `makeApothecaryBench()` prop: a low counter with a
+  // stone mortar, two corked bottles and a tied herb bundle, a pestle standing in for the spoon
+  // `Stirrer` already builds onto the working hand. **Out past the cobbler, on open snow short of
+  // the tree line, an apothecary in a coat and beanie works a small counter, grinding something
+  // green to paste against the cold.** *"Chilblain salve for the fingers, peppermint oil for a
+  // blocked nose. Nothing at all, sadly, for a cat's own curiosity."* *"Mind your nose, puss —
+  // crushed juniper stings worse than it smells."* *"Every apothecary on this mountain grinds the
+  // same six roots and calls each one a different cure."* Saying hello to them is a new friend.
+  // `Stirrer`'s own constructor already calls `game.physics.ground0()` for the rig and the bench,
+  // so no `placeT`/`boxT` of its own was needed.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer above — including the ventriloquist just above — had
+  // settled, then 9000 more frames sampling every live NPC's own position and every live physics
+  // circle's own position every 10th frame into a 486,900-point cloud) swept a 2 m grid of open
+  // snow (radius 26-57.5, short of the 58 m radius where `snowRegion()`'s own procedural fill takes
+  // over) against this mountain's 793 physics boxes in the knee-to-head band, the tracked cloud and
+  // `game.zones.blocked()` (1.5 m pad), then refined on a quarter-metre grid. `(-55.2, -11.73)`
+  // came back clearest: 5.34 m from the nearest tracked box or cloud point, at radius 56.4 — well
+  // inside the fill line and a good 22 m from the cobbler, the nearest hand-placed stop on this
+  // side of the mountain. Ground there runs 0.61 m at the stand point with under 2 cm of slope
+  // across the surrounding half-metre square, flat enough to need no terrain work beyond the usual
+  // single `ground0()` lookup `Stirrer`'s own constructor already makes. Facing `ry =
+  // atan2(-x, -z)` points the counter back toward the village, the same convention every stop on
+  // this mountain already uses.
+  //
+  // This mountain is loaded exactly once in the test run (`game.travel(5, 'from-hub')`, never a
+  // second time), so `cries` went straight to `Stirrer`'s own constructor, same as the cobbler and
+  // ventriloquist immediately above it — no local `U.push` workaround needed here.
+  //
+  // Shirt colours 0x5a6a48 and 0x4a6a48 (the same wardrobe every `Apothecary` stop so far has worn)
+  // and apron colour 0x3a2e20 (ditto) checked by hand against every hex literal already in this
+  // mountain's own sprawling build — neither appears in it. Beanie colour 0x2a5a4a is new to this
+  // file too.
+  //
+  // Built dead last of everything this mountain adds, right after the ventriloquist above and
+  // right before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and
+  // a direct `git stash` comparison confirmed Frosty Peak's own friend total moved by exactly one
+  // with every other world's own total unchanged. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly against
+  // this mountain's own snow is unverified — the usual caveat every round like this carries.
+  // `Apothecary` has now reached three of the seven worlds; four remain (Sunny Shore, Candy Land,
+  // Whisper Woods, the Neighborhood) for future rounds to pick up.
+  { const apx = -55.2, apz = -11.73, apry = atan2(-apx, -apz);
+    const apWard = makeWardrobe(r, { shirts: [0x5a6a48, 0x4a6a48], pants: [0x2a2420, 0x3a3a3a] });
+    const apothecaryRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: apWard }),
+      apron: 0x3a2e20, hat: 'beanie', hatColor: 0x2a5a4a, coat: true, scarf: r.chance(0.6) ? 0xd9c9a8 : null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(apothecaryRig.group);
+    game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
+      toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', t0: r() * 10,
+      cries: ["Chilblain salve for the fingers, peppermint oil for a blocked nose. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed juniper stings worse than it smells.", "Every apothecary on this mountain grinds the same six roots and calls each one a different cure."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

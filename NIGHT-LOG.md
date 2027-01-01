@@ -66198,3 +66198,40 @@ bundle read clearly against this city's own factory floor is unverified — the 
 round like this carries. `Apothecary` has now reached two of the seven worlds; five remain
 (Frosty Peak, Sunny Shore, Candy Land, Whisper Woods, the Neighborhood) for future rounds to pick
 up.
+
+## Round 2242 — the apothecary reaches Frosty Peak
+
+`Apothecary` (controller `Stirrer`, 55-npcs.js) had reached two of the seven worlds
+(Victorian, round 2235; Robot City, round 2241). Third stop: Frosty Peak, which has a grinder,
+a cobbler and a ventriloquist already but nobody selling a remedy for the cold itself — and the
+first time this act has stood outdoors rather than over an indoor or factory counter. **Out past
+the cobbler, on open snow short of the tree line, an apothecary in a coat and beanie works a small
+counter, grinding something green to paste against the cold.** *"Chilblain salve for the fingers,
+peppermint oil for a blocked nose. Nothing at all, sadly, for a cat's own curiosity."* *"Mind your
+nose, puss — crushed juniper stings worse than it smells."* *"Every apothecary on this mountain
+grinds the same six roots and calls each one a different cure."* Saying hello to them is a new
+friend.
+
+No new controller or prop: `Stirrer` and `makeApothecaryBench()` carried over unchanged from the
+first two stops, same green herb-paste colours and pestle. A headless probe (a scratch script on
+the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+`game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky, courier and every
+hand-placed performer had settled, then 9000 more frames sampling every live NPC's own position
+and every live physics circle's own position every 10th frame into a 486,900-point cloud) swept a
+2 m grid of open snow (radius 26-57.5, short of the 58 m radius where `snowRegion()`'s own
+procedural fill takes over) against this mountain's 793 physics boxes in the knee-to-head band,
+the tracked cloud and `game.zones.blocked()`, then refined on a quarter-metre grid. `(-55.2,
+-11.73)` came back clearest: 5.34 m from the nearest tracked box or cloud point, at radius 56.4 —
+well inside the fill line and a good 22 m from the cobbler, the nearest hand-placed stop on this
+side of the mountain. Ground there runs 0.61 m at the stand point with under 2 cm of slope across
+the surrounding half-metre square, flat enough to need no terrain work. This mountain loads only
+once in the test run, so `cries` went straight into `Stirrer`'s own constructor, no local timer
+workaround needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Frosty Peak's own friend total moved by exactly one
+(292 → 293) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read
+clearly against this mountain's own snow is unverified — the usual caveat every round like this
+carries. `Apothecary` has now reached three of the seven worlds; four remain (Sunny Shore, Candy
+Land, Whisper Woods, the Neighborhood) for future rounds to pick up.
