@@ -66102,3 +66102,46 @@ direct `git stash` comparison confirmed Frosty Peak's own friend total moved by 
 own snow is unverified — the usual caveat every round like this carries. `Ventriloquist` has now
 reached five of the seven worlds; two remain (Whisper Woods, the Neighborhood) for future rounds to
 pick up.
+
+## Round 2240 — the ventriloquist reaches Whisper Woods
+
+`Ventriloquist` (round 2211 Victorian, round 2236 Robot City, round 2237 Candy Land, round 2238
+Sunny Shore, round 2239 Frosty Peak) had reached five of the seven worlds. Whisper Woods has a
+whittler, a fortune teller and now a cobbler, but no puppeteer act, and a stool-and-dummy routine
+travels to any crowd the same way the magician, the juggler and the mime already tour all seven.
+
+**Well north of the cobbler, on open forest floor clear of the glade, a ventriloquist now sits on
+a low stool working a dummy propped on one knee, its jaw clacking away.** *"Even the moss out
+here holds still better than this one does."* *"Mind your claws, puss — that's stitched felt, not
+a mouse."* *"Throw my voice far enough and even the owl looks round to check."* Saying hello to
+them raised Whisper Woods' own friend count from 314 to 315.
+
+Same controller carried over unchanged, seated on a plain `makeIceStool()` with no
+`placeT`/`boxT` collider of its own — `Ventriloquist`'s own constructor already calls
+`game.physics.ground0()` for the rig, so its own 0.3 m physics circle is the only collider the act
+needs.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling frames so every deer, fox, hare,
+owl, fairy and every hand-placed vignette had settled, then 9000 more frames sampling every live
+NPC's own position and every live physics circle's own position every 10th frame into a
+491,400-point cloud) swept a 2 m grid of the open forest floor (radius 10-54, short of the 58 m
+radius where `forestRegion()`'s own procedural fill takes over) against this wood's physics boxes
+in the knee-to-head band and the tracked cloud, then refined on a quarter-metre grid. `(-48,
+-15.75)` came back clearest: 4.21 m from the nearest tracked box or cloud point, at radius 50.5 —
+short of the fill line and clear of the dart-board kids, the benched busker and the woodpile, the
+nearest hand-placed stops on this side of the wood. Ground there runs 0.91 m at the stand point
+with well under 3 cm of slope across the surrounding half-metre square, flat enough to need no
+terrain work beyond the usual single `ground0()` lookup.
+
+Whisper Woods' test build only ever runs once (unlike Candy Land, Robot City, Sunny Shore and
+Frosty Peak, it has no `from-prev`/`from-next` round trip), so `cries` went straight to
+`Ventriloquist`'s own constructor, same as the cobbler immediately above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Whisper Woods' own friend total moved by exactly one (314
+→ 315) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the stool and dummy read clearly against this
+wood's own forest floor is unverified — the usual caveat every round like this carries.
+`Ventriloquist` has now reached six of the seven worlds; only the Neighborhood remains for a
+future round to pick up.
