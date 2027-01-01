@@ -1040,6 +1040,36 @@ function makeTaffyMachine() {
   return g;
 }
 /**
+ * A cookie tray: a low wooden board holding four plain round cookies, bare dough with no icing yet.
+ * Used with `Icer` (55-npcs.js) — the controller flips each cookie's own dab of icing
+ * (`userData.dabs`) visible one at a time as it works down the row, then hides all four at once to
+ * start the next batch. Never baked with the rest of a world's static scenery (it is always added
+ * straight to `game.world` from inside `Icer`'s own constructor, the same way `makeEasel()`'s own
+ * daubs stay toggleable), so no `userData.keep` is needed on the dabs themselves.
+ */
+function makeCookieTray(n = 4) {
+  const g = new THREE.Group();
+  const legM = mat(0x6a4a2e, { roughness: 0.85 }), topM = mat(0x8a6038, { roughness: 0.82 });
+  const boardM = mat(0xa87b48, { roughness: 0.85 });
+  const doughM = mat(0xd9a66a, { roughness: 0.9 });
+  const icingM = mat(0xfffdf7, { roughness: 0.35 });
+  const counterH = 0.72, w = 0.16 + n * 0.22;
+  for (const [lx, lz] of [[-w / 2 + 0.08, -0.1], [w / 2 - 0.08, -0.1], [-w / 2 + 0.08, 0.1], [w / 2 - 0.08, 0.1]])
+    mesh(G.box(0.04, counterH, 0.04), legM, { x: lx, y: counterH / 2, z: lz, shadow: 'both', parent: g });
+  mesh(G.box(w + 0.05, 0.04, 0.3), topM, { y: counterH, shadow: 'both', parent: g });   // the counter top
+  mesh(G.box(w, 0.03, 0.26), boardM, { y: counterH + 0.035, shadow: 'both', parent: g });   // the tray itself, resting on the counter
+  const dabs = [];
+  for (let i = 0; i < n; i++) {
+    const cx = -w / 2 + 0.16 + i * 0.22;
+    mesh(G.cyl(0.09, 0.09, 0.025, 14), doughM, { x: cx, y: counterH + 0.065, shadow: 'none', parent: g });
+    const dab = mesh(G.sphere(0.035, 8, 6), icingM, { x: cx, y: counterH + 0.085, sy: 0.4, shadow: 'none', parent: g });
+    dab.visible = false;
+    dabs.push(dab);
+  }
+  g.userData.dabs = dabs; g.userData.counterH = counterH; g.userData.w = w;
+  return g;
+}
+/**
  * A butter churn: a tapered oak barrel banded in three iron hoops, a lid, and a plunger rod with a
  * T-handle that bobs up and down through the lid, over and over, on the world clock `t` alone — never
  * the shared `rnd()` or a world's own seeded `r()`, the same caution every clock-driven prop in this

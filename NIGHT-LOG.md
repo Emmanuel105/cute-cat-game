@@ -66677,3 +66677,41 @@ in this file.
 other world's own total unchanged. No visual check was possible in this environment (no browser, no
 Playwright), so whether the drone reads clearly under the canopy is unverified, same caveat as
 every round like this. `DronePilot` has now reached all seven worlds — this closes the set.
+
+## Round 2254 — an icer finally decorates the gingerbread cookies in Candy Land
+
+First thing this round: the container's `HEAD` was detached again, 42 real commits ahead of `main`
+(everything back through the cobbler and washboard rollouts). Fast-forwarded `main` to it — turned
+out `origin/main` already had all 42, so nothing was actually at risk, but worth the check every
+time this happens.
+
+Candy Land has a fudge maker, a taffy puller, an apothecary, a chandler and a potter by now — every
+stage of candy-making except the one a gingerbread bakery actually needs: somebody to ice the
+cookies. **On the open sweet-grass past the crossing guard's own corner, a girl now stands at a low
+counter with a piping bag in hand, pressing one dab of fresh icing onto the next bare cookie in a
+row of four — squeeze, dab, on to the next — until the tray's done, then a puff of icing sugar wipes
+it clean and she starts again.** *"One dab, then the next — steady hands win every time."* *"Mind
+your whiskers, puss — fresh icing doesn't brush off."* *"Four cookies a batch, same as always.
+Nobody's ever asked for a fifth."* Saying hello to her raised Candy Land's own friend count from 282
+to 283.
+
+New controller `Icer` and new prop `makeCookieTray()` (55-npcs.js/60-props.js): a four-legged
+counter holding a tray of four plain dough rounds, each with its own icing dab hidden until the
+controller flips it visible on a 1.6 s squeeze cycle, then wipes the whole row invisible again on
+the cycle after the fourth — the same grow-then-reset shape `Potter`'s clay and `Painter`'s canvas
+already use. The tray is added straight to `game.world` from inside the controller's own
+constructor rather than through `place()`, so nothing bakes it and the dabs stay toggleable.
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then 9000
+more tracking every live NPC's and the squirrel's own position into a cloud) swept the open
+sweet-grass (radius 15-88, clear of the castle approach and the chocolate river's own band) against
+this land's physics boxes, circles and the tracked cloud. `(5, 19)` came back clearest: 7.25 m from
+the nearest box, circle or soul, 7.62 m from the crossing guard, the nearest hand-placed stop
+nearby. Ground flat, no terrain work needed. Shirt colour 0xff57fe checked 63.2 RGB units clear of
+every one of the 464 colours already in this land's build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and Candy Land's own friend total rose by exactly one with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the piping bag and the counter read clearly against the sweet-grass is unverified — the usual
+caveat every round like this carries.

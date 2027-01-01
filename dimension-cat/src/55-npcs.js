@@ -3316,6 +3316,55 @@ class TaffyPuller {
   }
 }
 
+// ---------------------------------------------------------------- icer: stands over a tray of bare cookies (makeCookieTray(), 60-props.js), a piping bag in the working hand; a firm squeeze lands a fresh dab of icing on the next cookie in the row, one at a time, until the whole tray's decorated — then one more empty squeeze wipes it clean with a puff and the next batch starts from bare dough again
+class Icer {
+  constructor(game, rig, tray, { x, z, ry = 0, cries = null, cryIcon = '🍪', t0 = null, cryT0 = null, cyc = 1.6 }) {
+    this.game = game; this.rig = rig; this.tray = tray; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.cyc = cyc; this.n = tray.userData.dabs.length; this.done = 0; this.squeezed = false; this.p = V3();
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const tx = x + sin(ry) * 0.5, tz = z + cos(ry) * 0.5, gy = game.physics.ground0(tx, tz);
+    tray.position.set(tx, gy, tz); tray.rotation.y = ry; game.world.add(tray);
+    const bagM = mat(0xfff8ef, { roughness: 0.5 }), tipM = mat(0xd9c9a8, { roughness: 0.6 });
+    this.bag = group(0, -0.03, 0.06, rig.hands[1]);
+    mesh(G.cone(0.05, 0.14, 8), bagM, { y: 0.08, rx: PI, parent: this.bag });   // the piping bag, point down
+    mesh(G.cyl(0.012, 0.012, 0.03, 6), tipM, { y: -0.01, parent: this.bag });   // its nozzle tip
+    game.physics.addBox(tx, gy + tray.userData.counterH / 2, tz, tray.userData.w + 0.05, tray.userData.counterH, 0.3, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = damp(L.knee.rotation.x, 0.08, 6, dt); L.ankle.rotation.x = 0; }
+    const ph = (this.t % this.cyc) / this.cyc;
+    if (ph < 0.08) this.squeezed = false;
+    const squeeze = ph < 0.35 ? sin(ph / 0.35 * PI) : 0;   // one firm push partway through the cycle, then a rest
+    if (!rig.gesture) {
+      const A = rig.arms[1], B = rig.arms[0];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.3 - squeeze * 0.15, 12, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.6 + squeeze * 0.3, 12, dt); A.sh.rotation.z = -0.15;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -0.9, 9, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.1, 9, dt); B.sh.rotation.z = 0.3;   // the other hand, steadying the tray
+    }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.3, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt); rig.body.position.y = 0;
+    if (!this.squeezed && ph >= 0.3) {
+      this.squeezed = true;
+      if (this.done >= this.n) {   // the tray's full: wipe every dab and start the next batch from bare dough
+        for (const d of this.tray.userData.dabs) d.visible = false;
+        SFX.poof(); this.tray.getWorldPosition(this.p);
+        this.game.fx.emit(this.p.x, this.p.y + 0.06, this.p.z, { count: 6, colors: [0xffffff, 0xfff0d8], speed: 0.6, up: 0.6, life: 0.4, gravity: 5 });
+        this.done = 0;
+      } else {
+        const dab = this.tray.userData.dabs[this.done]; dab.visible = true; SFX.click();
+        dab.getWorldPosition(this.p);
+        this.game.fx.emit(this.p.x, this.p.y, this.p.z, { count: 4, colors: [0xffffff, 0xfff0d8], speed: 0.5, up: 0.5, life: 0.3, gravity: 6 });
+        this.done++;
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- knitter: seated, two needles tucked in one hand click back and forth, and the knitted strip between them actually grows row by row — until it's long enough, when it's cast off (a little puff of fluff, a fresh colour) and the next one starts from nothing
 class Knitter {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, stripes = [0xff6fb5, 0x7fd7ff, 0xffd54a], cries = null, cryIcon = '🧶', t0 = null, cryT0 = null, rowT0 = null, period0 = null }) {

@@ -21120,6 +21120,63 @@ function buildCandyLand(game, entry) {
     let apCryT = r.range(9, 16);
     U.push((dt) => { apCryT -= dt; if (apCryT <= 0) { apCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(apx, apz, c.x, c.z) < 400) { game.toast('\u2697\uFE0F "' + r.pick(apLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // A genuinely new vignette, not a reused controller rolled out world by world: a new `Icer`
+  // (55-npcs.js), paired with a new `makeCookieTray()` (60-props.js). Candy Land has a fudge maker, a
+  // taffy puller, an apothecary, a chandler and a potter by now — every stage of candy-making except
+  // the one every gingerbread-man baker actually needs: somebody to ice the cookies.
+  //
+  // **On the open sweet-grass not far past the crossing guard's own corner, a girl stands at a low
+  // counter, a piping bag in hand, pressing out one dab of fresh icing onto the next bare cookie in
+  // the row — one squeeze, one dab, then on to the next — until all four are done, then a puff of
+  // icing sugar wipes the tray clean and she starts the batch again.** *"One dab, then the next —
+  // steady hands win every time."* *"Mind your whiskers, puss — fresh icing doesn't brush off."*
+  // *"Four cookies a batch, same as always. Nobody's ever asked for a fifth."* Saying hello to her is
+  // the usual kind of friend too.
+  //
+  // `makeCookieTray()` builds a low four-legged counter with a tray of four plain dough rounds on
+  // top, each with its own icing dab (`userData.dabs`) parented in but hidden; `Icer` flips them
+  // visible one at a time on a 1.6 s squeeze cycle, then wipes the whole row invisible again on the
+  // cycle after the fourth, the same grow-then-reset shape `Potter`'s clay and `Painter`'s canvas
+  // already use. The tray is added straight to `game.world` from inside the controller's own
+  // constructor, never through `place()`/`placeT()`, so nothing bakes it and the dabs stay toggleable
+  // — the same reasoning `makeEasel()`'s own daubs already rely on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every busker, craftsperson
+  // and hen coop already built had settled, then a second pass tracking every live NPC's and the
+  // squirrel's own position every 10th frame over 9000 more frames into a tracked cloud) swept a 2 m
+  // grid of the open sweet-grass (radius 15-88, z capped at 66 to stay clear of the castle approach,
+  // clear of the chocolate river's own band at `abs(z + 18) < 10`) against this land's own physics
+  // boxes (knee-to-head band), physics circles and the tracked cloud, then refined on a 0.2 m grid.
+  // `(5, 19)` came back clearest: 7.25 m from the nearest tracked box, circle or soul, at radius
+  // 19.6 — 7.62 m from the crossing guard at (-2, 16), the nearest hand-placed stop nearby. Ground
+  // there is this land's own flat `flatPlane` (`ground0` = 0, confirmed over the surrounding
+  // half-metre square), so no terrain work was needed.
+  //
+  // Shirt colour 0xff57fe checked against every one of the 464 distinct colours already drawn in
+  // this land's own build — 63.2 units away in RGB space from the closest, well clear. Apron colour
+  // 0xfff2e3 reused from the taffy puller, the same cream every craftsperson in this land already
+  // wears.
+  //
+  // Built dead last of everything this land adds, right after the apothecary above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison confirmed
+  // Candy Land's own friend total rose by exactly one with every other world's own total unchanged.
+  // No visual check was possible in this environment (no browser, no Playwright), so whether the
+  // piping bag and the counter read clearly against this land's own sweet-grass is unverified — the
+  // usual caveat every round like this carries.
+  { const icx = 5, icz = 19, icry = atan2(0 - icx, 0 - icz);
+    const icWard = makeWardrobe(r, { shirts: [0xff57fe], pants: [0x2a2430, 0x332a3a] });
+    const icerRig = makeHuman({ ...randomPerson(r, { female: true, child: false, elder: false, wardrobe: icWard }),
+      apron: 0xfff2e3, hat: null, jacket: null, scarf: null, bag: null, backpack: null, glasses: false });
+    W.add(icerRig.group);
+    const icLines = ['One dab, then the next \u2014 steady hands win every time.', 'Mind your whiskers, puss \u2014 fresh icing doesn\u2019t brush off.', 'Four cookies a batch, same as always. Nobody\u2019s ever asked for a fifth.'];
+    game.npcs.push(new Icer(game, icerRig, makeCookieTray(), { x: icx, z: icz, ry: icry, t0: r() * 10, cryT0: r.range(9, 16), cries: icLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
