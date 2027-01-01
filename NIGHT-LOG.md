@@ -66645,3 +66645,35 @@ rounds (the washboard, cobbler, apothecary, ventriloquist and drone-pilot rollou
 simply never landed. That's fixed now — `main` and `origin/main` both point at it — but if a future
 round ever finds itself on a detached `HEAD` again, fast-forward `main` to it and push before doing
 anything else, rather than trusting that a prior round's "pushed" claim actually took.
+
+## Round 2253 — the drone pilot reaches Whisper Woods, closing the set
+
+This session opened on exactly the detached-`HEAD` problem the previous round's own log warned
+about: 41 commits sitting on `HEAD` with `main` still pointed at an old one. Fast-forwarded `main`
+to it and pushed before touching anything else — that work (the Neighborhood and Sunny Shore drone
+rollouts above) is now actually on `origin/main`, not just claimed to be.
+
+Whisper Woods was the last of the seven worlds `DronePilot` hadn't reached. **On the open forest
+floor south-east of the glowing pond, a kid now stands with a small remote control held up near
+her chest, thumbs on the sticks, watching a toy quadcopter drift in a lazy loop above head height,
+rotors spinning, its nose light blinking.** *"Trying to film the canopy before the fireflies drown
+out the shot."* *"Mind your tail, puss — it dodges branches better than you'd think, but it won't
+dodge you."* *"Lost it under the big mushrooms for ten whole seconds yesterday. My heart nearly
+stopped."* Saying hello to her raised Whisper Woods' own friend count from 316 to 317.
+
+Same `DronePilot` controller and `makeToyDrone()` prop reused unchanged a fifth time — the drone
+carries no physics box or circle of its own, so only the kid standing underneath it needed a
+clearance probe. A headless probe (`game.start('new')`, `game.travel(6, 'from-hub')`, 3600 settling
+frames, then 9000 more tracking every live NPC's and physics circle's position into a 461,700-point
+cloud) swept the open floor (radius 10–54, clear of `game.zones.blocked()`) against 349 physics
+boxes and the tracked cloud. `(40.5, -15.5)` came back clearest — 6.38 m from the nearest box or
+cloud point, radius 43.4, and 11.6 m from the draughts board, the nearest hand-placed stop on that
+side of the wood. Ground there is flat, so no terrain work was needed. Since this wood's test build
+only ever runs once, `cries` went straight to the constructor, same as the other stops built last
+in this file.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+`git stash` comparison confirmed Whisper Woods' own friend total moved by exactly one with every
+other world's own total unchanged. No visual check was possible in this environment (no browser, no
+Playwright), so whether the drone reads clearly under the canopy is unverified, same caveat as
+every round like this. `DronePilot` has now reached all seven worlds — this closes the set.
