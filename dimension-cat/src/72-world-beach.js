@@ -9378,6 +9378,63 @@ function buildBeach(game, entry) {
     const dpLines = ['Trying to get the whole bay in one shot before the tide turns.', "Mind your tail, puss \u2014 the wind's got it further out than I meant to fly it.", 'Third dunk in the surf today. Good thing it floats. Mostly.'];
     game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
       t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
+  // every seaside boardwalk this coast has built so far — crazy golf included, in spirit, by the
+  // shuffleboard courts and the horseshoe pit already here — never actually had anyone putting.
+  // `golf`/`putting`/`croquet` turned up nowhere else in this game either (checked across every `.js`
+  // in `src/`), so this is a genuinely new vignette, not a rollout of an existing one. **A golfer now
+  // stands over a ball on a patch of open sand, club in hand, tapping it on a straight roll into a
+  // practice cup a few metres off — it drops in with a puff and a plink, and a fresh ball is waiting
+  // at her feet before the next swing.** *"Four in a row. Tide's not the only thing that's turning."*
+  // *"Mind your paws, puss — that club doesn't know the difference between sand and tail."* *"Out
+  // here the wind's the real hazard, not the lie."* Saying hello to her raises this coast's own friend
+  // count by one.
+  //
+  // New controller `Putter` (55-npcs.js, right after `Raker` and before `Mechanic`) and new prop
+  // `makeGolfHole()` (60-props.js, right after `makeCornholeBoard()`): the swing itself is the same
+  // short overhand `chop` gesture `Raker`'s rake and `Mechanic`'s wrench already borrow for an
+  // unrelated tool, struck at the same `rig.gT / 1.1 >= 0.55` point in the swing those two already use
+  // for their own strike instant; the ball then lerps in a dead-straight line from the golfer's own
+  // feet to the cup (no arc — `StoneSkipper`'s stone gets the sine-arc treatment because it's actually
+  // airborne between hops, a putt never leaves the ground) over 0.85 s, sinks with `SFX.bounce()` and
+  // a puff, and reappears instantly at the feet for the next swing. The cup carries no physics box of
+  // its own (a flush disc blocks nothing in the knee-to-head band); its flagstick does, the same
+  // precedent this coast's own swim-flag poles already set.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // cornhole tosser and every hand-placed stop above — including the drone pilot just above — had
+  // settled, then 9000 more frames tracking every live NPC's own position and every live physics
+  // circle's own position every 10th frame into a 461,700-point cloud) swept a 2 m grid of open dry
+  // sand (radius 10-56, short of `beachRegion()`'s own procedural fill boundary at 58) against this
+  // coast's own physics boxes in the knee-to-head band and the tracked cloud. `(40, -15.75)` came back
+  // clearest near the cornhole pit: 6.25 m from the nearest tracked box or soul (the cornhole tosser
+  // at (34, -17.5), the nearest hand-placed stop), at radius 43 — a separate check east of that spot
+  // (toward the sea) came back `blocked`, confirming the dry sand there runs out only a few metres
+  // further on, so the cup was placed south instead, at (40, -12.55): 4.11 m clear of the same box and
+  // soul set, flat ground (`ground0` = 0, under 1 cm of variation across the surrounding half-metre
+  // square) the whole 3.2 m stretch between the two. `ry = atan2(0, 3.2) = 0` squares her to the cup
+  // directly rather than toward the coast's own centre, the same one-target-not-the-horizon convention
+  // `Horseshoes` and `CornholeTosser` both already use. Shirt colour 0xb8860b (a dark-goldenrod
+  // argyle-sweater yellow) checked by hand against every `shirt:`/`shirts:` literal already in this
+  // coast's own build — 31+ RGB units clear of the nearest one.
+  //
+  // Sunny Shore is built once in the test (`game.travel(4, 'from-hub')`), so `cries` went straight to
+  // `Putter`'s own constructor, same as the cobbler, ventriloquist, apothecary and drone pilot above.
+  //
+  // Built dead last of everything this coast adds, right after the drone pilot above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  { const gfx = 40, gfz = -15.75, ghx = 40, ghz = -12.55, gfry = atan2(ghx - gfx, ghz - gfz);
+    const gfWard = makeWardrobe(r, { shirts: [0xb8860b], pants: [0x2a2a34, 0x332e28], shoes: [0x2a2018] });
+    const gfRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.2), wardrobe: gfWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.2) });
+    W.add(gfRig.group);
+    const hole = placeT(game, U, makeGolfHole(), ghx, ghz, 0);
+    P.addBox(ghx, 0.33, ghz, 0.25, 0.65, 0.25, { cam: false });
+    const gfLines = ["Four in a row. Tide's not the only thing that's turning.", "Mind your paws, puss \u2014 that club doesn't know the difference between sand and tail.", "Out here the wind's the real hazard, not the lie."];
+    game.npcs.push(new Putter(game, gfRig, { x: gfx, z: gfz, ry: gfry, holeX: ghx, holeZ: ghz,
+      t0: r() * 10, swingT0: r.range(2.2, 3.4), cryT0: r.range(4, 9), cries: gfLines })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

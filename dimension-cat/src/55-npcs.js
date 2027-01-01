@@ -3074,6 +3074,48 @@ class Raker {
   }
 }
 
+// ---------------------------------------------------------------- putter: practises short putts on open sand, a club held in one hand — a 'chop' swing (the same short overhand gesture Raker's rake and Mechanic's wrench just below already reuse for an entirely different tool) taps the ball at the feet into a straight roll toward a practice cup a few metres off; it drops in with a puff and a plink, and a fresh ball is waiting at the feet the moment the swing resets
+class Putter {
+  constructor(game, rig, { x, z, ry = 0, holeX, holeZ, cries = null, cryIcon = '⛳', t0 = null, cryT0 = null, swingT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.state = 'idle'; this.timer = 0; this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.swingT = swingT0 ?? rnd.range(2.2, 3.4); this.struck = false; this.rolling = false; this.rollT = 0; this.rollDur = 0.85;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const gy = game.physics.ground0(x, z);
+    this.from = V3(x + sin(ry) * 0.3, gy + 0.025, z + cos(ry) * 0.3);
+    this.to = V3(holeX, game.physics.ground0(holeX, holeZ) + 0.025, holeZ);
+    const clubM = mat(0x3a2a1a, { roughness: 0.8 }), headM = mat(0xc8c8cc, { metalness: 0.6, roughness: 0.35 });
+    const club = group(0, 0, 0, rig.hands[0]);
+    mesh(G.cyl(0.012, 0.014, 0.82, 6), clubM, { y: 0.38, rx: -0.3, parent: club });
+    mesh(G.box(0.05, 0.07, 0.03), headM, { y: -0.04, z: 0.02, parent: club });
+    this.ball = mesh(G.sphere(0.035, 8, 6), mat(0xf4f4ec, { roughness: 0.5 }));
+    this.ball.position.copy(this.from); game.world.add(this.ball);
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) { this.swingT -= dt; if (this.swingT <= 0) { rig.gesture = 'chop'; rig.gT = 0; this.struck = false; this.swingT = rnd.range(2.6, 3.8); } }
+    if (rig.gesture === 'chop' && !this.struck && rig.gT / 1.1 >= 0.55) {   // the clubhead meets the ball
+      this.struck = true; this.rolling = true; this.rollT = 0; SFX.click();
+      this.game.fx.emit(this.from.x, this.from.y + 0.02, this.from.z, { count: 4, colors: [0xe8e0c8, 0xffffff], speed: 0.5, up: 0.3, life: 0.35, gravity: 4 });
+    }
+    if (this.rolling) {
+      this.rollT += dt; const u = min(1, this.rollT / this.rollDur);
+      this.ball.position.copy(this.from).lerp(this.to, u);
+      this.ball.rotation.x -= dt * 16;
+      if (u >= 1) {   // sunk — a fresh ball is waiting at the feet for the next swing
+        this.rolling = false; SFX.bounce();
+        this.game.fx.emit(this.to.x, this.to.y, this.to.z, { count: 6, colors: [0xdfe8d8, 0xffffff], speed: 0.6, up: 0.6, life: 0.4, gravity: 5 });
+        this.ball.position.copy(this.from);
+      }
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- mechanic: kneels by a wonky robot, wrench in hand — every bolt tightened sparks, and the robot perks upright and beeps before slumping again
 class Mechanic {
   constructor(game, rig, robot, { x, z, ry = 0, cries = null, t0 = null, cryT0 = null }) {

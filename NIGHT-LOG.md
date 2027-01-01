@@ -66715,3 +66715,55 @@ anywhere, and Candy Land's own friend total rose by exactly one with every other
 unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
 the piping bag and the counter read clearly against the sweet-grass is unverified — the usual
 caveat every round like this carries.
+
+## Round 2255 — a golfer putts on Sunny Shore (genuinely new, not a rollout)
+
+This session opened on a detached `HEAD` again — 43 real commits ahead of `main`, everything back
+through the icer above. Turned out `origin/main` already had every one of them; only the local
+`main` ref itself was stale, so a fast-forward and a push (a no-op — "Everything up-to-date") put
+both back in agreement. Worth checking every time regardless.
+
+Before picking anything, this round tried to find a genuinely open gap rather than guess. A scripted
+sweep of `new <Controller>(` across all four `70-worlds.js` worlds plus the beach/snow/forest files
+found that every general-purpose controller already built (Icer, Postie and the crab-catcher aside,
+each deliberately world-specific) has been rolled out to every world it fits — including `DronePilot`,
+which a script flagged as "missing two worlds", but its own on-page comment explains that Candy Land
+and Victorian were skipped on purpose (a remote-control toy doesn't suit either), so round 2253's
+"closing the set" wording was just loose, not a bug. A dozen more keyword checks (croquet, lawn
+bowls, watchmaker, barber, newsboy, postman, paper boats, chimney sweep, coalman...) turned up
+existing vignettes for nearly everything a magpie search could think of. `golf`, `putting` and
+`croquet`-as-a-verb, though, matched nothing anywhere in `src/` — genuinely unbuilt.
+
+**A golfer now stands over a ball on a patch of open sand on Sunny Shore, club in hand, tapping it
+on a straight roll into a practice cup a few metres off — it drops in with a puff and a plink, and a
+fresh ball is waiting at her feet before the next swing.** *"Four in a row. Tide's not the only thing
+that's turning."* *"Mind your paws, puss — that club doesn't know the difference between sand and
+tail."* *"Out here the wind's the real hazard, not the lie."* Saying hello to her raised Sunny
+Shore's own friend count from 300 to 301.
+
+New controller `Putter` (55-npcs.js, right after `Raker` and before `Mechanic`) and new prop
+`makeGolfHole()` (60-props.js, right after `makeCornholeBoard()`). No new animation was invented: the
+swing reuses the short overhand `chop` gesture `Raker`'s rake and `Mechanic`'s wrench already borrow
+for unrelated tools, struck at the same `rig.gT / 1.1 >= 0.55` instant those two already use. The ball
+itself just lerps in a straight line from the golfer's own feet to the cup over 0.85 s (no arc — a
+putt never leaves the sand, unlike `StoneSkipper`'s stone) then reappears at the feet. The cup is a
+flush disc with no physics box of its own; its flagstick gets one, the same way this coast's own
+swim-flag poles already do.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then 9000
+more tracking every live NPC's and physics circle's position into a 461,700-point cloud) swept the
+open dry sand (radius 10-56, short of `beachRegion()`'s own fill boundary at 58) against this coast's
+physics boxes and the tracked cloud. `(40, -15.75)` came back clearest for the golfer herself — 6.25 m
+from the cornhole tosser, the nearest hand-placed stop — but a check just east of it (toward the sea)
+came back `blocked`, confirming the dry sand there runs out only a few metres on; the cup went south
+instead, at `(40, -12.55)`, 4.11 m clear of the same box-and-soul set, flat ground the whole 3.2 m
+stretch between the two. Shirt colour 0xb8860b (a dark-goldenrod argyle yellow) checked 31+ RGB units
+clear of every shirt colour already drawn on this coast.
+
+Sunny Shore is built once in the test, so `cries` went straight into `Putter`'s own constructor, same
+as every other dead-last stop on this coast. `node dimension-cat/test/run.mjs` ran clean: exit 0,
+every check `ok`, 0 console warnings, no `FAIL` anywhere, and a `git stash` comparison confirmed Sunny
+Shore's own friend total moved from 300 to 301 with every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the club, the
+ball and the flagstick read clearly against the sand — and whether a `chop` swing built for a rake and
+a wrench actually looks like a golf putt — is unverified, more than the usual caveat this time.

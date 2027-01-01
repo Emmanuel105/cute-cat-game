@@ -1321,6 +1321,22 @@ function makeCornholeBoard() {
   return g;
 }
 /**
+ * A practice golf hole: a shallow dark cup flush with the ground, a pale rim ring sitting right on
+ * top of it (same "disc on the face it sits on" trick the cornhole board's own hole and the dartboard's
+ * own rings already use for free tilt/levelling), and a thin flagstick rising from its centre with a
+ * small triangular pennant. No physics box of its own — the cup is flush, and the stick is the usual
+ * "thinner than it looks" case `noInk()` exists for, same as the swim flag's own pole; the caller adds
+ * a small box around the stick itself the way the swim flag's own placement already does.
+ */
+function makeGolfHole(flagColor = 0xd62839) {
+  const g = new THREE.Group();
+  mesh(G.cyl(0.11, 0.11, 0.01, 16), mat(0x14130f, { roughness: 0.95 }), { y: 0.006, shadow: 'none', parent: g });         // the cup, flush with the sand
+  mesh(G.torus(0.105, 0.012, 5, 16), mat(0xe8e4d8, { roughness: 0.6 }), { y: 0.012, rx: PI / 2, shadow: 'none', parent: g });   // its rim
+  noInk(mesh(G.cyl(0.006, 0.006, 0.62, 5), mat(0xe8e4d8, { roughness: 0.6 }), { y: 0.31, shadow: 'none', parent: g }));   // the flagstick
+  mesh(G.box(0.16, 0.1, 0.004), mat(flagColor, { roughness: 0.85 }), { x: 0.08, y: 0.55, shadow: 'none', parent: g });    // the pennant
+  return g;
+}
+/**
  * A tabletop orrery: a short metal stand holding a glowing "sun" at the centre, with three arms of
  * different lengths swinging round it, closest arm fastest, same as the real thing. Each arm is a
  * fixed-length rod with one coloured planet on the end, and `g.userData.update` just adds that arm's
