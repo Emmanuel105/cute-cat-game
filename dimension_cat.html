@@ -25386,6 +25386,62 @@ function buildNeighborhood(game, entry) {
     W.add(postieRig.group);
     game.npcs.push(new Postie(game, postieRig, { x: pox, z: poz, ry: pory, tx: potx, ty: poty, tz: potz, t0: 1.5, rand: r })); }
 
+  // `DronePilot` (controller + `makeToyDrone()`, 55/60-npcs-props.js) has reached Robot City and
+  // Frosty Peak so far; this street is a natural third stop — a suburban kid with a birthday-present
+  // quadcopter fits the Neighborhood at least as well as either of those.
+  //
+  // **Out past the houses on the street's quiet west side, on open back lawn well north of house 13's
+  // own yard, a kid stands with a small remote control held up near her chest, thumbs on the sticks,
+  // watching a toy quadcopter drift in a lazy loop above head height, rotors spinning, its nose light
+  // blinking.** Saying hello to her is a new friend. Same controller and prop reused unchanged from
+  // the other two stops — the drone still carries no physics box or circle of its own, floating clear
+  // of the knee-to-head collision band the same way every kite on this street already does.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, neighbour, busker and the rest of this
+  // village's own hand-placed stops — including the apothecary, the ventriloquist and the postie
+  // above — had all settled, then 9000 more frames tracking every live NPC's own position and every
+  // live physics circle's own position every 10th frame into a 446,400-point cloud) swept a 2 m grid
+  // of this village's own open ground (radius 15-78, clear of `game.zones.blocked()` with a 1.5 m pad)
+  // against all 380 of this street's own physics boxes in the knee-to-head band, its 271 physics
+  // circles and the tracked cloud, then refined on a half-metre grid. `(-43.5, 42)` came back
+  // clearest: 7.28 m from the nearest tracked box, circle or cloud point — 23.7 m from the
+  // ventriloquist (the nearest hand-placed stop), 31.8 m from the park pond, comfortably inside
+  // `P.setLimit(95)`'s own walkable edge and clear of house 13's own lot (x=-45, z=28) to the south.
+  // Ground there reads a flat 0 across the surrounding half-metre square, so no terrain work was
+  // needed. `ry = atan2(-x, -z)` points her back toward the village centre, the same convention every
+  // other stop on this rollout already uses.
+  //
+  // No `cries` passed straight to the constructor (that draws its own reset interval off the *shared*
+  // global `rnd()` sequence, not this village's local `r()`): instead a local `U.push` timer keyed to
+  // `r.range()`, the same trick the ventriloquist above already uses safely, since the postie's own
+  // round found that timing against the two-neighbours-chat test matters more than the mechanism.
+  // `blinkT0`/`idleT0`/`sway0` are frozen the usual way every dead-last performer in this village
+  // already is. Shirt colour 0xff5a5a (the same one the Robot City stop wears) checked by hand against
+  // every `shirt:`/`shirts:` literal already in this village's own build — it doesn't appear in it.
+  //
+  // Built dead last of everything this village adds, right after the postie above and right before
+  // `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and the Neighborhood's own friend count rose by one. No visual check was possible
+  // in this environment (no browser, no Playwright), so whether the drone reads clearly against the
+  // sky is unverified — the usual caveat every round like this carries. `DronePilot` has now reached
+  // three of the seven worlds; four remain (Sunny Shore, Whisper Woods, and — by the earlier rounds'
+  // own judgment — Candy Land and Victorian don't really fit a remote-control toy).
+  { const dpx = -43.5, dpz = 42, dpry = atan2(-dpx, -dpz), dpside = r.chance(0.5) ? 1 : -1;
+    const dpWard = makeWardrobe(r, { shirts: [0xff5a5a], pants: [0x2a2a34, 0x332e28], shoes: [0x2a2018] });
+    const dpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: dpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(dpRig.group);
+    game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside, t0: r() * 10 }));
+    const dpLines = ['Got it for my birthday \u2014 three days ago, already missing a propeller.', 'Mind your tail, puss \u2014 the blades don\u2019t bite, but you don\u2019t know that.', 'Mom says I can fly it till the streetlights come on.'];
+    let dpCryT = r.range(9, 16);
+    U.push((dt) => { dpCryT -= dt; if (dpCryT <= 0) { dpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(dpx, dpz, c.x, c.z) < 400) { game.toast('\ud83d\udee9\ufe0f "' + r.pick(dpLines) + '"', 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

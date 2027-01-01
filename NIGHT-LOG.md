@@ -66565,3 +66565,43 @@ this environment (no browser, no Playwright), so whether the drone reads clearly
 sky, rather than vanishing into it, is unverified — the usual caveat every round like this carries.
 `DronePilot` has now reached two of the seven worlds; five remain (Candy Land, Victorian, Sunny
 Shore, Whisper Woods, the Neighborhood) for future rounds to pick up.
+
+## Round 2251 — the drone pilot reaches the Neighborhood
+
+Two rounds back flagged the toy drone as a genuinely new vignette still open for a future round to
+pick up. Candy Land and Victorian don't really suit a remote-control toy, but the Neighborhood — a
+modern suburban street with cars, a postie and a kite flyer of its own — is an obvious third stop.
+**Out past the houses on the street's quiet west side, on open back lawn well north of house 13's
+own yard, a kid now stands with a small remote control held up near her chest, thumbs on the
+sticks, watching a toy quadcopter drift in a lazy loop above head height, rotors spinning, its nose
+light blinking.** *"Got it for my birthday — three days ago, already missing a propeller."* *"Mind
+your tail, puss — the blades don't bite, but you don't know that."* *"Mom says I can fly it till
+the streetlights come on."* Saying hello to her raised the Neighborhood's own friend count from
+281 to 282.
+
+Same `DronePilot` controller and `makeToyDrone()` prop reused unchanged a third time. No `cries`
+handed straight to the constructor this round — that draws its reset interval off the shared global
+`rnd()` sequence, which the postie's own round already found can collide with the two-neighbours-chat
+test's own exact-timing window. Instead a local `U.push` timer keyed to this village's own seeded
+`r()`, the same trick the ventriloquist already uses safely here.
+
+A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, 3600
+settling frames so every car, neighbour, busker and the rest of this village's own hand-placed stops
+had settled, then 9000 more frames tracking every live NPC's own position and every live physics
+circle's own position every 10th frame into a 446,400-point cloud) swept a 2 m grid of this village's
+own open ground (radius 15-78, clear of `game.zones.blocked()`) against all 380 of this street's own
+physics boxes in the knee-to-head band, its 271 physics circles and the tracked cloud, then refined
+on a half-metre grid. `(-43.5, 42)` came back clearest: 7.28 m from the nearest tracked box, circle
+or cloud point — 23.7 m from the ventriloquist (the nearest hand-placed stop) and 31.8 m from the
+park pond, comfortably inside `P.setLimit(95)`'s own walkable edge. Ground there is flat (`ground0` =
+0), so no terrain work was needed. Shirt colour 0xff5a5a (the same one the Robot City stop wears)
+checked by hand against every `shirt:`/`shirts:` literal already in this village's own build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok` (226 people, still no two
+neighbours sharing a shirt), 0 console warnings, no `FAIL` anywhere, and a `git stash` comparison
+confirmed the Neighborhood's own friend total moved by exactly one (281 → 282) with every other
+world's own total unchanged — including the two-neighbours-chat timing check, which still passes. No
+visual check was possible in this environment (no browser, no Playwright), so whether the drone
+reads clearly against the sky is unverified — the usual caveat every round like this carries.
+`DronePilot` has now reached three of the seven worlds; Sunny Shore and Whisper Woods remain the
+only two that still suit it.
