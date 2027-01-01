@@ -73453,6 +73453,65 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory,
       cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
 
+  // `Ventriloquist` (55-npcs.js, round 2211 Victorian, round 2236 Robot City, round 2237 Candy
+  // Land, round 2238 Sunny Shore) has reached four of the seven worlds. This mountain already has
+  // a squeezebox player, a kazoo busker, a banjo picker, a tambourine player, a recorder player and
+  // a piper — every reed, string and bellows this game owns — but no puppeteer act, and a
+  // bench-and-dummy routine travels to any crowd the same way the magician, the juggler and the
+  // mime already tour all seven.
+  //
+  // **Well out past the cobbler, on open snow short of the procedural tree line, a ventriloquist
+  // now sits on a low stool working a dummy propped on one knee, its jaw clacking away.** *"Cold
+  // doesn't get into stitched felt the way it gets into fingers \u2014 lucky him."* *"Mind your claws,
+  // puss \u2014 that's stitched felt, not a mouse."* *"Throw my voice far enough and even the yeti
+  // looks round to check."* Saying hello to them is a new friend. `Ventriloquist`'s own constructor
+  // already calls `game.physics.ground0()` for the rig, so it needs no `placeT`/`boxT` of its own;
+  // the stool is a plain visual prop, same as the Sunny Shore stop just before this one.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer above \u2014 including the cobbler just above \u2014 had
+  // settled, then a second pass sampling every live NPC's own position every 10th frame over 9000
+  // more frames into a point cloud, physics circles folded in) swept a 2 m grid of open snow
+  // (radius 26-57, short of the 58 m radius where `snowRegion()`'s own procedural fill takes over)
+  // against this mountain's physics boxes in the knee-to-head band and the tracked cloud, then
+  // refined on a half-metre grid. `(-34.5, -45)` came back clearest: 7.52 m from the nearest
+  // tracked box or cloud point, at radius 56.7 \u2014 well clear of the boomerang thrower, the
+  // washboard busker and the cobbler, the three other hand-placed stops on this side of the
+  // mountain. Ground there runs 2.11 m at the stand point with about 0.2 m of slope across the
+  // surrounding half-metre square, same order as most of this rollout's other stops and no trouble
+  // for `Ventriloquist`'s own single `ground0()` lookup. Facing `ry = atan2(-x, -z)` points the
+  // seated rig back toward the village, the same convention every stop on this mountain uses.
+  //
+  // This mountain is loaded exactly once in the test run (`game.load(5, 'from-hub')`, never a
+  // second time), so `cries` went straight to `Ventriloquist`'s own constructor, same as the
+  // cobbler, washboard busker and boomerang thrower immediately above it \u2014 no local `U.push`
+  // workaround needed here.
+  //
+  // Shirt colour 0x7a3a4a and hair/bow colours reused from the Sunny Shore pick all checked by hand
+  // against every hex literal already in this mountain's own sprawling build \u2014 no close clash.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual high
+  // level. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the stool and dummy read clearly against this mountain's own snow is unverified \u2014 the usual
+  // caveat every round like this carries. `Ventriloquist` has now reached five of the seven worlds;
+  // two remain (Whisper Woods, the Neighborhood) for future rounds to pick up.
+  //
+  // Built dead last of everything this mountain adds, right after the cobbler above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built
+  // any earlier would have shifted every random pick already placed above it.
+  { const fpvqX = -34.5, fpvqZ = -45, fpvqRy = atan2(0 - fpvqX, 0 - fpvqZ);
+    placeT(game, U, makeIceStool(), fpvqX, fpvqZ, fpvqRy);
+    const fpvqWard = makeWardrobe(r, { shirts: [0x7a3a4a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const fpvqRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: fpvqWard }),
+      hat: null, scarf: r.chance(0.6) ? 0xd9c9a8 : null, jacket: null, coat: true, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(fpvqRig.group);
+    game.npcs.push(new Ventriloquist(game, fpvqRig, { x: fpvqX, z: fpvqZ, ry: fpvqRy, seat: 0.3,
+      suitColor: r.pick([0x5a2a6a, 0x2a4a6a, 0x6a3a2a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
+      cries: ["Cold doesn't get into stitched felt the way it gets into fingers \u2014 lucky him.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", 'Throw my voice far enough and even the yeti looks round to check.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

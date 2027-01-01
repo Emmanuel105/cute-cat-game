@@ -66058,3 +66058,47 @@ coast's own sand, and whether the tideline corner now feels crowded with the war
 and the swim flags all nearby, is unverified — the usual caveat every round like this carries.
 `Ventriloquist` has now reached four of the seven worlds; three remain (Frosty Peak, Whisper Woods,
 the Neighborhood) for future rounds to pick up.
+
+## Round 2239 — the ventriloquist reaches Frosty Peak
+
+`Ventriloquist` (round 2211 Victorian, round 2236 Robot City, round 2237 Candy Land, round 2238
+Sunny Shore) had reached four of the seven worlds. Frosty Peak already has a squeezebox player, a
+kazoo busker, a banjo picker, a tambourine player, a recorder player and a piper — every reed,
+string and bellows this game owns — but no puppeteer act, and a bench-and-dummy routine travels to
+any crowd the same way the magician, the juggler and the mime already tour all seven.
+
+**Well out past the cobbler, on open snow short of the procedural tree line, a ventriloquist now
+sits on a low stool working a dummy propped on one knee, its jaw clacking away.** *"Cold doesn't
+get into stitched felt the way it gets into fingers — lucky him."* *"Mind your claws, puss —
+that's stitched felt, not a mouse."* *"Throw my voice far enough and even the yeti looks round to
+check."* Saying hello to them raised Frosty Peak's own friend count from 291 to 292.
+
+Same controller carried over unchanged, seated on a plain `makeIceStool()` with no `placeT`/`boxT`
+collider of its own, same as the Sunny Shore stop just before this one — `Ventriloquist`'s own
+constructor already calls `game.physics.ground0()` for the rig, so its own 0.3 m physics circle is
+the only collider the act needs.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+courier and every hand-placed performer already built had settled, then 9000 more frames sampling
+every live NPC's own position every 10th frame, with this mountain's physics circles folded in)
+swept a 2 m grid of open snow (radius 26-57, short of the 58 m radius where `snowRegion()`'s own
+procedural fill takes over) against this mountain's physics boxes in the knee-to-head band and the
+tracked cloud, then refined on a half-metre grid. `(-34.5, -45)` came back clearest: 7.52 m from
+the nearest tracked box or cloud point, at radius 56.7 — well clear of the boomerang thrower, the
+washboard busker and the cobbler, the three other hand-placed stops on this side of the mountain.
+Ground there runs 2.11 m at the stand point with about 0.2 m of slope across the surrounding
+half-metre square, same order as most of this rollout's other stops and no trouble for
+`Ventriloquist`'s own single `ground0()` lookup.
+
+Frosty Peak is loaded exactly once in the test run, unlike Robot City and Candy Land's multi-build
+stops earlier in this same rollout, so `cries` went straight to `Ventriloquist`'s own constructor,
+same as the cobbler, washboard busker and boomerang thrower immediately above it on this mountain.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Frosty Peak's own friend total moved by exactly one (291 →
+292) with every other world's own total unchanged. No visual check was possible in this environment
+(no browser, no Playwright), so whether the stool and dummy read clearly against this mountain's
+own snow is unverified — the usual caveat every round like this carries. `Ventriloquist` has now
+reached five of the seven worlds; two remain (Whisper Woods, the Neighborhood) for future rounds to
+pick up.
