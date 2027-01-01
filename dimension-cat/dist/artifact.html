@@ -5885,6 +5885,47 @@ class Chandler {
   }
 }
 
+// ---------------------------------------------------------------- glassblower: stands at a pipe rest (makeGlassblowStand(), 60-props.js), both hands out along the rod as it rocks gently end to end — the bare gather on its tip swelling fatter and brighter with every turn until it's a finished piece, then a puff of ash and a fresh bare bead starts again, same grow-then-reset shape Potter's clay and Chandler's tapers already use
+class Glassblower {
+  constructor(game, rig, stand, { x, z, ry = 0, cries = null, cryIcon = '\ud83e\udee7', glassColors = [0xff8a3a, 0x3ad0e0, 0x7ae05a, 0xd85ad0], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.stand = stand; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.glassColors = glassColors; this.growT = growT0 ?? rnd() * 8; this.period = period0 ?? rnd.range(15, 20); this.minR = 0.02; this.maxR = 0.13;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const sx = x + sin(ry) * 0.45, sz = z + cos(ry) * 0.45, sy = game.physics.ground0(sx, sz);   // the stand sits out in front, the same forward offset Potter's own wheel already uses
+    stand.position.set(sx, sy, sz); stand.rotation.y = ry; game.world.add(stand);
+    this.pipe = stand.userData.pipe; this.bulb = stand.userData.bulb; this.bulbMat = this.bulb.material; this.emberMat = stand.userData.emberMat;
+    game.physics.addBox(sx, sy + 0.45, sz, 0.35, 0.9, 0.3, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.42);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -1.0, 9, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.2, 9, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.18, 9, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.14, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.2, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.pipe.rotation.x = sin(this.t * 1.6) * 0.06;   // a slow turning rock, keeping the gather from drooping — the same continuous, un-paused shape Chandler's own dip already uses
+    this.emberMat.emissiveIntensity = 0.85 + sin(this.t * 4) * 0.2;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished piece: a puff of ash, a fresh glass tone, and a new bare gather starts again
+      this.growT -= this.period; this.bulbMat.color.setHex(rnd.pick(this.glassColors)); SFX.poof();
+      this.game.fx.emit(this.stand.position.x, this.stand.position.y + 0.5, this.stand.position.z, { count: 5, colors: [0xffb347, 0xff6a1a], speed: 0.5, up: 0.5, life: 0.55, gravity: 4 });
+    }
+    const r = this.minR + (this.growT / this.period) * this.maxR;
+    this.bulb.scale.setScalar(r);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
 class Cobbler {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null, rand = null }) {
@@ -9995,6 +10036,26 @@ function makeChandlerFrame() {
   const taperMeshes = [];
   for (const tx of [-0.14, 0, 0.14]) taperMeshes.push(noInk(mesh(G.cyl(0.022, 0.022, 0.46, 8), wickM, { x: tx, y: -0.23, parent: rod })));   // unit-radius cylinders: the Chandler controller scales x/z wider every dip while the pin (the bar) never moves
   g.userData.rod = rod; g.userData.taperMeshes = taperMeshes; g.userData.barY = barY;
+  return g;
+}
+/** A glassblower's pipe rest: two short iron uprights holding a horizontal rail over a glowing bed of
+    embers, with the blowpipe itself resting across it — a plain iron rod ending in a bare glass
+    gather. Free-standing, not held, the same split `makePotterWheel()`'s wheel and clay already use:
+    the rail and ember bed are static, while the pipe (`userData.pipe`, a small group so the
+    `Glassblower` controller can tip it) and the gather (`userData.bulb`, a unit-radius sphere the
+    controller scales up as it grows and recolours when a piece is finished) are handed back by name. */
+function makeGlassblowStand() {
+  const g = new THREE.Group();
+  const iron = mat(0x2e2a26, { metalness: 0.5, roughness: 0.45 }), ember = mat(0xff6a1a, { roughness: 0.55, emissive: 0xff5500, emissiveIntensity: 1.0 });
+  const barY = 0.95;
+  for (const px of [-0.22, 0.22]) mesh(G.box(0.045, barY, 0.045), iron, { x: px, y: barY / 2, parent: g });   // the two uprights
+  mesh(G.box(0.5, 0.045, 0.045), iron, { y: barY, parent: g });                 // the rail
+  mesh(G.cyl(0.18, 0.22, 0.12, 14), mat(0x2a1c16, { roughness: 0.9 }), { y: 0.06, parent: g });   // the cold ash bed
+  mesh(G.cyl(0.14, 0.16, 0.02, 14), ember, { y: 0.12, shadow: 'none', parent: g });                // the embers themselves, glowing
+  const pipe = group(0, barY, 0, g);
+  mesh(G.cyl(0.018, 0.018, 0.9, 8), iron, { rx: PI / 2, z: 0.05, parent: pipe });                  // the rod, lying along local z, resting on the rail
+  const bulb = mesh(G.sphere(1, 14, 10), mat(0xff8a3a, { roughness: 0.3, emissive: 0xff5500, emissiveIntensity: 1.2 }), { z: 0.38, parent: pipe });   // unit sphere: the Glassblower controller scales it up as the gather grows
+  g.userData.pipe = pipe; g.userData.bulb = bulb; g.userData.emberMat = ember;
   return g;
 }
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
@@ -47022,6 +47083,59 @@ function buildVictorian(game, entry) {
     const chFrame = makeChandlerFrame();
     game.npcs.push(new Chandler(game, chandlerRig, chFrame, { x: chx, z: chz, ry: chry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+  // This town's own trades now cover clay, wax, leather, cloth and metal — every material that's
+  // shaped cold or warm, never one that's shaped hot and soft. **On the quiet green north of the
+  // green the potter and the chandler both work, a glassblower now turns a bare iron pipe slowly
+  // end to end over a bed of glowing embers, a plain molten gather swelling fatter and brighter at
+  // its tip with every turn until it's a finished piece, when a puff of grey ash clears the pipe for
+  // a fresh bare bead.** *"Too hot to rush and too heavy to drop \u2014 there's no third way with
+  // glass."* *"Mind your whiskers, puss \u2014 that's still cooling, not cold."* *"Every gather
+  // starts the same small bead. Where it ends up is the only part that's ever new."* Saying hello to
+  // her is the usual kind of friend too.
+  //
+  // New controller `Glassblower` and new prop `makeGlassblowStand()` (both 55-npcs.js / 60-props.js,
+  // right after `Chandler`/`makeChandlerFrame()`): built on the exact same split Potter's wheel and
+  // Chandler's frame already use between a free-standing fixture and the controller-driven growth —
+  // here a short iron pipe rest over a glowing ember bed, with the pipe (`userData.pipe`) and the
+  // gather (`userData.bulb`, a unit sphere the controller scales up directly, the same trick Potter's
+  // own clay cylinder already uses) handed back by name. No autonomous `userData.update` at all: the
+  // pipe's own slow turning rock (`sin(t * 1.6) * 0.06` on its local x-rotation) and the ember's own
+  // flicker are both driven every frame by the controller directly, the same as Chandler's dip.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every
+  // wanderer, sitter, talker, tag pair, the toymaker, the rocking horse, the Ferris wheel, the
+  // pin-the-tail kid, the potter and the chandler above had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames to build a position cloud)
+  // swept a 2 m grid of open green (radius 15-80, the same band the chandler's own probe above used)
+  // against `game.zones.blocked()` (1 m pad), every live physics box and that whole tracked cloud,
+  // then refined the best candidate to a 0.5 m grid. `(2, 57.5)` came back clearest: 8.14 m from the
+  // nearest tracked soul (a sack-race runner) over the whole run and 9.13 m from the nearest physics
+  // box, radius 57.5 \u2014 well inside the hand-built core and clear of the potter at (20.5, -22) and
+  // the chandler at (69.5, -21.5), both over 55 m away. Ground there reads a flat 0, same as the rest
+  // of this town's open green. Shirt colour 0xa6668a checked 42.0 RGB units clear of every
+  // `shirt:`/`shirts:` literal already in this town's own build; the apron (0x4a3f38) is not an exact
+  // duplicate of any existing one, the bar this game's own apron colours have always been held to.
+  //
+  // Built here, right after the chandler above and before `victorianRegion()`'s own procedural fill,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any later would shift every random pick that
+  // fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+
+  // on every world, with Victorian's own friend total confirmed up by exactly one (333 to 334) and
+  // every other world's own total unchanged. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the glowing gather actually reads as hot glass rather than an
+  // odd orange marble on a stick is unverified \u2014 the usual caveat every round like this carries.
+  { const gbx = 2, gbz = 57.5, gbry = atan2(0 - gbx, 0 - gbz);
+    const gbWard = makeWardrobe(r, { shirts: [0xa6668a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const glassblowerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: gbWard }),
+      apron: 0x4a3f38, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(glassblowerRig.group);
+    const gbStand = makeGlassblowStand();
+    game.npcs.push(new Glassblower(game, glassblowerRig, gbStand, { x: gbx, z: gbz, ry: gbry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 8),
+      cries: ["Too hot to rush and too heavy to drop \u2014 there's no third way with glass.", "Mind your whiskers, puss \u2014 that's still cooling, not cold.", "Every gather starts the same small bead. Where it ends up is the only part that's ever new."] })); }
   // `ChalkArtist` rollout, stop three of seven: round 2105 introduced the class in Robot City (a kid
   // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
   // dust and a fresh blank flower), and round 2106 carried it unchanged to Candy Land. Victorian is

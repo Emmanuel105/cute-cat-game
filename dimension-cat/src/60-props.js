@@ -765,6 +765,26 @@ function makeChandlerFrame() {
   g.userData.rod = rod; g.userData.taperMeshes = taperMeshes; g.userData.barY = barY;
   return g;
 }
+/** A glassblower's pipe rest: two short iron uprights holding a horizontal rail over a glowing bed of
+    embers, with the blowpipe itself resting across it — a plain iron rod ending in a bare glass
+    gather. Free-standing, not held, the same split `makePotterWheel()`'s wheel and clay already use:
+    the rail and ember bed are static, while the pipe (`userData.pipe`, a small group so the
+    `Glassblower` controller can tip it) and the gather (`userData.bulb`, a unit-radius sphere the
+    controller scales up as it grows and recolours when a piece is finished) are handed back by name. */
+function makeGlassblowStand() {
+  const g = new THREE.Group();
+  const iron = mat(0x2e2a26, { metalness: 0.5, roughness: 0.45 }), ember = mat(0xff6a1a, { roughness: 0.55, emissive: 0xff5500, emissiveIntensity: 1.0 });
+  const barY = 0.95;
+  for (const px of [-0.22, 0.22]) mesh(G.box(0.045, barY, 0.045), iron, { x: px, y: barY / 2, parent: g });   // the two uprights
+  mesh(G.box(0.5, 0.045, 0.045), iron, { y: barY, parent: g });                 // the rail
+  mesh(G.cyl(0.18, 0.22, 0.12, 14), mat(0x2a1c16, { roughness: 0.9 }), { y: 0.06, parent: g });   // the cold ash bed
+  mesh(G.cyl(0.14, 0.16, 0.02, 14), ember, { y: 0.12, shadow: 'none', parent: g });                // the embers themselves, glowing
+  const pipe = group(0, barY, 0, g);
+  mesh(G.cyl(0.018, 0.018, 0.9, 8), iron, { rx: PI / 2, z: 0.05, parent: pipe });                  // the rod, lying along local z, resting on the rail
+  const bulb = mesh(G.sphere(1, 14, 10), mat(0xff8a3a, { roughness: 0.3, emissive: 0xff5500, emissiveIntensity: 1.2 }), { z: 0.38, parent: pipe });   // unit sphere: the Glassblower controller scales it up as the gather grows
+  g.userData.pipe = pipe; g.userData.bulb = bulb; g.userData.emberMat = ember;
+  return g;
+}
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
     of fudge, a scatter of shell chips and a parsley fleck dotted across the top in place of handle
     rings, and a basket of crackers leaning against the rim. Free-standing, fully static, same

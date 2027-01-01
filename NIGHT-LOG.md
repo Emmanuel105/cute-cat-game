@@ -66767,3 +66767,56 @@ Shore's own friend total moved from 300 to 301 with every other world's own tota
 visual check was possible in this environment (no browser, no Playwright), so whether the club, the
 ball and the flagstick read clearly against the sand — and whether a `chop` swing built for a rake and
 a wrench actually looks like a golf putt — is unverified, more than the usual caveat this time.
+
+## Round 2256 — a glassblower turns her pipe in Victorian
+
+This session opened on a detached `HEAD`, 44 real commits ahead of `main` — everything back through
+the golfer above. `git merge-base --is-ancestor` confirmed `origin/main` really was an ancestor of
+that tip, so a plain fast-forward (`git checkout main && git merge --ff-only`) and a push put both
+refs back in agreement with no work at risk.
+
+Before picking anything, a long keyword sweep across every world file for playground games, lawn
+sports, market stalls and craft trades — chess, dominoes, bocce, bubble wands, fishing nets, shadow
+puppets, fortune tellers, tattoo parlours and dozens more — turned up existing vignettes (or a
+deliberate, explained skip) for nearly all of them, this game having had well over two thousand
+rounds to fill in the obvious gaps already. `glassblow`, though, matched nothing anywhere in `src/`:
+this town's own trades cover clay (the potter), wax (the chandler), leather (the cobbler) and cloth
+(the tailor) — cold or warm materials, shaped and left shaped — but nothing shaped hot and soft.
+
+**On the open green north of the potter and the chandler, a glassblower now turns a bare iron pipe
+slowly end to end over a bed of glowing embers, a plain molten gather swelling fatter and brighter
+at its tip with every turn until it's a finished piece, when a puff of grey ash clears the pipe for
+a fresh bare bead.** *"Too hot to rush and too heavy to drop — there's no third way with glass."*
+*"Mind your whiskers, puss — that's still cooling, not cold."* *"Every gather starts the same small
+bead. Where it ends up is the only part that's ever new."* Saying hello to her raised Victorian's
+own friend count from 333 to 334.
+
+New controller `Glassblower` and new prop `makeGlassblowStand()` (55-npcs.js / 60-props.js, right
+after `Chandler`/`makeChandlerFrame()`): built on the exact split `Potter`'s wheel and `Chandler`'s
+frame already use between a free-standing fixture and controller-driven growth. The stand hands back
+`userData.pipe` (a small group the controller rocks gently end to end, `sin(t * 1.6) * 0.06` on its
+own local x-rotation, the same continuous un-paused shape Chandler's dip already uses) and
+`userData.bulb`, a unit-radius sphere scaled up directly every frame exactly as Potter's own clay
+cylinder already is, then recoloured from a small glass palette on every finished piece. No new
+animation system and no autonomous `userData.update` at all — the pipe's turn and the ember's own
+flicker are both driven by the controller directly, never left to tick on their own.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so
+every wanderer, sitter, talker, tag pair, the toymaker, the rocking horse, the potter and the
+chandler had all settled, then 9000 more frames sampling every live NPC's own position every 15th
+frame into a cloud) swept a 2 m grid of open green (radius 15-80) against `game.zones.blocked()`,
+every live physics box and that cloud, then refined to a 0.5 m grid. `(2, 57.5)` came back clearest:
+8.14 m from the nearest tracked soul (a sack-race runner) and 9.13 m from the nearest physics box,
+well inside the hand-built core and over 55 m from both the potter and the chandler. Ground there is
+flat, so no terrain work was needed. Shirt colour 0xa6668a checked 42.0 RGB units clear of every
+shirt colour already in this town's own build (a dense palette of 577 distinct hex literals); the
+apron (0x4a3f38) is simply not an exact duplicate of an existing one, the bar this game's apron
+colours have always been held to.
+
+`node dimension-cat/test/run.mjs` ran clean three times running, twice byte-identical: exit 0, all
+277 checks `ok`, 0 console warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and
+Victorian's own friend total moved from 333 to 334 with every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the glowing
+gather actually reads as hot glass rather than an odd orange marble on a stick is unverified — the
+usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
+and the root copy.

@@ -32787,6 +32787,59 @@ function buildVictorian(game, entry) {
     const chFrame = makeChandlerFrame();
     game.npcs.push(new Chandler(game, chandlerRig, chFrame, { x: chx, z: chz, ry: chry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 7),
       cries: ['Sixty dips to a decent taper \u2014 patience, same as everything worth having.', "Mind your whiskers, puss \u2014 wax doesn't wash out of fur the way it does off hands.", 'Tallow for the kitchen, beeswax for the parlour. Never mix the two.'] })); }
+  // This town's own trades now cover clay, wax, leather, cloth and metal — every material that's
+  // shaped cold or warm, never one that's shaped hot and soft. **On the quiet green north of the
+  // green the potter and the chandler both work, a glassblower now turns a bare iron pipe slowly
+  // end to end over a bed of glowing embers, a plain molten gather swelling fatter and brighter at
+  // its tip with every turn until it's a finished piece, when a puff of grey ash clears the pipe for
+  // a fresh bare bead.** *"Too hot to rush and too heavy to drop \u2014 there's no third way with
+  // glass."* *"Mind your whiskers, puss \u2014 that's still cooling, not cold."* *"Every gather
+  // starts the same small bead. Where it ends up is the only part that's ever new."* Saying hello to
+  // her is the usual kind of friend too.
+  //
+  // New controller `Glassblower` and new prop `makeGlassblowStand()` (both 55-npcs.js / 60-props.js,
+  // right after `Chandler`/`makeChandlerFrame()`): built on the exact same split Potter's wheel and
+  // Chandler's frame already use between a free-standing fixture and the controller-driven growth —
+  // here a short iron pipe rest over a glowing ember bed, with the pipe (`userData.pipe`) and the
+  // gather (`userData.bulb`, a unit sphere the controller scales up directly, the same trick Potter's
+  // own clay cylinder already uses) handed back by name. No autonomous `userData.update` at all: the
+  // pipe's own slow turning rock (`sin(t * 1.6) * 0.06` on its local x-rotation) and the ember's own
+  // flicker are both driven every frame by the controller directly, the same as Chandler's dip.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every
+  // wanderer, sitter, talker, tag pair, the toymaker, the rocking horse, the Ferris wheel, the
+  // pin-the-tail kid, the potter and the chandler above had all settled, then a second pass sampling
+  // every live NPC's own position every 15th frame over 9000 more frames to build a position cloud)
+  // swept a 2 m grid of open green (radius 15-80, the same band the chandler's own probe above used)
+  // against `game.zones.blocked()` (1 m pad), every live physics box and that whole tracked cloud,
+  // then refined the best candidate to a 0.5 m grid. `(2, 57.5)` came back clearest: 8.14 m from the
+  // nearest tracked soul (a sack-race runner) over the whole run and 9.13 m from the nearest physics
+  // box, radius 57.5 \u2014 well inside the hand-built core and clear of the potter at (20.5, -22) and
+  // the chandler at (69.5, -21.5), both over 55 m away. Ground there reads a flat 0, same as the rest
+  // of this town's open green. Shirt colour 0xa6668a checked 42.0 RGB units clear of every
+  // `shirt:`/`shirts:` literal already in this town's own build; the apron (0x4a3f38) is not an exact
+  // duplicate of any existing one, the bar this game's own apron colours have always been held to.
+  //
+  // Built here, right after the chandler above and before `victorianRegion()`'s own procedural fill,
+  // for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()`
+  // sequence unconditionally, and a fresh rig built any later would shift every random pick that
+  // fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and walkability held at its usual 95%+
+  // on every world, with Victorian's own friend total confirmed up by exactly one (333 to 334) and
+  // every other world's own total unchanged. No visual check was possible in this environment (no
+  // browser, no Playwright), so whether the glowing gather actually reads as hot glass rather than an
+  // odd orange marble on a stick is unverified \u2014 the usual caveat every round like this carries.
+  { const gbx = 2, gbz = 57.5, gbry = atan2(0 - gbx, 0 - gbz);
+    const gbWard = makeWardrobe(r, { shirts: [0xa6668a], pants: [0x2a2420], shoes: [0x2a2018] });
+    const glassblowerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.3), wardrobe: gbWard }),
+      apron: 0x4a3f38, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(glassblowerRig.group);
+    const gbStand = makeGlassblowStand();
+    game.npcs.push(new Glassblower(game, glassblowerRig, gbStand, { x: gbx, z: gbz, ry: gbry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 8),
+      cries: ["Too hot to rush and too heavy to drop \u2014 there's no third way with glass.", "Mind your whiskers, puss \u2014 that's still cooling, not cold.", "Every gather starts the same small bead. Where it ends up is the only part that's ever new."] })); }
   // `ChalkArtist` rollout, stop three of seven: round 2105 introduced the class in Robot City (a kid
   // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
   // dust and a fresh blank flower), and round 2106 carried it unchanged to Candy Land. Victorian is

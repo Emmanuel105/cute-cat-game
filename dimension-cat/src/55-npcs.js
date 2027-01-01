@@ -4063,6 +4063,47 @@ class Chandler {
   }
 }
 
+// ---------------------------------------------------------------- glassblower: stands at a pipe rest (makeGlassblowStand(), 60-props.js), both hands out along the rod as it rocks gently end to end — the bare gather on its tip swelling fatter and brighter with every turn until it's a finished piece, then a puff of ash and a fresh bare bead starts again, same grow-then-reset shape Potter's clay and Chandler's tapers already use
+class Glassblower {
+  constructor(game, rig, stand, { x, z, ry = 0, cries = null, cryIcon = '\ud83e\udee7', glassColors = [0xff8a3a, 0x3ad0e0, 0x7ae05a, 0xd85ad0], t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.stand = stand; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.glassColors = glassColors; this.growT = growT0 ?? rnd() * 8; this.period = period0 ?? rnd.range(15, 20); this.minR = 0.02; this.maxR = 0.13;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const sx = x + sin(ry) * 0.45, sz = z + cos(ry) * 0.45, sy = game.physics.ground0(sx, sz);   // the stand sits out in front, the same forward offset Potter's own wheel already uses
+    stand.position.set(sx, sy, sz); stand.rotation.y = ry; game.world.add(stand);
+    this.pipe = stand.userData.pipe; this.bulb = stand.userData.bulb; this.bulbMat = this.bulb.material; this.emberMat = stand.userData.emberMat;
+    game.physics.addBox(sx, sy + 0.45, sz, 0.35, 0.9, 0.3, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.42);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    if (!rig.gesture) {
+      for (const s of [0, 1]) {
+        const arm = rig.arms[s], dir = s > 0 ? -1 : 1;
+        arm.sh.rotation.x = damp(arm.sh.rotation.x, -1.0, 9, dt); arm.el.rotation.x = damp(arm.el.rotation.x, -1.2, 9, dt);
+        arm.sh.rotation.z = damp(arm.sh.rotation.z, dir * 0.18, 9, dt);
+      }
+      rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.14, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.2, 6, dt);
+    }
+    rig.body.position.y = 0;
+    this.pipe.rotation.x = sin(this.t * 1.6) * 0.06;   // a slow turning rock, keeping the gather from drooping — the same continuous, un-paused shape Chandler's own dip already uses
+    this.emberMat.emissiveIntensity = 0.85 + sin(this.t * 4) * 0.2;
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished piece: a puff of ash, a fresh glass tone, and a new bare gather starts again
+      this.growT -= this.period; this.bulbMat.color.setHex(rnd.pick(this.glassColors)); SFX.poof();
+      this.game.fx.emit(this.stand.position.x, this.stand.position.y + 0.5, this.stand.position.z, { count: 5, colors: [0xffb347, 0xff6a1a], speed: 0.5, up: 0.5, life: 0.55, gravity: 4 });
+    }
+    const r = this.minR + (this.growT / this.period) * this.maxR;
+    this.bulb.scale.setScalar(r);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
 class Cobbler {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null, rand = null }) {
