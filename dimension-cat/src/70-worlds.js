@@ -30377,6 +30377,64 @@ function buildRobotCity(game, entry) {
     let vqCryT = r.range(9, 16);
     U.push((dt) => { vqCryT -= dt; if (vqCryT <= 0) { vqCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(vqx, vqz, c.x, c.z) < 400) { game.toast('🎭 "' + r.pick(vqLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `Apothecary` (round 2235, Victorian) has reached one of the seven worlds so far. Second stop:
+  // this factory floor has a welder, a mechanic, a patrolling sentry and now a cobbler and a
+  // ventriloquist above, but nothing mixed, ground or dispensed — the one trade a story-book high
+  // street always has that this city never got round to either. Same controller carried over
+  // unchanged: `Stirrer` (55-npcs.js) works a slower, smaller grind over `makeApothecaryBench()`'s
+  // stone mortar, a pestle standing in for the spoon it already builds onto the working hand.
+  // **Well south-east of downtown, on the open factory floor, an apothecary now works a small
+  // counter, grinding something green to paste in a shallow stone mortar, a pair of corked bottles
+  // and a tied herb bundle laid out beside it.** *"Feverfew for the head, chamomile for the
+  // nerves. Nothing at all, sadly, for a cat's own curiosity."* *"Mind your nose, puss \u2014
+  // crushed rue stings worse than it smells."* *"Every apothecary in London grinds the same six
+  // herbs and calls each one a different cure."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so every wandering and
+  // patrolling robot, the welder, the cobbler and the ventriloquist above had settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into
+  // a 213,300-point cloud) swept a 2 m grid of the open factory floor (radius 15-80, short of the
+  // 98 m `robotRegion()` fill boundary) against this city's 347 live physics boxes in the knee-to-
+  // head band, the tracked cloud and `game.zones.blocked()`, then refined on a half-metre grid.
+  // `(48, -46)` came back clearest: 7.58 m from the nearest tracked box or cloud point, at radius
+  // 66.5 \u2014 well inside the fill boundary and clear of the cobbler and ventriloquist above.
+  // This city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot and every neighbour
+  // sampled, confirmed), so no terrain work was needed. `ry = atan2(-x, -z)` points the counter
+  // back toward downtown, the same convention every other stop on this rollout already uses. Shirt
+  // colours 0x5a6a48 and 0x4a6a48 checked by hand against every hex literal already in this city's
+  // own build \u2014 neither appears in it.
+  //
+  // Robot City is built twice in the same test (once `from-prev`, once more `from-next`), the same
+  // lesson the cobbler and ventriloquist above already paid for: no `cries` handed to `Stirrer`
+  // itself, since its own cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global
+  // `rnd()` sequence every time it fires, and a second build in the same test run would draw a
+  // different value than the first. The toast instead runs off a local `U.push` timer keyed to
+  // this city's own `r()`, same as the cobbler and ventriloquist above.
+  //
+  // Built dead last of everything this city adds, right after the ventriloquist above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and
+  // a direct `git stash` comparison confirmed Robot City's own friend total moved by exactly one
+  // with every other world's own total unchanged. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the mortar, bottles and herb bundle read clearly
+  // against this city's own factory floor is unverified \u2014 the usual caveat every round like
+  // this carries. `Apothecary` has now reached two of the seven worlds; five remain for future
+  // rounds to pick up.
+  { const apx = 48, apz = -46, apry = atan2(-apx, -apz);
+    const apWard = makeWardrobe(r, { shirts: [0x5a6a48, 0x4a6a48], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const apothecaryRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: apWard }),
+      apron: 0x3a2e20, hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.6) });
+    W.add(apothecaryRig.group);
+    game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
+      toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', t0: r() * 10 }));
+    const apLines = ["Feverfew for the head, chamomile for the nerves. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed rue stings worse than it smells.", "Every apothecary in London grinds the same six herbs and calls each one a different cure."];
+    let apCryT = r.range(9, 16);
+    U.push((dt) => { apCryT -= dt; if (apCryT <= 0) { apCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(apx, apz, c.x, c.z) < 400) { game.toast('\u2697\uFE0F "' + r.pick(apLines) + '"', 2400); SFX.talk(); } } }); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

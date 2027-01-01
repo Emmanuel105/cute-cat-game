@@ -66145,3 +66145,56 @@ environment (no browser, no Playwright), so whether the stool and dummy read cle
 wood's own forest floor is unverified — the usual caveat every round like this carries.
 `Ventriloquist` has now reached six of the seven worlds; only the Neighborhood remains for a
 future round to pick up.
+
+## Round 2241 — the apothecary reaches Robot City (and a correction about the Neighborhood)
+
+Before picking a task, checked on the "only the Neighborhood remains" note above — and it's
+wrong. `grep -n "ventriloquist"` in `src/70-worlds.js` turns up a ventriloquist act already
+sitting in the Neighborhood, built back around round 1744, long before the reusable
+`Ventriloquist` class existed (round 2211). It uses `Sitter` plus a hand-carved dummy (painted
+wood head, hinged jaw, bowler hat) instead of the class, so the last five rounds' "N of the seven
+worlds" count was off by one the whole time — the Neighborhood already has its puppeteer, just
+not one built from the shared class. No code changed over this; it only means the Ventriloquist
+rollout is actually finished, and a future round should not add a second one there.
+
+With that settled, picked `Apothecary` instead (round 2235, Victorian) — a genuinely new vignette
+still sitting at one of the seven worlds. Robot City's factory floor has a welder, a mechanic, a
+patrolling sentry, a cobbler and a ventriloquist, but nothing mixed, ground or dispensed. **Well
+south-east of downtown, on the open factory floor, an apothecary now works a small counter,
+grinding something green to paste in a shallow stone mortar, a pair of corked bottles and a tied
+herb bundle laid out beside it.** *"Feverfew for the head, chamomile for the nerves. Nothing at
+all, sadly, for a cat's own curiosity."* *"Mind your nose, puss — crushed rue stings worse than it
+smells."* *"Every apothecary in London grinds the same six herbs and calls each one a different
+cure."* Saying hello to them is a new friend.
+
+Same controller carried over unchanged: `Stirrer` (55-npcs.js), already doing duty for a cauldron,
+a vat, a potion, a cocoa kettle and a laundry tub, reused again for a slower grind over the same
+`makeApothecaryBench()` prop Victorian's own apothecary uses — a pestle standing in for the spoon
+it already builds onto the working hand. No new geometry or controller code at all, just a second
+placement.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(2, 'from-prev')`, 3600 settling frames so every wandering and
+patrolling robot, the welder, the cobbler and the ventriloquist had settled, then 9000 more frames
+tracking every live NPC's own position every 10th frame into a 213,300-point cloud) swept a 2 m
+grid of the open factory floor (radius 15-80, short of the 98 m `robotRegion()` fill boundary)
+against this city's 347 physics boxes in the knee-to-head band and the tracked cloud, then refined
+on a half-metre grid. `(48, -46)` came back clearest: 7.58 m from the nearest tracked box or cloud
+point, at radius 66.5 — clear of the cobbler and ventriloquist already there. Ground reads a flat
+0 there, so no terrain work was needed. Shirt colours 0x5a6a48 and 0x4a6a48 checked by hand
+against every hex literal already in this city's build — neither appears in it.
+
+Robot City builds twice in the same test run (`from-prev` then `from-next`), the same reason the
+cobbler and ventriloquist above never get `cries` passed straight into their own constructor: the
+cry-reset draws off the *shared* global `rnd()` sequence, which would fire differently on each
+build. The toast instead runs off a local `U.push` timer keyed to this city's own seeded `r()`,
+same fix every other multi-build stop in this city already uses.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, and
+a direct `git stash` comparison confirmed Robot City's own friend total moved by exactly one (292
+→ 293) in both of its builds, with every other world's own total unchanged. No visual check was
+possible in this environment (no browser, no Playwright), so whether the mortar, bottles and herb
+bundle read clearly against this city's own factory floor is unverified — the usual caveat every
+round like this carries. `Apothecary` has now reached two of the seven worlds; five remain
+(Frosty Peak, Sunny Shore, Candy Land, Whisper Woods, the Neighborhood) for future rounds to pick
+up.
