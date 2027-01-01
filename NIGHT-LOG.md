@@ -66235,3 +66235,47 @@ environment (no browser, no Playwright), so whether the bench, bottles and herb 
 clearly against this mountain's own snow is unverified — the usual caveat every round like this
 carries. `Apothecary` has now reached three of the seven worlds; four remain (Sunny Shore, Candy
 Land, Whisper Woods, the Neighborhood) for future rounds to pick up.
+
+## Round 2243 — the apothecary reaches Whisper Woods
+
+`Apothecary` (controller `Stirrer`, 55-npcs.js) had reached three of the seven worlds (Victorian,
+round 2235; Robot City, round 2241; Frosty Peak, round 2242). Fourth stop: Whisper Woods, which
+already has a whittler's knife, a trapper's snares, a fortune teller's cards, a cobbler's bench and
+a ventriloquist's dummy, but nobody actually working the herbs these woods are full of — the first
+stop for this act with its own foraged ingredients rather than an imported cure. **Well north-west
+of the cobbler, on open forest floor clear of the glade, an apothecary now works a small counter,
+grinding something green to paste in a shallow stone mortar, a pair of corked bottles and a tied
+herb bundle laid out beside it.** *"Yarrow for a cut, wood sorrel for a sour stomach. Nothing at
+all, sadly, for a cat's own curiosity."* *"Mind your nose, puss — crushed nettle stings worse than
+it looks."* *"Every apothecary in these woods grinds the same six roots and calls each one a
+different cure."* Saying hello to them is a new friend.
+
+No new controller or prop: `Stirrer` and `makeApothecaryBench()` carried over unchanged from the
+first three stops, same green herb-paste colours and pestle. A headless probe (a scratch script on
+the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`, `game.travel(6,
+'from-hub')`, 3600 settling frames so every deer, fox, hare, owl, fairy and every hand-placed
+vignette — including the ventriloquist placed right before this one — had settled, then 9000 more
+frames sampling every live NPC's own position and every live physics circle's own position every
+10th frame into a 454,500-point cloud) swept a 2 m grid of the open forest floor (radius 10-54,
+short of the 58 m radius where `forestRegion()`'s own procedural fill takes over, clear everywhere
+of `game.zones.blocked()`) against this wood's 353 physics boxes in the knee-to-head band and the
+tracked cloud, then refined on a quarter-metre grid. `(-35.24, 28.82)` came back clearest: 7.13 m
+from the nearest tracked box or cloud point, at radius 45.5 — well short of the fill line and a
+good distance from the cobbler (-40.5, -35.5) and the ventriloquist (-48, -15.75), the nearest
+hand-placed stops on this side of the wood. Ground there reads a flat 0 across the surrounding
+half-metre square, so no terrain work was needed.
+
+This wood's test build only ever runs once (no `from-prev`/`from-next` round trip), so `cries` went
+straight into `Stirrer`'s own constructor, same as the cobbler and ventriloquist immediately above
+it — no local `U.push` timer workaround needed. Shirt colours 0x5a6a48 and 0x4a6a48 (the same
+wardrobe every `Apothecary` stop so far has worn) and apron colour 0x3a2e20 (ditto) checked by hand
+against every `shirts:`/`apron:` literal already in this wood's own sprawling build — neither
+appears in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Whisper Woods' own friend total moved by exactly one
+(315 → 316) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly
+against this wood's own forest floor is unverified — the usual caveat every round like this
+carries. `Apothecary` has now reached four of the seven worlds; three remain (Sunny Shore, Candy
+Land, the Neighborhood) for future rounds to pick up.
