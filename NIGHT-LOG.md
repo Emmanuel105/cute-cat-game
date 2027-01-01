@@ -65897,3 +65897,43 @@ direct `git stash` comparison confirmed the Neighborhood's own friend total move
 environment (no browser, no Playwright), so whether the bench and hammer read clearly against this
 street's own grass is unverified — the usual caveat every round like this carries. `Cobbler` has
 now reached every world in the game.
+
+## Round 2235 — an apothecary grinds herbs in Victorian
+
+The cobbler mends soles, the watchmaker mends watches, the chandler dips candles and the chimney
+sweep clears flues, but nothing on this whole street had ever actually been mixed, ground or
+dispensed — the one trade a story-book high street always has and this one never got round to.
+
+**An apothecary now works a small counter on the quiet green south-west of the market square,
+grinding something green to paste in a shallow stone mortar, a pair of corked bottles and a tied
+herb bundle laid out beside it.** *"Feverfew for the head, chamomile for the nerves. Nothing at
+all, sadly, for a cat's own curiosity."* *"Mind your nose, puss — crushed rue stings worse than it
+smells."* *"Every apothecary in London grinds the same six herbs and calls each one a different
+cure."* Saying hello to them raised Victorian's own friend count from 332 to 333.
+
+No new controller was needed: `Stirrer` (55-npcs.js), already the same circling arm the cauldron,
+the vat, the potion, the cocoa kettle and the laundry tub all reuse, works just as well for a
+slower, smaller grind — a pestle standing in for the spoon it already builds onto the working
+hand. New prop `makeApothecaryBench()` (60-props.js, right after `makeShoeshineBox`): a low wooden
+counter, a stone mortar on top holding a flat disc of green paste, two small corked bottles and a
+tied herb bundle, all static and baked with the rest of the town. The usual pre-check before
+reaching for a new trade name: a grep across the whole `src/` tree first, since 2234 rounds in,
+most period trades — cobbler, blacksmith, tinsmith, watchmaker, milliner, chandler, grocer, organ
+grinder, town crier, knife-grinder and more — already have their own vignette somewhere in the
+game, several of them rolled out to all seven worlds. Apothecary, mortar and pestle came up clean.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+timer, then 3600 settling frames so every one of this town's own 294 NPCs had settled, then 9000
+more sampling every live NPC's own position every 6th frame) swept the open green south-west of
+the market square (radius 15–85, inside `victorianRegion()`'s own procedural fill boundary at 88)
+against 689 physics boxes and those samples. `(-31, -69)` came back clearest: 9.1 m from the
+nearest physics box, 7.2 m from the nearest wandering soul, flat ground in both directions sampled.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Victorian's own friend total moved by exactly one (332 →
+333) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the counter and mortar read clearly against
+this town's own green is unverified — the usual caveat every round like this carries. A one-off
+vignette, the same as the taffy puller and the crabbing girl before it: nothing about a mortar and
+pestle asks to be rolled out to six more worlds, so none is planned.

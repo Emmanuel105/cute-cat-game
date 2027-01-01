@@ -1453,6 +1453,30 @@ function makeShoeshineBox(color = 0x5a4530) {
   mesh(G.box(0.14, 0.015, 0.1), ragM, { x: 0.12, y: 0.385, z: 0.16, ry: 0.3, parent: g });
   return g;
 }
+/** An apothecary's counter: a low wooden stand with a shallow stone mortar on top, filled with ground
+    herb paste, flanked by two small corked bottles and a tied herb bundle. Free-standing, fully
+    static. Faces +z. */
+function makeApothecaryBench(color = 0x4a3526) {
+  const g = new THREE.Group();
+  const woodM = mat(color, { roughness: 0.8 }), topM = mat(0x5a4230, { roughness: 0.75 });
+  const stoneM = mat(0x8a877e, { roughness: 0.75 }), pasteM = mat(0x5a6a3a, { roughness: 0.85 });
+  const glassA = mat(0x6a8a5a, { roughness: 0.15, transparent: true, opacity: 0.55, metalness: 0.05 });
+  const glassB = mat(0x8a6a4a, { roughness: 0.15, transparent: true, opacity: 0.55, metalness: 0.05 });
+  const corkM = mat(0xc9a878, { roughness: 0.9 }), herbM = mat(0x6a7a48, { roughness: 0.9 });
+  mesh(G.box(0.5, 0.32, 0.34), woodM, { y: 0.16, shadow: 'both', parent: g });
+  mesh(G.box(0.54, 0.03, 0.38), topM, { y: 0.33, shadow: 'both', parent: g });
+  mesh(G.cyl(0.1, 0.07, 0.1, 16), stoneM, { x: 0.02, y: 0.39, parent: g });
+  mesh(G.cyl(0.085, 0.085, 0.015, 16), pasteM, { x: 0.02, y: 0.435, shadow: 'none', parent: g });
+  for (const [bx, glassM] of [[-0.14, glassA], [-0.03, glassB]]) {
+    const bottle = group(bx, 0.345, 0.1, g);
+    mesh(G.cyl(0.025, 0.03, 0.09, 10), glassM, { y: 0.045, parent: bottle });
+    mesh(G.cyl(0.013, 0.013, 0.025, 8), corkM, { y: 0.102, parent: bottle });
+  }
+  const bundle = group(0.2, 0.36, 0.09, g); bundle.rotation.set(1.3, 0, 0.2);
+  mesh(G.cone(0.03, 0.14, 8), herbM, { y: 0.07, parent: bundle });
+  mesh(G.cyl(0.004, 0.004, 0.05, 6), corkM, { y: 0, parent: bundle });
+  return g;
+}
 /** A pole-mounted basketball hoop: a thin pole, a cantilevered arm, a backboard with a painted trim, an orange rim and a hanging net of straight cords. Faces +z (the rim projects toward the shooter). `userData.rim` gives the rim's own local [x,y,z], for a caller aiming a ball at it. */
 function makeHoop(poleH = 2.55, rimY = 2.05) {
   const g = new THREE.Group(), rimR = 0.23;

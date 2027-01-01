@@ -40692,6 +40692,46 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory,
       cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
 
+  // The cobbler mends soles, the watchmaker mends watches, the chandler dips candles and the chimney
+  // sweep clears flues, but nothing in this whole town has ever been mixed, ground or dispensed — the
+  // one trade a story-book high street always has and this one never got round to. **An apothecary now
+  // works a small counter on the quiet green south-west of the market square, grinding something green
+  // to paste in a shallow stone mortar, a pair of corked bottles and a tied herb bundle laid out beside
+  // it.** *"Feverfew for the head, chamomile for the nerves. Nothing at all, sadly, for a cat's own
+  // curiosity."* *"Mind your nose, puss \u2014 crushed rue stings worse than it smells."* *"Every
+  // apothecary in London grinds the same six herbs and calls each one a different cure."* Saying hello
+  // to them is a new friend.
+  //
+  // No new controller: `Stirrer` (55-npcs.js) already works a cauldron, a vat, a potion, a cocoa kettle
+  // and a laundry tub, the same steady circling arm over something held in front of the body — reused
+  // here for a slower, smaller grind, a pestle standing in for the spoon it already builds onto the
+  // working hand. New prop `makeApothecaryBench()` (60-props.js, right after `makeShoeshineBox`): a low
+  // wooden counter, a stone mortar on top holding a flat disc of green paste, two small corked bottles
+  // and a tied herb bundle, all static and baked with the rest of this town. `dripColors` (already just
+  // a label for whatever `Stirrer`'s own puff is, not literally a drip) goes dull green-on-green for a
+  // puff of crushed leaf instead of the usual cocoa or potion splash.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(3, 'from-prev')` waited out for real against its own portal-fade
+  // timer, then 3600 settling frames so every one of this town's own 294 NPCs had settled, then 9000
+  // more sampling every live NPC's own position every 6th frame) swept the open green south-west of the
+  // market square (radius 15-85, inside `victorianRegion()`'s own procedural fill boundary at 88)
+  // against 689 physics boxes and those samples: `(-31, -69)` came back clear \u2014 9.1 m from the
+  // nearest physics box, 7.2 m from the nearest wandering soul, flat ground (`ground0` level to three
+  // decimal places in both directions sampled). `ry` points the counter back toward the town centre.
+  //
+  // Built dead last of everything this town adds, right after the cobbler above, for the usual reason:
+  // `makeHuman()`/`randomPerson()` both draw off this town's own shared `r()` sequence unconditionally,
+  // and a fresh rig built any earlier would have shifted every random pick already placed above it.
+  { const apx = -31, apz = -69, apry = atan2(-apx, -apz);
+    const apWard = makeWardrobe(r, { shirts: [0x4a5a3a, 0x3a4a3a], pants: [0x2a2420, 0x332e28], shoes: [0x2a2018] });
+    const apothecaryRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: apWard }),
+      apron: 0x3a2e20, hat: null, coat: null, scarf: null, bag: null, backpack: null, glasses: r.chance(0.6) });
+    W.add(apothecaryRig.group);
+    const apLines = ["Feverfew for the head, chamomile for the nerves. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed rue stings worse than it smells.", "Every apothecary in London grinds the same six herbs and calls each one a different cure."];
+    game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
+      toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', cries: apLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
