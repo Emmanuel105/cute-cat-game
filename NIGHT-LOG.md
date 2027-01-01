@@ -65853,3 +65853,47 @@ environment (no browser, no Playwright), so whether the bench and hammer read cl
 wood's own forest floor is unverified — the usual caveat every round like this carries. `Cobbler`
 has now reached six of the seven worlds; only the Neighborhood remains for a future round to pick
 up.
+
+## Round 2234 — the cobbler reaches the Neighborhood, closing the set
+
+`Cobbler` (round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City, round 2231 Sunny
+Shore, round 2232 Candy Land, round 2233 Whisper Woods) had six stops. The Neighborhood itself has
+had a shoeshine box, a welder and a dozen buskers over the rounds, but nobody who mends a boot —
+and every paperboy, jogger and trick-or-treater on this street wears through a sole eventually too.
+
+**Well past the second row of houses, on the open field north-west of the street, a cobbler now
+kneels at a small bench, a boot propped on an iron last, driving tacks into its sole one at a
+time.** *"Every sole tells its own story, if you know where the wear sits."* *"Mind your claws,
+puss — a loose tack's sharper than it looks."* *"Tuppence a sole, a farthing a heel. Fair enough,
+and I'll stand by it."* Saying hello to them raised the Neighborhood's own friend count from 277 to
+278 — `Cobbler` has now reached all seven worlds.
+
+This stop needed a real fix, not just a careful placement. The Neighborhood is the one world built
+eagerly at load, before any other, and its own test reads several checks' timing off the frame
+count — the usual reason every Neighborhood-only performer before this one (the top-spinning boy,
+the piper) got no `cries` and a frozen `blinkT0`/`idleT0`/`sway0`. That wasn't enough this time:
+`Cobbler` fires a 3-particle tack-glint burst through `game.fx.emit()` every 0.8s hammer cycle, and
+`Particles.emit()` drew every one of those bursts' several `rnd()` calls off the *shared* global
+sequence unconditionally. About 25 bursts' worth drained through the ~20 simulated seconds before
+the "two neighbours chat" check, which shifted the `Talkers` controller's own turn-length draw (off
+that same shared sequence) enough that the test sampled it mid-swap, arm not yet raised — a clean
+`FAIL` the first time this round ran the suite. Fixed at the root: `Particles.emit()` now takes an
+optional `rand` (default the shared `rnd()`, every existing call site untouched), the same
+spare-the-sequence trick `rig.animate`'s own `rand` argument already uses, and `Cobbler` takes a
+matching optional `rand` it threads straight through to its own burst. This build passes its own
+local seeded `r` in; the other six worlds' cobblers pass nothing and are untouched.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, neighbour, busker and vignette already built
+in this village had settled, then 9000 more tracking every live NPC into a 132,600-point cloud)
+swept the village's open ground (radius 15–82, inside `P.setLimit(95)`'s own walkable edge) against
+358 physics boxes, 267 circles, the cloud and `game.zones`. `(-64.25, 38)` came back clearest: 6.8 m
+from the nearest hazard, flat ground, well past the back yards of the second row of houses and far
+from both the top-spinning boy and the piper.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed the Neighborhood's own friend total moved by exactly one
+(277 → 278) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench and hammer read clearly against this
+street's own grass is unverified — the usual caveat every round like this carries. `Cobbler` has
+now reached every world in the game.

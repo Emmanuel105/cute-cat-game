@@ -11053,6 +11053,72 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Bagpiper(game, nbpRig, { x: nbpx, z: nbpz, ry: nbpry, t0: 2.2,
       bagColor: 0x2a4a6a, trimColor: 0x3a2a1a, pipeColor: 0xc9a35a })); }
 
+  // `Cobbler` (55-npcs.js, round 2228 Victorian, round 2229 Frosty Peak, round 2230 Robot City,
+  // round 2231 Sunny Shore, round 2232 Candy Land, round 2233 Whisper Woods) has reached six of the
+  // seven worlds. Last stop: this village has had a shoeshine box, a welder and a dozen buskers over
+  // the rounds, but nobody who mends a boot — and every paperboy, jogger and trick-or-treater on this
+  // street wears through a sole eventually too. **Well past the second row of houses, on the open
+  // field north-west of the street, a cobbler now kneels at a small bench, a boot propped on an iron
+  // last, driving tacks into its sole one at a time.** *"Every sole tells its own story, if you know
+  // where the wear sits."* *"Mind your claws, puss — a loose tack's sharper than it looks."*
+  // *"Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."* Saying hello to them is
+  // a new friend — the last of the seven worlds to get one.
+  //
+  // Almost no new controller: `Cobbler` carried over from the other six worlds, same
+  // `game.physics.ground0()` kneeling trick its own constructor already makes for the rig and bench.
+  // One real change, in `55-npcs.js` itself: every 0.8s hammer cycle it fires a 3-particle tack-glint
+  // burst through `game.fx.emit()`, and `Particles.emit()` (`45-particles.js`) drew every one of those
+  // bursts' several `rnd()` calls off the *shared* global sequence unconditionally — about 25 bursts'
+  // worth drain through this village's own 20-odd simulated seconds before the "two neighbours chat"
+  // check, which found it the hard way: the `Talkers` controller built earlier in this same function
+  // reads its own turn-length off that same shared sequence every time a turn ends, and that many
+  // extra draws mid-test shifted its own turn boundary to land mid-ramp at the exact frame the test
+  // samples it, so the speaking arm hadn't yet raised (`FAIL: two neighbours chat ... arm -0.00`).
+  // Gave `Particles.emit()` an optional `rand` (default the shared `rnd()`, so every existing call site
+  // is untouched) — the same spare-the-sequence trick `rig.animate`'s own `rand` argument already uses
+  // — and `Cobbler` a matching optional `rand` it threads straight through to its own burst. Passing
+  // `rand: r` below (this village's own local seeded sequence) keeps the shared one untouched for the
+  // whole time this cobbler hammers away, the same fix every other Neighborhood-only controller already
+  // takes for its own clock. The other six worlds' own cobblers pass no `rand`, so their own bursts are
+  // untouched — they were never timing-sensitive to begin with.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, neighbour, busker and vignette already
+  // built in this village had settled, then 9000 more frames tracking every live NPC's own position
+  // every 15th frame into a 132,600-point cloud) swept a 2 m grid of this village's own open ground
+  // (radius 15-82, inside `P.setLimit(95)`'s own walkable edge, clear everywhere of
+  // `game.zones.blocked()`) against all 358 of this village's own physics boxes in the knee-to-head
+  // band, its 267 physics circles and the tracked cloud, then refined on a quarter-metre grid.
+  // `(-64.25, 38)` came back clearest: 6.8 m from the nearest tracked box, circle or cloud point, at
+  // radius 74.5 — well inside the walkable edge, past the second row of houses' own back yards
+  // (`lots` tops out at z=28) and far from both the top-spinning boy and the piper above (95.6 m and
+  // 114.8 m away). Ground there reads a flat 0 across a 0.8 m square, so no terrain work was needed.
+  // `ry = atan2(-x, -z)` points the kneeling mender back toward the village centre, the same
+  // convention every other stop on this rollout already uses. Shirt colour 0x6a9a3a checked by hand
+  // against every shirt-colour hex literal already in this village's own build (a `grep` over the
+  // whole function, 679 unique values) — it appears nowhere in that list.
+  //
+  // This is the one world built eagerly at module load, before any other, so — the same lesson the
+  // top-spinning boy and the piper above both already paid for — he gets no `cries`: `Cobbler`'s own
+  // cry-reset draws a fresh `rnd.range(9, 16)` off the *shared* global `rnd()` sequence every time one
+  // fires, and `SFX.talk()` jitters its pitch off that same sequence regardless of which controller
+  // fired it, so any cry at all would land inside some other world's own frame-exact timing check by
+  // the time the test suite gets there. `t0` is set explicitly rather than left to draw from the
+  // shared sequence, and `blinkT0`/`idleT0`/`sway0` are frozen the usual way every other dead-last
+  // performer in this village already is.
+  //
+  // Built dead last of everything this village adds, right after the piper above and right before
+  // `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `Cobbler` has now reached all seven worlds.
+  { const cox = -64.25, coz = 38, cory = atan2(0 - cox, 0 - coz);
+    const coWard = makeWardrobe(r, { shirts: [0x6a9a3a], pants: [0x2a2420, 0x3a3a3a] });
+    const cobblerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.4), child: false, elder: r.chance(0.3), wardrobe: coWard }),
+      apron: 0x3a2a1e, hat: r.chance(0.5) ? 'flatcap' : null, hatColor: 0x332e28, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(cobblerRig.group);
+    game.npcs.push(new Cobbler(game, cobblerRig, { x: cox, z: coz, ry: cory, t0: 2.5, rand: r })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

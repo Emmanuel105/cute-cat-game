@@ -15,17 +15,22 @@ class Particles {
     (keep ? globalBag : worldBag).track(this.geo); (keep ? globalBag : worldBag).track(this.mat);
     this.ambient = null; this.tmp = new THREE.Color();
   }
-  /** Burst: emit(x,y,z,{count,color|colors,speed,up,life,gravity,spread}) */
+  /** Burst: emit(x,y,z,{count,color|colors,speed,up,life,gravity,spread,rand}). `rand` (default the shared
+   * global `rnd()`) lets a caller hand in its own seeded generator instead — the same trick `rig.animate`'s
+   * own `rand` argument already uses — so a controller that fires bursts on a regular beat (a hammer strike,
+   * a chop) doesn't drain the shared sequence every cycle; the Neighborhood's own frame-exact timing checks
+   * read off that sequence and a burst every cycle shifts them (see the cobbler's own build in 70-worlds.js). */
   emit(x, y, z, o = {}) {
+    const rand = o.rand ?? rnd;
     const n = o.count ?? 12;
     for (let i = 0; i < n; i++) {
       if (this.list.length >= this.max) this.list.shift();
-      const a = rnd() * TAU, e = rnd.range(-0.5, 1), sp = (o.speed ?? 2) * rnd.range(0.4, 1);
-      const c = o.colors ? rnd.pick(o.colors) : (o.color ?? 0xffffff);
+      const a = rand() * TAU, e = rand.range(-0.5, 1), sp = (o.speed ?? 2) * rand.range(0.4, 1);
+      const c = o.colors ? rand.pick(o.colors) : (o.color ?? 0xffffff);
       this.tmp.set(c);
-      this.list.push({ x: x + rnd.range(-1, 1) * (o.spread ?? 0.1), y: y + rnd.range(-1, 1) * (o.spread ?? 0.1), z: z + rnd.range(-1, 1) * (o.spread ?? 0.1),
-        vx: cos(a) * sp * (1 - abs(e) * 0.5), vy: (o.up ?? 1.5) * rnd.range(0.3, 1) + e * sp * 0.3, vz: sin(a) * sp * (1 - abs(e) * 0.5),
-        life: (o.life ?? 0.9) * rnd.range(0.6, 1.2), max: 1, r: this.tmp.r, g: this.tmp.g, b: this.tmp.b, grav: o.gravity ?? 3, drag: o.drag ?? 1.2 });
+      this.list.push({ x: x + rand.range(-1, 1) * (o.spread ?? 0.1), y: y + rand.range(-1, 1) * (o.spread ?? 0.1), z: z + rand.range(-1, 1) * (o.spread ?? 0.1),
+        vx: cos(a) * sp * (1 - abs(e) * 0.5), vy: (o.up ?? 1.5) * rand.range(0.3, 1) + e * sp * 0.3, vz: sin(a) * sp * (1 - abs(e) * 0.5),
+        life: (o.life ?? 0.9) * rand.range(0.6, 1.2), max: 1, r: this.tmp.r, g: this.tmp.g, b: this.tmp.b, grav: o.gravity ?? 3, drag: o.drag ?? 1.2 });
       const p = this.list[this.list.length - 1]; p.max = p.life;
     }
   }

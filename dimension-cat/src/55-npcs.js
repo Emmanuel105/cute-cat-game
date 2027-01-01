@@ -3932,9 +3932,10 @@ class Chandler {
 
 // ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
 class Cobbler {
-  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null }) {
+  constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null, rand = null }) {
     this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
     this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.rand = rand;   // optional seeded generator for the hammer's own tack-glint burst, the same `rand` trick `rig.animate` already takes — a controller built in the Neighborhood (the one world whose own tests read timing off the shared `rnd()` sequence) passes its own local `r` here so the burst every 0.8s cycle doesn't drain that sequence
     this.look = 0; this.lookW = 0; this.struck = false; this.cyc = 0.8;
     rig.group.rotation.y = ry;
     rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling: hips a shin's length lower than standing, same as Grinder
@@ -3972,7 +3973,7 @@ class Cobbler {
     }
     if (!this.struck && ph >= 0.6) {
       this.struck = true; SFX.click();
-      this.game.fx.emit(this.hx, this.hy, this.hz, { count: 3, colors: [0xe8dcc0, 0xffe49a], speed: 0.9, up: 0.8, life: 0.3, gravity: 9 });
+      this.game.fx.emit(this.hx, this.hy, this.hz, { count: 3, colors: [0xe8dcc0, 0xffe49a], speed: 0.9, up: 0.8, life: 0.3, gravity: 9, rand: this.rand });
     }
     Wanderer.prototype.lookAtCat.call(this, dt);
     if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
