@@ -4576,6 +4576,47 @@ class KiteFlyer {
   }
 }
 
+// ---------------------------------------------------------------- drone pilot: stands on the ground holding a small remote control up near the chest, watching a toy
+// quadcopter drift in a slow loop a couple of metres out in front and above head height. The drone (`makeToyDrone()`, 60-props.js) carries no
+// physics box or circle of its own — floating well clear of the "knee-to-head" collision band the same way `KiteFlyer`'s own kite already
+// does — so it can hover anywhere that looks good without ever blocking a path on the ground below it.
+class DronePilot {
+  constructor(game, rig, drone, { x, z, ry = 0, side = 1, hover = 2.2, radius = 1.1, cries = null, cryIcon = '\ud83d\udee9\ufe0f', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.drone = drone; this.x = x; this.z = z; this.side = side; this.radius = radius;
+    this.t = t0 != null ? t0 : rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 != null ? cryT0 : rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const mainHand = rig.hands[side > 0 ? 0 : 1];
+    const remote = group(0, 0.02, 0.12, mainHand); remote.rotation.x = -0.5;   // the controller rides the steady hand, propped toward the face, same trick Knitter's needles and Stirrer's spoon already use
+    const caseM = mat(0x2a2e36, { roughness: 0.55 }), stickM = mat(0x0c0c0c, { roughness: 0.6 });
+    mesh(G.box(0.12, 0.05, 0.08), caseM, { parent: remote });
+    for (const sx of [-0.03, 0.03]) { mesh(G.cyl(0.006, 0.006, 0.03, 6), stickM, { x: sx, y: 0.04, parent: remote }); mesh(G.sphere(0.012, 8, 6), stickM, { x: sx, y: 0.055, parent: remote }); }
+    noInk(mesh(G.cyl(0.002, 0.002, 0.1, 4), stickM, { y: 0.06, z: -0.03, rx: -0.4, parent: remote }));   // antenna
+    game.world.add(drone);
+    const gy = game.physics.ground0(x, z);
+    this.home = V3(x + sin(ry) * 2.2, gy + hover, z + cos(ry) * 2.2);
+    this.circle = game.physics.addCircle(this, x, z, 0.32);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, t = this.t;
+    rig.animate(0, false, dt, t);
+    if (!rig.gesture) {
+      const A = rig.arms[this.side > 0 ? 0 : 1], B = rig.arms[this.side > 0 ? 1 : 0];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.1, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 10, dt); A.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.16;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -1.05, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.45, 10, dt); B.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+    }
+    rig.head.rotation.x = damp(rig.head.rotation.x, -0.4, 6, dt);   // looking up at it
+    const swing = sin(t * 0.55) * this.radius, sway = cos(t * 1.05) * this.radius * 0.5, bob = sin(t * 1.3) * 0.3 + cos(t * 0.8) * 0.15;
+    this.drone.position.set(this.home.x + swing, this.home.y + bob, this.home.z + sway);
+    this.drone.rotation.y += dt * 0.5; this.drone.rotation.z = sin(t * 0.55) * 0.18; this.drone.rotation.x = cos(t * 1.05) * 0.12;
+    for (const hub of this.drone.userData.rotors) hub.rotation.y += dt * 38;
+    this.drone.userData.eye.material.emissiveIntensity = 0.8 + max(0, sin(t * 3)) * 1.4;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- sledder: down the slope on a sled, a moment at the bottom, then back up dragging it
 class Sledder {
   constructor(game, rig, sled, { top, bottom, speed = 4.5, climb = 1.0 }) {
@@ -10710,6 +10751,30 @@ function makeKite(color = 0xd62839, color2 = 0xf2c744) {
   const tail = group(0, -0.75, 0, body); g.userData.tail = tail;
   for (let i = 0; i < 4; i++) mesh(G.box(0.18, 0.06, 0.02), i % 2 ? sail : sail2, { y: -0.25 - i * 0.28, rz: (i % 2 ? 1 : -1) * 0.4, shadow: 'none', parent: tail });
   noInk(mesh(G.cyl(0.006, 0.006, 1.3, 4), spar, { y: -0.7, shadow: 'none', parent: tail }));
+  return g;
+}
+/**
+ * A toy quadcopter drone: a small pod with a cross-arm frame and four rotor hubs, each carrying one
+ * thin spinning blade bar. `userData.rotors` are the four hub groups, for a caller to spin about their
+ * own local Y each frame, and `userData.eye` is the nose light to blink. Built free-standing, not
+ * parented or placed, so a caller can fly it anywhere in `game.world` frame by frame the same way
+ * `KiteFlyer` already moves its own kite — no physics box or circle of its own, since it only ever
+ * hovers well above the "knee-to-head" band real colliders are checked against.
+ */
+function makeToyDrone(color = 0xe0e0e0) {
+  const g = new THREE.Group(), shell = mat(color, { metalness: 0.35, roughness: 0.4 }), dark = mat(0x26262c, { roughness: 0.55 });
+  mesh(G.box(0.14, 0.05, 0.16), shell, { parent: g });
+  const eye = mesh(G.sphere(0.018, 8, 6), glowMat(0x4ade80, 1.6), { y: -0.02, z: 0.09, shadow: 'none', parent: g });
+  mesh(G.box(0.46, 0.015, 0.015), dark, { parent: g });   // cross-arm, spanning left/right
+  mesh(G.box(0.015, 0.015, 0.46), dark, { parent: g });   // cross-arm, spanning front/back
+  const rotors = [];
+  for (const [x, z] of [[0.23, 0], [-0.23, 0], [0, 0.23], [0, -0.23]]) {
+    const hub = group(x, 0.015, z, g);
+    mesh(G.cyl(0.015, 0.015, 0.03, 6), dark, { parent: hub });
+    mesh(G.box(0.18, 0.004, 0.02), dark, { parent: hub });   // the blade bar, re-spun every frame
+    rotors.push(hub);
+  }
+  g.userData.rotors = rotors; g.userData.eye = eye;
   return g;
 }
 /**
@@ -44693,6 +44758,60 @@ function buildRobotCity(game, entry) {
     const apLines = ["Feverfew for the head, chamomile for the nerves. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed rue stings worse than it smells.", "Every apothecary in London grinds the same six herbs and calls each one a different cure."];
     let apCryT = r.range(9, 16);
     U.push((dt) => { apCryT -= dt; if (apCryT <= 0) { apCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(apx, apz, c.x, c.z) < 400) { game.toast('\u2697\uFE0F "' + r.pick(apLines) + '"', 2400); SFX.talk(); } } }); }
+
+  // Robot City has ambient drone-flies buzzing the factory floor and a single maintenance drone over
+  // the ring-dance clearing, but nothing anyone actually flies on purpose — no remote, no thumbs on a
+  // stick, no kid watching a toy do loops overhead the way the Neighborhood's own kite flyer does. A
+  // keyword sweep for a flying toy not yet in the game (a remote-control drone, specifically) came back
+  // clean, and this city is the obvious place for one. **A kid now stands well north of downtown, a
+  // small remote control held up near the chest, thumbs on the sticks, watching a toy quadcopter drift
+  // in a lazy loop a couple of metres out in front, rotors spinning, its nose light blinking.**
+  // *"Bought it off a market stall — the robots up here make better ones for free."* *"Mind your head,
+  // puss — the rotors don't actually hurt, but she doesn't know that yet."* *"Three crashes today.
+  // Four, if you count the one into the cat."* Saying hello to her is a new friend.
+  //
+  // New prop `makeToyDrone()` (60-props.js, right after `makeKite`): a small cross-arm quadcopter with
+  // four spinning rotor hubs and a blinking nose light, built free-standing like the kite so a new
+  // controller can fly it anywhere frame by frame. New controller `DronePilot` (55-npcs.js, right after
+  // `KiteFlyer`): the remote rides the steady hand exactly the way `Knitter`'s needles and `Stirrer`'s
+  // spoon already do, and the drone itself drifts on a small sine loop well above head height, carrying
+  // no physics box or circle of its own — the same "floats clear of the knee-to-head band" reasoning
+  // the security camera and the radar dish on the east-yard towers above already lean on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every wandering and
+  // patrolling robot, the cobbler, the ventriloquist and the apothecary above had all settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+  // 223,200-point cloud) swept a 2 m grid of the open factory floor (radius 15-80, short of the 98 m
+  // `robotRegion()` fill boundary) against this city's 1305 live physics boxes in the knee-to-head
+  // band, its 289 physics circles and the tracked cloud, then refined on a half-metre grid. `(-6.5,
+  // 72.5)` came back clearest: 6.46 m from the nearest tracked box, circle or cloud point, at radius
+  // 72.8 — comfortably inside the fill boundary and clear of every hand-placed stop on this floor. This
+  // city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot, confirmed), so no terrain
+  // work was needed. `ry = atan2(-x, -z)` points her back toward downtown, the same convention every
+  // other stop on this floor already uses. Shirt colour 0xff5a5a checked by hand against every
+  // `shirt:`/`shirts:` literal already in this city's own build — it doesn't appear in it.
+  //
+  // Built dead last of everything this city adds, right after the apothecary above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and Robot City's own friend total moved by exactly one with every other world's
+  // own total unchanged. No visual check was possible in this environment (no browser, no Playwright),
+  // so whether the drone reads clearly against the skyline, rather than vanishing into it, is
+  // unverified — the usual caveat every round like this carries. A genuinely new vignette, not yet
+  // rolled out to the other six worlds — still open for a future round to pick up.
+  { const dpx = -6.5, dpz = 72.5, dpry = atan2(-dpx, -dpz), dpside = r.chance(0.5) ? 1 : -1;
+    const dpWard = makeWardrobe(r, { shirts: [0xff5a5a], pants: [0x2a2a34, 0x332e28], shoes: [0x2a2018] });
+    const dpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: dpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dpRig.group);
+    const dpLines = ['Bought it off a market stall \u2014 the robots up here make better ones for free.', "Mind your head, puss \u2014 the rotors don't actually hurt, but she doesn't know that yet.", 'Three crashes today. Four, if you count the one into the cat.'];
+    game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
+      t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
 
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };

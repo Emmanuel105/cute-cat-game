@@ -2754,6 +2754,47 @@ class KiteFlyer {
   }
 }
 
+// ---------------------------------------------------------------- drone pilot: stands on the ground holding a small remote control up near the chest, watching a toy
+// quadcopter drift in a slow loop a couple of metres out in front and above head height. The drone (`makeToyDrone()`, 60-props.js) carries no
+// physics box or circle of its own — floating well clear of the "knee-to-head" collision band the same way `KiteFlyer`'s own kite already
+// does — so it can hover anywhere that looks good without ever blocking a path on the ground below it.
+class DronePilot {
+  constructor(game, rig, drone, { x, z, ry = 0, side = 1, hover = 2.2, radius = 1.1, cries = null, cryIcon = '\ud83d\udee9\ufe0f', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.drone = drone; this.x = x; this.z = z; this.side = side; this.radius = radius;
+    this.t = t0 != null ? t0 : rnd() * 10; this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 != null ? cryT0 : rnd.range(4, 9)) : 0;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    const mainHand = rig.hands[side > 0 ? 0 : 1];
+    const remote = group(0, 0.02, 0.12, mainHand); remote.rotation.x = -0.5;   // the controller rides the steady hand, propped toward the face, same trick Knitter's needles and Stirrer's spoon already use
+    const caseM = mat(0x2a2e36, { roughness: 0.55 }), stickM = mat(0x0c0c0c, { roughness: 0.6 });
+    mesh(G.box(0.12, 0.05, 0.08), caseM, { parent: remote });
+    for (const sx of [-0.03, 0.03]) { mesh(G.cyl(0.006, 0.006, 0.03, 6), stickM, { x: sx, y: 0.04, parent: remote }); mesh(G.sphere(0.012, 8, 6), stickM, { x: sx, y: 0.055, parent: remote }); }
+    noInk(mesh(G.cyl(0.002, 0.002, 0.1, 4), stickM, { y: 0.06, z: -0.03, rx: -0.4, parent: remote }));   // antenna
+    game.world.add(drone);
+    const gy = game.physics.ground0(x, z);
+    this.home = V3(x + sin(ry) * 2.2, gy + hover, z + cos(ry) * 2.2);
+    this.circle = game.physics.addCircle(this, x, z, 0.32);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, t = this.t;
+    rig.animate(0, false, dt, t);
+    if (!rig.gesture) {
+      const A = rig.arms[this.side > 0 ? 0 : 1], B = rig.arms[this.side > 0 ? 1 : 0];
+      A.sh.rotation.x = damp(A.sh.rotation.x, -1.1, 10, dt); A.el.rotation.x = damp(A.el.rotation.x, -1.5, 10, dt); A.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.16;
+      B.sh.rotation.x = damp(B.sh.rotation.x, -1.05, 10, dt); B.el.rotation.x = damp(B.el.rotation.x, -1.45, 10, dt); B.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.2;
+    }
+    rig.head.rotation.x = damp(rig.head.rotation.x, -0.4, 6, dt);   // looking up at it
+    const swing = sin(t * 0.55) * this.radius, sway = cos(t * 1.05) * this.radius * 0.5, bob = sin(t * 1.3) * 0.3 + cos(t * 0.8) * 0.15;
+    this.drone.position.set(this.home.x + swing, this.home.y + bob, this.home.z + sway);
+    this.drone.rotation.y += dt * 0.5; this.drone.rotation.z = sin(t * 0.55) * 0.18; this.drone.rotation.x = cos(t * 1.05) * 0.12;
+    for (const hub of this.drone.userData.rotors) hub.rotation.y += dt * 38;
+    this.drone.userData.eye.material.emissiveIntensity = 0.8 + max(0, sin(t * 3)) * 1.4;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- sledder: down the slope on a sled, a moment at the bottom, then back up dragging it
 class Sledder {
   constructor(game, rig, sled, { top, bottom, speed = 4.5, climb = 1.0 }) {

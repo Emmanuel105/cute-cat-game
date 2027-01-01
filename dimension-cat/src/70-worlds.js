@@ -30661,6 +30661,60 @@ function buildRobotCity(game, entry) {
     let apCryT = r.range(9, 16);
     U.push((dt) => { apCryT -= dt; if (apCryT <= 0) { apCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(apx, apz, c.x, c.z) < 400) { game.toast('\u2697\uFE0F "' + r.pick(apLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Robot City has ambient drone-flies buzzing the factory floor and a single maintenance drone over
+  // the ring-dance clearing, but nothing anyone actually flies on purpose — no remote, no thumbs on a
+  // stick, no kid watching a toy do loops overhead the way the Neighborhood's own kite flyer does. A
+  // keyword sweep for a flying toy not yet in the game (a remote-control drone, specifically) came back
+  // clean, and this city is the obvious place for one. **A kid now stands well north of downtown, a
+  // small remote control held up near the chest, thumbs on the sticks, watching a toy quadcopter drift
+  // in a lazy loop a couple of metres out in front, rotors spinning, its nose light blinking.**
+  // *"Bought it off a market stall — the robots up here make better ones for free."* *"Mind your head,
+  // puss — the rotors don't actually hurt, but she doesn't know that yet."* *"Three crashes today.
+  // Four, if you count the one into the cat."* Saying hello to her is a new friend.
+  //
+  // New prop `makeToyDrone()` (60-props.js, right after `makeKite`): a small cross-arm quadcopter with
+  // four spinning rotor hubs and a blinking nose light, built free-standing like the kite so a new
+  // controller can fly it anywhere frame by frame. New controller `DronePilot` (55-npcs.js, right after
+  // `KiteFlyer`): the remote rides the steady hand exactly the way `Knitter`'s needles and `Stirrer`'s
+  // spoon already do, and the drone itself drifts on a small sine loop well above head height, carrying
+  // no physics box or circle of its own — the same "floats clear of the knee-to-head band" reasoning
+  // the security camera and the radar dish on the east-yard towers above already lean on.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every wandering and
+  // patrolling robot, the cobbler, the ventriloquist and the apothecary above had all settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+  // 223,200-point cloud) swept a 2 m grid of the open factory floor (radius 15-80, short of the 98 m
+  // `robotRegion()` fill boundary) against this city's 1305 live physics boxes in the knee-to-head
+  // band, its 289 physics circles and the tracked cloud, then refined on a half-metre grid. `(-6.5,
+  // 72.5)` came back clearest: 6.46 m from the nearest tracked box, circle or cloud point, at radius
+  // 72.8 — comfortably inside the fill boundary and clear of every hand-placed stop on this floor. This
+  // city's own floor is a flat `flatPlane()` (`ground0` = 0 at this spot, confirmed), so no terrain
+  // work was needed. `ry = atan2(-x, -z)` points her back toward downtown, the same convention every
+  // other stop on this floor already uses. Shirt colour 0xff5a5a checked by hand against every
+  // `shirt:`/`shirts:` literal already in this city's own build — it doesn't appear in it.
+  //
+  // Built dead last of everything this city adds, right after the apothecary above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and Robot City's own friend total moved by exactly one with every other world's
+  // own total unchanged. No visual check was possible in this environment (no browser, no Playwright),
+  // so whether the drone reads clearly against the skyline, rather than vanishing into it, is
+  // unverified — the usual caveat every round like this carries. A genuinely new vignette, not yet
+  // rolled out to the other six worlds — still open for a future round to pick up.
+  { const dpx = -6.5, dpz = 72.5, dpry = atan2(-dpx, -dpz), dpside = r.chance(0.5) ? 1 : -1;
+    const dpWard = makeWardrobe(r, { shirts: [0xff5a5a], pants: [0x2a2a34, 0x332e28], shoes: [0x2a2018] });
+    const dpRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: true, wardrobe: dpWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(dpRig.group);
+    const dpLines = ['Bought it off a market stall \u2014 the robots up here make better ones for free.', "Mind your head, puss \u2014 the rotors don't actually hurt, but she doesn't know that yet.", 'Three crashes today. Four, if you count the one into the cat.'];
+    game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
+      t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

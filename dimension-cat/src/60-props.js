@@ -1613,6 +1613,30 @@ function makeKite(color = 0xd62839, color2 = 0xf2c744) {
   return g;
 }
 /**
+ * A toy quadcopter drone: a small pod with a cross-arm frame and four rotor hubs, each carrying one
+ * thin spinning blade bar. `userData.rotors` are the four hub groups, for a caller to spin about their
+ * own local Y each frame, and `userData.eye` is the nose light to blink. Built free-standing, not
+ * parented or placed, so a caller can fly it anywhere in `game.world` frame by frame the same way
+ * `KiteFlyer` already moves its own kite — no physics box or circle of its own, since it only ever
+ * hovers well above the "knee-to-head" band real colliders are checked against.
+ */
+function makeToyDrone(color = 0xe0e0e0) {
+  const g = new THREE.Group(), shell = mat(color, { metalness: 0.35, roughness: 0.4 }), dark = mat(0x26262c, { roughness: 0.55 });
+  mesh(G.box(0.14, 0.05, 0.16), shell, { parent: g });
+  const eye = mesh(G.sphere(0.018, 8, 6), glowMat(0x4ade80, 1.6), { y: -0.02, z: 0.09, shadow: 'none', parent: g });
+  mesh(G.box(0.46, 0.015, 0.015), dark, { parent: g });   // cross-arm, spanning left/right
+  mesh(G.box(0.015, 0.015, 0.46), dark, { parent: g });   // cross-arm, spanning front/back
+  const rotors = [];
+  for (const [x, z] of [[0.23, 0], [-0.23, 0], [0, 0.23], [0, -0.23]]) {
+    const hub = group(x, 0.015, z, g);
+    mesh(G.cyl(0.015, 0.015, 0.03, 6), dark, { parent: hub });
+    mesh(G.box(0.18, 0.004, 0.02), dark, { parent: hub });   // the blade bar, re-spun every frame
+    rotors.push(hub);
+  }
+  g.userData.rotors = rotors; g.userData.eye = eye;
+  return g;
+}
+/**
  * A folded paper dart, planted at the origin and never still: `userData.update` swings its own child
  * group `orbit` through a tight banked loop, high enough above the plant point to clear a standing
  * child, so the whole thing can be dropped anywhere with `place()` and will just loop in place forever.

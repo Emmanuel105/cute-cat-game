@@ -66484,3 +66484,47 @@ draws no `rnd()` at all (checked against 30-audio.js), so it's safe regardless.
 anywhere, and walkability held at its usual 95%+. No visual check was possible in this environment
 (no browser, no Playwright), so whether the satchel and the letter read clearly against the mailbox
 behind her is unverified — the usual caveat every round like this carries.
+
+## Round 2249 — a kid flies a toy drone in Robot City
+
+Robot City already has a little swarm of ambient drone-flies buzzing the factory floor and one
+maintenance drone parked over the ring-dance clearing, but nothing anyone actually *flies* on
+purpose — no remote, no thumbs on a stick, nobody watching a toy do loops overhead the way the
+Neighborhood's own kite flyer does. A keyword sweep for a flying toy not yet in the game turned up
+exactly that gap.
+
+**A kid now stands well north of downtown, a small remote control held up near her chest, thumbs on
+the sticks, watching a toy quadcopter drift in a lazy loop a couple of metres out in front, rotors
+spinning, its nose light blinking.** *"Bought it off a market stall — the robots up here make better
+ones for free."* *"Mind your head, puss — the rotors don't actually hurt, but she doesn't know that
+yet."* *"Three crashes today. Four, if you count the one into the cat."* Saying hello to her raised
+Robot City's own friend count from 293 to 294.
+
+New prop `makeToyDrone()` (60-props.js, right after `makeKite`): a small cross-arm quadcopter with
+four spinning rotor hubs and a blinking nose light, built free-standing like the kite so a controller
+can fly it anywhere frame by frame. New controller `DronePilot` (55-npcs.js, right after `KiteFlyer`):
+the remote rides the steady hand the same way `Knitter`'s needles and `Stirrer`'s spoon already do,
+and the drone itself drifts on a small sine loop well above head height, carrying no physics box or
+circle of its own — the drone never needs a clearance probe of its own because, like the kite, it
+floats clear of the "knee-to-head" band real colliders are checked against.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames so every wandering and
+patrolling robot, the cobbler, the ventriloquist and the apothecary had all settled, then a second
+pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+223,200-point cloud) swept a 2 m grid of the open factory floor (radius 15-80, short of the 98 m
+`robotRegion()` fill boundary) against this city's 1305 live physics boxes in the knee-to-head band,
+its 289 physics circles and the tracked cloud, then refined on a half-metre grid. `(-6.5, 72.5)` came
+back clearest: 6.46 m from the nearest tracked box, circle or cloud point, at radius 72.8 — well
+inside the fill boundary and clear of every hand-placed stop on this floor. The floor is a flat
+`flatPlane()` (`ground0` = 0 at this spot), so no terrain work was needed. Shirt colour 0xff5a5a
+checked by hand against every `shirt:`/`shirts:` literal already in this city's own build — it
+doesn't appear in it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and a direct `git stash` comparison confirmed Robot City's own friend total moved by exactly
+one (293 → 294) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the drone reads clearly against the skyline,
+rather than vanishing into it, is unverified — the usual caveat every round like this carries. A
+genuinely new vignette, not yet rolled out to the other six worlds — still open for a future round to
+pick up.
