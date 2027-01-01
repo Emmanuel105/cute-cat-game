@@ -66450,3 +66450,37 @@ the Neighborhood's own friend total moved by exactly one (279 → 280) with ever
 total unchanged. No visual check was possible in this environment (no browser, no Playwright), so
 whether the bench and dummy read clearly against this street's own back lawn is unverified — the
 usual caveat every round like this carries. `Ventriloquist` has now reached every world in the game.
+
+## Round 2248 — a postie finally does her rounds in the Neighborhood
+
+The Neighborhood's own "Check the mailbox" toast has joked about "the postie" running behind ever
+since round 1, without her ever actually existing. **A postie now stands on the lawn just behind
+house 1's own mailbox, a satchel at her hip, lifting one hand up to the flap every couple of
+seconds to post a letter through**, then drawing the hand back down for the next one. Saying hello
+to her raised the Neighborhood's own friend count from 280 to 281.
+
+New controller `Postie` (55-npcs.js, right after `Cobbler`): the same discrete-event shape
+Cobbler's own hammer strike already uses — a `ph`/`k` cycle driving one arm up to a fixed target
+point and back — just aimed at flap height instead of a last, and the target (`tx,ty,tz`) handed in
+explicitly since it has to land on house 1's own mailbox (the per-lot loop in 70-worlds.js), not on
+anything she carries herself.
+
+A headless probe (`game.start('new')`, 3600 settling frames) swept a 0.25 m grid ±3 m around house
+1's own mailbox against every live physics box, circle and `game.zones.blocked()` at zero padding:
+(19.6, 8.7), directly behind the mailbox, came back clear on every count — no box, no zone
+rectangle, 4.52 m from the nearest other soul.
+
+The first attempt gave her a couple of lines of dialogue on the usual local-`r()`-timer trick the
+ventriloquist above already uses, and it broke the two-neighbours-chat timing test outright:
+`SFX.talk()` always jitters its pitch off the *shared* global `rnd()` sequence regardless of which
+controller fires it or how the line itself gets picked, and the cry timer's own first fire happened
+to land inside that exact 7-second window. Same fix Cobbler's own Neighborhood stop already settled
+on — no spoken lines at all here — so she posts her letters in silence. `blinkT0`/`idleT0`/`sway0`
+are frozen the usual way every dead-last stop in this village already is, and the letter-post
+flutter's own `rand: r` keeps `game.fx.emit` off the shared sequence; the only sound, `SFX.click()`,
+draws no `rnd()` at all (checked against 30-audio.js), so it's safe regardless.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and walkability held at its usual 95%+. No visual check was possible in this environment
+(no browser, no Playwright), so whether the satchel and the letter read clearly against the mailbox
+behind her is unverified — the usual caveat every round like this carries.

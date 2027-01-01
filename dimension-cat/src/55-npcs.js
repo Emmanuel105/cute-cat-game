@@ -3981,6 +3981,44 @@ class Cobbler {
   }
 }
 
+// ---------------------------------------------------------------- postie: stands beside one of the street's own mailboxes (60-props.js, standing since round 1; the Neighborhood's own "Check the mailbox" toast has joked about "the postie" running behind for rounds without her ever actually existing) — one hand lifts a letter up to the flap height, pauses, and a soft paper-flutter marks the drop, then the hand comes back down for the next one. Same discrete-event shape Cobbler's hammer strike already uses, just aimed up at a flap instead of down at a last, and the target point (`tx,ty,tz`) is handed in rather than derived from `x,z,ry`, since it has to land on a mailbox built somewhere else in the file, not on anything of her own
+class Postie {
+  constructor(game, rig, { x, z, ry = 0, tx, ty, tz, cries = null, cryIcon = '✉️', t0 = null, cryT0 = null, rand = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.rand = rand;   // optional seeded generator for the letter-post flutter, the same trick Cobbler's own tack-glint already takes
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false; this.posted = false; this.cyc = 2.3;
+    this.tx = tx; this.ty = ty; this.tz = tz;
+    rig.group.position.set(x, game.physics.ground0(x, z), z); rig.group.rotation.y = ry;
+    this.letter = group(0, -0.02, 0.05, rig.hands[1]);
+    mesh(G.box(0.07, 0.05, 0.004), mat(0xf3ede0, { roughness: 0.6 }), { parent: this.letter, shadow: 'none' });
+    this.circle = game.physics.addCircle(this, x, z, 0.38);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, 0, 6, dt); L.knee.rotation.x = damp(L.knee.rotation.x, 0.05, 6, dt); L.ankle.rotation.x = damp(L.ankle.rotation.x, 0, 6, dt); }
+    const ph = (this.t % this.cyc) / this.cyc;
+    if (ph < 0.05) this.posted = false;
+    let k;   // 0 (satchel, at rest) .. 1 (up at the flap) .. 0 (hand drops back) .. rests till the next cycle
+    if (ph < 0.42) k = ph / 0.42; else if (ph < 0.58) k = 1; else if (ph < 0.72) k = 1 - (ph - 0.58) / 0.14; else k = 0;
+    if (!rig.gesture) {
+      const R = rig.arms[1], L = rig.arms[0];
+      R.sh.rotation.x = damp(R.sh.rotation.x, -0.25 - k * 1.1, 11, dt); R.el.rotation.x = damp(R.el.rotation.x, -0.15 - k * 1.25, 11, dt); R.sh.rotation.z = damp(R.sh.rotation.z, -0.2 + k * 0.15, 9, dt);
+      L.sh.rotation.x = damp(L.sh.rotation.x, -0.15, 8, dt); L.el.rotation.x = damp(L.el.rotation.x, -0.3, 8, dt);
+    }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.04 + k * 0.12, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.08 + k * 0.18, 6, dt); rig.body.position.y = 0;
+    this.letter.visible = k < 0.9;
+    if (!this.posted && ph >= 0.56) {
+      this.posted = true; SFX.click();
+      this.game.fx.emit(this.tx, this.ty, this.tz, { count: 3, colors: [0xf3ede0, 0xe3d9c4], speed: 0.55, up: 0.5, life: 0.35, gravity: 5, rand: this.rand });
+    }
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- whittler: seated, a knife pares away at a block of wood held in the other hand — the block actually shrinks, sliver by sliver, down to a stub, then a puff of shavings and a fresh block starts again
 class Whittler {
   constructor(game, rig, { x, z, ry = 0, seat = 0.72, side = 1, woods = [0x8a6a46, 0x9a7a52, 0x7a5a38], cries = null, cryIcon = '🔪', t0 = null, cryT0 = null, cutT0 = null, period0 = null }) {

@@ -11228,6 +11228,59 @@ function buildNeighborhood(game, entry) {
     let vqCryT = r.range(9, 16);
     U.push((dt) => { vqCryT -= dt; if (vqCryT <= 0) { vqCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(vqx, vqz, c.x, c.z) < 400) { game.toast('🎭 "' + r.pick(vqLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // Every mailbox on this street (60-props.js, sixteen of them, standing since round 1) has had its
+  // own "Check the mailbox" toast joke about "the postie" running behind — implying her without ever
+  // actually building her. **A postie now stands on the lawn just behind house 1's own mailbox, a
+  // satchel at her hip, lifting one hand up to the flap every couple of seconds to post a letter
+  // through.** Saying hello to her is a new friend.
+  //
+  // New controller `Postie` (55-npcs.js, right after `Cobbler`): the same discrete-event shape
+  // Cobbler's own hammer strike already uses — a `ph`/`k` cycle driving one arm up to a fixed target
+  // point and back — just aimed at flap height instead of a last, and the target (`tx,ty,tz`) handed
+  // in explicitly since it has to land on house 1's own mailbox (the per-lot loop above, `place(game,
+  // U, makeMailbox(...), x+1.6, fz+front*1.3, ry)`), not on anything she carries herself: that
+  // mailbox's own local flap offset (0.17, 1.45, 0.1) plus house 1's own mailbox world position
+  // (19.6, 0, 9.3) at ry=0 (no rotation to fold in) gives (19.77, 1.45, 9.4).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, neighbour, busker and the rest of this
+  // village's own hand-placed stops had all settled) swept a 0.25 m grid ±3 m around house 1's own
+  // mailbox against every live physics box (knee-to-head band), every live physics circle and
+  // `game.zones.blocked()` at zero padding. (19.6, 8.7) — directly behind the mailbox, back toward
+  // the house — came back clear on every count: no box, no zone rectangle, and 4.52 m from the
+  // nearest other soul; the usual 1.5 m zone padding this village's own wide-open-lawn stops lean on
+  // flags this spot only because it sits this close to the mailbox's own front-path zone by design,
+  // not because anything actually overlaps. Ground there is the same flat lawn as the rest of this
+  // street (`ground0` = 0), so no terrain work was needed. `ry = 0` matches house 1's own front-facing
+  // rotation, so she stands square to the mailbox rather than at an angle to it.
+  //
+  // No `cries` at all, unlike most of this village's own stops — not even the ventriloquist's own
+  // trick of a separate `U.push` timer keyed off this village's own local `r()`. The first attempt did
+  // exactly that and broke the two-neighbours-chat timing test outright: `SFX.talk()` always jitters
+  // its pitch off the *shared* global `rnd()` sequence, no matter which controller fires it or how
+  // carefully its own toast text is picked off a local generator instead, and the cry timer's own
+  // first fire (drawn from `r.range(9, 16)`) happened to land inside that exact 7-second window. Same
+  // fix Cobbler's own Neighborhood stop already settled on — no spoken lines at all here rather than
+  // risk it — so she posts her letters in silence. `blinkT0`/`idleT0`/`sway0` are frozen the usual way
+  // every dead-last stop in this village already is, and the letter-post flutter's own `rand: r` keeps
+  // `game.fx.emit` off the shared sequence too, the same trick Cobbler's own tack-glint already takes;
+  // only `SFX.click()` fires on every post, and (checked against 30-audio.js) it draws no `rnd()` at
+  // all, shared or otherwise — pure `Math.random()` noise-buffer synthesis, the same footing the
+  // cobbler's own hammer-strike click already stands on.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, and walkability held at its usual 95%+. The Neighborhood's own friend count rose
+  // by one. No visual check was possible in this environment (no browser, no Playwright), so whether
+  // the satchel and the letter read clearly against the mailbox behind her is unverified — the usual
+  // caveat every round like this carries.
+  { const pox = 19.6, poz = 8.7, pory = 0, potx = 19.77, poty = 1.45, potz = 9.4;
+    const poWard = makeWardrobe(r, { shirts: [0x3a5a6a, 0x2a4a5a], pants: [0x2a2420, 0x3a3a3a] });
+    const postieRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.6), child: false, elder: false, wardrobe: poWard }),
+      bag: 0x6b4e34, hat: r.chance(0.5) ? 'cap' : null, hatColor: 0x2a4a5a, scarf: null, jacket: null, backpack: null, glasses: r.chance(0.2),
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(postieRig.group);
+    game.npcs.push(new Postie(game, postieRig, { x: pox, z: poz, ry: pory, tx: potx, ty: poty, tz: potz, t0: 1.5, rand: r })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
