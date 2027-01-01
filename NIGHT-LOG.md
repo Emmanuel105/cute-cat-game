@@ -66010,3 +66010,51 @@ every other world's own total unchanged. No visual check was possible in this en
 browser, no Playwright), so whether the bench and dummy read clearly against this land's own
 sweet-grass is unverified — the usual caveat every round like this carries. `Ventriloquist` has
 now reached three of the seven worlds; four remain for future rounds to pick up.
+
+## Round 2238 — the ventriloquist reaches Sunny Shore
+
+`Ventriloquist` (round 2211 Victorian, round 2236 Robot City, round 2237 Candy Land) had reached
+three of the seven worlds. Sunny Shore already has a fiddler, an organ grinder, a harmonica
+busker, a tambourine player, a bagpiper, a washboard busker and a cobbler — every sound this
+game's own buskers make, plus a mender — but no puppeteer act, and a bench-and-dummy routine
+travels to any crowd the same way the magician, the juggler and the mime already tour all seven.
+
+**Up on the dry sand north-east of the tide warden, a ventriloquist now sits on a stool working a
+dummy propped on one knee, its jaw clacking away.** *"Half this coast runs on sun and salt — mine
+still gets the same laughs either way."* *"Mind your claws, puss — that's stitched felt, not a
+mouse."* *"Throw my voice far enough and even the gulls look round to check."* Saying hello to
+them raised Sunny Shore's own friend count from 297 to 298.
+
+Same controller carried over unchanged, seated on a low `makeIceStool()` rather than a bench —
+this coast never seats its buskers on benches, every other seated act here (the net-mender, the
+knitter, the driftwood carver, the daisy-chainer) uses the same stool at `seat: 0.3`, so this one
+followed suit. Sunny Shore is built once in the test (`game.load(4, 'from-hub')`), unlike Robot
+City and Candy Land's multi-build stops on this same rollout, so `cries` went straight to
+`Ventriloquist`'s own constructor this time, same as the cobbler and washboard busker already on
+this coast.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+sunbather and busker had settled, then 9000 more frames sampling every live NPC's own position
+*and* every live physics circle's own position every 10th frame into one combined cloud) swept a
+2 m grid of open dry sand (radius 4-56, short of `beachRegion()`'s own fill boundary at 58)
+against this coast's 155 live physics boxes in the knee-to-head band and that combined cloud, then
+refined on a half-metre grid. The combined cloud mattered more than usual here: an NPC-only cloud
+(the shape earlier rounds on quieter stretches used) missed the `Playmates` tag-chasing dogs
+entirely, since that controller tracks the two dogs' own positions only on the physics circles it
+hands them, not on the controller object itself — a first pass without circles in the cloud called
+a spot deep inside their own leash radius clear when it plainly wasn't. With circles folded in,
+`(8.5, 32)` came back clearest: 4.34 m from the nearest tracked box or cloud point at any instant
+across the whole run, north-east of the tide warden and her watcher (round 1425-1428's own series)
+and clear of the nearby swim-flag post. Ground there reads a flat 0.55 m (`ground0`), so no
+terrain work was needed. Shirt colour 0x5a4a7a checked by hand against every shirt literal already
+on this coast — no close clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Sunny Shore's own friend total moved by exactly one (297 →
+298) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the stool and dummy read clearly against this
+coast's own sand, and whether the tideline corner now feels crowded with the warden, her watcher
+and the swim flags all nearby, is unverified — the usual caveat every round like this carries.
+`Ventriloquist` has now reached four of the seven worlds; three remain (Frosty Peak, Whisper Woods,
+the Neighborhood) for future rounds to pick up.

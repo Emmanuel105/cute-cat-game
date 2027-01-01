@@ -64039,6 +64039,56 @@ function buildBeach(game, entry) {
     game.npcs.push(new Cobbler(game, cobblerRig, { x: cbx, z: cbz, ry: cbry,
       cries: ["Every sole tells its own story, if you know where the wear sits.", "Mind your claws, puss \u2014 a loose tack's sharper than it looks.", "Tuppence a sole, a farthing a heel. Fair enough, and I'll stand by it."] })); }
 
+  // `Ventriloquist` (55-npcs.js, round 2211 Victorian, round 2236 Robot City, round 2237 Candy
+  // Land) has reached three of the seven worlds so far. Fourth stop: this coast has a fiddler, an
+  // organ grinder, a harmonica busker, a tambourine player, a bagpiper, a washboard busker and now
+  // the cobbler above — every sound this game's own buskers make, plus a mender — but no puppeteer
+  // act, and a bench-and-dummy routine travels to any crowd, the same way the magician, the
+  // juggler and the mime already tour all seven. Same controller carried over unchanged: a
+  // performer sits on a low stool, a dummy braced upright on the near knee the same way Cobbler's
+  // boot and Knitter's needles already ride a hand, its hinged jaw clacking in a steady comic
+  // patter off the world clock alone. **Up on the dry sand north-east of the tide warden, a
+  // ventriloquist now sits on a stool working a dummy propped on one knee, its jaw clacking away.**
+  // *"Half this coast runs on sun and salt \u2014 mine still gets the same laughs either way."*
+  // *"Mind your claws, puss \u2014 that's stitched felt, not a mouse."* *"Throw my voice far
+  // enough and even the gulls look round to check."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // sunbather and busker above \u2014 including the cobbler just above \u2014 had settled, then
+  // 9000 more frames sampling every live NPC's own position *and* every live physics circle's own
+  // position every 10th frame into one combined cloud. That combined cloud mattered here: the
+  // `Playmates` tag-chasing dogs further west update their own position only on the circles
+  // `game.physics.addCircle()` hands back, not on the `Playmates` controller object itself, so an
+  // NPC-only cloud (what earlier rounds on quieter stretches used) would have missed them entirely
+  // and, as a first pass here found, would have called a spot deep inside their own leash radius
+  // clear when it plainly wasn't.) This combined cloud then swept a 2 m grid of open dry sand
+  // (radius 4-56, short of `beachRegion()`'s own procedural fill boundary at 58) against this
+  // coast's 155 live physics boxes in the knee-to-head band, then refined on a half-metre grid.
+  // `(8.5, 32)` came back clearest: 4.34 m from the nearest tracked box or cloud point at any
+  // instant across the whole run, north-east of the tide warden and her watcher (round 1425-1428's
+  // own series) and clear of the nearby swim-flag post. Ground there reads a flat 0.55 m
+  // (`ground0`), so no terrain work was needed. Shirt colour 0x5a4a7a checked by hand against every
+  // shirt literal already in this coast's own build \u2014 no close clash.
+  //
+  // Sunny Shore is built once in the test (`game.load(4, 'from-hub')`), so unlike the Robot City
+  // and Candy Land stops on this same rollout, `cries` are handed straight to `Ventriloquist`
+  // itself, same as the cobbler and washboard busker just above.
+  //
+  // Built dead last of everything this coast adds, right after the cobbler above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  { const vqx = 8.5, vqz = 32, vqry = atan2(0 - vqx, 0 - vqz);
+    placeT(game, U, makeIceStool(), vqx, vqz, vqry);
+    const vqWard = makeWardrobe(r, { shirts: [0x5a4a7a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const vqRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: vqWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(vqRig.group);
+    game.npcs.push(new Ventriloquist(game, vqRig, { x: vqx, z: vqz, ry: vqry, seat: 0.3,
+      suitColor: r.pick([0x6a3a5a, 0x3a5a7a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
+      cries: ["Half this coast runs on sun and salt \u2014 mine still gets the same laughs either way.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", 'Throw my voice far enough and even the gulls look round to check.'] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
