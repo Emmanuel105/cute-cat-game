@@ -66409,3 +66409,44 @@ direct `git stash` comparison confirmed the Neighborhood's own friend total move
 environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly
 against this street's own grass is unverified — the usual caveat every round like this carries.
 `Apothecary` has now reached every world in the game.
+
+## Round 2247 — the ventriloquist reaches the Neighborhood, closing the set
+
+`Ventriloquist` (controller, 55-npcs.js; introduced sitting down in Victorian, then spread to Robot
+City, Candy Land, Sunny Shore, Frosty Peak and Whisper Woods) had reached six of the seven worlds —
+only the street itself had never got one, even though the knitter, the chili cook, the cobbler and
+the apothecary all already work this same lawn. **Well north of the park, on open back grass clear
+of the pond and the stepping stones to the hollow oak, a ventriloquist now sits on a bench with a
+dummy propped on one knee, its jaw clacking up and down in time with a voice that never quite
+matches.** *"Half this street runs on gossip — mine still gets the same laughs either way."* *"Mind
+your claws, puss — that's stitched felt, not a mouse."* *"Throw my voice far enough and even the
+neighbours look round to check."* Saying hello to them raised the Neighborhood's own friend count
+from 279 to 280 — `Ventriloquist` has now reached every world in the game.
+
+No new controller or prop: reused `Ventriloquist` and `makeBench()` exactly as the other six stops
+already do, including the trick that keeps it safe on this particular world — the Neighborhood is
+the one built eagerly at module load, and `Cobbler`/`Stirrer` both once had to learn the hard way
+that their own cry timers draw off the *shared* global `rnd()` sequence. `Ventriloquist` sidesteps
+that by never being handed `cries` at all: its own internal cry-reset only fires when `cries` is
+passed to the constructor, so leaving that out and running the toast off a local `U.push` timer keyed
+to this village's own seeded `r()` — exactly what the Robot City and Candy Land stops already do —
+keeps the shared sequence untouched no matter when this world gets built.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, 3600 settling frames so every car, neighbour, busker, the knitter, the chili
+cook, the cobbler and the apothecary had all settled, then 9000 more frames sampling every live
+NPC's own position every 10th frame into a 214,200-point cloud) swept a 2 m grid of this village's
+own open ground (radius 15-78, clear of `game.zones.blocked()`) against all 379 of this street's own
+physics boxes in the knee-to-head band and its 269 physics circles, then refined on a quarter-metre
+grid. `(-26, 58)` came back clearest: 6.60 m from the nearest tracked box, circle or cloud point —
+well north of the park paths and pond, clear of the stepping stones to the hollow oak and a good 43
+m from the cobbler's bench, the nearest hand-placed stop on this side of the street. Ground there
+reads a flat 0 across the surrounding half-metre square, so no terrain work was needed. Shirt colour
+0x3a2a5a checked by hand against every `shirts: [0x` literal already in this village's own sprawling
+build — no exact clash.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, and
+the Neighborhood's own friend total moved by exactly one (279 → 280) with every other world's own
+total unchanged. No visual check was possible in this environment (no browser, no Playwright), so
+whether the bench and dummy read clearly against this street's own back lawn is unverified — the
+usual caveat every round like this carries. `Ventriloquist` has now reached every world in the game.

@@ -25177,6 +25177,59 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
       toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], t0: 3.5, rand: r })); }
 
+  // `Ventriloquist` (controller, 55-npcs.js; round "a ventriloquist sits down in Victorian", then
+  // Robot City, Candy Land, Sunny Shore, Frosty Peak, Whisper Woods) has reached six of the seven
+  // worlds — only the street never got one. Last stop: this village already has a knitter, a chili
+  // cook and a cobbler, but nobody working a dummy on their knee.
+  //
+  // **Well north of the park, on open back lawn clear of the pond and the stepping stones, a
+  // ventriloquist sits on a bench with a dummy propped on one knee, its jaw clacking up and down in
+  // time with a voice that never quite matches.** *"Half this street runs on gossip — mine still
+  // gets the same laughs either way."* *"Mind your claws, puss — that's stitched felt, not a
+  // mouse."* *"Throw my voice far enough and even the neighbours look round to check."* Saying hello
+  // to them is a new friend — the last of the seven worlds to get one.
+  //
+  // No new controller or prop: `Ventriloquist` and `makeBench()` carried over unchanged. Same trick
+  // every other placement of this act already uses rather than the one `Cobbler`/`Stirrer` needed
+  // here: no `cries` are ever handed to the constructor itself (its own cry-reset draws straight off
+  // the *shared* global `rnd()` sequence, same trap those two paid for), so the toast instead runs
+  // off a local `U.push` timer keyed to this village's own seeded `r()`, exactly like the Robot City
+  // and Candy Land stops already do — safe regardless of this being the one world built eagerly at
+  // module load, since nothing here ever touches the shared sequence.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, 3600 settling frames so every car, neighbour, busker, the knitter, the chili
+  // cook, the cobbler and the apothecary above had all settled, then 9000 more frames sampling every
+  // live NPC's own position every 10th frame into a 214,200-point cloud) swept a 2 m grid of this
+  // village's own open ground (radius 15-78, clear of `game.zones.blocked()`) against all 379 of this
+  // street's own physics boxes in the knee-to-head band and its 269 physics circles, then refined on
+  // a quarter-metre grid. `(-26, 58)` came back clearest: 6.60 m from the nearest tracked box, circle
+  // or cloud point — well north of the park paths and pond, clear of the stepping stones to the
+  // hollow oak to the east and a good 43 m from the cobbler's bench, the nearest hand-placed stop on
+  // this side of the street. Ground there reads a flat 0 across the surrounding half-metre square, so
+  // no terrain work was needed. `ry` points the bench back toward the village centre, the same
+  // convention every other stop on this rollout already uses.
+  //
+  // Shirt colour 0x3a2a5a checked by hand against every `shirts: [0x` literal already in this
+  // village's own sprawling build — no exact clash.
+  //
+  // Built dead last of everything this village adds, right after the apothecary above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // village's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it. `Ventriloquist` has now reached all seven
+  // worlds.
+  { const vqx = -26, vqz = 58, vqry = atan2(-vqx, -vqz);
+    place(game, U, makeBench(), vqx, vqz, vqry); P.addBox(vqx, 0.4, vqz, 1.9, 0.8, 0.6, { cam: false });
+    const vqWard = makeWardrobe(r, { shirts: [0x3a2a5a], pants: [0x2a2420, 0x3a3a3a], shoes: [0x2a2018] });
+    const vqRig = makeHuman({ ...randomPerson(r, { child: false, wardrobe: vqWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.3) });
+    W.add(vqRig.group);
+    game.npcs.push(new Ventriloquist(game, vqRig, { x: vqx, z: vqz, ry: vqry, seat: 0.48,
+      suitColor: r.pick([0x3a2a5a, 0x2a5a4a, 0x5a3a2a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]), t0: r() * 10 }));
+    const vqLines = ['Half this street runs on gossip \u2014 mine still gets the same laughs either way.', 'Mind your claws, puss \u2014 that\u2019s stitched felt, not a mouse.', 'Throw my voice far enough and even the neighbours look round to check.'];
+    let vqCryT = r.range(9, 16);
+    U.push((dt) => { vqCryT -= dt; if (vqCryT <= 0) { vqCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(vqx, vqz, c.x, c.z) < 400) { game.toast('🎭 "' + r.pick(vqLines) + '"', 2400); SFX.talk(); } } }); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
