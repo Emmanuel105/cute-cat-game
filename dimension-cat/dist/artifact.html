@@ -64140,6 +64140,67 @@ function buildBeach(game, entry) {
       suitColor: r.pick([0x6a3a5a, 0x3a5a7a, 0x2a5a3a]), hairColor: r.pick([0x2a2018, 0x6a4a2a, 0x1a1a1a]), bowColor: r.pick([0xc82838, 0x2858c8, 0x1a1a1a]),
       cries: ["Half this coast runs on sun and salt \u2014 mine still gets the same laughs either way.", "Mind your claws, puss \u2014 that's stitched felt, not a mouse.", 'Throw my voice far enough and even the gulls look round to check.'] })); }
 
+  // `Apothecary` (controller `Stirrer`, 55-npcs.js; round 2235 Victorian, round 2241 Robot City,
+  // round 2242 Frosty Peak, round 2243 Whisper Woods) has reached four of the seven worlds. Fifth
+  // stop: this coast already has a knitter, a chowder cook, a cobbler and a ventriloquist above,
+  // but nothing for the one thing a beach guarantees everyone eventually needs — a remedy for too
+  // much sun. Same controller carried over unchanged, same `makeApothecaryBench()` prop. **West of
+  // the cobbler, on open dry sand, an apothecary works a small counter, grinding something green to
+  // paste in a shallow stone mortar, a pair of corked bottles and a tied herb bundle laid out beside
+  // it.** *"Aloe for the sunburn, something bitter for a jellyfish sting. Nothing at all, sadly, for
+  // a cat's own curiosity."* *"Mind your nose, puss — crushed sea holly stings worse than it
+  // smells."* *"Every apothecary on this coast grinds the same six roots and calls each one a
+  // different cure."* Saying hello to them is a new friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+  // sunbather and busker above — including the cobbler and ventriloquist above — had settled, then
+  // 9000 more frames sampling every live NPC's own position and every live physics circle's own
+  // position every 10th frame into a 493,200-point cloud) swept a 2 m grid of open dry sand
+  // (radius 4-56, short of `beachRegion()`'s own procedural fill boundary at 58) against this
+  // coast's own physics boxes in the knee-to-head band, the tracked cloud and
+  // `game.zones.blocked()` (1.5 m pad), then refined on a quarter-metre grid. `(-34.25, 10.25)`
+  // came back clearest: 3.79 m from the nearest tracked box or cloud point, at radius 35.75 — well
+  // inside the fill boundary and a good distance from the cobbler (-20, -21.5) and the knitter
+  // (1.5, -8), the nearest hand-placed stops on this side of the coast. Ground there reads a flat
+  // 0.77 m (`ground0`) with under 2 cm of variation across the surrounding half-metre square, so no
+  // terrain work was needed: `Stirrer`'s own constructor already asks `game.physics.ground0()` for
+  // her footing, the same convention every other stirrer already relies on. `ry = atan2(-x, -z)`
+  // points the counter back toward the coast's own centre, the same convention every stop on this
+  // coast already uses.
+  //
+  // Sunny Shore is built once in the test (`game.load(4, 'from-hub')`), so `cries` went straight to
+  // `Stirrer`'s own constructor, same as the cobbler and ventriloquist above.
+  //
+  // Built dead last of everything this coast adds, right after the ventriloquist above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()`
+  // both draw off this coast's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // Shirt colours 0x5a6a48 and 0x4a6a48 (the same wardrobe every `Apothecary` stop so far has worn)
+  // and apron colour 0x3a2e20 (ditto) checked by hand against every shirt/apron literal already in
+  // this coast's own build — neither appears in it (the cobbler's own apron, 0x3a2a1e, sits close
+  // in RGB space but is a different hex, the usual leather-brown family this coast's tradespeople
+  // already share). Added a sunhat option (`hatColor` 0xd9c9a8, the same straw shade the knitter and
+  // beachcomber above already wear) in place of every other stop's bare head, the one wardrobe
+  // change this climate called for.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and
+  // a direct `git stash` comparison confirmed Sunny Shore's own friend total moved by exactly one
+  // with every other world's own total unchanged. No visual check was possible in this environment
+  // (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly against
+  // this coast's own sand is unverified — the usual caveat every round like this carries.
+  // `Apothecary` has now reached five of the seven worlds; two remain (Candy Land, the
+  // Neighborhood) for future rounds to pick up.
+  { const apx = -34.25, apz = 10.25, apry = atan2(-apx, -apz);
+    const apWard = makeWardrobe(r, { shirts: [0x5a6a48, 0x4a6a48], pants: [0x2a2420, 0x3a3a3a] });
+    const apothecaryRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: apWard }),
+      apron: 0x3a2e20, hat: r.chance(0.4) ? 'sunhat' : null, hatColor: 0xd9c9a8, coat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.5) });
+    W.add(apothecaryRig.group);
+    game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
+      toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', t0: r() * 10,
+      cries: ["Aloe for the sunburn, something bitter for a jellyfish sting. Nothing at all, sadly, for a cat's own curiosity.", "Mind your nose, puss \u2014 crushed sea holly stings worse than it smells.", "Every apothecary on this coast grinds the same six roots and calls each one a different cure."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

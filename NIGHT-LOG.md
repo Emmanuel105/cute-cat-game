@@ -66279,3 +66279,38 @@ environment (no browser, no Playwright), so whether the bench, bottles and herb 
 against this wood's own forest floor is unverified — the usual caveat every round like this
 carries. `Apothecary` has now reached four of the seven worlds; three remain (Sunny Shore, Candy
 Land, the Neighborhood) for future rounds to pick up.
+
+## Round 2244 — the apothecary reaches Sunny Shore
+
+`Apothecary` (controller `Stirrer`, 55-npcs.js) had reached four of the seven worlds (Victorian,
+round 2235; Robot City, round 2241; Frosty Peak, round 2242; Whisper Woods, round 2243). Fifth
+stop: Sunny Shore, which already has a knitter, a chowder cook, a cobbler and a ventriloquist, but
+nothing for the one remedy a beach always eventually needs. **West of the cobbler, on open dry
+sand, an apothecary now works a small counter, grinding something green to paste in a shallow
+stone mortar, a pair of corked bottles and a tied herb bundle laid out beside it.** *"Aloe for the
+sunburn, something bitter for a jellyfish sting. Nothing at all, sadly, for a cat's own
+curiosity."* *"Mind your nose, puss — crushed sea holly stings worse than it smells."* *"Every
+apothecary on this coast grinds the same six roots and calls each one a different cure."* Saying
+hello to them is a new friend.
+
+No new controller or prop: `Stirrer` and `makeApothecaryBench()` carried over unchanged, same green
+herb-paste colours and pestle as every other stop. One small wardrobe change for the climate: a
+sunhat option in the straw shade this coast's knitter and beachcomber already wear, in place of
+every other stop's bare head. A headless probe (the same stub-three harness `test/run.mjs` uses:
+`game.start('new')`, `game.load(4, 'from-hub')`, 3600 settling frames so every crab, gull,
+sunbather and busker had settled, then 9000 more frames sampling every live NPC's own position and
+every live physics circle's position every 10th frame into a 493,200-point cloud) swept a 2 m grid
+of open dry sand (radius 4-56, short of the 58 m fill boundary) against this coast's physics boxes,
+the tracked cloud and `game.zones.blocked()`, then refined on a quarter-metre grid. `(-34.25,
+10.25)` came back clearest: 3.79 m from the nearest tracked box or cloud point, at radius 35.75 —
+well clear of the cobbler and the knitter, the nearest hand-placed stops on this side of the coast.
+Ground there reads a flat 0.77 m with under 2 cm of variation across the surrounding half-metre
+square, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, and a
+direct `git stash` comparison confirmed Sunny Shore's own friend total moved by exactly one
+(298 → 299) with every other world's own total unchanged. No visual check was possible in this
+environment (no browser, no Playwright), so whether the bench, bottles and herb bundle read clearly
+against this coast's own sand is unverified — the usual caveat every round like this carries.
+`Apothecary` has now reached five of the seven worlds; two remain (Candy Land, the Neighborhood)
+for future rounds to pick up.
