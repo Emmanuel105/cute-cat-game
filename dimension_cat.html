@@ -35602,6 +35602,54 @@ function buildCandyLand(game, entry) {
     const icLines = ['One dab, then the next \u2014 steady hands win every time.', 'Mind your whiskers, puss \u2014 fresh icing doesn\u2019t brush off.', 'Four cookies a batch, same as always. Nobody\u2019s ever asked for a fifth.'];
     game.npcs.push(new Icer(game, icerRig, makeCookieTray(), { x: icx, z: icz, ry: icry, t0: r() * 10, cryT0: r.range(9, 16), cries: icLines })); }
 
+  // `BasketWeaver` (55-npcs.js, round 2258 Whisper Woods; round 2259 Victorian; round 2260 Sunny
+  // Shore; round 2261 Frosty Peak) had reached four of the seven worlds. Cane weaving needs no
+  // particular climate, and nothing in this land's own sweet-grass was doing it yet, so the same
+  // sitter spreads here too. **Out on the open sweet-grass north of the castle, well clear of the
+  // icer's counter and the chocolate river, a basket weaver sits cross-legged on the grass, a
+  // half-finished basket on the ground between her knees, working a flat reed strip through the rim
+  // row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one short —
+  // doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at yet."*
+  // Same controller reused unchanged, same warm-weather wardrobe as her Whisper Woods and Victorian
+  // stops (no coat needed here either).
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every busker,
+  // craftsperson and the icer above had settled, then a second pass sampling every live NPC's own
+  // position every 10th frame over 9000 more frames into a 224,100-point cloud) swept a 2 m grid of
+  // the open sweet-grass (radius 15-85, clear of the chocolate river's own band at `abs(z + 18) < 10`,
+  // short of the 92 m radius where `candyRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this land's 1862 physics boxes (knee-to-head band: 1848), 274 physics
+  // circles and the tracked cloud, then refined on a 0.2 m grid. `(8, 54.6)` came back clearest:
+  // 6.85 m clear at the seated spot, 6.55 m at the basket's own 0.45 m forward offset, radius 55.18
+  // — comfortably inside the 92 m fill boundary and far from the icer at (5, 19) and every other
+  // hand-placed stop on this land. Ground there is this land's own flat `flatPlane` (`ground0` = 0,
+  // confirmed at both points), so no terrain work was needed.
+  //
+  // Shirt colour 0x90a7b2 and pants colour 0x92610b (the same wardrobe every `BasketWeaver` stop so
+  // far wears) checked clear of every `shirts:`/`pants:` literal already in this land's own build —
+  // neither appears anywhere in `buildCandyLand()`.
+  //
+  // Built dead last of everything this land adds, right after the icer above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw
+  // off this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Candy Land's own friend total rose
+  // by exactly one. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the woven wall reads clearly against this land's own sweet-grass is unverified — the
+  // usual caveat every round like this carries. `BasketWeaver` has now reached five of the seven
+  // worlds; Robot City and the Neighborhood remain for future rounds to pick up.
+  { const bwx = 8, bwz = 54.6, bwry = atan2(0 - bwx, 0 - bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

@@ -66993,3 +66993,31 @@ the coat and beanie read clearly against the snow is unverified — the usual ca
 this carries. `BasketWeaver` has now reached four of the seven worlds; Candy Land, Robot City and the
 Neighborhood remain for future rounds to pick up. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2262 — the basket weaver reaches Candy Land
+
+`BasketWeaver` (round 2258, Whisper Woods; round 2259, Victorian; round 2260, Sunny Shore; round
+2261, Frosty Peak) had reached four of the seven worlds. Cane weaving needs no particular climate,
+and nothing in Candy Land's own sweet-grass was doing it yet, so the same sitter spreads here too.
+**Out on the open sweet-grass north of the castle, well clear of the icer's counter and the
+chocolate river, a basket weaver now sits cross-legged on the grass, a half-finished basket on the
+ground between her knees, working a flat reed strip through the rim row by row.** *"Willow bends
+easy if you soak it first."* *"Nine spokes and not one short — doesn't balance otherwise."* *"Mind
+your claws, puss, there's nothing in there to bat at yet."* Same controller reused unchanged, same
+warm-weather wardrobe as her Whisper Woods and Victorian stops (no coat needed here either).
+
+A headless probe (`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames, then a
+9000-frame, every-10th-frame position sweep into a 224,100-point cloud) swept the open sweet-grass
+(radius 15-85, clear of the chocolate river's own band, short of the 92 m fill boundary) against
+1862 physics boxes, 274 physics circles and that cloud. `(8, 54.6)` came back clearest: 6.85 m
+clear at the seated spot, 6.55 m at the basket's own forward offset, radius 55.18 — comfortably
+inside the fill boundary and far from the icer and every other hand-placed stop on this land.
+Ground there is this land's own flat plane (`ground0` = 0), so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+`FAIL` anywhere, and Candy Land's own friend total rose by exactly one (283 to 284, confirmed with
+a `git stash` comparison). No visual check was possible in this environment (no browser, no
+Playwright), so whether the woven wall reads clearly against this land's own sweet-grass is
+unverified — the usual caveat every round like this carries. `BasketWeaver` has now reached five of
+the seven worlds; Robot City and the Neighborhood remain for future rounds to pick up. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
