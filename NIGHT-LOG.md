@@ -66903,3 +66903,31 @@ anywhere, "every NPC is in the scene graph" held, and Whisper Woods' own friend 
 the woven wall actually reads as climbing row by row, and whether the rim strip's twist is visible
 against the spokes, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2259 — the basket weaver reaches Victorian
+
+`BasketWeaver` (round 2258, Whisper Woods) had only touched one of the seven worlds. Potter,
+glassblower, clockmaker, tailor, cobbler, chandler and whittler all have a craft on the Victorian
+high street already, but none of them work cane, and a cottage trade like basket weaving fits a
+back green as naturally as it fit the forest floor. **A basket weaver now sits cross-legged on the
+quiet green south-east of the market square, a half-finished basket on the ground between her
+knees, working a flat reed strip through the rim row by row.** *"Willow bends easy if you soak it
+first."* *"Nine spokes and not one short — doesn't balance otherwise."* *"Mind your claws, puss,
+there's nothing in there to bat at yet."* Same controller, same wardrobe, no new code beyond the
+build-function block itself.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-prev')`, 3600 settling frames, then a
+9000-frame, every-10th-frame position sweep into a 267,300-point cloud) swept this town's open
+green (radius 15-84, short of the 88 m fill boundary) against 724 physics boxes, 305 physics
+circles, that cloud and `game.zones.blocked()`. `(-66, -38)` came back clearest: 6.86 m clear at
+the seated spot, 6.85 m at the basket's own forward offset, radius 76.2 — well inside the fill
+boundary and clear of the cobbler and apothecary already on this green. Ground there is flat 0 at
+both points, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean three times running: exit 0, every check `ok`, 0
+console warnings, no `FAIL` anywhere, and Victorian's own friend total rose by exactly one. No
+visual check was possible in this environment (no browser, no Playwright), so whether the woven
+wall and the rim strip's twist read clearly against this town's own green is unverified — the usual
+caveat every round like this carries. `BasketWeaver` has now reached two of the seven worlds; five
+remain for future rounds to pick up. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.

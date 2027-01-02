@@ -55811,6 +55811,60 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Stirrer(game, apothecaryRig, makeApothecaryBench(), { x: apx, z: apz, ry: apry,
       toolColor: 0x6a4a2e, dripColors: [0x6a7a48, 0x5a6a3a], cryIcon: '\u2697\uFE0F', cries: apLines })); }
 
+  // `BasketWeaver` (55-npcs.js, round 2258, Whisper Woods) has reached one of the seven worlds so far
+  // — a genuinely new vignette last round's own log flagged as "not yet rolled out to the other six
+  // worlds". Potter, glassblower, clockmaker, tailor, cobbler, chandler and whittler already cover
+  // clay, glass, metal, cloth and wood on this street; cane is the one material none of them ever
+  // touched, and a cottage trade like basket weaving fits a Victorian back green as naturally as it
+  // does a forest floor. **A basket weaver now sits cross-legged on the quiet green south-east of the
+  // market square, a half-finished basket on the ground between her knees: nine cane spokes ringing a
+  // flat base, a woven wall climbing row by row.** One hand carries a flat reed strip through a
+  // steady twist at the rim, the other holds a loose coil of spare reed against her lap. When the
+  // wall reaches the spokes' own height, a puff of chaff and a fresh reed tone start the next basket
+  // from nothing. *"Willow bends easy if you soak it first."* *"Nine spokes and not one short —
+  // doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at yet."*
+  // Saying hello to her is a new friend.
+  //
+  // Same controller reused unchanged: the basket is built inline in the constructor, nothing new
+  // needed in this file.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every one of
+  // this town's own wanderers, performers and the cobbler and apothecary above had settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+  // 267,300-point cloud) swept a 2 m grid of the open green (radius 15-84, short of the radius (88)
+  // where `victorianRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+  // town's 724 physics boxes in the knee-to-head band, its 305 physics circles and the tracked cloud,
+  // then refined on a half-metre grid. `(-66, -38)` came back clearest: 6.86 m clear at the seated
+  // spot and 6.85 m clear at the basket's own 0.45 m forward offset, radius 76.2 from the origin —
+  // comfortably inside the fill boundary and clear of every other vignette on this green. Ground
+  // there reads a flat 0 at both points (confirmed), the same open green the rest of this town's
+  // country runs on, so no terrain work was needed. `ry = atan2(-x, -z)` points her back toward the
+  // town centre, the same convention every other stop on this green already uses. Shirt colour
+  // 0x90a7b2 and pants colour 0x92610b (the same wardrobe the Whisper Woods stop already wears)
+  // checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this town's own
+  // build — no exact clash on either.
+  //
+  // Built dead last of everything this town adds, right after the apothecary above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and this town's own friend total rose by
+  // exactly one. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the woven wall reads as climbing row by row against this town's own green is unverified —
+  // the usual caveat every round like this carries. `BasketWeaver` has now reached two of the seven
+  // worlds; five remain for future rounds to pick up.
+  { const bwx = -66, bwz = -38, bwry = atan2(-bwx, -bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
