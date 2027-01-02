@@ -41587,6 +41587,62 @@ function buildVictorian(game, entry) {
     game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
       cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
 
+  // potter, chandler, cobbler, tailor, glassblower and clockmaker cover clay, wax, leather, cloth,
+  // glass and brass on this green; none of them has ever bound a book, despite the town running its
+  // own newsboy and a street full of readers. `bookbind`, `bookbinder` and `sewing frame` turned up
+  // nowhere in `src/` (checked across every `.js` file), so this is a genuinely new vignette, not a
+  // rollout of an existing one. **On the open green north-east of the square, a bookbinder now sits
+  // cross-legged at a low bench, a single folded paper signature held flat in one hand while a
+  // curved needle in the other stitches through its spine in small, steady pulls. A stack of bound
+  // books beside her on the bench grows taller, book by book, until a puff of dust and a fresh cover
+  // colour start a new stack from nothing.** *"Fold, sew, glue, trim \u2014 skip a step and the spine
+  // never forgives you."* *"Mind your claws, puss \u2014 that thread's waxed, not a toy."* *"A book's
+  // only as strong as its stitching. Everything after that is just the cover."* Saying hello to her
+  // is a new friend.
+  //
+  // New controller `Bookbinder` (55-npcs.js, appended at the end of the file after `BasketWeaver`).
+  // Built on the exact split `BasketWeaver`'s own basket and `Knitter`'s own needles already use
+  // between a seated crossed-leg pose and a growing prop: the book stack is a unit-height box
+  // scaled/repositioned every frame exactly like the basket's own wall, and the needle's small
+  // back-and-forth stitch is the same small-amplitude `sin()` click `Knitter`'s needle pair already
+  // uses, just swapped onto a single curved half-torus needle instead of a straight pair. Both the
+  // bench and the needle are built inline in the constructor, the same trick `Cobbler`'s own bench
+  // and `BasketWeaver`'s own basket already use, so nothing new was needed in `60-props.js`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of
+  // this town's own wanderers, performers, the apothecary and the basket weaver above had settled,
+  // then a second pass tracking every live NPC's own position every 10th frame over 9000 more frames
+  // into a 233,100-point cloud) swept a 2 m grid of the open green (radius 15-82, short of the radius
+  // (88) where `victorianRegion()`'s own procedural fill takes over) against `game.zones.blocked()`,
+  // this town's 724 physics boxes in the knee-to-head band, its 306 physics circles and the tracked
+  // cloud, then refined on a quarter-metre grid. `(33, 72.5)` came back clearest: 6.66 m clear at the
+  // seated spot, radius 79.7 from the origin \u2014 comfortably inside the fill boundary and well
+  // clear of every other hand-placed stop on this green, the basket weaver (at -66, -38) included.
+  // Ground there reads a flat 0, so no terrain work was needed. `ry = atan2(-x, -z)` points her back
+  // toward the town centre, the same convention every other stop on this green already uses. Shirt
+  // colour 0x704030 and pants colour 0x2e2e2e checked by hand against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this town's own build \u2014 neither appears in it.
+  //
+  // Built dead last of everything this town adds, right after the basket weaver above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and this town's own friend total rose by
+  // exactly one (confirmed with a `git stash` comparison). No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the growing stack of books and the curved
+  // needle read clearly against this town's own green is unverified \u2014 the usual caveat every
+  // round like this carries.
+  { const bbx = 33, bbz = 72.5, bbry = atan2(-bbx, -bbz), bbside = r.chance(0.5) ? 1 : -1;
+    const bbWard = makeWardrobe(r, { shirts: [0x704030], pants: [0x2e2e2e] });
+    const bbRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: bbWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.4) });
+    W.add(bbRig.group);
+    game.npcs.push(new Bookbinder(game, bbRig, { x: bbx, z: bbz, ry: bbry, side: bbside, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 7), period0: r.range(14, 19),
+      cries: ["Fold, sew, glue, trim \u2014 skip a step and the spine never forgives you.", "Mind your claws, puss \u2014 that thread's waxed, not a toy.", "A book's only as strong as its stitching. Everything after that is just the cover."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

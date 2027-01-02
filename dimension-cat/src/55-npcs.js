@@ -6401,3 +6401,54 @@ class BasketWeaver {
   }
 }
 
+// ---------------------------------------------------------------- bookbinder: sits at a low bench, a folded paper signature held flat in the steady hand while a curved needle stitches through its spine in small back-and-forth pulls, the same small-amplitude click Knitter's needles already use; a stack of bound books on the bench grows taller, book by book, until a puff of dust and a fresh cover colour starts a new stack from nothing, the same grow-then-reset shape Potter's clay, Chandler's tapers and BasketWeaver's wall already use
+class Bookbinder {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.1, side = 1, coverColors = [0x6a3a2a, 0x2a4a3a, 0x3a2a5a, 0x7a1a1a], cries = null, cryIcon = '📖', t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.coverColors = coverColors; this.growT = growT0 ?? rnd() * 7; this.period = period0 ?? rnd.range(14, 19); this.maxH = 0.26;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const bx = x + sin(ry) * 0.5, bz = z + cos(ry) * 0.5, by0 = game.physics.ground0(bx, bz);   // the bench sits out in front, the same forward offset Potter's own wheel already uses
+    const bench = group(bx, by0, bz, game.world); bench.rotation.y = ry;
+    const woodM = mat(0x6a4a30, { roughness: 0.85 });
+    mesh(G.box(0.5, 0.42, 0.34), woodM, { y: 0.21, parent: bench });
+    this.stackMat = mat(coverColors[0], { roughness: 0.6 });
+    this.stackBaseY = 0.42; this.stack = mesh(G.box(0.22, 1, 0.16), this.stackMat, { y: this.stackBaseY, parent: bench });   // unit-height box, scaled/repositioned every frame so the base stays pinned on the bench while the top grows
+    this.stack.scale.y = 0.02;
+    this.bench = bench;
+    game.physics.addBox(bx, by0 + 0.3, bz, 0.5, 0.6, 0.34, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.5);
+    const workHand = rig.hands[side > 0 ? 1 : 0], steadyHand = rig.hands[side > 0 ? 0 : 1];
+    const needleGrp = group(0, 0.02, 0.1, workHand); needleGrp.rotation.x = -0.7;
+    noInk(mesh(G.torus(0.04, 0.006, 6, 10, PI), mat(0xd9d2c0, { roughness: 0.6 }), { parent: needleGrp }));   // curved needle, half a torus
+    this.needle = needleGrp;
+    const sigGrp = group(0, 0.02, 0.08, steadyHand); sigGrp.rotation.x = -0.55;
+    mesh(G.box(0.16, 0.16, 0.012), mat(0xe8dfc8, { roughness: 0.9 }), { parent: sigGrp });   // a single folded paper signature, held flat
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, stitch = this.t * 5.5;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.28; L.knee.rotation.x = PI / 2 + 0.28; L.ankle.rotation.x = 0.15; }
+    rig.legs[0].hip.rotation.z = -0.14; rig.legs[1].hip.rotation.z = 0.14;   // crossed-leg sit, same fold BasketWeaver's own legs already take
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.7 + sin(stitch) * 0.1, 11, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.25 + cos(stitch) * 0.14, 11, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.16;
+      this.needle.rotation.z = sin(stitch) * 0.45;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.55, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.3, 10, dt); steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.14;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.28, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.2, 6, dt);
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished stack: a puff of dust, a fresh cover tone, and a new stack starts again from nothing
+      this.growT -= this.period; this.stackMat.color.setHex(rnd.pick(this.coverColors)); SFX.poof();
+      this.game.fx.emit(this.bench.position.x, this.bench.position.y + 0.45, this.bench.position.z, { count: 5, colors: [0xe8dfc8, 0xc9bfa0], speed: 0.4, up: 0.4, life: 0.5, gravity: 4 });
+    }
+    const h = max(0.02, (this.growT / this.period) * this.maxH);
+    this.stack.scale.y = h; this.stack.position.y = this.stackBaseY + h / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+

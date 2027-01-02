@@ -67082,3 +67082,64 @@ in this environment (no browser, no Playwright), so whether the woven wall reads
 street's own grass is unverified — the usual caveat every round like this carries. `BasketWeaver` has
 now reached all seven worlds, closing the set that started at round 2258. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2265 — a bookbinder stitches a signature in Victorian
+
+This session opened with `HEAD` detached again — 4 real commits ahead of `main` (the basket weaver's
+own run through Robot City and the Neighborhood above). `git merge-base --is-ancestor main HEAD`
+confirmed a plain fast-forward was safe, and `git push` came back "Everything up-to-date": `origin/
+main` already had every one of those commits, same loose-local-ref situation earlier rounds have
+already flagged. Worth checking every time regardless.
+
+Before picking anything, checked whether `DronePilot` — flagged by an earlier round's own on-page
+comment as "missing two worlds" (Candy Land and Victorian) — was worth finishing. Round 2255's own
+log entry already settled that: both were skipped on purpose, a remote-control toy not suiting
+either world, so that gap was deliberate and stays. A keyword sweep across every `.js` in `src/` for
+trades this town still lacked — locksmith, bookbinder, window cleaner, rope maker, cooper, farrier,
+upholsterer — turned up nothing for `bookbind` anywhere. Potter, chandler, cobbler, tailor,
+glassblower and clockmaker already cover clay, wax, leather, cloth, glass and brass on this green;
+none of them has ever bound a book, despite the town running its own newsboy and a street full of
+readers.
+
+**On the open green north-east of the square, a bookbinder now sits cross-legged at a low bench, a
+single folded paper signature held flat in one hand while a curved needle in the other stitches
+through its spine in small, steady pulls. A stack of bound books beside her on the bench grows
+taller, book by book, until a puff of dust and a fresh cover colour start a new stack from nothing.**
+*"Fold, sew, glue, trim — skip a step and the spine never forgives you."* *"Mind your claws, puss —
+that thread's waxed, not a toy."* *"A book's only as strong as its stitching. Everything after that
+is just the cover."* Saying hello to her raised Victorian's own friend count from 336 to 337.
+
+New controller `Bookbinder` (55-npcs.js, appended at the end of the file after `BasketWeaver`). Built
+on the exact split `BasketWeaver`'s own basket and `Knitter`'s own needles already use between a
+seated crossed-leg pose and a growing prop: the book stack is a unit-height box scaled/repositioned
+every frame exactly like the basket's own wall, and the needle's small back-and-forth stitch is the
+same small-amplitude `sin()` click `Knitter`'s needle pair already uses, just carried by a single
+curved half-torus needle instead of a straight pair. Both the bench and the needle are built inline
+in the constructor, the same trick `Cobbler`'s own bench and `BasketWeaver`'s own basket already use,
+so nothing new was needed in `60-props.js`.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of this
+town's own wanderers, performers, the apothecary and the basket weaver above had settled, then a
+second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+233,100-point cloud) swept a 2 m grid of the open green (radius 15-82, short of the radius (88) where
+`victorianRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this town's 724
+physics boxes in the knee-to-head band, its 306 physics circles and the tracked cloud, then refined
+on a quarter-metre grid. `(33, 72.5)` came back clearest: 6.66 m clear at the seated spot, radius
+79.7 from the origin — comfortably inside the fill boundary and well clear of every other hand-placed
+stop on this green, the basket weaver (at -66, -38) included. Ground there reads a flat 0, so no
+terrain work was needed. Shirt colour 0x704030 and pants colour 0x2e2e2e checked by hand against
+every `shirt:`/`shirts:`/`pants:` literal already in this town's own build — neither appears in it.
+
+Built dead last of everything this town adds, right after the basket weaver above and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison confirmed Victorian's
+own friend total moved from 336 to 337 with every other world's own total unchanged. No visual check
+was possible in this environment (no browser, no Playwright), so whether the growing stack of books
+and the curved needle read clearly against this town's own green is unverified — the usual caveat
+every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
+copy.
