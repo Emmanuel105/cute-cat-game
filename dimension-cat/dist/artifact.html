@@ -25755,6 +25755,55 @@ function buildNeighborhood(game, entry) {
     let dpCryT = r.range(9, 16);
     U.push((dt) => { dpCryT -= dt; if (dpCryT <= 0) { dpCryT = r.range(9, 16); const c = game.cat.group.position; if (dist2(dpx, dpz, c.x, c.z) < 400) { game.toast('\ud83d\udee9\ufe0f "' + r.pick(dpLines) + '"', 2400); SFX.talk(); } } }); }
 
+  // `BasketWeaver` (55-npcs.js, round 2258 Whisper Woods; round 2259 Victorian; round 2260 Sunny
+  // Shore; round 2261 Frosty Peak; round 2262 Candy Land; round 2263 Robot City) had reached six of
+  // the seven worlds — every stop so far a flat, open patch of ground well clear of everything else
+  // hand-placed, and this street has plenty of that too, south past the lake where the lots run out.
+  // **Well south of the lake and the jetty, on open grass past the last yard on the street, a basket
+  // weaver now sits cross-legged on the lawn, a half-finished basket on the ground between her knees,
+  // working a flat reed strip through the rim row by row.** *"Willow bends easy if you soak it
+  // first."* *"Nine spokes and not one short \u2014 doesn't balance otherwise."* *"Mind your claws,
+  // puss, there's nothing in there to bat at yet."* Same controller reused unchanged, same
+  // warm-weather wardrobe every other stop wears \u2014 this street runs warm enough not to need a
+  // coat either.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // 3600 settling frames so every car, neighbour, busker, the postie and the drone pilot kid above had
+  // all settled, then a second pass tracking every live NPC's own position and every live physics
+  // circle's own position every 10th frame over 9000 more frames into a 461,700-point cloud) swept a
+  // 2 m grid of open ground (radius 15-78, clear of `game.zones.blocked()` with a 1.5 m pad) against
+  // this street's own 349 physics boxes in the knee-to-head band, its 272 physics circles and the
+  // tracked cloud, then refined on a 0.25 m grid. `(-14.25, -73.25)` came back clearest: 7.21 m clear
+  // of the nearest box, circle or cloud point \u2014 88.7 m from the postie and 118.9 m from the drone
+  // pilot kid, the two nearest hand-placed stops, 32 m clear of the lake and well short of
+  // `P.setLimit(95)`'s own walkable edge. Ground there reads a flat 0, this street's own `ground0`
+  // baseline, so no terrain work was needed. `ry = atan2(-x, -z)` points her back toward the village
+  // centre, the same convention every other stop on this street already uses.
+  //
+  // Shirt colour 0x90a7b2 and pants colour 0x92610b (the same wardrobe every `BasketWeaver` stop so
+  // far wears) checked clear of every `shirt:`/`shirts:`/`pants:` literal already in this street's own
+  // build \u2014 neither appears anywhere in `buildNeighborhood()`.
+  //
+  // Built dead last of everything this street adds, right after the drone pilot kid above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and the Neighborhood's own friend count
+  // rose by exactly one with every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the woven wall reads clearly against this
+  // street's own grass is unverified \u2014 the usual caveat every round like this carries.
+  // `BasketWeaver` has now reached all seven worlds, closing the set.
+  { const bwx = -14.25, bwz = -73.25, bwry = atan2(-bwx, -bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: 1e6, idleT0: 1e6, sway0: 0 });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };

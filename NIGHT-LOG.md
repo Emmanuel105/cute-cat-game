@@ -67054,3 +67054,31 @@ reads clearly against this city's own metal floor is unverified — the usual ca
 this carries. `BasketWeaver` has now reached six of the seven worlds; only the Neighborhood remains
 for a future round to close the set. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2264 — the basket weaver closes the set in the Neighborhood
+
+`BasketWeaver` (round 2258, Whisper Woods; round 2259, Victorian; round 2260, Sunny Shore; round
+2261, Frosty Peak; round 2262, Candy Land; round 2263, Robot City) had reached six of the seven
+worlds, every stop a flat, open patch of ground clear of everything else hand-placed — the home
+street has plenty of that too, south past the lake where the lots run out. **Well south of the lake
+and the jetty, on open grass past the last yard on the street, a basket weaver now sits cross-legged
+on the lawn, a half-finished basket on the ground between her knees, working a flat reed strip
+through the rim row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one
+short — doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at
+yet."* Same controller reused unchanged, same warm-weather wardrobe every other stop wears.
+
+A headless probe (`game.start('new')`, 3600 settling frames so every car, neighbour, busker, the
+postie and the drone pilot kid had all settled, then a 9000-frame, every-10th-frame position sweep
+into a 461,700-point cloud) swept the open ground south of the lake (radius 15-78, clear of
+`game.zones.blocked()`) against 349 physics boxes, 272 physics circles and that cloud. `(-14.25,
+-73.25)` came back clearest: 7.21 m clear, 88.7 m from the postie and 118.9 m from the drone pilot
+kid — the two nearest hand-placed stops — and well short of the walkable edge. Ground there is this
+street's own flat `ground0` baseline, so no terrain work was needed.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, and the Neighborhood's own friend total rose by exactly one (282 to 283) with every other
+world's own total unchanged (confirmed with a `git stash` comparison). No visual check was possible
+in this environment (no browser, no Playwright), so whether the woven wall reads clearly against this
+street's own grass is unverified — the usual caveat every round like this carries. `BasketWeaver` has
+now reached all seven worlds, closing the set that started at round 2258. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
