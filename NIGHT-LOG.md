@@ -66931,3 +66931,31 @@ wall and the rim strip's twist read clearly against this town's own green is unv
 caveat every round like this carries. `BasketWeaver` has now reached two of the seven worlds; five
 remain for future rounds to pick up. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
 root copy.
+
+## Round 2260 — the basket weaver reaches Sunny Shore
+
+`BasketWeaver` (round 2258, Whisper Woods; round 2259, Victorian) had only reached two of the seven
+worlds. Cane basket weaving fits a seaside dune field as naturally as a forest floor or a cottage
+green — seagrass and reed baskets are a real coastal trade too — so the same sitter spreads here.
+**A basket weaver now sits cross-legged in the dunes west of the wet sand, a half-finished basket on
+the ground between her knees, working a flat reed strip through the rim row by row.** *"Willow bends
+easy if you soak it first."* *"Nine spokes and not one short — doesn't balance otherwise."* *"Mind
+your claws, puss, there's nothing in there to bat at yet."* Same controller, same wardrobe, no new
+code beyond the build-function block itself.
+
+A headless probe (`game.start('new')`, `game.travel(4, 'from-hub')`, 3600 settling frames, then a
+9000-frame, every-10th-frame position sweep into a 498,600-point cloud) swept the dry dune sand (x
+from -50 to 9, west of the wet-sand line, radius 10-55, short of the 58 m fill boundary) against this
+coast's 157 physics boxes in the knee-to-head band and the tracked cloud, scoring the seated spot and
+the basket's own 0.45 m forward offset together. `(-27.5, 40.5)` came back clearest: 3.41 m clear at
+the seated spot, 3.31 m at the basket's offset point, radius 49.0 — well inside the fill boundary.
+Ground there is flat (0.52-0.53, under 1 cm of variation at either point). Shirt colour 0x90a7b2 and
+pants colour 0x92610b (the same wardrobe the other two stops already wear) checked 37 and 36 RGB
+units clear of every `shirt:`/`pants:` literal already in this coast's build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and Sunny Shore's own friend total rose by exactly
+one (301 to 302). No visual check was possible in this environment (no browser, no Playwright), so
+whether the woven wall reads clearly against this dune sand is unverified — the usual caveat every
+round like this carries. `BasketWeaver` has now reached three of the seven worlds; four remain for
+future rounds to pick up. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

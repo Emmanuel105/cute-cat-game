@@ -65308,6 +65308,55 @@ function buildBeach(game, entry) {
     game.npcs.push(new Putter(game, gfRig, { x: gfx, z: gfz, ry: gfry, holeX: ghx, holeZ: ghz,
       t0: r() * 10, swingT0: r.range(2.2, 3.4), cryT0: r.range(4, 9), cries: gfLines })); }
 
+  // `BasketWeaver` (round 2258, the forest floor in Whisper Woods; round 2259, a back green in
+  // Victorian) had only reached two of the seven worlds. The dune field west of the wet sand is open,
+  // quiet ground the same way that forest floor and that green were, and cane basket weaving is as
+  // much a beach-town trade as a woodland or cottage one (seagrass and reed baskets both turn up on
+  // real coastlines), so the same sitter fits here too. **A basket weaver now sits cross-legged in the
+  // dunes, a half-finished basket on the ground between her knees, working a flat reed strip through
+  // the rim row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one short
+  // \u2014 doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at
+  // yet."* Same controller, same wardrobe, no new code beyond this build-function block.
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.travel(4, 'from-hub')`, 3600 settling frames so every crab, gull, sunbather and every
+  // hand-placed stop above \u2014 including the golfer just above \u2014 had settled, then 9000 more
+  // frames tracking every live NPC's own position and every live physics circle's own position every
+  // 10th frame into a 498,600-point cloud) swept a 2 m grid of the dry dune sand (x from -50 to 9, west
+  // of the wet-sand line, radius 10-55, short of the radius (58) where `beachRegion()`'s own procedural
+  // fill takes over) against this coast's 157 physics boxes in the knee-to-head band and the tracked
+  // cloud, scoring the seated rig's own spot and the basket's own 0.45 m forward offset (toward the
+  // world's own centre, the same `ry = atan2(-x, -z)` convention the Victorian stop already uses)
+  // together and keeping the worse of the two, then refined on a 0.5 m grid. `(-27.5, 40.5)` came back
+  // clearest: 3.41 m clear at the seated spot and 3.31 m clear at the basket's own offset point, radius
+  // 49.0 from the origin \u2014 comfortably short of the fill boundary. Ground there runs a flat 0.52-0.53
+  // (under 1 cm of variation across a 0.5 m square at either point), the same dune elevation the rest of
+  // this field already sits at. Shirt colour 0x90a7b2 and pants colour 0x92610b (the same wardrobe the
+  // Whisper Woods and Victorian stops already wear) checked by hand against every `shirt:`/`shirts:`/
+  // `pants:` literal already in this coast's own build \u2014 37 and 36 RGB units clear respectively.
+  //
+  // Sunny Shore is built once in the test (`game.travel(4, 'from-hub')`), so `cries` went straight to
+  // `BasketWeaver`'s own constructor, same as every other sitter above.
+  //
+  // Built dead last of everything this coast adds, right after the golfer above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this coast's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and this coast's own friend total rose by
+  // exactly one. No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the woven wall reads as climbing row by row against this dune sand is unverified \u2014 the
+  // usual caveat every round like this carries. `BasketWeaver` has now reached three of the seven
+  // worlds; four remain for future rounds to pick up.
+  { const bwx = -27.5, bwz = 40.5, bwry = atan2(-bwx, -bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
