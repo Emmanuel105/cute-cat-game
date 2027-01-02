@@ -32840,6 +32840,64 @@ function buildVictorian(game, entry) {
     const gbStand = makeGlassblowStand();
     game.npcs.push(new Glassblower(game, glassblowerRig, gbStand, { x: gbx, z: gbz, ry: gbry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 8),
       cries: ["Too hot to rush and too heavy to drop \u2014 there's no third way with glass.", "Mind your whiskers, puss \u2014 that's still cooling, not cold.", "Every gather starts the same small bead. Where it ends up is the only part that's ever new."] })); }
+  // This town's trades now cover clay, wax, glass, leather (the cobbler) and cloth (the tailor), but
+  // nothing that measures time itself — odd, in a town with a gas lamplighter on his own fixed round
+  // and a time door in its own street. **On the open green south-west of the square, a clockmaker
+  // sits beside a tall case clock, a pocket watch held up to the light in one hand while the other
+  // turns a small brass winding key in short back-and-forth twists — never a full turn, since a real
+  // key stops dead against its own ratchet. The clock's own pendulum swings steadily behind its glass
+  // door the whole time, on a clock of its own that owes the winding nothing.** *"Sixty seconds to a
+  // minute, same as it's always been."* *"Mind your whiskers, puss \u2014 there's nothing in there
+  // worth batting at."* *"Wind it too far and you'll snap the spring, not save a trip."* Saying hello
+  // to her is the usual kind of friend too.
+  //
+  // New controller `Clockmaker` and new prop `makeGrandfatherClock()` (55-npcs.js / 60-props.js,
+  // right after `Glassblower`/`makeGlassblowStand()`): the clock is a free-standing fixture exactly
+  // like the potter's wheel and the glassblower's stand, with its pendulum swinging on its own
+  // `userData.update` — registered in this world's own `U` list just like the wheel's disc already
+  // is — regardless of whatever the controller is doing with the watch and key. No growth cycle this
+  // time: the winding key just twists a short `sin(t * 3.2) * 0.5` back and forth on its own wrist,
+  // the same small-amplitude shape Knitter's needles already use, never a full spin like every other
+  // hand-held tool in this file that turns or strikes instead. The clock itself sits beside the
+  // seated rig rather than in front of it (a perpendicular offset, `side` picking which way), so nothing
+  // about the vignette blocks the straight line the cat would otherwise want to walk up to her.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every
+  // stroller, the lamplighter, the bobby, the toymaker, the potter, the chandler and the glassblower
+  // above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 178,200-point cloud) swept a 2 m grid of open green (radius
+  // 15-80, short of the 88 m hand-off to `victorianRegion()`'s own procedural fill) against
+  // `game.zones.blocked()`, this town's own 744 physics boxes (knee-to-head band, raised to 1.9 m to
+  // cover the clock's own case height), 305 physics circles and that whole tracked cloud — scoring
+  // both the seated rig's own spot and the clock's own offset point together, for either side, and
+  // keeping the worse of the two. `(-64.5, 42)` came back clearest: 6.69 m clear at both points
+  // together, radius 77.0 from the origin — comfortably short of the 88 m boundary and far from the
+  // potter (20.5, -22), the chandler (69.5, -21.5) and the glassblower (2, 57.5), all at least 45 m
+  // off. Ground there reads a flat 0, the same open green the chandler and glassblower probes above
+  // already swept. Shirt colour 0x606060 checked 38 RGB units clear, and the apron (0x404b2e) 31
+  // units clear, of every `shirt:`/`shirts:`/`apron:` literal already in this town's own build.
+  //
+  // Built here, right after the glassblower above and before `victorianRegion()`'s own procedural
+  // fill, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared
+  // `r()` sequence unconditionally, and a fresh rig built any later would shift every random pick
+  // that fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Victorian's own friend total moved
+  // from 334 to 335 with every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the pendulum actually reads as swinging
+  // rather than just twitching, and whether the winding key's own tiny twist is visible against the
+  // watch, is unverified \u2014 the usual caveat every round like this carries.
+  { const ckx = -64.5, ckz = 42, ckry = atan2(0 - ckx, 0 - ckz), ckside = 1;
+    const ckWard = makeWardrobe(r, { shirts: [0x606060], pants: [0x2a2420], shoes: [0x2a2018] });
+    const clockmakerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: ckWard }),
+      apron: 0x404b2e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(clockmakerRig.group);
+    const ckClock = makeGrandfatherClock();
+    game.npcs.push(new Clockmaker(game, clockmakerRig, ckClock, { x: ckx, z: ckz, ry: ckry, side: ckside, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Sixty seconds to a minute, same as it's always been.", "Mind your whiskers, puss \u2014 there's nothing in there worth batting at.", "Wind it too far and you'll snap the spring, not save a trip."] }));
+    U.push(ckClock.userData.update); }
   // `ChalkArtist` rollout, stop three of seven: round 2105 introduced the class in Robot City (a kid
   // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
   // dust and a fresh blank flower), and round 2106 carried it unchanged to Candy Land. Victorian is

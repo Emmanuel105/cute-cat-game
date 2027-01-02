@@ -5933,6 +5933,46 @@ class Glassblower {
   }
 }
 
+// ---------------------------------------------------------------- clockmaker: seated beside a tall case clock (makeGrandfatherClock(), 60-props.js) whose own pendulum swings on its own clock, ticking off `userData.update` the same way `makePotterWheel()`'s own disc spins regardless of what the controller parked beside it is doing. A pocket watch rides the steady hand up near the face while the other turns a small winding key in a short back-and-forth twist — never a full spin, since a real winding key stops dead against its own ratchet well before one turn, unlike every other hand-held tool in this file that spins or strikes instead
+class Clockmaker {
+  constructor(game, rig, clock, { x, z, ry = 0, seat = 0.62, side = 1, cries = null, cryIcon = '🕰️', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.clock = clock; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const cx = x + cos(ry) * 0.85 * side, cz = z - sin(ry) * 0.85 * side, cy = game.physics.ground0(cx, cz);   // the clock case stands to one side (perpendicular to the way she faces), not out in front where the cat would want to walk
+    clock.position.set(cx, cy, cz); clock.rotation.y = ry + (side > 0 ? -0.5 : 0.5); game.world.add(clock);
+    game.physics.addBox(cx, cy + 0.95, cz, 0.55, 1.9, 0.4, { cam: false });
+    const steadyHand = rig.hands[side > 0 ? 0 : 1], workHand = rig.hands[side > 0 ? 1 : 0];
+    const caseM = mat(0xc9a227, { metalness: 0.6, roughness: 0.3 });
+    const watch = group(0, 0.06, 0.1, steadyHand); watch.rotation.x = -0.4;
+    mesh(G.cyl(0.055, 0.055, 0.025, 16), caseM, { rx: PI / 2, parent: watch });
+    const key = group(0, 0.03, 0.12, workHand); key.rotation.x = -0.3;
+    mesh(G.cyl(0.01, 0.01, 0.16, 6), mat(0x6a4a2e, { roughness: 0.8 }), { y: 0.08, parent: key });
+    mesh(G.cyl(0.03, 0.03, 0.02, 10), caseM, { y: 0.16, parent: key });
+    this.key = key; this.watch = watch;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, wind = this.t * 3.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.9, 10, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.3, 10, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.15;
+      this.key.rotation.z = sin(wind) * 0.5;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.95, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.5, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.1;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.22, 6, dt);
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
 class Cobbler {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null, rand = null }) {
@@ -10063,6 +10103,35 @@ function makeGlassblowStand() {
   mesh(G.cyl(0.018, 0.018, 0.9, 8), iron, { rx: PI / 2, z: 0.05, parent: pipe });                  // the rod, lying along local z, resting on the rail
   const bulb = mesh(G.sphere(1, 14, 10), mat(0xff8a3a, { roughness: 0.3, emissive: 0xff5500, emissiveIntensity: 1.2 }), { z: 0.38, parent: pipe });   // unit sphere: the Glassblower controller scales it up as the gather grows
   g.userData.pipe = pipe; g.userData.bulb = bulb; g.userData.emberMat = ember;
+  return g;
+}
+/** A tall case clock: a wooden case with a round painted dial behind a glass hood (two fixed hands —
+    close enough for a prop nobody reads the exact time off) and a lower glass door over a pendulum on
+    a rod that swings back and forth on its own, `userData.update` ticking it every frame regardless of
+    whatever the `Clockmaker` controller parked beside it is doing — the same split `makePotterWheel()`'s
+    own disc spin already uses between a fixture's autonomous motion and a controller's own separate
+    business. Free-standing, not held. */
+function makeGrandfatherClock() {
+  const g = new THREE.Group();
+  const wood = mat(0x4a3322, { roughness: 0.6 }), trim = mat(0x6a4a2e, { roughness: 0.55 }),
+        brass = mat(0xc9a227, { metalness: 0.6, roughness: 0.35 }), faceM = mat(0xf0e6d2, { roughness: 0.5 }),
+        glass = mat(0xbcd8e0, { roughness: 0.1, transparent: true, opacity: 0.3 }), handM = mat(0x2a2420, { roughness: 0.6 });
+  mesh(G.box(0.5, 1.9, 0.32), wood, { y: 0.95, parent: g });                    // the case
+  mesh(G.box(0.58, 0.07, 0.4), trim, { y: 1.935, parent: g });                  // cap
+  mesh(G.box(0.58, 0.07, 0.4), trim, { y: 0.035, parent: g });                  // plinth
+  const dial = group(0, 1.58, 0.165, g);
+  mesh(G.cyl(0.19, 0.19, 0.02, 20), faceM, { rx: PI / 2, parent: dial });                           // the painted face
+  mesh(G.torus(0.19, 0.015, 6, 20), brass, { parent: dial });                                       // its brass bezel
+  const hourHand = group(0, 0, 0.013, dial); hourHand.rotation.z = 0.9;
+  mesh(G.box(0.014, 0.1, 0.01), handM, { y: 0.05, parent: hourHand });
+  const minHand = group(0, 0, 0.014, dial); minHand.rotation.z = -1.6;
+  mesh(G.box(0.01, 0.15, 0.01), handM, { y: 0.075, parent: minHand });
+  mesh(G.box(0.4, 0.5, 0.02), glass, { y: 1.58, z: 0.167, shadow: 'none', parent: g });              // hood glass, over the dial
+  mesh(G.box(0.36, 0.95, 0.02), glass, { y: 0.78, z: 0.167, shadow: 'none', parent: g });            // the lower door's own glass pane
+  const pend = group(0, 1.25, 0.12, g);                                                              // pivots near the door's own top
+  mesh(G.cyl(0.006, 0.006, 0.75, 6), brass, { y: -0.37, parent: pend });                             // the rod
+  mesh(G.cyl(0.09, 0.09, 0.03, 16), brass, { y: -0.74, rx: PI / 2, parent: pend });                  // the bob
+  g.userData.update = (dt, t) => { pend.rotation.z = sin(t * 1.6) * 0.2; };
   return g;
 }
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
@@ -47143,6 +47212,64 @@ function buildVictorian(game, entry) {
     const gbStand = makeGlassblowStand();
     game.npcs.push(new Glassblower(game, glassblowerRig, gbStand, { x: gbx, z: gbz, ry: gbry, t0: r.range(0, 10), cryT0: r.range(5, 10), growT0: r.range(0, 8),
       cries: ["Too hot to rush and too heavy to drop \u2014 there's no third way with glass.", "Mind your whiskers, puss \u2014 that's still cooling, not cold.", "Every gather starts the same small bead. Where it ends up is the only part that's ever new."] })); }
+  // This town's trades now cover clay, wax, glass, leather (the cobbler) and cloth (the tailor), but
+  // nothing that measures time itself — odd, in a town with a gas lamplighter on his own fixed round
+  // and a time door in its own street. **On the open green south-west of the square, a clockmaker
+  // sits beside a tall case clock, a pocket watch held up to the light in one hand while the other
+  // turns a small brass winding key in short back-and-forth twists — never a full turn, since a real
+  // key stops dead against its own ratchet. The clock's own pendulum swings steadily behind its glass
+  // door the whole time, on a clock of its own that owes the winding nothing.** *"Sixty seconds to a
+  // minute, same as it's always been."* *"Mind your whiskers, puss \u2014 there's nothing in there
+  // worth batting at."* *"Wind it too far and you'll snap the spring, not save a trip."* Saying hello
+  // to her is the usual kind of friend too.
+  //
+  // New controller `Clockmaker` and new prop `makeGrandfatherClock()` (55-npcs.js / 60-props.js,
+  // right after `Glassblower`/`makeGlassblowStand()`): the clock is a free-standing fixture exactly
+  // like the potter's wheel and the glassblower's stand, with its pendulum swinging on its own
+  // `userData.update` — registered in this world's own `U` list just like the wheel's disc already
+  // is — regardless of whatever the controller is doing with the watch and key. No growth cycle this
+  // time: the winding key just twists a short `sin(t * 3.2) * 0.5` back and forth on its own wrist,
+  // the same small-amplitude shape Knitter's needles already use, never a full spin like every other
+  // hand-held tool in this file that turns or strikes instead. The clock itself sits beside the
+  // seated rig rather than in front of it (a perpendicular offset, `side` picking which way), so nothing
+  // about the vignette blocks the straight line the cat would otherwise want to walk up to her.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so every
+  // stroller, the lamplighter, the bobby, the toymaker, the potter, the chandler and the glassblower
+  // above had all settled, then a second pass sampling every live NPC's own position every 15th
+  // frame over 9000 more frames into a 178,200-point cloud) swept a 2 m grid of open green (radius
+  // 15-80, short of the 88 m hand-off to `victorianRegion()`'s own procedural fill) against
+  // `game.zones.blocked()`, this town's own 744 physics boxes (knee-to-head band, raised to 1.9 m to
+  // cover the clock's own case height), 305 physics circles and that whole tracked cloud — scoring
+  // both the seated rig's own spot and the clock's own offset point together, for either side, and
+  // keeping the worse of the two. `(-64.5, 42)` came back clearest: 6.69 m clear at both points
+  // together, radius 77.0 from the origin — comfortably short of the 88 m boundary and far from the
+  // potter (20.5, -22), the chandler (69.5, -21.5) and the glassblower (2, 57.5), all at least 45 m
+  // off. Ground there reads a flat 0, the same open green the chandler and glassblower probes above
+  // already swept. Shirt colour 0x606060 checked 38 RGB units clear, and the apron (0x404b2e) 31
+  // units clear, of every `shirt:`/`shirts:`/`apron:` literal already in this town's own build.
+  //
+  // Built here, right after the glassblower above and before `victorianRegion()`'s own procedural
+  // fill, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this town's own shared
+  // `r()` sequence unconditionally, and a fresh rig built any later would shift every random pick
+  // that fill makes.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Victorian's own friend total moved
+  // from 334 to 335 with every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the pendulum actually reads as swinging
+  // rather than just twitching, and whether the winding key's own tiny twist is visible against the
+  // watch, is unverified \u2014 the usual caveat every round like this carries.
+  { const ckx = -64.5, ckz = 42, ckry = atan2(0 - ckx, 0 - ckz), ckside = 1;
+    const ckWard = makeWardrobe(r, { shirts: [0x606060], pants: [0x2a2420], shoes: [0x2a2018] });
+    const clockmakerRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, elder: r.chance(0.5), wardrobe: ckWard }),
+      apron: 0x404b2e, hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: true });
+    W.add(clockmakerRig.group);
+    const ckClock = makeGrandfatherClock();
+    game.npcs.push(new Clockmaker(game, clockmakerRig, ckClock, { x: ckx, z: ckz, ry: ckry, side: ckside, t0: r.range(0, 10), cryT0: r.range(5, 10),
+      cries: ["Sixty seconds to a minute, same as it's always been.", "Mind your whiskers, puss \u2014 there's nothing in there worth batting at.", "Wind it too far and you'll snap the spring, not save a trip."] }));
+    U.push(ckClock.userData.update); }
   // `ChalkArtist` rollout, stop three of seven: round 2105 introduced the class in Robot City (a kid
   // kneeling on open concrete, colouring in a five-tile chalk flower petal by petal, then a puff of
   // dust and a fresh blank flower), and round 2106 carried it unchanged to Candy Land. Victorian is

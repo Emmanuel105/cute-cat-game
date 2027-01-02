@@ -785,6 +785,35 @@ function makeGlassblowStand() {
   g.userData.pipe = pipe; g.userData.bulb = bulb; g.userData.emberMat = ember;
   return g;
 }
+/** A tall case clock: a wooden case with a round painted dial behind a glass hood (two fixed hands —
+    close enough for a prop nobody reads the exact time off) and a lower glass door over a pendulum on
+    a rod that swings back and forth on its own, `userData.update` ticking it every frame regardless of
+    whatever the `Clockmaker` controller parked beside it is doing — the same split `makePotterWheel()`'s
+    own disc spin already uses between a fixture's autonomous motion and a controller's own separate
+    business. Free-standing, not held. */
+function makeGrandfatherClock() {
+  const g = new THREE.Group();
+  const wood = mat(0x4a3322, { roughness: 0.6 }), trim = mat(0x6a4a2e, { roughness: 0.55 }),
+        brass = mat(0xc9a227, { metalness: 0.6, roughness: 0.35 }), faceM = mat(0xf0e6d2, { roughness: 0.5 }),
+        glass = mat(0xbcd8e0, { roughness: 0.1, transparent: true, opacity: 0.3 }), handM = mat(0x2a2420, { roughness: 0.6 });
+  mesh(G.box(0.5, 1.9, 0.32), wood, { y: 0.95, parent: g });                    // the case
+  mesh(G.box(0.58, 0.07, 0.4), trim, { y: 1.935, parent: g });                  // cap
+  mesh(G.box(0.58, 0.07, 0.4), trim, { y: 0.035, parent: g });                  // plinth
+  const dial = group(0, 1.58, 0.165, g);
+  mesh(G.cyl(0.19, 0.19, 0.02, 20), faceM, { rx: PI / 2, parent: dial });                           // the painted face
+  mesh(G.torus(0.19, 0.015, 6, 20), brass, { parent: dial });                                       // its brass bezel
+  const hourHand = group(0, 0, 0.013, dial); hourHand.rotation.z = 0.9;
+  mesh(G.box(0.014, 0.1, 0.01), handM, { y: 0.05, parent: hourHand });
+  const minHand = group(0, 0, 0.014, dial); minHand.rotation.z = -1.6;
+  mesh(G.box(0.01, 0.15, 0.01), handM, { y: 0.075, parent: minHand });
+  mesh(G.box(0.4, 0.5, 0.02), glass, { y: 1.58, z: 0.167, shadow: 'none', parent: g });              // hood glass, over the dial
+  mesh(G.box(0.36, 0.95, 0.02), glass, { y: 0.78, z: 0.167, shadow: 'none', parent: g });            // the lower door's own glass pane
+  const pend = group(0, 1.25, 0.12, g);                                                              // pivots near the door's own top
+  mesh(G.cyl(0.006, 0.006, 0.75, 6), brass, { y: -0.37, parent: pend });                             // the rod
+  mesh(G.cyl(0.09, 0.09, 0.03, 16), brass, { y: -0.74, rx: PI / 2, parent: pend });                  // the bob
+  g.userData.update = (dt, t) => { pend.rotation.z = sin(t * 1.6) * 0.2; };
+  return g;
+}
 /** A steel chowder pot, built on the fudge cauldron's own shape, with a creamy pale surface in place
     of fudge, a scatter of shell chips and a parsley fleck dotted across the top in place of handle
     rings, and a basket of crackers leaning against the rim. Free-standing, fully static, same

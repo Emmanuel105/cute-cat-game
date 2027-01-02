@@ -66820,3 +66820,49 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 gather actually reads as hot glass rather than an odd orange marble on a stick is unverified — the
 usual caveat every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html`
 and the root copy.
+
+## Round 2257 — a clockmaker winds a watch beside her tall case clock in Victorian
+
+A keyword sweep for trades this town still lacked — clockmaker, locksmith, bookbinder, window
+cleaner, and a dozen others — turned up nothing for `clockmaker` anywhere in `src/`, despite the
+town already running a lamplighter on his own fixed round and having a literal time door in its own
+street. Odd that nobody there measures time for a living.
+
+**On the open green south-west of the square, a clockmaker now sits beside a tall case clock, a
+pocket watch held up to the light in one hand while the other turns a small brass winding key in
+short back-and-forth twists — never a full turn, since a real key stops dead against its own ratchet
+long before one. The clock's own pendulum swings steadily behind its glass door the whole time, on a
+clock of its own that owes the winding nothing.** *"Sixty seconds to a minute, same as it's always
+been."* *"Mind your whiskers, puss — there's nothing in there worth batting at."* *"Wind it too far
+and you'll snap the spring, not save a trip."* Saying hello to her raised Victorian's own friend
+count from 334 to 335.
+
+New controller `Clockmaker` and new prop `makeGrandfatherClock()` (55-npcs.js / 60-props.js, right
+after `Glassblower`/`makeGlassblowStand()`). The clock is a free-standing fixture on the same split
+the potter's wheel and the glassblower's stand already use: its pendulum swings on an autonomous
+`userData.update` (registered in the world's own `U` list, same as the wheel's disc), regardless of
+whatever the controller is doing with the watch and key. No growth cycle this time — the winding key
+just twists a short `sin(t * 3.2) * 0.5` back and forth, the same small-amplitude shape Knitter's
+needles already use, never spinning a full turn like every other hand-held tool in this file. The
+clock itself sits to one side of the seated rig rather than directly in front of it, so the vignette
+doesn't plant anything in the straight line the cat would want to walk up to her.
+
+A headless probe (`game.start('new')`, `game.load(3, 'from-prev')` directly, 3600 settling frames so
+every stroller, the lamplighter, the bobby, the toymaker, the potter, the chandler and the
+glassblower had all settled, then 9000 more frames sampling every live NPC's own position every 15th
+frame into a 178,200-point cloud) swept a 2 m grid of open green (radius 15-80, short of
+`victorianRegion()`'s own fill at 88) against `game.zones.blocked()`, 744 physics boxes (raised to a
+1.9 m band to cover the clock's own case height), 305 physics circles and that cloud — scoring the
+seated rig's own spot and the clock's own offset point together, for either side, and keeping the
+worse of the two. `(-64.5, 42)` came back clearest: 6.69 m clear at both points together, radius 77.0
+from the origin — comfortably short of the fill boundary and at least 45 m from the potter, the
+chandler and the glassblower. Ground there is flat. Shirt colour 0x606060 checked 38 RGB units clear
+and the apron (0x404b2e) 31 units clear of every shirt/apron literal already in this town's build.
+
+`node dimension-cat/test/run.mjs` ran clean twice running: exit 0, every check `ok`, 0 console
+warnings, no `FAIL` anywhere, "every NPC is in the scene graph" held, and Victorian's own friend
+total confirmed up by exactly one (334 to 335) with every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the pendulum
+actually reads as swinging rather than twitching, and whether the winding key's own tiny twist is
+visible against the watch, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

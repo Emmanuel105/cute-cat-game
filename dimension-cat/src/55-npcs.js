@@ -4104,6 +4104,46 @@ class Glassblower {
   }
 }
 
+// ---------------------------------------------------------------- clockmaker: seated beside a tall case clock (makeGrandfatherClock(), 60-props.js) whose own pendulum swings on its own clock, ticking off `userData.update` the same way `makePotterWheel()`'s own disc spins regardless of what the controller parked beside it is doing. A pocket watch rides the steady hand up near the face while the other turns a small winding key in a short back-and-forth twist — never a full spin, since a real winding key stops dead against its own ratchet well before one turn, unlike every other hand-held tool in this file that spins or strikes instead
+class Clockmaker {
+  constructor(game, rig, clock, { x, z, ry = 0, seat = 0.62, side = 1, cries = null, cryIcon = '🕰️', t0 = null, cryT0 = null }) {
+    this.game = game; this.rig = rig; this.clock = clock; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const cx = x + cos(ry) * 0.85 * side, cz = z - sin(ry) * 0.85 * side, cy = game.physics.ground0(cx, cz);   // the clock case stands to one side (perpendicular to the way she faces), not out in front where the cat would want to walk
+    clock.position.set(cx, cy, cz); clock.rotation.y = ry + (side > 0 ? -0.5 : 0.5); game.world.add(clock);
+    game.physics.addBox(cx, cy + 0.95, cz, 0.55, 1.9, 0.4, { cam: false });
+    const steadyHand = rig.hands[side > 0 ? 0 : 1], workHand = rig.hands[side > 0 ? 1 : 0];
+    const caseM = mat(0xc9a227, { metalness: 0.6, roughness: 0.3 });
+    const watch = group(0, 0.06, 0.1, steadyHand); watch.rotation.x = -0.4;
+    mesh(G.cyl(0.055, 0.055, 0.025, 16), caseM, { rx: PI / 2, parent: watch });
+    const key = group(0, 0.03, 0.12, workHand); key.rotation.x = -0.3;
+    mesh(G.cyl(0.01, 0.01, 0.16, 6), mat(0x6a4a2e, { roughness: 0.8 }), { y: 0.08, parent: key });
+    mesh(G.cyl(0.03, 0.03, 0.02, 10), caseM, { y: 0.16, parent: key });
+    this.key = key; this.watch = watch;
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, wind = this.t * 3.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.12; L.knee.rotation.x = PI / 2 - 0.2; L.ankle.rotation.x = 0.1; }
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.9, 10, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.3, 10, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.15;
+      this.key.rotation.z = sin(wind) * 0.5;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.95, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.5, 10, dt);
+      steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.1;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.22, 6, dt);
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.3, 6, dt);
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+
 // ---------------------------------------------------------------- cobbler: kneels at a low bench with a shoe fitted over an iron last, one hand gripping the toe steady while the other brings a small hammer down again and again — a bright tack-glint and a knock on every strike, same discrete-event shape Chopper and Grinder already use, just a lighter tool and a slower beat
 class Cobbler {
   constructor(game, rig, { x, z, ry = 0, cries = null, cryIcon = '🔨', t0 = null, cryT0 = null, hitT0 = null, rand = null }) {
