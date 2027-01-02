@@ -67249,3 +67249,45 @@ clearly against this street's own grass, 6 m shy of the walkable edge, is unveri
 caveat every round like this carries. `FortBuilder` has now reached two of seven worlds; Candy Land,
 Robot City, Sunny Shore, Victorian and Whisper Woods still owe it a stop. Rebuilt `dist/dimension_cat.html`,
 `dist/artifact.html` and the root copy.
+
+## Round 2268 — a gumdrop fort reaches Candy Land
+
+`FortBuilder` (55-npcs.js, round ~2252 Frosty Peak; round 2267 the Neighborhood) had reached two of
+seven worlds, and the open sweet-grass north of Candy Land's castle had room for one more sitter, so
+the same controller stops there too rather than a new one being built.
+
+**A little further out on the sweet-grass, past the basket weaver, a kid now kneels over a small pile
+of gumdrops, setting one more on the stack every second or so — five in a row, a pause to admire the
+tower, then it topples in a puff and he starts stacking again from nothing.** *"Gumdrops stack five
+high if you're gentle."* *"Mind your claws, puss — sticky before it's stacked."* *"Six is the limit.
+Any more and it tips clean over."* Saying hello to him raised Candy Land's own friend count from 284
+to 285.
+
+No new controller: `FortBuilder` itself is untouched, just called a third time with a gumdrop-pink
+block colour (`0xffa8d4`) in place of the packed-ice white or cardboard tan its other two stops use. A
+headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(1, 'from-hub')`, 3600 settling frames so every busker, craftsperson,
+the icer and the basket weaver had settled, then a second pass tracking every live NPC's own position
+every 10th frame over 9000 more frames into a 212,400-point cloud) swept a 2 m grid of the open
+sweet-grass (radius 15-85, clear of the chocolate river's own band at `abs(z + 18) < 10`, short of the
+92 m radius where `candyRegion()`'s own procedural fill takes over) against `game.zones.blocked()`,
+this land's 1848 physics boxes in the knee-to-head band, its 275 physics circles and the tracked
+cloud, then refined on a quarter-metre grid. `(3.75, 34.75)` came back clearest: 7 m clear at the
+kneeling spot, radius 34.95 from the origin — comfortably inside the fill boundary, 15.8 m from the
+basket weaver at (8, 54.6) and well clear of the icer's counter at (5, 19). Ground there reads a flat
+0, so no terrain work was needed. Shirt colour 0x5a8fc7 and block colour 0xffa8d4 checked by hand
+against every `shirt:`/`shirts:`/`blockColor` literal already in this land's own build — neither
+appears in it.
+
+Built dead last of everything this land adds, right after the basket weaver and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this land's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and Candy Land's own friend total moved from 284 to
+285 with every other world's own total unchanged. No visual check was possible in this environment (no
+browser, no Playwright), so whether the gumdrop stack reads clearly against this land's own sweet-grass
+is unverified — the usual caveat every round like this carries. `FortBuilder` has now reached three of
+seven worlds; Robot City, Sunny Shore, Victorian and Whisper Woods still owe it a stop. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
