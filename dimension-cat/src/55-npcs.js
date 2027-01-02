@@ -6452,3 +6452,61 @@ class Bookbinder {
   }
 }
 
+// ---------------------------------------------------------------- locksmith: kneels at a low bench (the same stool-height block and kneeling fold Cobbler's own last and Grinder's own wheel already use), a key blank pinched in a small iron vice, both hands working a flat file back and forth across it in short strokes — the same small-amplitude back-and-forth Bookbinder's needle and Knitter's needles already use, just a straight slide instead of a stitch, with Grinder's own rasp (SFX.grind()) and a scatter of pale filing dust standing in for its sparks. A tin cup beside the vice fills with finished keys, one more standing up out of it every cycle, until a puff of dust and a fresh metal tone start a new cup from nothing — the same grow-then-reset shape Potter's clay, Chandler's tapers, BasketWeaver's wall and Bookbinder's own stack already use. Every trade this file already has — potter, glassblower, clockmaker, tailor, cobbler, chandler, whittler, basket weaver, bookbinder — shapes clay, glass, brass, cloth, leather, wax, wood, cane or paper; none of them had ever cut a key.
+class Locksmith {
+  constructor(game, rig, { x, z, ry = 0, side = 1, keyColors = [0xc9a227, 0xb8b8b8, 0x8a6a3a], cries = null, cryIcon = '🔑', t0 = null, cryT0 = null, growT0 = null, period0 = null, strokeT0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.keyColors = keyColors; this.growT = growT0 ?? rnd() * 6; this.period = period0 ?? rnd.range(12, 17); this.maxH = 0.16;
+    this.strokeT = strokeT0 ?? rnd.range(0.3, 0.5);
+    rig.group.rotation.y = ry;
+    rig.group.position.set(x, game.physics.ground0(x, z) - 0.4 * rig.k + 0.05, z);   // kneeling, same as Cobbler/Grinder
+    const bx = x + sin(ry) * 0.5, bz = z + cos(ry) * 0.5, by0 = game.physics.ground0(bx, bz);
+    const bench = group(bx, by0, bz, game.world); bench.rotation.y = ry;
+    const woodM = mat(0x5a3f28, { roughness: 0.85 }), ironM = mat(0x3a3a3a, { metalness: 0.55, roughness: 0.4 }), brassM = mat(0xc9a227, { metalness: 0.6, roughness: 0.35 });
+    mesh(G.box(0.34, 0.28, 0.26), woodM, { y: 0.14, shadow: 'both', parent: bench });   // the low bench block, stool height
+    const vice = group(0, 0.28, 0.04, bench);
+    mesh(G.box(0.1, 0.06, 0.1), ironM, { parent: vice });
+    mesh(G.box(0.02, 0.09, 0.03), brassM, { y: 0.06, parent: vice });   // key blank sticking up from the jaws
+    this.viceX = bx; this.viceY = by0 + 0.34; this.viceZ = bz + 0.04;
+    this.cupMat = mat(keyColors[0], { metalness: 0.55, roughness: 0.35 });
+    this.cupBaseY = 0.28; this.cup = mesh(G.box(0.02, 1, 0.09), this.cupMat, { x: 0.15, y: this.cupBaseY, parent: bench });   // unit-height sliver of "keys", scaled/repositioned every frame so the base stays pinned by the tin cup while the top grows
+    this.cup.scale.y = 0.02;
+    mesh(G.cyl(0.05, 0.06, 0.05, 10), ironM, { x: 0.15, y: 0.16, parent: bench });   // the tin cup itself, fixed
+    this.bench = bench;
+    game.physics.addBox(bx, by0 + 0.2, bz, 0.3, 0.4, 0.22, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.4);
+    const fileGrp = group(0, -0.02, 0.1, rig.hands[side > 0 ? 1 : 0]); fileGrp.rotation.x = -0.6;
+    mesh(G.box(0.18, 0.022, 0.03), mat(0x8a8a86, { metalness: 0.4, roughness: 0.5 }), { parent: fileGrp });   // flat file
+    this.file = fileGrp;
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = damp(L.hip.rotation.x, -0.05, 6, dt); L.knee.rotation.x = PI / 2 + 0.05; L.ankle.rotation.x = 0.9; }
+    rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.4, 6, dt); rig.body.position.y = 0;
+    rig.head.rotation.x = damp(rig.head.rotation.x, 0.24, 6, dt);
+    const stroke = this.t * 7;
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.9, 14, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.1, 14, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.16;
+      this.file.position.x = sin(stroke) * 0.05;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.85, 12, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.15, 12, dt); steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.14;
+    }
+    this.strokeT -= dt;
+    if (this.strokeT <= 0) { this.strokeT = rnd.range(0.3, 0.5); SFX.grind(); this.game.fx.emit(this.viceX, this.viceY, this.viceZ, { count: 3, colors: [0xd8d2b8, 0xb8b8b4], speed: 0.8, up: 0.6, life: 0.25, gravity: 9 }); }
+    this.growT += dt;
+    if (this.growT >= this.period) {   // a finished cup of keys: a puff of dust, a fresh metal tone, and a new cup starts again from nothing
+      this.growT -= this.period; this.cupMat.color.setHex(rnd.pick(this.keyColors)); SFX.poof();
+      this.game.fx.emit(this.bench.position.x + 0.15, this.bench.position.y + 0.3, this.bench.position.z, { count: 5, colors: [0xe8dfc8, 0xc9a227], speed: 0.4, up: 0.4, life: 0.5, gravity: 4 });
+    }
+    const h = max(0.02, (this.growT / this.period) * this.maxH);
+    this.cup.scale.y = h; this.cup.position.y = this.cupBaseY + h / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+

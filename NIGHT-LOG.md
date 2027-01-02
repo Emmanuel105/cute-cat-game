@@ -67143,3 +67143,60 @@ was possible in this environment (no browser, no Playwright), so whether the gro
 and the curved needle read clearly against this town's own green is unverified — the usual caveat
 every round like this carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root
 copy.
+
+## Round 2266 — a locksmith files a key in Victorian
+
+This session opened with `HEAD` detached again, 5 real commits ahead of `main` (the basket weaver's
+own runs through Robot City and the Neighborhood, plus last round's bookbinder). `git merge-base
+--is-ancestor main HEAD` confirmed a plain fast-forward was safe; `main` was brought up to it and
+`git push` came back "Everything up-to-date" — `origin/main` already had every one of those commits,
+the same loose-local-ref situation earlier rounds have already flagged. Worth checking every time
+regardless.
+
+Potter, glassblower, clockmaker, tailor, cobbler, chandler, whittler, basket weaver and bookbinder
+between them shape clay, glass, brass, cloth, leather, wax, wood, cane and paper on this green — every
+material this town's trades have ever touched, bar one. A keyword sweep across every `.js` in `src/`
+for `locksmith` turned up nothing at all, so no world, in 2265 rounds, has ever had anyone actually
+cut a key.
+
+**Well south-west of the square, past the other hand-placed trades, a locksmith now kneels at a low
+bench, a key blank pinched in a small iron vice while a flat file in both hands slides back and forth
+across it in short, rasping strokes. A tin cup beside the vice fills with finished keys, one more
+standing up out of it every so often, until a puff of dust and a fresh metal tone start a new cup
+from nothing.** *"Every lock's got a tell, if you know where to file."* *"Mind your claws, puss — that's
+brass filings, not sand."* *"Cut a thousand keys and you still check the thousand-and-first twice."*
+Saying hello to her raised Victorian's own friend count from 337 to 338.
+
+New controller `Locksmith` (55-npcs.js, appended at the end of the file after `Bookbinder`). Built on
+`Cobbler`'s/`Grinder`'s own kneeling-at-a-bench pose and `Bookbinder`'s own growing-stack trick, just
+turned sideways into a tin cup instead of a stack, with `Grinder`'s own rasp (`SFX.grind()`) timing
+the filing strokes instead of sparks — a small scatter of pale filing dust stands in for the grinder's
+own sparks. Both the bench and the file are built inline in the constructor, the same trick every
+other bench-based trade here already uses, so nothing new was needed in `60-props.js`.
+
+A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+`game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of this
+town's own wanderers, performers, the apothecary, the basket weaver and the bookbinder had settled,
+then a second pass tracking every live NPC's own position every 10th frame over 9000 more frames into
+a 269,100-point cloud) swept a 2 m grid of the open green (radius 15-86, short of the radius (88)
+where `victorianRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, this
+town's 746 physics boxes in the knee-to-head band, its 307 physics circles and the tracked cloud, then
+refined on a quarter-metre grid. `(-75, -16)` came back clearest: 6.94 m clear at the kneeling spot,
+radius 76.7 from the origin — comfortably inside the fill boundary and well clear of every other
+hand-placed stop on this green, the basket weaver (-66, -38) and the bookbinder (33, 72.5) included.
+Ground there reads a flat 0, so no terrain work was needed. Shirt colour 0x4a4a4a and pants colour
+0x2a221c checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this town's own
+build — neither appears in it.
+
+Built dead last of everything this town adds, right after the bookbinder and right before
+`spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+shifted every random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a direct `game.friendTotal` comparison (via
+`git stash`) confirmed Victorian's own friend total moved from 337 to 338 and its own physics box
+count from 746 to 747, with every other world's own total unchanged. No visual check was possible in
+this environment (no browser, no Playwright), so whether the filing stroke and the growing cup of keys
+read clearly against this town's own green is unverified — the usual caveat every round like this
+carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.

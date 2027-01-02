@@ -41643,6 +41643,60 @@ function buildVictorian(game, entry) {
     game.npcs.push(new Bookbinder(game, bbRig, { x: bbx, z: bbz, ry: bbry, side: bbside, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 7), period0: r.range(14, 19),
       cries: ["Fold, sew, glue, trim \u2014 skip a step and the spine never forgives you.", "Mind your claws, puss \u2014 that thread's waxed, not a toy.", "A book's only as strong as its stitching. Everything after that is just the cover."] })); }
 
+  // potter, glassblower, clockmaker, tailor, cobbler, chandler, whittler, basket weaver and bookbinder
+  // cover clay, glass, brass, cloth, leather, wax, wood, cane and paper; none of them had ever cut a
+  // key. `locksmith` turned up nowhere in `src/` (checked across every `.js` file), so this is a
+  // genuinely new vignette, not a rollout of an existing one. **Well south-west of the square, past
+  // the other hand-placed trades, a locksmith kneels at a low bench, a key blank pinched in a small
+  // iron vice while a flat file in both hands slides back and forth across it in short, rasping
+  // strokes. A tin cup beside the vice fills with finished keys, one more standing up out of it every
+  // so often, until a puff of dust and a fresh metal tone start a new cup from nothing.** *"Every
+  // lock's got a tell, if you know where to file."* *"Mind your claws, puss \u2014 that's brass
+  // filings, not sand."* *"Cut a thousand keys and you still check the thousand-and-first twice."*
+  // Saying hello to her is a new friend.
+  //
+  // New controller `Locksmith` (55-npcs.js, appended at the end of the file after `Bookbinder`).
+  // Built on `Cobbler`'s/`Grinder`'s own kneeling-at-a-bench pose and `Bookbinder`'s own growing-stack
+  // trick, just turned sideways into a tin cup instead of a stack, with `Grinder`'s own rasp
+  // (`SFX.grind()`) timing the filing strokes instead of sparks. Both the bench and the file are built
+  // inline in the constructor, the same trick every other bench-based trade here already uses, so
+  // nothing new was needed in `60-props.js`.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.load(3, 'from-hub')` directly, 3600 settling frames so every one of
+  // this town's own wanderers, performers, the apothecary, the basket weaver and the bookbinder above
+  // had settled, then a second pass tracking every live NPC's own position every 10th frame over 9000
+  // more frames into a 269,100-point cloud) swept a 2 m grid of the open green (radius 15-86, short of
+  // the radius (88) where `victorianRegion()`'s own procedural fill takes over) against
+  // `game.zones.blocked()`, this town's 746 physics boxes in the knee-to-head band, its 307 physics
+  // circles and the tracked cloud, then refined on a quarter-metre grid. `(-75, -16)` came back
+  // clearest: 6.94 m clear at the kneeling spot, radius 76.7 from the origin \u2014 comfortably inside
+  // the fill boundary and well clear of every other hand-placed stop on this green, the basket weaver
+  // (-66, -38) and the bookbinder (33, 72.5) included. Ground there reads a flat 0, so no terrain work
+  // was needed. `ry = atan2(-x, -z)` points her back toward the town centre, the same convention every
+  // other stop on this green already uses. Shirt colour 0x4a4a4a and pants colour 0x2a221c checked by
+  // hand against every `shirt:`/`shirts:`/`pants:` literal already in this town's own build \u2014
+  // neither appears in it.
+  //
+  // Built dead last of everything this town adds, right after the bookbinder above and right before
+  // `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both draw off
+  // this town's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would
+  // have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and this town's own friend total rose by
+  // exactly one (confirmed with a `git stash` comparison). No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the filing stroke and the growing cup of keys
+  // read clearly against this town's own green is unverified \u2014 the usual caveat every round like
+  // this carries.
+  { const lsx = -75, lsz = -16, lsry = atan2(-lsx, -lsz), lsside = r.chance(0.5) ? 1 : -1;
+    const lsWard = makeWardrobe(r, { shirts: [0x4a4a4a], pants: [0x2a221c] });
+    const lsRig = makeHuman({ ...randomPerson(r, { female: r.chance(0.5), child: false, wardrobe: lsWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: r.chance(0.5) });
+    W.add(lsRig.group);
+    game.npcs.push(new Locksmith(game, lsRig, { x: lsx, z: lsz, ry: lsry, side: lsside, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(12, 17), strokeT0: r.range(0.3, 0.5),
+      cries: ["Every lock's got a tell, if you know where to file.", "Mind your claws, puss \u2014 that's brass filings, not sand.", "Cut a thousand keys and you still check the thousand-and-first twice."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }
