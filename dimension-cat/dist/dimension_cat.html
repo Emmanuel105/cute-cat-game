@@ -45301,6 +45301,56 @@ function buildRobotCity(game, entry) {
     game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
       t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
 
+  // `BasketWeaver` (55-npcs.js, round 2258 Whisper Woods; round 2259 Victorian; round 2260 Sunny
+  // Shore; round 2261 Frosty Peak; round 2262 Candy Land) had reached five of the seven worlds. Cane
+  // weaving needs no particular climate or setting and nothing on this factory floor was doing it
+  // yet, so the same sitter spreads to the scrapyards south-west of downtown. **Out past the last
+  // crate pile, well clear of the drone pilot above and every other hand-placed stop, a basket weaver
+  // sits cross-legged on the open floor, a half-finished basket on the ground between her knees,
+  // working a flat reed strip through the rim row by row.** *"Willow bends easy if you soak it
+  // first."* *"Nine spokes and not one short — doesn't balance otherwise."* *"Mind your claws, puss,
+  // there's nothing in there to bat at yet."* Same controller reused unchanged, same warm-weather
+  // wardrobe every other stop wears (the factory floor runs warm enough not to need a coat).
+  //
+  // A headless probe (the same stub-three harness `test/run.mjs` itself uses: `game.start('new')`,
+  // `game.load(2, 'from-prev')`, 3600 settling frames so every wandering and patrolling robot, the
+  // cobbler, the ventriloquist, the apothecary and the drone pilot above had all settled, then a
+  // second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+  // 237,600-point cloud) swept a 2 m grid of the open floor (radius 15-90, short of the 98 m
+  // `robotRegion()` fill boundary) against this city's 1305 live physics boxes in the knee-to-head
+  // band, its 290 physics circles and the tracked cloud, then refined on a 0.2 m grid. `(-49, -44.5)`
+  // came back clearest: 6.52 m clear at the seated spot, 6.10 m at the basket's own 0.45 m forward
+  // offset, radius 66.19 — comfortably inside the fill boundary and far from the drone pilot at
+  // (-6.5, 72.5) and every other hand-placed stop on this floor. This city's own floor is a flat
+  // `flatPlane()` (`ground0` = 0 at both points, confirmed), so no terrain work was needed. `ry =
+  // atan2(-x, -z)` points her back toward downtown, the same convention every other stop on this
+  // floor already uses.
+  //
+  // Shirt colour 0x90a7b2 and pants colour 0x92610b (the same wardrobe every `BasketWeaver` stop so
+  // far wears) checked clear of every `shirt:`/`shirts:`/`pants:` literal already in this city's own
+  // build — neither appears anywhere in `buildRobotCity()`.
+  //
+  // Built dead last of everything this city adds, right after the drone pilot above and right before
+  // `robotRegion()`'s own procedural fill, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this city's own shared `r()` sequence unconditionally, and a fresh rig built any earlier
+  // would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Robot City's own friend total rose by
+  // exactly one with every other world's own total unchanged (confirmed with a `git stash`
+  // comparison). No visual check was possible in this environment (no browser, no Playwright), so
+  // whether the woven wall reads clearly against this city's own metal floor is unverified — the
+  // usual caveat every round like this carries. `BasketWeaver` has now reached six of the seven
+  // worlds; only the Neighborhood remains for a future round to close the set.
+  { const bwx = -49, bwz = -44.5, bwry = atan2(-bwx, -bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

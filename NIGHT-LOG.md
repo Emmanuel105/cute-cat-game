@@ -67021,3 +67021,36 @@ Playwright), so whether the woven wall reads clearly against this land's own swe
 unverified — the usual caveat every round like this carries. `BasketWeaver` has now reached five of
 the seven worlds; Robot City and the Neighborhood remain for future rounds to pick up. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2263 — the basket weaver reaches Robot City
+
+`BasketWeaver` (round 2258, Whisper Woods; round 2259, Victorian; round 2260, Sunny Shore; round
+2261, Frosty Peak; round 2262, Candy Land) had reached five of the seven worlds. Cane weaving needs
+no particular setting, and nothing on this factory floor was doing it yet, so the same sitter
+spreads to the scrapyards south-west of downtown. **Out past the last crate pile, well clear of the
+drone pilot and every other hand-placed stop, a basket weaver now sits cross-legged on the open
+floor, a half-finished basket on the ground between her knees, working a flat reed strip through the
+rim row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one short —
+doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at yet."* Same
+controller reused unchanged, same warm-weather wardrobe every other stop wears — the factory floor
+runs warm enough not to need a coat.
+
+A headless probe (`game.start('new')`, `game.load(2, 'from-prev')`, 3600 settling frames, then a
+9000-frame, every-10th-frame position sweep into a 237,600-point cloud) swept the open floor (radius
+15-90, short of the 98 m `robotRegion()` fill boundary) against this city's 1305 physics boxes in the
+knee-to-head band, 290 physics circles and the tracked cloud, then refined on a 0.2 m grid. `(-49,
+-44.5)` came back clearest: 6.52 m clear at the seated spot, 6.10 m at the basket's own forward
+offset, radius 66.19 — comfortably inside the fill boundary and far from the drone pilot and every
+other hand-placed stop on this floor. Ground there is this city's own flat `flatPlane` (`ground0` =
+0), so no terrain work was needed. Shirt colour 0x90a7b2 and pants colour 0x92610b (the same
+wardrobe every `BasketWeaver` stop so far wears) checked clear of every `shirt:`/`pants:` literal
+already in this city's own build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison confirmed Robot City's
+own friend total rose by exactly one (294 to 295) with every other world's own total unchanged. No
+visual check was possible in this environment (no browser, no Playwright), so whether the woven wall
+reads clearly against this city's own metal floor is unverified — the usual caveat every round like
+this carries. `BasketWeaver` has now reached six of the seven worlds; only the Neighborhood remains
+for a future round to close the set. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the
+root copy.
