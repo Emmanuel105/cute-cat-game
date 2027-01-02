@@ -3703,6 +3703,46 @@ function buildForest(game, entry) {
     game.npcs.push(new Boxer(game, fbxRig, { x: fbxx, z: fbxz, ry: fbxry, rand: r, t0: r.range(0, 10), cryT0: r.range(9, 16), punchT0: r.range(0.8, 2.2),
       cries: ["Keep that guard up, puss \u2014 one-two, one-two!", "Footwork, footwork, never flat-footed.", "No ring out here, just the open grass. Still counts."] })); }
 
+  // potter, glassblower, clockmaker, tailor, cobbler, chandler and whittler have all had a craft of
+  // their own across these seven worlds, but none of them worked cane. **A basket weaver now sits
+  // cross-legged on the forest floor east of the glade**, a half-finished basket on the ground
+  // between her knees — nine cane spokes ringing a flat base, a woven wall climbing row by row as
+  // she works a flat strip through the rim with one hand, a loose coil of spare reed held against
+  // her lap with the other. When the wall reaches the spokes' own height, a puff of chaff and a
+  // fresh reed tone starts the next one from nothing.
+  //
+  // New controller `BasketWeaver` (55-npcs.js, appended at the end of the file). The basket itself is
+  // built directly in the constructor, the same inline-bench trick `Cobbler` already uses rather than
+  // a separate prop function, since nothing else in the game needs to reuse it. The growing wall is a
+  // unit-height cylinder scaled and repositioned every frame exactly like `Potter`'s own clay; the
+  // rim strip's own twist is the same small-amplitude `sin()` shape `Knitter`'s needles already use,
+  // just wider since it threads a flat strip rather than clicking a needle pair.
+  //
+  // A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames
+  // so every deer, fox, frog, owl, fairy, butterfly, the scooter kid, the conkers pair, the freeze
+  // dancer and the boxer above had all settled, then a second pass sampling every live NPC's and the
+  // squirrel's own world-space position every 15th frame over 9000 more frames into a 166,200-point
+  // cloud) swept a 2 m grid of this wood's own floor (radius 8-50, short of the radius (58) where
+  // `forestRegion()`'s own procedural fill takes over) against `game.zones.blocked()`, all 717 of
+  // this wood's own physics boxes and 276 physics circles plus that cloud, then refined the best
+  // candidate to a 0.5 m grid. `(42, 20.5)` came back clearest: 4.12 m clear at the seated spot and
+  // 3.87 m clear at the basket's own offset point 0.45 m in front, radius 46.74 from the origin —
+  // comfortably short of the 50 m search cap and the 58 m hand-off, clear of the freeze dancer at
+  // (38, -38) and the boxer at (34, -36.5). Ground there runs 0.91-1.12 m across a 2 m square, a
+  // gentle slope with no cliff or step.
+  //
+  // Shirt colour 0x90a7b2 (a dusty blue-grey) checked 98 RGB units clear and pants colour 0x92610b
+  // (a burnt-sienna brown) 126 units clear of every `shirts:`/`pants:` literal already in this wood's
+  // own build.
+  { const bwx = 42, bwz = 20.5, bwry = atan2(0 - bwx, 0 - bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   forestRegion(game, U, r, 58, WOODS_LIMIT - 8);
   makeHorizon(game, r, { clear: WOODS_LIMIT + 8, hills: true, hill: 0x2f4a30, rock: 0x3a4a3a, rock2: 0x44505a, snow: 0xdfe8f0, snowLine: 52, peaks: 28, woodCount: 460, woodBand: 44, woodHue: [0.26, 0.36], woodLight: [0.1, 0.2], trunk: 0x3a2a1c });
   // hollow oak home (north end of the stepping-stone path)

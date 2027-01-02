@@ -6348,3 +6348,56 @@ class HoopTrundler extends Patroller {
   }
 }
 
+// ---------------------------------------------------------------- basket weaver: sits cross-legged on the ground, the same bent-double fold `Braider`'s own legs already take, a half-built basket on the ground between her knees — nine upright cane spokes ringing a flat base, a woven wall climbing them row by row. One hand holds a loose coil of spare reed against her lap, the other carries a flat strip through a steady side-to-side twist at the rim — the same small-amplitude shape `Knitter`'s own needles already use, just wider, since it's a flat strip threading in and out rather than a needle pair clicking. The wall itself is a unit-height cylinder scaled and repositioned every frame, the same trick `Potter`'s own clay and `Knitter`'s own scarf already use: pinned to the base, climbing until the rim is reached, then a puff of chaff, a fresh reed tone, and a new base starts again. Every trade and craft this file already has — potter, glassblower, clockmaker, tailor, cobbler, chandler, whittler — works cloth, clay, glass, metal or wood; none of them had ever worked cane.
+class BasketWeaver {
+  constructor(game, rig, { x, z, ry = 0, seat = 0.1, side = 1, reedColors = [0xd9b96a, 0xb5884a, 0x8a6a3a], cries = null, cryIcon = '🧺', t0 = null, cryT0 = null, growT0 = null, period0 = null }) {
+    this.game = game; this.rig = rig; this.x = x; this.z = z; this.side = side; this.t = t0 ?? rnd() * 10;
+    this.cries = cries; this.cryIcon = cryIcon; this.cryT = cries ? (cryT0 ?? rnd.range(4, 9)) : 0;
+    this.look = 0; this.lookW = 0; this.tipT = 0; this.tipped = false;
+    this.reedColors = reedColors; this.growT = growT0 ?? rnd() * 6; this.period = period0 ?? rnd.range(15, 20); this.maxH = 0.22;
+    rig.group.position.set(x, game.physics.ground0(x, z) + seat - 0.9 * rig.k + 0.02, z); rig.group.rotation.y = ry;
+    const bx = x + sin(ry) * 0.45, bz = z + cos(ry) * 0.45, by0 = game.physics.ground0(bx, bz);   // the basket rests on the ground between her knees, closer in than `Potter`'s own wheel since nothing here is waist-high
+    const basket = group(bx, by0, bz, game.world); basket.rotation.y = ry;
+    const caneM = mat(0x9a7a4a, { roughness: 0.88 });   // the base, rim and spokes: fixed natural cane, never recoloured — only the growing wall below changes tone
+    mesh(G.cyl(0.16, 0.18, 0.03, 16), caneM, { y: 0.015, parent: basket });
+    const spokeCount = 10, spokeH = 0.22, spokeR = 0.145;
+    for (let i = 0; i < spokeCount; i++) { const a = i / spokeCount * TAU; mesh(G.cyl(0.006, 0.006, spokeH, 5), caneM, { x: cos(a) * spokeR, z: sin(a) * spokeR, y: spokeH / 2 + 0.02, parent: basket }); }
+    this.wallMat = mat(reedColors[0], { roughness: 0.85 });
+    this.wallBaseY = 0.02; this.wall = mesh(G.cyl(spokeR - 0.01, spokeR - 0.005, 1, 20), this.wallMat, { y: this.wallBaseY, parent: basket });   // unit-height cylinder, scaled/repositioned every frame so the base stays pinned between the spokes while the top climbs
+    this.wall.scale.y = 0.02;
+    this.basket = basket;
+    game.physics.addBox(bx, by0 + 0.15, bz, 0.22, 0.3, 0.22, { cam: false });
+    this.circle = game.physics.addCircle(this, x, z, 0.5);
+    const workHand = rig.hands[side > 0 ? 1 : 0], steadyHand = rig.hands[side > 0 ? 0 : 1];
+    const strip = group(0, 0.02, 0.1, workHand); strip.rotation.x = -0.6;
+    mesh(G.box(0.16, 0.006, 0.022), mat(0xcaa866, { roughness: 0.8 }), { parent: strip });
+    this.strip = strip;
+    const coil = group(0, 0.03, 0.08, steadyHand); coil.rotation.x = -0.5;
+    mesh(G.torus(0.045, 0.012, 6, 12), mat(0xb08a52, { roughness: 0.85 }), { parent: coil });
+    greetable(game, this);
+  }
+  update(dt) {
+    this.t += dt; const rig = this.rig, weave = this.t * 4.2;
+    rig.animate(0, false, dt, this.t);
+    for (const L of rig.legs) { L.hip.rotation.x = -PI / 2 + 0.32; L.knee.rotation.x = PI / 2 + 0.32; L.ankle.rotation.x = 0.2; }
+    rig.legs[0].hip.rotation.z = -0.2; rig.legs[1].hip.rotation.z = 0.2;   // crossed-leg sit, same fold `Braider`'s own legs already take
+    if (!rig.gesture) {
+      const workArm = rig.arms[this.side > 0 ? 1 : 0], steadyArm = rig.arms[this.side > 0 ? 0 : 1];
+      workArm.sh.rotation.x = damp(workArm.sh.rotation.x, -0.75 + sin(weave) * 0.22, 11, dt); workArm.el.rotation.x = damp(workArm.el.rotation.x, -1.2 + cos(weave) * 0.18, 11, dt);
+      workArm.sh.rotation.z = (this.side > 0 ? -1 : 1) * 0.18 + sin(weave) * 0.08;
+      this.strip.rotation.z = sin(weave) * 0.5;
+      steadyArm.sh.rotation.x = damp(steadyArm.sh.rotation.x, -0.6, 10, dt); steadyArm.el.rotation.x = damp(steadyArm.el.rotation.x, -1.3, 10, dt); steadyArm.sh.rotation.z = (this.side > 0 ? 1 : -1) * 0.15;
+    }
+    rig.body.position.y = 0; rig.spine.rotation.x = damp(rig.spine.rotation.x, 0.32, 6, dt); rig.head.rotation.x = damp(rig.head.rotation.x, 0.22, 6, dt);
+    this.growT += dt;
+    if (this.growT >= this.period) {   // the basket is finished: a puff of chaff, a fresh reed tone, and a new base starts again
+      this.growT -= this.period; this.wallMat.color.setHex(rnd.pick(this.reedColors)); SFX.poof();
+      this.game.fx.emit(this.basket.position.x, this.basket.position.y + 0.2, this.basket.position.z, { count: 5, colors: [0xe8d9a0, 0xcaa866], speed: 0.5, up: 0.4, life: 0.5, gravity: 4 });
+    }
+    const h = max(0.02, (this.growT / this.period) * this.maxH);
+    this.wall.scale.y = h; this.wall.position.y = this.wallBaseY + h / 2;
+    Wanderer.prototype.lookAtCat.call(this, dt);
+    if (this.cries) { this.cryT -= dt; if (this.cryT <= 0) { this.cryT = rnd.range(9, 16); const c = this.game.cat.group.position; if (dist2(this.x, this.z, c.x, c.z) < 400) { this.game.toast(this.cryIcon + ' "' + rnd.pick(this.cries) + '"', 2400); SFX.talk(); } } }
+  }
+}
+

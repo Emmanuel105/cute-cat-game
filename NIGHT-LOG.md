@@ -66866,3 +66866,40 @@ visual check was possible in this environment (no browser, no Playwright), so wh
 actually reads as swinging rather than twitching, and whether the winding key's own tiny twist is
 visible against the watch, is unverified — the usual caveat every round like this carries. Rebuilt
 `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2258 — a basket weaver works cane on the forest floor in Whisper Woods
+
+Every craft this game already had — potter, glassblower, clockmaker, tailor, cobbler, chandler,
+whittler — worked cloth, clay, glass, metal or wood; none of them had ever worked cane. **A basket
+weaver now sits cross-legged on the forest floor east of the glade, a half-finished basket on the
+ground between her knees: nine cane spokes ringing a flat base, a woven wall climbing row by row.**
+One hand carries a flat reed strip through a steady twist at the rim, the other holds a loose coil
+of spare reed against her lap. When the wall reaches the spokes' own height, a puff of chaff and a
+fresh reed tone start the next basket from nothing. *"Willow bends easy if you soak it first."*
+*"Nine spokes and not one short — doesn't balance otherwise."* *"Mind your claws, puss, there's
+nothing in there to bat at yet."*
+
+New controller `BasketWeaver` (55-npcs.js, appended at the end of the file after `HoopTrundler`).
+The basket is built inline in the constructor, the same trick `Cobbler`'s own bench already uses
+rather than a separate prop function, since nothing else needs to reuse it. The growing wall is a
+unit-height cylinder scaled and repositioned every frame exactly like `Potter`'s own clay; the rim
+strip's twist is the same small-amplitude `sin()` shape `Knitter`'s needles already use, just wider
+since it threads a flat strip instead of clicking a needle pair.
+
+A headless probe (`game.start('new')`, `game.load(6, 'from-hub')` directly, 3600 settling frames so
+every deer, fox, frog, owl, fairy, butterfly, the scooter kid, the conkers pair, the freeze dancer
+and the boxer had all settled, then 9000 more frames sampling every live NPC's and the squirrel's
+own world-space position every 15th frame into a 166,200-point cloud) swept a 2 m grid of the
+wood's own floor (radius 8-50, short of `forestRegion()`'s own fill at 58) against `game.zones.
+blocked()`, 717 physics boxes, 276 physics circles and that cloud, then refined to a 0.5 m grid.
+`(42, 20.5)` came back clearest: 4.12 m clear at the seated spot and 3.87 m clear at the basket's
+own offset point, radius 46.74 from the origin — well clear of the freeze dancer and the boxer
+nearby. Shirt colour 0x90a7b2 checked 98 RGB units clear and pants colour 0x92610b 126 units clear
+of every `shirts:`/`pants:` literal already in this wood's own build.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and Whisper Woods' own friend total rose by one
+(to 318). No visual check was possible in this environment (no browser, no Playwright), so whether
+the woven wall actually reads as climbing row by row, and whether the rim strip's twist is visible
+against the spokes, is unverified — the usual caveat every round like this carries. Rebuilt
+`dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
