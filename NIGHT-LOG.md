@@ -67200,3 +67200,52 @@ count from 746 to 747, with every other world's own total unchanged. No visual c
 this environment (no browser, no Playwright), so whether the filing stroke and the growing cup of keys
 read clearly against this town's own green is unverified — the usual caveat every round like this
 carries. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2267 — a cardboard box fort in the Neighborhood
+
+This session opened clean, `HEAD` at `main`'s own last commit (the locksmith), so no catch-up was
+needed before starting.
+
+Friend totals across the seven worlds (`node test/run.mjs`'s own "N to meet" lines) showed the
+Neighborhood and Candy Land tied lowest at 283/284, against Victorian's 338 after its recent run of
+Victorian-only trades (potter, glassblower, clockmaker, tailor, cobbler, chandler, whittler, bookbinder,
+locksmith — all tied to materials that belong to that one town). Rather than invent another trade, a
+diff of every controller class in `55-npcs.js` against every world's own usage turned up `FortBuilder`
+(round ~2252, Frosty Peak's snow fort) standing in exactly one world out of seven, with nothing
+Victorian-specific about it — a kid stacking blocks one at a time until the wall is finished, then a
+puff and it starts over.
+
+**Out on the grass past the west side of the village, a boy now kneels by a low wall of flattened
+cardboard boxes, setting one more panel onto it every second or so — five in a row, a pause to admire
+the finished fort, then it collapses in a puff of dust and he starts stacking again from nothing.**
+*"Found this lot by the curb — box day's the best day of the week."* *"Mind your claws, puss, the
+walls hold... mostly."* *"Five good panels makes a fort. Six and the bottom always gives."* Saying
+hello to him raised the Neighborhood's own friend count from 283 to 284.
+
+No new controller: `FortBuilder` itself is untouched, just called a second time with a cardboard
+colour (`blockColor: 0xc7a06e`) in place of Frosty Peak's icy white. A headless probe (a scratch
+script on the same stub-three harness `test/run.mjs` itself uses: `game.start('new')` already loads
+world 0, 3600 settling frames so every wanderer, performer and the drone pilot kid had settled, then a
+second pass tracking every live NPC's own position every 10th frame over 9000 more frames into a
+217,800-point cloud) swept a 2 m grid of the open grass (radius 20-88, short of `P.setLimit(95)`'s own
+walkable edge) against `game.zones.blocked()`, this street's 349 physics boxes in the knee-to-head
+band, its 273 physics circles and the tracked cloud, then refined on a half-metre grid. `(-88, -13)`
+came back clearest: 10.06 m clear at the kneeling spot, radius 88.96 from the origin — 6 m inside the
+walkable edge and well clear of every other hand-placed stop on this street, the basket weaver
+(-14.25, -73.25) included. Ground there reads a flat 0, so no terrain work was needed. Shirt colour
+0x5a9a4a checked by hand against every `shirt:`/`shirts:` literal already in this street's own build —
+it doesn't appear.
+
+Built dead last of everything this street adds, right after the basket weaver and right before
+`makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this street's own
+shared `r()` sequence unconditionally, and a fresh rig built any earlier would have shifted every
+random pick already placed above it.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, all 277 checks `ok`, 0 console warnings, no
+`FAIL` anywhere, "every NPC is in the scene graph" held for world 0, and the Neighborhood's own friend
+total moved from 283 to 284 with every other world's own total unchanged. No visual check was possible
+in this environment (no browser, no Playwright), so whether the collapsing cardboard wall reads
+clearly against this street's own grass, 6 m shy of the walkable edge, is unverified — the usual
+caveat every round like this carries. `FortBuilder` has now reached two of seven worlds; Candy Land,
+Robot City, Sunny Shore, Victorian and Whisper Woods still owe it a stop. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.

@@ -11386,6 +11386,50 @@ function buildNeighborhood(game, entry) {
     game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
       cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
 
+  // `FortBuilder` (55-npcs.js, round ~2252) has only ever stood on Frosty Peak's snowfield, stacking
+  // blocks of packed ice. A `grep` for "FortBuilder" across every other world file turned up nothing,
+  // and a cardboard box fort is as ordinary a backyard sight as the street gets, so the Neighborhood
+  // was the obvious next stop rather than a new controller. **Out on the grass past the west side of
+  // the village, a boy kneels by a low wall of flattened cardboard boxes, reaching down and setting
+  // one more panel onto it every second or so \u2014 five in a row, a pause to admire the finished fort,
+  // then it collapses in a puff of dust and he starts stacking again from nothing.** *"Found this lot
+  // by the curb \u2014 box day's the best day of the week."* *"Mind your claws, puss, the walls hold...
+  // mostly."* *"Five good panels makes a fort. Six and the bottom always gives."* Saying hello to him
+  // is the usual kind of friend.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, world 0 is already loaded at start, 3600 settling frames so every wanderer,
+  // performer and the drone pilot kid above had settled, then a second pass sampling every live NPC's
+  // own position every 10th frame over 9000 more frames into a 217,800-point cloud) swept a 2 m grid
+  // of the open grass (radius 20-88, short of `P.setLimit(95)`'s own walkable edge) against
+  // `game.zones.blocked()`, this street's 349 physics boxes in the knee-to-head band, its 273 physics
+  // circles and the tracked cloud, then refined on a half-metre grid. `(-88, -13)` came back clearest:
+  // 10.06 m clear at the kneeling spot, radius 88.96 from the origin \u2014 6 m inside the walkable edge
+  // and well clear of every other hand-placed stop on this street, the basket weaver (-14.25, -73.25)
+  // included. Ground there reads a flat 0, so no terrain work was needed. `ry = atan2(-x, -z)` points
+  // him back toward the village centre, the same convention every other stop on this street already
+  // uses. Shirt colour 0x5a9a4a and the cardboard colour 0xc7a06e checked by hand against every
+  // `shirt:`/`shirts:` literal already in this street's own build \u2014 neither appears in it.
+  //
+  // Built dead last of everything this street adds, right after the basket weaver above and right
+  // before `makeDayNight()`, for the usual reason: `makeHuman()`/`randomPerson()` both draw off this
+  // street's own shared `r()` sequence unconditionally, and a fresh rig built any earlier would have
+  // shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and the Neighborhood's own friend count
+  // rose by exactly one with every other world's own total unchanged. No visual check was possible in
+  // this environment (no browser, no Playwright), so whether the collapsing cardboard wall reads
+  // clearly against this street's own grass is unverified \u2014 the usual caveat every round like this
+  // carries. `FortBuilder` has now reached two of seven worlds.
+  { const fbx = -88, fbz = -13, fbry = atan2(-fbx, -fbz);
+    const fbWard = makeWardrobe(r, { shirts: [0x5a9a4a] });
+    const fortKid = makeHuman({ ...randomPerson(r, { child: true, female: r.chance(0.5), wardrobe: fbWard }),
+      hat: null, scarf: null, jacket: null, bag: null, backpack: null, glasses: false });
+    W.add(fortKid.group);
+    game.npcs.push(new FortBuilder(game, fortKid, { x: fbx, z: fbz, ry: fbry, blockColor: 0xc7a06e,
+      cries: ["Found this lot by the curb \u2014 box day's the best day of the week.", 'Mind your claws, puss, the walls hold... mostly.', 'Five good panels makes a fort. Six and the bottom always gives.'] })); }
+
   makeDayNight(game, U, W, true);
   game.fx.setAmbient(null);
   const spawns = { 'from-next': { x: 0, y: 0, z: 46.5, yaw: PI }, 'from-beach': { x: 73, y: 0, z: 22, yaw: -PI / 2 }, 'from-snow': { x: -67, y: 0, z: -40, yaw: PI / 2 }, 'from-forest': { x: 40, y: 0, z: 72, yaw: PI } };
