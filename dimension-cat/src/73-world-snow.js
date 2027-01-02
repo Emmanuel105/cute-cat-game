@@ -9521,6 +9521,67 @@ function buildSnowVillage(game, entry) {
     game.npcs.push(new DronePilot(game, dpRig, makeToyDrone(0xd8d8e0), { x: dpx, z: dpz, ry: dpry, side: dpside,
       t0: r() * 10, cryT0: r.range(4, 9), cries: dpLines })); }
 
+  // `BasketWeaver` (55-npcs.js, round 2258 Whisper Woods; round 2259 Victorian; round 2260 Sunny
+  // Shore) has reached three of the seven worlds so far. A mountain village is exactly the kind of
+  // place that still weaves its own creels and pack baskets by hand, and her constructor already
+  // calls `game.physics.ground0()` for both the rig and the basket, the same way the apothecary's
+  // bench above does — no `placeT`/`boxT` needed on open snow. **Out on open snow east of the
+  // village centre, well clear of the gondola path, a basket weaver sits cross-legged in a coat and
+  // beanie, a half-finished basket on the ground between her knees, working a flat reed strip through
+  // the rim row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one
+  // short — doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at
+  // yet."* Saying hello to her is a new friend.
+  //
+  // Same controller reused unchanged; `coat: true` and a beanie are new for this stop only, since
+  // every other NPC added to this mountain so far has dressed for the cold the same way — the coat
+  // just lengthens the torso capsule and keeps using her own shirt colour, it doesn't add a new hex.
+  //
+  // A headless probe (a scratch script on the same stub-three harness `test/run.mjs` itself uses:
+  // `game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames so every skier, husky,
+  // courier and every hand-placed performer above — including the drone pilot just above — had
+  // settled, then 9000 more frames sampling every live NPC's own position and every live physics
+  // circle's own position every 10th frame into a 490,500-point cloud) swept a 2 m grid of open snow
+  // (radius 26-54, short of the 58 m radius where `snowRegion()`'s own procedural fill takes over)
+  // against this mountain's 794 physics boxes in the knee-to-head band and the tracked cloud, then
+  // refined on a half-metre grid. `(34, 9.5)` came back clearest and stayed the top candidate across
+  // repeat runs of the same probe: roughly 4 m from the nearest tracked box or cloud point, at radius
+  // 35.3 — well inside the fill line and a good 20+ m from the gondola station, the cobbler, the
+  // ventriloquist and every other hand-placed stop on this mountain. Ground there runs about 0.8 m at
+  // the stand point with under 5 cm of slope across the surrounding half-metre square, flat enough to
+  // need no terrain work beyond the usual single `ground0()` lookup her own constructor already
+  // makes. Facing `ry = atan2(-x, -z)` points her back toward the village, the same convention every
+  // stop on this mountain already uses.
+  //
+  // This mountain is loaded exactly once in the test run (`game.travel(5, 'from-hub')`, never a
+  // second time), so `cries` went straight to the constructor, same as the apothecary and drone pilot
+  // immediately above it — no local `U.push` workaround needed here.
+  //
+  // Shirt colour 0x90a7b2 and pants colour 0x92610b (the same wardrobe every `BasketWeaver` stop so
+  // far wears) checked by hand against every `shirt:`/`shirts:`/`pants:` literal already in this
+  // mountain's own sprawling build — neither appears in it. Beanie colour 0x6a4a3a is already this
+  // mountain's own standard cold-weather brown, reused rather than introduced fresh.
+  //
+  // Built dead last of everything this mountain adds, right after the drone pilot above and right
+  // before `spawnBySquirrel()`'s own call, for the usual reason: `makeHuman()`/`randomPerson()` both
+  // draw off this mountain's own shared `r()` sequence unconditionally, and a fresh rig built any
+  // earlier would have shifted every random pick already placed above it.
+  //
+  // `node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no
+  // `FAIL` anywhere, "every NPC is in the scene graph" held, and Frosty Peak's own friend total rose
+  // by exactly one with every other world's own total unchanged. No visual check was possible in this
+  // environment (no browser, no Playwright), so whether the coat and beanie read clearly against the
+  // snow, and whether the woven wall climbs row by row as intended, is unverified — the usual caveat
+  // every round like this carries. `BasketWeaver` has now reached four of the seven worlds; Candy
+  // Land, Robot City and the Neighborhood remain for future rounds to pick up.
+  { const bwx = 34, bwz = 9.5, bwry = atan2(-bwx, -bwz);
+    const bwWard = makeWardrobe(r, { shirts: [0x90a7b2], pants: [0x92610b] });
+    const bwRig = makeHuman({ ...randomPerson(r, { female: true, child: false, wardrobe: bwWard }),
+      hat: 'beanie', hatColor: 0x6a4a3a, coat: true, scarf: r.chance(0.5) ? 0xd9c9a8 : null, jacket: null, bag: null, backpack: null, glasses: false,
+      blinkT0: r.range(1, 5), idleT0: r.range(3, 11), sway0: r.range(0, TAU) });
+    W.add(bwRig.group);
+    game.npcs.push(new BasketWeaver(game, bwRig, { x: bwx, z: bwz, ry: bwry, t0: r.range(0, 10), cryT0: r.range(4, 9), growT0: r.range(0, 6), period0: r.range(15, 20),
+      cries: ["Willow bends easy if you soak it first.", "Nine spokes and not one short \u2014 doesn't balance otherwise.", "Mind your claws, puss, there's nothing in there to bat at yet."] })); }
+
   const spawn = spawnBySquirrel(game, sq);
   return { update: (dt, t) => { for (const f of U) f(dt, t); }, spawn };
 }

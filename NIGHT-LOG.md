@@ -66959,3 +66959,37 @@ one (301 to 302). No visual check was possible in this environment (no browser, 
 whether the woven wall reads clearly against this dune sand is unverified — the usual caveat every
 round like this carries. `BasketWeaver` has now reached three of the seven worlds; four remain for
 future rounds to pick up. Rebuilt `dist/dimension_cat.html`, `dist/artifact.html` and the root copy.
+
+## Round 2261 — the basket weaver reaches Frosty Peak
+
+`BasketWeaver` (round 2258, Whisper Woods; round 2259, Victorian; round 2260, Sunny Shore) had
+reached three of the seven worlds. A mountain village is exactly the kind of place that still
+weaves its own creels and pack baskets by hand, so the same sitter moves uphill. **A basket weaver
+now sits cross-legged on open snow east of the village centre, wrapped in a coat and beanie against
+the cold, a half-finished basket on the ground between her knees, working a flat reed strip through
+the rim row by row.** *"Willow bends easy if you soak it first."* *"Nine spokes and not one short —
+doesn't balance otherwise."* *"Mind your claws, puss, there's nothing in there to bat at yet."* Same
+controller reused unchanged — the coat is new for this stop only, lengthening her torso capsule in
+her own existing shirt colour rather than adding a new one, matching how every other NPC on this
+mountain dresses for the cold.
+
+A headless probe (`game.start('new')`, `game.travel(5, 'from-hub')`, 3600 settling frames, then a
+9000-frame, every-10th-frame position sweep into a 490,500-point cloud) swept open snow (radius
+26-54, short of the 58 m fill boundary) against this mountain's 794 physics boxes in the
+knee-to-head band and the tracked cloud. `(34, 9.5)` came back clearest and stayed the top candidate
+across repeat runs of the same probe: roughly 4 m clear, at radius 35.3 — well inside the fill line
+and a good 20+ m from the gondola station, the cobbler, the ventriloquist and every other hand-placed
+stop on this mountain. Ground there runs about 0.8 m with under 5 cm of slope across the surrounding
+half-metre square, flat enough to need no terrain work. Shirt colour 0x90a7b2 and pants colour
+0x92610b (the same wardrobe the other three stops wear) checked clear of every `shirt:`/`pants:`
+literal already in this mountain's own build; beanie colour 0x6a4a3a is already this mountain's own
+standard cold-weather brown, reused rather than introduced fresh.
+
+`node dimension-cat/test/run.mjs` ran clean: exit 0, every check `ok`, 0 console warnings, no `FAIL`
+anywhere, "every NPC is in the scene graph" held, and a `git stash` comparison confirmed Frosty
+Peak's own friend total rose by exactly one (294 to 295) with every other world's own total
+unchanged. No visual check was possible in this environment (no browser, no Playwright), so whether
+the coat and beanie read clearly against the snow is unverified — the usual caveat every round like
+this carries. `BasketWeaver` has now reached four of the seven worlds; Candy Land, Robot City and the
+Neighborhood remain for future rounds to pick up. Rebuilt `dist/dimension_cat.html`,
+`dist/artifact.html` and the root copy.
